@@ -15,7 +15,9 @@
 # 4.4.2, say), the digest check fails the job instead of installing the
 # new bottle. Then bump the version and digests here and in the README,
 # and for libimagequant re-render the atlases (`make sprites`) in the same
-# PR.
+# PR. That limit is why XcodeGen is fetched from its own GitHub release
+# zip with a digest: the runner image's tap moved 2.46.0 -> 2.48.0 and
+# broke this job, and a release zip keeps the pin honest without a bump.
 #
 # Not pinned here: zlib. Pillow links the zlib the runner image (or your
 # macOS) ships, and it decides the compressed PNG bytes, so a new image
@@ -48,12 +50,12 @@ JPEG_TURBO_SHA256=(
     802413c7772789ae8c9d0444042e9a766bcff1beae3919ea5716022aa9dafce7
 )
 
+# XcodeGen comes from its own release zip: the zip carries the
+# SettingPresets next to the binary (`bin/xcodegen`, `share/xcodegen`),
+# so the binary is symlinked in place rather than copied, and the
+# universal build runs natively on the arm64 runners.
 XCODEGEN_VERSION=2.46.0
-XCODEGEN_SHA256=(
-    cc5980a1ffd679edf00e4204473b1cfa8c3abcce69c22c084d4d079b277e248b
-    69a3584c1c9118cd37e45565b8679e1c84663e783e720c68e85ef6000a52c870
-    0f06608766b94ca4ca5eb380ff38abfa908015f05c7f0eef41f22ac2a97c4288
-)
+XCODEGEN_SHA256=4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
 
 work="${RUNNER_TEMP:-$(mktemp -d)}/pinned-tools"
 bin="$work/bin"
@@ -95,6 +97,20 @@ install_lint() {
     echo "Pinned lint tools are in $bin; put it first on PATH."
 }
 
+install_xcodegen() {
+    mkdir -p "$bin"
+    fetch "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip" \
+        "$XCODEGEN_SHA256" "$work/xcodegen.zip"
+    unzip -o -q "$work/xcodegen.zip" -d "$work/xcodegen-release"
+    # The binary resolves SettingPresets relative to its own path, so link
+    # it in place instead of copying it into $bin.
+    ln -sf "$work/xcodegen-release/xcodegen/bin/xcodegen" "$bin/xcodegen"
+    if [[ -n "${GITHUB_PATH:-}" ]]; then echo "$bin" >>"$GITHUB_PATH"; fi
+    expect_version xcodegen "$XCODEGEN_VERSION" \
+        "$("$bin/xcodegen" --version | sed -E 's/^[^0-9]*//')"
+    echo "Pinned XcodeGen is in $bin; put it first on PATH."
+}
+
 # Homebrew no longer installs a bottle from a local file, so let it
 # fetch the bottle its formula names, check that bottle against the
 # pinned digest, and install from that cached file.
@@ -133,7 +149,7 @@ install_sprites() {
 case "${1:-}" in
     lint) install_lint ;;
     sprites) install_sprites ;;
-    xcodegen) install_bottle xcodegen "$XCODEGEN_VERSION" "${XCODEGEN_SHA256[@]}" ;;
+    xcodegen) install_xcodegen ;;
     versions)
         echo "SwiftFormat $SWIFTFORMAT_VERSION"
         echo "SwiftLint $SWIFTLINT_VERSION"
