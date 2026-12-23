@@ -54,6 +54,7 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 | `-uiTestShowStats`       | Shows the frame rate and the node and draw counts in the corner of the map.                                                                                |
 | `-uiTestFirstSteps`      | Keeps the first-hour guide ("First steps" card), which every other `-uiTest…` launch starts with dismissed.                                                  |
 | `-uiTestStartGame`       | Skips the title and starts the game at once, from the seed above (or a regular new game).                                                                  |
+| `-uiTestAutosave`        | Keeps autosave on, which every other `-uiTest…` launch turns off, in a fixed save folder (`citybuilder-ui-test-autosave`) that a relaunch finds. |
 | `-uiTestCamera x,y,zoom` | Puts the seeded game's camera on tile (x, y) at that zoom (0.25 to 4).                                                                                     |
 
 1. Build `CitybuilderMac` into your own derived-data folder (above).
@@ -64,6 +65,9 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
      -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES \
      -uiTestSeedTown -uiTestStartGame [-uiTestSeason autumn] [-uiTestCamera 40.5,61.5,0.5]
    ```
+
+   - Put value flags first and the `-uiTest…` flags last. After a flag without a value, AppKit reads a later bare `NO` as a file to open, and no window appears.
+   - `-Citybuilder.macLaunchFullscreen NO` arrives as a string and is ignored, so the app goes fullscreen. Pass `"<false/>"` for windowed.
 
    A background launch sometimes opens no window. `open -g <app>` again sends a reopen event, and SwiftUI opens one.
 
