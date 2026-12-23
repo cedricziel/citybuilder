@@ -191,6 +191,37 @@ func scenarioHandleTapIsSuppressedWhileAPlacementIsPending() {
     #expect(session.selectedTile == nil)
 }
 
+@Test("scenario: changing the tool cancels the ghost, and a drag then lays road")
+@MainActor
+func changingTheToolCancelsTheGhostAndADragLaysRoad() {
+    let session = makeSession()
+    let balance = session.world.economy.balance
+    session.selectTool(.place(.house))
+    session.handleTap(at: tile(3, 4))
+    session.selectTool(.place(.road))
+    #expect(session.pendingPlacement == nil)
+    #expect(session.world.pendingCommands.isEmpty)
+    #expect(session.world.economy.balance == balance)
+    session.handleDrag(at: tile(5, 5))
+    #expect(session.world.pendingCommands == [.place(.road, at: tile(5, 5))])
+}
+
+@Test("scenario: dropping the tool cancels the ghost")
+@MainActor
+func droppingTheToolCancelsTheGhost() {
+    let session = makeSession()
+    session.selectTool(.place(.house))
+    session.handleTap(at: tile(3, 4))
+    session.selectTool(.place(.house))
+    #expect(session.selectedTool == .inspect)
+    #expect(session.pendingPlacement == nil)
+
+    session.beginPendingPlacement(kind: .house, at: tile(3, 4))
+    session.clearTool()
+    #expect(session.pendingPlacement == nil)
+    #expect(session.world.pendingCommands.isEmpty)
+}
+
 @Test("a drag does not paint while a placement is pending")
 @MainActor
 func aDragDoesNotPaintWhileAPlacementIsPending() {

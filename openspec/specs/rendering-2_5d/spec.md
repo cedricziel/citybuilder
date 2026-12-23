@@ -587,6 +587,15 @@ While `GameSession.pendingPlacement` is non-nil, the controller's `handleTap(at:
 - **WHEN** `pendingPlacement?.anchor == (3, 4)` and `pendingPlacement?.kind == .house`
 - **THEN** `ghostState()` returns a `GhostPreview` with `tile == TileCoordinate(x: 3, y: 4)` and `kind == .house` regardless of `hoveredTile`
 
+### Requirement: A tool change cancels a pending placement
+
+Changing or dropping the armed tool SHALL cancel the pending placement without enqueuing a command.
+
+#### Scenario: Changing the tool cancels the ghost
+
+- **WHEN** a house is pending and the player selects the road tool
+- **THEN** `pendingPlacement == nil`, no command is enqueued, and a drag lays road
+
 ### Requirement: First-run coach mark for touch placement
 
 CityUI on iOS SHALL show a one-time coach mark "Long-press a tile to build" on first launch. The coach mark MUST be dismissable and MUST NOT show again once dismissed. State persists via `UserDefaults` under a stable key. The coach mark MUST NOT show on macOS.

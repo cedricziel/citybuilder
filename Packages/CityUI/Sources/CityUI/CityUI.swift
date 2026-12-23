@@ -294,7 +294,11 @@ public final class GameSession {
     /// the tool armed so the player can place a run of roads or houses
     /// in a row without re-arming.
     public var selectedTool: BuildTool = .inspect {
-        didSet { isPaintingRoad = false }
+        didSet {
+            isPaintingRoad = false
+            // A ghost belongs to the tool it was started with.
+            pendingPlacement = nil
+        }
     }
 
     /// Apple TV road painting: select toggles it while the road tool is
