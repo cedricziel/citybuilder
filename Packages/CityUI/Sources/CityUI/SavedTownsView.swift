@@ -15,8 +15,7 @@ struct SavedTownsView: View {
                     row(town)
                 }
                 #if !os(tvOS)
-                // A list button would tint the whole row.
-                .buttonStyle(.plain)
+                .buttonStyle(TownRowButtonStyle())
                 #endif
                 .disabled(!town.canOpen)
                 .accessibilityIdentifier("towns.row")
@@ -65,7 +64,7 @@ struct SavedTownsView: View {
                     Text(town.save.displayName).font(.headline)
                     Label(GameText.string("title.townUnreadable"), systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color(red: 0.62, green: 0.36, blue: 0.16))
                 }
             }
             Spacer(minLength: 0)
@@ -92,3 +91,13 @@ struct SavedTownsView: View {
         }
     }
 }
+
+#if !os(tvOS)
+/// A list row that isn't tinted, and stays readable while disabled: the
+/// system styles fade the warning on a town that can't be opened.
+private struct TownRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+#endif
