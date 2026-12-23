@@ -12,7 +12,6 @@ struct CitybuilderTVApp: App {
     private let saveSync: TVSaveSync
     private let campaignProgress = CampaignProgressStore.make()
     @Environment(\.scenePhase) private var scenePhase
-    private static let defaultGameID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
 
     init() {
         Language.adoptAtLaunch()
@@ -120,8 +119,9 @@ struct CitybuilderTVApp: App {
                     PauseMenuConfig(
                         platform: .tvOS,
                         onSaveGame: { [saveStore, saveSync, session] in
-                            try saveStore.save(session.world, gameID: Self.defaultGameID)
-                            Task { await saveSync.didSave(gameID: Self.defaultGameID) }
+                            let gameID = session.gameID
+                            try saveStore.save(session.world, gameID: gameID)
+                            Task { await saveSync.didSave(gameID: gameID) }
                         }
                     )
                 },
