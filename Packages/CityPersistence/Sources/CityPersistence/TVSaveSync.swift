@@ -293,7 +293,7 @@ public actor TVSaveSync {
               (try? store.decode(record.body)) != nil,
               !unlessSavedLocally || store.writeDate(gameID: gameID) == nil
         else { return false }
-        guard (try? store.writer.write(record.body, to: store.url(for: gameID))) != nil else { return false }
+        guard (try? store.replace(gameID: gameID, with: record.body)) != nil else { return false }
         setSynced(record.modificationDate, changeTag: record.changeTag, for: gameID)
         markSynced(gameID: gameID, at: record.modificationDate)
         setPendingUploads(pendingUploads.subtracting([gameID]))

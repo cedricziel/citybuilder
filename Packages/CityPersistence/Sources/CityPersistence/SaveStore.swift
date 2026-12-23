@@ -24,12 +24,28 @@ public enum SavePlatform: Sendable {
     }
 }
 
+/// The age of a snapshot: the store never replaces a save with one taken before it.
+public struct SaveTicket: Sendable, Comparable {
+    fileprivate let number: UInt64
+
+    public static func < (lhs: SaveTicket, rhs: SaveTicket) -> Bool {
+        lhs.number < rhs.number
+    }
+}
+
 /// Save/load store. Resolves paths under the platform's save directory,
 /// writes atomically, validates integrity on load, and applies forward
-/// migrations.
+/// migrations. Reads and writes of the save files run one at a time.
 public final class SaveStore: @unchecked Sendable {
     public let baseDirectory: URL
     public let writer: FileWriter
+
+    private let fileLock = NSLock()
+    /// The ticket of each game's last write. Guarded by `fileLock`.
+    private var written: [UUID: SaveTicket] = [:]
+    /// Its own lock, so taking a ticket never waits for the disk.
+    private let ticketLock = NSLock()
+    private var issuedTickets: UInt64 = 0
 
     public init(
         baseDirectory: URL? = nil,
@@ -52,18 +68,20 @@ public final class SaveStore: @unchecked Sendable {
         baseDirectory.appendingPathComponent("\(gameID.uuidString).json")
     }
 
-    public func save(_ world: World, gameID: UUID, at date: Date = Date()) throws {
-        let file = SaveFile(world: world, writtenAt: date)
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.sortedKeys]
-        do {
-            let data = try encoder.encode(file)
-            try writer.write(data, to: url(for: gameID))
-        } catch let error as SaveError {
-            throw error
-        } catch {
-            throw SaveError.ioFailed(reason: "\(error)")
+    /// Take one with each snapshot that will be written.
+    public func takeTicket() -> SaveTicket {
+        ticketLock.withLock {
+            issuedTickets += 1
+            return SaveTicket(number: issuedTickets)
         }
+    }
+
+    /// Writes `gameID`'s save. Throws `unknownVersion` rather than replace a
+    /// save from a newer app version. False when a snapshot taken after
+    /// `ticket` is already on disk, and nothing was written.
+    @discardableResult
+    public func save(_ world: World, gameID: UUID, at date: Date = Date(), ticket: SaveTicket? = nil) throws -> Bool {
+        try write(world, gameID: gameID, at: date, ticket: ticket, keepingBackup: false)
     }
 
     /// The single backup of `gameID`'s save: the autosave before the latest one.
@@ -74,25 +92,88 @@ public final class SaveStore: @unchecked Sendable {
     /// Writes an autosave. The save it replaces becomes the backup, but only
     /// when it still decodes, so a damaged file never replaces a good backup.
     /// A failed backup does not stop the save. A failed save leaves both
-    /// files as they were.
-    public func autosave(_ world: World, gameID: UUID, at date: Date = Date()) throws {
-        let main = url(for: gameID)
-        if writer.exists(at: main), let previous = try? writer.read(from: main), (try? decode(previous)) != nil {
-            try? writer.write(previous, to: backupURL(for: gameID))
+    /// files as they were. Otherwise like `save`.
+    @discardableResult
+    public func autosave(_ world: World, gameID: UUID, at date: Date = Date(), ticket: SaveTicket? = nil) throws -> Bool {
+        try write(world, gameID: gameID, at: date, ticket: ticket, keepingBackup: true)
+    }
+
+    /// Writes an already encoded save, such as an iCloud copy, over
+    /// `gameID`'s, under the same rules as `save`.
+    func replace(gameID: UUID, with data: Data) throws {
+        let ticket = takeTicket()
+        try fileLock.withLock {
+            let target = url(for: gameID)
+            if writer.exists(at: target) {
+                try refuseNewerVersion(writer.read(from: target))
+            }
+            try writer.write(data, to: target)
+            written[gameID] = ticket
         }
-        try save(world, gameID: gameID, at: date)
+    }
+
+    private func write(_ world: World, gameID: UUID, at date: Date, ticket: SaveTicket?, keepingBackup: Bool) throws -> Bool {
+        let ticket = ticket ?? takeTicket()
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        do {
+            let data = try encoder.encode(SaveFile(world: world, writtenAt: date))
+            return try fileLock.withLock {
+                if let last = written[gameID], ticket < last { return false }
+                let target = url(for: gameID)
+                if writer.exists(at: target) {
+                    // A save that cannot be read might be a newer one, so this throws.
+                    let previous = try writer.read(from: target)
+                    if keepingBackup {
+                        try backUp(previous, gameID: gameID)
+                    } else {
+                        try refuseNewerVersion(previous)
+                    }
+                }
+                try writer.write(data, to: target)
+                written[gameID] = ticket
+                return true
+            }
+        } catch let error as SaveError {
+            throw error
+        } catch {
+            throw SaveError.ioFailed(reason: "\(error)")
+        }
+    }
+
+    /// Keeps `previous` as the backup when it decodes. Throws when it comes
+    /// from a newer app version.
+    private func backUp(_ previous: Data, gameID: UUID) throws {
+        do {
+            _ = try decode(previous)
+        } catch {
+            try refuseNewerVersion(previous)
+            return
+        }
+        try? writer.write(previous, to: backupURL(for: gameID))
+    }
+
+    private func refuseNewerVersion(_ data: Data) throws {
+        guard let version = try? JSONDecoder().decode(VersionPeek.self, from: data).version,
+              version > SaveFile.currentVersion
+        else { return }
+        throw SaveError.unknownVersion(version)
     }
 
     /// Loads `gameID`'s save. When the save cannot be read or decoded and a
     /// backup exists, the backup is loaded instead; the save's own error is
-    /// thrown when the backup fails too.
+    /// thrown when the backup fails too. A save of an unknown version throws
+    /// at once: an older backup must not stand in for it.
     public func load(gameID: UUID) throws -> World {
-        do {
-            return try loadFile(at: url(for: gameID))
-        } catch {
-            let backup = backupURL(for: gameID)
-            guard writer.exists(at: backup), let world = try? loadFile(at: backup) else { throw error }
-            return world
+        try fileLock.withLock {
+            do {
+                return try loadFile(at: url(for: gameID))
+            } catch let error as SaveError {
+                if case .unknownVersion = error { throw error }
+                let backup = backupURL(for: gameID)
+                guard writer.exists(at: backup), let world = try? loadFile(at: backup) else { throw error }
+                return world
+            }
         }
     }
 
@@ -106,12 +187,13 @@ public final class SaveStore: @unchecked Sendable {
         return try decode(data)
     }
 
+    private struct VersionPeek: Decodable { let version: Int }
+
     /// Decode + validate + migrate. Public so CloudKit syncs can feed a
     /// remote-fetched payload through the same gate.
     public func decode(_ data: Data) throws -> World {
         // Peek at the version field without decoding the whole file so
         // unknown future versions fail fast.
-        struct VersionPeek: Decodable { let version: Int }
         let peek: VersionPeek
         do {
             peek = try JSONDecoder().decode(VersionPeek.self, from: data)
@@ -174,10 +256,12 @@ public final class SaveStore: @unchecked Sendable {
     }
 
     public func delete(gameID: UUID) throws {
-        let target = url(for: gameID)
-        let backup = backupURL(for: gameID)
-        if writer.exists(at: backup) { try? writer.remove(at: backup) }
-        guard writer.exists(at: target) else { return }
-        try writer.remove(at: target)
+        try fileLock.withLock {
+            let target = url(for: gameID)
+            let backup = backupURL(for: gameID)
+            if writer.exists(at: backup) { try? writer.remove(at: backup) }
+            guard writer.exists(at: target) else { return }
+            try writer.remove(at: target)
+        }
     }
 }

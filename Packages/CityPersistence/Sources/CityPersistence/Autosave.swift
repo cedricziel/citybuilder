@@ -121,7 +121,7 @@ public final class AutosaveCoordinator {
         inFlight = Task { [weak self] in
             let outcome: Result<Void, Error> = await withCheckedContinuation { continuation in
                 queue.async {
-                    continuation.resume(returning: Result { try store.autosave(world, gameID: gameID, at: date) })
+                    continuation.resume(returning: Result { _ = try store.autosave(world, gameID: gameID, at: date) })
                 }
             }
             self?.finish(outcome, tick: world.tickCount, date: date)
@@ -131,7 +131,7 @@ public final class AutosaveCoordinator {
     private func writeNow() {
         guard let (world, date) = snapshot() else { return }
         let store = store, gameID = gameID
-        let outcome = queue.sync { Result { try store.autosave(world, gameID: gameID, at: date) } }
+        let outcome = queue.sync { Result<Void, Error> { try store.autosave(world, gameID: gameID, at: date) } }
         hasPending = false
         record(outcome, tick: world.tickCount, date: date)
     }

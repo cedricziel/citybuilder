@@ -278,10 +278,9 @@ struct AutosaveTests {
         let target = dir.appendingPathComponent("slot.json")
         let writer = AtomicDiskWriter()
         try writer.write(Data("old".utf8), to: target)
-        // A directory squatting on the temporary path makes the write fail.
-        try FileManager.default.createDirectory(
-            at: target.appendingPathExtension("tmp"), withIntermediateDirectories: false
-        )
+        // A folder that takes no new file makes the write fail.
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: dir.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: dir.path) }
         #expect(throws: (any Error).self) { try writer.write(Data("new".utf8), to: target) }
         #expect(try Data(contentsOf: target) == Data("old".utf8))
     }
@@ -294,7 +293,7 @@ struct AutosaveTests {
         try writer.write(Data("old".utf8), to: target)
         try writer.write(Data("new".utf8), to: target)
         #expect(try Data(contentsOf: target) == Data("new".utf8))
-        #expect(!FileManager.default.fileExists(atPath: target.appendingPathExtension("tmp").path))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: dir.path) == ["slot.json"])
     }
 
     @Test("the backup is not listed as a save")
