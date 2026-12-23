@@ -7,12 +7,17 @@ TBD - created by archiving change add-difficulty-and-goals. Update Purpose after
 
 ### Requirement: Difficulty
 
-A new game SHALL have a difficulty of Easy, Normal or Hard, defaulting to Normal. The difficulty SHALL set starting money ($1,500 / $1,000 / $700), starting stock (wood, planks, food: 10/8/4, 6/5/2, 4/3/1), upkeep (75% / 100% / 125%) and bankruptcy grace (150 / 50 / 50 ticks). No grace SHALL be shorter than the tax interval, and the game SHALL end only once the balance has been below zero for more ticks than the grace, so a balance that falls below zero on a collection tick always sees the next collection.
+A new game SHALL have a difficulty of Easy, Normal or Hard, defaulting to Normal. The difficulty SHALL set starting money ($1,500 / $1,000 / $700), starting stock (wood, planks, food: 10/8/4, 6/5/2, 4/4/1), upkeep (75% / 100% / 125%) and bankruptcy grace (150 / 50 / 50 ticks). Every difficulty's starting planks SHALL cover a house's material cost. No grace SHALL be shorter than the tax interval, and the game SHALL end only once the balance has been below zero for more ticks than the grace, so a balance that falls below zero on a collection tick always sees the next collection.
 
 #### Scenario: Easy start
 
 - **WHEN** a new game is created on Easy
 - **THEN** it has $1,500 and the town center holds 10 wood, 8 planks and 4 food
+
+#### Scenario: Every start affords a house
+
+- **WHEN** a new game is created on Easy, Normal or Hard
+- **THEN** the town center holds at least the 4 planks a house costs
 
 #### Scenario: Hard upkeep
 
