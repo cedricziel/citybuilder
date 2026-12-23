@@ -176,6 +176,8 @@ public final class IsoWorldScene: SKScene {
     /// Last tile reported by a drag movement so we don't spam dragTile
     /// intents for the same tile while the finger / pointer moves within it.
     var lastDragTile: TileCoordinate?
+    /// The finger that may still tap or drag; nil once a second finger or a cancel voids it.
+    var touchStroke: TouchStroke?
 
     /// Camera-driven listener push for the audio layer's spatial graph.
     /// Per spec `rendering-2_5d` "Camera listener callback" — called at
@@ -200,6 +202,8 @@ public final class IsoWorldScene: SKScene {
         camera = cameraNode
         installNightOverlay()
         #if os(iOS)
+        // Without it a second finger never reaches the scene, and the first one still taps.
+        view.isMultipleTouchEnabled = true
         installLongPressRecognizer(on: view)
         #elseif canImport(AppKit)
         // mouseMoved only fires when the host window allows it; opt in here
@@ -216,18 +220,30 @@ public final class IsoWorldScene: SKScene {
     }
 
     #if os(iOS)
-    override public func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
-        guard let touch = touches.first else { return }
-        handlePointerReleased(at: touch.location(in: self))
+    override public func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let view else { return }
+        let isOnlyTouch = (event?.touches(for: view)?.count ?? touches.count) == 1
+        for touch in touches {
+            touchBegan(ObjectIdentifier(touch), at: touch.location(in: self), inView: touch.location(in: view), isOnlyTouch: isOnlyTouch)
+        }
     }
 
     override public func touchesMoved(_ touches: Set<UITouch>, with _: UIEvent?) {
-        guard let touch = touches.first else { return }
-        handlePointerMoved(to: touch.location(in: self))
+        for touch in touches {
+            touchMoved(ObjectIdentifier(touch), at: touch.location(in: self), inView: touch.location(in: view))
+        }
     }
 
-    override public func touchesCancelled(_: Set<UITouch>, with _: UIEvent?) {
-        lastDragTile = nil
+    override public func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
+        for touch in touches {
+            touchEnded(ObjectIdentifier(touch), at: touch.location(in: self), inView: touch.location(in: view))
+        }
+    }
+
+    override public func touchesCancelled(_ touches: Set<UITouch>, with _: UIEvent?) {
+        for touch in touches {
+            touchCancelled(ObjectIdentifier(touch))
+        }
     }
 
     #elseif canImport(AppKit)
