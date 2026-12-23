@@ -60,7 +60,7 @@ struct StatusPillView: View {
     private let labels = LayoutDecisions.decisions(for: .compact).labels
 
     var body: some View {
-        HStack(spacing: layout.isPhone ? 12 : 18) {
+        HStack(spacing: layout.isPhone ? 8 : 18) {
             if layout.showsDate, !hud.dateText.isEmpty {
                 Label {
                     Text(hud.dateText).font(.system(size: 12, weight: .semibold))
@@ -71,8 +71,11 @@ struct StatusPillView: View {
                 .lineLimit(1)
                 .accessibilityLabel(GameText.string("a11y.date", hud.dateText))
             }
+            // Money never shrinks; on a tight bar the island name gives way first.
             stat(GameText.string("hud.money"), Text(hud.formattedMoney).monospaced())
+                .fixedSize()
             stat(GameText.string("hud.population"), Text(verbatim: "\(hud.population)").monospaced())
+                .layoutPriority(1)
             if let name = hud.currentIslandName {
                 islandButton(name)
             }
@@ -119,6 +122,21 @@ struct StatusPillView: View {
         .padding(.horizontal, -8)
         .accessibilityLabel(GameText.string("a11y.islandStocks", name))
         .accessibilityValue(hud.isStocksTrayOpen ? GameText.string("a11y.shown") : GameText.string("a11y.hidden"))
+    }
+}
+
+/// The top bar where the menus fold into More: the pill at the left, More at the right.
+/// The pill is offered what More leaves, so its labels shrink and More stays on screen.
+struct FoldedTopBar<Pill: View, More: View>: View {
+    let pill: Pill
+    let more: More
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            pill
+            Spacer(minLength: 0)
+            more
+        }
     }
 }
 
