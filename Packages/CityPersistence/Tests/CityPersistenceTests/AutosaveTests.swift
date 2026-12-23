@@ -116,10 +116,57 @@ struct AutosaveTests {
     @Test("a season change saves the played town into the slot")
     func seasonChangeSaves() async throws {
         let harness = AutosaveHarness()
+        harness.clock.advance(120)
         harness.coordinator.request(.seasonChange)
         await harness.coordinator.waitUntilIdle()
         #expect(harness.results.count == 1)
         #expect(try harness.store.load(gameID: harness.gameID).tickCount == 5)
+    }
+
+    @Test("a season change within two minutes of the last save is skipped")
+    func seasonGap() async {
+        let harness = AutosaveHarness()
+        harness.clock.advance(119)
+        harness.coordinator.request(.seasonChange)
+        await harness.coordinator.waitUntilIdle()
+        #expect(harness.writer.writeCount == 0)
+        harness.clock.advance(1)
+        harness.coordinator.request(.seasonChange)
+        await harness.coordinator.waitUntilIdle()
+        #expect(harness.results.count == 1)
+        harness.play(5)
+        harness.clock.advance(60)
+        harness.coordinator.request(.seasonChange)
+        await harness.coordinator.waitUntilIdle()
+        #expect(harness.results.count == 1)
+    }
+
+    @Test("an older result never moves the autosave time back or reports a failure")
+    func olderResultIgnored() async throws {
+        let late = AutosaveHarness()
+        late.clock.advance(120)
+        late.coordinator.request(.seasonChange)
+        late.play(5)
+        late.clock.advance(10)
+        late.coordinator.request(.leavingForeground)
+        await late.coordinator.waitUntilIdle()
+        #expect(late.results == [.saved(late.clock.now())])
+        #expect(late.coordinator.lastSavedAt == late.clock.now())
+        #expect(try late.store.load(gameID: late.gameID).tickCount == 10)
+
+        let failing = AutosaveHarness()
+        failing.writer.delay = 0.2
+        failing.writer.failWrites(true)
+        failing.clock.advance(120)
+        failing.coordinator.request(.seasonChange)
+        while failing.writer.writeCount == 0 {
+            await Task.yield()
+        }
+        failing.writer.failWrites(false)
+        failing.play(5)
+        failing.coordinator.request(.leavingForeground)
+        await failing.coordinator.waitUntilIdle()
+        #expect(failing.results == [.saved(failing.clock.now())])
     }
 
     @Test("the interval saves after five minutes and not before")
@@ -145,8 +192,10 @@ struct AutosaveTests {
     func coalescing() async throws {
         let harness = AutosaveHarness()
         harness.writer.delay = 0.05
+        harness.clock.advance(120)
         harness.coordinator.request(.seasonChange)
         harness.play(2)
+        harness.clock.advance(120)
         harness.coordinator.request(.seasonChange)
         harness.coordinator.request(.interval)
         harness.coordinator.request(.seasonChange)
@@ -171,6 +220,7 @@ struct AutosaveTests {
         let harness = AutosaveHarness()
         harness.coordinator.request(.leavingForeground)
         harness.coordinator.request(.leavingForeground)
+        harness.clock.advance(120)
         harness.coordinator.request(.seasonChange)
         await harness.coordinator.waitUntilIdle()
         #expect(harness.writer.writeCount == 1)
@@ -186,6 +236,7 @@ struct AutosaveTests {
         #expect(!AutosavePolicy.allows(bankrupt))
         let broke = AutosaveHarness(world: bankrupt)
         broke.coordinator.request(.leavingForeground)
+        broke.clock.advance(120)
         broke.coordinator.request(.seasonChange)
         await broke.coordinator.waitUntilIdle()
         #expect(broke.writer.writeCount == 0)
@@ -200,6 +251,7 @@ struct AutosaveTests {
     func stopped() async {
         let harness = AutosaveHarness()
         harness.coordinator.stop()
+        harness.clock.advance(120)
         harness.coordinator.request(.leavingForeground)
         harness.coordinator.request(.seasonChange)
         await harness.coordinator.waitUntilIdle()
@@ -213,6 +265,7 @@ struct AutosaveTests {
         let before = try harness.writer.read(from: harness.store.url(for: harness.gameID))
         harness.play(4)
         harness.writer.failWrites(true)
+        harness.clock.advance(120)
         harness.coordinator.request(.seasonChange)
         await harness.coordinator.waitUntilIdle()
         guard case .failed = harness.results.last else {
@@ -222,6 +275,7 @@ struct AutosaveTests {
         #expect(try harness.writer.read(from: harness.store.url(for: harness.gameID)) == before)
         // The next trigger tries again.
         harness.writer.failWrites(false)
+        harness.clock.advance(120)
         harness.coordinator.request(.seasonChange)
         await harness.coordinator.waitUntilIdle()
         #expect(try harness.store.load(gameID: harness.gameID).tickCount == 9)

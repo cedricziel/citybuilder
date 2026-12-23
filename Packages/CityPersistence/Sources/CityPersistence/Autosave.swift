@@ -44,6 +44,9 @@ public enum AutosavePolicy {
 @MainActor
 public final class AutosaveCoordinator {
     public static let defaultInterval: TimeInterval = 300
+    /// A season lasts a minute at normal speed; saving at every second one
+    /// keeps the backup old enough to be worth going back to.
+    public static let seasonGap: TimeInterval = 120
 
     public let gameID: UUID
     public private(set) var lastSavedAt: Date?
@@ -57,6 +60,8 @@ public final class AutosaveCoordinator {
 
     private var lastAttempt: Date
     private var lastSavedTick: UInt64?
+    /// The newest snapshot whose outcome was recorded.
+    private var lastRecorded: SaveTicket?
     private var inFlight: Task<Void, Never>?
     private var hasPending = false
     private var isStopped = false
@@ -88,6 +93,7 @@ public final class AutosaveCoordinator {
 
     public func request(_ trigger: AutosaveTrigger) {
         guard !isStopped else { return }
+        if trigger == .seasonChange, clock.now().timeIntervalSince(lastAttempt) < Self.seasonGap { return }
         if trigger == .leavingForeground {
             writeNow()
         } else if inFlight != nil {
@@ -109,52 +115,67 @@ public final class AutosaveCoordinator {
         }
     }
 
-    private func snapshot() -> (world: World, date: Date)? {
+    private struct Snapshot: Sendable {
+        let world: World
+        let date: Date
+        let ticket: SaveTicket
+    }
+
+    private func snapshot() -> Snapshot? {
         guard let world = worldProvider(), AutosavePolicy.allows(world), world.tickCount != lastSavedTick else { return nil }
         lastAttempt = clock.now()
-        return (world, lastAttempt)
+        return Snapshot(world: world, date: lastAttempt, ticket: store.takeTicket())
+    }
+
+    /// Writes `snapshot`; false when a newer one is already on disk.
+    private nonisolated static func write(_ snapshot: Snapshot, to store: SaveStore, gameID: UUID) -> Result<Bool, Error> {
+        Result { try store.autosave(snapshot.world, gameID: gameID, at: snapshot.date, ticket: snapshot.ticket) }
     }
 
     private func startWrite() {
-        guard let (world, date) = snapshot() else { return }
+        guard let snapshot = snapshot() else { return }
         let store = store, gameID = gameID, queue = queue
         inFlight = Task { [weak self] in
-            let outcome: Result<Void, Error> = await withCheckedContinuation { continuation in
+            let outcome: Result<Bool, Error> = await withCheckedContinuation { continuation in
                 queue.async {
-                    continuation.resume(returning: Result { _ = try store.autosave(world, gameID: gameID, at: date) })
+                    continuation.resume(returning: Self.write(snapshot, to: store, gameID: gameID))
                 }
             }
-            self?.finish(outcome, tick: world.tickCount, date: date)
+            self?.finish(outcome, of: snapshot)
         }
     }
 
     private func writeNow() {
-        guard let (world, date) = snapshot() else { return }
+        guard let snapshot = snapshot() else { return }
         let store = store, gameID = gameID
-        let outcome = queue.sync { Result<Void, Error> { try store.autosave(world, gameID: gameID, at: date) } }
+        let outcome = queue.sync { Self.write(snapshot, to: store, gameID: gameID) }
         hasPending = false
-        record(outcome, tick: world.tickCount, date: date)
+        record(outcome, of: snapshot)
     }
 
-    private func finish(_ outcome: Result<Void, Error>, tick: UInt64, date: Date) {
+    private func finish(_ outcome: Result<Bool, Error>, of snapshot: Snapshot) {
         inFlight = nil
-        record(outcome, tick: tick, date: date)
+        record(outcome, of: snapshot)
         if hasPending {
             hasPending = false
             startWrite()
         }
     }
 
-    private func record(_ outcome: Result<Void, Error>, tick: UInt64, date: Date) {
+    /// Results arrive out of order when a write made while leaving the
+    /// foreground overtakes a running one, so an older one says nothing.
+    private func record(_ outcome: Result<Bool, Error>, of snapshot: Snapshot) {
+        if let lastRecorded, snapshot.ticket < lastRecorded { return }
         switch outcome {
-        case .success:
-            if lastSavedTick.map({ tick >= $0 }) ?? true {
-                lastSavedTick = tick
-            }
-            lastSavedAt = date
-            onResult(.saved(date))
+        case .success(false):
+            return
+        case .success(true):
+            lastSavedTick = snapshot.world.tickCount
+            lastSavedAt = snapshot.date
+            onResult(.saved(snapshot.date))
         case let .failure(error):
             onResult(.failed("\(error)"))
         }
+        lastRecorded = snapshot.ticket
     }
 }
