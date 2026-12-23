@@ -245,7 +245,7 @@ struct AutosaveTests {
     }
 
     @Test("ending a game writes its last state")
-    func endWrites() async throws {
+    func endWrites() throws {
         let harness = AutosaveHarness()
         harness.coordinator.end()
         #expect(try harness.store.load(gameID: harness.gameID).tickCount == 5)
