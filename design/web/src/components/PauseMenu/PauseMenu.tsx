@@ -13,6 +13,8 @@ export interface PauseMenuProps {
   actions?: PauseAction[];
   /** Transient feedback under the rows, e.g. "Saved." (cleared after 2 s in the app). */
   status?: string;
+  /** Caption under the status once the game has autosaved, e.g. "Autosaved 2 minutes ago". */
+  autosaved?: string;
   width?: number;
   onAction?: (label: string) => void;
 }
@@ -25,7 +27,7 @@ export const defaultPauseActions: PauseAction[] = [
 ];
 
 /** The modal pause sheet: "Game Paused" over full-width tinted action rows. */
-export function PauseMenu({ actions = defaultPauseActions, status, width, onAction }: PauseMenuProps) {
+export function PauseMenu({ actions = defaultPauseActions, status, autosaved, width, onAction }: PauseMenuProps) {
   return (
     <Sheet doneLabel={null} background="plain" width={width} style={{ minHeight: 320 }}>
       <div className="cb-pause">
@@ -46,6 +48,7 @@ export function PauseMenu({ actions = defaultPauseActions, status, width, onActi
           ))}
         </div>
         {status ? <div className="cb-pause__status">{status}</div> : null}
+        {autosaved ? <div className="cb-pause__status">{autosaved}</div> : null}
       </div>
     </Sheet>
   );
