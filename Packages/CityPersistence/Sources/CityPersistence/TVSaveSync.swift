@@ -23,9 +23,10 @@ public struct TVLaunchSyncResult: Equatable, Sendable {
 /// active. At launch, games that exist only in iCloud are downloaded and
 /// games that exist only on this device are uploaded.
 ///
-/// Every Apple TV on an account shares one game ID, so an upload never
-/// replaces a newer iCloud copy: that game is reported as a conflict and
-/// stays pending until the player resolves it. Sync passes run one at a
+/// Apple TVs on an account can write the same game (the legacy slot, or one
+/// restored from iCloud), so an upload never replaces a newer iCloud copy:
+/// that game is reported as a conflict and stays pending until the player
+/// resolves it. Sync passes run one at a
 /// time, in call order, and every CloudKit call gives up after
 /// `callTimeout`.
 /// Spec: `icloud-sync` / Apple TV keeps saves in iCloud.

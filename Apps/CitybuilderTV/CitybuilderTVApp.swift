@@ -13,7 +13,6 @@ struct CitybuilderTVApp: App {
     private let autosave: AutosaveHub
     private let campaignProgress = CampaignProgressStore.make()
     @Environment(\.scenePhase) private var scenePhase
-    private static let defaultGameID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
 
     init() {
         Language.adoptAtLaunch()
@@ -22,7 +21,7 @@ struct CitybuilderTVApp: App {
         let saveSync = Self.makeSaveSync(store: saveStore)
         self.saveSync = saveSync
         autosave = AutosaveHub(
-            store: saveStore, gameID: Self.defaultGameID, isEnabled: AutosaveHub.isEnabledForLaunch,
+            store: saveStore, isEnabled: AutosaveHub.isEnabledForLaunch,
             didSave: { gameID in Task { await saveSync.didSave(gameID: gameID) } }
         )
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
@@ -127,8 +126,9 @@ struct CitybuilderTVApp: App {
                     PauseMenuConfig(
                         platform: .tvOS,
                         onSaveGame: { [saveStore, saveSync, session] in
-                            try saveStore.save(session.world, gameID: Self.defaultGameID)
-                            Task { await saveSync.didSave(gameID: Self.defaultGameID) }
+                            let gameID = session.gameID
+                            try saveStore.save(session.world, gameID: gameID)
+                            Task { await saveSync.didSave(gameID: gameID) }
                         }
                     )
                 },

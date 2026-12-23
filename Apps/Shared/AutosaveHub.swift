@@ -8,7 +8,6 @@ import Foundation
 @MainActor
 final class AutosaveHub {
     private let store: SaveStore
-    private let gameID: UUID
     private let isEnabled: Bool
     private let didSave: @MainActor (UUID) -> Void
     private var coordinator: AutosaveCoordinator?
@@ -16,9 +15,8 @@ final class AutosaveHub {
     /// `isEnabled` is false for UI-test and screenshot launches, whose seeded
     /// worlds must never reach a save slot. `didSave` runs after every
     /// autosave (Apple TV uploads it to iCloud).
-    init(store: SaveStore, gameID: UUID, isEnabled: Bool = true, didSave: @escaping @MainActor (UUID) -> Void = { _ in }) {
+    init(store: SaveStore, isEnabled: Bool = true, didSave: @escaping @MainActor (UUID) -> Void = { _ in }) {
         self.store = store
-        self.gameID = gameID
         self.isEnabled = isEnabled
         self.didSave = didSave
     }
@@ -30,12 +28,12 @@ final class AutosaveHub {
         guard isEnabled else { return }
         let coordinator = AutosaveCoordinator(
             store: store,
-            gameProvider: { [weak session, gameID] in session.map { (gameID, $0.world) } },
-            onResult: { [weak session, didSave, gameID] result in
+            gameProvider: { [weak session] in session.map { ($0.gameID, $0.world) } },
+            onResult: { [weak session, didSave] result in
                 switch result {
                 case let .saved(date):
                     session?.lastAutosave = date
-                    didSave(gameID)
+                    if let session { didSave(session.gameID) }
                 case .failed:
                     session?.noteAutosaveFailed()
                 }

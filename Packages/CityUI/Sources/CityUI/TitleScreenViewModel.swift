@@ -187,18 +187,24 @@ public final class TitleScreenViewModel {
     public func continueRequested() {
         UISounds.play(.tap)
         guard !isPreparingCloudSaves, let summary = mostRecentSave else { return }
+        loadFailure = open(gameID: summary.gameID)
+    }
+
+    /// Opens a save as the town it is, so saving writes back to it. Returns
+    /// why it could not be loaded.
+    func open(gameID: UUID) -> SaveLoadFailure? {
         let world: World
         do {
-            world = try saveStore.load(gameID: summary.gameID)
+            world = try saveStore.load(gameID: gameID)
         } catch {
-            let failure = SaveLoadFailure(gameID: summary.gameID, reason: String(describing: error))
+            let failure = SaveLoadFailure(gameID: gameID, reason: String(describing: error))
             Self.logger.error(
-                "Continue failed to load save \(failure.gameID, privacy: .public): \(failure.reason, privacy: .public)"
+                "Failed to load save \(failure.gameID, privacy: .public): \(failure.reason, privacy: .public)"
             )
-            loadFailure = failure
-            return
+            return failure
         }
-        commit(world: world)
+        commit(world: world, gameID: gameID)
+        return nil
     }
 
     public func dismissLoadFailure() {
@@ -282,10 +288,12 @@ public final class TitleScreenViewModel {
         committedSession?.applyTestTool(fromArguments: arguments)
     }
 
-    public func commit(world: World, isNewGame: Bool = false) {
+    /// Only opening a save passes `gameID`; every other commit is a new town.
+    public func commit(world: World, isNewGame: Bool = false, gameID: UUID? = nil) {
         // End the old game before the factory starts the new one's sounds.
         committedSession?.end()
         let session = sessionFactory(world)
+        if let gameID { session.gameID = gameID }
         session.offersPinchHint = isNewGame
         session.campaignProgress = campaignProgress
         session.onChapterAction = { [weak self, weak session] action in

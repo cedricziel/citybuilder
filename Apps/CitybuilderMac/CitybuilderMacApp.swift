@@ -18,13 +18,11 @@ struct CitybuilderMacApp: App {
     private let campaignProgress = CampaignProgressStore.make()
     @Environment(\.scenePhase) private var scenePhase
     private let autosave: AutosaveHub
-    /// Stable slot used by Continue + pause-menu Save. Spec
-    /// `add-title-screen-and-new-game` design D6.
-    private static let defaultGameID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
 
     init() {
         Language.adoptAtLaunch()
-        autosave = AutosaveHub(store: saveStore, gameID: Self.defaultGameID, isEnabled: AutosaveHub.isEnabledForLaunch)
+        saveStore.adoptLegacySave()
+        autosave = AutosaveHub(store: saveStore, isEnabled: AutosaveHub.isEnabledForLaunch)
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
         self.audio = audio
         self.fullscreenTracker = MacFullscreenTracker()
@@ -89,10 +87,7 @@ struct CitybuilderMacApp: App {
     var body: some Scene {
         WindowGroup {
             TitleScreenHost(
-                saveStore: SaveStoreFacadeAdapter(
-                    store: saveStore,
-                    defaultGameID: Self.defaultGameID
-                ),
+                saveStore: SaveStoreFacadeAdapter(store: saveStore),
                 sessionFactory: { [audio, autosave] world in
                     let session = GameSession(
                         world: Self.uiTestWorld(replacing: world),
@@ -120,7 +115,7 @@ struct CitybuilderMacApp: App {
                     PauseMenuConfig(
                         platform: .mac,
                         onSaveGame: { [saveStore, session] in
-                            try saveStore.save(session.world, gameID: Self.defaultGameID)
+                            try saveStore.save(session.world, gameID: session.gameID)
                         },
                         onQuit: {
                             autosave.stopForQuit()
@@ -214,7 +209,6 @@ private struct TitleSettingsSheet: View {
 /// without leaking the persistence type into CityUI.
 private struct SaveStoreFacadeAdapter: SaveStoreFacade {
     let store: SaveStore
-    let defaultGameID: UUID
 
     func mostRecentSave() throws -> SaveSummary? {
         guard let meta = try store.mostRecentSave() else { return nil }
