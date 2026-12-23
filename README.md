@@ -34,7 +34,7 @@ one there, update this table too.
 
 Two limits:
 
-- The Homebrew pins (libimagequant, jpeg-turbo, XcodeGen) check a
+- The Homebrew pins (libimagequant, jpeg-turbo) check a
   digest; they can't install an older version. When a runner image's
   Homebrew moves a formula on, CI fails at the install step instead of
   quietly using the new version. Bump the version and digests in the
