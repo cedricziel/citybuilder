@@ -326,7 +326,7 @@ Goods icons are hand-authored SVG on a 24-point grid, drawn by
    `Packages/CityCore/Sources/CityCore/Goods.swift` with the matching
    raw value. The HUD reads icons via `GoodIconLoader.image(for:)`,
    which maps `good.rawValue` → `Bundle.main.url(forResource:
-"good-<rawValue>", withExtension: "png")`.
+   "good-<rawValue>", withExtension: "png")`.
 
 ## Material costs
 
@@ -334,16 +334,16 @@ Every building (except road and town center) declares a `materialCost: [Good: In
 
 The starter loop:
 
-| Building       | Material cost                 |
-| -------------- | ----------------------------- |
+| Building       | Material cost           |
+| -------------- | ----------------------- |
 | Town Center    | free (player starts with one) |
-| Road           | free                          |
-| Lumberjack Hut | 2 wood                        |
-| Sawmill        | 4 wood + 1 plank              |
-| Warehouse      | 2 wood + 6 planks             |
-| House          | 4 planks                      |
-| Port           | 8 wood + 6 planks             |
-| Shipyard       | 12 wood + 8 planks            |
+| Road           | free                    |
+| Lumberjack Hut | 2 wood                  |
+| Sawmill        | 4 wood + 1 plank        |
+| Warehouse      | 2 wood + 6 planks       |
+| House          | 4 planks                |
+| Port           | 8 wood + 6 planks       |
+| Shipyard       | 12 wood + 8 planks      |
 
 World-gen seeds each island's town center with **4 wood + 2 planks** — enough to place exactly one lumberjack hut (2 wood) and start the chain. Tune the recipe numbers in `BuildingCatalog.specs` for a one-commit balance pass.
 
