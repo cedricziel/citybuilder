@@ -440,6 +440,39 @@ The renderer's `InputTranslator` SHALL expose `longPressIntent(atScreenPoint:map
 - **WHEN** the iOS scene's long-press recognizer fires its `.began` event inside the map bounds
 - **THEN** the scene's intent sink receives exactly one `.longPressTile(coord)` intent at the tile under the touch-down point
 
+### Requirement: Touches within the slop are taps
+
+On iOS, a finger that stays under 10 points from where it landed SHALL count as a tap at the touch-down point. The distance is measured on screen, so it is the same at every zoom. Past 10 points the touch SHALL no longer tap: it pans the camera, or paints from the touch-down tile under a road or demolish tool. A pan MUST NOT jump by the 10 points. A second finger or a cancelled touch MUST end the stroke: it sends no tap and paints nothing more. The Mac and Apple TV are not affected.
+
+#### Scenario: A wobbling finger taps
+
+- **WHEN** a finger lands on tile `(2, 3)`, moves 8 points and lifts
+- **THEN** the only intent is `.tapTile` for `(2, 3)`
+
+#### Scenario: A road swipe starts where the finger landed
+
+- **WHEN** the road tool is armed and a finger rests on a tile for 0.6 s, then swipes
+- **THEN** the road starts at that tile, follows the whole swipe and no tile menu opens
+
+#### Scenario: A pan does not jump
+
+- **WHEN** a one-finger drag pans the camera and has moved 12 points
+- **THEN** the camera has moved by 2 points
+
+#### Scenario: A pinch that starts as one finger
+
+- **WHEN** a finger lands, moves under 10 points and a second finger lands
+- **THEN** lifting the fingers places and demolishes nothing
+
+### Requirement: Long-press begins only while inspecting
+
+On iOS, the long-press recognizer SHALL begin only while the Inspect tool is armed. Under any other tool it MUST refuse to begin rather than ignore the press, so the touch stays with the scene.
+
+#### Scenario: Holding with a build tool armed
+
+- **WHEN** a build or demolish tool is armed and a finger rests for longer than 0.4 s
+- **THEN** no long-press begins, and the finger still taps or paints
+
 ### Requirement: Placement-confirmation intents
 
 The `Intent` enum SHALL include `.confirmPlacement`, `.cancelPlacement`, and `.nudgePlacement(direction: IsoDirection)` cases. They name the pending-placement state machine's transitions: confirm enqueues a `.place` command at the pending anchor and clears pending state, cancel clears pending state without enqueuing, nudge moves the pending anchor one tile along the direction's `tileOffset`. The renderer never emits these three intents (the placement HUD is SwiftUI and calls `GameSession.confirmPendingPlacement()`, `cancelPendingPlacement()` and `nudgePendingPlacement(_:)` directly), so the app shells ignore them. `GameSession` mirrors `IsoDirection` as `NudgeDirection` because CityUI does not depend on CityRender2D. The transitions MUST be platform-neutral so headless tests and the CLI can drive the flow.
