@@ -25,6 +25,9 @@ private final class ProbeWriter: FileWriter, @unchecked Sendable {
     private var running = 0
     private(set) var maxConcurrent = 0
     var delay: TimeInterval = 0
+    /// Holds the first write until another one finishes, or a second passes.
+    var holdsFirstWrite = false
+    private let laterWrite = DispatchSemaphore(value: 0)
 
     var writeCount: Int {
         lock.withLock { writes }
@@ -43,8 +46,11 @@ private final class ProbeWriter: FileWriter, @unchecked Sendable {
         }
         defer { lock.withLock { running -= 1 } }
         if delay > 0 { Thread.sleep(forTimeInterval: delay) }
+        let isFirst = holdsFirstWrite && writeCount == 1
+        if isFirst { _ = laterWrite.wait(timeout: .now() + 1) }
         if shouldFail { throw NSError(domain: "fault", code: 1) }
         try disk.write(data, to: url)
+        if holdsFirstWrite, !isFirst { laterWrite.signal() }
     }
 
     func read(from url: URL) throws -> Data {
@@ -86,7 +92,7 @@ private final class AutosaveHarness {
     let clock = FakeClock()
     let writer = ProbeWriter()
     let store: SaveStore
-    let gameID = UUID()
+    var gameID = UUID()
     var world: World?
     var results: [AutosaveResult] = []
     var coordinator: AutosaveCoordinator!
@@ -95,8 +101,8 @@ private final class AutosaveHarness {
         store = SaveStore(baseDirectory: tempDirectory(), writer: writer)
         self.world = world
         coordinator = AutosaveCoordinator(
-            store: store, gameID: gameID, clock: clock, interval: 300,
-            worldProvider: { [unowned self] in self.world },
+            store: store, clock: clock, interval: 300,
+            gameProvider: { [unowned self] in self.world.map { (self.gameID, $0) } },
             onResult: { [unowned self] in results.append($0) }
         )
     }
@@ -167,6 +173,93 @@ struct AutosaveTests {
         failing.coordinator.request(.leavingForeground)
         await failing.coordinator.waitUntilIdle()
         #expect(failing.results == [.saved(failing.clock.now())])
+    }
+
+    @Test("the coordinator saves to the ID the session has at snapshot time")
+    func readsIDAtSnapshot() throws {
+        let harness = AutosaveHarness()
+        let attached = harness.gameID
+        harness.gameID = UUID()
+        harness.coordinator.request(.leavingForeground)
+        #expect(!harness.store.exists(gameID: attached))
+        #expect(try harness.store.load(gameID: harness.gameID).tickCount == 5)
+    }
+
+    @Test("save A, start B, autosave B twice: A still loads unchanged")
+    func otherGameUntouched() throws {
+        let harness = AutosaveHarness()
+        let townA = harness.gameID
+        let worldA = try #require(harness.world)
+        harness.coordinator.request(.leavingForeground)
+        harness.gameID = UUID()
+        harness.world = World.newGame(layout: .singleIsland, seed: 7)
+        harness.play(3)
+        harness.coordinator.request(.leavingForeground)
+        harness.play(3)
+        harness.coordinator.request(.leavingForeground)
+        #expect(try harness.store.load(gameID: townA) == worldA)
+        #expect(try harness.store.load(gameID: harness.gameID).tickCount == 6)
+    }
+
+    @Test("an older snapshot never replaces a newer save of the same game")
+    func manualSaveOutlastsHeldAutosave() async throws {
+        let harness = AutosaveHarness()
+        harness.writer.holdsFirstWrite = true
+        harness.clock.advance(120)
+        harness.coordinator.request(.seasonChange)
+        while harness.writer.writeCount == 0 {
+            await Task.yield()
+        }
+        harness.play(20)
+        try harness.coordinator.save(#require(harness.world), gameID: harness.gameID)
+        await harness.coordinator.waitUntilIdle()
+        #expect(try harness.store.load(gameID: harness.gameID).tickCount == 25)
+    }
+
+    @Test("a manual save counts as the last save, so the next trigger on the same tick writes nothing")
+    func manualSaveCounts() async throws {
+        let harness = AutosaveHarness()
+        harness.clock.advance(120)
+        try harness.coordinator.save(#require(harness.world), gameID: harness.gameID)
+        #expect(harness.coordinator.lastSavedAt == harness.clock.now())
+        harness.coordinator.request(.leavingForeground)
+        #expect(harness.writer.writeCount == 1)
+        // The season gap counts from it too.
+        harness.play(5)
+        harness.clock.advance(119)
+        harness.coordinator.request(.seasonChange)
+        await harness.coordinator.waitUntilIdle()
+        #expect(harness.writer.writeCount == 1)
+    }
+
+    @Test("a manual save writes a town the policy would skip, and throws when it fails")
+    func manualSaveAlwaysWrites() throws {
+        let harness = AutosaveHarness(world: World.newGame())
+        try harness.coordinator.save(#require(harness.world), gameID: harness.gameID)
+        #expect(try harness.store.load(gameID: harness.gameID).tickCount == 0)
+        harness.writer.failWrites(true)
+        #expect(throws: SaveError.self) {
+            try harness.coordinator.save(World.newGame(), gameID: harness.gameID)
+        }
+        #expect(harness.results.isEmpty)
+    }
+
+    @Test("ending a game writes its last state")
+    func endWrites() async throws {
+        let harness = AutosaveHarness()
+        harness.coordinator.end()
+        #expect(try harness.store.load(gameID: harness.gameID).tickCount == 5)
+        harness.play(5)
+        harness.coordinator.request(.leavingForeground)
+        #expect(try harness.store.load(gameID: harness.gameID).tickCount == 5)
+    }
+
+    @Test("ending a game just saved by hand writes nothing, so the backup stays")
+    func endAfterManualSave() throws {
+        let harness = AutosaveHarness()
+        try harness.coordinator.save(#require(harness.world), gameID: harness.gameID)
+        harness.coordinator.end()
+        #expect(harness.writer.writeCount == 1)
     }
 
     @Test("the interval saves after five minutes and not before")

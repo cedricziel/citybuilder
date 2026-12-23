@@ -30,8 +30,7 @@ final class AutosaveHub {
         guard isEnabled else { return }
         let coordinator = AutosaveCoordinator(
             store: store,
-            gameID: gameID,
-            worldProvider: { [weak session] in session?.world },
+            gameProvider: { [weak session, gameID] in session.map { (gameID, $0.world) } },
             onResult: { [weak session, didSave, gameID] result in
                 switch result {
                 case let .saved(date):

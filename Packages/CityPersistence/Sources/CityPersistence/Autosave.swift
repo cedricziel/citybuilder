@@ -36,11 +36,11 @@ public enum AutosavePolicy {
     }
 }
 
-/// Autosaves one game into its slot. Takes the snapshot on the main actor,
-/// then encodes and writes on a serial queue, so the game never waits for the
-/// disk. Triggers that arrive while a write runs coalesce into one more write
-/// with a fresh snapshot afterwards. Leaving the foreground writes before it
-/// returns.
+/// Autosaves the session's game into its own save. Takes the snapshot on the
+/// main actor, then encodes and writes on a serial queue, so the game never
+/// waits for the disk. Triggers that arrive while a write runs coalesce into
+/// one more write with a fresh snapshot afterwards. Leaving the foreground
+/// writes before it returns.
 @MainActor
 public final class AutosaveCoordinator {
     public static let defaultInterval: TimeInterval = 300
@@ -48,39 +48,39 @@ public final class AutosaveCoordinator {
     /// keeps the backup old enough to be worth going back to.
     public static let seasonGap: TimeInterval = 120
 
-    public let gameID: UUID
+    public typealias Game = (gameID: UUID, world: World)
+
     public private(set) var lastSavedAt: Date?
 
     private let store: SaveStore
     private let clock: any AutosaveClock
     private let interval: TimeInterval
-    private let worldProvider: @MainActor () -> World?
+    private let gameProvider: @MainActor () -> Game?
     private let onResult: @MainActor (AutosaveResult) -> Void
     private let queue = DispatchQueue(label: "citybuilder.autosave", qos: .utility)
 
     private var lastAttempt: Date
-    private var lastSavedTick: UInt64?
+    private var lastSaved: (gameID: UUID, tick: UInt64)?
     /// The newest snapshot whose outcome was recorded.
     private var lastRecorded: SaveTicket?
     private var inFlight: Task<Void, Never>?
     private var hasPending = false
     private var isStopped = false
 
-    /// `worldProvider` returns the world as it stands now, or nil when there
-    /// is nothing to save (the game ended or is not a real game).
+    /// `gameProvider` returns the game as it stands now, or nil when there is
+    /// nothing to save. Its ID is read with each snapshot, because a loaded
+    /// session gets its ID only after the coordinator is attached.
     public init(
         store: SaveStore,
-        gameID: UUID,
         clock: any AutosaveClock = SystemAutosaveClock(),
         interval: TimeInterval = AutosaveCoordinator.defaultInterval,
-        worldProvider: @escaping @MainActor () -> World?,
+        gameProvider: @escaping @MainActor () -> Game?,
         onResult: @escaping @MainActor (AutosaveResult) -> Void = { _ in }
     ) {
         self.store = store
-        self.gameID = gameID
         self.clock = clock
         self.interval = interval
-        self.worldProvider = worldProvider
+        self.gameProvider = gameProvider
         self.onResult = onResult
         lastAttempt = clock.now()
     }
@@ -103,7 +103,22 @@ public final class AutosaveCoordinator {
         }
     }
 
-    /// The game is over for this coordinator; later triggers do nothing.
+    /// The player saves by hand: written before returning, whatever the
+    /// town's state, and counted as the last save. The caller reports the
+    /// outcome, so `onResult` is not called.
+    public func save(_ world: World, gameID: UUID) throws {
+        let snapshot = take((gameID, world))
+        try store.save(world, gameID: gameID, at: snapshot.date, ticket: snapshot.ticket)
+        note(snapshot)
+    }
+
+    /// The player leaves the game: writes its last state, then stops.
+    public func end() {
+        request(.leavingForeground)
+        stop()
+    }
+
+    /// Later triggers do nothing.
     public func stop() {
         isStopped = true
     }
@@ -116,29 +131,36 @@ public final class AutosaveCoordinator {
     }
 
     private struct Snapshot: Sendable {
+        let gameID: UUID
         let world: World
         let date: Date
         let ticket: SaveTicket
     }
 
+    /// The game to autosave now, or nil when it may not or need not be saved.
     private func snapshot() -> Snapshot? {
-        guard let world = worldProvider(), AutosavePolicy.allows(world), world.tickCount != lastSavedTick else { return nil }
+        guard let game = gameProvider(), AutosavePolicy.allows(game.world) else { return nil }
+        if let lastSaved, lastSaved == (game.gameID, game.world.tickCount) { return nil }
+        return take(game)
+    }
+
+    private func take(_ game: Game) -> Snapshot {
         lastAttempt = clock.now()
-        return Snapshot(world: world, date: lastAttempt, ticket: store.takeTicket())
+        return Snapshot(gameID: game.gameID, world: game.world, date: lastAttempt, ticket: store.takeTicket())
     }
 
     /// Writes `snapshot`; false when a newer one is already on disk.
-    private nonisolated static func write(_ snapshot: Snapshot, to store: SaveStore, gameID: UUID) -> Result<Bool, Error> {
-        Result { try store.autosave(snapshot.world, gameID: gameID, at: snapshot.date, ticket: snapshot.ticket) }
+    private nonisolated static func write(_ snapshot: Snapshot, to store: SaveStore) -> Result<Bool, Error> {
+        Result { try store.autosave(snapshot.world, gameID: snapshot.gameID, at: snapshot.date, ticket: snapshot.ticket) }
     }
 
     private func startWrite() {
         guard let snapshot = snapshot() else { return }
-        let store = store, gameID = gameID, queue = queue
+        let store = store, queue = queue
         inFlight = Task { [weak self] in
             let outcome: Result<Bool, Error> = await withCheckedContinuation { continuation in
                 queue.async {
-                    continuation.resume(returning: Self.write(snapshot, to: store, gameID: gameID))
+                    continuation.resume(returning: Self.write(snapshot, to: store))
                 }
             }
             self?.finish(outcome, of: snapshot)
@@ -147,8 +169,8 @@ public final class AutosaveCoordinator {
 
     private func writeNow() {
         guard let snapshot = snapshot() else { return }
-        let store = store, gameID = gameID
-        let outcome = queue.sync { Self.write(snapshot, to: store, gameID: gameID) }
+        let store = store
+        let outcome = queue.sync { Self.write(snapshot, to: store) }
         hasPending = false
         record(outcome, of: snapshot)
     }
@@ -170,12 +192,17 @@ public final class AutosaveCoordinator {
         case .success(false):
             return
         case .success(true):
-            lastSavedTick = snapshot.world.tickCount
-            lastSavedAt = snapshot.date
+            note(snapshot)
             onResult(.saved(snapshot.date))
         case let .failure(error):
+            lastRecorded = snapshot.ticket
             onResult(.failed("\(error)"))
         }
+    }
+
+    private func note(_ snapshot: Snapshot) {
+        lastSaved = (snapshot.gameID, snapshot.world.tickCount)
+        lastSavedAt = snapshot.date
         lastRecorded = snapshot.ticket
     }
 }
