@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-mvp-foundation. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Single-currency money balance
 The player SHALL have one money balance represented as a 64-bit signed integer. All in-game currency operations MUST update this single balance.
 
@@ -156,3 +158,17 @@ A scripted town SHALL stay solvent on Normal when it trades at its own town cent
 - **WHEN** such a town plays archipelago seeds 0 to 29 on Normal for 4,000 ticks, once without trading at its market and once with it
 - **THEN** no more of the 30 games with the market end in bankruptcy than without it
 - **AND** the games with the market end with no fewer residents in all than those without it
+
+### Requirement: Demolishing refunds half the build cost
+
+Demolishing one of the player's standing buildings, finished or still under construction, SHALL credit the player half the building's price, rounded down. Ruins and a burning building SHALL refund nothing: clearing them costs a fee instead. Materials SHALL NOT be refunded.
+
+#### Scenario: Demolishing a building refunds half its cost
+
+- **WHEN** the player demolishes their operational sawmill ($120) and then a house ($50) still under construction, starting from $1,000
+- **THEN** the balance is $1,060 after the sawmill and $1,085 after the house
+
+#### Scenario: Ruins and burning buildings refund nothing
+
+- **WHEN** the refund is computed for a house, a road, a burning house and ruins
+- **THEN** it is $25, $2, $0 and $0

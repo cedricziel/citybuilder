@@ -129,6 +129,11 @@ A house at full capacity SHALL move up one tier once, for 120 consecutive ticks,
 - **WHEN** a full citizen house is served by a town center holding every merchant need but tools, and a warehouse on its road holds tools, for 120 ticks
 - **THEN** it stays citizens
 
+#### Scenario: Merchants without cloth decline to citizens
+
+- **WHEN** Weaving is researched and a merchant house with 8 residents has no cloth in its stock or on the way for its grace of consumption intervals and then for 120 ticks while its other needs are met
+- **THEN** the house becomes citizens and its population is at most 6
+
 ### Requirement: Merchants consume tools
 
 Merchant houses SHALL consume 1 tools per 8 residents (rounded up) each consumption interval, from their house stock like their other needs.
