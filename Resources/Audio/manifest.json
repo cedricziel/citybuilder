@@ -10,21 +10,21 @@
     },
     {
       "path": "ui/place-thunk.caf",
-      "title": "A mallet driving a peg",
+      "title": "A beam dropped into its footing",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
     },
     {
       "path": "construction/chime.caf",
-      "title": "Two small bells: work finished",
+      "title": "Two hammer taps and a small bell",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
     },
     {
       "path": "economy/coin.caf",
-      "title": "A coin set down",
+      "title": "Coins into a purse",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
@@ -52,7 +52,7 @@
     },
     {
       "path": "sfx/carrier-clink.caf",
-      "title": "Carrier sets goods down",
+      "title": "A crate set down",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
@@ -66,7 +66,7 @@
     },
     {
       "path": "loop/fields.caf",
-      "title": "Fields: wind in the crops and a sickle",
+      "title": "Fields: gusts, a scythe and a hoe",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
@@ -314,6 +314,76 @@
       "title": "Lanterns on the Quay (original, generated in-repo)",
       "author": "Citybuilder original score",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio/music",
+      "license": "CC0"
+    },
+    {
+      "path": "sfx/goods-sack.caf",
+      "title": "A sack set down",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
+      "license": "CC0"
+    },
+    {
+      "path": "sfx/goods-basket.caf",
+      "title": "A basket set down",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
+      "license": "CC0"
+    },
+    {
+      "path": "sfx/goods-barrel.caf",
+      "title": "A small barrel set down",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
+      "license": "CC0"
+    },
+    {
+      "path": "ui/place-thunk-2.caf",
+      "title": "A beam dropped into its footing",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
+      "license": "CC0"
+    },
+    {
+      "path": "ui/place-thunk-3.caf",
+      "title": "A beam dropped into its footing",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
+      "license": "CC0"
+    },
+    {
+      "path": "construction/chime-2.caf",
+      "title": "Two hammer taps and a small bell",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
+      "license": "CC0"
+    },
+    {
+      "path": "construction/chime-3.caf",
+      "title": "Two hammer taps and a small bell",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
+      "license": "CC0"
+    },
+    {
+      "path": "economy/coin-2.caf",
+      "title": "Coins into a purse",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
+      "license": "CC0"
+    },
+    {
+      "path": "economy/coin-3.caf",
+      "title": "Coins into a purse",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
+      "license": "CC0"
+    },
+    {
+      "path": "sfx/fire-alarm.caf",
+      "title": "A handbell rung for a fire",
+      "author": "Citybuilder sound generator",
+      "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
     }
   ]

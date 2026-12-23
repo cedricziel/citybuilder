@@ -76,31 +76,49 @@
       { "file": "sfx/coins-3.caf", "bus": "sfx", "volume": 0.6 }
     ],
     "buildingPlaced": [
-      { "file": "ui/place-thunk.caf", "bus": "sfx", "volume": 0.9 }
+      { "file": "ui/place-thunk.caf", "bus": "sfx", "volume": 0.8 },
+      { "file": "ui/place-thunk-2.caf", "bus": "sfx", "volume": 0.8 },
+      { "file": "ui/place-thunk-3.caf", "bus": "sfx", "volume": 0.8 }
     ],
     "constructionCompleted": [
-      { "file": "construction/chime.caf", "bus": "sfx", "volume": 0.8 }
+      { "file": "construction/chime.caf", "bus": "sfx", "volume": 0.5 },
+      { "file": "construction/chime-2.caf", "bus": "sfx", "volume": 0.5 },
+      { "file": "construction/chime-3.caf", "bus": "sfx", "volume": 0.5 }
     ],
     "taxesCollected": [
-      { "file": "economy/coin.caf", "bus": "sfx", "volume": 0.6 }
+      { "file": "economy/coin.caf", "bus": "sfx", "volume": 0.4 },
+      { "file": "economy/coin-2.caf", "bus": "sfx", "volume": 0.4 },
+      { "file": "economy/coin-3.caf", "bus": "sfx", "volume": 0.4 }
     ],
     "gameOver": [
       { "file": "economy/game-over.caf", "bus": "sfx", "volume": 1.0 }
     ],
     "carrierArrived": [
-      { "file": "sfx/carrier-clink.caf", "bus": "sfx", "volume": 0.5 }
+      { "file": "sfx/carrier-clink.caf", "bus": "sfx", "volume": 0.25 },
+      { "file": "sfx/goods-sack.caf", "bus": "sfx", "volume": 0.25 },
+      { "file": "sfx/goods-basket.caf", "bus": "sfx", "volume": 0.25 },
+      { "file": "sfx/goods-barrel.caf", "bus": "sfx", "volume": 0.25 }
+    ],
+    "buildingCaughtFire": [
+      { "file": "sfx/fire-alarm.caf", "bus": "sfx", "volume": 0.7 }
+    ],
+    "fireExtinguished": [
+      { "file": "sfx/embers.caf", "bus": "sfx", "volume": 0.5 }
+    ],
+    "buildingBurntDown": [
+      { "file": "sfx/demolish.caf", "bus": "sfx", "volume": 0.8 }
     ],
     "productionResumed": [
       { "file": "loop/sawmill.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "sawmill" },
       { "file": "loop/lumberjack.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "lumberjack-hut" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "farm" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "grain-farm" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "hop-garden" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "vineyard" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "tea-garden" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "coffee-grove" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "sheep-farm" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "herb-garden" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "farm" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "grain-farm" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "hop-garden" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "vineyard" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "tea-garden" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "coffee-grove" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "sheep-farm" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "herb-garden" },
       { "file": "loop/mill.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "windmill" },
       { "file": "loop/mill.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "quern-house" },
       { "file": "loop/mill.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "weaver" },
@@ -121,14 +139,14 @@
     "productionCycleCompleted": [
       { "file": "loop/sawmill.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "sawmill" },
       { "file": "loop/lumberjack.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "lumberjack-hut" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "farm" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "grain-farm" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "hop-garden" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "vineyard" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "tea-garden" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "coffee-grove" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "sheep-farm" },
-      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "herb-garden" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "farm" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "grain-farm" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "hop-garden" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "vineyard" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "tea-garden" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "coffee-grove" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "sheep-farm" },
+      { "file": "loop/fields.caf", "bus": "loop", "loop": true, "volume": 0.45, "kindFilter": "herb-garden" },
       { "file": "loop/mill.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "windmill" },
       { "file": "loop/mill.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "quern-house" },
       { "file": "loop/mill.caf", "bus": "loop", "loop": true, "volume": 0.7, "kindFilter": "weaver" },

@@ -145,7 +145,7 @@ public final class EngineCuePlayer {
     /// driven on `oneShots`' queue.
     private func playOneShot(_ dispatched: DispatchedCue, file: AVAudioFile) {
         let cue = dispatched.cue
-        let key = "\(dispatched.event ?? "") \(cue.file)"
+        let key = dispatched.event ?? cue.file
         let now = ProcessInfo.processInfo.systemUptime
         guard !oneShots.isWaiting(key),
               limiter.admits(key, at: now),

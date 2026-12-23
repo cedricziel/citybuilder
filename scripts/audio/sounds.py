@@ -83,17 +83,6 @@ def lumberjack() -> list[float]:
     return room(out, SR, wrap=True, wet=0.45)
 
 
-def carrier_clink() -> list[float]:
-    rng = dsp.Rng(31)
-    n = int(0.35 * SR)
-    out = dsp.silence(n)
-    for at, gain in ((0.0, 1.0), (0.07, 0.55)):
-        tap = wood_knock(SR, 610 * rng.uniform(0.95, 1.05), rng, 0.2)
-        dsp.mix_into(tap, dsp.mode(len(tap), 2150, 0.05, SR, 0.25), 0)
-        dsp.mix_into(out, tap, int(at * SR), gain)
-    return dsp.fade_edges(room(out, SR), 0.0005, 0.03, SR)
-
-
 def chirp(sr: int, start_hz: float, end_hz: float, length: float, vibrato: float = 0.0) -> list[float]:
     """One bird syllable: a pure tone gliding between two pitches with a soft envelope."""
     n = int(length * sr)
@@ -150,21 +139,6 @@ def swell(n: int, rng: dsp.Rng, cutoff: float, sr: int, rate: float) -> list[flo
     """Filtered noise breathing in and out `rate` times over its length."""
     noise = dsp.lowpass(dsp.lowpass(dsp.white(n, rng), cutoff, sr), cutoff, sr)
     return [x * (0.55 + 0.45 * dsp.sin_turns(i * rate / n)) for i, x in enumerate(noise)]
-
-
-def fields() -> list[float]:
-    """Wind through standing crops, a sickle swishing twice, a hoe tapping the soil."""
-    rng = dsp.Rng(61)
-    n = int(4.0 * SR)
-    wind = dsp.bandpass(swell(n + SR // 2, rng, 1800, SR, 1), 700, 0.7, SR)
-    out = dsp.loop_crossfade(wind, n)
-    for at in (0.8, 2.6):
-        m = int(0.32 * SR)
-        swish = dsp.bandpass(dsp.white(m, rng), 4200, 1.5, SR)
-        shape = [dsp.sin_turns(i / m / 2) * dsp.sin_turns(i / m / 2) * dsp.sin_turns(i / m / 2) for i in range(m)]
-        dsp.mix_into(out, dsp.mul(swish, shape), int(at * SR), 0.9, wrap=True)
-    dsp.mix_into(out, wood_knock(SR, 140, rng, 0.2), int(1.7 * SR), 0.5, wrap=True)
-    return out
 
 
 def mill() -> list[float]:
@@ -521,26 +495,6 @@ def ui_click() -> list[float]:
     return dsp.fade_edges(room(out, SR, wet=0.15), 0.0003, 0.03, SR)
 
 
-def place_thunk() -> list[float]:
-    """A mallet driving a peg: a dull low knock, a short settle after it, and a little room."""
-    rng = dsp.Rng(251)
-    out = dsp.silence(int(0.5 * SR))
-    dsp.mix_into(out, wood_knock(SR, 118, rng, 0.45), 0, 1.0)
-    dsp.mix_into(out, wood_knock(SR, 236, rng, 0.2), int(0.012 * SR), 0.35)
-    dsp.mix_into(out, wood_knock(SR, 96, rng, 0.2), int(0.11 * SR), 0.18)
-    return dsp.fade_edges(room(out, SR, wet=0.4), 0.0005, 0.12, SR)
-
-
-def coin_pickup() -> list[float]:
-    """A coin lifted and set down: a bright double ring, then a few settling clinks."""
-    rng = dsp.Rng(263)
-    out = dsp.silence(int(1.2 * SR))
-    dsp.mix_into(out, bell(SR, 1760, 0.45, rng), 0, 0.7)
-    dsp.mix_into(out, bell(SR, 2637, 0.5, rng), int(0.07 * SR), 0.55)
-    dsp.mix_into(out, coins(269, 3), int(0.22 * SR), 0.5)
-    return dsp.fade_edges(room(out, SR, wet=0.25), 0.0005, 0.25, SR)
-
-
 def game_over() -> list[float]:
     """Two bells tolling down a fourth, the second left to ring out."""
     rng = dsp.Rng(271)
@@ -550,12 +504,202 @@ def game_over() -> list[float]:
     return dsp.fade_edges(room(out, SR, wet=0.4), 0.0005, 0.4, SR)
 
 
+# MARK: Foley. Struck bodies, grain textures and a yard's reflections, for the
+# sounds a player hears most. Hits are built from a contact time and many short
+# modes, so they keep their body on a phone speaker, which plays little below 500 Hz.
+
+TIMBER = (1.0, 1.47, 2.09, 2.76, 3.42, 4.21, 5.4, 6.8, 8.9, 11.2)
+NAIL = (1.0, 1.9, 2.7, 4.1, 5.3)
+COIN = (1.0, 1.73, 2.33, 3.91, 4.11, 6.3)  # modes of a free disc
+
+
+def struck(seconds: float, base: float, ratios: tuple[float, ...], ring: float, contact: float,
+           rng: dsp.Rng, damping: float = 1.0, spread: float = 0.02) -> list[float]:
+    """A struck body. `contact` is how long the hammer touches, in seconds: longer
+    is softer and duller. High modes die faster; `spread` detunes each mode."""
+    n = int(seconds * SR)
+    out = dsp.silence(n)
+    for k, ratio in enumerate(ratios):
+        freq = base * ratio * rng.uniform(1 - spread, 1 + spread)
+        soft = freq * contact
+        amp = rng.uniform(0.7, 1.0) / (1 + soft * soft) / (1 + 0.15 * k)
+        dsp.mix_into(out, dsp.mode(n, freq, ring / (1 + damping * (ratio - 1) * 0.45), SR, amp), 0)
+    return dsp.fade_edges(out, 0.00005, 0.03, SR)
+
+
+def burst(seconds: float, decay: float, low: float, high: float, rng: dsp.Rng, attack: float = 0.0004) -> list[float]:
+    """Contact noise between `low` and `high` Hz."""
+    n = int(seconds * SR)
+    noise = dsp.highpass(dsp.lowpass(dsp.lowpass(dsp.white(n, rng), high, SR), high, SR), low, SR)
+    return dsp.mul(noise, dsp.decay_env(n, attack, decay, SR))
+
+
+def grains(seconds: float, count: int, low: float, high: float, rng: dsp.Rng,
+           shape: Callable[[float], float] = lambda t: 1 - t) -> list[float]:
+    """Tiny specks of noise: soil, straw, sacking. `shape` sets their level over 0–1."""
+    n = int(seconds * SR)
+    out = dsp.silence(n)
+    for _ in range(count):
+        t = rng.uniform()
+        m = int(rng.uniform(0.002, 0.009) * SR)
+        speck = dsp.bandpass(dsp.white(m, rng), rng.uniform(low, high), 1.2, SR)
+        speck = [x * dsp.sin_turns(i / m / 2) for i, x in enumerate(speck)]
+        dsp.mix_into(out, speck, int(t * n), rng.uniform(0.2, 1.0) * shape(t))
+    return out
+
+
+def yard(signal: list[float], wet: float, seed: int, tail: float = 0.15) -> list[float]:
+    """Nine uneven reflections off nearby walls, each darker than the last."""
+    rng = dsp.Rng(seed)
+    out = signal + dsp.silence(int(tail * SR))
+    for k in range(9):
+        delay = 0.005 + 0.0115 * k + rng.uniform(0, 0.007)
+        echo = dsp.lowpass(signal, 6500 - 580 * k, SR)
+        dsp.mix_into(out, echo, int(delay * SR), wet * (1 - k / 10) * (1 if k % 2 else -1))
+    return dsp.fade_edges(out, 0.0001, 0.06, SR)
+
+
+def moving_band(noise: list[float], centre: Callable[[int], float], q: float) -> list[float]:
+    """A bandpass whose centre, `centre(i)` Hz, moves (state-variable filter)."""
+    low = band = f = 0.0
+    out = []
+    for i, x in enumerate(noise):
+        if i % 32 == 0:
+            f = 2 * dsp.sin_turns(centre(i) / SR / 2)
+        low += f * band
+        band += f * (x - low - band / q)
+        out.append(band / q)
+    return out
+
+
+def place_thunk(take: int) -> list[float]:
+    """One solid blow: a beam dropped into its footing, soil giving under it.
+    A single brighter hit, where `rejected` is two dull falling knocks."""
+    rng = dsp.Rng(1001 + take)
+    out = dsp.silence(int(0.4 * SR))
+    base = rng.uniform(385, 425)
+    dsp.mix_into(out, struck(0.35, base, TIMBER, 0.085, 0.00022, rng, 0.6), 0, 0.8)
+    dsp.mix_into(out, burst(0.08, 0.009, 900, 5200, rng), 0, 1.4)
+    dsp.mix_into(out, struck(0.2, 105, (1.0, 1.6), 0.04, 0.002, rng), 0, 0.45)
+    dsp.mix_into(out, grains(0.22, 50, 900, 3800, rng), int(0.008 * SR), 0.6)
+    return yard(out, 0.2, 1101 + take)
+
+
+def goods_down(take: int) -> list[float]:
+    """A carrier's load set down softly: a crate, a sack, a basket or a small barrel."""
+    rng = dsp.Rng(1201 + take)
+    out = dsp.silence(int(0.26 * SR))
+    thump = burst(0.12, 0.022, 200, 1100, rng, 0.003)
+    if take == 0:  # crate
+        dsp.mix_into(out, struck(0.2, 430, TIMBER[:6], 0.035, 0.0006, rng), 0, 0.8)
+        dsp.mix_into(out, struck(0.15, 510, TIMBER[:5], 0.028, 0.0008, rng), int(0.052 * SR), 0.4)
+        dsp.mix_into(out, thump, 0, 1.2)
+    elif take == 1:  # sack of grain
+        dsp.mix_into(out, thump, 0, 2.6)
+        dsp.mix_into(out, grains(0.2, 110, 1200, 3600, rng, lambda t: (1 - t) * (1 - t)), int(0.004 * SR), 0.7)
+    elif take == 2:  # wicker basket
+        dsp.mix_into(out, grains(0.14, 34, 700, 2400, rng), 0, 1.5)
+        dsp.mix_into(out, struck(0.12, 520, TIMBER[:5], 0.018, 0.001, rng, 1, 0.06), int(0.01 * SR), 0.6)
+        dsp.mix_into(out, thump, 0, 1.0)
+    else:  # small barrel
+        dsp.mix_into(out, struck(0.22, 340, (1.0, 1.72, 2.4, 3.6, 4.8), 0.045, 0.0007, rng), 0, 0.9)
+        dsp.mix_into(out, burst(0.05, 0.006, 700, 3000, rng, 0.001), 0, 0.9)
+    return yard(out, 0.16, 1301 + take, 0.1)
+
+
+def work_finished(take: int) -> list[float]:
+    """The last two hammer taps on a nail, then one small warm bell."""
+    rng = dsp.Rng(1401 + take)
+    out = dsp.silence(int(0.85 * SR))
+    gap = rng.uniform(0.115, 0.135)
+    for k in range(2):
+        at = int(k * gap * SR)
+        dsp.mix_into(out, struck(0.2, rng.uniform(480, 520) * (1 + 0.08 * k), TIMBER, 0.045, 0.0002, rng), at, 0.4 + 0.15 * k)
+        dsp.mix_into(out, struck(0.15, 2350 * (1 + 0.04 * k), NAIL, 0.022, 0.00006, rng), at, 0.12)
+        dsp.mix_into(out, burst(0.04, 0.004, 1500, 6000, rng), at, 0.45)
+    m = int(0.56 * SR)
+    ring = dsp.silence(m)
+    pitch = (A5, G4 * 2, B4 * 2)[take]
+    for ratio, amp, life in ((0.5, 0.25, 0.3), (1.0, 0.8, 0.26), (1.19, 0.12, 0.17), (1.5, 0.12, 0.15),
+                             (2.0, 0.34, 0.14), (2.66, 0.1, 0.08), (4.1, 0.05, 0.04)):
+        for detune in (1.0, 1.0021):
+            dsp.mix_into(ring, dsp.mode(m, pitch * ratio * detune, life, SR, amp * 0.5, rng.uniform()), 0)
+    dsp.mix_into(out, dsp.fade_edges(ring, 0.004, 0.25, SR), int((2 * gap + 0.03) * SR), 0.75)
+    return yard(out, 0.16, 1501 + take, 0.1)
+
+
+def purse(take: int) -> list[float]:
+    """Taxes: a few small coins into a purse on a table. Darker and shorter than a
+    lone ringing coin, because it plays every five seconds."""
+    rng = dsp.Rng(1601 + take)
+    out = dsp.silence(int(0.7 * SR))
+    count, t = (4, 5, 6)[take], 0.0
+    for k in range(count):
+        muffled = k / count  # later coins land on coins and ring less
+        coin = struck(0.3, rng.uniform(1700, 2500), COIN, 0.085 * (1 - 0.55 * muffled), 0.00012 + 0.00006 * muffled, rng, 0.5, 0.012)
+        dsp.mix_into(coin, burst(0.03, 0.0015, 1500, 5000, rng), 0, 0.5)
+        dsp.mix_into(coin, struck(0.1, 430, TIMBER[:5], 0.022, 0.0006, rng), 0, 0.7)
+        dsp.mix_into(out, coin, int(t * SR), rng.uniform(0.65, 1.0) * (1 - 0.35 * muffled))
+        if k == 0:
+            dsp.mix_into(out, coin, int(0.055 * SR), 0.28)  # the first one bounces
+        t += rng.uniform(0.045, 0.1)
+    dsp.mix_into(out, grains(0.25, 40, 1200, 3200, rng), int(0.05 * SR), 0.25)
+    return yard(out, 0.13, 1701 + take)
+
+
+def fields() -> list[float]:
+    """Twelve seconds of harvest: gusts through standing corn, a scythe at a mower's
+    uneven pace, and a hoe while the mower steps on."""
+    rng = dsp.Rng(1801)
+    n = int(12.0 * SR)
+    total = n + SR
+
+    def gust(i: int) -> float:
+        return 0.5 + 0.28 * dsp.sin_turns(2 * i / n) + 0.22 * dsp.sin_turns(5 * i / n + 0.3)
+
+    air = moving_band(dsp.white(total, rng), lambda i: 380 + 420 * gust(i), 0.6)
+    leaves = dsp.highpass(dsp.lowpass(dsp.lowpass(dsp.white(total, rng), 3400, SR), 3400, SR), 1200, SR)
+    flutter, slow = 0.0, dsp.onepole_coeff(14, SR)
+    for i in range(total):
+        flutter += slow * (abs(rng.noise()) - flutter)
+        g = gust(i)
+        air[i] = air[i] * 0.42 * g + leaves[i] * g * g * (flutter * 2 - 0.55) * 0.16
+    out = dsp.loop_crossfade(air, n)
+    for at, power in ((0.5, 0.9), (2.05, 1.0), (3.7, 0.8), (5.2, 0.95), (8.1, 0.85), (9.65, 1.0), (11.1, 0.75)):
+        seconds = rng.uniform(0.42, 0.55)
+        m = int(seconds * SR)
+        peak, skew = rng.uniform(2700, 3800), rng.uniform(0.5, 0.65)
+        shape = [dsp.sin_turns((i / m / skew if i / m < skew else 1 - (i / m - skew) / (1 - skew)) / 4) for i in range(m)]
+        blade = moving_band(dsp.white(m, rng), lambda i, p=peak, s=shape: 1100 + (p - 1100) * s[i], 1.4)
+        stroke = [b * s * s for b, s in zip(blade, shape)]
+        dsp.mix_into(stroke, grains(seconds, 90, 1300, 4200, rng, lambda t: dsp.sin_turns(t / 2)), 0, 0.5)
+        dsp.mix_into(stroke, grains(0.2, 30, 700, 2400, rng), int(seconds * 0.75 * SR), 0.35)
+        dsp.mix_into(out, stroke, int((at + rng.uniform(-0.05, 0.05)) * SR), 0.5 * power, wrap=True)
+    for at in (6.75, 7.2):
+        dsp.mix_into(out, struck(0.2, 260, TIMBER[:6], 0.03, 0.0008, rng, 1, 0.05), int(at * SR), 0.28, wrap=True)
+        dsp.mix_into(out, grains(0.16, 40, 800, 3200, rng), int(at * SR), 0.45, wrap=True)
+    return out
+
+
+def fire_alarm() -> list[float]:
+    """A handbell rung hard and fast over the first crackle: fire."""
+    rng = dsp.Rng(1901)
+    out = dsp.silence(int(2.2 * SR))
+    for k in range(8):
+        dsp.mix_into(out, bell(SR, D5 * (1.0 if k % 2 else 1.012), 0.35, rng), int((k * 0.15 + rng.uniform(0, 0.012)) * SR), 0.8 if k % 2 else 1.0)
+    dsp.mix_into(out, grains(1.8, 90, 900, 4000, rng, lambda t: 0.4 + 0.6 * t * (1 - t) * 4), int(0.2 * SR), 0.6)
+    return yard(dsp.fade_edges(out, 0.0005, 0.4, SR), 0.14, 1903)
+
+
 SOUNDS = [
     Sound("loop/sawmill.caf", "Sawmill: frame saw", "loop", sawmill),
     Sound("loop/lumberjack.caf", "Lumberjack: axe on timber", "loop", lumberjack),
-    Sound("sfx/carrier-clink.caf", "Carrier sets goods down", "sfx", carrier_clink),
+    Sound("sfx/carrier-clink.caf", "A crate set down", "sfx", lambda: goods_down(0)),
+    Sound("sfx/goods-sack.caf", "A sack set down", "sfx", lambda: goods_down(1)),
+    Sound("sfx/goods-basket.caf", "A basket set down", "sfx", lambda: goods_down(2)),
+    Sound("sfx/goods-barrel.caf", "A small barrel set down", "sfx", lambda: goods_down(3)),
     Sound("ambient/forest-birds.caf", "Spring wood with birdsong", "ambient", forest_birds),
-    Sound("loop/fields.caf", "Fields: wind in the crops and a sickle", "loop", fields),
+    Sound("loop/fields.caf", "Fields: gusts, a scythe and a hoe", "loop", fields),
     Sound("loop/mill.caf", "Mill: millstones and a creaking shaft", "loop", mill),
     Sound("loop/oven.caf", "Oven: a crackling wood fire", "loop", oven),
     Sound("loop/forge.caf", "Forge: anvil and bellows", "loop", forge),
@@ -586,10 +730,17 @@ SOUNDS = [
     Sound("ui/open.caf", "Parchment unfurling", "sfx", ui_open),
     Sound("ui/close.caf", "Parchment rolled up", "sfx", ui_close),
     Sound("ui/click.caf", "A soft wooden click", "sfx", ui_click),
-    Sound("ui/place-thunk.caf", "A mallet driving a peg", "sfx", place_thunk),
-    Sound("construction/chime.caf", "Two small bells: work finished", "sfx", lambda: chimes([D5 * 2, A5 * 2], 0.09, 257, 0.22)),
-    Sound("economy/coin.caf", "A coin set down", "sfx", coin_pickup),
+    Sound("ui/place-thunk.caf", "A beam dropped into its footing", "sfx", lambda: place_thunk(0)),
+    Sound("ui/place-thunk-2.caf", "A beam dropped into its footing", "sfx", lambda: place_thunk(1)),
+    Sound("ui/place-thunk-3.caf", "A beam dropped into its footing", "sfx", lambda: place_thunk(2)),
+    Sound("construction/chime.caf", "Two hammer taps and a small bell", "sfx", lambda: work_finished(0)),
+    Sound("construction/chime-2.caf", "Two hammer taps and a small bell", "sfx", lambda: work_finished(1)),
+    Sound("construction/chime-3.caf", "Two hammer taps and a small bell", "sfx", lambda: work_finished(2)),
+    Sound("economy/coin.caf", "Coins into a purse", "sfx", lambda: purse(0)),
+    Sound("economy/coin-2.caf", "Coins into a purse", "sfx", lambda: purse(1)),
+    Sound("economy/coin-3.caf", "Coins into a purse", "sfx", lambda: purse(2)),
     Sound("economy/game-over.caf", "Two bells tolling down", "sfx", game_over),
+    Sound("sfx/fire-alarm.caf", "A handbell rung for a fire", "sfx", fire_alarm),
 ]
 
 
