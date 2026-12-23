@@ -17,6 +17,7 @@ public struct IsoWorldView: View {
         ghostProvider: (@MainActor @Sendable () -> IsoWorldScene.GhostState?)? = nil,
         selectionProvider: (@MainActor @Sendable () -> TileCoordinate?)? = nil,
         inspectingProvider: (@MainActor @Sendable () -> Bool)? = nil,
+        demolishingProvider: (@MainActor @Sendable () -> Bool)? = nil,
         areaOfEffectProvider: (@MainActor @Sendable () -> AreaOfEffect?)? = nil,
         routeOverlayProvider: (@MainActor @Sendable () -> IsoWorldScene.RouteOverlay?)? = nil,
         cameraListener: (@MainActor @Sendable (TileCoordinate) -> Void)? = nil,
@@ -41,6 +42,9 @@ public struct IsoWorldView: View {
         }
         if let inspectingProvider {
             prepared.inspectingProvider = { inspectingProvider() }
+        }
+        if let demolishingProvider {
+            prepared.demolishingProvider = { demolishingProvider() }
         }
         if let areaOfEffectProvider {
             prepared.areaOfEffectProvider = { areaOfEffectProvider() }

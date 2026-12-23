@@ -85,6 +85,8 @@ public final class IsoWorldScene: SKScene {
     /// Whether the Inspect tool is the armed one. Only then does a tap on a status icon select its
     /// building; under Demolish or a place tool the tap goes to the tile underneath.
     public var inspectingProvider: (() -> Bool)?
+    /// Whether the Demolish tool is the armed one, so a tap on a roof over empty ground demolishes.
+    public var demolishingProvider: (() -> Bool)?
     /// Range rings and highlights, keyed by the source they show.
     let signatureRingLayer = SKNode()
     var signatureRingSource: SignatureRingSource?
