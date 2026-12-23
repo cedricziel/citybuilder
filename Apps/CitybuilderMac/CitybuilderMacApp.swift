@@ -16,6 +16,7 @@ struct CitybuilderMacApp: App {
     private let fullscreenTracker: MacFullscreenTracker
     private let saveStore = SaveStore(baseDirectory: Self.uiTestSaveDirectory)
     private let campaignProgress = CampaignProgressStore.make()
+    @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     private let autosave: AutosaveHub
 
@@ -85,7 +86,8 @@ struct CitybuilderMacApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        // One window: a second would start a second game, and only one can autosave.
+        Window("Citybuilder", id: "main") {
             TitleScreenHost(
                 saveStore: SaveStoreFacadeAdapter(store: saveStore),
                 sessionFactory: { [audio, autosave] world in
@@ -126,13 +128,11 @@ struct CitybuilderMacApp: App {
             )
             .frame(minWidth: 900, minHeight: 600)
             .onAppear {
+                appDelegate.autosave = autosave
                 fullscreenTracker.applyLaunchFullscreenIfNeeded()
             }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background { autosave.appLeftForeground() }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
-                autosave.appLeftForeground()
             }
         }
         .commands {
