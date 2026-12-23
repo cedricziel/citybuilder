@@ -375,8 +375,7 @@ public final class GameSession {
             beginPendingPlacement(kind: kind, at: tile)
         case let .place(kind):
             if refusesPlacement(kind, at: tile) { return }
-            enqueue(.place(kind, at: tile))
-            haptics.play(.placed)
+            enqueuePlacement(kind, at: tile)
         case .demolish:
             requestDemolish(at: tile)
         }

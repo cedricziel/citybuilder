@@ -48,6 +48,15 @@ extension GameSession {
         return true
     }
 
+    /// Queues a placement and taps the haptic, unless the same one is
+    /// already waiting for the tick: it could only be rejected there.
+    func enqueuePlacement(_ kind: BuildingKind, at tile: TileCoordinate) {
+        let command = Command.place(kind, at: tile)
+        guard !world.pendingCommands.contains(command) else { return }
+        enqueue(command)
+        haptics.play(.placed)
+    }
+
     func costBreakdown(
         for kind: BuildingKind,
         anchor: TileCoordinate

@@ -34,11 +34,11 @@ extension GameSession {
     }
 
     /// The one haptic an event earns, if any: success for a monument or a won
-    /// scenario, a warning for a seasonal event's warning.
+    /// scenario, a warning when a hazard is announced.
     private func noteHaptics(for event: WorldEvent) {
         switch event {
         case .monumentCompleted, .scenarioWon: haptics.play(.success)
-        case .seasonalEventWarned: haptics.play(.warning)
+        case let .seasonalEventWarned(event, _) where event.effect.isHazard: haptics.play(.warning)
         default: break
         }
     }

@@ -94,8 +94,7 @@ public extension GameSession {
     /// so the player can nudge it somewhere valid.
     func confirmPendingPlacement() {
         guard let pending = pendingPlacement, !refusesPlacement(pending.kind, at: pending.anchor) else { return }
-        enqueue(.place(pending.kind, at: pending.anchor))
-        haptics.play(.placed)
+        enqueuePlacement(pending.kind, at: pending.anchor)
         pendingPlacement = nil
     }
 

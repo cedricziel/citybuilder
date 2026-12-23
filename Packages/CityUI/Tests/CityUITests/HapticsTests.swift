@@ -42,6 +42,51 @@ struct HapticsTests {
         #expect(haptics.played == [.refused])
     }
 
+    @Test("tapping one tile again before the tick queues and taps once")
+    func repeatedTap() {
+        let (session, haptics) = hapticSession()
+        session.selectTool(.place(.road))
+        session.handleTap(at: TileCoordinate(x: 2, y: 2))
+        session.handleTap(at: TileCoordinate(x: 2, y: 2))
+        #expect(haptics.played == [.placed])
+        #expect(session.world.pendingCommands == [.place(.road, at: TileCoordinate(x: 2, y: 2))])
+    }
+
+    @Test("confirming a placement gives one placement tap")
+    func confirming() {
+        let (session, haptics) = hapticSession()
+        session.confirmsBuildingPlacement = true
+        session.selectTool(.place(.house))
+        session.handleTap(at: TileCoordinate(x: 2, y: 2))
+        #expect(haptics.played.isEmpty)
+        session.confirmPendingPlacement()
+        #expect(haptics.played == [.placed])
+    }
+
+    @Test("confirming the same placement again before the tick queues and taps once")
+    func confirmingTwice() {
+        let (session, haptics) = hapticSession()
+        session.confirmsBuildingPlacement = true
+        session.selectTool(.place(.house))
+        for _ in 0 ..< 2 {
+            session.handleTap(at: TileCoordinate(x: 2, y: 2))
+            session.confirmPendingPlacement()
+        }
+        #expect(haptics.played == [.placed])
+        #expect(session.world.pendingCommands == [.place(.house, at: TileCoordinate(x: 2, y: 2))])
+        #expect(session.pendingPlacement == nil)
+    }
+
+    @Test("confirming a refused placement gives one refusal")
+    func confirmingRefused() {
+        let (session, haptics) = hapticSession()
+        session.confirmsBuildingPlacement = true
+        session.selectTool(.place(.house))
+        session.handleTap(at: TileCoordinate(x: 99, y: 99))
+        session.confirmPendingPlacement()
+        #expect(haptics.played == [.refused])
+    }
+
     @Test("painting a road by dragging gives no haptic")
     func dragging() {
         let (session, haptics) = hapticSession()
@@ -56,6 +101,20 @@ struct HapticsTests {
         let (session, haptics) = hapticSession()
         session.noteBannerEvents(in: [.seasonalEventWarned(event: .fire, onset: .summer)])
         #expect(haptics.played == [.warning])
+    }
+
+    @Test("a friendly festival request gives no warning")
+    func festivalRequest() {
+        let (session, haptics) = hapticSession()
+        session.noteBannerEvents(in: [.seasonalEventWarned(event: .festival, onset: .summer)])
+        #expect(haptics.played.isEmpty)
+    }
+
+    @Test("a won scenario gives a success")
+    func scenarioWon() {
+        let (session, haptics) = hapticSession()
+        session.noteBannerEvents(in: [.scenarioWon])
+        #expect(haptics.played == [.success])
     }
 
     @Test("a completed monument gives a success")
