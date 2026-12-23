@@ -152,12 +152,15 @@ private struct SaveStoreFacadeAdapter: SaveStoreFacade {
     let store: SaveStore
 
     func mostRecentSave() throws -> SaveSummary? {
-        guard let meta = try store.mostRecentSave() else { return nil }
-        return SaveSummary(
-            gameID: meta.gameID,
-            writeDate: meta.writeDate,
-            displayName: meta.displayName
-        )
+        try store.mostRecentSave().map(summary)
+    }
+
+    func listSaves() throws -> [SaveSummary] {
+        try store.listSaves().map(summary)
+    }
+
+    private func summary(_ meta: SaveMetadata) -> SaveSummary {
+        SaveSummary(gameID: meta.gameID, writeDate: meta.writeDate, displayName: meta.displayName)
     }
 
     func load(gameID: UUID) throws -> World {
