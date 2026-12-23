@@ -1,0 +1,83 @@
+import CityCore
+import Foundation
+import SpriteKit
+
+#if canImport(SwiftUI)
+import SwiftUI
+
+/// SwiftUI host for the snapshot-driven iso scene. App shells construct
+/// this with a closure that yields the current snapshot.
+@MainActor
+public struct IsoWorldView: View {
+    @State private var scene: IsoWorldScene
+
+    public init(
+        snapshotProvider: @escaping @MainActor @Sendable () -> WorldSnapshot?,
+        intentSink: (@MainActor @Sendable (Intent) -> Void)? = nil,
+        ghostProvider: (@MainActor @Sendable () -> IsoWorldScene.GhostState?)? = nil,
+        selectionProvider: (@MainActor @Sendable () -> TileCoordinate?)? = nil,
+        inspectingProvider: (@MainActor @Sendable () -> Bool)? = nil,
+        areaOfEffectProvider: (@MainActor @Sendable () -> AreaOfEffect?)? = nil,
+        routeOverlayProvider: (@MainActor @Sendable () -> IsoWorldScene.RouteOverlay?)? = nil,
+        cameraListener: (@MainActor @Sendable (TileCoordinate) -> Void)? = nil,
+        showsStats: Bool = false
+    ) {
+        debugOptions = showsStats ? [.showsFPS, .showsNodeCount, .showsDrawCount] : []
+        let prepared = IsoWorldScene()
+        prepared.size = CGSize(width: 1024, height: 768)
+        prepared.scaleMode = .resizeFill
+        let bridge = SnapshotProviderBridge(provider: snapshotProvider)
+        prepared.dataSource = bridge
+        if let intentSink {
+            prepared.intentSink = { intent in
+                Task { @MainActor in intentSink(intent) }
+            }
+        }
+        if let ghostProvider {
+            prepared.ghostProvider = { ghostProvider() }
+        }
+        if let selectionProvider {
+            prepared.selectionProvider = { selectionProvider() }
+        }
+        if let inspectingProvider {
+            prepared.inspectingProvider = { inspectingProvider() }
+        }
+        if let areaOfEffectProvider {
+            prepared.areaOfEffectProvider = { areaOfEffectProvider() }
+        }
+        if let routeOverlayProvider {
+            prepared.routeOverlayProvider = { routeOverlayProvider() }
+        }
+        if let cameraListener {
+            prepared.cameraListener = { tile in cameraListener(tile) }
+        }
+        // Retain the bridge by parking it on the scene.
+        prepared.userData = ["__snapshotBridge": bridge]
+        _scene = State(initialValue: prepared)
+    }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let debugOptions: SpriteView.DebugOptions
+
+    public var body: some View {
+        SpriteView(scene: scene, debugOptions: debugOptions)
+            .ignoresSafeArea()
+            .onChange(of: reduceMotion, initial: true) { _, isOn in
+                scene.reduceMotion = isOn
+            }
+    }
+}
+
+@MainActor
+private final class SnapshotProviderBridge: NSObject, IsoWorldDataSource {
+    let provider: @MainActor @Sendable () -> WorldSnapshot?
+    init(provider: @escaping @MainActor @Sendable () -> WorldSnapshot?) {
+        self.provider = provider
+    }
+
+    func currentSnapshot() -> WorldSnapshot? {
+        provider()
+    }
+}
+#endif
