@@ -50,10 +50,10 @@ JPEG_TURBO_SHA256=(
     802413c7772789ae8c9d0444042e9a766bcff1beae3919ea5716022aa9dafce7
 )
 
-# XcodeGen comes from its own release zip: the zip carries the
-# SettingPresets next to the binary (`bin/xcodegen`, `share/xcodegen`),
-# so the binary is symlinked in place rather than copied, and the
-# universal build runs natively on the arm64 runners.
+# XcodeGen comes from its own release zip. It finds its SettingPresets
+# (`share/xcodegen`) from the path it was started as, so its own `bin`
+# directory goes on PATH: a symlink or copy elsewhere silently loses them.
+# The universal build runs natively on the arm64 runners.
 XCODEGEN_VERSION=2.46.0
 XCODEGEN_SHA256=4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
 
@@ -97,18 +97,30 @@ install_lint() {
     echo "Pinned lint tools are in $bin; put it first on PATH."
 }
 
+# Without its SettingPresets XcodeGen only warns and writes a project
+# with most build settings missing, so generate a throwaway one.
+check_xcodegen_presets() {
+    local dir="$work/xcodegen-check"
+    mkdir -p "$dir"
+    printf 'name: Check\ntargets:\n  Check:\n    type: tool\n    platform: macOS\n' >"$dir/project.yml"
+    PATH="$1:$PATH" xcodegen generate --quiet --spec "$dir/project.yml"
+    grep -q 'CLANG_ENABLE_OBJC_ARC = YES' "$dir/Check.xcodeproj/project.pbxproj" || {
+        echo "xcodegen: SettingPresets did not resolve from $1" >&2
+        exit 1
+    }
+}
+
 install_xcodegen() {
-    mkdir -p "$bin"
+    mkdir -p "$work"
     fetch "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip" \
         "$XCODEGEN_SHA256" "$work/xcodegen.zip"
     unzip -o -q "$work/xcodegen.zip" -d "$work/xcodegen-release"
-    # The binary resolves SettingPresets relative to its own path, so link
-    # it in place instead of copying it into $bin.
-    ln -sf "$work/xcodegen-release/xcodegen/bin/xcodegen" "$bin/xcodegen"
-    if [[ -n "${GITHUB_PATH:-}" ]]; then echo "$bin" >>"$GITHUB_PATH"; fi
+    local dir="$work/xcodegen-release/xcodegen/bin"
+    if [[ -n "${GITHUB_PATH:-}" ]]; then echo "$dir" >>"$GITHUB_PATH"; fi
     expect_version xcodegen "$XCODEGEN_VERSION" \
-        "$("$bin/xcodegen" --version | sed -E 's/^[^0-9]*//')"
-    echo "Pinned XcodeGen is in $bin; put it first on PATH."
+        "$("$dir/xcodegen" --version | sed -E 's/^[^0-9]*//')"
+    check_xcodegen_presets "$dir"
+    echo "Pinned XcodeGen is in $dir; put it first on PATH."
 }
 
 # Homebrew no longer installs a bottle from a local file, so let it
