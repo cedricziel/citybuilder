@@ -68,6 +68,8 @@ Each item is one OpenSpec change, in dependency order. Bigger items may split wh
 
 **In parallel, any time:** finish `add-touch-first-placement` (open, 0/28), the Mac runtime pass (deferred from the foundation), and archive `replace-procedural-sprites-with-ai-pipeline` (complete but not archived).
 
+What comes after this sequence is proposed in [`greatness-roadmap.md`](greatness-roadmap.md) (2026-12-23).
+
 ### Open questions for later
 
 - Tier names and how many tiers per age.
