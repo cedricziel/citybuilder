@@ -132,6 +132,9 @@
     "ChapterSelect": {
       "cardMode": "column"
     },
+    "SavedTowns": {
+      "cardMode": "column"
+    },
     "ChapterCard": {
       "cardMode": "column"
     }

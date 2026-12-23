@@ -52,6 +52,7 @@ export * from "./components/ResearchPanel/ResearchPanel";
 export * from "./components/ScenarioWon/ScenarioWon";
 export * from "./components/PauseMenu/PauseMenu";
 export * from "./components/TitleScreen/TitleScreen";
+export * from "./components/SavedTowns/SavedTowns";
 export * from "./components/NewGameDialog/NewGameDialog";
 export * from "./components/ChapterSelect/ChapterSelect";
 export * from "./components/ChapterCard/ChapterCard";

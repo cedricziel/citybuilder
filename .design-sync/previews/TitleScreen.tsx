@@ -23,3 +23,9 @@ export const WithCampaigns = () => (
     <TitleScreen continueSave="The Guild Charter — Spring 1205" showCampaigns />
   </div>
 );
+
+export const WithTowns = () => (
+  <div style={{ width: 800, height: 660 }}>
+    <TitleScreen continueSave="Greenhold — Spring 1206" showTowns showCampaigns />
+  </div>
+);
