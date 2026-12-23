@@ -63,7 +63,8 @@ func oneShotsOfDifferentFormatsShareANode() throws {
     defer { try? FileManager.default.removeItem(at: folder) }
     try FileManager.default.copyItem(
         at: audioDir.appendingPathComponent("ui/tap.caf"),
-        to: folder.appendingPathComponent("mono.caf"))
+        to: folder.appendingPathComponent("mono.caf")
+    )
     let stereo = folder.appendingPathComponent("stereo.caf")
     try writeStereo48k(to: stereo)
     // Fails here, not as an AVFAudio trap, if the file isn't converted.
