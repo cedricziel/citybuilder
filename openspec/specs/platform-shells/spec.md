@@ -1108,7 +1108,7 @@ The inspector callout SHALL be 220 points wide on iPhone, iPad and Mac, and 520 
 
 ### Requirement: Inspector callout beside the building
 
-Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents and needs for a house, then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. The callout SHALL offer Demolish for the player's buildings, which enqueues a demolish command for the selected tile and clears the selection.
+Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents and needs for a house, then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
 
 #### Scenario: Callout title and key lines
 - **WHEN** the player selects a peasant house with 2 of 4 residents
@@ -1135,7 +1135,7 @@ Selecting a building SHALL show the inspector as a callout next to it: 14 points
 - **THEN** the callout's top edge sits on the free area's top edge
 
 #### Scenario: Demolish from the callout
-- **WHEN** the player selects their house and taps Demolish in the callout
+- **WHEN** the player selects their house, taps Demolish in the callout and confirms
 - **THEN** a demolish command for the house's tile is enqueued and nothing is selected
 
 #### Scenario: Callout names the next tier's needs
@@ -1158,3 +1158,32 @@ For a house with a `.runningShort(good, intervals:, grace:)` issue, the inspecto
 #### Scenario: Details counts the intervals
 - **WHEN** the player selects a merchant house short of tools for 2 of its 3 intervals
 - **THEN** its bullets contain "Short of tools: 2 of 3 intervals"
+
+### Requirement: Demolish asks first
+
+Demolishing one of the player's standing buildings other than a road SHALL ask for a confirmation before any command is enqueued: the demolish tool's tap or click, the tile menu's Demolish, the inspector callout's Demolish and the Apple TV remote's select all go through it. The confirmation SHALL be titled "Demolish <building>?" and say "You get <refund> back.", or "You get nothing back." when the refund is $0, with a destructive Demolish button and Cancel. Confirming SHALL enqueue the demolish command for the tile; cancelling SHALL enqueue nothing. A road, ruins and a burning building SHALL be demolished at once, without a confirmation. Dragging the demolish tool SHALL demolish only what needs no confirmation. While the confirmation is open on Apple TV, the remote SHALL belong to it, and SHALL return to the map when it closes.
+
+#### Scenario: Demolishing a standing building asks first
+
+- **WHEN** the player taps their sawmill with the demolish tool
+- **THEN** no command is enqueued and the confirmation reads "Demolish Sawmill?" and "You get $60 back."
+
+#### Scenario: Confirming demolishes, cancelling keeps the building
+
+- **WHEN** the player confirms the sawmill's demolish confirmation, or cancels it
+- **THEN** confirming enqueues a demolish command for the sawmill's tile, and cancelling enqueues nothing and closes the confirmation
+
+#### Scenario: Roads, ruins and burning buildings go at once
+
+- **WHEN** the player taps a road, ruins or a burning building with the demolish tool
+- **THEN** a demolish command for the tile is enqueued without a confirmation
+
+#### Scenario: Dragging the demolish tool skips standing buildings
+
+- **WHEN** the player drags the demolish tool over a road and a sawmill
+- **THEN** a demolish command is enqueued for the road only and no confirmation opens
+
+#### Scenario: The remote moves to the demolish confirmation
+
+- **WHEN** on Apple TV the player selects their sawmill with the demolish tool armed, and then the confirmation closes
+- **THEN** the remote leaves the map while the confirmation is open and returns to the map once it closes
