@@ -27,10 +27,10 @@ public struct SystemAutosaveClock: AutosaveClock {
     }
 }
 
-/// Which worlds an autosave may replace the slot with.
+/// Which towns may be autosaved.
 public enum AutosavePolicy {
     /// False for a town not yet played, a bankrupt one and a lost scenario:
-    /// none of them may replace a live town in the slot.
+    /// none of them may replace the town's last live state.
     public static func allows(_ world: World) -> Bool {
         world.tickCount > 0 && !world.isBankrupt && !world.economy.gameOver && world.scenarioLoss == nil
     }
