@@ -63,6 +63,22 @@ struct HapticsTests {
         #expect(haptics.played == [.placed])
     }
 
+    @Test("moving a ghost gives no haptic, even onto a refused tile")
+    func movingAGhost() {
+        let (session, haptics) = hapticSession()
+        session.confirmsBuildingPlacement = true
+        session.world.enqueue(.place(.road, at: TileCoordinate(x: 4, y: 4)))
+        session.step()
+        session.selectTool(.place(.house))
+        session.handleTap(at: TileCoordinate(x: 2, y: 2))
+        session.handleTap(at: TileCoordinate(x: 4, y: 4))
+        #expect(session.pendingPlacement?.anchor == TileCoordinate(x: 4, y: 4))
+        #expect(haptics.played.isEmpty)
+        session.handleTap(at: TileCoordinate(x: 1, y: 1))
+        session.confirmPendingPlacement()
+        #expect(haptics.played == [.placed])
+    }
+
     @Test("confirming the same placement again before the tick queues and taps once")
     func confirmingTwice() {
         let (session, haptics) = hapticSession()

@@ -367,9 +367,9 @@ public final class GameSession {
     ///   On iOS a building other than a road starts a pending placement
     ///   instead (see `confirmsBuildingPlacement`).
     /// - .demolish: demolish, asking first for a standing building.
-    /// Ignored while a placement is pending.
+    /// While a placement is pending, a tap only moves its ghost.
     public func handleTap(at tile: TileCoordinate) {
-        guard pendingPlacement == nil else { return }
+        if pendingPlacement != nil { return movePendingPlacement(to: tile) }
         if routeAuthoring != nil { return handleRouteTap(at: tile) }
         switch activeTool {
         case .inspect:
