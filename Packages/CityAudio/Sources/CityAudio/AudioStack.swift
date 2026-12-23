@@ -167,6 +167,9 @@ public final class AudioStack {
     public func consume(events: [WorldEvent]) {
         ambientBed.consume(events: events)
         coordinator.consume(events: events)
+        if events.contains(.gameOver), let bells = bindings.bindings["gameOver"]?.first?.file {
+            music.hold(for: player.duration(of: bells) ?? 0)
+        }
     }
 
     /// Plays the interface sound bound to `ui.<name>`, if any. Spec:
