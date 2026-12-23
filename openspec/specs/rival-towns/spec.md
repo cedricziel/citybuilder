@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-rival-towns. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Rivals in archipelago games
 
 A new archipelago game with rivals enabled (the default) SHALL have 1 rival town on Easy, 2 on Normal and 3 on Hard. The player's home island SHALL be the island containing the map center tile. Rival islands SHALL be the other islands in descending tile count, ties by lower island ID, assigned to rivals 1, 2 and 3 in that order. Islands without a rival SHALL stay the player's with their seeded town center. A single-island game, or a game with rivals disabled, SHALL have no rivals.
@@ -39,7 +41,7 @@ Each rival SHALL have the name of its island, a colour (rival 1 crimson, rival 2
 #### Scenario: Rival starting state
 
 - **WHEN** a Medieval archipelago game is created on Hard
-- **THEN** rival 1 is named after island 5, is crimson, has $1,400, is in the Medieval age, and the town center on island 5 is owned by rival 1 and holds 4 wood, 3 planks and 1 food
+- **THEN** rival 1 is named after island 5, is crimson, has $1,400, is in the Medieval age, and the town center on island 5 is owned by rival 1 and holds 4 wood, 4 planks and 1 food
 
 ### Requirement: Rival turns go through the command queue
 
