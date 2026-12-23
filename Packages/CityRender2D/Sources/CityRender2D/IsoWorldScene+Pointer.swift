@@ -2,10 +2,59 @@ import CityCore
 import Foundation
 import SpriteKit
 
+/// One finger from touch-down: a tap until it leaves the slop, then a drag.
+struct TouchStroke {
+    let touch: ObjectIdentifier
+    let sceneStart: CGPoint
+    let viewStart: CGPoint
+    var isDrag = false
+}
+
 /// Turning pointer locations into tile intents: taps, long presses,
 /// drags and hover. Kept out of `IsoWorldScene.swift` so that file stays
 /// under SwiftLint's length limit.
 extension IsoWorldScene {
+    /// Screen points a finger may move and still tap. CityUI starts its pan at the same distance.
+    static let touchSlop: CGFloat = 10
+
+    /// A finger landed. A second one voids the first: two fingers never tap or paint.
+    func touchBegan(_ touch: ObjectIdentifier, at sceneLocation: CGPoint, inView viewLocation: CGPoint, isOnlyTouch: Bool) {
+        lastDragTile = nil
+        touchStroke = isOnlyTouch ? TouchStroke(touch: touch, sceneStart: sceneLocation, viewStart: viewLocation) : nil
+    }
+
+    /// Past the slop the stroke drags, starting with the tile the finger landed on. The slop is
+    /// measured in the view, so it is the same distance at every zoom.
+    func touchMoved(_ touch: ObjectIdentifier, at sceneLocation: CGPoint, inView viewLocation: CGPoint) {
+        guard var stroke = touchStroke, stroke.touch == touch else { return }
+        if !stroke.isDrag {
+            let dx = viewLocation.x - stroke.viewStart.x
+            let dy = viewLocation.y - stroke.viewStart.y
+            guard hypot(dx, dy) >= Self.touchSlop else { return }
+            stroke.isDrag = true
+            touchStroke = stroke
+            handlePointerMoved(to: stroke.sceneStart)
+        }
+        handlePointerMoved(to: sceneLocation)
+    }
+
+    /// A stroke that never dragged taps where it landed, not where it lifted.
+    func touchEnded(_ touch: ObjectIdentifier, at sceneLocation: CGPoint, inView viewLocation: CGPoint) {
+        touchMoved(touch, at: sceneLocation, inView: viewLocation)
+        guard let stroke = touchStroke, stroke.touch == touch else { return }
+        if !stroke.isDrag {
+            handlePointerReleased(at: stroke.sceneStart)
+        }
+        touchCancelled(touch)
+    }
+
+    /// Ends the stroke without a tap.
+    func touchCancelled(_ touch: ObjectIdentifier) {
+        guard touchStroke?.touch == touch else { return }
+        touchStroke = nil
+        lastDragTile = nil
+    }
+
     /// Finger / mouse moved while down: paint the tile under it.
     func handlePointerMoved(to sceneLocation: CGPoint) {
         dispatchDrag(at: sceneLocation)
