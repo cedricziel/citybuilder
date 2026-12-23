@@ -235,7 +235,7 @@ struct StatisticsTabTitleTests {
             let german = GameText.string(key, in: .de)
             #expect(german != key, "missing key \(key)")
             #expect(GameText.string(key, in: .en) != key)
-            #expect(german != tab.rawValue.capitalized || tab == .rivals)
+            #expect(german != tab.rawValue.capitalized)
         }
         #expect(GameText.string("stats.tab.money", in: .de) == "Geld")
     }
