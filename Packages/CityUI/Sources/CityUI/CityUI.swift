@@ -19,7 +19,6 @@ public struct CityRootView: View {
     @State var routesPresented: Bool = false
     @State var pauseMenuViewModel: PauseMenuViewModel?
     @State var buildRail = BuildRailModel()
-    @State var inspectorExpanded = false
     @AppStorage var showsMinimap: Bool
     let settingsContent: (() -> AnyView)?
     let pauseMenuConfig: PauseMenuConfig?
@@ -142,6 +141,9 @@ public final class GameSession {
     /// every tick's events are forwarded after the snapshot is applied.
     /// Per spec `audio-playback` "AudioCoordinator consumes per-tick events".
     public var audioEventConsumer: AudioEventConsumer?
+    /// Haptic feedback for placements, refusals and event warnings. The
+    /// phone buzzes; other platforms and tests swap it.
+    @ObservationIgnored public var haptics: any HapticPlaying = GameSession.platformHaptics()
     /// Optional sink for the per-tick `WorldSnapshot`. When non-nil, the
     /// session pushes each tick's snapshot to the audio layer before the
     /// matching events, so the coordinator can resolve entity positions
@@ -291,7 +293,11 @@ public final class GameSession {
     /// the tool armed so the player can place a run of roads or houses
     /// in a row without re-arming.
     public var selectedTool: BuildTool = .inspect {
-        didSet { isPaintingRoad = false }
+        didSet {
+            isPaintingRoad = false
+            // A ghost belongs to the tool it was started with.
+            pendingPlacement = nil
+        }
     }
 
     /// Apple TV road painting: select toggles it while the road tool is
@@ -353,30 +359,8 @@ public final class GameSession {
     public var lastPanY: CGFloat = 0
     public var lastMagnification: CGFloat = 1.0
 
-    /// Tap at a tile coordinate. Behavior depends on the armed tool:
-    /// - .inspect (default): select the tile for the inspector.
-    /// - .place(kind): enqueue a `.place` command. Tool stays armed so
-    ///   the player can place a run of roads or houses without re-arming.
-    ///   On iOS a building other than a road starts a pending placement
-    ///   instead (see `confirmsBuildingPlacement`).
-    /// - .demolish: demolish, asking first for a standing building.
-    /// Ignored while a placement is pending.
-    public func handleTap(at tile: TileCoordinate) {
-        guard pendingPlacement == nil else { return }
-        if routeAuthoring != nil { return handleRouteTap(at: tile) }
-        switch activeTool {
-        case .inspect:
-            UISounds.play(.tap)
-            selectedTile = tile
-        case let .place(kind) where needsConfirmation(kind):
-            beginPendingPlacement(kind: kind, at: tile)
-        case let .place(kind):
-            if refusesPlacement(kind, at: tile) { return }
-            enqueue(.place(kind, at: tile))
-        case .demolish:
-            requestDemolish(at: tile)
-        }
-    }
+    /// The inspector's Details are open; they stay open across selections.
+    public var inspectorExpanded = false
 
     public var selectedTile: TileCoordinate? {
         didSet {
@@ -406,6 +390,9 @@ public final class GameSession {
         #endif
     }()
 
+    /// A map tap closes an open town market on touch; the Mac has Esc, Apple TV has Menu.
+    public var collapsesMarketOnMapTap = HUDMetrics.idiom == .phone || HUDMetrics.idiom == .pad
+
     /// Keeps the camera center on the map after every camera move, so
     /// the remote's reticle never leaves it. On by default on Apple TV
     /// only. Spec: `tv-remote-controls` / Reticle marks the target tile.
@@ -425,29 +412,6 @@ public final class GameSession {
     /// The last area of effect asked for, kept for the tick it was asked
     /// on. The scene and the count capsule both ask every frame.
     @ObservationIgnored var areaOfEffectCache: AreaOfEffectCache?
-
-    /// Apply a hover update from the renderer. `nil` clears the hover.
-    public func handleHover(at tile: TileCoordinate?) {
-        hoveredTile = tile
-    }
-
-    /// Apply a drag update. While a build tool is armed, this is the
-    /// "paint" pathway — every new tile under the finger gets a place /
-    /// demolish command enqueued. In inspect mode, drag is a no-op (pan
-    /// camera handles the gesture instead).
-    public func handleDrag(at tile: TileCoordinate) {
-        guard pendingPlacement == nil else { return }
-        switch activeTool {
-        case .inspect:
-            return
-        case let .place(kind) where needsConfirmation(kind):
-            return
-        case let .place(kind):
-            enqueue(.place(kind, at: tile))
-        case .demolish:
-            if demolishConfirmation(at: tile) == nil { enqueue(.demolish(at: tile)) }
-        }
-    }
 
     @MainActor
     public var worldView: some View {
