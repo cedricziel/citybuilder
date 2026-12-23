@@ -16,6 +16,13 @@ public struct Bindings: Codable, Sendable, Equatable {
     /// `ambient` bus while any building exists. See spec
     /// `audio-playback` — Ambient bed section.
     public let ambient: AmbientSection?
+    /// The least seconds between two one-shots of an event, for events that need more than the
+    /// limiter's own gap.
+    public let oneShotGaps: [String: Double]?
+    /// At most this many buildings sound the same loop at once; nil for no limit of its own.
+    public let loopsPerSound: Int?
+    /// The events whose sounds lower the music; nil lowers it for every `sfx` cue.
+    public let duckingEvents: [String]?
 
     /// Whether a cue starts playback or stops the active loop for the
     /// event's primary entity. Default `.start` matches Phase 1 semantics.
@@ -41,6 +48,8 @@ public struct Bindings: Codable, Sendable, Equatable {
         /// Restricts this cue to events whose payload `kind` matches.
         /// Events without a `kind` payload never match a non-nil filter.
         public let kindFilter: BuildingKind?
+        /// Keeps this cue from events whose payload `kind` matches.
+        public let excludeKind: BuildingKind?
 
         public init(
             file: String = "",
@@ -49,7 +58,8 @@ public struct Bindings: Codable, Sendable, Equatable {
             loop: Bool? = nil,
             spatialize: Bool? = nil,
             action: CueAction = .start,
-            kindFilter: BuildingKind? = nil
+            kindFilter: BuildingKind? = nil,
+            excludeKind: BuildingKind? = nil
         ) {
             self.file = file
             self.bus = bus
@@ -58,6 +68,7 @@ public struct Bindings: Codable, Sendable, Equatable {
             self.spatialize = spatialize
             self.action = action
             self.kindFilter = kindFilter
+            self.excludeKind = excludeKind
         }
 
         public init(from decoder: Decoder) throws {
@@ -72,6 +83,7 @@ public struct Bindings: Codable, Sendable, Equatable {
             loop = try container.decodeIfPresent(Bool.self, forKey: .loop)
             spatialize = try container.decodeIfPresent(Bool.self, forKey: .spatialize)
             kindFilter = try container.decodeIfPresent(BuildingKind.self, forKey: .kindFilter)
+            excludeKind = try container.decodeIfPresent(BuildingKind.self, forKey: .excludeKind)
         }
     }
 
@@ -79,7 +91,7 @@ public struct Bindings: Codable, Sendable, Equatable {
     /// nested inside `Cue` to keep the type tree under SwiftLint's
     /// `nesting` rule (max 1 level deep).
     enum CueCodingKey: String, CodingKey {
-        case file, bus, volume, loop, spatialize, action, kindFilter
+        case file, bus, volume, loop, spatialize, action, kindFilter, excludeKind
     }
 
     public struct MusicSection: Codable, Sendable, Equatable {
@@ -167,12 +179,25 @@ public struct Bindings: Codable, Sendable, Equatable {
         version: Int = 1,
         bindings: [String: [Cue]] = [:],
         music: MusicSection? = nil,
-        ambient: AmbientSection? = nil
+        ambient: AmbientSection? = nil,
+        oneShotGaps: [String: Double]? = nil,
+        loopsPerSound: Int? = nil,
+        duckingEvents: [String]? = nil
     ) {
         self.version = version
         self.bindings = bindings
         self.music = music
         self.ambient = ambient
+        self.oneShotGaps = oneShotGaps
+        self.loopsPerSound = loopsPerSound
+        self.duckingEvents = duckingEvents
+    }
+
+    /// Whether `dispatched` is important enough to lower the music.
+    public func ducksMusic(for dispatched: DispatchedCue) -> Bool {
+        guard dispatched.cue.bus == .sfx else { return false }
+        guard let duckingEvents else { return true }
+        return dispatched.event.map(duckingEvents.contains) ?? false
     }
 
     /// All cue + music + ambient file references in the bindings,

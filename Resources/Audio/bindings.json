@@ -1,5 +1,8 @@
 {
   "version": 1,
+  "oneShotGaps": { "carrierArrived": 1.2, "buildingPlaced": 0.25 },
+  "loopsPerSound": 2,
+  "duckingEvents": ["bankruptcyWarning", "bankruptcyResolved", "gameOver", "buildingCaughtFire", "buildingBurntDown", "scenarioWon", "ageAdvanced", "monumentCompleted", "historyEvent", "orderFulfilled"],
   "bindings": {
     "ui.tap": [
       { "file": "ui/tap.caf", "bus": "sfx", "volume": 0.35 }
@@ -81,9 +84,9 @@
       { "file": "ui/place-thunk-3.caf", "bus": "sfx", "volume": 0.8 }
     ],
     "constructionCompleted": [
-      { "file": "construction/chime.caf", "bus": "sfx", "volume": 0.5 },
-      { "file": "construction/chime-2.caf", "bus": "sfx", "volume": 0.5 },
-      { "file": "construction/chime-3.caf", "bus": "sfx", "volume": 0.5 }
+      { "file": "construction/chime.caf", "bus": "sfx", "volume": 0.5, "excludeKind": "road" },
+      { "file": "construction/chime-2.caf", "bus": "sfx", "volume": 0.5, "excludeKind": "road" },
+      { "file": "construction/chime-3.caf", "bus": "sfx", "volume": 0.5, "excludeKind": "road" }
     ],
     "taxesCollected": [
       { "file": "economy/coin.caf", "bus": "sfx", "volume": 0.4 },
