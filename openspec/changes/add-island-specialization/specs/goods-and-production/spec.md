@@ -16,18 +16,18 @@ A crop building's production cycle SHALL be its recipe's cycle × 100 ÷ the soi
 - **THEN** it has produced 1 food
 
 ### Requirement: Gardens need their climate
-Placing a culture garden on an island where it yields 0% SHALL be rejected with `wrongClimate`, naming the climate the garden needs. The check SHALL apply to every owner and SHALL come after the culture check and before the materials check.
+Placing a culture garden on an island where it yields 0% SHALL be rejected with `wrongClimate`, naming the garden, whose climate the message gives. The check SHALL apply to every owner and SHALL come after every site rule (owner, culture, research, uniqueness, occupancy, terrain, shore) and before the materials check.
 
 #### Scenario: Hops rejected on a tropical island
 - **WHEN** a Northern European player with Cultivation researched places a hop garden on their tropical home island in an archipelago game
-- **THEN** the placement is rejected with `wrongClimate(temperate)`
+- **THEN** the placement is rejected with `wrongClimate` naming the hop garden, which needs a temperate island
 
 #### Scenario: Hops accepted on the colony
 - **WHEN** the same player places a hop garden on free grass of their temperate colony island
 - **THEN** the placement is accepted
 
 ### Requirement: Mines need ore
-Placing a mine on an island whose profile has no ore SHALL be rejected with `noOre`. The terrain check SHALL come first, so a mine off the rock is rejected for its terrain.
+Placing a mine on an island whose profile has no ore SHALL be rejected with `noOre`. The check SHALL come after every site rule, so a mine off the rock is rejected for its terrain, and before the materials check. The ore rule SHALL NOT count when world generation looks for or raises a mine site.
 
 #### Scenario: Mine rejected without ore
 - **WHEN** the player places a mine on a valid mine site of an island whose profile has no ore
