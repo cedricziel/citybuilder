@@ -70,6 +70,7 @@ extension CityRootView {
         }
         .panelAnimation(value: session.routeAuthoring != nil)
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
+        .recordingHUDMeasurements(in: session.hud)
     }
 
     /// Whether the left column is wide enough for a session banner.
@@ -184,7 +185,7 @@ extension CityRootView {
                 // The minimap shares the bottom row, so the tool strip and
                 // the rejection banner stay left of it.
                 HStack(alignment: .bottom, spacing: 8) {
-                    bottomStack(layout: layout).frame(maxWidth: .infinity)
+                    bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
                     minimap(layout: layout, worldViewSize: worldViewSize)
                 }
                 .measuringBottomControls()
@@ -195,9 +196,12 @@ extension CityRootView {
                 Spacer()
                 VStack(spacing: 8) {
                     BuildDrawerView(session: session, rail: $buildRail, layout: layout)
-                    bottomStack(layout: layout)
-                    BuildRailView(session: session, rail: $buildRail, layout: layout)
-                        .tvFocusSection()
+                    VStack(spacing: 8) {
+                        bottomStack(layout: layout)
+                        BuildRailView(session: session, rail: $buildRail, layout: layout)
+                            .tvFocusSection()
+                    }
+                    .measuringPlacementControls()
                 }
                 .measuringBottomControls()
             }
@@ -269,6 +273,48 @@ extension View {
     func measuringBottomControls() -> some View {
         background(GeometryReader { proxy in
             Color.clear.preference(key: BottomControlsHeightKey.self, value: proxy.size.height)
+        })
+    }
+}
+
+/// The controls under the map that the placement buttons stay above.
+struct PlacementControlsHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+/// The frames of the panels that the inspector callout stays clear of.
+struct HUDPanelFramesKey: PreferenceKey {
+    static let defaultValue: [CGRect] = []
+
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value += nextValue()
+    }
+}
+
+extension View {
+    /// Keeps what the HUD layer measured, for the views drawn over the map.
+    func recordingHUDMeasurements(in hud: HUDViewModel) -> some View {
+        onPreferenceChange(PlacementControlsHeightKey.self) { height in
+            MainActor.assumeIsolated { hud.placementControlsHeight = height }
+        }
+        .onPreferenceChange(HUDPanelFramesKey.self) { frames in
+            MainActor.assumeIsolated { hud.panelFrames = frames }
+        }
+    }
+
+    func measuringPlacementControls() -> some View {
+        background(GeometryReader { proxy in
+            Color.clear.preference(key: PlacementControlsHeightKey.self, value: proxy.size.height)
+        })
+    }
+
+    func measuringHUDPanel() -> some View {
+        background(GeometryReader { proxy in
+            Color.clear.preference(key: HUDPanelFramesKey.self, value: [proxy.frame(in: .global)])
         })
     }
 }

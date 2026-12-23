@@ -29,6 +29,12 @@ public final class HUDViewModel {
     /// Whether the status pill's stocks tray is open. Spec:
     /// `platform-shells` / Status pill and stocks tray.
     public private(set) var isStocksTrayOpen = false
+    /// The stocks tray and banners as laid out, in full-screen coordinates:
+    /// the inspector callout stays clear of them.
+    var panelFrames: [CGRect] = []
+    /// The height of the dock and tool strip, or of the strip beside the
+    /// rail: the placement buttons stay above it.
+    var placementControlsHeight: CGFloat = 0
 
     /// How long a placement rejection stays on screen.
     public static let rejectionDisplaySeconds: TimeInterval = 2.5

@@ -484,6 +484,8 @@ The pending placement's anchor SHALL be clamped to the map's tile range `(0..<ma
 
 CityUI on iOS SHALL render a `PlacementHUD` overlay whenever `GameSession.pendingPlacement` is non-nil. The HUD MUST display four iso-aligned arrow buttons (NE, SE, SW, NW), a central checkmark button, and a cancel button. Each arrow button MUST nudge the pending anchor along the matching direction (the `.nudgePlacement` transition) and MAY be disabled when that step would leave the map. The checkmark button MUST confirm (the `.confirmPlacement` transition) and is tinted by whether the placement is currently valid; confirming an invalid one shows why instead of placing. The cancel button MUST cancel (the `.cancelPlacement` transition). All buttons MUST have hit targets of at least 44 × 44 points to satisfy iOS touch-target guidelines. The arrows sit a fixed distance from the tile, along the rendered diamond's diagonals, so they stay large at any zoom.
 
+Arrows, checkmark, cancel and reason MUST stay inside the safe area and clear of the top bar, the build rail or dock, the tool strip and a shown minimap. When the tile is too close to one of these, the buttons MUST move inward together, without overlapping each other. A tap within 12 points of the checkmark or cancel button MUST NOT reach the map.
+
 The HUD anchors to the screen position of the pending tile, derived by `IsoMath` projection of `pendingPlacement.anchor` through the current `Camera`. The HUD MUST track the anchor as the player nudges and MUST reposition on camera pan / zoom.
 
 The HUD MUST NOT render on macOS; the Mac shell continues to commit placement on click and has no pending-placement state.
@@ -507,6 +509,11 @@ The HUD MUST NOT render on macOS; the Mac shell continues to commit placement on
 
 - **WHEN** the player taps the NE arrow on a visible PlacementHUD
 - **THEN** the view model nudges the session along `.ne` and the pending anchor moves by `(dx: 0, dy: -1)` on the next render
+
+#### Scenario: Placement buttons stay reachable at the screen's edge
+
+- **WHEN** the pending tile is at or beyond any edge or corner of an iPhone screen, in portrait or landscape
+- **THEN** all four arrows, the checkmark and cancel are on screen, clear of the top bar and the build controls, and apart from each other
 
 ### Requirement: Tile context menu on long-press
 

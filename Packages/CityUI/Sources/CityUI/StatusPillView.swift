@@ -243,6 +243,7 @@ struct StocksTrayView: View {
             .frame(width: StocksTrayLayout.width(columns: count), alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: HUDMetrics.cornerRadius, style: .continuous))
+            .measuringHUDPanel()
             .accessibilityElement(children: .contain)
             .accessibilityLabel(GameText.string("a11y.islandStocksTitle"))
         }
