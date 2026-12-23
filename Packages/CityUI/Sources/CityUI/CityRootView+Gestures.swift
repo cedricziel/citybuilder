@@ -35,6 +35,7 @@ extension CityRootView {
         tvMapLayer(content)
         #else
         let panned = content
+            .reportingDemolish(of: session)
             .simultaneousGesture(panGesture, including: Self.panGestureMask(allowsPan: session.allowsCameraPan))
         #if os(macOS)
         panned

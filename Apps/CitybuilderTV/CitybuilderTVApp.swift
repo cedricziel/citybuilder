@@ -23,7 +23,7 @@ struct CitybuilderTVApp: App {
         self.audio = audio
         UISounds.sink = { [audio] sound in audio.playInterfaceSound(sound.rawValue) }
         SnapshotRendererRegistry.shared
-            .factory = { [audio] provider, tapSink, _, hoverSink, longPressSink, ghost, selection, inspecting, area, route in
+            .factory = { [audio] provider, tapSink, _, hoverSink, longPressSink, ghost, selection, inspect, area, route, demolish in
                 AnyView(
                     IsoWorldView(
                         snapshotProvider: provider,
@@ -40,7 +40,8 @@ struct CitybuilderTVApp: App {
                             return IsoWorldScene.GhostState(kind: state.kind, tile: state.tile, valid: state.valid)
                         },
                         selectionProvider: selection,
-                        inspectingProvider: inspecting,
+                        inspectingProvider: inspect,
+                        demolishingProvider: demolish,
                         areaOfEffectProvider: area,
                         routeOverlayProvider: {
                             route().map {
