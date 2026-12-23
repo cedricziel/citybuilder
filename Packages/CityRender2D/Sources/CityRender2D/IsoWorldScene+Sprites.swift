@@ -151,3 +151,10 @@ extension IsoWorldScene {
         return node
     }
 }
+
+extension IsoWorldScene {
+    /// The named texture, or the placeholder with the miss reported to `missLog`.
+    func textureOrPlaceholder(named name: String) -> SKTexture {
+        SpriteAtlas.textureOrPlaceholder(named: name, log: missLog)
+    }
+}
