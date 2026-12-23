@@ -71,6 +71,17 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 4. `screencapture -x -o -l<windowid> shot.png` captures only that window, even behind others.
 5. Quit your instance (`kill <pid>`).
 
+**A title screen with saves** (Continue, Your Towns): that folder is named after the process ID, so fill it from a wrapper script that then `exec`s the binary, which keeps the ID. A game with no active window sometimes needs `open -g <app>` once more.
+
+```sh
+export TMPDIR="$(getconf DARWIN_USER_TEMP_DIR)" CFFIXED_USER_HOME=<scratch>/fakehome
+mkdir -p "${TMPDIR%/}/citybuilder-ui-test-$$" && cp <scratch>/seed/*.json "${TMPDIR%/}/citybuilder-ui-test-$$/"
+exec <scratch>/dd-mac/Build/Products/Debug/Citybuilder.app/Contents/MacOS/Citybuilder \
+  -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES -uiTestSeedTown
+```
+
+Write the seed files with `SaveStore.save` from a throwaway package test. `CFFIXED_USER_HOME` is a second guard: a build without `DEBUG` ignores the flag, and would otherwise use the player's saves.
+
 Any `-uiTest…` flag also gives the launch a save folder of its own under the temporary directory (and, on Apple TV, an in-memory iCloud), so pause-menu and quit-to-title saves never touch the player's games or Continue slot.
 
 Never click, type or use accessibility actions in a Citybuilder window: another session, or the owner, may be playing a build with the same bundle id.

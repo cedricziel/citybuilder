@@ -19,7 +19,6 @@ public struct CityRootView: View {
     @State var routesPresented: Bool = false
     @State var pauseMenuViewModel: PauseMenuViewModel?
     @State var buildRail = BuildRailModel()
-    @State var inspectorExpanded = false
     @AppStorage var showsMinimap: Bool
     let settingsContent: (() -> AnyView)?
     let pauseMenuConfig: PauseMenuConfig?
@@ -365,6 +364,7 @@ public final class GameSession {
         switch activeTool {
         case .inspect:
             UISounds.play(.tap)
+            if collapsesMarketOnMapTap, townMarket != nil { inspectorExpanded = false }
             selectedTile = tile
         case let .place(kind) where needsConfirmation(kind):
             beginPendingPlacement(kind: kind, at: tile)
@@ -375,6 +375,9 @@ public final class GameSession {
             requestDemolish(at: tile)
         }
     }
+
+    /// The inspector's Details are open; they stay open across selections.
+    public var inspectorExpanded = false
 
     public var selectedTile: TileCoordinate? {
         didSet {
@@ -403,6 +406,9 @@ public final class GameSession {
         false
         #endif
     }()
+
+    /// A map tap closes an open town market on touch; the Mac has Esc, Apple TV has Menu.
+    public var collapsesMarketOnMapTap = HUDMetrics.idiom == .phone || HUDMetrics.idiom == .pad
 
     /// Keeps the camera center on the map after every camera move, so
     /// the remote's reticle never leaves it. On by default on Apple TV
