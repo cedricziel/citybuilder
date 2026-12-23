@@ -34,7 +34,7 @@ A house's population grows towards its tier's capacity while that tier's needs a
 
 ### Requirement: Houses advance and decline between tiers
 
-A house at full capacity whose next tier's needs are all met for 120 consecutive ticks SHALL move up one tier. A house whose current tier's needs are not all met for 120 consecutive ticks SHALL move down one tier (never below peasants), and its population MUST be reduced to the lower tier's capacity if it exceeds it.
+A house at full capacity whose next tier's needs are all met for 120 consecutive ticks SHALL move up one tier. A house that is past its grace (see "Houses decline only after a grace period") and whose current tier's needs are not all met for 120 consecutive ticks SHALL move down one tier (never below peasants), and its population MUST be reduced to the lower tier's capacity if it exceeds it.
 
 #### Scenario: Full peasant house becomes citizens
 
@@ -48,12 +48,12 @@ A house at full capacity whose next tier's needs are all met for 120 consecutive
 
 #### Scenario: Merchants without bread decline to citizens
 
-- **WHEN** a merchant house with 8 residents has no bread on its road network for 120 ticks while food and planks are available
+- **WHEN** a merchant house with 8 residents has no bread on its road network for its grace of consumption intervals and then for 120 ticks while food and planks are available
 - **THEN** the house becomes citizens and its population is at most 6
 
 #### Scenario: Merchants without cloth decline to citizens
 
-- **WHEN** a merchant house with 8 residents has no cloth on its road network for 120 ticks while its other needs are available
+- **WHEN** a merchant house with 8 residents has no cloth on its road network for its grace of consumption intervals and then for 120 ticks while its other needs are available
 - **THEN** the house becomes citizens and its population is at most 6
 
 ### Requirement: Merchants want their culture's luxury
