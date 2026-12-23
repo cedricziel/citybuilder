@@ -33,8 +33,9 @@ xcodebuild -project Citybuilder.xcodeproj -scheme CitybuilderMac \
   - Lumberjack (2 wood, $80) succeeds; a house (4 planks) fits too.
   - Locked buildings show a lock and are rejected with "Needs <Tech> research".
 - **Camera:** Pinch with two fingers (`touch2_path`) to zoom out and read the whole island.
-- **Touch (iOS):** A tap that moves under 10 pt still places, inspects and demolishes. With road armed, rest 0.6 s and then swipe: the whole road, no tile menu. A swipe under Inspect pans without a jump. Long-press opens the menu under Inspect only. With Demolish armed, a tap on a roof over empty ground asks to demolish that house; over a road it removes the road.
+- **Touch (iOS):** A tap that moves under 10 pt still places, inspects and demolishes. With road armed, rest 0.6 s and then swipe: the whole road, no tile menu. A swipe under Inspect pans without a jump. Long-press opens the menu under Inspect only.
 - **Pause:** The pause button opens the menu. Tap Save Game ("Saved" appears), then Quit to Title. The title screen should now offer Continue, which restores money, buildings, and camera.
+- **Demolish on a roof:** With Demolish armed, a tap on a house's roof over empty ground asks to demolish that house; over a road it removes the road.
 
 ## In-game shots without input (Mac app)
 
