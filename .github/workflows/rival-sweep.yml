@@ -9,6 +9,9 @@ name: rival-sweep
 # - Mid-game pacing (#186): years to the first merchant, 20 merchants and
 #   the Renaissance for the scripted town's mid-game kit; a measurement
 #   with no pass bar. With the order kit on as well (add-orders D11).
+# Each sweep is its own job with its own artifact, so one that fails or
+# runs out of time doesn't lose the others'. Pacing is one job per
+# difficulty: all three together take about four hours on these runners.
 # To run the same sweeps locally, one at a time, use
 # scripts/sweeps/run-release-sweeps.sh (see scripts/sweeps/README.md).
 on:
@@ -22,9 +25,34 @@ permissions:
 
 jobs:
   sweep:
-    name: balance sweeps
+    name: ${{ matrix.sweep }} sweep
     runs-on: macos-26
-    timeout-minutes: 150
+    # Above the sweep step's own limit, so the upload still has time.
+    timeout-minutes: 170
+    env:
+      SWEEP: ${{ matrix.sweep }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sweep: rivals
+            prefix: RIVAL_SWEEP
+            filter: scenarioRivalsAreViableAcrossSeeds
+          - sweep: solvency
+            prefix: SOLVENCY_SWEEP
+            filter: scenarioMarketTradingTownsStaySolventAcrossSeeds|scenarioTheMarketDoesNotMakeTownsWorseOff|scenarioGuidedHardStartStaysSolventAndGrows|scenarioUnguidedHardStartGoesBankrupt|scenarioOrderKitTownsStaySolventAcrossSeeds|scenarioOrderKitFillsHalfOfWhatResolves|scenarioGuidedHardStartWithOrdersStaysSolventAndGrows|scenarioTheMarketDoesNotMakeOrderTownsWorseOff
+          - sweep: pacing-easy
+            prefix: PACING_SWEEP
+            filter: midGamePacingAcrossSeeds
+            difficulty: easy
+          - sweep: pacing-normal
+            prefix: PACING_SWEEP
+            filter: midGamePacingAcrossSeeds
+            difficulty: normal
+          - sweep: pacing-hard
+            prefix: PACING_SWEEP
+            filter: midGamePacingAcrossSeeds
+            difficulty: hard
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -36,54 +64,36 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      # Each sweep step keeps the test's exit status, writes its per-game
-      # lines even when a seed fails, and fails if it printed none.
-      - name: Run the rival viability sweep (release build)
-        env:
-          RIVAL_SWEEP: "1"
-        shell: bash
-        run: |
-          set -o pipefail
-          status=0
-          swift test -c release -Xswiftc -enable-testing --package-path Packages/CityCore \
-            --filter scenarioRivalsAreViableAcrossSeeds 2>&1 | tee rival-sweep.log || status=$?
-          grep '^RIVAL_SWEEP' rival-sweep.log > rival-sweep.txt
-          exit "$status"
-
-      - name: Run the solvency sweep (release build)
-        if: ${{ !cancelled() }}
-        env:
-          RIVAL_SWEEP: "1"
-        shell: bash
-        run: |
-          set -o pipefail
-          status=0
-          swift test -c release -Xswiftc -enable-testing --package-path Packages/CityCore \
-            --filter "scenarioMarketTradingTownsStaySolventAcrossSeeds|scenarioTheMarketDoesNotMakeTownsWorseOff|scenarioGuidedHardStartStaysSolventAndGrows|scenarioUnguidedHardStartGoesBankrupt|scenarioOrderKitTownsStaySolventAcrossSeeds|scenarioOrderKitFillsHalfOfWhatResolves|scenarioGuidedHardStartWithOrdersStaysSolventAndGrows|scenarioTheMarketDoesNotMakeOrderTownsWorseOff" 2>&1 | tee solvency-sweep.log || status=$?
-          grep '^SOLVENCY_SWEEP' solvency-sweep.log > solvency-sweep.txt
-          exit "$status"
-
-      - name: Run the mid-game pacing sweep (release build)
-        if: ${{ !cancelled() }}
+      # A step limit, not the job's: running out of job time would skip the
+      # steps that save the results.
+      - name: Run the sweep (release build)
+        timeout-minutes: 150
         env:
           RIVAL_SWEEP: "1"
           PACING_RETENTION: "1"
           PACING_ORDERS: "1"
+          PACING_DIFFICULTIES: ${{ matrix.difficulty }}
+          FILTER: ${{ matrix.filter }}
         shell: bash
         run: |
           set -o pipefail
-          status=0
           swift test -c release -Xswiftc -enable-testing --package-path Packages/CityCore \
-            --filter midGamePacingAcrossSeeds 2>&1 | tee pacing-sweep.log || status=$?
-          grep '^PACING_SWEEP' pacing-sweep.log > pacing-sweep.txt
-          exit "$status"
+            --filter "$FILTER" 2>&1 | tee "$SWEEP-sweep.log"
 
-      - name: Upload the sweeps' per-game lines
+      # Writes the per-game lines even when a seed failed or the step timed
+      # out, and fails if the sweep printed none.
+      - name: Collect the per-game lines
+        if: ${{ !cancelled() }}
+        env:
+          PREFIX: ${{ matrix.prefix }}
+        shell: bash
+        run: grep "^$PREFIX" "$SWEEP-sweep.log" > "$SWEEP-sweep.txt"
+
+      - name: Upload the per-game lines
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: rival-sweep
+          name: rival-sweep-${{ matrix.sweep }}
           path: |
-            rival-sweep.txt
-            solvency-sweep.txt
-            pacing-sweep.txt
+            ${{ matrix.sweep }}-sweep.txt
+            ${{ matrix.sweep }}-sweep.log
