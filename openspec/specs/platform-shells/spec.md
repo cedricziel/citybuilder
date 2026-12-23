@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-mvp-foundation. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Universal Apple platform support
 The product SHALL ship with native support for iPhone, iPad, and Mac from a single Xcode workspace. iPhone and iPad MUST share an iOS app target with adaptive layouts; Mac MUST be a native AppKit/SwiftUI target (not Mac Catalyst).
 
@@ -1140,3 +1142,19 @@ Selecting a building SHALL show the inspector as a callout next to it: 14 points
 
 - **WHEN** the player selects a citizens' house in a Northern European town, then a peasants' house, then a merchants' house
 - **THEN** the first two have the key lines "Next: Merchants need bread, tools, beer" and "Next: Citizens need planks", and the merchants' house has no "Next:" line
+
+### Requirement: The inspector warns of a house about to decline
+
+For a house with a `.runningShort(good, intervals:, grace:)` issue, the inspector's "Problem:" line SHALL read "Short of <good>: residents will leave" during the grace and "Short of <good>: residents are leaving" once the intervals have reached the grace. The text MUST NOT carry a count, so the building-problem banner names it once, not at every interval. Details SHALL list a "Short of <good>:" line with the intervals the need has been short out of the house's grace, never more than the grace.
+
+#### Scenario: Problem text names the coming decline
+- **WHEN** the inspector describes `.runningShort(.tools, intervals: 1, grace: 3)` and `.runningShort(.tools, intervals: 3, grace: 3)`
+- **THEN** they read "Short of tools: residents will leave" and "Short of tools: residents are leaving"
+
+#### Scenario: Details never counts past the grace
+- **WHEN** the player selects a merchant house short of tools for 5 intervals with a grace of 3
+- **THEN** its bullets contain "Short of tools: 3 of 3 intervals"
+
+#### Scenario: Details counts the intervals
+- **WHEN** the player selects a merchant house short of tools for 2 of its 3 intervals
+- **THEN** its bullets contain "Short of tools: 2 of 3 intervals"

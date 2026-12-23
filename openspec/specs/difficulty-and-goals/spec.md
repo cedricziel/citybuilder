@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-difficulty-and-goals. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Difficulty
 
 A new game SHALL have a difficulty of Easy, Normal or Hard, defaulting to Normal. The difficulty SHALL set starting money ($1,500 / $1,000 / $700), starting stock (wood, planks, food: 10/8/4, 6/5/2, 4/3/1), upkeep (75% / 100% / 125%) and bankruptcy grace (150 / 50 / 50 ticks). No grace SHALL be shorter than the tax interval, and the game SHALL end only once the balance has been below zero for more ticks than the grace, so a balance that falls below zero on a collection tick always sees the next collection.
@@ -58,3 +60,19 @@ The game SHALL offer three scenarios: First Harvest (Antiquity, Easy: 40 residen
 
 - **WHEN** a new game is created from First Harvest
 - **THEN** it is in Antiquity on Easy with goals 40 residents and 20 bread
+
+### Requirement: Difficulty shapes the decline grace
+
+A house's decline grace SHALL be the tier's declared grace plus one on Easy, as declared on Normal, and one fewer on Hard, never below 1. A tier declared at 1 SHALL wait 1 interval on every difficulty.
+
+#### Scenario: Easy waits one interval longer
+- **WHEN** the decline grace of a tier declared at 3 is read on Easy, Normal and Hard
+- **THEN** it is 4, 3 and 2
+
+#### Scenario: A tier declared at one never waits longer
+- **WHEN** the decline grace of a tier declared at 1 is read on Easy, Normal and Hard
+- **THEN** it is 1, 1 and 1
+
+#### Scenario: The grace never drops below one
+- **WHEN** the decline grace of a tier declared at 2 is read on Hard
+- **THEN** it is 1
