@@ -176,14 +176,6 @@ public final class GameSession {
     /// The Apple TV map overview while it is open.
     public internal(set) var overview: MapOverview?
 
-    /// Ends the game: runs `onEnd` once. The title screen calls this when
-    /// it drops the session.
-    public func end() {
-        let handler = onEnd
-        onEnd = nil
-        handler?()
-    }
-
     public init(
         world: World = World.newGame(),
         audioEventConsumer: AudioEventConsumer? = nil,

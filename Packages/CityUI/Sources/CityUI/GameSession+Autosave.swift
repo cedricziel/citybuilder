@@ -2,6 +2,14 @@ import CityCore
 import Foundation
 
 extension GameSession {
+    /// Ends the game: runs `onEnd` once. The title screen calls this when
+    /// it drops the session.
+    public func end() {
+        let handler = onEnd
+        onEnd = nil
+        handler?()
+    }
+
     /// Tells the shell a step ran, and when it crossed into a new season.
     func notifyAutosaveHooks(after events: [WorldEvent]) {
         if events.contains(where: { if case .seasonChanged = $0 { true } else { false } }) {
