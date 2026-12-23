@@ -243,7 +243,7 @@ extension CityRootView {
                         tile: tile,
                         layout: HUDMetrics.layout(for: proxy.size),
                         showsMinimap: showsCornerMinimap,
-                        isExpanded: $inspectorExpanded
+                        isExpanded: Bindable(session).inspectorExpanded
                     ) {
                         inspectorActionsButton
                     }

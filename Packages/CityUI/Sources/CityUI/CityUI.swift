@@ -19,7 +19,6 @@ public struct CityRootView: View {
     @State var routesPresented: Bool = false
     @State var pauseMenuViewModel: PauseMenuViewModel?
     @State var buildRail = BuildRailModel()
-    @State var inspectorExpanded = false
     @AppStorage var showsMinimap: Bool
     let settingsContent: (() -> AnyView)?
     let pauseMenuConfig: PauseMenuConfig?
@@ -360,6 +359,9 @@ public final class GameSession {
     public var lastPanY: CGFloat = 0
     public var lastMagnification: CGFloat = 1.0
 
+    /// The inspector's Details are open; they stay open across selections.
+    public var inspectorExpanded = false
+
     public var selectedTile: TileCoordinate? {
         didSet {
             if selectedTile != nil, ordersReplaceInspector { isOrdersPresented = false }
@@ -387,6 +389,9 @@ public final class GameSession {
         false
         #endif
     }()
+
+    /// A map tap closes an open town market on touch; the Mac has Esc, Apple TV has Menu.
+    public var collapsesMarketOnMapTap = HUDMetrics.idiom == .phone || HUDMetrics.idiom == .pad
 
     /// Keeps the camera center on the map after every camera move, so
     /// the remote's reticle never leaves it. On by default on Apple TV

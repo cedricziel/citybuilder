@@ -17,6 +17,7 @@ public extension GameSession {
         switch activeTool {
         case .inspect:
             UISounds.play(.tap)
+            if collapsesMarketOnMapTap, townMarket != nil { inspectorExpanded = false }
             selectedTile = tile
         case let .place(kind) where needsConfirmation(kind):
             beginPendingPlacement(kind: kind, at: tile)
