@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-mvp-foundation. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Universal Apple platform support
 The product SHALL ship with native support for iPhone, iPad, and Mac from a single Xcode workspace. iPhone and iPad MUST share an iOS app target with adaptive layouts; Mac MUST be a native AppKit/SwiftUI target (not Mac Catalyst).
 
@@ -1106,11 +1108,11 @@ The inspector callout SHALL be 220 points wide on iPhone, iPad and Mac, and 520 
 
 ### Requirement: Inspector callout beside the building
 
-Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents and needs for a house, then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. On iOS and iPadOS, a map tap while a town center's market shows SHALL close Details and then select as any map tap does. The callout SHALL offer Demolish for the player's buildings, which enqueues a demolish command for the selected tile and clears the selection.
+Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. On iOS and iPadOS, a map tap while a town center's market shows SHALL close Details and then select as any map tap does. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
 
 #### Scenario: Callout title and key lines
 - **WHEN** the player selects a peasant house with 2 of 4 residents
-- **THEN** the inspector title is "House", its tier is "Peasants", its residents fill is one half, and its key lines start with "Residents: 2/4" followed by a "Needs:" line
+- **THEN** the inspector title is "House", its tier is "Peasants", its residents fill is one half, its key lines start with "Residents: 2/4", it shows a food need chip and it has no "Needs:" line
 
 #### Scenario: Callout key lines for other buildings
 - **WHEN** the player selects a lumberjack hut
@@ -1137,10 +1139,91 @@ Selecting a building SHALL show the inspector as a callout next to it: 14 points
 - **THEN** Details are closed, the tapped tile is selected and no command is enqueued
 
 #### Scenario: Demolish from the callout
-- **WHEN** the player selects their house and taps Demolish in the callout
+- **WHEN** the player selects their house, taps Demolish in the callout and confirms
 - **THEN** a demolish command for the house's tile is enqueued and nothing is selected
 
 #### Scenario: Callout names the next tier's needs
 
 - **WHEN** the player selects a citizens' house in a Northern European town, then a peasants' house, then a merchants' house
 - **THEN** the first two have the key lines "Next: Merchants need bread, tools, beer" and "Next: Citizens need planks", and the merchants' house has no "Next:" line
+
+### Requirement: The inspector warns of a house about to decline
+
+For a house with a `.runningShort(good, intervals:, grace:)` issue, the inspector's "Problem:" line SHALL read "Short of <good>: residents will leave" during the grace and "Short of <good>: residents are leaving" once the intervals have reached the grace. The text MUST NOT carry a count, so the building-problem banner names it once, not at every interval. Details SHALL list a "Short of <good>:" line with the intervals the need has been short out of the house's grace, never more than the grace.
+
+#### Scenario: Problem text names the coming decline
+- **WHEN** the inspector describes `.runningShort(.tools, intervals: 1, grace: 3)` and `.runningShort(.tools, intervals: 3, grace: 3)`
+- **THEN** they read "Short of tools: residents will leave" and "Short of tools: residents are leaving"
+
+#### Scenario: Details never counts past the grace
+- **WHEN** the player selects a merchant house short of tools for 5 intervals with a grace of 3
+- **THEN** its bullets contain "Short of tools: 3 of 3 intervals"
+
+#### Scenario: Details counts the intervals
+- **WHEN** the player selects a merchant house short of tools for 2 of its 3 intervals
+- **THEN** its bullets contain "Short of tools: 2 of 3 intervals"
+
+### Requirement: Demolish asks first
+
+Demolishing one of the player's standing buildings other than a road SHALL ask for a confirmation before any command is enqueued: the demolish tool's tap or click, the tile menu's Demolish, the inspector callout's Demolish and the Apple TV remote's select all go through it. The confirmation SHALL be titled "Demolish <building>?" and say "You get <refund> back.", or "You get nothing back." when the refund is $0, with a destructive Demolish button and Cancel. Confirming SHALL enqueue the demolish command for the tile; cancelling SHALL enqueue nothing. A road, ruins and a burning building SHALL be demolished at once, without a confirmation. Dragging the demolish tool SHALL demolish only what needs no confirmation. While the confirmation is open on Apple TV, the remote SHALL belong to it, and SHALL return to the map when it closes.
+
+#### Scenario: Demolishing a standing building asks first
+
+- **WHEN** the player taps their sawmill with the demolish tool
+- **THEN** no command is enqueued and the confirmation reads "Demolish Sawmill?" and "You get $60 back."
+
+#### Scenario: Confirming demolishes, cancelling keeps the building
+
+- **WHEN** the player confirms the sawmill's demolish confirmation, or cancels it
+- **THEN** confirming enqueues a demolish command for the sawmill's tile, and cancelling enqueues nothing and closes the confirmation
+
+#### Scenario: Roads, ruins and burning buildings go at once
+
+- **WHEN** the player taps a road, ruins or a burning building with the demolish tool
+- **THEN** a demolish command for the tile is enqueued without a confirmation
+
+#### Scenario: Dragging the demolish tool skips standing buildings
+
+- **WHEN** the player drags the demolish tool over a road and a sawmill
+- **THEN** a demolish command is enqueued for the road only and no confirmation opens
+
+#### Scenario: The remote moves to the demolish confirmation
+
+- **WHEN** on Apple TV the player selects their sawmill with the demolish tool armed, and then the confirmation closes
+- **THEN** the remote leaves the map while the confirmation is open and returns to the map once it closes
+
+### Requirement: Parchment panels
+
+The inspector callout and its pointer, the build drawer, the Statistics sheet and the history and age banners SHALL share one parchment surface: paper #EDDDB3, a 2-point edge #6B4A29 and ink #3D2914, with panel titles in the system serif design. Parchment panels SHALL draw in the light appearance whatever the system appearance, so their text keeps its contrast on the paper. The build rail, the status pill, the HUD buttons and the minimap SHALL stay on glass.
+
+#### Scenario: Shared parchment colours
+- **WHEN** the parchment style is read
+- **THEN** its paper is #EDDDB3, its edge #6B4A29 and its ink #3D2914
+
+#### Scenario: Parchment in dark mode
+- **WHEN** the system appearance is dark and the inspector callout shows
+- **THEN** the callout draws on the same paper with dark ink
+
+### Requirement: Callout shows goods as icons
+
+The inspector callout's header SHALL show the building's picture beside its name. A house's needs SHALL show as one chip per need of its tier, in the tier's order, each with the good's icon and name, and a need the house lacks SHALL be marked short; the chips take the place of the "Needs:" key line. A producer SHALL show its recipe as its inputs' icons, an arrow, and its outputs' icons, each with the amount per cycle. A building's problem SHALL show as an alert with a warning symbol. VoiceOver SHALL read each chip as the good's name followed by "met" or "short".
+
+#### Scenario: Need chips for a house
+- **WHEN** the player selects a citizens' house in a Northern European town that has food but no planks
+- **THEN** the inspector's need chips are food met and planks short, in that order
+
+#### Scenario: Recipe for a bakery
+- **WHEN** the player selects a bakery
+- **THEN** the inspector's recipe takes flour and makes bread, in the amounts the production catalog gives
+
+#### Scenario: No recipe for a house
+- **WHEN** the player selects a house
+- **THEN** the inspector has no recipe
+
+### Requirement: Drawer tiles show what they make
+
+A build drawer tile for a building with a production recipe SHALL show the icon of the recipe's first output in its top-trailing corner. A building with no recipe, such as a house, a road or a forester, SHALL show no badge.
+
+#### Scenario: Output badge on drawer tiles
+- **WHEN** the Gather drawer shows a lumberjack hut and a forester
+- **THEN** the lumberjack hut's tile shows wood and the forester's tile shows no badge
