@@ -200,13 +200,21 @@ public enum UITestSeed {
         arguments.contains { $0.hasPrefix("-uiTest") }
     }
 
+    /// Whether a test or shot launch keeps autosave off, so its seeded town is not saved unasked.
+    /// `-uiTestAutosave` keeps it on, to test autosave itself.
+    public static func disablesAutosave(fromArguments arguments: [String]) -> Bool {
+        isActive(fromArguments: arguments) && !arguments.contains("-uiTestAutosave")
+    }
+
     /// Where such a launch keeps its saves: a folder of its own under the temporary directory, so a
-    /// test or a shot never autosaves over the player's games or fills their Continue slot. Nil for a
+    /// test or a shot never autosaves over the player's games or fills their Continue slot. With
+    /// `-uiTestAutosave` the folder's name is fixed, so a relaunch finds the saves. Nil for a
     /// regular launch, which `SaveStore(baseDirectory:)` reads as the player's folder.
     public static func saveDirectory(fromArguments arguments: [String]) -> URL? {
         guard isActive(fromArguments: arguments) else { return nil }
+        let name = arguments.contains("-uiTestAutosave") ? "autosave" : "\(ProcessInfo.processInfo.processIdentifier)"
         return FileManager.default.temporaryDirectory
-            .appendingPathComponent("citybuilder-ui-test-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
+            .appendingPathComponent("citybuilder-ui-test-\(name)", isDirectory: true)
     }
 
     /// Whether a test or shot launch starts with the first-hour guide

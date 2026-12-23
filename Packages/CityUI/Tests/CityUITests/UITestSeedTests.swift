@@ -258,3 +258,15 @@ func showcaseTownsHaveNoBuildingWithoutARoad() {
         #expect(unconnected.isEmpty, "no road at \(unconnected)")
     }
 }
+
+@Test("-uiTestAutosave keeps autosave on, in a save folder a relaunch finds again")
+func autosaveLaunch() throws {
+    #expect(!UITestSeed.disablesAutosave(fromArguments: ["Citybuilder"]))
+    #expect(UITestSeed.disablesAutosave(fromArguments: ["Citybuilder", "-uiTestSeedTown"]))
+    let arguments = ["Citybuilder", "-uiTestAutosave"]
+    #expect(!UITestSeed.disablesAutosave(fromArguments: arguments))
+    let directory = try #require(UITestSeed.saveDirectory(fromArguments: arguments))
+    #expect(directory.lastPathComponent == "citybuilder-ui-test-autosave")
+    #expect(directory.deletingLastPathComponent().standardizedFileURL
+        == FileManager.default.temporaryDirectory.standardizedFileURL)
+}

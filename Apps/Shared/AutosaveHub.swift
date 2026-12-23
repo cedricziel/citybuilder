@@ -3,18 +3,21 @@ import CityUI
 import Foundation
 
 /// Ties the current game's autosave to the app: attaches a coordinator to each
-/// session, turns scene-phase changes into the leaving-the-foreground trigger
-/// and stops it when the game ends. Spec: `persistence-save-load` / Autosave.
+/// session and passes it the app's lifecycle. The rules live in
+/// `AutosaveCoordinator` and `SaveStore`. Spec: `persistence-save-load` /
+/// Autosave.
 @MainActor
 final class AutosaveHub {
     private let store: SaveStore
     private let isEnabled: Bool
     private let didSave: @MainActor (UUID) -> Void
     private var coordinator: AutosaveCoordinator?
+    /// Held until the game ends, so closing the Mac's window can't free it before the last save.
+    private var session: GameSession?
 
-    /// `isEnabled` is false for UI-test and screenshot launches, whose seeded
-    /// worlds must never reach a save slot. `didSave` runs after every
-    /// autosave (Apple TV uploads it to iCloud).
+    /// `isEnabled` is false on Apple TV, and for UI-test and screenshot
+    /// launches, whose seeded worlds are not saved unasked. `didSave` runs
+    /// after every save (Apple TV uploads it to iCloud).
     init(store: SaveStore, isEnabled: Bool = true, didSave: @escaping @MainActor (UUID) -> Void = { _ in }) {
         self.store = store
         self.isEnabled = isEnabled
@@ -23,9 +26,11 @@ final class AutosaveHub {
 
     /// Call once the session's own `onEnd` is set.
     func attach(to session: GameSession) {
-        coordinator?.stop()
+        coordinator?.end()
         coordinator = nil
+        self.session = nil
         guard isEnabled else { return }
+        self.session = session
         let coordinator = AutosaveCoordinator(
             store: store,
             gameProvider: { [weak session] in session.map { ($0.gameID, $0.world) } },
@@ -42,11 +47,22 @@ final class AutosaveHub {
         session.onPlayStep = { [weak coordinator] in coordinator?.playStepped() }
         session.onSeasonChange = { [weak coordinator] in coordinator?.request(.seasonChange) }
         let previousEnd = session.onEnd
-        session.onEnd = { [weak coordinator] in
+        session.onEnd = { [weak self, weak coordinator] in
             previousEnd?()
-            coordinator?.stop()
+            coordinator?.end()
+            self?.session = nil
         }
         self.coordinator = coordinator
+    }
+
+    /// The player saves by hand.
+    func save(_ session: GameSession) throws {
+        if let coordinator {
+            try coordinator.save(session.world, gameID: session.gameID)
+        } else {
+            try store.save(session.world, gameID: session.gameID)
+        }
+        didSave(session.gameID)
     }
 
     /// The app went to the background or is about to terminate.
@@ -61,7 +77,7 @@ final class AutosaveHub {
 
     static var isEnabledForLaunch: Bool {
         #if DEBUG
-        !UITestSeed.isActive(fromArguments: ProcessInfo.processInfo.arguments)
+        !UITestSeed.disablesAutosave(fromArguments: ProcessInfo.processInfo.arguments)
         #else
         true
         #endif

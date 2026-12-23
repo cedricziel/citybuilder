@@ -20,8 +20,9 @@ struct CitybuilderTVApp: App {
         self.saveStore = saveStore
         let saveSync = Self.makeSaveSync(store: saveStore)
         self.saveSync = saveSync
+        // Autosave stays off on Apple TV until its iCloud sync is ready for it.
         autosave = AutosaveHub(
-            store: saveStore, isEnabled: AutosaveHub.isEnabledForLaunch,
+            store: saveStore, isEnabled: false,
             didSave: { gameID in Task { await saveSync.didSave(gameID: gameID) } }
         )
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
@@ -122,14 +123,10 @@ struct CitybuilderTVApp: App {
                     autosave.attach(to: session)
                     return session
                 },
-                pauseMenuFactory: { [saveStore, saveSync] session in
+                pauseMenuFactory: { [autosave] session in
                     PauseMenuConfig(
                         platform: .tvOS,
-                        onSaveGame: { [saveStore, saveSync, session] in
-                            let gameID = session.gameID
-                            try saveStore.save(session.world, gameID: gameID)
-                            Task { await saveSync.didSave(gameID: gameID) }
-                        }
+                        onSaveGame: { [autosave, session] in try autosave.save(session) }
                     )
                 },
                 cloudSync: TitleScreenCloudSync(

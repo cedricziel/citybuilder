@@ -109,14 +109,12 @@ struct CitybuilderMacApp: App {
                     autosave.attach(to: session)
                     return session
                 },
-                pauseMenuFactory: { [saveStore, autosave] session in
+                pauseMenuFactory: { [autosave] session in
                     // onQuitToTitle is injected by TitleScreenHost — spec
                     // `wire-quit-to-title` D2 (centralized in the host).
                     PauseMenuConfig(
                         platform: .mac,
-                        onSaveGame: { [saveStore, session] in
-                            try saveStore.save(session.world, gameID: session.gameID)
-                        },
+                        onSaveGame: { [autosave, session] in try autosave.save(session) },
                         onQuit: {
                             autosave.stopForQuit()
                             MacAppTerminator.terminate()
