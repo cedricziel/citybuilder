@@ -2,7 +2,7 @@ import AVFoundation
 
 /// One-shots read whole and converted to the one format every pool node
 /// plays. A node connected for one format traps on a buffer of another,
-/// and the shipped one-shots mix mono 44.1 kHz with stereo 48 kHz. Spec:
+/// and an asset may be mono or stereo at any sample rate. Spec:
 /// `audio-playback` / One-shots play in one format.
 enum OneShotBuffer {
     /// The format of every one-shot buffer and pool node.
