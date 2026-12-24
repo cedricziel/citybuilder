@@ -53,7 +53,7 @@ private struct TouchPlacementDialogs: ViewModifier {
     @State private var hintVisible: Bool
 
     init(session: GameSession, isTrayOpen: Bool, hintInset: CGFloat) {
-        let coachmarks = CoachmarkStore()
+        let coachmarks = session.coachmarks()
         self.session = session
         self.isTrayOpen = isTrayOpen
         self.hintInset = hintInset
@@ -81,7 +81,7 @@ private struct TouchPlacementDialogs: ViewModifier {
                 if coachmarks.noteBuildTray(isOpen: isOpen) { hintVisible = false }
             }
             .overlay(alignment: .bottom) {
-                if hintVisible, session.pendingPlacement == nil {
+                if hintVisible, !session.hidesTouchHint {
                     CoachmarkView {
                         coachmarks.dismissTouchPlacementHint()
                         hintVisible = false
@@ -171,7 +171,8 @@ private struct PlacementHUDOverlay: View {
             GeometryReader { safe in
                 let layout = HUDMetrics.layout(for: safe.size)
                 if layout.isPhone {
-                    barArrows(hud, insets: safe.safeAreaInsets, layout: layout)
+                    // A demolish question is answered before the building moves on.
+                    if !session.asksDemolishInBar { barArrows(hud, insets: safe.safeAreaInsets, layout: layout) }
                 } else {
                     overlay(hud, insets: safe.safeAreaInsets, layout: layout)
                 }

@@ -1,24 +1,36 @@
 import SwiftUI
 
-/// The Your Towns sheet: a tap opens the town. Spec: `safe-town-saves`
-/// (release slice, A6).
+/// The Your Towns sheet: a tap opens the town, its menu renames or deletes it. Spec:
+/// `safe-town-saves` (`saved-towns`).
 struct SavedTownsView: View {
-    let model: SavedTownsModel
+    @Bindable var model: SavedTownsModel
     let onClose: () -> Void
+    @AccessibilityFocusState private var focusedRow: UUID?
 
     var body: some View {
         NavigationStack {
-            List(model.towns) { town in
-                Button {
-                    model.open(town)
-                } label: {
-                    row(town)
+            List(model.sections) { section in
+                SwiftUI.Section(section.title) {
+                    ForEach(section.towns) { town in
+                        entry(town)
+                    }
                 }
-                #if !os(tvOS)
-                .buttonStyle(TownRowButtonStyle())
-                #endif
-                .disabled(!town.canOpen)
-                .accessibilityIdentifier("towns.row")
+            }
+            .onChange(of: model.focusedTown) { _, town in focusedRow = town }
+            // Return and Escape both keep the town: nothing destructive is the default.
+            .alert(GameText.string("towns.delete.title", model.deleteName), isPresented: $model.isConfirmingDelete) {
+                Button(GameText.string("towns.delete.action"), role: .destructive) { model.commitDelete() }
+                Button(GameText.string("towns.delete.keep"), role: .cancel) {}
+                    .defaultActionHotkey()
+            } message: {
+                Text(l10n: "towns.delete.message")
+            }
+            .escapeDismisses($model.isConfirmingDelete)
+            .navigationDestination(isPresented: Binding(
+                get: { model.earlierPage != nil },
+                set: { if !$0 { model.earlierPage = nil } }
+            )) {
+                EarlierSavesView(model: model, onClose: onClose)
             }
             .navigationTitle(GameText.string("title.yourTowns"))
             .toolbar {
@@ -26,8 +38,16 @@ struct SavedTownsView: View {
                     Button(GameText.string("common.close"), action: onClose).cancelActionHotkey()
                 }
             }
+            .alert(GameText.string("towns.rename.title"), isPresented: $model.isRenaming) {
+                TextField(model.originalName, text: $model.draft)
+                Button(GameText.string("common.cancel"), role: .cancel) {}
+                Button(GameText.string("towns.rename.action")) { model.commitRename() }
+            }
         }
         .task { await model.loadDetails() }
+        .onReceive(NotificationCenter.default.publisher(for: NameFieldLimit.changed)) { change in
+            if model.isRenaming { NameFieldLimit.apply(to: change.object) }
+        }
         .alert(
             SaveLoadFailure.title,
             isPresented: Binding(
@@ -39,6 +59,14 @@ struct SavedTownsView: View {
         } message: {
             Text(l10n: "title.loadFailed")
         }
+        .alert(GameText.string("towns.rename.failed"), isPresented: $model.renameFailed) {
+            Button(GameText.string("common.ok"), role: .cancel) {}
+        }
+        .alert(GameText.string("towns.delete.failed", model.deleteName), isPresented: $model.deleteFailed) {
+            Button(GameText.string("common.ok"), role: .cancel) {}
+        } message: {
+            Text(l10n: "towns.delete.failedMessage")
+        }
         #if os(macOS)
         // A Mac sheet sizes to its content; give the list room.
         .frame(minWidth: 460, minHeight: 420)
@@ -46,47 +74,135 @@ struct SavedTownsView: View {
         .tvSheetWidth()
     }
 
-    private func row(_ town: SavedTownsModel.Town) -> some View {
-        HStack(spacing: 14) {
-            picture(town.state)
-                .frame(width: 56, height: 56)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                switch town.state {
-                case let .ready(details):
-                    Text(model.heading(of: details)).font(.headline)
-                    detail(model.summaryLine(of: details))
-                    detail(SavedTownsModel.playedText(town.save.writeDate))
-                case .loading:
-                    Text(town.save.displayName).font(.headline)
-                    detail(SavedTownsModel.playedText(town.save.writeDate))
-                case .unreadable:
-                    Text(town.save.displayName).font(.headline)
-                    Label(GameText.string("title.townUnreadable"), systemImage: "exclamationmark.triangle.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(red: 0.62, green: 0.36, blue: 0.16))
+    /// The row and, beside it, its menu. Apple TV has no room to focus a
+    /// second button in a row, so there a long press shows the menu.
+    @ViewBuilder
+    private func entry(_ town: SavedTownsModel.Town) -> some View {
+        #if os(tvOS)
+        // A disabled button can't be focused, and so could not be renamed.
+        openButton(town)
+            .disabled(!town.canOpen && !model.canRename(town))
+            .contextMenu { actions(town) }
+        #else
+        VStack(alignment: .leading, spacing: 0) {
+            titleRow(town)
+            if model.offersEarlierLink(town) {
+                Button {
+                    model.showEarlier(town)
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(l10n: "towns.earlier.link")
+                        Image(systemName: "chevron.forward").font(.caption)
+                    }
+                    .font(.subheadline)
+                    .frame(minHeight: 44)
                 }
+                .buttonStyle(.borderless)
+                // Under the words, past the picture.
+                .padding(.leading, 70)
+                .accessibilityIdentifier("towns.earlierLink")
             }
-            Spacer(minLength: 0)
         }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        #endif
     }
 
-    private func detail(_ text: String) -> some View {
-        Text(text).font(.subheadline).foregroundStyle(.secondary)
+    #if !os(tvOS)
+    private func titleRow(_ town: SavedTownsModel.Town) -> some View {
+        // The menu's own 44 points hold its distance from the words.
+        HStack(spacing: 0) {
+            openButton(town)
+                .buttonStyle(TownRowButtonStyle())
+                .disabled(!town.canOpen)
+            if model.canDelete(town) {
+                Menu {
+                    actions(town)
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title3)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.button)
+                .buttonStyle(.borderless)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                // Into the row's inset, so that the words keep the width.
+                .padding(.trailing, -12)
+                .accessibilityLabel(GameText.string("towns.menu", model.title(of: town)))
+                .accessibilityIdentifier("towns.menu")
+            }
+        }
+    }
+    #endif
+
+    private func openButton(_ town: SavedTownsModel.Town) -> some View {
+        Button {
+            model.open(town)
+        } label: {
+            row(town)
+        }
+        .accessibilityIdentifier("towns.row")
+        .accessibilityFocused($focusedRow, equals: town.id)
     }
 
     @ViewBuilder
-    private func picture(_ state: SavedTownsModel.RowState) -> some View {
-        switch state {
-        case let .ready(details):
+    private func actions(_ town: SavedTownsModel.Town) -> some View {
+        // Apple TV lists them from M8, when what is kept there is settled.
+        #if !os(tvOS)
+        if model.canShowEarlier(town) {
+            Button {
+                model.showEarlier(town)
+            } label: {
+                Label(GameText.string("towns.earlier.menu"), systemImage: "clock.arrow.circlepath")
+            }
+        }
+        #endif
+        if model.canRename(town) {
+            Button {
+                model.startRename(town)
+            } label: {
+                Label(GameText.string("towns.rename.menu"), systemImage: "pencil")
+            }
+        }
+        // Not on Apple TV yet: there the save would come back from iCloud.
+        #if !os(tvOS)
+        if model.canDelete(town) {
+            Button(role: .destructive) {
+                model.startDelete(town)
+            } label: {
+                Label(GameText.string("towns.delete.menu"), systemImage: "trash")
+            }
+        }
+        #endif
+    }
+
+    private func row(_ town: SavedTownsModel.Town) -> some View {
+        SavedTownRow(content: content(of: town)) { picture(town) }
+    }
+
+    private func content(of town: SavedTownsModel.Town) -> SavedTownRowContent {
+        SavedTownRowContent(
+            title: model.title(of: town),
+            subtitle: model.subtitle(of: town),
+            result: model.result(of: town).map { result in
+                (GameText.string(result == .won ? "towns.won" : "towns.lost"), result == .won)
+            },
+            detail: model.detailLine(of: town).map(SavedTownsModel.unbroken),
+            played: SavedTownsModel.playedText(town.save.writeDate),
+            warning: SavedTownsModel.warning(for: town)
+        )
+    }
+
+    @ViewBuilder
+    private func picture(_ town: SavedTownsModel.Town) -> some View {
+        if let details = town.details {
             BuildingIconLoader.image(for: SavedTownsModel.picture(for: details.age))
                 .resizable()
                 .scaledToFit()
-        case .loading:
+                .opacity(town.canOpen ? 1 : 0.4)
+        } else if town.reading == nil {
             ProgressView()
-        case .unreadable:
+        } else {
             Color.clear
         }
     }

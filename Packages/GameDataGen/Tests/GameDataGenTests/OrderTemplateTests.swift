@@ -51,6 +51,23 @@ func ageOrderEveryDefaults() throws {
     #expect(data.ages.map(\.orderEvery) == [4, 3])
 }
 
+@Test("an age's luxury import is optional, and its price stays above what a caravan pays")
+func ageLuxuryImport() throws {
+    func ages(_ terms: String) -> InMemorySource {
+        let ages = Fixtures.ages.replacingOccurrences(of: "rivalResidents: 24 }", with: "rivalResidents: 24, luxuryImport: \(terms) }")
+        return Fixtures.source([("core", Fixtures.core), ("ages", ages)])
+    }
+    let data = try Fixtures.load(ages("{ limit: 3, price: 150 }")).get()
+    #expect(data.ages.map(\.luxuryImport) == [LuxuryImport(limit: 0, price: 200), LuxuryImport(limit: 3, price: 150)])
+    let source = try #require(SwiftEmitter.emit(data)["Age+Generated.swift"])
+    #expect(source.contains("case .medieval: LuxuryImport(limit: 3, pricePercent: 150)"))
+    #expect(Fixtures.errors(ages("{ limit: -1, price: 200 }"))
+        .contains { $0.contains("Age medieval") && $0.contains("`luxuryImport.limit`") })
+    #expect(Fixtures.errors(ages("{ limit: 3, price: 100 }"))
+        .contains { $0.contains("Age medieval") && $0.contains("`luxuryImport.price`") })
+    #expect(!Fixtures.errors(ages("{ limit: 3 }")).isEmpty)
+}
+
 @Test("scenario: unknown good in an order template is rejected")
 func unknownGoodInOrderTemplate() {
     let bad = templates.replacingOccurrences(of: "good: planks", with: "good: silk")

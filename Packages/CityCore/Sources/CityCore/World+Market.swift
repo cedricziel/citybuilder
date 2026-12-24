@@ -20,20 +20,28 @@ public struct MarketReach: Equatable, Sendable {
 public extension World {
     /// Every good the market trades, in catalog order.
     var marketQuotes: [MarketQuote] {
-        Good.allCases.compactMap { good in
-            let terms = good.marketTerms
-            guard terms.buyLimit > 0 || terms.sellLimit > 0 else { return nil }
-            return MarketQuote(
-                good: good, buyPrice: good.marketPrice(.bought), sellPrice: good.marketPrice(.sold),
-                buyLeft: marketLeft(good, .bought), sellLeft: marketLeft(good, .sold)
-            )
-        }
+        Good.allCases.map(marketQuote).filter { $0.buyLimit > 0 || $0.sellLimit > 0 }
     }
 
-    /// Units of `good` the market still trades in `direction` this season,
-    /// a blight's relief included.
+    /// The prices and limits in force for the player: the good's own, with a
+    /// blight's relief, or in an island game the import of the culture's luxury.
+    func marketQuote(_ good: Good) -> MarketQuote {
+        var buyLimit = good.marketTerms.buyLimit, buyPrice = good.marketPrice(.bought)
+        if isIslandGame, good == culture.luxury {
+            buyLimit = age.luxuryImport.limit
+            buyPrice = max(1, good.basePrice * Int64(age.luxuryImport.pricePercent) / 100)
+        }
+        buyLimit += marketRelief(good, .bought)
+        let sellLimit = good.marketTerms.sellLimit + marketRelief(good, .sold)
+        return MarketQuote(
+            good: good, buyPrice: buyPrice, sellPrice: good.marketPrice(.sold), buyLimit: buyLimit, sellLimit: sellLimit,
+            buyLeft: market.left(good, .bought, of: buyLimit), sellLeft: market.left(good, .sold, of: sellLimit)
+        )
+    }
+
+    /// Units of `good` the player can still trade in `direction` this season.
     func marketLeft(_ good: Good, _ direction: TradeDirection) -> Int {
-        market.left(good, direction, extra: marketRelief(good, direction))
+        marketQuote(good).left(direction)
     }
 
     /// True when `id` is an operational player town center, so it trades.
@@ -72,8 +80,9 @@ extension World {
         events: inout [WorldEvent]
     ) {
         guard quantity > 0, let center = marketTownCenter(townCenter) else { return }
-        let price = good.marketPrice(direction)
-        let wanted = min(quantity, marketLeft(good, direction))
+        let quote = marketQuote(good)
+        let price = quote.price(direction)
+        let wanted = min(quantity, quote.left(direction))
         let units = switch direction {
         case .bought:
             depositAffordable(good, upTo: wanted, at: price, into: purchaseBuffers(of: center))

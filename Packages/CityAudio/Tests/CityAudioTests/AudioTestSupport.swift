@@ -18,11 +18,31 @@ func silentBundle(folder: String, file: String, seconds: Double) -> Bundle? {
 }
 
 /// Stops the engine behind `engine`'s back and posts the change, as the system does when the output
-/// hardware changes.
+/// hardware changes, then lets the main actor handle it.
 @MainActor
-func changeConfiguration(of engine: AudioEngine) {
+func changeConfiguration(of engine: AudioEngine) async {
     engine.underlyingEngine.stop()
     NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: engine.underlyingEngine)
+    await mainActorTurn()
+}
+
+/// Waits for what was queued on the main actor before this call.
+@MainActor
+func mainActorTurn() async {
+    await Task { @MainActor in }.value
+}
+
+/// Posts the change from a background queue, as the engine does, while the main thread is held, as it
+/// is inside an engine call. False when the post still waits for the main thread after two seconds.
+@MainActor
+func postChangeWhileMainIsBusy(_ engine: AudioEngine) -> Bool {
+    let underlying = AudioNodeQueue.Box(engine.underlyingEngine)
+    let returned = DispatchSemaphore(value: 0)
+    DispatchQueue.global().async {
+        NotificationCenter.default.post(name: .AVAudioEngineConfigurationChange, object: underlying.value)
+        returned.signal()
+    }
+    return returned.wait(timeout: .now() + 2) == .success
 }
 
 /// The steps taken on player nodes, with the node and the thread each ran on.

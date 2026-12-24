@@ -539,7 +539,7 @@ On iPhone the Stocks button SHALL open the island's goods in a panel: above the 
 - **THEN** the Stocks button is disabled and no panel is open
 
 ### Requirement: The stocks panel shows what matters first
-The iPhone stocks panel SHALL first list only the goods the island holds, the goods a tier living there needs, and the inputs of the player's buildings there. A listed good with a count of 0 SHALL be marked "short". "All goods (N)" SHALL show every good the island holds or can store, N being their number, and "Only what matters" SHALL return to the short list.
+The iPhone stocks panel SHALL first list only the goods the island holds, the goods a tier living there needs, and the inputs of the player's buildings there. A listed good with a count of 0 SHALL be marked "short". "All goods (N)" SHALL show every good the island holds or can store, and every good marked "short", N being their number, and "Only what matters" SHALL return to the short list.
 
 #### Scenario: A needed good that ran out is marked
 - **WHEN** peasants live on an island with no food
@@ -570,6 +570,13 @@ On iPhone, opening a panel at the bottom or starting a placement SHALL collapse 
 #### Scenario: The card closes the tray
 - **WHEN** the tray is open and the player expands the First steps card
 - **THEN** the tray is closed and the card is expanded
+
+### Requirement: The coach mark waits for the First steps card
+While the First steps card is opened from its capsule, the touch coach mark SHALL be hidden. It MUST NOT count as dismissed, and SHALL show again once the card closes.
+
+#### Scenario: The coach mark comes back
+- **WHEN** the coach mark shows on an iPhone and the player opens the First steps card and closes it again
+- **THEN** the coach mark is hidden while the card is open and shows again after, with the stored flag unset
 
 ### Requirement: The corner minimap yields on iPhone
 On an iPhone in landscape, the corner minimap SHALL hide while the placement bar, the stocks panel or the pause strip sits at the bottom right, and SHALL come back when it goes. The player's choice to show the minimap MUST NOT change.

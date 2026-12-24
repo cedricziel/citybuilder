@@ -51,10 +51,14 @@ public final class AudioEngine: @unchecked Sendable {
         self.buses = buses
         self.spatialEnabled = spatialEnabled
         wireBuses()
+        // The engine posts from a queue of its own, which an engine call on the main thread may wait
+        // for. With a `queue`, the post would wait for the main thread in turn (#549).
         configurationObserver = NotificationCenter.default.addObserver(
-            forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
+            forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil
         ) { [weak self] _ in
-            self?.restartAfterConfigurationChange()
+            Task { @MainActor in
+                self?.restartAfterConfigurationChange()
+            }
         }
     }
 
@@ -66,7 +70,8 @@ public final class AudioEngine: @unchecked Sendable {
 
     /// Starts the engine again, as a new run, after the system stopped it for a hardware change,
     /// if it was meant to be running. Player nodes pick up where they were; the one-shot pool
-    /// starts its nodes again on the next cue.
+    /// starts its nodes again on the next cue. It runs some time after the change, so the game may
+    /// have stopped the engine since, or an earlier change may have restarted it.
     func restartAfterConfigurationChange() {
         guard started, !engine.isRunning else { return }
         started = false

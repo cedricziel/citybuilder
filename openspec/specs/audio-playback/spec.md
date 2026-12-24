@@ -36,6 +36,26 @@ The audio layer SHALL live entirely inside a new `CityAudio` Swift package under
 - **WHEN** the first `WorldEvent` is dispatched to the `AudioCoordinator` and the binding exists
 - **THEN** the underlying `AVAudioEngine.isRunning` becomes true and the cue plays
 
+### Requirement: Restart after a configuration change
+
+When the output hardware changes, the system stops the engine. `AudioEngine` SHALL start it again as a new run if the game had not stopped it. The notification's poster MUST NOT wait for the main thread, so an engine call on the main thread cannot deadlock with it. A change handled late MUST be harmless: after the game stopped or released the engine it does nothing, and two changes in a row start it once.
+
+#### Scenario: A change posted while the main thread is busy never waits for it
+- **WHEN** the change is posted from a background queue while the main thread is held
+- **THEN** the post returns, and the engine runs again once the main thread is free
+
+#### Scenario: A change handled after the game stopped the engine leaves it stopped
+- **WHEN** the game stops the engine after the change is posted and before it is handled
+- **THEN** the engine stays stopped
+
+#### Scenario: Two changes in a row start the engine once
+- **WHEN** two changes are posted before either is handled
+- **THEN** the engine starts once
+
+#### Scenario: A change handled after the engine's release does nothing
+- **WHEN** the engine is released before the change is handled
+- **THEN** nothing keeps it alive
+
 ### Requirement: Bindings file maps events to cues
 
 `CityAudio` SHALL load a JSON `bindings.json` at startup that maps `WorldEvent` case names to an array of candidate cues. Each cue MUST specify a relative file path under `Resources/Audio/`, the target bus (`music` | `sfx` | `loop` | `ambient`), an optional `volume` (0.0–1.0), and an optional `loop` flag. When more than one cue is bound to the same event, the engine MUST pick one at random per dispatch using a non-deterministic RNG (audio playback is presentation-only and does not need to be deterministic).

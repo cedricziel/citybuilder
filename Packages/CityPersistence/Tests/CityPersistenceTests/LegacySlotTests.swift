@@ -18,7 +18,8 @@ private func town(seed: UInt64) -> World {
 }
 
 private func fileNames(in store: SaveStore) throws -> Set<String> {
-    try Set(FileManager.default.contentsOfDirectory(atPath: store.baseDirectory.path))
+    // `info` holds the towns' details and `earlier` their past, not towns.
+    try Set(FileManager.default.contentsOfDirectory(atPath: store.baseDirectory.path)).subtracting(["info", "earlier"])
 }
 
 private let oldDate = Date(timeIntervalSinceReferenceDate: 1000)

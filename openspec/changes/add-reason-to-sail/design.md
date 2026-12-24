@@ -58,9 +58,11 @@ A second island can grow the home island's missing crop: on the archipelago the 
 
 ### D3. The coastal start
 
-`townCenterSite(on:)` gets a second search that runs first for the home island of an island game: the same candidates and the same fairness test, ordered by distance to a point 9 tiles inland on the line to the colony, and filtered to sites whose ring is at most 10 road tiles from a tile beside a port site. The set of near tiles comes from one breadth-first search outward from all port sites, so the search stays linear. The grove and the starter mine site follow the new anchor with no change.
+`townCenterSite(on:)` gets a second search that runs first for the home island of an island game: the same candidates and the same fairness test, ordered by distance to a point 9 tiles inland on the line to the colony, and filtered to sites whose ring is at most 10 road tiles from a tile beside a port site. The free port sites are listed once; each candidate that passes the cheap room test then runs the bounded road search from its own ring, the same one the mine site uses, and looks for a port site it reaches and does not stand on. The grove and the starter mine site follow the new anchor with no change.
 
 Measured on 20 seeds: 0 to 9 road tiles to a home port, against 23 to 43 today. Moving the target without the filter left some seeds at 21 to 26.
+
+**Known limit.** A town center needs a 5×5 square of grass, and scattered forest leaves the home island few of those. On seeds 0 to 49, Northern European, the town stands a median of 9 tiles from the point inland of the facing coast, more than 20 tiles away on 7 seeds and at most 52; on seed 49 it lands on the side away from the colony. Every seed still has a fair start and a port within ten road tiles, which is what the player needs, so the town does not clear forest. Look at it again if playtests complain.
 
 Cost: the town has water on one side, so there is less room. The scripted player's first merchant came at minute 15.6 to 18.2 on the coast and at 15.5 to 17.5 inland.
 
@@ -93,7 +95,7 @@ The one-tap route offers whatever the island has, so a player who builds the bre
 
 **The problem is not the amount.** Today a house moves up when the town center holds one unit of the luxury, whoever takes it. So the first beer lifts every ready house at once. With an import of 6 a season, up to 138 residents were merchants for a moment, and most fell back when the beer was gone. The same happens in today's games with a brewery at home (peaks of 64 to 183). No import amount gives "one house or two" under that rule.
 
-**The rule.** In an island game a house takes its first unit as it moves up. Two beers lift two houses. It is one line of the tier change, it reads naturally, and it makes the import amount mean something. Other games keep today's rule, because they must play as they do. Whether to change it everywhere is a separate question worth its own issue.
+**The rule.** In an island game a house takes its first unit as it moves up. Two beers lift two houses. Without the luxury a ready house's waiting time still counts, so the next beer lifts the next house at once. Market porters keep serving merchants first, as in every game: a beer is left for the next house only once the merchants' houses have theirs. It is a small change to the tier change, it reads naturally, and it makes the import amount mean something. Other games keep today's rule, because they must play as they do. Whether to change it everywhere is a separate question worth its own issue.
 
 **The amount.** The smallest that never leaves a player stuck. The next age opens only at a moment when enough merchants live in the town: 20 for the Renaissance, 40 for steam power, 60 for electricity. That is 3, 5 and 8 full houses at once, and houses also fall back, so the import must be larger than the number of houses.
 
@@ -123,7 +125,7 @@ After it (3 a season before the Renaissance, then the number shown; seeds 0 to 4
 | 20 | 3 of 5 |
 | **24** | **5 of 5, minute 22 to 30** |
 
-So the import is 3 a season before the Renaissance, 7 in it and 24 from the Industrial age on. The runs raised it to the third number as soon as 40 merchants lived in the town, not after the research, so the minutes in the last table are too early. Whether the gate opens is what they show.
+So the import is 3 a season before the Renaissance, 7 in it and 24 from the Industrial age on. The limit and the price stand on each age in `packs/ages.yaml`, so section 8 can change them without code. The runs raised it to the third number as soon as 40 merchants lived in the town, not after the research, so the minutes in the last table are too early. Whether the gate opens is what they show.
 
 **Is the player who stays at home clearly slower?** Only while the import is 3. Held at 3, the scripted sailor had two to three times the merchants from year 6 to 8 (14.7 to 24.6 against 7.6 to 7.8). With the import that grows by age the difference goes away: 12.2 to 22.5 on average without a ship and 12.7 to 23.3 with one, both under 3, 7 and 10 a season. The first merchant and the Renaissance come at the same time for both in every run.
 
@@ -158,7 +160,7 @@ So two wishes conflict after the Renaissance. The gates ask for five and eight m
 
 ### D8. The house asks, once
 
-The house is the one that knows: a full citizen house that lacks only the luxury. `World.luxuryWish` is a pure query. Whether it was asked is stored in the save, or a reload would ask again. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
+The house is the one that knows: a full citizen house that lacks only the luxury. The simulation decides when to ask and reports it as an event, so the interface needs no rule of its own. `World.luxuryWish` is a pure query. Which island's house asked is stored in the save, or a reload would ask again. The thanks to the ship and the idle ship's banner work the same way: an event, and what it needs in the save of an island game. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
 
 The sailing steps replace the First steps card in the same place and reuse its view, so there is never a second card. They follow the world, like First steps, so a player who builds in another order is never told to undo it.
 
@@ -168,7 +170,7 @@ It takes the place of the Routes sheet: islands, then ships with their routes, t
 
 ### D10. The default comes last
 
-Making Islands the default is a two-line PR after everything else. It waits for the readings in "Performance".
+Making Islands the default is a two-line PR after everything else. It waits for the gate in "Performance".
 
 ## What was measured, and what is only an estimate
 
@@ -206,6 +208,11 @@ The archipelago map is 300 by 300 tiles against 96 by 96, almost ten times the a
 
 **Gate for the default:** on the owner's iPhone an island game at year 5 pans at the screen's rate at 1×, shows no hitch longer than 100 ms while a ship is followed, and does not get slower over 20 minutes. If it fails, "One island" stays the default, and Islands stays one tap away.
 
+**Where it stands (24 December 2026):**
+- Fixed: the ground was drawn again whenever a tree fell or was planted. Since #499 it is kept, and the slow frames in 40 seconds at 1× went from 169 to 2 in the simulator. Readings from before #499, the ones in #497 among them, no longer describe the game.
+- Fixed: an open minimap stalled a large archipelago town every few ticks (#542). Since #545 a moving ship no longer redraws the map, and the frames over 100 ms in 40 seconds at 1× went from 133 to 0 in the simulator with four ships sailing.
+- Open: the readings on the owner's iPhone, which come with a release.
+
 ## Risks / Trade-offs
 
 - **[A newcomer never gets to a ready citizen house]** Merchants also need bread, tools and cloth. → The question must not be the only way: the idle ship speaks up at the end of year 3, and wood and planks give the ship a first load, though the town does not need them (D4). If testers still arrive too late, ask when the first house becomes citizens.
@@ -223,4 +230,4 @@ Additive. Three optional keys in the save, no version bump. A build from before 
 ## Open Questions
 
 - The owner may still overrule the approval with a comment on the canvas.
-- Whether the frame rate allows the default (D10).
+- Whether the frame rate allows the default (D10): the owner's iPhone readings are still to come.

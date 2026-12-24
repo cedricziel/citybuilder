@@ -18,6 +18,28 @@ extension UserDefaults: FlagStoring {
     }
 }
 
+/// Another store's flags, with nothing written back.
+private final class ReadOnlyFlags: FlagStoring {
+    private let flags: any FlagStoring
+
+    init(_ flags: any FlagStoring) {
+        self.flags = flags
+    }
+
+    func flag(forKey key: String) -> Bool {
+        flags.flag(forKey: key)
+    }
+
+    func setFlag(_: Bool, forKey _: String) {}
+}
+
+extension GameSession {
+    /// The hints this game reads and marks; a scratch game marks none.
+    func coachmarks(keptIn flags: any FlagStoring = UserDefaults.standard) -> CoachmarkStore {
+        CoachmarkStore(flags: isScratch ? ReadOnlyFlags(flags) : flags)
+    }
+}
+
 /// Remembers which first-run hints the player has dismissed. Spec:
 /// `rendering-2_5d` / First-run coach mark for touch placement.
 public struct CoachmarkStore {
@@ -57,11 +79,10 @@ enum CoachmarkLayout {
         idiom == .phone ? "touch.buildHint" : "touch.longPressHint"
     }
 
-    /// Above the build controls on iPhone, so it covers none of them.
+    /// Above the build controls, so it covers none of them: as high as a wide
+    /// banner sits, above the HUD's own margin.
     static func bottomInset(idiom: HUDIdiom, controlsHeight: CGFloat) -> CGFloat {
-        // As high as a wide banner sits, above the HUD's own margin.
-        let margin = HUDLayout(placement: .bottomDock, idiom: idiom).margin
-        return idiom == .phone ? SessionBannerLayout.bottomInset(controlsHeight: controlsHeight) + margin : 24
+        SessionBannerLayout.bottomInset(controlsHeight: controlsHeight) + HUDLayout(placement: .bottomDock, idiom: idiom).margin
     }
 }
 

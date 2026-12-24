@@ -3,6 +3,7 @@ import { WorldBackdrop, defaultIsland, defaultTown, type AreaOfEffect, type Plac
 import type { HUDFrameProps } from "../HUDFrame/HUDFrame";
 import { HUDMenuButtons, type HUDMenuButtonsProps } from "../HUDButton/HUDButton";
 import { StatusPill, type GameSpeed } from "../StatusPill/StatusPill";
+import { StocksPanel } from "../StocksPanel/StocksPanel";
 import { StocksTray } from "../StocksTray/StocksTray";
 import { BuildRail, type BuildRailItem } from "../BuildRail/BuildRail";
 import { ThumbBar, type ThumbBarItem } from "../ThumbBar/ThumbBar";
@@ -16,6 +17,7 @@ import { Inspector, type InspectorProps } from "../Inspector/Inspector";
 import { Coachmark } from "../Coachmark/Coachmark";
 import { PlacementHUD } from "../PlacementHUD/PlacementHUD";
 import { PlacementBar, type PlacementBarProps } from "../PlacementBar/PlacementBar";
+import { DemolishQuestion, type DemolishQuestionProps } from "../DemolishQuestion/DemolishQuestion";
 import { Button } from "../Button/Button";
 import { FirstStepsCard, type FirstStepsCardProps } from "../FirstStepsCard/FirstStepsCard";
 import { AreaCountCapsule, type AreaCountTone } from "../AreaCountCapsule/AreaCountCapsule";
@@ -51,6 +53,8 @@ export interface GameScreenProps {
   tray?: Omit<BuildTrayProps, "orientation">;
   /** The armed tool on the tool strip at the bottom. */
   tool?: ToolStripProps;
+  /** The iPhone's demolish question, in place of the tool strip and thumb bar. Phone only. */
+  question?: DemolishQuestionProps;
   /** The red rejection capsule above the tool strip. */
   rejection?: string;
   /** The parchment announcement; `onResume` makes it hold the game (the deficit hint). */
@@ -105,7 +109,7 @@ const defaultHud: HUDFrameProps = {
  * buttons along the top, the stocks tray and banners under them, the build
  * rail on the left (or the dock along the bottom in portrait) with its
  * drawer, the tool strip and rejection banner at the bottom (on a phone,
- * the placement bar while `placing`), the minimap in a corner, and optional touch overlays or a sheet. Start here for any
+ * the placement bar while `placing`, or the demolish `question`), the minimap in a corner, and optional touch overlays or a sheet. Start here for any
  * gameplay mock.
  */
 export function GameScreen({
@@ -121,6 +125,7 @@ export function GameScreen({
   drawer,
   tray,
   tool,
+  question,
   rejection,
   banner,
   firstSteps,
@@ -136,9 +141,11 @@ export function GameScreen({
   const touch = kind !== "mac";
   const phone = kind === "phone";
   const layout = placement ?? (width > height ? "rail" : "dock");
-  // The bar replaces the rail or dock, the tool strip and a landscape minimap.
-  const bar = phone ? placing?.bar : undefined;
-  const showsMinimap = (minimap ?? !phone) && !(bar && layout === "rail");
+  // The bar and the question replace the rail or dock, the tool strip and a landscape minimap. The
+  // stocks panel takes that minimap's corner too.
+  const asked = phone ? question : undefined;
+  const bar = phone && !asked ? placing?.bar : undefined;
+  const showsMinimap = (minimap ?? !phone) && !(phone && (bar || asked || stocksOpen) && layout === "rail");
   const mapRows = world?.map ?? defaultIsland;
   const focusY = 0.62;
   const worldProps: Omit<WorldBackdropProps, "width" | "height" | "children"> =
@@ -182,10 +189,16 @@ export function GameScreen({
   ) : (
     <BuildRail placement={layout} active={active} hotkeys={kind === "mac"} />
   );
-  const placementBar =
-    bar && placing ? (
-      <div className="cb-game__place-bar">
-        <PlacementBar {...bar} art={placing.art} reason={(placing.valid ?? true) ? undefined : placing.reason} />
+  const replacement = asked ? (
+    <DemolishQuestion {...asked} />
+  ) : bar && placing ? (
+    <PlacementBar {...bar} art={placing.art} reason={(placing.valid ?? true) ? undefined : placing.reason} />
+  ) : null;
+  const placementBar = replacement ? <div className="cb-game__place-bar">{replacement}</div> : null;
+  const stocksPanel =
+    phone && stocksOpen && hud.island ? (
+      <div className="cb-game__stocks">
+        <StocksPanel island={hud.island} stocks={hud.stocks ?? []} />
       </div>
     ) : null;
   const bottomStack = (
@@ -198,29 +211,38 @@ export function GameScreen({
   // A phone puts its row on the left. In portrait the menus fold into More; in landscape as many as fit
   // show beside the 326pt row (`HUDMenuRow` in CityUI: 44pt buttons, 8pt apart, after the 56pt rail).
   const folds = phone && layout === "dock";
-  const places = phone && !folds ? Math.floor((width - 16 - 64 - 326) / 52) : undefined;
-  // On an iPad the menus take a second row where even the smallest pill cannot sit beside them
-  // (`PadTopBar` in CityUI).
+  const phonePlaces = phone && !folds ? Math.floor((width - 16 - 64 - 326) / 52) : undefined;
+  // An iPad's menus fold into More to leave the pill whole, and take a second row only where even
+  // the smallest pill cannot sit beside them (`WideTopBar` in CityUI: 38px buttons, 6px apart).
   const topRef = useRef<HTMLDivElement>(null);
+  const [padPlaces, setPadPlaces] = useState<number>();
   const [stacked, setStacked] = useState(false);
   useLayoutEffect(() => {
     const top = topRef.current;
     const pill = top?.querySelector<HTMLElement>(".cb-status-pill");
     const menus = top?.querySelector<HTMLElement>(".cb-game__top-side--end > *");
-    if (kind !== "pad" || !top || !pill || !menus) return setStacked(false);
-    // The smallest pill has its island name left out.
-    const name = pill.querySelector<HTMLElement>(".cb-status-pill__island-name");
-    if (name) name.style.width = "0";
+    if (kind !== "pad" || !top || !pill || !menus) {
+      setPadPlaces(undefined);
+      return setStacked(false);
+    }
     pill.style.flex = "none";
     pill.style.width = "max-content";
-    const floor = pill.offsetWidth;
+    // The name's box only reports its text's width while the text does not flex.
+    const text = pill.querySelector<HTMLElement>(".cb-status-pill__island-name > .cb-status-pill__stat");
+    if (text) text.style.flex = "none";
+    const whole = pill.offsetWidth;
+    // The smallest pill has its island name left out.
+    const floor = whole - (pill.querySelector<HTMLElement>(".cb-status-pill__island-name")?.offsetWidth ?? 0);
     pill.style.flex = pill.style.width = "";
-    if (name) name.style.width = "";
-    setStacked(floor + 8 + menus.offsetWidth > top.clientWidth);
+    if (text) text.style.flex = "";
+    // Two 8px gaps: the empty start side keeps one.
+    setPadPlaces(Math.max(Math.floor((top.clientWidth - whole - 16 + 6) / 44), 0));
+    setStacked(floor + 16 + menus.offsetWidth > top.clientWidth);
   });
+  const places = phone ? phonePlaces : padPlaces;
   return (
     <WorldBackdrop width={width} height={height} {...worldProps}>
-      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""} ${stacked ? "cb-game--stacked" : ""} ${openTray ? "cb-game--tray" : ""}`}>
+      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${stacked ? "cb-game--stacked" : ""} ${openTray ? "cb-game--tray" : ""}`}>
         <div className="cb-game__top" ref={topRef}>
           {phone ? null : <span className="cb-game__top-side" />}
           <StatusPill
@@ -240,7 +262,7 @@ export function GameScreen({
         </div>
         <div className="cb-game__middle">
           <div className="cb-game__center">
-            {stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={phone ? 3 : 6} /> : null}
+            {!phone && stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={6} /> : null}
             {banner ? <SessionBanner title={banner.title} description={banner.description} onResume={banner.onResume} /> : null}
           </div>
           <div className="cb-game__right">
@@ -259,6 +281,7 @@ export function GameScreen({
               <div className="cb-game__bottom">
                 {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
                 {bottomStack}
+                {stocksPanel}
                 {map}
               </div>
             </>
@@ -268,6 +291,7 @@ export function GameScreen({
               {drawer && !openTray ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
               {/* The phone's strip sits above its tray, so arming a tool does not move the tray. */}
               {phone ? bottomStack : null}
+              {stocksPanel}
               {openTray ? <BuildTray {...openTray} orientation="row" /> : null}
               {phone ? null : bottomStack}
               {rail}

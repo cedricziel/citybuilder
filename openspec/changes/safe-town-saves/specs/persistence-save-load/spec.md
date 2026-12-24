@@ -46,7 +46,7 @@ All writes, loads and deletions of saves, including those made by sync, SHALL go
 
 ### Requirement: Loading a backup is reported
 
-When a damaged save makes the game load a backup, the player SHALL see a card that says an earlier save was loaded and when it was made: today or yesterday with the time, otherwise the date, in the player's language and clock. Without a date it SHALL say no time. The card SHALL hold the game until the player resumes, and resuming MUST NOT unpause a paused game. A deficit hint SHALL follow it, holding the game in turn. Until towns have names, the card says "this town". The damaged file SHALL be kept until another save of that town is damaged. A save from a newer version MUST NOT be treated as damaged.
+When a damaged save makes the game load a backup, the player SHALL see a card that says an earlier save was loaded and when it was made: today or yesterday with the time, otherwise the date, in the player's language and clock. Without a date it SHALL say no time. The card SHALL hold the game until the player resumes, and resuming MUST NOT unpause a paused game. A deficit hint SHALL follow it, holding the game in turn. The card SHALL name the town.
 
 #### Scenario: The player is told about the backup
 
@@ -58,19 +58,23 @@ When a damaged save makes the game load a backup, the player SHALL see a card th
 - **WHEN** the backup's town is in debt
 - **THEN** the backup card shows first, the deficit hint after Resume, and time passes only once both are dismissed
 
-#### Scenario: The damaged file is kept
-
-- **WHEN** that town is saved again
-- **THEN** the save holds the new state and the damaged file still exists with its original bytes
-
 #### Scenario: A normal load shows no banner
 
 - **WHEN** the player opens a town whose save is good
 - **THEN** no backup card appears
 
+### Requirement: A damaged save is kept
+
+The damaged file SHALL be kept until another save of that town is damaged. A save from a newer version MUST NOT be treated as damaged.
+
+#### Scenario: The damaged file is kept
+
+- **WHEN** that town is saved again
+- **THEN** the save holds the new state and the damaged file still exists with its original bytes
+
 ### Requirement: Earlier saves are kept
 
-For each town the game SHALL keep the save before the current one, up to three checkpoints at least ten minutes apart, and the save the current session started from. A finished town MUST NOT add or remove checkpoints. Earlier saves MUST NOT appear as towns of their own, in this build or in an older one.
+For each town the game SHALL keep the save before the current one, up to three checkpoints at least ten minutes apart, and the save the current session started from. A lost or bankrupt town MUST NOT add or remove checkpoints. Earlier saves MUST NOT appear as towns of their own, in this build or in an older one.
 
 #### Scenario: Checkpoints are spaced and limited
 
@@ -86,3 +90,27 @@ For each town the game SHALL keep the save before the current one, up to three c
 
 - **WHEN** the player opens a town and plays for two hours
 - **THEN** the save the session started from can still be opened
+
+### Requirement: Keeping earlier saves never costs the current one
+
+A save by hand SHALL keep the one before it as an autosave does. A save that cannot be decoded MUST NOT replace the backup. Keeping an earlier save MUST NOT delay or fail a save; on a full disk the current save wins, but the last copy of a town that still opens MUST NOT be removed. A town made from an earlier save MUST NOT remove any: when it doesn't fit, it fails and no town is added.
+
+#### Scenario: A damaged save never replaces the backup
+
+- **WHEN** a town whose save is damaged is saved, by hand or by itself
+- **THEN** the backup is the one from before, and the damaged bytes are kept
+
+#### Scenario: A full disk keeps the current save
+
+- **WHEN** a save does not fit because the disk is full
+- **THEN** the oldest earlier saves are removed until it does
+
+#### Scenario: Opening on a full disk costs nothing
+
+- **WHEN** the player opens an earlier save and the new town does not fit
+- **THEN** every earlier save stays, no town is added and the player is told
+
+#### Scenario: A full disk never takes a town's last readable copy
+
+- **WHEN** a save does not fit and another town's save and backup are both damaged
+- **THEN** that town keeps its newest earlier save that opens, even if the new save then fails

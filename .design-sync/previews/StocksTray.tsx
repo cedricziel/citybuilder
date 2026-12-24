@@ -18,11 +18,3 @@ export const SixColumns = () => (
     </div>
   </WorldBackdrop>
 );
-
-export const Phone = () => (
-  <WorldBackdrop width={420} height={170} zoom={2}>
-    <div style={{ padding: 8 }}>
-      <StocksTray island="Greenhold" stocks={stocks} columns={3} />
-    </div>
-  </WorldBackdrop>
-);

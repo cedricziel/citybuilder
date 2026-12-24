@@ -1,0 +1,27 @@
+.cb-route-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 420px;
+  max-width: 100%;
+}
+
+.cb-route-banner__title {
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.cb-route-banner__text {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.cb-route-banner__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.cb-route-banner__actions > :first-child {
+  flex: 1;
+}

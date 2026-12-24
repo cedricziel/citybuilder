@@ -20,6 +20,15 @@ public struct MarketTerms: Equatable, Sendable {
     }
 }
 
+/// What the town market of an island game sells of the player's luxury in an
+/// age, from its pack. Spec: `town-market` / Luxury import.
+public struct LuxuryImport: Equatable, Sendable {
+    /// Units a season, in place of the good's own buy limit.
+    public let limit: Int
+    /// The price in percent of the good's base price.
+    public let pricePercent: Int
+}
+
 /// Units the player bought and sold at the market this season, across
 /// all their town centers. Spec: `town-market` / Seasonal limits reset
 /// and persist (design D4).
@@ -34,10 +43,10 @@ public struct MarketLedger: Codable, Hashable, Sendable {
         (direction == .bought ? bought : sold)[good, default: 0]
     }
 
-    /// Units of `good` the market still trades in `direction` this season,
-    /// with `extra` on top of its limit.
-    public func left(_ good: Good, _ direction: TradeDirection, extra: Int = 0) -> Int {
-        max(0, good.marketTerms.limit(direction) + extra - traded(good, direction))
+    /// Units of `good` still to trade in `direction` this season, out of
+    /// `limit` or else the good's own limit.
+    public func left(_ good: Good, _ direction: TradeDirection, of limit: Int? = nil) -> Int {
+        max(0, (limit ?? good.marketTerms.limit(direction)) - traded(good, direction))
     }
 
     mutating func record(_ units: Int, of good: Good, _ direction: TradeDirection) {
@@ -57,7 +66,8 @@ extension KeyedDecodingContainer {
     }
 }
 
-/// One good's line at the market: prices and what is left this season.
+/// One good's line at the market: prices, the limits in force for the player
+/// and what is left of them this season.
 /// Spec: `town-market` / Market trades are reported (design D6).
 public struct MarketQuote: Hashable, Sendable {
     public let good: Good
@@ -65,14 +75,29 @@ public struct MarketQuote: Hashable, Sendable {
     public let buyPrice: Int64
     /// What the player earns per unit.
     public let sellPrice: Int64
+    /// Units a season the player may buy; 0 when the market sells none.
+    public let buyLimit: Int
+    public let sellLimit: Int
     public let buyLeft: Int
     public let sellLeft: Int
 
-    public init(good: Good, buyPrice: Int64, sellPrice: Int64, buyLeft: Int, sellLeft: Int) {
+    public init(
+        good: Good, buyPrice: Int64, sellPrice: Int64, buyLimit: Int, sellLimit: Int, buyLeft: Int, sellLeft: Int
+    ) {
         self.good = good
         self.buyPrice = buyPrice
         self.sellPrice = sellPrice
+        self.buyLimit = buyLimit
+        self.sellLimit = sellLimit
         self.buyLeft = buyLeft
         self.sellLeft = sellLeft
+    }
+
+    func price(_ direction: TradeDirection) -> Int64 {
+        direction == .bought ? buyPrice : sellPrice
+    }
+
+    func left(_ direction: TradeDirection) -> Int {
+        direction == .bought ? buyLeft : sellLeft
     }
 }

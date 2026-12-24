@@ -91,3 +91,47 @@ export const Caravanserai = () => (
     />
   </OnMap>
 );
+
+const port = { title: "Port", art: "port-s" as const, place: "Kelpwall, your island", lines: [] };
+
+export const PortBringHome = () => (
+  <OnMap h={240}>
+    <Inspector
+      {...port}
+      port={{ heading: "Bring home to Ashford", main: { good: "hops", title: "Bring hops home", waiting: "12 waiting" }, otherGoods: true }}
+    />
+  </OnMap>
+);
+
+export const PortSailing = () => (
+  <OnMap h={320}>
+    <Inspector
+      {...port}
+      port={{
+        voyage: { good: "hops", title: "Hops sail to Ashford", detail: "Ship 1 · 40 hops on board" },
+        main: { good: "wood", title: "Bring wood home too", waiting: "28 waiting" },
+      }}
+    />
+  </OnMap>
+);
+
+export const PortStopping = () => (
+  <OnMap h={260}>
+    <Inspector
+      {...port}
+      port={{ voyage: { good: "hops", title: "Hops sail to Ashford", detail: "Ship 1 · 40 hops on board", stopping: true } }}
+    />
+  </OnMap>
+);
+
+export const PortNeedsHomePort = () => (
+  <OnMap h={240}>
+    <Inspector {...port} port={{ message: "Ashford needs a port first.", showMe: "Show me" }} />
+  </OnMap>
+);
+
+export const PortNoShip = () => (
+  <OnMap h={260}>
+    <Inspector {...port} port={{ message: "You have no ship yet.", showMe: "Show me a place for a shipyard" }} />
+  </OnMap>
+);

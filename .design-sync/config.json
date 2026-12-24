@@ -143,6 +143,12 @@
     },
     "PlacementBar": {
       "cardMode": "column"
+    },
+    "RouteBanner": {
+      "cardMode": "column"
+    },
+    "SailingSteps": {
+      "cardMode": "column"
     }
   },
   "readmeHeader": ".design-sync/conventions.md"

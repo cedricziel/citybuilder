@@ -38,6 +38,8 @@ private final class ProbeWriter: FileWriter, @unchecked Sendable {
     }
 
     func write(_ data: Data, to url: URL) throws {
+        // The probe watches saves, not the towns' details.
+        if url.deletingLastPathComponent().lastPathComponent == "info" { return try disk.write(data, to: url) }
         let shouldFail: Bool = lock.withLock {
             writes += 1
             running += 1
@@ -59,6 +61,11 @@ private final class ProbeWriter: FileWriter, @unchecked Sendable {
 
     func remove(at url: URL) throws {
         try disk.remove(at: url)
+    }
+
+    /// Checkpoint copies don't count: these tests count saves.
+    func copy(_ url: URL, to copy: URL) throws {
+        try disk.copy(url, to: copy)
     }
 
     func exists(at url: URL) -> Bool {

@@ -8,6 +8,15 @@ public protocol FileWriter: Sendable {
     func read(from url: URL) throws -> Data
     func remove(at url: URL) throws
     func exists(at url: URL) -> Bool
+    /// Makes `copy` hold what `url` holds, without reading it into memory
+    /// where the file system can do that.
+    func copy(_ url: URL, to copy: URL) throws
+}
+
+public extension FileWriter {
+    func copy(_ url: URL, to copy: URL) throws {
+        try write(read(from: url), to: copy)
+    }
 }
 
 public struct AtomicDiskWriter: FileWriter, Sendable {
@@ -33,5 +42,19 @@ public struct AtomicDiskWriter: FileWriter, Sendable {
 
     public func exists(at url: URL) -> Bool {
         FileManager.default.fileExists(atPath: url.path)
+    }
+
+    public func copy(_ url: URL, to copy: URL) throws {
+        let folder = copy.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // A clone on APFS, so no bytes are written. Renamed into place, so a
+        // half-made copy never has the name of a whole one.
+        let temporary = folder.appendingPathComponent("\(UUID().uuidString).tmp")
+        try FileManager.default.copyItem(at: url, to: temporary)
+        guard rename(temporary.path, copy.path) == 0 else {
+            let failure = POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO)
+            try? FileManager.default.removeItem(at: temporary)
+            throw failure
+        }
     }
 }

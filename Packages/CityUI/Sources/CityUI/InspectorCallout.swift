@@ -3,219 +3,6 @@ import CoreGraphics
 import Foundation
 import SwiftUI
 
-/// Places the inspector callout next to the selected building. Spec:
-/// `platform-shells` / Inspector callout.
-public enum InspectorCalloutLayout {
-    public static let width: CGFloat = 220
-
-    /// A TV is read from across the room: at 220 points the market rows
-    /// wrap mid-word on a 1920-point screen.
-    public static func width(for idiom: HUDIdiom) -> CGFloat {
-        switch idiom {
-        case .tv: 520
-        // "Its road doesn't reach a warehouse or the town center" breaks "cen-ter" at 220 points; a
-        // phone has the width to spare.
-        case .phone: 264
-        case .pad, .mac: width
-        }
-    }
-
-    /// Gap from the building's edge: beside it in the rail layout, below it
-    /// in the dock layout.
-    public static let sideGap: CGFloat = 14
-    public static let belowGap: CGFloat = 12
-    /// Tiles around a selected road whose buildings the callout leaves visible: it would otherwise
-    /// sit on the farm the road leads to.
-    static let neighbourReach = 3
-    /// The least height a callout keeps its footer and a line of text in.
-    static let minHeight: CGFloat = 96
-    /// Under this height the header scrolls with the details, so Demolish stays on screen.
-    static let unscrolledHeight: CGFloat = 260
-    static let spacing: CGFloat = 6
-    static let padding = CGSize(width: 12, height: 10)
-
-    /// Which side of the building the callout ended up on.
-    public enum Side: Equatable, Sendable {
-        case trailing, leading, below, above
-    }
-
-    /// The buildings a selected road's callout should leave visible: those within `neighbourReach`
-    /// tiles that are not roads. A road beside other roads would otherwise have no clear side. Other
-    /// selections keep the plain placement and get none.
-    static func neighbours(of tile: TileCoordinate, in world: World) -> [Building] {
-        guard let own = world.occupiedTiles[tile], world.buildings[own]?.kind == .road else { return [] }
-        var found: [EntityID: Building] = [:]
-        for dy in -neighbourReach ... neighbourReach {
-            for dx in -neighbourReach ... neighbourReach {
-                let near = TileCoordinate(x: tile.x + dx, y: tile.y + dy)
-                if let id = world.occupiedTiles[near], let building = world.buildings[id], building.kind != .road {
-                    found[id] = building
-                }
-            }
-        }
-        return found.values.sorted { $0.id.raw < $1.id.raw }
-    }
-
-    /// The callout's top-left corner for a building centered on `anchor`,
-    /// flipped to the other side when the preferred one would leave
-    /// `bounds`, then clamped into `bounds`. `avoiding` are the screen
-    /// rects of the neighbouring buildings the callout should not hide:
-    /// when the preferred side would cover one, the opposite side and then
-    /// the two beside the building are tried, and the first that fits
-    /// without covering any wins.
-    public static func place(
-        anchor: CGPoint,
-        buildingHalfSize half: CGSize,
-        calloutSize size: CGSize,
-        bounds: CGRect,
-        placement: HUDDock,
-        avoiding: [CGRect] = []
-    ) -> (origin: CGPoint, side: Side) {
-        let sides: [Side] = switch placement {
-        case .leftRail: [.trailing, .leading, .below, .above]
-        case .bottomDock: [.below, .above, .trailing, .leading]
-        }
-        let candidates = sides.map { candidate($0, anchor: anchor, half: half, size: size, bounds: bounds) }
-        // The preferred side or its opposite, as before: used when no side clears every neighbour.
-        let fallback = candidates[0].fits ? candidates[0] : candidates[1]
-        guard !avoiding.isEmpty else { return (fallback.origin, fallback.side) }
-        let clear = candidates.first { candidate in
-            candidate.fits && !avoiding.contains { $0.intersects(CGRect(origin: candidate.origin, size: size)) }
-        }
-        let chosen = clear ?? fallback
-        return (chosen.origin, chosen.side)
-    }
-
-    private struct Candidate {
-        let side: Side
-        let origin: CGPoint
-        /// The unclamped origin kept the callout inside `bounds` along the side's own axis.
-        let fits: Bool
-    }
-
-    private static func candidate(
-        _ side: Side, anchor: CGPoint, half: CGSize, size: CGSize, bounds: CGRect
-    ) -> Candidate {
-        var origin: CGPoint
-        let fits: Bool
-        switch side {
-        case .trailing:
-            origin = CGPoint(x: anchor.x + half.width + sideGap, y: anchor.y - size.height / 2)
-            fits = origin.x + size.width <= bounds.maxX
-        case .leading:
-            origin = CGPoint(x: anchor.x - half.width - sideGap - size.width, y: anchor.y - size.height / 2)
-            fits = origin.x >= bounds.minX
-        case .below:
-            origin = CGPoint(x: anchor.x - size.width / 2, y: anchor.y + half.height + belowGap)
-            fits = origin.y + size.height <= bounds.maxY
-        case .above:
-            origin = CGPoint(x: anchor.x - size.width / 2, y: anchor.y - half.height - belowGap - size.height)
-            fits = origin.y >= bounds.minY
-        }
-        origin.x = clamp(origin.x, length: size.width, from: bounds.minX, to: bounds.maxX)
-        origin.y = clamp(origin.y, length: size.height, from: bounds.minY, to: bounds.maxY)
-        return Candidate(side: side, origin: origin, fits: fits)
-    }
-
-    /// Where the HUD's top bar ends: the minimap's top in the dock layout
-    /// and the callout's highest edge.
-    static func topBarBottom(topInset: CGFloat, layout: HUDLayout) -> CGFloat {
-        topInset + layout.margin + layout.controlHeight + 8
-    }
-
-    /// The safe area minus the pill row, rail and dock, the minimap's band
-    /// while it shows, the first-steps card's column (or, collapsed, its
-    /// capsule's band) while it shows, and the band of the event chip
-    /// under the pill, `leadingChipsHeight` tall. It also clears
-    /// `panels`, the stocks tray and banners as the HUD measures them. Spec:
-    /// `platform-shells` / Minimap layout, First-hour guide.
-    public static func freeArea(
-        size: CGSize, insets: EdgeInsets, layout: HUDLayout, showsMinimap: Bool, showsFirstSteps: Bool = false,
-        showsOrdersBoard: Bool = false, leadingChipsHeight: CGFloat = 0, panels: [CGRect] = []
-    ) -> CGRect {
-        // The open board collapses the first-steps card (`Order board layout`).
-        let layout = showsOrdersBoard ? layout.withFirstStepsCollapsed : layout
-        let margin = layout.margin
-        var top = topBarBottom(topInset: insets.top, layout: layout)
-        let left = insets.leading + margin + layout.railInset
-        var right = size.width - insets.trailing - margin
-        var bottom = size.height - insets.bottom - margin - (layout.placement == .bottomDock ? 74 : 0)
-        // The card stacks under the minimap when both sit top-right.
-        var rightColumnTop = top
-        if showsMinimap {
-            let minimap = MinimapLayout.frame(in: size, insets: insets, layout: layout)
-            switch MinimapLayout.corner(for: layout) {
-            case .bottomTrailing: bottom = min(bottom, minimap.minY - MinimapLayout.gap)
-            case .topTrailing:
-                top = max(top, minimap.maxY + MinimapLayout.gap)
-                rightColumnTop = top
-            }
-        }
-        if showsFirstSteps {
-            if layout.collapsesFirstSteps {
-                top = max(top, rightColumnTop + FirstStepsCardView.capsuleTargetHeight(layout: layout) + MinimapLayout.gap)
-            } else {
-                right = min(right, size.width - insets.trailing - margin - FirstStepsCardView.width - MinimapLayout.gap)
-            }
-        }
-        if showsOrdersBoard {
-            right = min(right, size.width - insets.trailing - margin - OrderBoardLayout.width(for: layout.idiom) - MinimapLayout.gap)
-        }
-        // The left column's chip draws over the callout, so it starts below them.
-        if leadingChipsHeight > 0 {
-            top = max(top, topBarBottom(topInset: insets.top, layout: layout) + leadingChipsHeight + MinimapLayout.gap)
-        }
-        let area = CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
-        return panels.reduce(area) { clear($0, of: $1, calloutWidth: width(for: layout.idiom)) }
-    }
-
-    /// The tallest part of `area` below, above or beside `panel` that still
-    /// holds the callout; all of `area` when none does, and the panel then
-    /// draws over the callout.
-    private static func clear(_ area: CGRect, of panel: CGRect, calloutWidth: CGFloat) -> CGRect {
-        guard area.intersects(panel) else { return area }
-        func part(_ minX: CGFloat, _ minY: CGFloat, _ maxX: CGFloat, _ maxY: CGFloat) -> CGRect {
-            CGRect(x: minX, y: minY, width: max(0, maxX - minX), height: max(0, maxY - minY))
-        }
-        let gap = MinimapLayout.gap
-        // `max` takes the last of equals: below the panel wins a tie.
-        let parts = [
-            part(area.minX, area.minY, panel.minX - gap, area.maxY),
-            part(panel.maxX + gap, area.minY, area.maxX, area.maxY),
-            part(area.minX, area.minY, area.maxX, panel.minY - gap),
-            part(area.minX, panel.maxY + gap, area.maxX, area.maxY)
-        ]
-        return parts
-            .filter { $0.width >= calloutWidth && $0.height >= minHeight }
-            .max { $0.height < $1.height } ?? area
-    }
-
-    private static func clamp(_ value: CGFloat, length: CGFloat, from low: CGFloat, to high: CGFloat) -> CGFloat {
-        max(low, min(value, high - length))
-    }
-}
-
-/// Spec: `platform-shells` / Inspector callout.
-public extension GameSession {
-    /// Inspector model derived from the current snapshot + selection.
-    var inspector: InspectorViewModel {
-        guard let selectedTile else { return InspectorViewModel(bullets: []) }
-        return InspectorViewModel.make(
-            from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
-        )
-    }
-
-    /// The callout's Demolish: demolishes the selected building, asking
-    /// first for a standing one, and clears the selection once it goes.
-    func demolishSelection() {
-        guard let tile = selectedTile else { return }
-        requestDemolish(at: tile)
-        if demolishRequest == nil {
-            selectedTile = nil
-        }
-    }
-}
-
 /// The inspector as a callout pinned next to the selected building.
 struct InspectorCalloutView<Actions: View>: View {
     let session: GameSession
@@ -231,6 +18,7 @@ struct InspectorCalloutView<Actions: View>: View {
     /// The scroll view's current height; the rest of `size` is the
     /// header, footer, spacing and padding.
     @State private var scrollHeight: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         // The safe area is read before it is ignored: inside, the insets
@@ -248,18 +36,20 @@ struct InspectorCalloutView<Actions: View>: View {
     private func fullScreen(insets: EdgeInsets) -> some View {
         // Full-screen coordinates, the same space the world view projects into.
         GeometryReader { proxy in
+            let port = session.portHomeSection
             let (anchor, half) = projection(viewSize: proxy.size)
             let bounds = InspectorCalloutLayout.freeArea(
                 size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
-                showsFirstSteps: session.firstStepsGuide != nil,
+                showsFirstSteps: session.guideCard != nil,
                 showsOrdersBoard: session.isOrdersPresented && OrderBoardLayout.presentation(
                     in: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
-                    showsFirstSteps: session.firstStepsGuide != nil
+                    showsFirstSteps: session.guideCard != nil
                 ) == .column,
                 leadingChipsHeight: leadingChipsHeight,
                 panels: session.hud.panelFrames.map {
                     $0.offsetBy(dx: -proxy.frame(in: .global).minX, dy: -proxy.frame(in: .global).minY)
-                }
+                },
+                calloutWidth: width(holding: port)
             )
             let placed = InspectorCalloutLayout.place(
                 anchor: anchor,
@@ -269,7 +59,7 @@ struct InspectorCalloutView<Actions: View>: View {
                 placement: layout.placement,
                 avoiding: neighbourRects(viewSize: proxy.size)
             )
-            card(maxHeight: bounds.height)
+            card(maxHeight: bounds.height, port: port)
                 .swapsContentAtOnce(on: tile)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("inspector.callout")
@@ -278,6 +68,10 @@ struct InspectorCalloutView<Actions: View>: View {
                 .offset(x: placed.origin.x, y: placed.origin.y)
         }
         .ignoresSafeArea()
+    }
+
+    private func width(holding port: PortHomeSection?) -> CGFloat {
+        port == nil ? InspectorCalloutLayout.width(for: layout.idiom) : InspectorCalloutLayout.portWidth(for: layout.idiom)
     }
 
     /// The building's center and half extent on screen, from its footprint.
@@ -321,12 +115,23 @@ struct InspectorCalloutView<Actions: View>: View {
     /// The details, such as the town center market, scroll when the
     /// callout would outgrow `maxHeight`, so Less and Demolish stay on
     /// screen. In a short free area the header scrolls with them.
-    private func card(maxHeight: CGFloat) -> some View {
-        let keyLines = viewModel.keyLines
+    private func card(maxHeight: CGFloat, port: PortHomeSection?) -> some View {
+        // A port that brings goods home keeps only its problem up front; the other lines go under Details.
+        let problemLines = viewModel.calloutKeyLines.filter { $0.hasPrefix(InspectorViewModel.marker("inspector.problem")) }
+        let keyLines = port == nil ? viewModel.keyLines : problemLines
         let rest = viewModel.bullets.filter { !keyLines.contains($0) && !$0.hasPrefix(InspectorViewModel.marker("inspector.kind")) }
         let room = max(0, maxHeight - (size.height - scrollHeight))
         return VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-            if maxHeight < InspectorCalloutLayout.unscrolledHeight {
+            if let port {
+                // Its buttons can outgrow a short screen, so they scroll with the header.
+                scrolling(room: room) {
+                    VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
+                        header(problemLines, place: port.place)
+                        portHome(port)
+                        if isExpanded { details(rest) }
+                    }
+                }
+            } else if maxHeight < InspectorCalloutLayout.unscrolledHeight {
                 scrolling(room: room) {
                     VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
                         header(viewModel.calloutKeyLines)
@@ -345,8 +150,20 @@ struct InspectorCalloutView<Actions: View>: View {
         }
         .padding(.horizontal, InspectorCalloutLayout.padding.width)
         .padding(.vertical, InspectorCalloutLayout.padding.height)
-        .frame(width: InspectorCalloutLayout.width(for: layout.idiom), alignment: .leading)
+        .frame(width: width(holding: port), alignment: .leading)
+        .fadingUnstyledButtons()
         .parchmentPanel()
+    }
+
+    private func portHome(_ port: PortHomeSection) -> some View {
+        PortHomeSectionView(section: port) { good in
+            session.bringHome(good)
+        } onStop: { route in
+            session.stopHomeRoute(route)
+        } onShow: { showMe in
+            session.showSite(showMe, animated: !reduceMotion)
+        }
+        .disabled(session.isGameOver)
     }
 
     /// The scroll view takes what the rest of the card leaves, and no more
@@ -363,9 +180,11 @@ struct InspectorCalloutView<Actions: View>: View {
     }
 
     /// Picture, title, tier, residents meter, need chips, recipe and key lines.
-    private func header(_ keyLines: [String]) -> some View {
+    private func header(_ keyLines: [String], place: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-            CalloutTitle(kind: selectedKind, title: viewModel.title ?? GameText.string("inspector.untitled"), tier: viewModel.tier)
+            CalloutTitle(
+                kind: selectedKind, title: viewModel.title ?? GameText.string("inspector.untitled"), tier: viewModel.tier, place: place
+            )
             if let fill = viewModel.residentsFill {
                 residentsMeter(fill)
             }
@@ -421,7 +240,7 @@ struct InspectorCalloutView<Actions: View>: View {
             }
         }
         .font(.caption.weight(.semibold))
-        .buttonStyle(.borderless)
+        .buttonStyle(CalloutButtonStyle())
     }
 
     @ViewBuilder
@@ -469,16 +288,5 @@ struct InspectorCalloutView<Actions: View>: View {
             .frame(width: 12, height: 12)
             .rotationEffect(.degrees(45))
             .offset(offset)
-    }
-}
-
-/// One key line of the callout. It wraps at word gaps as far as it needs, so a
-/// merchant house's stock of six goods never truncates at the callout width.
-/// Spec: `platform-shells` / Market lines in the inspector.
-struct InspectorKeyLine: View {
-    let line: String
-
-    var body: some View {
-        Text(line).font(.caption.monospaced()).fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -52,4 +52,9 @@ extension GameSession {
         case .speed: stepSpeed()
         }
     }
+
+    /// A lost town takes no changes, and a rival's stocks are its own.
+    func isThumbBarItemDisabled(_ item: ThumbBarItem) -> Bool {
+        (isGameOver && item.changesTheTown) || (item == .stocks && hud.currentIslandRival != nil)
+    }
 }
