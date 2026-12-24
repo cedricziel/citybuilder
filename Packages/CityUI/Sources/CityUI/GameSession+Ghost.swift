@@ -53,6 +53,7 @@ extension GameSession {
     func enqueuePlacement(_ kind: BuildingKind, at tile: TileCoordinate) {
         let command = Command.place(kind, at: tile)
         guard !world.pendingCommands.contains(command) else { return }
+        beginUndoStep()
         enqueue(command)
         haptics.play(.placed)
     }

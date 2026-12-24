@@ -8,9 +8,11 @@ public extension GameSession {
         advance(ticks: 1)
     }
 
-    /// One firing of the 10 Hz timer: `speed` ticks.
+    /// One firing of the 10 Hz timer: `speed` ticks. The undo offer counts
+    /// firings, so speed does not shorten it.
     func timerFired() {
         advance(ticks: speed.rawValue)
+        advanceUndoClock()
     }
 
     /// Runs up to `ticks` ticks, then refreshes the HUD from one snapshot of
@@ -20,7 +22,7 @@ public extension GameSession {
         var events: [WorldEvent] = []
         var ticked = false
         for _ in 0 ..< ticks {
-            guard !isPaused, !holdsForCard, chapterCard == nil else { break }
+            guard !isStandingStill else { break }
             let result = world.tick()
             lastTickNanos = result.metrics.wallClockNanoseconds
             noteBannerEvents(in: result.events)
@@ -42,6 +44,7 @@ public extension GameSession {
         // building positions, not the prior ones'.
         audioSnapshotConsumer?(snapshot)
         audioEventConsumer?(events)
+        refreshUndoPill()
         notifyAutosaveHooks(after: events)
     }
 }
