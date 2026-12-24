@@ -219,3 +219,9 @@ func retryAndNextChapterStartNewTowns() throws {
 
     #expect(Set(seen).count == 3)
 }
+
+@Test("each age of the base game keeps its drawn picture")
+func baseAgesKeepTheirPicture() {
+    let ages: [Age] = [.antiquity, .medieval, .renaissance, .industrial, .modern]
+    #expect(ages.map(SavedTownsModel.picture(for:)) == [.vineyard, .house, .guildHall, .smelter, .monument])
+}
