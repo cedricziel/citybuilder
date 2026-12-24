@@ -34,6 +34,18 @@ public struct SaveTicket: Sendable, Comparable {
     }
 }
 
+/// A town and the file it was read from.
+public struct LoadedSave: Sendable {
+    public enum Source: Sendable, Equatable {
+        case save
+        /// The save was damaged; this is the one before it, written at `writtenAt`.
+        case backup(writtenAt: Date)
+    }
+
+    public let world: World
+    public let source: Source
+}
+
 /// Save/load store. Resolves paths under the platform's save directory,
 /// writes atomically, validates integrity on load, and applies forward
 /// migrations. Reads and writes of the save files run one at a time.
@@ -90,6 +102,11 @@ public final class SaveStore: @unchecked Sendable {
         url(for: gameID).appendingPathExtension("bak")
     }
 
+    /// The last damaged save of `gameID` that a later write replaced.
+    public func damagedURL(for gameID: UUID) -> URL {
+        url(for: gameID).appendingPathExtension("damaged")
+    }
+
     /// Writes an autosave. The save it replaces becomes the backup, but only
     /// when it still decodes and is from another tick, so neither a damaged
     /// file nor a second write of one moment replaces a good backup. A failed
@@ -107,7 +124,9 @@ public final class SaveStore: @unchecked Sendable {
         try fileLock.withLock {
             let target = url(for: gameID)
             if writer.exists(at: target) {
-                try refuseNewerVersion(writer.read(from: target))
+                let previous = try writer.read(from: target)
+                try refuseNewerVersion(previous)
+                if (try? decode(previous)) == nil { try writer.write(previous, to: damagedURL(for: gameID)) }
             }
             try writer.write(data, to: target)
             written[gameID] = ticket
@@ -127,10 +146,12 @@ public final class SaveStore: @unchecked Sendable {
                 if writer.exists(at: target) {
                     // A save that cannot be read might be a newer one, so this throws.
                     let previous = try writer.read(from: target)
-                    if keepingBackup {
-                        backup = try backupCandidate(previous, replacedAt: world.tickCount)
-                    } else {
-                        try refuseNewerVersion(previous)
+                    let previousTick = try tick(of: previous)
+                    if previousTick == nil {
+                        // Kept before the write replaces it.
+                        try writer.write(previous, to: damagedURL(for: gameID))
+                    } else if keepingBackup, previousTick != world.tickCount {
+                        backup = previous
                     }
                 }
                 try writer.write(data, to: target)
@@ -146,14 +167,13 @@ public final class SaveStore: @unchecked Sendable {
         }
     }
 
-    /// `previous` when it should become the backup: it decodes and is from
-    /// another tick than the save replacing it. Throws when it comes from a
-    /// newer app version.
-    private func backupCandidate(_ previous: Data, replacedAt tick: UInt64) throws -> Data? {
+    /// The tick of a save that decodes, nil for a damaged one. Throws when it
+    /// comes from a newer app version.
+    private func tick(of data: Data) throws -> UInt64? {
         do {
-            return try decode(previous).tickCount == tick ? nil : previous
+            return try decode(data).tickCount
         } catch {
-            try refuseNewerVersion(previous)
+            try refuseNewerVersion(data)
             return nil
         }
     }
@@ -165,39 +185,46 @@ public final class SaveStore: @unchecked Sendable {
         throw SaveError.unknownVersion(version)
     }
 
+    public func load(gameID: UUID) throws -> World {
+        try loadReportingSource(gameID: gameID).world
+    }
+
     /// Loads `gameID`'s save. When the save is missing or does not decode and a
     /// backup exists, the backup is loaded instead; the save's own error is
     /// thrown when the backup fails too. A save of an unknown version, or one
     /// that is there but cannot be read, throws at once: it may be fine, and an
     /// older town opened in its place would end up written over it.
-    public func load(gameID: UUID) throws -> World {
+    public func loadReportingSource(gameID: UUID) throws -> LoadedSave {
         try fileLock.withLock {
             let target = url(for: gameID)
             do {
-                return try loadFile(at: target)
+                return try LoadedSave(world: decode(contents(of: target)), source: .save)
             } catch let error as SaveError {
                 if case .unknownVersion = error { throw error }
                 if case .ioFailed = error, writer.exists(at: target) { throw error }
                 let backup = backupURL(for: gameID)
-                guard writer.exists(at: backup), let world = try? loadFile(at: backup) else { throw error }
+                guard writer.exists(at: backup),
+                      let data = try? contents(of: backup),
+                      let world = try? decode(data),
+                      let date = try? JSONDecoder().decode(DatePeek.self, from: data).writtenAt
+                else { throw error }
                 Logger(subsystem: "com.cedricziel.citybuilder", category: "SaveStore")
                     .error("Loaded the backup of \(gameID, privacy: .public): \(error.description, privacy: .public)")
-                return world
+                return LoadedSave(world: world, source: .backup(writtenAt: date))
             }
         }
     }
 
-    private func loadFile(at url: URL) throws -> World {
-        let data: Data
+    private func contents(of url: URL) throws -> Data {
         do {
-            data = try writer.read(from: url)
+            return try writer.read(from: url)
         } catch {
             throw SaveError.ioFailed(reason: "\(error)")
         }
-        return try decode(data)
     }
 
     private struct VersionPeek: Decodable { let version: Int }
+    private struct DatePeek: Decodable { let writtenAt: Date }
 
     /// Decode + validate + migrate. Public so CloudKit syncs can feed a
     /// remote-fetched payload through the same gate.
@@ -269,7 +296,9 @@ public final class SaveStore: @unchecked Sendable {
         try fileLock.withLock {
             let target = url(for: gameID)
             let backup = backupURL(for: gameID)
-            if writer.exists(at: backup) { try? writer.remove(at: backup) }
+            for extra in [backup, damagedURL(for: gameID)] where writer.exists(at: extra) {
+                try? writer.remove(at: extra)
+            }
             guard writer.exists(at: target) else { return }
             try writer.remove(at: target)
         }
