@@ -61,6 +61,23 @@ func aRouteThatLoadsNothingDoesNotMeetTheLastStep() throws {
     #expect(sea.world.sailingSteps?.met == [.port])
 }
 
+@Test("Hops that land without the route loading them leave the last step open until a trip that does")
+func aLandingTheRouteDoesNotLoadLeavesTheLastStepOpen() {
+    var sea = TwoIslands.islandGame()
+    sea.addShip(cargo: [.hops: 5])
+    sea.store(1, .wood, in: sea.colonyPort)
+    sea.bringHome(.wood)
+    sea.run(1200)
+    #expect(sea.stock(.hops, in: sea.homePort) > 0)
+    #expect(sea.world.sailingSteps?.met == [.port])
+
+    sea.store(12, .hops, in: sea.colonyPort)
+    sea.bringHome(.hops)
+    sea.run(1200)
+    #expect(sea.world.islandGame?.luxuryFrom == sea.world.colonyIslandID)
+    #expect(sea.world.sailingSteps?.met == [.port, .bringHome])
+}
+
 @Test("scenario: a loaded game shows what it had done")
 func scenarioALoadedGameShowsWhatItHadDone() throws {
     var sea = TwoIslands.islandGame()
@@ -79,6 +96,28 @@ func scenarioALoadedGameShowsWhatItHadDone() throws {
     #expect(!sea.world.shipsLuxuryHome)
     try sea.saveAndLoad()
     #expect(sea.world.sailingSteps?.met == Set(SailingSteps.Step.allCases))
+}
+
+@Test("A step whose buildings are gone is open again, and a landing stays met")
+func demolishedBuildingsReopenTheirStep() throws {
+    var sea = TwoIslands.islandGame()
+    sea.add(.brewery, at: brewerySpot)
+    for spot in gardenSpots {
+        sea.add(.hopGarden, at: spot)
+    }
+    sea.addShip()
+    sea.store(12, .hops, in: sea.colonyPort)
+    sea.bringHome(.hops)
+    sea.run(1200)
+    #expect(sea.world.sailingSteps?.met == Set(SailingSteps.Step.allCases))
+
+    sea.world.enqueue(.demolish(at: gardenSpots[0]))
+    sea.world.enqueue(.demolish(at: TwoIslands.homePortSpot))
+    sea.run(1)
+    #expect(!sea.world.shipsLuxuryHome)
+    #expect(sea.world.sailingSteps?.met == [.port, .bringHome])
+    try sea.saveAndLoad()
+    #expect(sea.world.sailingSteps?.met == [.port, .bringHome])
 }
 
 @Test("Other games have no sailing steps")

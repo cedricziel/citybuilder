@@ -48,6 +48,11 @@ enum PlacementBarLayout {
         return [check, cross]
     }
 
+    /// How tall a thing may be and still sit in `area` above the bar.
+    static func room(in area: CGRect, above bar: CGRect) -> CGFloat {
+        min(area.maxY, bar.minY - gap) - area.minY
+    }
+
     /// The insets the nudge arrows around a ghost at `centerX` keep inside
     /// while the bar replaces the build controls. Unlike the old row of
     /// buttons, the bar only holds them up where it is under them.
@@ -95,6 +100,11 @@ enum PlacementClearance {
             top: arrows.height, leading: max(arrows.width, plot.leading),
             bottom: max(arrows.height, plot.bottom), trailing: max(arrows.width, plot.trailing)
         )
+    }
+
+    /// The reach of a box that size around its middle.
+    static func reach(around size: CGSize) -> EdgeInsets {
+        EdgeInsets(top: size.height / 2, leading: size.width / 2, bottom: size.height / 2, trailing: size.width / 2)
     }
 
     /// The screen distance to move a ghost at `ghost` so that `bar` no longer
@@ -197,13 +207,18 @@ extension GameSession {
         let area = PlacementBarLayout.freeArea(on: screen, showsMinimap: hud.placementShowsMinimap)
         let bar = PlacementBarLayout.frame(on: screen, height: hud.placementBarHeight)
         // A plot too large for the space keeps its middle there.
-        let room = min(area.maxY, bar.minY - PlacementBarLayout.gap) - area.minY
-        let (halfWidth, halfHeight) = (min(plot.width, area.width) / 2, min(plot.height, room) / 2)
-        let shift = PlacementClearance.bringIn(
-            ghost: CGPoint(x: plot.midX, y: plot.midY),
-            reach: EdgeInsets(top: halfHeight, leading: halfWidth, bottom: halfHeight, trailing: halfWidth),
-            area: area, bar: bar
+        let kept = CGSize(
+            width: min(plot.width, area.width), height: min(plot.height, PlacementBarLayout.room(in: area, above: bar))
         )
+        let shift = PlacementClearance.bringIn(
+            ghost: CGPoint(x: plot.midX, y: plot.midY), reach: PlacementClearance.reach(around: kept), area: area, bar: bar
+        )
+        return glide(byScreen: shift, animated: animated)
+    }
+
+    /// Glides the map so that what is on screen moves by `shift`. False if the map had nowhere to go.
+    @discardableResult
+    func glide(byScreen shift: CGSize, animated: Bool) -> Bool {
         let camera = settledCamera
         let move = Self.cameraDelta(forScreenDelta: shift, zoom: camera.zoom)
         let target = cameraOnMap(x: camera.centerX + move.x, y: camera.centerY + move.y)

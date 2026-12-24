@@ -31,8 +31,8 @@ public struct TownMarketSection: Equatable, Sendable {
 
     init(quotes: [MarketQuote], reach: MarketReach, balance: Int64, isGameOver: Bool, produced: Set<Good> = []) {
         let all = quotes.map { quote in
-            let buyable = quote.good.marketTerms.buyLimit > 0
-            let sellable = quote.good.marketTerms.sellLimit > 0
+            let buyable = quote.buyLimit > 0
+            let sellable = quote.sellLimit > 0
             let sides = [
                 buyable ? GameText.string("market.buyQuote", quote.buyPrice, quote.buyLeft) : nil,
                 sellable ? GameText.string("market.sellQuote", quote.sellPrice, quote.sellLeft) : nil
@@ -47,7 +47,7 @@ public struct TownMarketSection: Equatable, Sendable {
             )
         }
         let tradedThisSeason = Set(quotes.filter {
-            $0.buyLeft < $0.good.marketTerms.buyLimit || $0.sellLeft < $0.good.marketTerms.sellLimit
+            $0.buyLeft < $0.buyLimit || $0.sellLeft < $0.sellLimit
         }.map(\.good))
         let isUsable = { (row: Row) in
             row.isBuyable || reach.stock[row.good, default: 0] > 0 || produced.contains(row.good)

@@ -30,6 +30,12 @@ export const Mac = () => (
   </OnMap>
 );
 
+export const MacFull = () => (
+  <OnMap>
+    <StatusPill tight device="mac" date="Spring 1200" money="$1,000,287" population="0" island="Ashford" />
+  </OnMap>
+);
+
 export const Phone = () => (
   <OnMap>
     <StatusPill device="phone" date="Spring 1203" money="$1,250" population="84" island="Greenhold" />

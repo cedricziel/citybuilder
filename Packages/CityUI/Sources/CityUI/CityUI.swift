@@ -301,7 +301,9 @@ public final class GameSession {
     public var tileMenuRequest: TileMenuRequest?
 
     /// A demolish waiting for the player's yes, shown while non-nil.
-    public var demolishRequest: DemolishRequest?
+    public var demolishRequest: DemolishRequest? {
+        didSet { noteDemolishQuestion(wasUp: oldValue != nil) }
+    }
 
     /// Whether a demolish drag asks before it removes roads: on iPhone,
     /// where a swipe meant to move the map can cross them.

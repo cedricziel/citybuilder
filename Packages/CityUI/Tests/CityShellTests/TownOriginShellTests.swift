@@ -44,3 +44,19 @@ func newerSavesAskForAnUpdate() throws {
     #expect(titleStore.cachedDetails(gameID: gameID) == nil)
     #expect(titleStore.readTown(gameID: gameID) == .needsUpdate(saved))
 }
+
+@MainActor
+@Test("renaming reaches the stored details and leaves the save alone")
+func renamingGoesToTheStore() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("town-named-\(UUID().uuidString)")
+    let store = SaveStore(baseDirectory: folder)
+    let titleStore = AutosaveHub(store: store, isEnabled: true).titleStore
+    let gameID = titleStore.newTownID()
+    try store.save(World.newGame(), gameID: gameID)
+    let save = try Data(contentsOf: store.url(for: gameID))
+
+    try titleStore.renameTown(gameID: gameID, to: "Home")
+
+    #expect(titleStore.cachedDetails(gameID: gameID)?.name == "Home")
+    #expect(try Data(contentsOf: store.url(for: gameID)) == save)
+}
