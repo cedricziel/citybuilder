@@ -2485,6 +2485,48 @@
         }
       }
     },
+    "count.building.dative" : {
+      "comment" : "A count of buildings after a German dative preposition.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Gebäude"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Gebäuden"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld building"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld buildings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "count.dollar" : {
       "comment" : "Spoken money.",
       "extractionState" : "manual",
@@ -2611,6 +2653,48 @@
         }
       }
     },
+    "count.house.dative" : {
+      "comment" : "A count of houses after a German dative preposition.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Haus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Häusern"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld house"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld houses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "count.laurel" : {
       "comment" : "A count of laurels.",
       "extractionState" : "manual",
@@ -2670,6 +2754,48 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld Einwohner"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld resident"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld residents"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "count.resident.dative" : {
+      "comment" : "A count of residents after a German dative preposition.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Einwohner"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Einwohnern"
                 }
               }
             }
@@ -4214,6 +4340,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treasury %@"
+          }
+        }
+      }
+    },
+    "good.coffeeCherries.one" : {
+      "comment" : "One of this good, after the number 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaffeekirsche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee Cherry"
+          }
+        }
+      }
+    },
+    "good.grapes.one" : {
+      "comment" : "One of this good, after the number 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traube"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grape"
+          }
+        }
+      }
+    },
+    "good.herbs.dative" : {
+      "comment" : "The good after a German dative preposition, as in \"an Brettern\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräutern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herbs"
+          }
+        }
+      }
+    },
+    "good.herbs.one" : {
+      "comment" : "One of this good, after the number 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herb"
+          }
+        }
+      }
+    },
+    "good.planks.dative" : {
+      "comment" : "The good after a German dative preposition, as in \"an Brettern\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brettern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planks"
+          }
+        }
+      }
+    },
+    "good.planks.one" : {
+      "comment" : "One of this good, after the number 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brett"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plank"
+          }
+        }
+      }
+    },
+    "good.teaLeaves.dative" : {
+      "comment" : "The good after a German dative preposition, as in \"an Brettern\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teeblättern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea Leaves"
+          }
+        }
+      }
+    },
+    "good.teaLeaves.one" : {
+      "comment" : "One of this good, after the number 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teeblatt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea Leaf"
+          }
+        }
+      }
+    },
+    "good.tools.one" : {
+      "comment" : "One of this good, after the number 1.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkzeug"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tool"
           }
         }
       }
@@ -10757,15 +11045,39 @@
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", %lld Betriebe angehalten, Ware staut sich"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld Betrieb angehalten, Ware staut sich"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld Betriebe angehalten, Ware staut sich"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", %lld producers stopped, output stuck"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld producer stopped, output stuck"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld producers stopped, output stuck"
+                }
+              }
+            }
           }
         }
       }
@@ -11261,15 +11573,39 @@
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Betriebe angehalten: Ware staut sich"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Betrieb angehalten: Ware staut sich"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Betriebe angehalten: Ware staut sich"
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld producers stopped: output stuck"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld producer stopped: output stuck"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld producers stopped: output stuck"
+                }
+              }
+            }
           }
         }
       }
@@ -12116,24 +12452,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap or drag to place %@"
-          }
-        }
-      }
-    },
-    "tool.inReach.trees" : {
-      "comment" : "Trees at a hut's site.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld Bäume in Reichweite"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld trees in reach"
           }
         }
       }

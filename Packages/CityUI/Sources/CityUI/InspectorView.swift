@@ -156,9 +156,9 @@ public struct InspectorViewModel: Sendable {
         case let .outputStuck(good): GameText.string("problem.outputStuck", goodName(good))
         case let .runningShort(good, _, _):
             if issue.isDeclining {
-                GameText.string("problem.shortLeaving", goodName(good))
+                GameText.string("problem.shortLeaving", GameText.inSentence(good.dativeName))
             } else {
-                GameText.string("problem.shortWillLeave", goodName(good))
+                GameText.string("problem.shortWillLeave", GameText.inSentence(good.dativeName))
             }
         }
     }
@@ -167,7 +167,7 @@ public struct InspectorViewModel: Sendable {
     /// `platform-shells` / The inspector warns of a house about to decline.
     static func shortageLine(_ issue: BuildingIssue?) -> [String] {
         guard case let .runningShort(good, intervals, grace)? = issue else { return [] }
-        return [GameText.string("inspector.shortage", goodName(good), min(intervals, grace), grace)]
+        return [GameText.string("inspector.shortage", GameText.inSentence(good.dativeName), min(intervals, grace), grace)]
     }
 }
 

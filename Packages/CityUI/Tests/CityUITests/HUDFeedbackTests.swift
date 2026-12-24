@@ -25,7 +25,7 @@ func scenarioMaterialShortfallMessageNamesTheMissingGoods() {
     #expect(PlacementRejectionText.message(for: .insufficientMaterials([.planks: 2])) == "Needs 2 more planks")
     #expect(
         PlacementRejectionText.message(for: .insufficientMaterials([.planks: 1, .wood: 3]))
-            == "Needs 3 more wood, 1 more planks"
+            == "Needs 3 more wood, 1 more plank"
     )
 }
 

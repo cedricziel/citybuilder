@@ -38,7 +38,7 @@ struct PlacementBarContent: Equatable {
             let text = if cost.isShort {
                 GameText.string("placement.bar.have", cost.have, cost.need)
             } else if breakdown.count == 1 {
-                "\(need) \(GameText.inSentence(good.displayName))"
+                "\(need) \(GameText.inSentence(good.name(counting: cost.need)))"
             } else {
                 need
             }
