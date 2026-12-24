@@ -26,7 +26,10 @@ public enum ItemSchema {
             optional: ["tiers"]
         ),
         "Tech": Fields(required: ["id", "cost", "age"], optional: ["name", "prerequisites", "era", "eraGate"]),
-        "Age": Fields(required: ["id", "startYear", "blurb", "signature", "rivalResidents"], optional: ["name", "orderEvery"]),
+        "Age": Fields(
+            required: ["id", "startYear", "blurb", "signature", "rivalResidents"],
+            optional: ["name", "orderEvery", "luxuryImport"]
+        ),
         "Order": Fields(
             required: ["id", "issuer", "good", "title", "text", "seasons", "size", "min", "max", "reward"],
             optional: ["minAge", "favour", "penalty"]
@@ -48,7 +51,8 @@ public enum ItemSchema {
             required: ["id", "haulDistance", "haulMinLoad", "haulMaxWait", "houseStockConsumptions", "houseStockMinimum"],
             optional: []
         ),
-        "Vehicle": Fields(required: ["id", "age", "capacity"], optional: [])
+        "Vehicle": Fields(required: ["id", "age", "capacity"], optional: []),
+        "IslandStart": Fields(required: ["id", "colonyStock"], optional: [])
     ]
 
     /// The mechanics a seasonal event can have, each written in Swift.

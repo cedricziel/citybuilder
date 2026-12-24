@@ -69,13 +69,19 @@ struct StatusPillView: View {
                 capsule(showsDateText: true)
                 capsule(showsDateText: false)
             }
+        } else if layout.idiom == .mac {
+            // A tight bar closes up to the iPad's spacing before anything else gives way.
+            ViewThatFits(in: .horizontal) {
+                capsule(showsDateText: true)
+                capsule(showsDateText: true, spacing: 14)
+            }
         } else {
             capsule(showsDateText: true)
         }
     }
 
-    private func capsule(showsDateText: Bool) -> some View {
-        HStack(spacing: spacing) {
+    private func capsule(showsDateText: Bool, spacing tight: CGFloat? = nil) -> some View {
+        HStack(spacing: tight ?? spacing) {
             if !hud.dateText.isEmpty {
                 date(showsText: showsDateText)
                     .foregroundStyle(.secondary)
@@ -109,10 +115,15 @@ struct StatusPillView: View {
         }
         if showsText {
             // Offered an equal share beside a longer island name, the words would truncate with room to spare.
-            label.fixedSize(horizontal: layout.idiom == .pad, vertical: false)
+            label.fixedSize(horizontal: shrinksInOrder, vertical: false)
         } else {
             label.labelStyle(.iconOnly)
         }
+    }
+
+    /// An iPad's and a Mac's bar choose what gives way: never the date's words or a figure half shown.
+    private var shrinksInOrder: Bool {
+        layout.idiom == .pad || layout.idiom == .mac
     }
 
     /// The iPad's is a little tighter than the Mac's, so that the bar fits an iPad mini.
@@ -120,12 +131,12 @@ struct StatusPillView: View {
         layout.idiom == .pad ? 14 : 18
     }
 
-    /// On a full iPad bar the caption gives way to a symbol, as the date's words do; the figure never does.
+    /// On a full iPad or Mac bar the caption gives way to a symbol; the figure never does.
     @ViewBuilder
     private var populationStat: some View {
         let name = GameText.string("hud.population")
         let value = Text(verbatim: "\(hud.population)").monospaced()
-        if layout.idiom == .pad {
+        if shrinksInOrder {
             stat(value.fixedSize()) {
                 ViewThatFits(in: .horizontal) {
                     Self.caption(name).fixedSize()
@@ -162,12 +173,12 @@ struct StatusPillView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// On a full iPad mini bar only the chevron is left, which still opens the tray.
+    /// On a full bar only the chevron is left, which still opens the tray.
     @ViewBuilder
     private func islandName(_ name: String) -> some View {
         let label = stat(GameText.string("hud.island"), Text(name))
             .foregroundStyle(.primary)
-        if layout.idiom == .pad {
+        if shrinksInOrder {
             LegibleOrHidden(minimumWidth: 40) { label }
         } else {
             label

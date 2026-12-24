@@ -129,13 +129,13 @@ func engineStopWhileAStartWaits() throws {
 
 @MainActor
 @Test("after a configuration change the next one-shot starts its node again")
-func configurationChangeRestartsPoolNodes() throws {
+func configurationChangeRestartsPoolNodes() async throws {
     let rig = try Rig(poolSize: 1)
     defer { rig.engine.stop() }
     try rig.play(1)
     rig.settle()
-    Thread.sleep(forTimeInterval: 0.08)
-    changeConfiguration(of: rig.engine)
+    try await Task.sleep(for: .milliseconds(80))
+    await changeConfiguration(of: rig.engine)
     try rig.play(1)
     rig.settle()
     #expect(rig.trace.steps.suffix(3) == [.stop, .schedule, .start])
@@ -143,12 +143,12 @@ func configurationChangeRestartsPoolNodes() throws {
 
 @MainActor
 @Test("scenario: a restart drops cues queued before it")
-func restartDropsQueuedOneShots() throws {
+func restartDropsQueuedOneShots() async throws {
     let rig = try Rig(poolSize: 1)
     defer { rig.engine.stop() }
     let gate = rig.hold()
     try rig.play(2)
-    changeConfiguration(of: rig.engine)
+    await changeConfiguration(of: rig.engine)
     gate.signal()
     rig.settle()
     #expect(rig.trace.steps == [.drop, .drop])

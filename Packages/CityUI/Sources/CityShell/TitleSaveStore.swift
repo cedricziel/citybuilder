@@ -28,6 +28,62 @@ struct TitleSaveStore: SaveStoreFacade {
         try store.load(gameID: gameID)
     }
 
+    func newTownID() -> UUID {
+        store.newTownID()
+    }
+
+    func noteScenario(_ scenario: Scenario, for gameID: UUID) {
+        store.noteScenario(scenario.rawValue, for: gameID)
+    }
+
+    func renameTown(gameID: UUID, to name: String?) throws {
+        try store.rename(gameID: gameID, to: name)
+    }
+
+    func deleteTown(gameID: UUID) throws {
+        try store.delete(gameID: gameID)
+    }
+
+    func cachedDetails(gameID: UUID) -> TownDetails? {
+        store.currentInfo(gameID: gameID).map(Self.details)
+    }
+
+    func storedDetails(gameID: UUID) -> TownDetails? {
+        store.storedInfo(gameID: gameID).map(Self.details)
+    }
+
+    func loadedDetails(gameID: UUID, world: World) -> TownDetails? {
+        store.townInfo(gameID: gameID, loaded: world).map(Self.details)
+    }
+
+    func readTown(gameID: UUID) -> TownReading {
+        do {
+            return try .ready(Self.details(store.townInfo(gameID: gameID)))
+        } catch SaveError.unknownVersion {
+            return .needsUpdate(storedDetails(gameID: gameID))
+        } catch {
+            return .unreadable(storedDetails(gameID: gameID))
+        }
+    }
+
+    private static func details(_ info: TownInfo) -> TownDetails {
+        let origin: TownDetails.Origin = switch info.origin {
+        case .freePlay: .freePlay
+        case let .scenario(id): Scenario(rawValue: id).map(TownDetails.Origin.scenario) ?? .freePlay
+        case let .chapter(id): .chapter(id)
+        }
+        let outcome: TownDetails.Outcome = switch info.summary.outcome {
+        case .running: .running
+        case .won: .won
+        case .lost: .lost
+        }
+        return TownDetails(
+            name: info.name, defaultName: info.defaultName, origin: origin, created: info.created,
+            age: info.summary.age, year: info.summary.year, residents: info.summary.residents,
+            outcome: outcome, goalsMet: info.summary.goalsMet, goalsTotal: info.summary.goalsTotal
+        )
+    }
+
     func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
         let loaded = try store.loadReportingSource(gameID: gameID)
         let backup: LoadedBackup? = switch loaded.source {

@@ -11,6 +11,8 @@ public struct GameData: Equatable, Sendable {
     public var logistics: [Logistics] = []
     /// Vehicles in load order.
     public var vehicles: [Vehicle] = []
+    /// What an island game starts with; at most one item declares it.
+    public var islandStarts: [IslandStart] = []
     public var orders: [OrderTemplate] = []
     public var events: [SeasonalEvent] = []
     public var campaigns: [CampaignData] = []
@@ -202,7 +204,20 @@ public struct Age: Equatable, Sendable {
     public var rivalResidents: Int
     /// Seasons between crown orders in this age.
     public var orderEvery: Int
+    public var luxuryImport: LuxuryImport
     public var origin: Origin
+}
+
+/// What the town market of an island game sells of the player's luxury in an
+/// age: units a season, and the price in percent of the base price.
+public struct LuxuryImport: Equatable, Sendable {
+    public var limit: Int
+    public var price: Int
+
+    public init(limit: Int = 0, price: Int = 200) {
+        self.limit = limit
+        self.price = price
+    }
 }
 
 /// A timed request an issuer can make (`add-orders` D4).
@@ -292,6 +307,14 @@ public struct Vehicle: Equatable, Sendable {
     public var age: String
     /// Units it carries at most.
     public var capacity: Int
+    public var origin: Origin
+}
+
+/// What an island game starts with beyond any other game.
+public struct IslandStart: Equatable, Sendable {
+    public var id: String
+    /// Goods the colony's town center holds on top of the starter stock.
+    public var colonyStock: GoodAmounts
     public var origin: Origin
 }
 

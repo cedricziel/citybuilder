@@ -3,9 +3,9 @@ import { Button } from "../Button/Button";
 import "./TitleScreen.css";
 
 export interface TitleScreenProps {
-  /** The latest save's name, e.g. "Greenhold — Spring 1206". Omit when there is no save: Continue disappears. */
+  /** The latest town and its year, e.g. "Greenhold · 1206". Omit when there is no save: Continue disappears. */
   continueSave?: string;
-  /** Show "Your Towns" under Continue, as with two or more saves. Default false. */
+  /** Show "Your Towns" under Continue, as with at least one save. Default false. */
   showTowns?: boolean;
   /** Show Quit (macOS only). Default false. */
   showQuit?: boolean;

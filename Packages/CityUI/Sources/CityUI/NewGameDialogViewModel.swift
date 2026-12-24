@@ -53,6 +53,11 @@ public final class NewGameDialogViewModel {
         mode == .sandbox && layout == .archipelago
     }
 
+    /// The scenario `Start` begins, nil for a sandbox game.
+    public var startedScenario: Scenario? {
+        mode == .scenario ? scenario : nil
+    }
+
     /// A scenario with a required layout locks the layout picker.
     public var isLayoutLocked: Bool {
         mode == .scenario && scenario.requiredLayout != nil

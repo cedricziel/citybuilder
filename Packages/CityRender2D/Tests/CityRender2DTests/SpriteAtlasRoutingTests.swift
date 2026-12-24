@@ -77,52 +77,45 @@ func scenarioPublicApiSurfaceUnchanged() {
 #if canImport(AppKit)
 @Test("scenario: no imagenamed lookups in spriteatlas")
 func scenarioNoImageNamedLookupsInSpriteAtlas() throws {
-    // Code-scan: the SpriteAtlas implementation file MUST NOT contain
+    // Code-scan: the SpriteAtlas implementation files MUST NOT contain
     // any direct `SKTexture(imageNamed:` call for sprite assets covered
     // by the catalog. Routing happens through SKTextureAtlas instances.
-    let path = URL(fileURLWithPath: #filePath)
+    let sources = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent() // CityRender2DTests
         .deletingLastPathComponent() // Tests
         .deletingLastPathComponent() // CityRender2D (package root)
-        .appendingPathComponent("Sources/CityRender2D/SpriteAtlas.swift").path
-    let source = try String(contentsOfFile: path, encoding: .utf8)
-    // Strip comment-only lines so a doc comment mentioning the forbidden
-    // call (in a "never use this" context) doesn't trip the scan.
-    let codeLines = source.split(separator: "\n", omittingEmptySubsequences: false)
-        .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
-        .joined(separator: "\n")
-    #expect(
-        !codeLines.contains("SKTexture(imageNamed:"),
-        "SpriteAtlas.swift must not call SKTexture(imageNamed:); use SKTextureAtlas"
-    )
+        .appendingPathComponent("Sources/CityRender2D")
+    for file in ["SpriteAtlas.swift", "SpriteAtlasCache.swift"] {
+        let source = try String(contentsOf: sources.appendingPathComponent(file), encoding: .utf8)
+        // Strip comment-only lines so a doc comment mentioning the forbidden
+        // call (in a "never use this" context) doesn't trip the scan.
+        let codeLines = source.split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { !$0.trimmingCharacters(in: .whitespaces).hasPrefix("//") }
+            .joined(separator: "\n")
+        #expect(
+            !codeLines.contains("SKTexture(imageNamed:"),
+            "\(file) must not call SKTexture(imageNamed:); use SKTextureAtlas"
+        )
+    }
 }
 #endif
 
-@Suite(.serialized)
-struct LazyConstructionSuite {
-    @Test("scenario: sktextureatlas instances are lazily constructed")
-    func scenarioSKTextureAtlasInstancesAreLazilyConstructed() {
-        // After reset, no atlas exists. The next lookup MUST construct
-        // its own category atlas — and no other.
-        //
-        // The suite is `.serialized` so this test does not race with
-        // other tests in the suite. Other test files at file scope do
-        // not call `resetForTesting`, but they DO call lookups that
-        // populate the cache. To avoid cross-file races we limit the
-        // observation window to the single statement between reset and
-        // the per-category check by reading `isAtlasConstructed` for
-        // the expected-positive case only.
-        SpriteAtlas.resetForTesting()
-        _ = SpriteAtlas.texture(named: "terrain-grass")
-        #expect(SpriteAtlas.isAtlasConstructed(named: "Kit"))
+/// Looks sprites up in a cache of its own: every other test in the process shares `SpriteAtlas`'s.
+@Test("scenario: sktextureatlas instances are lazily constructed")
+func scenarioSKTextureAtlasInstancesAreLazilyConstructed() {
+    let kit = SpriteAtlasRouting.kitAtlasName
+    let icons = SpriteAtlasRouting.iconsAtlasName
+    for name in ["terrain-grass", "building-house", "walker-ne-0"] {
+        let cache = SpriteAtlasCache()
+        #expect(!cache.isAtlasConstructed(named: kit))
+        #expect(!cache.isAtlasConstructed(named: icons))
 
-        SpriteAtlas.resetForTesting()
-        _ = SpriteAtlas.texture(named: "building-house")
-        #expect(SpriteAtlas.isAtlasConstructed(named: "Kit"))
+        _ = cache.texture(named: name)
+        #expect(cache.isAtlasConstructed(named: kit), "\(name)")
+        #expect(!cache.isAtlasConstructed(named: icons), "\(name)")
 
-        SpriteAtlas.resetForTesting()
-        _ = SpriteAtlas.texture(named: "walker-ne-0")
-        #expect(SpriteAtlas.isAtlasConstructed(named: "Kit"))
+        _ = cache.texture(named: "overlay-waiting-materials")
+        #expect(cache.isAtlasConstructed(named: icons))
     }
 }
 

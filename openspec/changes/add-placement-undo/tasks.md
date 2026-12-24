@@ -10,10 +10,11 @@
 
 Board `o2-p-undo` of the phone HUD canvas, and its landscape and SE boards.
 
-- [ ] 2.1 Tests-first, with the spec delta for the control.
-- [ ] 2.2 The shell marks a step at each tap and drag, and counts ten seconds of play.
-- [ ] 2.3 The pill on iPhone; Edit > Undo and ⌘Z on the Mac.
-- [ ] 2.4 Strings in English and German, and `design/web`.
+- [x] 2.1 Tests-first, with the spec delta for the control.
+- [x] 2.2 The shell marks a step at each tap and drag, and counts ten seconds of play.
+- [x] 2.3 The pill on iPhone; Edit > Undo and ⌘Z on the Mac.
+- [x] 2.4 Strings in English and German, and `design/web`.
+- [x] 2.5 A pill without room for its text shows a shorter one.
 
 ## 3. M3 — iPad and Apple TV
 

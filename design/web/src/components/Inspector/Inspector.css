@@ -101,3 +101,73 @@
   line-height: 16px;
   font-weight: 600;
 }
+
+.cb-inspector--port {
+  width: 300px;
+}
+
+.cb-inspector__place,
+.cb-inspector__heading {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.cb-inspector__heading {
+  font-weight: 600;
+}
+
+.cb-inspector__message {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.cb-inspector__voyage {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 10px;
+  background: rgba(247, 236, 208, 0.6);
+}
+
+.cb-inspector__voyage-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.cb-inspector__voyage-text > b {
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* "Other goods" stands beside the main button where both fit on one line. */
+.cb-inspector__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cb-inspector__choices > * {
+  flex: 1 0 auto;
+}
+
+.cb-inspector__choices > :first-child {
+  flex-grow: 100;
+}
+
+.cb-inspector__choice {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.cb-inspector__waiting {
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}

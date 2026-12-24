@@ -30,6 +30,8 @@ private final class Finger {
 private final class Harness {
     let scene = IsoWorldScene()
     private(set) var intents: [Intent] = []
+    /// Fingers reported as they landed, kept apart from what they went on to do.
+    private(set) var touchDowns = 0
     private let first = Finger()
     private let second = Finger()
     private let start: CGPoint
@@ -43,7 +45,13 @@ private final class Harness {
         // Just inside the tile's right corner, so a wobble of a few points leaves the tile.
         let center = IsoMath.screenPoint(forTile: Self.startTile)
         start = CGPoint(x: center.x + IsoMath.tileWidth / 2 - 1, y: center.y)
-        scene.intentSink = { [unowned self] in intents.append($0) }
+        scene.intentSink = { [unowned self] intent in
+            if intent == .touchDown {
+                touchDowns += 1
+            } else {
+                intents.append(intent)
+            }
+        }
     }
 
     /// The scene point under a finger `dx` screen points right of where the first one landed.
@@ -98,6 +106,15 @@ private final class Harness {
     var dragEnds: [Bool] {
         intents.compactMap { if case let .dragEnded(completed) = $0 { completed } else { nil } }
     }
+}
+
+@MainActor
+@Test("A finger is reported as it lands, before it moves or lifts")
+func fingerLandingIsReported() {
+    let harness = Harness()
+    harness.down()
+    #expect(harness.touchDowns == 1)
+    #expect(harness.intents.isEmpty)
 }
 
 @Test("a wobble under the slop is a tap at the touch-down point", arguments: [CGFloat(1), 3, 8, 9.9])

@@ -25,14 +25,32 @@ extension CityRootView {
         }
     }
 
-    /// The menu buttons in one row at the top right.
+    /// The menu buttons in one row at the top right. An iPad shows as many as
+    /// fit the width it is offered, then More with the rest.
+    @ViewBuilder
     func menuButtons(layout: HUDLayout) -> some View {
+        let menus = hudMenus
+        if layout.idiom == .pad {
+            ViewThatFits(in: .horizontal) {
+                ForEach((0 ... menus.count).reversed(), id: \.self) { count in
+                    menuRow(menus, showing: count, layout: layout)
+                }
+            }
+        } else {
+            menuRow(menus, showing: menus.count, layout: layout)
+        }
+    }
+
+    private func menuRow(_ menus: [HUDMenu], showing count: Int, layout: HUDLayout) -> some View {
         HStack(spacing: 6) {
             #if os(tvOS)
             TVZoomButtons(session: session)
             TVMapButton(session: session, remote: tvRemote)
             #endif
-            ForEach(hudMenus, id: \.self) { menuButton($0, layout: layout) }
+            ForEach(menus.prefix(count), id: \.self) { menuButton($0, layout: layout) }
+            if count < menus.count {
+                moreMenu(Array(menus.dropFirst(count)))
+            }
         }
     }
 
@@ -86,10 +104,20 @@ extension CityRootView {
         .accessibilityIdentifier("hud.minimapToggle")
     }
 
+    /// Whether an offer waits on an order board that is folded away.
+    static func hidesOffer(_ folded: [HUDMenu], chip: OrdersChipModel?) -> Bool {
+        folded.contains(.orders) && chip?.hasOffer == true
+    }
+
+    static func moreLabel(offerWaits: Bool) -> String {
+        GameText.string("hud.more") + (offerWaits ? GameText.string("orders.chip.offerWaits") : "")
+    }
+
     /// Menus folded into one More button. Spec: `platform-shells` / Adaptive
     /// HUD per idiom, Menus that do not fit fold into More.
     func moreMenu(_ menus: [HUDMenu]) -> some View {
-        Menu {
+        let offerWaits = Self.hidesOffer(menus, chip: session.ordersChip)
+        return Menu {
             ForEach(menus, id: \.self) { moreEntry($0) }
         } label: {
             Image(systemName: "ellipsis.circle")
@@ -97,7 +125,11 @@ extension CityRootView {
                 .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(GameText.string("hud.more"))
+        .accessibilityLabel(Self.moreLabel(offerWaits: offerWaits))
+        // The dot and the label stand in for the folded orders button.
+        .overlay(alignment: .topTrailing) {
+            if offerWaits { OrdersOfferDot() }
+        }
     }
 
     @ViewBuilder

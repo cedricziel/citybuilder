@@ -67,11 +67,15 @@ On Mac, the simulation SHALL run in a window that can be resized and entered/exi
 - **THEN** the HUD relayouts within one frame to fit the new bounds
 
 ### Requirement: iPhone "compact play" defaults
-On iPhone, the default UX SHALL bias toward short sessions: a new game starts zoomed out to 0.55 so the town center shows a third of the screen wide with open ground and the coast around it, tap-to-inspect with bottom sheets, hidden advanced controls behind a "More" menu. Every other device SHALL start at zoom 1.0. Full functionality MUST remain reachable.
+On iPhone, the default UX SHALL bias toward short sessions: a new game starts zoomed out to 0.55 so the town center shows a third of the screen wide with open ground and the coast around it, tap-to-inspect with bottom sheets, hidden advanced controls behind a "More" menu. While a folded orders entry has an offer waiting, More MUST carry the offer mark and say to VoiceOver that an offer waits. Every other device SHALL start at zoom 1.0. Full functionality MUST remain reachable.
 
 #### Scenario: iPhone short-session defaults
 - **WHEN** the app launches on iPhone
 - **THEN** the default camera zoom is lower than the iPad default and advanced controls are collapsed
+
+#### Scenario: The phone's More marks a waiting offer
+- **WHEN** an order offer waits and the orders entry is folded into More on a phone
+- **THEN** More shows the offer mark and VoiceOver says that an offer waits
 
 #### Scenario: A phone starts zoomed out
 - **WHEN** a new game starts on a phone
@@ -624,7 +628,7 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 
 ### Requirement: Top bar on iPad and Mac
 
-On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge, and only then shrink: the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus, the menus SHALL take a second row. Nothing in the bar may leave the screen.
+On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole: the row shows as many as fit beside it, in their usual order, More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. Only then SHALL the pill shrink. On an iPad the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol; on a Mac the pill closes up, the date keeps its words, the island name shortens, then the caption gives way. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
 
 #### Scenario: The orders entry stays on one line
 - **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
@@ -633,6 +637,18 @@ On an iPad and on a Mac the menu buttons MUST keep their natural width, with the
 #### Scenario: The Mac orders entry stays on one line
 - **WHEN** a Mac window 900, 1200 or 1440 points wide shows the orders entry, in German or English, with $999,800 and a long island name
 - **THEN** the top bar is one row high and no wider than the window
+
+#### Scenario: A narrow Mac window keeps the whole date
+- **WHEN** a Mac window 900, 1200 or 1440 points wide shows $1,000,287 and the orders entry, in German or English
+- **THEN** the date's words show whole, and the island name shortens if anything must
+
+#### Scenario: An iPad in portrait keeps season and year
+- **WHEN** an iPad 744 or 834 points wide shows the date, money, population and the island name, in German or English
+- **THEN** the pill shows all of them whole in one row, and More lists the menus that do not fit
+
+#### Scenario: Only as many menus fold as the width demands
+- **WHEN** an iPad in landscape has room for every menu beside the whole pill
+- **THEN** every menu has its own button and there is no More
 
 #### Scenario: A full pill keeps the population figure
 - **WHEN** an iPad mini in portrait has no room for the population's caption
@@ -677,6 +693,54 @@ The speed control SHALL offer 1×, 2× and 3× game speed next to the pause butt
 #### Scenario: Choosing a speed resumes
 - **WHEN** the game is paused and the player chooses 3×
 - **THEN** the speed is 3× and the game is no longer paused
+
+### Requirement: Performance reading
+
+On iOS, Settings SHALL offer a "Show performance" switch, off by default. While it is on, the HUD SHALL show the average and longest time between frames and the number of frames over 34 ms, all over the last 10 seconds, and the last tick's time. The reading MUST take no touches. It MUST NOT cut a number off: in a narrow column its lines wrap.
+
+#### Scenario: The reading covers the last ten seconds
+- **WHEN** a 500 ms frame was drawn more than 10 seconds ago and every frame since took 10 ms
+- **THEN** the longest frame reads 10 ms and no frame counts as over 34 ms
+
+#### Scenario: A narrow column wraps the reading
+- **WHEN** the reading stands beside an open First steps card on an iPhone SE
+- **THEN** its lines wrap and no number is cut off
+
+### Requirement: Test town
+
+In Debug and TestFlight builds on iOS, the performance tab of the title screen's Settings SHALL offer "Open test town", with a note that it opens a big town for a speed test and that nothing in it is saved. When the App Store can't say which kind of build this is, the button MUST stay hidden. It SHALL open a bundled archipelago town with at least 100 player buildings, rival towns and four years played, read through the same migration and integrity checks as a save. It SHALL open with the camera on the densest built part of the town, at a zoom that fills an iPhone screen with buildings, and without the First steps guide. The town MUST NOT be written to a save, campaign progress or cloud storage, and its pause menu MUST NOT offer Save Game. The bundled town SHALL be under 1 MB and written by a checked-in generator (`make test-town`) that writes the same file from the same code.
+
+#### Scenario: The test town is offered in Debug and TestFlight builds only
+- **WHEN** a release build's App Store environment is production, or can't be read
+- **THEN** no test town is offered, and it is offered in the sandbox environment
+
+#### Scenario: The test town is a big archipelago town
+- **WHEN** the bundled town is loaded
+- **THEN** it is an archipelago sandbox with at least 100 player buildings, rival towns and four years played, and the file is under 1 MB
+
+#### Scenario: The test town opens on its buildings
+- **WHEN** the test town is opened on an iPhone 17 or an iPhone SE
+- **THEN** at least half of the player's buildings are in view, clear of the top row and the build controls, and no First steps guide shows
+
+#### Scenario: Opening, playing and leaving the test town writes nothing
+- **WHEN** a player with two saved towns opens the test town, plays past a season change, sends the app to the background and quits to the title
+- **THEN** no save file is written or removed, and Continue and Your Towns are as they were
+
+### Requirement: A closed game stops ticking
+
+A session's tick timer SHALL stop when the game closes: when the player returns to the title, when another town replaces it, or when a game left from before ends. A closed session's world MUST NOT advance from the timer, even while something still refers to it. The timer MUST NOT keep a session alive, and SHALL stop itself when its session is released without closing. Pausing and moving to the background do not close a game.
+
+#### Scenario: A closed game's timer no longer fires
+- **WHEN** a session is ended and something still refers to it
+- **THEN** its timer is stopped and its world's tick count no longer rises
+
+#### Scenario: A replaced game is released and its timer stops
+- **WHEN** the player opens another town, then returns to the title
+- **THEN** each dropped session is released and its timer is stopped, while the town on screen keeps ticking
+
+#### Scenario: A game dropped without closing stops its timer
+- **WHEN** a session is released without being ended
+- **THEN** its timer stops at its next firing
 
 ### Requirement: Build categories, rail and drawers
 
@@ -1273,10 +1337,22 @@ For a house with a `.runningShort(good, intervals:, grace:)` issue, the inspecto
 
 Demolishing one of the player's standing buildings other than a road SHALL ask for a confirmation before any command is enqueued: the demolish tool's tap or click, the tile menu's Demolish, the inspector callout's Demolish and the Apple TV remote's select all go through it. The confirmation SHALL be titled "Demolish <building>?" and say "You get <refund> back.", or "You get nothing back." when the refund is $0, with a destructive Demolish button and Cancel. Confirming SHALL enqueue the demolish command for the tile; cancelling SHALL enqueue nothing. A tap on a road, ruins or a burning building SHALL demolish it at once, without a confirmation. Dragging the demolish tool SHALL demolish only what needs no confirmation, except that on iPhone a drag MUST NOT remove a road before the player confirms: the road tiles it crosses are outlined as a threatened area, and when the finger lifts one confirmation titled "Demolish <count> road tiles?" ("Demolish Road?" for one tile) names the refund for the whole stretch. Confirming SHALL enqueue a demolish command for each tile. A drag that a second finger or the system takes away SHALL drop the marks and ask nothing. Ruins and burning buildings under a drag go at once on every platform. While the confirmation is open on Apple TV, the remote SHALL belong to it, and SHALL return to the map when it closes.
 
+On iPad, Mac and Apple TV the confirmation SHALL be a system dialog. On iPhone it SHALL be a card that takes the place of the tool strip and the thumb bar, 372 points wide at the bottom right in landscape, with Cancel and Demolish side by side, or stacked where they do not fit. The map MUST NOT be dimmed, and it SHALL pan so that the card covers none of the marked tiles; a stretch taller than the free screen keeps the tile marked last in view. Until the question is answered no other control or map input SHALL act, and VoiceOver SHALL move to the question when it opens. Its text SHALL follow Dynamic Type without a cap, scrolling where it does not fit.
+
 #### Scenario: Demolishing a standing building asks first
 
 - **WHEN** the player taps their sawmill with the demolish tool
 - **THEN** no command is enqueued and the confirmation reads "Demolish Sawmill?" and "You get $60 back."
+
+#### Scenario: The iPhone asks where the thumb bar was
+
+- **WHEN** a demolish needs a confirmation on an iPhone, or on an iPad
+- **THEN** the iPhone shows the card in place of the thumb bar, and the iPad shows the dialog
+
+#### Scenario: The marked tiles stay clear of the question
+
+- **WHEN** an iPhone player drags the demolish tool over road tiles that the card would cover, in portrait or landscape
+- **THEN** the map pans until every marked tile shows outside the card
 
 #### Scenario: Confirming demolishes, cancelling keeps the building
 

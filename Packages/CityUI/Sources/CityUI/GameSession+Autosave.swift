@@ -2,9 +2,10 @@ import CityCore
 import Foundation
 
 public extension GameSession {
-    /// Ends the game: runs `onEnd` once. The title screen calls this when
-    /// it drops the session.
+    /// Ends the game: stops the tick timer and runs `onEnd` once. The title
+    /// screen calls this when it drops the session.
     func end() {
+        tickTimer?.invalidate()
         let handler = onEnd
         onEnd = nil
         handler?()
@@ -53,12 +54,5 @@ public extension GameSession {
             ? formatter.localizedString(fromTimeInterval: 0)
             : formatter.localizedString(for: lastAutosave, relativeTo: now)
         return GameText.string("pause.autosaved", ago)
-    }
-}
-
-extension World {
-    /// Bankrupt or a lost scenario: saving now would replace the town's last live state.
-    var isLost: Bool {
-        isBankrupt || scenarioLoss != nil
     }
 }

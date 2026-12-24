@@ -8,17 +8,17 @@ Lets the player see every town they have saved, open any of them, tell them apar
 
 ### Requirement: Your Towns lists every save
 
-The title screen SHALL offer "Your Towns" when there are two or more saves. The list SHALL show every save, newest first, including a save that cannot be opened. Opening a town SHALL make later saves go to that same town. Listing MUST NOT change any save file.
+The title screen SHALL offer "Your Towns" when there is at least one save, so that a single town can be renamed or deleted there too. The list SHALL show every save, newest first, including a save that cannot be opened. Opening a town SHALL make later saves go to that same town. Listing MUST NOT change any save file.
 
 #### Scenario: All towns are listed newest first
 
 - **WHEN** the player has three saves and opens Your Towns
 - **THEN** all three are listed, the most recently played first
 
-#### Scenario: One save needs no list
+#### Scenario: A single town is listed too
 
 - **WHEN** the player has one save
-- **THEN** the title screen shows Continue without Your Towns
+- **THEN** the title screen shows Your Towns below Continue
 
 #### Scenario: A damaged save stays listed
 
@@ -32,22 +32,46 @@ The title screen SHALL offer "Your Towns" when there are two or more saves. The 
 
 ### Requirement: Towns have names
 
-Every town SHALL have a name. A new free-play town SHALL get the first name from the built-in list that no other town uses. A scenario or chapter town SHALL show its translated title until it is renamed. The player SHALL be able to rename a town. A name that is empty after trimming spaces MUST be refused. Renaming MUST NOT change the save file or the order of the list.
+Every town SHALL have a name. A new free-play town SHALL get a name from the built-in list that no other town uses, chosen by the town's ID so that it comes out the same when it is lost. A scenario or chapter town SHALL show its translated title until it is renamed; towns that share a title SHALL be numbered, not counting renamed ones.
 
 #### Scenario: A new town gets an unused name
 
-- **WHEN** the player starts a free-play game while a town has the first built-in name
-- **THEN** the new town gets the second one
+- **WHEN** the player starts a free-play game while other towns exist
+- **THEN** the new town gets a name from the list that none of them has
+
+### Requirement: A town can be renamed
+
+The player SHALL be able to rename a town from its row's menu. A name MUST be trimmed of spaces and hold at most 24 characters as the player sees them; a long one wraps and is never cut off. An empty name SHALL bring back the town's original name, which the empty field shows. Renaming MUST NOT change the save file, the list's order or another town's name, apart from the numbers of towns that share a title. A town that can't be opened SHALL offer it when its details are stored.
 
 #### Scenario: Renaming leaves the save alone
 
 - **WHEN** the player renames an older town
 - **THEN** the list shows the new name, the save file is byte-identical, and Continue still opens the most recently played town
 
-#### Scenario: An empty name is refused
+#### Scenario: An empty name brings the original name back
 
-- **WHEN** the player enters only spaces as a name
-- **THEN** the town keeps its old name
+- **WHEN** the player saves an empty field or only spaces for a renamed town
+- **THEN** the town shows its original name again
+
+#### Scenario: A name is trimmed and limited
+
+- **WHEN** the player enters a longer name with spaces at its ends
+- **THEN** the town takes its first 24 characters without those spaces
+
+#### Scenario: The field stops at the limit
+
+- **WHEN** the player types or pastes more than 24 characters
+- **THEN** the field holds the first 24, and saving keeps what it shows
+
+#### Scenario: A result stays whole beside the menu
+
+- **WHEN** a won town's row is shown at iPhone SE width
+- **THEN** "Won" shows in full on one line and the row keeps its height
+
+#### Scenario: A town that cannot be opened is renamed
+
+- **WHEN** the player renames a damaged town or one saved by a newer version, whose details are stored
+- **THEN** the list shows the new name and the save file is byte-identical
 
 ### Requirement: Towns show where they came from
 
@@ -75,16 +99,16 @@ Names, origins and summaries SHALL be stored apart from the save. A failure to w
 #### Scenario: Lost details do not hide a town
 
 - **WHEN** a town's details file is missing or damaged
-- **THEN** the town is listed with a default name and with details read from its save
+- **THEN** the town is listed with the same default name as before and with details read from its save
 
 #### Scenario: Stale details are refreshed
 
 - **WHEN** an older build has written the save since the details were stored
-- **THEN** the list shows the age, year and residents from the save
+- **THEN** the list shows the age, year and residents from the save, and keeps the player's name
 
 ### Requirement: Deleting a town is confirmed and complete
 
-The player SHALL be able to delete a town from Your Towns after confirming a message that names the town and says it can't be undone. Deleting SHALL remove the save, its backups, its earlier saves and its details, and the save file MUST go last. A write that was requested before the deletion MUST NOT bring the town back. The game MUST NOT delete a town in any other way.
+The player SHALL be able to delete a town from Your Towns after confirming a message that names the town and says it can't be undone. Deleting SHALL remove the save, its backups, its earlier saves and its details, and the save file MUST go last. No write of that town, requested before or after the deletion, MUST bring it back. The game MUST NOT delete a town in any other way.
 
 #### Scenario: Cancelling keeps the town
 
