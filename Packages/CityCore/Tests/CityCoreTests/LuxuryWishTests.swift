@@ -197,6 +197,24 @@ func beerFromHomeGivesNoCredit() throws {
     #expect(sea.world.sailingSteps?.met == [.port])
 }
 
+@Test("A route that loads beer at home and lands it there gives no credit")
+func beerLoadedAtHomeGivesNoCredit() throws {
+    var sea = TwoIslands.islandGame()
+    let ship = sea.addShip(cargo: [.beer: 5])
+    sea.store(1, .wood, in: sea.colonyPort)
+    sea.bringHome(.wood)
+    let route = try #require(sea.world.routes.values.first)
+    sea.world.enqueue(.editRoute(id: route.id, waypoints: route.waypoints, manifest: [
+        sea.homePort: [.unloadUpTo(good: .beer, qty: 5), .loadUpTo(good: .beer, qty: 5)]
+    ]))
+    for _ in 0 ..< 1200 where sea.world.goalCounters.landedAtHome[.beer] == nil {
+        sea.run(1)
+    }
+    #expect(sea.world.goalCounters.landedAtHome[.beer] == 5)
+    #expect(sea.world.ships[ship]?.routeID == route.id)
+    #expect(sea.world.islandGame?.luxuryFrom == nil)
+}
+
 @Test("The credit goes to the island the route loads on, colony or not")
 func theLoadingIslandGetsTheCredit() {
     var sea = TwoIslands.islandGame()
