@@ -23,13 +23,13 @@ The HUD SHALL adapt its layout to the shape of the screen on iPhone, iPad and Ma
 
 The status pill SHALL show the date, money, population, the current island's name and the speed control. Tapping the island name SHALL open the island's stocks tray under the pill, and tapping it again SHALL close it. On iPhone the pill SHALL have no controls, and the thumb bar's Stocks button SHALL open and close the tray, as the panel of "Stocks panel on iPhone". The tray MUST be closed when a session starts, and MUST stay empty on a rival's island.
 
-The HUD MUST NOT grow wider than the screen. Where the menus fold into More, More SHALL stay fully visible: the status pill gives way, the island name first, and money is never shortened. Opening the tray SHALL collapse an expanded First steps card, and expanding the card SHALL close the tray.
+The HUD MUST NOT grow wider than the screen. Where the menus fold into More, More SHALL stay fully visible: the status pill gives way, the island name first, and money is never shortened. Except on iPhone, while the First steps capsule shows, the tray SHALL drop columns to fit beside it, and the capsule SHALL shorten to fit while the tray is open. Opening the tray SHALL collapse an expanded First steps card, and expanding the card SHALL close the tray.
 
 #### Scenario: Six-digit money leaves More on screen
 - **WHEN** the treasury holds $999,085 on a phone 375 points wide
 - **THEN** the status pill and More both fit on the screen
 
-#### Scenario: Tray clears the capsule
+#### Scenario: Tray beside the capsule
 - **WHEN** the player opens the tray on a phone while the First steps capsule shows
 - **THEN** the tray takes three columns above the thumb bar and the capsule keeps its place
 
@@ -114,6 +114,53 @@ Selecting a player town center SHALL show a market section in the inspector's de
 #### Scenario: No market at a rival town center
 - **WHEN** the player selects a rival's town center
 - **THEN** the inspector shows no market section
+
+### Requirement: Placement bar on iPhone
+
+While a building waits for confirmation on an iPhone, one placement bar SHALL replace the build rail or dock, the tool strip and, in landscape, the minimap. It SHALL show the building's picture, name, price and materials, then a cancel button and a confirm button. A material the island holds too little of SHALL read in red as "4 of 6". The bar SHALL lie along the bottom edge in portrait and 372 points wide in the bottom trailing corner in landscape, 8 points inside the safe area.
+
+While the site is refused, the reason SHALL sit on top of the bar and grow upwards, so the buttons never move, and the confirm button SHALL look disabled yet stay tappable. The bar replaces the rejection banner and the buttons beside the ghost. Both buttons MUST be at least 44 × 44 points with 8 points between them.
+
+For 0.35 seconds after the bar appears or leaves, the bottom edge MUST ignore taps. Where the confirm and cancel buttons were, and 12 points around them, taps MUST be swallowed for 1 second after the bar leaves, and a swallowed tap SHALL start that second again, so a second tap cannot arm Demolish or Road. The rest of the build controls work after 0.35 seconds, a new pending placement frees those places at once, and VoiceOver is not shielded. When the bar would cover the ghost or its arrows, the camera SHALL move so both stay visible, over 0.3 seconds, or at once with Reduce Motion. The bars SHALL slide and fade, or only fade with Reduce Motion.
+
+After the phone turns while a placement is pending, the camera MUST move so the ghost and its arrows lie below the top bar, inside the safe area and clear of the bar, wherever the ghost ended up. A pan by hand SHALL stay, even when it took the ghost off screen; the confirm button then shows the ghost before it builds (see "Confirming a building out of view shows it first"). Tapping the picture SHALL open the build tray (see "Changing the building while placing").
+
+VoiceOver SHALL read the building with its price and materials as one element with Place and Cancel actions, and SHALL announce the reason a site is refused. iPad, Mac and Apple TV keep their controls.
+
+#### Scenario: The buttons stay put when the reason appears
+
+- **WHEN** the bar is laid out with and without a refusal reason on a 375 × 667, 402 × 874, 874 × 402 or 667 × 375 screen
+- **THEN** cancel and confirm have the same frames, at least 44 × 44 points and 8 points apart, inside the safe area
+
+#### Scenario: Missing materials read as have of need
+
+- **WHEN** a warehouse waits on an island that holds no planks
+- **THEN** the bar reads "0 of 6" for the planks, marked short, and names the shortfall as its reason
+
+#### Scenario: Confirm on a refused site keeps the ghost
+
+- **WHEN** the player taps confirm on a site they cannot pay for
+- **THEN** the ghost stays, no command is enqueued and the refusal is given again
+
+#### Scenario: A second tap right after the swap does nothing
+
+- **WHEN** a button on the bar is tapped 0.34 seconds after it appeared
+- **THEN** nothing is placed or cancelled, and a tap 0.36 seconds after it appeared works
+
+#### Scenario: A second tap where confirm was is swallowed
+
+- **WHEN** the player taps confirm or cancel and taps the same place 0.45 or 0.7 seconds later
+- **THEN** no build tool is armed by it, while another build button tapped 0.4 seconds after the bar left works
+
+#### Scenario: The map moves a covered ghost above the bar
+
+- **WHEN** a pending ghost lies where the bar covers it
+- **THEN** the camera moves until the ghost and its arrows are clear of the bar
+
+#### Scenario: Turning the phone brings a ghost back from any edge
+
+- **WHEN** the phone turns, either way, and the pending ghost would lie past an edge of the new screen
+- **THEN** the camera moves until the ghost and its arrows are fully in the visible area, clear of the bar
 
 ### Requirement: HUD chrome caps Dynamic Type
 The HUD's chrome (the status pill, the More and menu buttons, the First steps capsule, the coachmark, the build bar and its drawer tiles, the thumb bar, the build tray's tiles, the tool strip, the pause strip and the session banner) SHALL stop growing at the `accessibility1` text size. Icon buttons SHALL NOT scale with the text. One-line labels SHALL shrink and then truncate rather than wrap, and a word MUST NOT break across lines. Sheets and panels SHALL keep scaling with the text.
@@ -267,7 +314,7 @@ A locked build tray tile SHALL show its picture greyed, a lock in the corner, an
 - **THEN** no tool is armed and the tray stays open
 
 ### Requirement: Build tray stays open
-Picking a kind SHALL arm its tool, highlight its tile and leave the tray open. While a placement is pending the placement bar SHALL take the place of the tray and the build controls; confirming or cancelling SHALL bring the tray back at the same scroll position with the tool still armed. A placement started from the tile menu SHALL return to the closed tray. Closing the tray, or opening a sheet over it, SHALL clear the tool.
+On iPhone, picking a kind SHALL arm its tool, highlight its tile and leave the tray open. While a placement is pending the placement bar SHALL take the place of the tray and the build controls; confirming or cancelling SHALL bring the tray back at the same scroll position with the tool still armed. A placement started from the tile menu with the tray closed SHALL return to the closed tray.
 
 #### Scenario: A second house takes two taps
 - **WHEN** the player has just confirmed a house from the tray, then taps a free tile and the checkmark
@@ -275,33 +322,44 @@ Picking a kind SHALL arm its tool, highlight its tile and leave the tray open. W
 
 #### Scenario: Cancel brings the tray back
 - **WHEN** the player cancels a placement started from the tray
-- **THEN** the tray is open, the same tool is armed and nothing is enqueued
+- **THEN** the tray is open at the same tiles, the same tool is armed and nothing is enqueued
 
 #### Scenario: The tile menu leaves no tray
 - **WHEN** the player starts a placement from the long-press menu with no tray open and confirms it
 - **THEN** no tray is open and no tool is armed
 
-### Requirement: Changing the building while placing
-On iPhone, tapping the building's picture in the placement bar SHALL open the build tray and keep the ghost on its tile. Picking another kind SHALL put that kind's ghost on the same tile and return to the placement bar. Closing the tray without a pick SHALL return to the placement bar with the ghost unchanged. None of this SHALL enqueue a command.
+### Requirement: Closing the build tray
+Closing the iPhone's build tray SHALL drop the tool armed from it. Arming Road or Demolish, selecting a tile and opening a sheet SHALL close the tray. While a placement is pending, opening a sheet MUST leave the placement, its tool and the tray behind it as they are.
 
-#### Scenario: Another kind takes the ghost's tile
-- **WHEN** a house is pending at (3, 4) and the player picks the farm from the reopened tray
-- **THEN** a farm is pending at (3, 4), the farm tool is armed and no command is enqueued
+#### Scenario: Closing drops the tool
+- **WHEN** the tray is open with the house armed and the player closes it
+- **THEN** no tray is open and no tool is armed
 
-#### Scenario: Closing the tray keeps the ghost
-- **WHEN** a house is pending, and the player opens the tray from the placement bar and closes it
-- **THEN** the house is still pending on its tile
+#### Scenario: Road closes the tray and stays armed
+- **WHEN** the tray is open with the house armed and the player taps Road
+- **THEN** the tray is closed and the road tool is armed
 
-### Requirement: Swapped iPhone bars ignore early taps
-When one bar or tray replaces another at the bottom or in the rail of an iPhone, the new one SHALL ignore taps for 0.35 seconds, so a double tap cannot reach the control that has just appeared under the finger. VoiceOver activations SHALL NOT be held back.
+#### Scenario: Pausing keeps a pending placement
+- **WHEN** a house from the tray is pending, and the player pauses and resumes
+- **THEN** the house is still pending on its tile, and confirming it brings the tray back
 
-#### Scenario: A double tap does not confirm
-- **WHEN** the placement bar appears and the player taps its checkmark 0.2 seconds later
-- **THEN** nothing is enqueued and the placement stays pending
+### Requirement: Tool strip over the build tray
+On iPhone the tool strip SHALL hide while the build tray is open, because the tray shows the armed building, its price and what is missing. While the First steps guide shows, the strip SHALL stay above the tray in portrait and beside it in landscape, so that a new player still reads the hint and the guide's warnings.
 
-#### Scenario: A later tap counts
-- **WHEN** the player taps the checkmark 0.4 seconds after the placement bar appeared
-- **THEN** the placement is enqueued
+#### Scenario: The guide keeps the strip
+- **WHEN** the First steps guide shows, the player owns no farm and picks the house from the tray
+- **THEN** the strip shows its hint with "No farm yet: residents need food"
+
+#### Scenario: No strip once the guide is gone
+- **WHEN** the player has hidden the guide and picks the house from the tray
+- **THEN** no tool strip shows while the tray is open
+
+### Requirement: The build tray leaves room for banners
+An open build tray on iPhone MUST NOT hide a session banner. The banner SHALL sit above the tray in portrait and beside it in landscape, clear of the tray's tiles. The deficit hint holds the game until the player answers it, so its Resume button SHALL be reachable while the tray is open.
+
+#### Scenario: The deficit hint shows over an open tray
+- **WHEN** the tray is open on a 667 by 375 or 375 by 667 point phone and the treasury falls below zero for the first time
+- **THEN** the deficit hint shows, and neither it nor its Resume button overlaps the tray
 
 ### Requirement: iPhone panels slide from the bar
 On iPhone the tray, the stocks panel, the pause strip, the docked callout and the placement bar SHALL slide in from the bar's side and fade, with the shared 0.3 second panel spring. With Reduce Motion on they SHALL only fade, in 0.15 seconds.
@@ -316,6 +374,64 @@ Every control of the iPhone HUD outside the arrows around a ghost SHALL have a t
 #### Scenario: Targets on the smallest phone
 - **WHEN** the resting, choosing and paused layouts are made for 375 by 667 and 667 by 375 points
 - **THEN** every control's target is at least 44 by 44 points, 8 points from the next and 4 points from the edge
+
+### Requirement: Dragging a pending building
+On iPhone, a one-finger drag that starts on the pending building's plot, or within 22 points of the plot's middle, SHALL move the building tile by tile under the finger and SHALL NOT pan the map. The building SHALL keep its distance to the finger from the start of the drag and SHALL stop at the map's edge. The map SHALL hold still until the finger lifts. Lifting the finger MUST NOT build. A drag that starts anywhere else SHALL pan.
+
+#### Scenario: A drag on the outline moves it
+- **WHEN** a house is pending at (3, 4) and the player drags it by two tiles along x
+- **THEN** the house is pending at (5, 4), the camera has not moved and no command is enqueued
+
+#### Scenario: A drag beside the outline pans
+- **WHEN** a house is pending and the player drags from a tile five tiles away
+- **THEN** the camera moves and the house stays pending on its tile
+
+### Requirement: A drag from an arrow pans
+On iPhone, a one-finger drag that starts on a placement arrow, or within 12 points of one, and leaves the 10 point tap distance SHALL pan the map and MUST NOT nudge the building. The map SHALL follow the finger even though the arrow moves with the map.
+
+#### Scenario: Dragging from an arrow
+- **WHEN** the player puts a finger on an arrow, drags it by 60 points and lifts it
+- **THEN** the map has moved with the finger and the building stays pending on its tile
+
+#### Scenario: A short wobble still nudges
+- **WHEN** the player taps an arrow and the finger moves by 5 points
+- **THEN** the building moves by one tile
+
+### Requirement: The map follows a nudged building
+On iPhone, when an arrow moves the pending building's plot past the area below the top bar, inside the safe area and clear of the placement bar, the map SHALL move by the shortest distance that brings the plot back into that area, in 0.3 seconds, or at once with Reduce Motion. The arrows SHALL stay under the finger as in `rendering-2_5d` / Placement HUD.
+
+#### Scenario: Nudging toward the edge of the screen
+- **WHEN** the player taps one arrow until the plot would leave the screen, on any side
+- **THEN** the plot is fully visible after each tap and every tap moves the building by one tile
+
+### Requirement: Confirming a building out of view shows it first
+On iPhone, when a pan has left the pending building's plot outside that area or behind the placement bar, the first tap on the confirm button SHALL move the map until the plot is visible and MUST NOT build. The next tap SHALL confirm as usual. VoiceOver's Place action SHALL confirm at once.
+
+#### Scenario: The first check brings the building back
+- **WHEN** the player pans until the pending house lies behind the bar or off the screen and taps confirm
+- **THEN** the house is visible above the bar, still pending, and no command is enqueued
+
+#### Scenario: The second check builds
+- **WHEN** the house has come back into view and the player taps confirm again
+- **THEN** the house is enqueued
+
+### Requirement: Changing the building while placing
+On iPhone, tapping the building's picture in the placement bar SHALL open the build tray and keep the ghost on its tile. Picking another kind SHALL put that kind's ghost on the same tile and return to the placement bar. Closing the tray without a pick SHALL return to the placement bar with the ghost unchanged. None of this SHALL enqueue a command.
+
+#### Scenario: Another kind takes the ghost's tile
+- **WHEN** a house is pending at (3, 4) and the player picks the farm from the reopened tray
+- **THEN** a farm is pending at (3, 4), the farm tool is armed and no command is enqueued
+
+#### Scenario: Closing the tray keeps the ghost
+- **WHEN** a house is pending, and the player opens the tray from the placement bar and closes it
+- **THEN** the house is still pending on its tile
+
+### Requirement: Swapped thumb bar items ignore early taps
+When the thumb bar changes between its resting and its building items, the items that changed SHALL ignore taps for 0.35 seconds, as the placement bar does, so a double tap on Build cannot reach the button that takes its place. VoiceOver activations SHALL NOT be held back.
+
+#### Scenario: A double tap on Build does nothing more
+- **WHEN** the player taps Build twice within 0.3 seconds
+- **THEN** the tray is open and stays open
 
 ### Requirement: Thumb bar on iPhone
 On iPhone one bar SHALL hold six controls: Build, Road, Demolish, Stocks, Pause and Speed. In portrait it SHALL sit at the bottom, 62 points tall, with a label under each icon; in landscape it SHALL be the left rail, 56 points wide, without labels. While the build tray is open the first four SHALL be Done, Town, Gather and Craft. Pause and Speed MUST keep their places in both. The bar SHALL hide in route mode.
@@ -395,7 +511,7 @@ The iPhone stocks panel SHALL first list only the goods the island holds, the go
 - **THEN** wine is missing from the short list and present under All goods
 
 ### Requirement: One panel at a time on iPhone
-On iPhone the build tray, the stocks panel, the inspector callout and the tool strip SHALL share one place, and opening one SHALL close the others. Opening the tray SHALL clear the selection. Opening the stocks SHALL clear the selection and drop the tool. Selecting a tile SHALL close the tray and the stocks. The pause strip SHALL show there only while the place is otherwise empty.
+On iPhone the build tray, the stocks panel, the inspector callout and the strip of Road and Demolish SHALL share one place, and opening one SHALL close the others. Opening the tray SHALL clear the selection. Opening the stocks SHALL clear the selection and drop the tool. Selecting a tile SHALL close the tray and the stocks. The pause strip SHALL show there only while the place is otherwise empty.
 
 #### Scenario: Stocks close the tray
 - **WHEN** the tray is open with the house tool armed and the player opens the stocks

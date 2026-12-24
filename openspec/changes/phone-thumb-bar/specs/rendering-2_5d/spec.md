@@ -19,9 +19,42 @@ The HUD's stocks row SHALL render one chip per good with non-zero stock OR non-z
 - **WHEN** a good icon is rendered at any scale
 - **THEN** SwiftUI's `Image.interpolation(.none)` is applied so the pixel art stays crisp
 
+### Requirement: Palette-armed buildings route through pending placement on iOS
+
+On iOS, when the player taps a world tile with a build tool armed via the `BuildPaletteView`, the tap SHALL enter pending-placement mode for that building kind at the tapped tile (matching the long-press → menu → pick flow), EXCEPT when the armed tool is `.place(.road)` or `.demolish`. Road and demolish MUST continue to commit immediately on tap / drag (paint behavior). A drag with a non-road building armed MUST NOT paint buildings, and a drag pans the camera in that case. While a placement is pending, a drag pans the camera whatever tool is armed, unless it starts on the pending building on iPhone (`platform-shells` / Dragging a pending building), and pinch still zooms. On macOS, palette-armed taps MUST commit immediately on click for every kind, including non-road buildings.
+
+The rule is the session flag `GameSession.confirmsBuildingPlacement`, on by default on iOS and off on macOS, so both behaviours are testable on either platform.
+
+#### Scenario: Palette-armed building tap enters pending placement on iOS
+
+- **WHEN** `selectedTool == .place(.house)` on iOS and the player taps tile `(3, 4)`
+- **THEN** `pendingPlacement?.kind == .house` and `pendingPlacement?.anchor == TileCoordinate(x: 3, y: 4)` and no `.place` command is yet enqueued
+
+#### Scenario: Palette-armed building drag does not paint on iOS
+
+- **WHEN** `selectedTool == .place(.house)` on iOS and the player drags across tile `(3, 4)`
+- **THEN** no `.place` command is enqueued
+
+#### Scenario: Camera pans unless a tool paints tile by tile
+
+- **WHEN** the armed tool is inspect or a non-road building on iOS, or a placement is pending
+- **THEN** a one-finger drag pans the camera
+- **WHEN** no placement is pending and the armed tool is road or demolish, or any place tool on macOS
+- **THEN** the pan gesture is masked off so drag-to-paint reaches the scene
+
+#### Scenario: Palette-armed building tap commits on click on macOS
+
+- **WHEN** `selectedTool == .place(.house)` on macOS and the player clicks tile `(3, 4)`
+- **THEN** a `.place(.house, at: TileCoordinate(x: 3, y: 4))` command is enqueued and `pendingPlacement == nil`
+
+#### Scenario: Palette-armed road tap or drag paints immediately on iOS
+
+- **WHEN** `selectedTool == .place(.road)` on iOS and the player taps tile `(3, 4)`
+- **THEN** a `.place(.road, at: TileCoordinate(x: 3, y: 4))` command is enqueued and `pendingPlacement == nil`
+
 ### Requirement: First-run coach mark for touch placement
 
-CityUI on iOS SHALL show a one-time coach mark on first launch: "Tap Build and pick a house." above the thumb bar on iPhone, and "Long-press a tile to build" on iPad. On iPhone, tapping Build SHALL also dismiss it. The coach mark MUST be dismissable and MUST NOT show again once dismissed. State persists via `UserDefaults` under a stable key. The coach mark MUST NOT show on macOS.
+CityUI on iOS SHALL show a one-time coach mark on first launch: "Tap Build and pick a house." above the thumb bar on iPhone, and "Long-press a tile to build" on iPad. On iPhone it MUST NOT cover the build controls, and opening the build tray SHALL also dismiss it. The coach mark MUST be dismissable and MUST NOT show again once dismissed. State persists via `UserDefaults` under a stable key. The coach mark MUST NOT show on macOS.
 
 #### Scenario: First-run coach mark shows once and is dismissable
 
@@ -33,10 +66,15 @@ CityUI on iOS SHALL show a one-time coach mark on first launch: "Tap Build and p
 - **WHEN** the player launches the app on iOS with the stored coach-mark flag set to `true`
 - **THEN** the coach-mark overlay is not presented
 
-#### Scenario: Tapping Build dismisses the coach mark on iPhone
+#### Scenario: Opening the build tray dismisses the coach mark on iPhone
 
-- **WHEN** the coach mark shows on an iPhone and the player taps Build
-- **THEN** the build tray opens, the coach mark is gone and the stored flag is `true`
+- **WHEN** the coach mark shows on an iPhone and the player opens the build tray
+- **THEN** the build tray is open, the coach mark is gone and the stored flag is `true`
+
+#### Scenario: The coach mark leaves the build controls free
+
+- **WHEN** the coach mark shows on a 375 by 667 or 402 by 874 point phone
+- **THEN** it sits above the build controls and overlaps none of them
 
 ## ADDED Requirements
 
