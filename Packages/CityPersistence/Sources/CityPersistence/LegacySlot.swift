@@ -20,16 +20,18 @@ public extension SaveStore {
         guard files.fileExists(atPath: legacy.path) else { return nil }
         let gameID = UUID()
         let adopted = url(for: gameID)
+        let backup = legacy.appendingPathExtension("bak")
+        let adoptedBackup = adopted.appendingPathExtension("bak")
         do {
+            // The backup goes first, so it can go back if the save can't follow.
+            if files.fileExists(atPath: backup.path) { try files.moveItem(at: backup, to: adoptedBackup) }
             try files.moveItem(at: legacy, to: adopted)
         } catch {
+            // Finds nothing to move when the backup never left.
+            try? files.moveItem(at: adoptedBackup, to: backup)
             Logger(subsystem: "com.cedricziel.citybuilder", category: "LegacySlot")
                 .error("Could not rename the legacy save: \(String(describing: error), privacy: .public)")
             return nil
-        }
-        let backup = legacy.appendingPathExtension("bak")
-        if files.fileExists(atPath: backup.path) {
-            try? files.moveItem(at: backup, to: adopted.appendingPathExtension("bak"))
         }
         return gameID
     }

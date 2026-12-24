@@ -103,3 +103,20 @@ func bothTownsSurviveADowngrade() throws {
     #expect(try store.load(gameID: firstID) == first)
     #expect(try store.load(gameID: secondID) == second)
 }
+
+@Test("a legacy save and its backup move together or not at all", arguments: ["json", "json.bak"])
+func legacySaveAndBackupStayTogether(immovable: String) throws {
+    let store = tempStore()
+    let legacy = store.url(for: SaveStore.legacyGameID)
+    try store.save(town(seed: 1), gameID: SaveStore.legacyGameID)
+    try Data("backup".utf8).write(to: legacy.appendingPathExtension("bak"))
+    let names = try fileNames(in: store)
+    // An immutable file refuses a rename while its neighbours can still move.
+    let locked = legacy.deletingPathExtension().appendingPathExtension(immovable).path
+    try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: locked)
+    defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: locked) }
+
+    #expect(store.adoptLegacySave() == nil)
+
+    #expect(try fileNames(in: store) == names)
+}
