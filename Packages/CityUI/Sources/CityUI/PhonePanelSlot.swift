@@ -45,6 +45,11 @@ extension GameSession {
         hud.toggleStocksTray()
     }
 
+    /// The iPhone has no stocks panel on a rival's island.
+    func closeRivalStocks() {
+        if showsPhonePanels, hud.currentIslandRival != nil { hud.closeStocksTray() }
+    }
+
     /// The First steps capsule.
     func expandFirstSteps() {
         if showsPhonePanels {

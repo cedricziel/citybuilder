@@ -71,14 +71,17 @@ extension CityRootView {
             EventChipView(chip: session.hud.eventChip, layout: layout) {
                 session.replaySeasonalWarning(animated: !reduceMotion)
             }
-            StocksTrayView(
-                hud: session.hud,
-                layout: layout,
-                maxWidth: MinimapLayout.trayColumnWidth(
-                    hudWidth: hudWidth, layout: layout, showsMinimap: showsCornerMinimap,
-                    showsFirstSteps: showsFirstSteps
+            // The iPhone shows its stocks in a panel at the bottom.
+            if !layout.isPhone {
+                StocksTrayView(
+                    hud: session.hud,
+                    layout: layout,
+                    maxWidth: MinimapLayout.trayColumnWidth(
+                        hudWidth: hudWidth, layout: layout, showsMinimap: showsCornerMinimap,
+                        showsFirstSteps: showsFirstSteps
+                    )
                 )
-            )
+            }
             if showsBanner {
                 sessionBanner.padding(.top, 4)
             }
@@ -236,6 +239,9 @@ extension CityRootView {
                 // the rejection banner stay left of it.
                 HStack(alignment: .bottom, spacing: 8) {
                     bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
+                    if layout.isPhone {
+                        StocksPanelView(session: session, layout: layout).padding(.top, topBand)
+                    }
                     minimap(layout: layout, worldViewSize: worldViewSize)
                 }
                 .measuringBottomControls()
@@ -246,7 +252,10 @@ extension CityRootView {
                 Spacer()
                 VStack(spacing: 8) {
                     // The iPhone's strip sits above the tray, so arming a tool does not move the tray.
-                    if layout.isPhone { bottomStack(layout: layout) }
+                    if layout.isPhone {
+                        bottomStack(layout: layout)
+                        StocksPanelView(session: session, layout: layout)
+                    }
                     buildPanel(layout: layout, screenWidth: worldViewSize.width)
                     VStack(spacing: 8) {
                         if !layout.isPhone { bottomStack(layout: layout) }

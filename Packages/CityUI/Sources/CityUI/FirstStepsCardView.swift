@@ -65,7 +65,8 @@ struct FirstStepsCardView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .frame(maxWidth: hud.isStocksTrayOpen ? Self.trayCapsuleWidth : nil, alignment: .trailing)
+        // The iPhone's stocks stand at the bottom, so its capsule keeps its width.
+        .frame(maxWidth: hud.isStocksTrayOpen && !layout.isPhone ? Self.trayCapsuleWidth : nil, alignment: .trailing)
         .accessibilityLabel(GameText.string(
             "firstSteps.a11y.collapsed",
             guide.metCount,

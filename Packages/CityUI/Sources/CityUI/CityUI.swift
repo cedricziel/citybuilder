@@ -193,6 +193,7 @@ public final class GameSession {
         noteDistantHouses(in: snapshot)
         noteBuildingProblems(in: snapshot)
         hud.apply(snapshot)
+        closeRivalStocks()
         routeList.snapshot = snapshot
         routeAuthoring?.snapshot = snapshot
         minimap.apply(snapshot)

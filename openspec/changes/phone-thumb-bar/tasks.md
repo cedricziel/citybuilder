@@ -68,11 +68,11 @@ If the PR passes 500 lines, land 4.6 and 4.7 (stocks) as their own PR after the 
 - [x] 4.3 Implement to green: `PhonePanelSlot` in the session with the clearing rules (design D1). Verify: the "One panel at a time on iPhone" tests pass without a view.
 - [x] 4.4 Implement to green: `ThumbBarView`, resting and building, as a 62 point bar and a 56 point rail. Pause and Speed move here with the pause hotkeys. The bar hides in route mode. Verify: at all four sizes it matches the `rest` and `choose` boards, and Pause and Speed do not move when the tray opens.
 - [x] 4.5 Implement to green: the 44 point top row without controls, the 44 point menu buttons and the fold into More (design D7). Remove the date chip and move the event chip to the left edge under the row. Set the phone's top bar height in `HUDLayout` to 44, which the callout's free area reads. Verify: $999,085 is whole on 375 points; at 667 by 375 with eight menus the row ends with More inside the screen.
-- [ ] 4.6 Implement to green: the short stocks list as a pure function (design D5). Verify: its tests pass.
-- [ ] 4.7 Implement to green: the stocks panel, All goods and back, and the close button. `-uiTestOpenStocks` opens it. Verify: at all four sizes it matches the `stocks` and `all` boards.
+- [x] 4.6 Implement to green: the short stocks list as a pure function (design D5). Verify: its tests pass.
+- [x] 4.7 Implement to green: the stocks panel, All goods and back, and the close button. `-uiTestOpenStocks` opens it. Verify: at all four sizes it matches the `stocks` and `all` boards.
 - [ ] 4.8 Implement to green: First steps, order board and corner minimap yield to panels; timed banners wait for a placement. Verify: their tests pass, and the deficit hint still shows while a house is pending.
 - [x] 4.9 Implement to green: the first hint's new text, and Build dismisses it. The stored flag keeps its key. Verify: a fresh install shows it once and it matches `o2-p-hint`.
-- [ ] 4.10 Add the strings of design D12 marked PR 3 in English and German. Verify: `make l10n-check` passes.
+- [x] 4.10 Add the strings of design D12 marked PR 3 in English and German. Verify: `make l10n-check` passes.
 - [ ] 4.11 `design/web`: new `ThumbBar`; change `StatusPill`, `StocksTray`, `FirstStepsCard`, `Coachmark`, `Minimap` if its place changes, and `GameScreen`. Remove `DateChip`, its preview and its doc if nothing uses it. Verify: `npm run typecheck` and `npm run build` in `design/web` pass.
 - [ ] 4.12 Refactor under a green bar, and verify `make test-scenarios` is clean for this milestone's requirements.
 
