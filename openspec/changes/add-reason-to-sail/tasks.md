@@ -76,13 +76,13 @@ Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `p
 
 Boards: `p1-ask`, `p1-steps`, `p1-order`, `p1-beer`, `p1-idle`, `l-ask`, `s-ask`. If it passes 500 lines, 5.4 becomes its own PR. The wish row of the list comes with section 6. Read `section-5-brief.md` first: what feeds which view, the words in both languages, and how to test each.
 
-- [ ] 5.1 Tests-first: translate every scenario of "A house asks for the luxury" except "Not now leaves a way back", of "Sailing steps" except "A closed card comes back", and of "The first merchants after sailing" and "A ship that waits too long" except its last, into failing tests. Verify: they fail.
+- [x] 5.1 Tests-first: translate every scenario of "A house asks for the luxury" except "Not now leaves a way back", of "Sailing steps" except "A closed card comes back", and of "The first merchants after sailing" and "A ship that waits too long" except its last, into failing tests. Verify: they fail.
 - [x] 5.2 Implement to green: the pure query for the wish, and the record in the save of what the player was asked and told.
-- [ ] 5.3 Implement to green: the question's banner with its two buttons, and the idle ship's banner. Until section 6 the latter opens the Routes sheet.
+- [x] 5.3 Implement to green: the question's banner with its two buttons, and the idle ship's banner. Until section 6 the latter opens the Routes sheet.
 - [x] 5.4 Implement to green: the sailing steps in the First steps card's view and place. Each step reads the world by itself, so the order does not matter. CityCore's part, `World.sailingSteps`, is done.
-- [ ] 5.5 Implement to green: the banner for the first merchants after sailing.
-- [ ] 5.6 Strings in both languages. `design/web`: new `SailingSteps`; change `SessionBanner` if it gains buttons. Verify: as in 4.5 and 4.6.
-- [ ] 5.7 Verify in the simulator: "Not now" is followed by a whole game year without another question.
+- [x] 5.5 Implement to green: the banner for the first merchants after sailing.
+- [x] 5.6 Strings in both languages. `design/web`: new `SailingSteps`; change `SessionBanner` if it gains buttons. Verify: as in 4.5 and 4.6.
+- [x] 5.7 Verify in the simulator: "Not now" is followed by a whole game year without another question.
 
 ## 6. PR 6 — "Ships & islands" (about 350 lines)
 

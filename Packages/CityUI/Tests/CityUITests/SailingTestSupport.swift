@@ -36,9 +36,47 @@ extension PortTown {
         return id
     }
 
+    /// A town center on a road at home that holds what merchants need but `missing`.
+    func addHomeStore(without missing: Set<Good> = [.beer]) {
+        let center = inject(.townCenter, at: TileCoordinate(x: 17, y: 8))
+        for x in 16 ... 22 {
+            add(.road, at: TileCoordinate(x: x, y: 7))
+        }
+        for good in HouseTier.merchants.needs(in: session.world.culture) where !missing.contains(good) {
+            store(60, good, in: center)
+        }
+    }
+
+    /// A full citizen house with a stocked larder.
+    @discardableResult
+    func addCitizens(at anchor: TileCoordinate = TileCoordinate(x: 17, y: 5)) -> EntityID {
+        let house = inject(.house, at: anchor)
+        var population = HousePopulation()
+        population.tier = .citizens
+        population.population = population.capacity
+        for good in HouseTier.citizens.needs(in: session.world.culture) {
+            population.addStock(good, amount: 60)
+        }
+        session.world.populations[house] = population
+        return house
+    }
+
     func step(_ ticks: Int = 5) {
         for _ in 0 ..< ticks {
             session.step()
         }
+    }
+
+    func fire(_ times: Int) {
+        for _ in 0 ..< times {
+            session.timerFired()
+        }
+    }
+
+    /// Runs until the house has asked.
+    func askForLuxury() {
+        addHomeStore()
+        addCitizens()
+        step()
     }
 }
