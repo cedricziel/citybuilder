@@ -4,8 +4,8 @@ import SwiftUI
 extension GameSession {
     /// Iso projection constants. Kept here (rather than imported from
     /// CityRender2D) so CityUI does not depend on the renderer package.
-    static let tileWidth: Double = 64
-    static let tileHeight: Double = 32
+    nonisolated static let tileWidth: Double = 64
+    nonisolated static let tileHeight: Double = 32
 
     /// Translate a screen-space pan delta (pixels) into a tile-space
     /// camera delta and apply it.
@@ -37,7 +37,7 @@ extension GameSession {
     }
 
     /// The camera move, in tiles, that shifts the content by `delta` on screen.
-    static func cameraDelta(forScreenDelta delta: CGSize, zoom: Double) -> (x: Double, y: Double) {
+    nonisolated static func cameraDelta(forScreenDelta delta: CGSize, zoom: Double) -> (x: Double, y: Double) {
         let across = Double(delta.width) / tileWidth, down = Double(delta.height) / tileHeight
         return (-(across + down) / zoom, (across - down) / zoom)
     }

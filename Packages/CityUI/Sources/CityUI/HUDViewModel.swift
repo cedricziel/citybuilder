@@ -39,6 +39,7 @@ public final class HUDViewModel {
     var placementBarHeight: CGFloat = 0
     /// The screen the pending ghost was last placed on, to tell a turn of the phone.
     var placementScreen: HUDScreen?
+    var placementShowsMinimap = false
     /// When the build bar and the placement bar last changed places.
     var barsSwappedAt: Date?
     /// Where the placement bar's buttons were, while taps there are swallowed.

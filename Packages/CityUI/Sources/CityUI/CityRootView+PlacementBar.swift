@@ -38,11 +38,12 @@ extension CityRootView {
 /// The bar fed from the session, saying each refusal aloud.
 private struct PlacementBarHost: View {
     let session: GameSession
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let content = session.placementBar {
             PlacementBarView(content: content) {
-                session.confirmFromPlacementBar()
+                session.confirmFromPlacementBar(showsFirst: !isVoiceOverRunning, animated: !reduceMotion)
                 // A refused check leaves the bar as it was, so VoiceOver hears the reason again.
                 if let reason = session.placementBar?.reason { announce(reason) }
             } cancel: {
@@ -54,6 +55,15 @@ private struct PlacementBarHost: View {
                 if let reason { announce(reason) }
             }
         }
+    }
+
+    /// Asked at the tap: the equatable bar keeps the closure it was first given.
+    private var isVoiceOverRunning: Bool {
+        #if os(iOS)
+        UIAccessibility.isVoiceOverRunning
+        #else
+        false
+        #endif
     }
 
     private func announce(_ reason: String) {

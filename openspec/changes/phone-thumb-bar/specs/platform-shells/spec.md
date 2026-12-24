@@ -405,7 +405,7 @@ On iPhone, when an arrow moves the pending building's plot past the area below t
 - **THEN** the plot is fully visible after each tap and every tap moves the building by one tile
 
 ### Requirement: Confirming a building out of view shows it first
-On iPhone, when a pan has left the pending building's plot outside that area or behind the placement bar, the first tap on the confirm button SHALL move the map until the plot is visible and MUST NOT build. The next tap SHALL confirm as usual. VoiceOver's Place action SHALL confirm at once.
+On iPhone, when a pan has left the pending building hidden, the first tap on the confirm button SHALL move the map until the plot is visible and MUST NOT build. The next tap SHALL confirm as usual. VoiceOver's Place action SHALL confirm at once. Hidden means the middle of the plot is outside that area or behind the bar: while the middle shows, the first tap builds.
 
 #### Scenario: The first check brings the building back
 - **WHEN** the player pans until the pending house lies behind the bar or off the screen and taps confirm

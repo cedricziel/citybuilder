@@ -86,18 +86,23 @@ public extension GameSession {
     /// How far past the map's edge the camera center may go, in tiles.
     nonisolated static let cameraMapMargin = 8.0
 
+    /// The nearest camera center the map allows.
+    internal func cameraOnMap(x: Double, y: Double) -> (x: Double, y: Double) {
+        guard world.mapWidth > 0, world.mapHeight > 0 else { return (x, y) }
+        let (width, height) = (Double(world.mapWidth), Double(world.mapHeight))
+        let (low, highX, highY) = clampsCameraToMap
+            ? (0, width.nextDown, height.nextDown)
+            : (-Self.cameraMapMargin, width + Self.cameraMapMargin, height + Self.cameraMapMargin)
+        return (min(max(x, low), highX), min(max(y, low), highY))
+    }
+
     /// Runs after every camera move. The camera center stays within
     /// `cameraMapMargin` of the map, so the island can't be lost; on Apple
     /// TV it stays on the map, and a pending placement follows the reticle
     /// (design D5). Spec: `rendering-2_5d` / Camera stays near the map.
     internal func cameraDidMove() {
         guard world.mapWidth > 0, world.mapHeight > 0 else { return }
-        let (width, height) = (Double(world.mapWidth), Double(world.mapHeight))
-        let (low, highX, highY) = clampsCameraToMap
-            ? (0, width.nextDown, height.nextDown)
-            : (-Self.cameraMapMargin, width + Self.cameraMapMargin, height + Self.cameraMapMargin)
-        world.camera.centerX = min(max(world.camera.centerX, low), highX)
-        world.camera.centerY = min(max(world.camera.centerY, low), highY)
+        (world.camera.centerX, world.camera.centerY) = cameraOnMap(x: world.camera.centerX, y: world.camera.centerY)
         if clampsCameraToMap { pendingPlacement?.anchor = reticleTile }
     }
 }

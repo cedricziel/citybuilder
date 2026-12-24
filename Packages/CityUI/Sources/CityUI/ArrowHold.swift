@@ -30,14 +30,21 @@ struct ArrowHold: Equatable {
     }
 
     /// Nudges the ghost and holds the controls around `center`, where they are drawn.
+    /// The map follows a building that the nudge took out of view.
     @MainActor
     mutating func nudge(
-        _ direction: NudgeDirection, on hud: PlacementHUDViewModel, at center: CGPoint, camera: Camera, viewSize: CGSize
+        _ direction: NudgeDirection, on hud: PlacementHUDViewModel, at center: CGPoint, camera: Camera, viewSize: CGSize,
+        animated: Bool = false
     ) {
+        // A drag that began on this arrow moved the map with it.
+        guard !hud.session.isArrowPan else { return }
         hud.nudge(direction)
         guard let ghost = hud.session.pendingPlacement?.anchor else { return }
         held = Held(center: center, ghost: ghost, camera: camera, viewSize: viewSize)
         taps += 1
+        let before = hud.session.settledCamera
+        hud.session.bringPlotIntoView(animated: animated)
+        follow(from: before, to: hud.session.settledCamera, viewSize: viewSize)
     }
 
     /// The game moved the map itself, to keep the ghost in view: hold on,
