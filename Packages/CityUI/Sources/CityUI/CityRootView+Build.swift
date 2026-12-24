@@ -218,6 +218,7 @@ extension CityRootView {
                 showsGuide: session.firstStepsGuide != nil
             ) {
                 ToolStripView(session: session, idiom: layout.idiom)
+                    .frame(minWidth: session.stripWidthBesideUndoPill)
             }
         }
         .panelAnimation(value: session.routeBanner != nil)
