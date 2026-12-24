@@ -8,7 +8,7 @@ import SwiftUI
 struct SnapshotHostView: View {
     let snapshotProvider: @MainActor @Sendable () -> WorldSnapshot?
     let tapSink: @MainActor @Sendable (TileCoordinate) -> Void
-    let dragSink: @MainActor @Sendable (TileCoordinate) -> Void
+    let dragSink: @MainActor @Sendable (DragStep) -> Void
     let hoverSink: @MainActor @Sendable (TileCoordinate?) -> Void
     let longPressSink: @MainActor @Sendable (TileCoordinate) -> Void
     let ghostProvider: @MainActor @Sendable () -> GameSession.GhostPreview?
@@ -47,7 +47,7 @@ public final class SnapshotRendererRegistry {
     /// provider. CityRender2D registers a real implementation on app launch.
     public typealias SnapshotProvider = @MainActor @Sendable () -> WorldSnapshot?
     public typealias TapSink = @MainActor @Sendable (TileCoordinate) -> Void
-    public typealias DragSink = @MainActor @Sendable (TileCoordinate) -> Void
+    public typealias DragSink = @MainActor @Sendable (DragStep) -> Void
     public typealias HoverSink = @MainActor @Sendable (TileCoordinate?) -> Void
     public typealias LongPressSink = @MainActor @Sendable (TileCoordinate) -> Void
     public typealias GhostProvider = @MainActor @Sendable () -> GameSession.GhostPreview?

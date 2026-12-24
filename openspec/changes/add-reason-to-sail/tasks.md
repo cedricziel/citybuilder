@@ -1,0 +1,136 @@
+Each numbered section is one PR. Read `design.md` and the boards it names before the first task.
+
+**Order.** The port fix goes first, in another thread: a port or shipyard whose corner lies over water is refused today. This change needs it merged before section 3. Then the sections follow in number order. Section 10 is the last.
+
+| Section | PR | Needs | Canvas | Sonnet |
+|---|---|---|---|---|
+| 1 | Island games and where luxuries grow | – | no | yes |
+| 2 | The coastal start | 1 | no | yes, with `design.md` D3 and D4 |
+| 3 | Sea paths and home routes, in CityCore | port fix | no | no, stronger model |
+| 4 | "Bring hops home" in the port's callout | 3, `phone-thumb-bar` PR 4b | yes | yes |
+| 5 | The house asks, the sailing steps | 1, 4 | yes | yes |
+| 6 | "Ships & islands" | 4, 5, `phone-thumb-bar` PR 3 | yes | yes |
+| 7 | The import and a house's first luxury | 1 | no | yes |
+| 8 | A scripted player that sails | 2, 3, 7 | no | no, stronger model |
+| 9 | New Game offers Islands | all above | yes | yes |
+| 10 | Islands by default | 9, readings | yes | yes |
+
+The canvas is approved (option A), so no section waits for it. A comment from the owner on the canvas overrides the approval, so read the comments before starting a section marked "yes". Section 1 can start at once, and so can section 3 up to the point where it needs the port fix. Section 7 can start as soon as section 1 is merged, side by side with section 2. No player reaches an island game before section 9; until then a debug launch flag starts one.
+
+Every PR also meets these rules:
+- Each scenario has a test named `@Test("scenario: <title in lower case>")`. Tests that already carry the name are changed, not doubled.
+- A world that is not an island game stays equal to the one `main` makes. Section 1 adds the test, and every later PR keeps it green.
+- It changes under 500 lines of Swift in `Sources`. Tests, strings and `design/web` come on top. If it grows past that, it is split at a task boundary and the PR body says so.
+- A PR that changes the screen has `## Design` with the canvas link and in-game before and after shots, and `## Design system` with the `design/web` components it changed.
+
+"All four sizes" means 402 by 874, 874 by 402, 375 by 667 and 667 by 375 points.
+
+## 1. PR 1 — Island games and where luxuries grow (about 300 lines)
+
+New: `IslandGame.swift`. Changed: `World.swift`, `World+Fixture.swift`, `World+Placement.swift`, `Terrain.swift`, `packs/core.yaml`, GameDataGen, `PlacementRejectionText.swift`.
+
+- [ ] 1.1 Tests-first: record the encoded hash of archipelago games with seeds 0 to 9, a single-island game, Island Rivalry and one chapter on `main`, and pin them. Verify: green before any change.
+- [ ] 1.2 Tests-first: translate every scenario of "Island games", "Home and colony islands", "Garden climates", "Climate band metadata", "Saves from before island games" and "Hops name Kelpwall" into failing tests. Verify: they fail for the missing behaviour.
+- [ ] 1.3 Implement to green: the flag, its decoding, and `newGame(…, islandGame:)` with false as its default.
+- [ ] 1.4 Implement to green: the garden climates as content (`make gamedata`), the climates of home and colony, and `wrongClimate` after the site rules and before the materials.
+- [ ] 1.5 Implement to green: the refusal text with the island's name, English and German. Verify: `make l10n-check` passes.
+- [ ] 1.6 Add the debug launch flag `-uiTestIslandGame` and describe it in the `verify` and `playtest` skills. Verify: the playtesting test that checks the flags passes.
+- [ ] 1.7 Refactor under a green bar, and verify that `make test-scenarios` is clean and 1.1 is still green.
+
+## 2. PR 2 — The coastal start (about 250 lines)
+
+Changed: `World+StartSites.swift`, `World+Fixture.swift`, `packs/core.yaml`.
+
+- [ ] 2.1 Tests-first: translate every scenario of "Home town near the coast", "What an island game starts with" and "Start placement independent of difficulty" into failing tests, over seeds 0 to 49. Keep each under 10 seconds. Verify: they fail.
+- [ ] 2.2 Implement to green: the near tiles of all port sites in one search, and the coast target and filter for the home island (design D3).
+- [ ] 2.3 Implement to green: Seafaring, the ship and the colony's stock, with the amounts as content. A flood fill over water from the colony's coast finds the ship's tile.
+- [ ] 2.4 Refactor under a green bar. Verify: "Every start is fair across seeds" and the starter mine site tests pass for island games too, and 1.1 is still green.
+- [ ] 2.5 Verify with `-uiTestIslandGame`: on an iPhone in portrait the camera opens on the town. Say in the PR whether the sea and the ship are in view.
+
+## 3. PR 3 — Sea paths and home routes (about 450 lines)
+
+New: `SeaPath.swift`, `World+HomeRoutes.swift`. Changed: `Command.swift`, `World+Commands.swift`, `RouteValidation.swift` (share the segment test), `Systems/ShipTick.swift`, `World+Supply.swift`, `SeaTransport.swift` (the mark on a route). If it passes 500 lines, "A port gathers for its home route" becomes its own PR.
+
+- [ ] 3.1 Tests-first: translate every scenario of "Sea path between two water tiles" into failing tests. Verify: they fail.
+- [ ] 3.2 Implement to green: A* with integer costs and a fixed tie order, then pulling the path straight with the validator's segment test. Verify: a path across the 300 by 300 map takes under 5 ms in a release build.
+- [ ] 3.3 Tests-first: translate every scenario of "What a port can bring home" and "Bring a good home" into failing tests, with one that a save without the mark loads ordinary routes. Verify: they fail.
+- [ ] 3.4 Implement to green: the pure query `homeOffer(from:)`, then the command on top of it, there and back, with a second good on the same route.
+- [ ] 3.5 Tests-first, then implement to green: "A home route keeps moving". An ordinary route keeps today's code path. Verify: every existing ship and route test passes unchanged.
+- [ ] 3.6 Tests-first, then implement to green: "A port gathers for its home route", with the supply carriers that exist.
+- [ ] 3.7 Refactor under a green bar. Verify: `make test-citycore-framework-free` passes, and the determinism fixture gains one `bringHome` and is equal on macOS and Linux.
+
+## 4. PR 4 — "Bring hops home" in the port's callout (about 400 lines)
+
+Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `pad-port`. Works in every archipelago game, old saves included.
+
+- [ ] 4.1 Tests-first: translate every scenario of "Bring home from a port", "A port shows and stops its home route", "A port leads past what stands in the way", "Show me lands where a port can stand" and "A new home route is announced" into failing tests. Verify: they fail.
+- [ ] 4.2 Implement to green: the callout's model from `homeOffer(from:)`: what sails, Stop, the main button, other goods, and what stands in the way in plain text.
+- [ ] 4.3 Implement to green: the site a "Show me" leads to, as a pure query in CityCore, for a port and a shipyard.
+- [ ] 4.4 Implement to green: the banner with the seconds to the first load, Follow ship and Undo. Following stops at the first touch, pinch or key.
+- [ ] 4.5 Strings in English and German; `make l10n-check` passes.
+- [ ] 4.6 `design/web`: `Inspector` gets the port's states, new `RouteBanner`, both with previews. Verify: `npm run typecheck` and `npm run build` pass.
+- [ ] 4.7 Verify at all four sizes, on an iPad and on the Mac: it matches the boards, buttons are at least 44 points tall, and VoiceOver reads the good, the amount and the island. Count the taps in the PR: 2 to start, 2 to stop.
+
+## 5. PR 5 — The question, the steps and the thanks (about 450 lines)
+
+Boards: `p1-ask`, `p1-steps`, `p1-order`, `p1-beer`, `l-ask`, `s-ask`. If it passes 500 lines, 5.4 becomes its own PR. The wish row of the list comes with section 6.
+
+- [ ] 5.1 Tests-first: translate every scenario of "A house asks for the luxury" except "Not now leaves a way back", of "Sailing steps" except "A closed card comes back", and of "The first merchants after sailing" and "A ship that waits too long" except its last, into failing tests. Verify: they fail.
+- [ ] 5.2 Implement to green: the pure query for the wish, and the record in the save of what the player was asked and told.
+- [ ] 5.3 Implement to green: the question's banner with its two buttons, and the idle ship's banner. Until section 6 the latter opens the Routes sheet.
+- [ ] 5.4 Implement to green: the sailing steps in the First steps card's view and place. Each step reads the world by itself, so the order does not matter.
+- [ ] 5.5 Implement to green: the banner for the first merchants after sailing.
+- [ ] 5.6 Strings in both languages. `design/web`: new `SailingSteps`; change `SessionBanner` if it gains buttons. Verify: as in 4.5 and 4.6.
+- [ ] 5.7 Verify in the simulator: "Not now" is followed by a whole game year without another question.
+
+## 6. PR 6 — "Ships & islands" (about 350 lines)
+
+Boards: `p1-list`, `p1-lrun`, `l-list`, `s-list`.
+
+- [ ] 6.1 Tests-first: translate every scenario of "Ships and islands", the changed "Routes button and route list", and the three that section 5 left out into failing tests. Verify: they fail.
+- [ ] 6.2 Implement to green: the list's model from the snapshot, then the view in place of the Routes sheet, with the wish, the islands, the ships with Stop, today's route rows and "Plan a route yourself".
+- [ ] 6.3 Implement to green: the island's name in the iPhone's top row opens it, and a menu button elsewhere. This changes "Top row on iPhone" of `phone-thumb-bar`: if that change is archived by then, modify the requirement here; if not, change it there.
+- [ ] 6.4 Strings in both languages. `design/web`: new `IslandList`; change `StatusPill`. Verify: as in 4.5 and 4.6.
+- [ ] 6.5 Verify at all four sizes, on an iPad, on the Mac and on Apple TV: the longest German names fit, and the list scrolls.
+
+## 7. PR 7 — The import and a house's first luxury (about 200 lines)
+
+Changed: `TownMarket.swift`, `World+Market.swift`, `World+Population.swift`, `TownMarketUI.swift`, `packs/core.yaml`.
+
+- [ ] 7.1 Tests-first: translate every scenario of "Luxury import", "Market prices" and "A house moves up with its first luxury" into failing tests, except the scripted player's, which section 8 owns. Verify: they fail.
+- [ ] 7.2 Implement to green: the limits in force for the player (the pack's, or the import's by age) and the import price, used by the quotes, the limit left and the trade. `MarketLedger.left` takes the limit.
+- [ ] 7.3 Implement to green: a house takes its first unit from the hub as it moves up. Verify: "Other games let every ready house move up" and 1.1 are green.
+- [ ] 7.4 The market section shows Buy for the luxury with no change to its layout. Verify: a view-model test, and a shot in the PR.
+- [ ] 7.5 Refactor under a green bar, and verify that `make test-scenarios` is clean.
+
+## 8. PR 8 — A scripted player that sails (tests only)
+
+Changed: `PlayerBot+MidGame.swift` and its sweeps. It proves the balance before a player meets it.
+
+- [ ] 8.1 Teach the bot two behaviours for island games: *never sails* (buys the import by hand) and *sails* (port, two gardens, home port, brewery, `bringHome`). It keeps the four tiles of the near mine site free until Mining is known, or it never gets tools.
+- [ ] 8.2 Translate "A player who never sails still advances" into a test on 5 seeds, in the slow suite.
+- [ ] 8.3 Run the pacing sweep for Easy, Normal and Hard, 10 seeds each: single island (must be equal to `main`), island game never sailing, island game sailing. Verify: the table is in the PR. On Normal, with the import held at 3, the sailing player holds on average at least 1.5 times the merchants of the one who never sails, from year 6 to 8. With the import by age, both have 40 and 60 merchants at once on every seed within 15 years. The sailing player failed the first of these on 2 of 5 seeds in the design's runs, so find out why first (design, Risks).
+- [ ] 8.4 If a line fails, change the numbers in `packs/core.yaml` in this PR, and say so in the table.
+
+## 9. PR 9 — New Game offers Islands (about 120 lines)
+
+Board: `p1-new`. From here on players can start an island game. The dialog still opens on "One island".
+
+- [ ] 9.1 Tests-first: translate the scenarios of "New Game offers rival towns" except "A new game opens on Islands", and "The tile says where" and "Other games keep the price", into failing tests. Verify: they fail.
+- [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony.
+- [ ] 9.3 Strings in both languages. `design/web`: `NewGameDialog`, `BuildTray`. Verify: as in 4.5 and 4.6.
+- [ ] 9.4 Run `playtests/2026-12-24-reason-to-sail-script.md` with the newcomer and the trader. Verify: the reports are in `playtests/`, and the orchestrator decides what to change before section 10.
+
+## 10. PR 10 — Islands by default (a few lines, last)
+
+Starts only when the gate in design "Performance" is met and the owner agrees.
+
+- [ ] 10.1 Performance readings from a Mac and the owner's iPhone are in the PR body — DEFERRED (requires an iPhone)
+- [ ] 10.2 Tests-first: "A new game opens on Islands". Implement to green: the dialog's default and `cancel()`.
+- [ ] 10.3 Run the playtest script with five fresh testers, on the default. Verify: at least four have a working route within an hour and can say why.
+
+## Workflow follow-up
+
+- After each merge, republish the changed components to the design system from `design/web`, with the steps in `design/web/scripts/design-system/README.md`.
+- Ask the owners of #439 and #440 to make the changes in design D2.
+- After section 10, archive this change. "New Game offers rival towns", "Routes button and route list" and "Fair start sites" are replaced whole, so compare them with `main` first.

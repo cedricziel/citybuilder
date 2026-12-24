@@ -25,6 +25,9 @@ public extension GameSession {
     /// fever threatens. Asked again at most once per tick and site, as a
     /// mine's sites take a placement check each.
     func areaOfEffect() -> AreaOfEffect? {
+        // Roads a demolish drag marks, until the confirmation is answered.
+        let stretch = demolishRequest.flatMap { $0.kind == .road ? $0.tiles : nil } ?? markedRoads
+        if !stretch.isEmpty { return AreaOfEffect(tiles: Set(stretch), targets: stretch, count: nil, style: .threat) }
         let source = areaOfEffectSource()
         let hasGhost = ghostSite() != nil
         if let cache = areaOfEffectCache, cache.source == source, cache.hasGhost == hasGhost, cache.tick == world.tickCount {

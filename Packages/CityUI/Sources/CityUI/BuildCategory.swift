@@ -110,6 +110,8 @@ public struct BuildRailModel: Equatable, Sendable {
             closeTray(in: session)
             UISounds.play(.close)
         } else {
+            // Behind the tray, an armed Road or Demolish would act on the next map tap unseen.
+            if session.selectedTool == .demolish || session.selectedTool == .place(.road) { session.clearTool() }
             if openDrawer == nil { UISounds.play(.open) }
             openTray(at: category, in: session)
         }

@@ -1,5 +1,12 @@
 import CityCore
 
+/// One report of a drag on the map, from the renderer.
+public enum DragStep: Equatable, Sendable {
+    case tile(TileCoordinate)
+    /// The drag is over; `completed` when the finger lifted.
+    case ended(completed: Bool)
+}
+
 /// Taps, drags and hovers on the map: what the armed tool, or a pending
 /// placement, does with each.
 public extension GameSession {
@@ -39,8 +46,9 @@ public extension GameSession {
 
     /// Apply a drag update. While a build tool is armed, this is the
     /// "paint" pathway — every new tile under the finger gets a place /
-    /// demolish command enqueued. In inspect mode, drag is a no-op (pan
-    /// camera handles the gesture instead).
+    /// demolish command enqueued. On iPhone Demolish only marks the roads
+    /// it crosses, for `handleDragEnd` to ask about. In inspect mode, drag
+    /// is a no-op (pan camera handles the gesture instead).
     func handleDrag(at tile: TileCoordinate) {
         guard pendingPlacement == nil else { return }
         switch activeTool {
@@ -51,7 +59,18 @@ public extension GameSession {
         case let .place(kind):
             enqueue(.place(kind, at: tile))
         case .demolish:
-            if demolishConfirmation(at: tile) == nil { enqueue(.demolish(at: tile)) }
+            if confirmsRoadDemolish, isOwnRoad(at: tile) {
+                if !markedRoads.contains(tile) { markedRoads.append(tile) }
+            } else if demolishConfirmation(at: tile) == nil {
+                enqueue(.demolish(at: tile))
+            }
         }
+    }
+
+    /// A lifted finger asks once for the marked roads; a drag taken away drops them.
+    func handleDragEnd(completed: Bool) {
+        let roads = markedRoads
+        markedRoads = []
+        if completed { requestDemolish(roads: roads) }
     }
 }

@@ -217,6 +217,20 @@ func roadClosesTheTrayAndStaysArmed() {
 }
 
 @MainActor
+@Test("scenario: opening the tray puts road and demolish away", arguments: [BuildTool.place(.road), .demolish])
+func openingTheTrayPutsRoadAndDemolishAway(tool: BuildTool) {
+    let session = makeSession()
+    var rail = BuildRailModel()
+    rail.armPathTool(tool, in: session)
+    rail.toggleTray(.town, in: session)
+    #expect(rail.openDrawer == .town)
+    #expect(session.selectedTool == .inspect)
+    // The next map tap only looks at the tile.
+    session.handleTap(at: at)
+    #expect(session.world.pendingCommands.isEmpty)
+}
+
+@MainActor
 @Test("scenario: pausing keeps a pending placement")
 func pausingKeepsAPendingPlacement() {
     let session = makeSession()
