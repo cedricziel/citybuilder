@@ -249,10 +249,10 @@ extension CityRootView {
         }
     }
 
-    /// The rejection banner sits directly above the tool strip. A new home
-    /// route's banner and the sailing notes share the stack, so nothing along
-    /// the bottom overlaps them.
-    private func bottomStack(layout: HUDLayout) -> some View {
+    /// The undo button sits directly above the tool strip, on every screen. The
+    /// banners stand above it, so they move neither, and nothing along the
+    /// bottom overlaps them.
+    func bottomStack(layout: HUDLayout) -> some View {
         VStack(spacing: 8) {
             PlacementRejectionBanner(hud: session.hud)
             if let banner = session.routeBanner {
@@ -262,12 +262,12 @@ extension CityRootView {
                 SailingNoteView(note: note) { session.acceptNote(animated: !reduceMotion) } onDismiss: { session.dismissNote() }
                     .panelTransition(.slide(.bottom))
             }
+            UndoPillView(session: session)
             if BuildTrayLayout.showsToolStrip(
                 drawerOpen: session.buildRail.openDrawer != nil, isPhone: layout.isPhone,
                 showsGuide: session.firstStepsGuide != nil
             ) {
                 ToolStripView(session: session, idiom: layout.idiom)
-                    .frame(minWidth: session.stripWidthBesideUndoPill)
             }
         }
         .panelAnimation(value: session.routeBanner != nil || session.shownNote != nil)
@@ -297,7 +297,6 @@ extension CityRootView {
                 // the rejection banner stay left of it.
                 HStack(alignment: .bottom, spacing: 8) {
                     bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
-                    UndoPillView(session: session)
                     if layout.isPhone {
                         StocksPanelView(session: session, layout: layout).padding(.top, topBand)
                     }
@@ -312,8 +311,6 @@ extension CityRootView {
             VStack(spacing: 8) {
                 Spacer()
                 VStack(spacing: 8) {
-                    // Above everything at the bottom, so a warning moves it up instead of covering it.
-                    UndoPillView(session: session)
                     // The iPhone's strip sits above the tray, so arming a tool does not move the tray.
                     if layout.isPhone {
                         bottomStack(layout: layout)

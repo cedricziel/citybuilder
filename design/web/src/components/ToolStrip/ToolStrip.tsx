@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { buildingSprites } from "../../generated/buildings";
 import type { BuildingArt } from "../BuildingSprite/BuildingSprite";
 import type { CostLine } from "../CostBreakdown/CostBreakdown";
@@ -19,21 +20,48 @@ export interface ToolStripProps {
    * lumberjack and the first-hour guide's warning (" · No farm yet: residents need food").
    */
   hint: string;
-  /** The materials the building takes, as have/need chips after a divider. */
+  /** The materials the building takes, as have/need chips: beside the name, or on a row of their own. */
   materials?: CostLine[];
   onCancel?: () => void;
 }
 
+/** A chip with a six-digit stock, as wide as CityUI reserves for it. */
+const reservedChip = 74;
+/** The least the name's column gets beside the chips (`ToolStripArrangement` in CityUI). */
+const minimumText = 140;
+
 /**
  * The armed tool along the bottom of the screen: its sprite, name and
  * price, what to do, the materials it takes and a cancel cross, on a 12pt
- * glass strip. The rejection banner sits right above it. On iPhone the
- * `PlacementBar` takes its place while a building waits for confirmation.
+ * glass strip. Where the materials do not fit beside the name, they take a
+ * row of their own under it. The rejection banner sits right above it. On
+ * iPhone the `PlacementBar` takes its place while a building waits for
+ * confirmation.
  */
 export function ToolStrip({ tool, art, cost, hint, materials = [], onCancel }: ToolStripProps) {
+  const start = useRef<HTMLSpanElement>(null);
+  const [stacked, setStacked] = useState(false);
+  useLayoutEffect(() => {
+    const strip = start.current?.parentElement;
+    const room = strip?.parentElement?.clientWidth;
+    const title = strip?.querySelector<HTMLElement>(".cb-tool-strip__title");
+    if (!room || !title || materials.length === 0) return setStacked(false);
+    // Padding 16, art 32, cancel 36, divider 1 and four gaps of 10.
+    const beside = room - 16 - 32 - 36 - 1 - 40 - materials.length * reservedChip - (materials.length - 1) * 10;
+    setStacked(beside < Math.max(title.scrollWidth, minimumText));
+  });
+  const chips = materials.map((line) => (
+    <GoodChip
+      key={line.good}
+      good={line.good}
+      have={line.have}
+      need={line.need}
+      status={line.status ?? (line.have >= line.need ? "ok" : "blocked")}
+    />
+  ));
   return (
-    <Glass radius={12} padding="6px 6px 6px 10px" className="cb-tool-strip">
-      <span className="cb-tool-strip__art">
+    <Glass radius={12} padding="6px 6px 6px 10px" className={`cb-tool-strip ${stacked ? "cb-tool-strip--stacked" : ""}`}>
+      <span className="cb-tool-strip__art" ref={start}>
         {art ? <img src={buildingSprites[art]} alt="" /> : <Icon name="xmark" size={16} color="var(--cb-red)" />}
       </span>
       <span className="cb-tool-strip__text">
@@ -43,23 +71,16 @@ export function ToolStrip({ tool, art, cost, hint, materials = [], onCancel }: T
         </span>
         <span className="cb-tool-strip__hint">{hint}</span>
       </span>
-      {materials.length > 0 ? (
+      {chips.length > 0 && !stacked ? (
         <>
           <span className="cb-tool-strip__divider" />
-          {materials.map((line) => (
-            <GoodChip
-              key={line.good}
-              good={line.good}
-              have={line.have}
-              need={line.need}
-              status={line.status ?? (line.have >= line.need ? "ok" : "blocked")}
-            />
-          ))}
+          {chips}
         </>
       ) : null}
       <button type="button" className="cb-tool-strip__cancel" aria-label="Cancel tool" onClick={onCancel}>
         <Icon name="xmark" size={13} />
       </button>
+      {stacked ? <span className="cb-tool-strip__materials">{chips}</span> : null}
     </Glass>
   );
 }

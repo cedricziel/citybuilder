@@ -356,12 +356,15 @@ struct GoodChipView: View {
     /// Hover text; the good's name when nil.
     var help: String?
 
+    nonisolated static let iconWidth: CGFloat = 16
+    nonisolated static let iconGap: CGFloat = 4
+
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Self.iconGap) {
             GoodIconLoader.image(for: good)
                 .resizable()
                 .interpolation(GoodIconLoader.interpolation)
-                .frame(width: 16, height: 16)
+                .frame(width: Self.iconWidth, height: Self.iconWidth)
             Text(text)
                 .font(.system(.caption, design: .monospaced))
                 .fontWeight(.semibold)
