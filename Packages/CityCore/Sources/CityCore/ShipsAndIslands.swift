@@ -22,8 +22,9 @@ public enum ShipErrand: Equatable, Sendable {
     case atAnchor(portsMissingOn: [IslandID])
     /// It lies in a port of its route.
     case inPort(on: IslandID, route: RouteID)
-    /// `from` is the route's stop before `to`, also on the way to the first one.
-    case sailing(from: IslandID, to: IslandID, route: RouteID)
+    /// `from` is the route's stop before `to`, if the ship carries what it
+    /// loads there; else nil, as for a ship on its way to the first stop.
+    case sailing(from: IslandID?, to: IslandID, route: RouteID)
     /// Its route ended or broke, and it heads for the nearest port.
     case turningBack
 }
@@ -73,12 +74,16 @@ private extension World {
         guard ship.state != .returning, let id = ship.routeID, let route = routes[id], !route.state.isBroken else { return .turningBack }
         let count = route.waypoints.count
         // From the ship's next waypoint once around the route.
-        let stops = (0 ..< count).compactMap { step -> IslandID? in
+        let stops = (0 ..< count).compactMap { step -> (port: PortID, island: IslandID)? in
             guard case let .port(port) = route.waypoints[(ship.waypointIdx + step) % count] else { return nil }
-            return buildings[port].flatMap { islandFor(building: $0, tileToIsland: map) }
+            return buildings[port].flatMap { islandFor(building: $0, tileToIsland: map) }.map { (port, $0) }
         }
         guard let next = stops.first, let last = stops.last else { return .turningBack }
-        return ship.state == .docked ? .inPort(on: next, route: id) : .sailing(from: last, to: next, route: id)
+        guard ship.state != .docked else { return .inPort(on: next.island, route: id) }
+        let bringsLoad = (route.manifest[last.port] ?? []).contains { action in
+            if case let .loadUpTo(good, _) = action { ship.cargo[good] != nil } else { false }
+        }
+        return .sailing(from: bringsLoad ? last.island : nil, to: next.island, route: id)
     }
 
     /// The luxury's island and home, as far as the player has no port there,
