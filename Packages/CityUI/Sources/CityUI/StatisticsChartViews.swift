@@ -7,10 +7,52 @@ private enum StatisticsPalette {
     static let used = Color.orange
     static let stuck = Color.red
     static let stored = Color.gray
-    static let flowNames: [String] = ["Made", "Used"]
     static let flowColours: [Color] = [made, used]
-    static let moneyNames: [String] = ["Tax", "Trade", "Upkeep", "Bought"]
+    /// In `StatisticsModel.moneySeries` order.
     static let moneyColours: [Color] = [.green, .blue, .orange, .purple]
+}
+
+/// The names a chart's values go by, which VoiceOver reads.
+private enum ChartAxis {
+    static var season: String {
+        GameText.string("stats.axis.season")
+    }
+
+    static var units: String {
+        GameText.string("stats.axis.units")
+    }
+
+    static var money: String {
+        GameText.string("stats.axis.money")
+    }
+
+    static var kind: String {
+        GameText.string("stats.axis.kind")
+    }
+
+    static var residents: String {
+        GameText.string("stats.axis.residents")
+    }
+
+    static var tier: String {
+        GameText.string("stats.axis.tier")
+    }
+
+    static var town: String {
+        GameText.string("stats.axis.town")
+    }
+
+    static var storeCap: String {
+        GameText.string("stats.axis.storeCap")
+    }
+
+    static var share: String {
+        GameText.string("stats.axis.share")
+    }
+
+    static var balance: String {
+        GameText.string("stats.axis.balance")
+    }
 }
 
 /// Season numbers as x axis marks, labelled from the calendar.
@@ -27,9 +69,9 @@ private func seasonAxis(_ model: StatisticsModel, _ seasons: [Int]) -> some Axis
 @ChartContentBuilder
 private func flowBars(_ points: [StatisticsModel.Point], name: String) -> some ChartContent {
     ForEach(points) { (point: StatisticsModel.Point) in
-        BarMark(x: .value("Season", point.season), y: .value("Units", point.value), width: .fixed(7))
-            .position(by: .value("Flow", name))
-            .foregroundStyle(by: .value("Flow", name))
+        BarMark(x: .value(ChartAxis.season, point.season), y: .value(ChartAxis.units, point.value), width: .fixed(7))
+            .position(by: .value(ChartAxis.kind, name))
+            .foregroundStyle(by: .value(ChartAxis.kind, name))
     }
 }
 
@@ -38,8 +80,8 @@ private func flowBars(_ points: [StatisticsModel.Point], name: String) -> some C
 private func moneyBars(_ allSeries: [StatisticsModel.Series]) -> some ChartContent {
     ForEach(allSeries) { (series: StatisticsModel.Series) in
         ForEach(series.points) { (point: StatisticsModel.Point) in
-            BarMark(x: .value("Season", point.season), y: .value("Money", point.value), width: .fixed(14))
-                .foregroundStyle(by: .value("Kind", series.name))
+            BarMark(x: .value(ChartAxis.season, point.season), y: .value(ChartAxis.money, point.value), width: .fixed(14))
+                .foregroundStyle(by: .value(ChartAxis.kind, series.name))
         }
     }
 }
@@ -48,8 +90,8 @@ private func moneyBars(_ allSeries: [StatisticsModel.Series]) -> some ChartConte
 private func tierAreas(_ allSeries: [StatisticsModel.Series]) -> some ChartContent {
     ForEach(allSeries) { (series: StatisticsModel.Series) in
         ForEach(series.points) { (point: StatisticsModel.Point) in
-            AreaMark(x: .value("Season", point.season), y: .value("Residents", point.value))
-                .foregroundStyle(by: .value("Tier", series.name))
+            AreaMark(x: .value(ChartAxis.season, point.season), y: .value(ChartAxis.residents, point.value))
+                .foregroundStyle(by: .value(ChartAxis.tier, series.name))
         }
     }
 }
@@ -58,8 +100,8 @@ private func tierAreas(_ allSeries: [StatisticsModel.Series]) -> some ChartConte
 private func townLines(_ allSeries: [StatisticsModel.Series]) -> some ChartContent {
     ForEach(allSeries) { (series: StatisticsModel.Series) in
         ForEach(series.points) { (point: StatisticsModel.Point) in
-            LineMark(x: .value("Season", point.season), y: .value("Residents", point.value))
-                .foregroundStyle(by: .value("Town", series.name))
+            LineMark(x: .value(ChartAxis.season, point.season), y: .value(ChartAxis.residents, point.value))
+                .foregroundStyle(by: .value(ChartAxis.town, series.name))
         }
     }
 }
@@ -67,9 +109,9 @@ private func townLines(_ allSeries: [StatisticsModel.Series]) -> some ChartConte
 @ChartContentBuilder
 private func storeMarks(_ points: [StatisticsModel.Point]) -> some ChartContent {
     ForEach(points) { (point: StatisticsModel.Point) in
-        AreaMark(x: .value("Season", point.season), y: .value("Units", point.value))
+        AreaMark(x: .value(ChartAxis.season, point.season), y: .value(ChartAxis.units, point.value))
             .foregroundStyle(StatisticsPalette.stored.opacity(0.2))
-        LineMark(x: .value("Season", point.season), y: .value("Units", point.value))
+        LineMark(x: .value(ChartAxis.season, point.season), y: .value(ChartAxis.units, point.value))
             .foregroundStyle(StatisticsPalette.stored)
     }
 }
@@ -78,7 +120,7 @@ private func storeMarks(_ points: [StatisticsModel.Point]) -> some ChartContent 
 @ChartContentBuilder
 private func capRule(_ cap: Int) -> some ChartContent {
     ForEach([cap].filter { $0 > 0 }, id: \.self) { (value: Int) in
-        RuleMark(y: .value("Store cap", value))
+        RuleMark(y: .value(ChartAxis.storeCap, value))
             .foregroundStyle(StatisticsPalette.stuck)
             .lineStyle(StrokeStyle(lineWidth: 1, dash: [5, 4]))
             .annotation(position: .top, alignment: .trailing) {
@@ -99,7 +141,7 @@ private struct StuckPoint: Identifiable {
 @ChartContentBuilder
 private func stuckBars(_ points: [StuckPoint]) -> some ChartContent {
     ForEach(points) { (point: StuckPoint) in
-        BarMark(x: .value("Season", point.season), y: .value("Share", point.share), width: .fixed(14))
+        BarMark(x: .value(ChartAxis.season, point.season), y: .value(ChartAxis.share, point.share), width: .fixed(14))
             .foregroundStyle(StatisticsPalette.stuck)
     }
 }
@@ -118,18 +160,16 @@ struct StatisticsGoodDetailView: View {
                 Spacer()
             }
             HStack(spacing: 20) {
-                figure("Made", detail.row.made.last?.value ?? 0)
-                figure("Used", detail.row.used.last?.value ?? 0)
-                figure("Sold", detail.latestSold)
-                figure("Bought", detail.latestBought)
-                figure("Stored", detail.latestStored)
+                ForEach(detail.figures, id: \.title) { entry in
+                    figure(entry.title, entry.value)
+                }
             }
             Text(l10n: "stats.madeUsed").font(.footnote.weight(.semibold))
             Chart {
-                flowBars(detail.row.made, name: "Made")
-                flowBars(detail.row.used, name: "Used")
+                flowBars(detail.row.made, name: StatisticsModel.flowNames[0])
+                flowBars(detail.row.used, name: StatisticsModel.flowNames[1])
             }
-            .chartForegroundStyleScale(domain: StatisticsPalette.flowNames, range: StatisticsPalette.flowColours)
+            .chartForegroundStyleScale(domain: StatisticsModel.flowNames, range: StatisticsPalette.flowColours)
             .chartXAxis { seasonAxis(model, seasons) }
             .chartXScale(range: .plotDimension(padding: 10))
             .frame(height: 150)
@@ -151,7 +191,7 @@ struct StatisticsGoodDetailView: View {
 
     private func figure(_ title: String, _ value: Int) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title.uppercased()).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+            Text(title.uppercased(with: Language.current.locale)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             Text(verbatim: "\(value)").font(.title3.weight(.semibold)).monospacedDigit()
         }
         .fixedSize()
@@ -188,25 +228,13 @@ struct StatisticsGoodDetailView: View {
                         .clipShape(Capsule())
                     }
                     .frame(height: 12)
-                    Text(caption(for: share))
+                    Text(share.caption)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
-    }
-
-    private func caption(for share: StatisticsModel.ProducerShare) -> String {
-        let working = "Working \(percent(share.working))"
-        let waiting = "waiting \(percent(share.waiting))"
-        let stuck = "stuck \(percent(share.stuck))"
-        let blocked = "blocked \(percent(share.blocked))"
-        return [working, waiting, stuck, blocked].joined(separator: ", ")
-    }
-
-    private func percent(_ share: Double) -> String {
-        "\(Int((share * 100).rounded())) %"
     }
 }
 
@@ -215,19 +243,19 @@ struct StatisticsMoneyTab: View {
 
     var body: some View {
         let seasons: [Int] = model.balance.map(\.season)
-        let allSeries: [StatisticsModel.Series] = model.income + model.spending
+        let allSeries: [StatisticsModel.Series] = model.moneySeries
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(l10n: "stats.income").font(.footnote.weight(.semibold))
                 Chart { moneyBars(allSeries) }
-                    .chartForegroundStyleScale(domain: StatisticsPalette.moneyNames, range: StatisticsPalette.moneyColours)
+                    .chartForegroundStyleScale(domain: allSeries.map(\.name), range: StatisticsPalette.moneyColours)
                     .chartXAxis { seasonAxis(model, seasons) }
                     .chartXScale(range: .plotDimension(padding: 10))
                     .frame(height: 200)
                     .accessibilityLabel(GameText.string("stats.a11y.income"))
                 Text(l10n: "stats.balance").font(.footnote.weight(.semibold))
                 Chart(model.balance) { point in
-                    LineMark(x: .value("Season", point.season), y: .value("Balance", point.value))
+                    LineMark(x: .value(ChartAxis.season, point.season), y: .value(ChartAxis.balance, point.value))
                 }
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartXAxis { seasonAxis(model, seasons) }

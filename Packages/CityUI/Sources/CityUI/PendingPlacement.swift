@@ -18,6 +18,16 @@ public enum NudgeDirection: Hashable, Sendable, CaseIterable {
         case .nw: (dx: -1, dy: 0)
         }
     }
+
+    /// What VoiceOver calls this direction's arrow.
+    var spokenLabel: String {
+        switch self {
+        case .ne: GameText.string("a11y.move.northEast")
+        case .se: GameText.string("a11y.move.southEast")
+        case .sw: GameText.string("a11y.move.southWest")
+        case .nw: GameText.string("a11y.move.northWest")
+        }
+    }
 }
 
 /// A building the player is still positioning. Session-local: it is

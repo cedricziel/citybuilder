@@ -199,6 +199,78 @@
         }
       }
     },
+    "a11y.move.northEast" : {
+      "comment" : "VoiceOver: the placement arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Nordosten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move north-east"
+          }
+        }
+      }
+    },
+    "a11y.move.northWest" : {
+      "comment" : "VoiceOver: the placement arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Nordwesten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move north-west"
+          }
+        }
+      }
+    },
+    "a11y.move.southEast" : {
+      "comment" : "VoiceOver: the placement arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Südosten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move south-east"
+          }
+        }
+      }
+    },
+    "a11y.move.southWest" : {
+      "comment" : "VoiceOver: the placement arrow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Südwesten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move south-west"
+          }
+        }
+      }
+    },
     "a11y.open" : {
       "comment" : "An open step.",
       "extractionState" : "manual",
@@ -3249,6 +3321,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fed residents move in and pay tax."
+          }
+        }
+      }
+    },
+    "firstSteps.ledger.net" : {
+      "comment" : "First steps: tax less upkeep.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Net"
           }
         }
       }
@@ -10681,6 +10771,186 @@
         }
       }
     },
+    "stats.axis.balance" : {
+      "comment" : "Chart axis, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stadtkasse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance"
+          }
+        }
+      }
+    },
+    "stats.axis.kind" : {
+      "comment" : "Chart axis, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Art"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kind"
+          }
+        }
+      }
+    },
+    "stats.axis.money" : {
+      "comment" : "Chart axis, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money"
+          }
+        }
+      }
+    },
+    "stats.axis.residents" : {
+      "comment" : "Chart axis, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einwohner"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Residents"
+          }
+        }
+      }
+    },
+    "stats.axis.season" : {
+      "comment" : "Chart axis, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jahreszeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Season"
+          }
+        }
+      }
+    },
+    "stats.axis.share" : {
+      "comment" : "Chart axis, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteil"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        }
+      }
+    },
+    "stats.axis.storeCap" : {
+      "comment" : "Chart rule, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lagergrenze"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Store cap"
+          }
+        }
+      }
+    },
+    "stats.axis.tier" : {
+      "comment" : "Chart axis, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tier"
+          }
+        }
+      }
+    },
+    "stats.axis.town" : {
+      "comment" : "Chart axis, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stadt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Town"
+          }
+        }
+      }
+    },
+    "stats.axis.units" : {
+      "comment" : "Chart axis, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units"
+          }
+        }
+      }
+    },
     "stats.balance" : {
       "comment" : "Chart title.",
       "extractionState" : "manual",
@@ -10749,6 +11019,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Come back when the first season ends."
+          }
+        }
+      }
+    },
+    "stats.figure.bought" : {
+      "comment" : "Statistics: units of a good bought.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekauft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bought"
+          }
+        }
+      }
+    },
+    "stats.figure.made" : {
+      "comment" : "Statistics: units of a good produced.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hergestellt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made"
+          }
+        }
+      }
+    },
+    "stats.figure.sold" : {
+      "comment" : "Statistics: units of a good sold.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verkauft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sold"
+          }
+        }
+      }
+    },
+    "stats.figure.stored" : {
+      "comment" : "Statistics: units of a good in store.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Lager"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stored"
+          }
+        }
+      }
+    },
+    "stats.figure.used" : {
+      "comment" : "Statistics: units of a good consumed by workshops.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbraucht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used"
           }
         }
       }
@@ -10857,6 +11217,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Who makes it, last season"
+          }
+        }
+      }
+    },
+    "stats.producers.shares" : {
+      "comment" : "Statistics: how a building kind spent the season; each %@ is a percentage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeitet %1$@, wartet %2$@, Stau %3$@, blockiert %4$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working %1$@, waiting %2$@, stuck %3$@, blocked %4$@"
           }
         }
       }
