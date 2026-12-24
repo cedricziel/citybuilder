@@ -84,14 +84,15 @@ public final class GameSession {
             showDeficitHint()
         }
         refreshFirstSteps()
-        self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                self?.timerFired()
-            }
+        self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] timer in
+            // The run loop keeps the timer, so it outlives a game that never closed.
+            guard let self else { return timer.invalidate() }
+            // Already on the main run loop. A queued firing could still tick a game that just closed.
+            MainActor.assumeIsolated { self.timerFired() }
         }
     }
 
-    private var tickTimer: Timer?
+    private(set) var tickTimer: Timer?
 
     /// The world's snapshot, taken once per change and shared by everyone who asks.
     var snapshot: WorldSnapshot {
