@@ -43,6 +43,7 @@ export * from "./components/CostBreakdown/CostBreakdown";
 export * from "./components/HintCapsule/HintCapsule";
 export * from "./components/RejectionBanner/RejectionBanner";
 export * from "./components/UndoPill/UndoPill";
+export * from "./components/UndoHold/UndoHold";
 export * from "./components/SessionBanner/SessionBanner";
 export * from "./components/Inspector/Inspector";
 export * from "./components/Coachmark/Coachmark";
