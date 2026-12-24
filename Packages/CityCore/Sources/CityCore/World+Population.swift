@@ -3,7 +3,9 @@ import Foundation
 /// House growth, consumption and tier changes. Spec:
 /// `population-and-needs`.
 extension World {
-    mutating func runPopulationSystem(signatureSources sources: [Building], service: HubService, festive: Set<EntityID>) {
+    mutating func runPopulationSystem(
+        signatureSources sources: [Building], service: HubService, festive: Set<EntityID>, events: inout [WorldEvent]
+    ) {
         // Houses draw from shared buffers, so visit them in a fixed order.
         let houses = buildings.values
             .filter { $0.kind == .house && $0.state == .operational }
@@ -22,11 +24,16 @@ extension World {
             if updateGrowth(&pop, owner: building.owner, modifiers: modifiers, pastGrace: pastGrace, feverHeld: held) {
                 noteHungryLeaving(building)
             }
+            // Spec: `seasonal-events` / Fever holds a district back.
+            let missing = held ? nil : missingToAdvance(pop, building: building, modifiers: modifiers, hub: hub)
+            let tier = pop.tier
             updateTier(
-                &pop, building: building, modifiers: modifiers, hub: hub, pastGrace: pastGrace,
-                feverHeld: held, festive: festive.contains(building.id)
+                &pop, canAdvance: missing?.isEmpty == true, modifiers: modifiers, pastGrace: pastGrace,
+                festive: festive.contains(building.id)
             )
             populations[building.id] = pop
+            askForLuxury(building, missing: missing, events: &events)
+            if tier < pop.tier, pop.tier == .merchants { thankTheShip(building, events: &events) }
         }
     }
 
@@ -114,24 +121,27 @@ extension World {
         return false
     }
 
-    /// Spec: `population-and-needs` / Houses advance and decline
-    /// between tiers.
-    private func updateTier( // swiftlint:disable:this function_parameter_count
-        _ pop: inout HousePopulation, building: Building, modifiers: HouseModifiers, hub: EntityID?, pastGrace: Bool,
-        feverHeld: Bool, festive: Bool
-    ) {
+    /// The goods a full house still lacks to move up a tier; nil while it
+    /// has room for residents or no tier above.
+    private func missingToAdvance(
+        _ pop: HousePopulation, building: Building, modifiers: HouseModifiers, hub: EntityID?
+    ) -> [Good]? {
+        guard let next = pop.tier.next, pop.population >= modifiers.capacity(of: pop.tier) else { return nil }
         // Spec: `population-and-needs` / Market hubs gate tier advancement.
         // A need the house already eats counts while it is met: porters keep
         // its stock, and they may have just emptied the hub into it. A need
         // the next tier adds counts only while the serving hub holds it.
         let eaten = Set(pop.tier.needs(in: culture))
-        // Spec: `seasonal-events` / Fever holds a district back.
-        let canAdvance = !feverHeld && pop.tier.next.map { next in
-            pop.population >= modifiers.capacity(of: pop.tier)
-                && bindingNeeds(of: next, for: building.owner, advancing: true).allSatisfy { good in
-                    eaten.contains(good) ? pop.isSatisfied(good) : hubHolds(good, hub)
-                }
-        } ?? false
+        return bindingNeeds(of: next, for: building.owner, advancing: true).filter { good in
+            !(eaten.contains(good) ? pop.isSatisfied(good) : hubHolds(good, hub))
+        }
+    }
+
+    /// Spec: `population-and-needs` / Houses advance and decline
+    /// between tiers.
+    private func updateTier(
+        _ pop: inout HousePopulation, canAdvance: Bool, modifiers: HouseModifiers, pastGrace: Bool, festive: Bool
+    ) {
         let mustDecline = pop.tier.previous != nil && pastGrace
         guard canAdvance || mustDecline else {
             pop.ticksAtTierCondition = 0

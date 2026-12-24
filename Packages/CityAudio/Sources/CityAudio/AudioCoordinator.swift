@@ -190,6 +190,9 @@ public final class AudioCoordinator: @unchecked Sendable {
         case .ruinsCleared: return "ruinsCleared"
         case .demolitionRejected: return "demolitionRejected"
         case .residentLeftWithFever: return "residentLeftWithFever"
+        case .houseAskedForLuxury: return "houseAskedForLuxury"
+        case .shipThankedForLuxury: return "shipThankedForLuxury"
+        case .shipStillIdle: return "shipStillIdle"
         }
     }
 }
