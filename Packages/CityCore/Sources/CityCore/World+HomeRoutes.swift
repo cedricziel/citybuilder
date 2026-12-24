@@ -175,7 +175,7 @@ extension World {
         // A returning ship's route has ended.
         let free = ships.values.filter { $0.owner == .player && ($0.state == .returning || ($0.state == .idle && $0.routeID == nil)) }
         for ship in free.sorted(by: { $0.id.raw < $1.id.raw }) {
-            guard let path = seaPath(from: ship.position.tile, to: best.path[0]) else { continue }
+            guard let start = waterTile(nearest: ship.position.tile), let path = seaPath(from: start, to: best.path[0]) else { continue }
             return .success(Passage(way: best, ship: ship, approach: path.dropLast()))
         }
         return .failure(.noFreeShip)

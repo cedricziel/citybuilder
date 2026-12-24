@@ -28,6 +28,25 @@ extension World {
         return stops
     }
 
+    /// The stops for a ship on the way to `target`: none when the straight
+    /// line is clear, `nil` when no water leads there. A ship over land, as
+    /// in saves from before ships kept to the water, starts from the water
+    /// tile nearest to it.
+    func course(from position: Fixed2D, to target: Fixed2D) -> [TileCoordinate]? {
+        guard segmentCrossesLand(from: position, to: target) else { return [] }
+        return waterTile(nearest: position.tile).flatMap { seaPath(from: $0, to: target.tile) }
+    }
+
+    func waterTile(nearest tile: TileCoordinate) -> TileCoordinate? {
+        guard terrain(at: tile) != .water else { return tile }
+        func distance(_ index: Int) -> Int {
+            let dx = index % mapWidth - tile.x, dy = index / mapWidth - tile.y
+            return dx * dx + dy * dy
+        }
+        return terrainGrid.indices.lazy.filter { terrainGrid[$0] == .water }.min { distance($0) < distance($1) }
+            .map { TileCoordinate(x: $0 % mapWidth, y: $0 / mapWidth) }
+    }
+
     /// Validation rounds a leg's samples differently each way, so both count.
     private func isOpenWater(_ from: TileCoordinate, _ to: TileCoordinate) -> Bool {
         let from = Fixed2D(from), to = Fixed2D(to)
