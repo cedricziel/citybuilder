@@ -26,8 +26,10 @@ export interface StatusPillProps {
    */
   device?: "pad" | "mac" | "phone";
   /**
-   * A full iPad bar: the date keeps only its symbol and a person stands in for
-   * the population's caption. The figures never shrink. Default false.
+   * A full bar. On an iPad the date keeps only its symbol and a person stands in
+   * for the population's caption. On a Mac the pill closes up and the date keeps
+   * its words; the island's name gives way, leaving its chevron. The figures
+   * never shrink. Default false.
    */
   tight?: boolean;
   onTogglePause?: () => void;
@@ -72,8 +74,9 @@ export function StatusPill({
     );
   }
   const squeezed = tight && device === "pad";
+  const closedUp = tight && device === "mac";
   return (
-    <div className={`cb-status-pill cb-status-pill--${device}`}>
+    <div className={`cb-status-pill cb-status-pill--${device} ${closedUp ? "cb-status-pill--closed-up" : ""}`}>
       {date ? (
         <span className="cb-status-pill__date">
           <Icon name={symbols[timeOfDay]} size={14} />
@@ -83,10 +86,18 @@ export function StatusPill({
       <Stat label="Money" value={money} mono />
       <Stat label="Pop." value={population} symbol={squeezed ? "person.fill" : undefined} mono />
       {island ? (
-        <button type="button" className="cb-status-pill__island" aria-expanded={stocksOpen} onClick={onToggleStocks}>
-          <span className="cb-status-pill__island-name">
-            <Stat label="Island" value={island} />
-          </span>
+        <button
+          type="button"
+          className="cb-status-pill__island"
+          aria-label={closedUp ? `Stocks of ${island}` : undefined}
+          aria-expanded={stocksOpen}
+          onClick={onToggleStocks}
+        >
+          {closedUp ? null : (
+            <span className="cb-status-pill__island-name">
+              <Stat label="Island" value={island} />
+            </span>
+          )}
           <span className={`cb-status-pill__chevron ${stocksOpen ? "cb-status-pill__chevron--open" : ""}`}>
             <Icon name="chevron.down" size={11} />
           </span>

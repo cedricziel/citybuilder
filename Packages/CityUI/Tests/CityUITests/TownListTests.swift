@@ -3,8 +3,8 @@ import Foundation
 import Testing
 @testable import CityUI
 
-// Task 4.4 of openspec/changes/safe-town-saves: names, sections and results in
-// Your Towns, under Continue and on the backup card.
+// Tasks 4.4 and 4.5 of openspec/changes/safe-town-saves: names, sections and
+// results in Your Towns, under Continue and on the backup card, and renaming.
 
 /// Saves whose details the test sets. The most recently saved is first.
 private final class NamedShelf: SaveStoreFacade, @unchecked Sendable {
@@ -17,6 +17,16 @@ private final class NamedShelf: SaveStoreFacade, @unchecked Sendable {
     private(set) var reads: [UUID] = []
     var readings: [UUID: TownReading] = [:]
     var backup: LoadedBackup?
+    private(set) var renames: [String?] = []
+    var renameFails = false
+    /// Runs while a read is under way, after it has taken the town's details.
+    var whileReading: ((UUID) -> Void)?
+
+    func renameTown(gameID: UUID, to name: String?) throws {
+        if renameFails { throw CocoaError(.fileWriteOutOfSpace) }
+        renames.append(name)
+        details[gameID]?.name = name
+    }
 
     @discardableResult
     func add(_ town: TownDetails) -> UUID {
@@ -57,7 +67,9 @@ private final class NamedShelf: SaveStoreFacade, @unchecked Sendable {
 
     func readTown(gameID: UUID) -> TownReading {
         reads.append(gameID)
-        return readings[gameID] ?? details[gameID].map(TownReading.ready) ?? .unreadable(nil)
+        let reading = readings[gameID] ?? details[gameID].map(TownReading.ready) ?? .unreadable(nil)
+        whileReading?(gameID)
+        return reading
     }
 
     func loadedDetails(gameID: UUID, world _: World) -> TownDetails? {
@@ -269,6 +281,34 @@ func continueReadsAnUnknownTownLater() async {
 }
 
 @MainActor
+@Test("Continue keeps a name given while the town itself is read")
+func continueKeepsANameGivenDuringItsOwnRead() async {
+    let shelf = NamedShelf()
+    let id = shelf.add(town())
+    shelf.uncached = [id]
+    shelf.whileReading = { _ in try? shelf.renameTown(gameID: id, to: "Home") }
+    let viewModel = title(shelf)
+
+    await viewModel.loadContinueTown()
+
+    #expect(viewModel.continueTown == "Home · 1206")
+}
+
+@MainActor
+@Test("Continue keeps a name given while the other towns are read")
+func continueKeepsANameGivenDuringTheOthersRead() async {
+    let shelf = NamedShelf()
+    let newest = shelf.add(town(origin: .scenario(.guildTown), created: 20))
+    shelf.unstored = [shelf.add(town(origin: .scenario(.guildTown), created: 10))]
+    shelf.whileReading = { _ in try? shelf.renameTown(gameID: newest, to: "Home") }
+    let viewModel = title(shelf)
+
+    await viewModel.loadContinueTown()
+
+    #expect(viewModel.continueTown == "Home · 1206")
+}
+
+@MainActor
 @Test("the backup card names the town")
 func backupCardNamesTheTown() throws {
     let shelf = NamedShelf()
@@ -295,4 +335,144 @@ func backupCardReadsTheSaveOnce() throws {
     let card = try #require(viewModel.committedSession?.backupCard)
     #expect(card.description.contains("Saltmere"))
     #expect(shelf.reads.isEmpty)
+}
+
+@MainActor
+private func rename(_ model: SavedTownsModel, to draft: String, town index: Int = 0) {
+    model.startRename(model.towns[index])
+    model.draft = draft
+    model.commitRename()
+}
+
+@MainActor
+@Test("scenario: renaming leaves the save alone")
+func renamedTownShowsItsNewName() {
+    let shelf = NamedShelf()
+    shelf.add(town())
+    shelf.add(town(defaultName: "Fennelby"))
+    let model = list(shelf)
+    let order = model.towns.map(\.id)
+
+    rename(model, to: "Home", town: 1)
+
+    #expect(model.title(of: model.towns[1]) == "Home")
+    #expect(model.towns.map(\.id) == order)
+    #expect(shelf.renames == ["Home"])
+}
+
+@MainActor
+@Test("scenario: a name is trimmed and limited")
+func nameIsTrimmedAndLimited() {
+    let shelf = NamedShelf()
+    shelf.add(town())
+    let model = list(shelf)
+
+    rename(model, to: "  Oberschwarzbach-am-Stein und mehr ")
+
+    #expect(shelf.renames == ["Oberschwarzbach-am-Stein"])
+}
+
+@MainActor
+@Test("the field takes no more than a name can hold")
+func draftIsLimited() {
+    let shelf = NamedShelf()
+    shelf.add(town())
+    let model = list(shelf)
+    model.startRename(model.towns[0])
+
+    model.draft = String(repeating: "a", count: 30)
+
+    #expect(model.draft.count == 24)
+}
+
+@MainActor
+@Test("scenario: an empty name brings the original name back", arguments: ["", "   ", "Saltmere"])
+func emptyNameBringsTheOriginalBack(draft: String) {
+    let shelf = NamedShelf()
+    shelf.add(town(name: "Home"))
+    let model = list(shelf)
+    model.startRename(model.towns[0])
+    #expect(model.draft == "Home")
+    #expect(model.originalName == "Saltmere")
+
+    model.draft = draft
+    model.commitRename()
+
+    #expect(shelf.renames == [String?.none])
+    #expect(model.title(of: model.towns[0]) == "Saltmere")
+}
+
+@MainActor
+@Test("an untouched name is not made the player's own")
+func untouchedNameIsNotStored() {
+    let shelf = NamedShelf()
+    shelf.add(town(origin: .scenario(.guildTown), created: 20))
+    shelf.add(town(origin: .scenario(.guildTown), created: 10))
+    let model = list(shelf)
+
+    model.startRename(model.towns[0])
+    #expect(model.draft == "The Guild Town 2")
+    model.commitRename()
+
+    #expect(shelf.renames.isEmpty)
+}
+
+@MainActor
+@Test("scenario: a town that cannot be opened is renamed")
+func closedTownIsRenamed() async {
+    let shelf = NamedShelf()
+    let id = shelf.add(town())
+    shelf.uncached = [id]
+    shelf.readings[id] = .unreadable(town())
+    let model = list(shelf)
+    await model.loadDetails()
+    #expect(model.canRename(model.towns[0]))
+
+    rename(model, to: "Home")
+
+    #expect(model.title(of: model.towns[0]) == "Home")
+    #expect(!model.towns[0].canOpen)
+}
+
+@MainActor
+@Test("a town nothing is known of offers no rename")
+func unknownTownOffersNoRename() async {
+    let shelf = NamedShelf()
+    let id = shelf.add(town())
+    shelf.uncached = [id]
+    shelf.readings[id] = .unreadable(nil)
+    let model = list(shelf)
+    #expect(!model.canRename(model.towns[0]))
+
+    await model.loadDetails()
+
+    #expect(!model.canRename(model.towns[0]))
+}
+
+@MainActor
+@Test("a name that could not be written is not shown, and the player is told")
+func failedRenameIsSaid() {
+    let shelf = NamedShelf()
+    shelf.add(town())
+    shelf.renameFails = true
+    let model = list(shelf)
+
+    rename(model, to: "Home")
+
+    #expect(model.title(of: model.towns[0]) == "Saltmere")
+    #expect(model.renameFailed)
+}
+
+@MainActor
+@Test("renaming the newest town renames it under Continue")
+func continueFollowsARename() throws {
+    let shelf = NamedShelf()
+    shelf.add(town())
+    let viewModel = title(shelf)
+    viewModel.savedTownsRequested()
+    let model = try #require(viewModel.savedTowns)
+
+    rename(model, to: "Home")
+
+    #expect(viewModel.continueTown == "Home · 1206")
 }

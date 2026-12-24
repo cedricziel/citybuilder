@@ -42,8 +42,20 @@
   }
 }
 
+.cb-saved-town__text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A long name wraps; nothing is cut off. The result drops below a name it
+   doesn't fit beside, and is never broken. */
 .cb-saved-town__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .cb-saved-town__line {
@@ -53,7 +65,7 @@
 }
 
 .cb-saved-town__result {
-  margin-left: 8px;
+  white-space: nowrap;
   font-size: 15px;
 }
 
@@ -70,4 +82,95 @@
   font-size: 15px;
   line-height: 20px;
   color: #9e5c29;
+}
+
+/* 22px glyph in a 44px target, in the row's right inset. */
+.cb-saved-town__menu {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 -12px 0 -14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cb-accent);
+  cursor: pointer;
+}
+
+.cb-saved-town__menu span {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 14px;
+  box-sizing: border-box;
+}
+
+.cb-rename-host {
+  position: relative;
+}
+
+.cb-rename {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 90px;
+  background: rgb(0 0 0 / 25%);
+}
+
+.cb-rename__alert {
+  width: 302px;
+  box-sizing: border-box;
+  padding: 20px 14px 14px;
+  border-radius: 30px;
+  background: var(--cb-bg-elevated);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 35%);
+}
+
+.cb-rename__title {
+  padding: 0 8px 14px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.cb-rename__field {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 1px solid var(--cb-separator);
+  border-radius: 22px;
+  background: var(--cb-bg-elevated);
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+}
+
+.cb-rename__buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cb-rename__buttons button {
+  flex: 1;
+  height: 46px;
+  border: 0;
+  border-radius: 23px;
+  background: rgb(120 120 128 / 18%);
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.cb-rename__buttons .cb-rename__confirm {
+  background: var(--cb-accent);
+  color: #fff;
+  font-weight: 600;
 }

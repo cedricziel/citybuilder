@@ -308,6 +308,9 @@ struct Validator {
         if refs.buildings[age.signature] == nil { report("`signature` names unknown building `\(age.signature)`") }
         if age.rivalResidents < 0 { report("`rivalResidents` must not be negative") }
         if !(1 ... 12).contains(age.orderEvery) { report("`orderEvery` must be from 1 to 12 seasons") }
+        if age.luxuryImport.limit < 0 { report("`luxuryImport.limit` must not be negative") }
+        // A caravan pays the base price, so at 100 or less a player could buy to sell.
+        if age.luxuryImport.price <= 100 { report("`luxuryImport.price` must be more than 100 percent") }
     }
 
     private func check(_ order: OrderTemplate, _ refs: References) {

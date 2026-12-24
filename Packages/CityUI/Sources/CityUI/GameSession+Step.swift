@@ -11,6 +11,7 @@ public extension GameSession {
     /// One firing of the 10 Hz timer: `speed` ticks. The undo offer counts
     /// firings, so speed does not shorten it.
     func timerFired() {
+        ageRouteBanner()
         advance(ticks: speed.rawValue)
         advanceUndoClock()
     }
@@ -30,12 +31,15 @@ public extension GameSession {
             ticked = true
         }
         guard ticked else { return }
+        noteHomeRouteOrder()
         refreshFirstSteps()
         noteIdleGoods()
         let snapshot = snapshot
         noteDistantHouses(in: snapshot)
         noteBuildingProblems(in: snapshot)
         hud.apply(snapshot)
+        closeRivalStocks()
+        noteStocksPanelGoods()
         routeList.snapshot = snapshot
         routeAuthoring?.snapshot = snapshot
         minimap.apply(snapshot)

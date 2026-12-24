@@ -95,7 +95,7 @@ The one-tap route offers whatever the island has, so a player who builds the bre
 
 **The problem is not the amount.** Today a house moves up when the town center holds one unit of the luxury, whoever takes it. So the first beer lifts every ready house at once. With an import of 6 a season, up to 138 residents were merchants for a moment, and most fell back when the beer was gone. The same happens in today's games with a brewery at home (peaks of 64 to 183). No import amount gives "one house or two" under that rule.
 
-**The rule.** In an island game a house takes its first unit as it moves up. Two beers lift two houses. It is one line of the tier change, it reads naturally, and it makes the import amount mean something. Other games keep today's rule, because they must play as they do. Whether to change it everywhere is a separate question worth its own issue.
+**The rule.** In an island game a house takes its first unit as it moves up. Two beers lift two houses. Without the luxury a ready house's waiting time still counts, so the next beer lifts the next house at once. Market porters keep serving merchants first, as in every game: a beer is left for the next house only once the merchants' houses have theirs. It is a small change to the tier change, it reads naturally, and it makes the import amount mean something. Other games keep today's rule, because they must play as they do. Whether to change it everywhere is a separate question worth its own issue.
 
 **The amount.** The smallest that never leaves a player stuck. The next age opens only at a moment when enough merchants live in the town: 20 for the Renaissance, 40 for steam power, 60 for electricity. That is 3, 5 and 8 full houses at once, and houses also fall back, so the import must be larger than the number of houses.
 
@@ -125,7 +125,7 @@ After it (3 a season before the Renaissance, then the number shown; seeds 0 to 4
 | 20 | 3 of 5 |
 | **24** | **5 of 5, minute 22 to 30** |
 
-So the import is 3 a season before the Renaissance, 7 in it and 24 from the Industrial age on. The runs raised it to the third number as soon as 40 merchants lived in the town, not after the research, so the minutes in the last table are too early. Whether the gate opens is what they show.
+So the import is 3 a season before the Renaissance, 7 in it and 24 from the Industrial age on. The limit and the price stand on each age in `packs/ages.yaml`, so section 8 can change them without code. The runs raised it to the third number as soon as 40 merchants lived in the town, not after the research, so the minutes in the last table are too early. Whether the gate opens is what they show.
 
 **Is the player who stays at home clearly slower?** Only while the import is 3. Held at 3, the scripted sailor had two to three times the merchants from year 6 to 8 (14.7 to 24.6 against 7.6 to 7.8). With the import that grows by age the difference goes away: 12.2 to 22.5 on average without a ship and 12.7 to 23.3 with one, both under 3, 7 and 10 a season. The first merchant and the Renaissance come at the same time for both in every run.
 
@@ -170,7 +170,7 @@ It takes the place of the Routes sheet: islands, then ships with their routes, t
 
 ### D10. The default comes last
 
-Making Islands the default is a two-line PR after everything else. It waits for the readings in "Performance".
+Making Islands the default is a two-line PR after everything else. It waits for the gate in "Performance".
 
 ## What was measured, and what is only an estimate
 
@@ -208,6 +208,11 @@ The archipelago map is 300 by 300 tiles against 96 by 96, almost ten times the a
 
 **Gate for the default:** on the owner's iPhone an island game at year 5 pans at the screen's rate at 1×, shows no hitch longer than 100 ms while a ship is followed, and does not get slower over 20 minutes. If it fails, "One island" stays the default, and Islands stays one tap away.
 
+**Where it stands (24 December 2026):**
+- Fixed: the ground was drawn again whenever a tree fell or was planted. Since #499 it is kept, and the slow frames in 40 seconds at 1× went from 169 to 2 in the simulator. Readings from before #499, the ones in #497 among them, no longer describe the game.
+- Fixed: an open minimap stalled a large archipelago town every few ticks (#542). Since #545 a moving ship no longer redraws the map, and the frames over 100 ms in 40 seconds at 1× went from 133 to 0 in the simulator with four ships sailing.
+- Open: the readings on the owner's iPhone, which come with a release.
+
 ## Risks / Trade-offs
 
 - **[A newcomer never gets to a ready citizen house]** Merchants also need bread, tools and cloth. → The question must not be the only way: the idle ship speaks up at the end of year 3, and wood and planks give the ship a first load, though the town does not need them (D4). If testers still arrive too late, ask when the first house becomes citizens.
@@ -225,4 +230,4 @@ Additive. Three optional keys in the save, no version bump. A build from before 
 ## Open Questions
 
 - The owner may still overrule the approval with a comment on the canvas.
-- Whether the frame rate allows the default (D10).
+- Whether the frame rate allows the default (D10): the owner's iPhone readings are still to come.

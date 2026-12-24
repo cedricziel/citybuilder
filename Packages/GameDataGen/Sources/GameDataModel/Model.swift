@@ -204,7 +204,20 @@ public struct Age: Equatable, Sendable {
     public var rivalResidents: Int
     /// Seasons between crown orders in this age.
     public var orderEvery: Int
+    public var luxuryImport: LuxuryImport
     public var origin: Origin
+}
+
+/// What the town market of an island game sells of the player's luxury in an
+/// age: units a season, and the price in percent of the base price.
+public struct LuxuryImport: Equatable, Sendable {
+    public var limit: Int
+    public var price: Int
+
+    public init(limit: Int = 0, price: Int = 200) {
+        self.limit = limit
+        self.price = price
+    }
 }
 
 /// A timed request an issuer can make (`add-orders` D4).

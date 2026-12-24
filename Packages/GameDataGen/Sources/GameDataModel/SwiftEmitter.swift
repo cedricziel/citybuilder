@@ -188,7 +188,10 @@ private struct Types {
             property("blurbKey", "String", all.map { ($0.id, literal(packKey("age", $0.id, "blurb"))) }),
             property("signature", "BuildingKind", all.map { ($0.id, ".\(caseName($0.signature))") }),
             property("rivalResidents", "Int", all.map { ($0.id, "\($0.rivalResidents)") }),
-            property("orderEvery", "Int", all.map { ($0.id, "\($0.orderEvery)") })
+            property("orderEvery", "Int", all.map { ($0.id, "\($0.orderEvery)") }),
+            property("luxuryImport", "LuxuryImport", all.map {
+                ($0.id, "LuxuryImport(limit: \($0.luxuryImport.limit), pricePercent: \($0.luxuryImport.price))")
+            })
         ])
     }
 

@@ -72,14 +72,17 @@ extension CityRootView {
             EventChipView(chip: session.hud.eventChip, layout: layout) {
                 session.replaySeasonalWarning(animated: !reduceMotion)
             }
-            StocksTrayView(
-                hud: session.hud,
-                layout: layout,
-                maxWidth: MinimapLayout.trayColumnWidth(
-                    hudWidth: hudWidth, layout: layout, showsMinimap: showsCornerMinimap,
-                    showsFirstSteps: showsFirstSteps
+            // The iPhone shows its stocks in a panel at the bottom.
+            if !layout.isPhone {
+                StocksTrayView(
+                    hud: session.hud,
+                    layout: layout,
+                    maxWidth: MinimapLayout.trayColumnWidth(
+                        hudWidth: hudWidth, layout: layout, showsMinimap: showsCornerMinimap,
+                        showsFirstSteps: showsFirstSteps
+                    )
                 )
-            )
+            }
             if showsBanner {
                 sessionBanner.padding(.top, 4)
             }
@@ -201,17 +204,24 @@ extension CityRootView {
         }
     }
 
-    /// The rejection banner sits directly above the tool strip.
+    /// The rejection banner sits directly above the tool strip. A new home
+    /// route's banner shares the stack, so nothing along the bottom overlaps it.
     private func bottomStack(layout: HUDLayout) -> some View {
         VStack(spacing: 8) {
             PlacementRejectionBanner(hud: session.hud)
+            if let banner = session.routeBanner {
+                RouteBannerView(banner: banner) { session.followShip() } onUndo: { session.undoHomeRoute() }
+                    .panelTransition(.slide(.bottom))
+            }
             if BuildTrayLayout.showsToolStrip(
                 drawerOpen: session.buildRail.openDrawer != nil, isPhone: layout.isPhone,
                 showsGuide: session.firstStepsGuide != nil
             ) {
                 ToolStripView(session: session, idiom: layout.idiom)
+                    .frame(minWidth: session.stripWidthBesideUndoPill)
             }
         }
+        .panelAnimation(value: session.routeBanner != nil)
     }
 
     @ViewBuilder
@@ -239,7 +249,12 @@ extension CityRootView {
                 HStack(alignment: .bottom, spacing: 8) {
                     bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
                     UndoPillView(session: session)
-                    minimap(layout: layout, worldViewSize: worldViewSize)
+                    if layout.isPhone {
+                        StocksPanelView(session: session, layout: layout).padding(.top, topBand)
+                    }
+                    if !Self.minimapYields(to: session.phonePanel, layout: layout) {
+                        minimap(layout: layout, worldViewSize: worldViewSize)
+                    }
                 }
                 .measuringBottomControls()
             }
@@ -251,7 +266,10 @@ extension CityRootView {
                     // Above everything at the bottom, so a warning moves it up instead of covering it.
                     UndoPillView(session: session)
                     // The iPhone's strip sits above the tray, so arming a tool does not move the tray.
-                    if layout.isPhone { bottomStack(layout: layout) }
+                    if layout.isPhone {
+                        bottomStack(layout: layout)
+                        StocksPanelView(session: session, layout: layout)
+                    }
                     buildPanel(layout: layout, screenWidth: worldViewSize.width)
                     VStack(spacing: 8) {
                         if !layout.isPhone { bottomStack(layout: layout) }
@@ -273,6 +291,12 @@ extension CityRootView {
         #else
         showsMinimap
         #endif
+    }
+
+    /// The stocks panel takes the minimap's corner beside the iPhone's rail; the player's choice to
+    /// show the minimap stays. Spec: `platform-shells` / The corner minimap yields on iPhone.
+    static func minimapYields(to panel: PhonePanelSlot, layout: HUDLayout) -> Bool {
+        layout.isPhone && layout.placement == .leftRail && panel == .stocks
     }
 
     @ViewBuilder

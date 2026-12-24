@@ -156,8 +156,8 @@ func closingYourTownsStopsLoading() async throws {
 }
 
 @MainActor
-@Test("scenario: one save needs no list")
-func yourTownsShowsOnlyWithTwoOrMoreSaves() {
+@Test("scenario: a single town is listed too")
+func yourTownsShowsFromTheFirstSaveOn() {
     let shelf = TownShelf()
     let viewModel = title(shelf)
     #expect(!viewModel.offersSavedTowns)
@@ -165,11 +165,7 @@ func yourTownsShowsOnlyWithTwoOrMoreSaves() {
     viewModel.commit(world: World.newGame(), isNewGame: true)
     viewModel.committedSession.map(shelf.save)
     viewModel.returnToTitle()
-    #expect(!viewModel.offersSavedTowns)
 
-    viewModel.commit(world: World.newGame(), isNewGame: true)
-    viewModel.committedSession.map(shelf.save)
-    viewModel.returnToTitle()
     #expect(viewModel.offersSavedTowns)
 }
 
@@ -224,7 +220,7 @@ func unreadableNewestSavePointsToSavedTowns() {
 
     viewModel.continueRequested()
 
-    #expect(viewModel.loadFailure != nil && viewModel.offersSavedTowns)
+    #expect(viewModel.loadFailure != nil && viewModel.hasOtherTowns)
     #expect(viewModel.loadFailureMessage == GameText.string("title.loadFailedOtherTowns"))
 }
 
@@ -239,6 +235,6 @@ func unreadableOnlySaveDoesNotPointToSavedTowns() {
 
     viewModel.continueRequested()
 
-    #expect(viewModel.loadFailure != nil && !viewModel.offersSavedTowns)
+    #expect(viewModel.loadFailure != nil && !viewModel.hasOtherTowns)
     #expect(viewModel.loadFailureMessage == GameText.string("title.loadFailed"))
 }

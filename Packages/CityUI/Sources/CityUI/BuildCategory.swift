@@ -120,6 +120,16 @@ public struct BuildRailModel: Equatable, Sendable {
         session.yieldToPhonePanel()
     }
 
+    /// "Show me": the tray or drawer opens at `kind`, without arming it.
+    @MainActor
+    public mutating func reveal(_ kind: BuildingKind, in session: GameSession) {
+        guard let category = BuildCategory.of(kind) else { return }
+        session.clearTool()
+        if openDrawer == nil { UISounds.play(.open) }
+        openTray(at: category, in: session)
+        leadingTile = kind
+    }
+
     /// The placement bar's picture: the tray opens over the waiting building, where it was left.
     @MainActor
     public mutating func chooseAnother(in session: GameSession) {

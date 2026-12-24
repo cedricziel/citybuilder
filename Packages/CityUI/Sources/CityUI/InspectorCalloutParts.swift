@@ -7,6 +7,8 @@ struct CalloutTitle: View {
     let kind: BuildingKind?
     let title: String
     let tier: String?
+    /// "Kelpwall, your island" for a port away from home.
+    var place: String?
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -20,6 +22,9 @@ struct CalloutTitle: View {
             }
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(Parchment.title()).fixedSize(horizontal: false, vertical: true)
+                if let place {
+                    Text(place).font(.caption.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                }
                 if let tier {
                     Text(tier.uppercased())
                         .font(.caption2.weight(.bold))
@@ -126,6 +131,17 @@ struct ProblemAlert: View {
     }
 }
 
+/// One key line of the callout. It wraps at word gaps as far as it needs, so a
+/// merchant house's stock of six goods never truncates at the callout width.
+/// Spec: `platform-shells` / Market lines in the inspector.
+struct InspectorKeyLine: View {
+    let line: String
+
+    var body: some View {
+        Text(line).font(.caption.monospaced()).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Lays chips out in rows, wrapping to the next row when one is full.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
@@ -171,5 +187,26 @@ struct FlowLayout: Layout {
             rows[rows.count - 1] = row
         }
         return rows
+    }
+}
+
+/// Spec: `platform-shells` / Inspector callout.
+public extension GameSession {
+    /// Inspector model derived from the current snapshot + selection.
+    var inspector: InspectorViewModel {
+        guard let selectedTile else { return InspectorViewModel(bullets: []) }
+        return InspectorViewModel.make(
+            from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
+        )
+    }
+
+    /// The callout's Demolish: demolishes the selected building, asking
+    /// first for a standing one, and clears the selection once it goes.
+    func demolishSelection() {
+        guard let tile = selectedTile else { return }
+        requestDemolish(at: tile)
+        if demolishRequest == nil {
+            selectedTile = nil
+        }
     }
 }

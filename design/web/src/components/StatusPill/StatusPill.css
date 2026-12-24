@@ -20,6 +20,10 @@
   height: 40px;
 }
 
+.cb-status-pill--closed-up {
+  gap: 14px;
+}
+
 /* The phone's row: figures spread over its width, the island's name shortening first. */
 .cb-status-pill--phone {
   justify-content: space-between;

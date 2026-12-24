@@ -13,10 +13,15 @@ struct UndoPill: Equatable {
 
     var title: String {
         if isWaiting { return GameText.string("undo.waiting", kind.displayName) }
-        let money = HUDViewModel.formatMoney(refund)
-        return tiles > 1
-            ? GameText.string("undo.built.many", kind.displayName, GameText.string("count.tile", tiles), money)
-            : GameText.string("undo.built", kind.displayName, money)
+        guard tiles > 1 else { return shortTitle }
+        let count = GameText.string("count.tile", tiles)
+        return GameText.string("undo.built.many", kind.displayName, count, HUDViewModel.formatMoney(refund))
+    }
+
+    /// For a narrow pill: without the tile count.
+    var shortTitle: String {
+        if isWaiting { return GameText.string("undo.waiting.short") }
+        return GameText.string("undo.built", kind.displayName, HUDViewModel.formatMoney(refund))
     }
 }
 
@@ -56,6 +61,11 @@ extension GameSession {
             return nil
         }
         return undoPill
+    }
+
+    /// The tool strip's least width while the pill shares its row.
+    var stripWidthBesideUndoPill: CGFloat? {
+        visibleUndoPill != nil && selectedTool != .inspect ? UndoPillView.stripWidth : nil
     }
 
     /// Marks the player's next placements as one step.

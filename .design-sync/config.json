@@ -143,6 +143,9 @@
     },
     "PlacementBar": {
       "cardMode": "column"
+    },
+    "RouteBanner": {
+      "cardMode": "column"
     }
   },
   "readmeHeader": ".design-sync/conventions.md"

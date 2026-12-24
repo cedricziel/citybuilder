@@ -2,6 +2,8 @@ import CityCore
 
 /// One report of a drag on the map, from the renderer.
 public enum DragStep: Equatable, Sendable {
+    /// A finger landed; nothing is dragged yet.
+    case touchDown
     case tile(TileCoordinate)
     /// The drag is over; `completed` when the finger lifted.
     case ended(completed: Bool)
@@ -19,6 +21,7 @@ public extension GameSession {
     /// - .demolish: demolish, asking first for a standing building.
     /// While a placement is pending, a tap only moves its ghost.
     func handleTap(at tile: TileCoordinate) {
+        shipFollow = nil
         if pendingPlacement != nil {
             keepPendingBuilding()
             return movePendingPlacement(to: tile)
@@ -44,12 +47,18 @@ public extension GameSession {
         hoveredTile = tile
     }
 
+    /// Any finger on the map takes the camera back from "Follow ship".
+    func handleTouchDown() {
+        shipFollow = nil
+    }
+
     /// Apply a drag update. While a build tool is armed, this is the
     /// "paint" pathway — every new tile under the finger gets a place /
     /// demolish command enqueued. On iPhone Demolish only marks the roads
     /// it crosses, for `handleDragEnd` to ask about. In inspect mode, drag
     /// is a no-op (pan camera handles the gesture instead).
     func handleDrag(at tile: TileCoordinate) {
+        shipFollow = nil
         guard pendingPlacement == nil else { return }
         switch activeTool {
         case .inspect:

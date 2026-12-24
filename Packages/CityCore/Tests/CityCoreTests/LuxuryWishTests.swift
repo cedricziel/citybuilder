@@ -6,32 +6,6 @@ import Testing
 // after sailing, A ship that waits too long.
 
 private extension TwoIslands {
-    /// A town center on a road at home that holds what merchants need but `missing`.
-    mutating func addHomeStore(without missing: Set<Good> = [.beer]) -> EntityID {
-        let store = SignatureFixture.inject(.townCenter, at: TileCoordinate(x: 17, y: 8), in: &world)
-        for x in 16 ... 22 {
-            add(.road, at: TileCoordinate(x: x, y: 7))
-        }
-        for good in HouseTier.merchants.needs(in: world.culture) where !missing.contains(good) {
-            self.store(60, good, in: store)
-        }
-        return store
-    }
-
-    /// A full citizen house with a stocked larder.
-    @discardableResult
-    mutating func addCitizens(at anchor: TileCoordinate = TileCoordinate(x: 17, y: 5)) -> EntityID {
-        let house = SignatureFixture.inject(.house, at: anchor, in: &world)
-        var population = HousePopulation()
-        population.tier = .citizens
-        population.population = population.capacity
-        for good in HouseTier.citizens.needs(in: world.culture) {
-            population.addStock(good, amount: 60)
-        }
-        world.populations[house] = population
-        return house
-    }
-
     /// Runs `ticks` and returns what the island game told the player.
     mutating func told(within ticks: Int) -> [WorldEvent] {
         (0 ..< ticks).flatMap { _ in
@@ -175,8 +149,8 @@ func theWishEndsWhenTheCropLands() {
     #expect(sea.world.luxuryWish == nil)
 }
 
-@Test("Hops loaded before the route was changed are credited to the colony")
-func hopsWithoutAnOriginAreCreditedToTheColony() throws {
+@Test("scenario: cargo the route does not load gives no credit")
+func scenarioCargoTheRouteDoesNotLoadGivesNoCredit() throws {
     var sea = TwoIslands.islandGame()
     let colony = try #require(sea.world.colonyIslandID)
     let store = sea.addHomeStore()
@@ -186,8 +160,71 @@ func hopsWithoutAnOriginAreCreditedToTheColony() throws {
     sea.run(1200)
     #expect(sea.stock(.hops, in: sea.homePort) > 0)
     sea.store(60, .beer, in: store)
-    let house = sea.addCitizens()
-    #expect(sea.told(within: 200) == [.shipThankedForLuxury(house: house, from: colony)])
+    let first = sea.addCitizens()
+    #expect(sea.told(within: 200).isEmpty)
+    #expect(sea.world.populations[first]?.tier == .merchants)
+
+    // The next ordinary trip gets the credit.
+    sea.store(12, .hops, in: sea.colonyPort)
+    sea.bringHome(.hops)
+    sea.run(1200)
+    let second = sea.addCitizens(at: TileCoordinate(x: 19, y: 5))
+    #expect(sea.told(within: 200) == [.shipThankedForLuxury(house: second, from: colony)])
+}
+
+@Test("Beer that left home and came back is no beer from the colony")
+func beerFromHomeGivesNoCredit() throws {
+    var sea = TwoIslands.islandGame()
+    let ship = sea.addShip()
+    sea.store(1, .wood, in: sea.colonyPort)
+    sea.bringHome(.wood)
+    let route = try #require(sea.world.routes.values.first)
+    sea.store(5, .beer, in: sea.homePort)
+    sea.world.enqueue(.editRoute(id: route.id, waypoints: route.waypoints, manifest: [
+        sea.homePort: [.loadUpTo(good: .beer, qty: 5)], sea.colonyPort: [.unloadUpTo(good: .beer, qty: 5)]
+    ]))
+    for _ in 0 ..< 1200 where sea.world.ships[ship]?.cargo[.beer] == nil {
+        sea.run(1)
+    }
+    #expect(sea.stock(.beer, in: sea.homePort) == 0)
+
+    sea.world.enqueue(.deleteRoute(id: route.id))
+    sea.run(1)
+    sea.bringHome(.wood)
+    sea.run(1200)
+    #expect(sea.stock(.beer, in: sea.homePort) == 5)
+    #expect(sea.world.islandGame?.luxuryFrom == nil)
+    #expect(sea.world.sailingSteps?.met == [.port])
+}
+
+@Test("A route that loads beer at home and lands it there gives no credit")
+func beerLoadedAtHomeGivesNoCredit() throws {
+    var sea = TwoIslands.islandGame()
+    let ship = sea.addShip(cargo: [.beer: 5])
+    sea.store(1, .wood, in: sea.colonyPort)
+    sea.bringHome(.wood)
+    let route = try #require(sea.world.routes.values.first)
+    sea.world.enqueue(.editRoute(id: route.id, waypoints: route.waypoints, manifest: [
+        sea.homePort: [.unloadUpTo(good: .beer, qty: 5), .loadUpTo(good: .beer, qty: 5)]
+    ]))
+    for _ in 0 ..< 1200 where sea.world.goalCounters.landedAtHome[.beer] == nil {
+        sea.run(1)
+    }
+    #expect(sea.world.goalCounters.landedAtHome[.beer] == 5)
+    #expect(sea.world.ships[ship]?.routeID == route.id)
+    #expect(sea.world.islandGame?.luxuryFrom == nil)
+}
+
+@Test("The credit goes to the island the route loads on, colony or not")
+func theLoadingIslandGetsTheCredit() {
+    var sea = TwoIslands.islandGame()
+    let loading = sea.world.colonyIslandID
+    sea.world.islandGame = IslandGame(colonyIslandID: 99)
+    sea.addShip()
+    sea.store(12, .hops, in: sea.colonyPort)
+    sea.bringHome(.hops)
+    sea.run(1200)
+    #expect(sea.world.islandGame?.luxuryFrom == loading)
 }
 
 @Test("scenario: imported beer gives no credit")

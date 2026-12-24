@@ -41,14 +41,31 @@ final class SavedTownsModel: Identifiable {
     /// A row's town that didn't open. The sheet shows it: the title's alert
     /// can't appear under a sheet.
     private(set) var openFailure: SaveLoadFailure?
+    /// The rename dialog is up.
+    var isRenaming = false
+    var renameFailed = false
+    /// What the rename field holds.
+    var draft = "" {
+        didSet {
+            let limited = TownName.limited(draft)
+            if draft != limited { draft = limited }
+        }
+    }
+
+    /// The name an emptied field brings back.
+    private(set) var originalName = ""
+    /// The town being renamed, and the field as the dialog opened.
+    private var renameTarget: (id: UUID, draft: String)?
     let progress: CampaignProgressModel
     private let saveStore: SaveStoreFacade
     private let openSave: (UUID) -> SaveLoadFailure?
+    private let renamed: () -> Void
 
     init(
         saves: [SaveSummary],
         saveStore: SaveStoreFacade,
         progress: CampaignProgressModel,
+        renamed: @escaping () -> Void = {},
         open: @escaping (UUID) -> SaveLoadFailure?
     ) {
         towns = saves.sorted { $0.writeDate > $1.writeDate }.map { save in
@@ -57,6 +74,7 @@ final class SavedTownsModel: Identifiable {
         self.saveStore = saveStore
         self.progress = progress
         openSave = open
+        self.renamed = renamed
     }
 
     /// Reads one save at a time off the main actor, until every row is filled
@@ -93,8 +111,45 @@ final class SavedTownsModel: Identifiable {
 
     /// The town's name, or the save's date while nothing is known of it.
     func title(of town: Town) -> String {
-        let known = Dictionary(towns.compactMap { town in town.details.map { (town.id, $0) } }) { first, _ in first }
-        return TownTitles.titles(known, progress: progress)[town.id] ?? town.save.displayName
+        TownTitles.titles(knownDetails, progress: progress)[town.id] ?? town.save.displayName
+    }
+
+    private var knownDetails: [UUID: TownDetails] {
+        Dictionary(towns.compactMap { town in town.details.map { (town.id, $0) } }) { first, _ in first }
+    }
+
+    /// Renaming writes the town's details, so there have to be some. That
+    /// holds for a town that can't be opened, too.
+    func canRename(_ town: Town) -> Bool {
+        town.details != nil
+    }
+
+    func startRename(_ town: Town) {
+        guard canRename(town) else { return }
+        var unnamed = knownDetails
+        unnamed[town.id]?.name = nil
+        originalName = TownTitles.titles(unnamed, progress: progress)[town.id] ?? ""
+        draft = title(of: town)
+        renameTarget = (town.id, draft)
+        isRenaming = true
+    }
+
+    /// An untouched field changes nothing. The original name, typed or left by
+    /// an empty field, isn't stored: the town keeps following its title.
+    func commitRename() {
+        guard let target = renameTarget, let index = towns.firstIndex(where: { $0.id == target.id }) else { return }
+        renameTarget = nil
+        guard draft != target.draft else { return }
+        let cleaned = TownName.cleaned(draft)
+        let name = cleaned == originalName ? nil : cleaned
+        do {
+            try saveStore.renameTown(gameID: target.id, to: name)
+        } catch {
+            renameFailed = true
+            return
+        }
+        towns[index].reading = towns[index].reading?.named(name)
+        renamed()
     }
 
     /// "The Long Chronicle · Chapter 3" or "Scenario".
@@ -137,6 +192,13 @@ final class SavedTownsModel: Identifiable {
         case .unreadable: GameText.string("title.townUnreadable")
         case .none, .ready: nil
         }
+    }
+
+    /// `line` wrapping only between its items, after a separator.
+    nonisolated static func unbroken(_ line: String) -> String {
+        line.components(separatedBy: " · ")
+            .map { $0.replacingOccurrences(of: " ", with: "\u{A0}") }
+            .joined(separator: "\u{A0}· ")
     }
 
     /// "Played 2 hours ago" within a week, else "Played December 18".

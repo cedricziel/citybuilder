@@ -72,6 +72,10 @@ public final class GameSession {
     public let minimap = MinimapModel()
     /// A minimap tap's camera move in progress; a pan stops it.
     public internal(set) var cameraGlide: CameraGlide?
+    /// The order to bring a good home and its banner (`GameSession+HomeRoutes.swift`).
+    var homeRoutes = HomeRouteState()
+    @ObservationIgnored let homeCallouts = HomeCalloutCache()
+    @ObservationIgnored var shipFollow: ShipFollow?
     /// The Apple TV map overview while it is open.
     public internal(set) var overview: MapOverview?
 
@@ -344,6 +348,7 @@ public final class GameSession {
         }
         let dragSink: @MainActor @Sendable (DragStep) -> Void = { [weak self] step in
             switch step {
+            case .touchDown: self?.handleTouchDown()
             case let .tile(tile): self?.handleDrag(at: tile)
             case let .ended(completed): self?.handleDragEnd(completed: completed)
             }

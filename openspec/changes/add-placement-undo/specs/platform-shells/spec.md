@@ -10,6 +10,8 @@ The pill SHALL give way to a pending placement, a demolish question, a tile menu
 
 While the game is paused, a tapped undo waits: the pill SHALL say that the building goes on resume and offer no button. A placement queued while paused SHALL hide the older offer.
 
+The pill's text SHALL NOT be cut. Where the full text does not fit, it SHALL drop the tile count, and after that show the undo arrow and "Undo" alone, on at least 44 by 44 points. VoiceOver SHALL read the full text.
+
 #### Scenario: A placement offers an undo
 
 - **WHEN** the player places a lumberjack hut on iPhone
@@ -24,6 +26,11 @@ While the game is paused, a tapped undo waits: the pill SHALL say that the build
 
 - **WHEN** a swipe builds three road tiles
 - **THEN** the pill counts them as one step and one undo removes all three
+
+#### Scenario: A narrow pill shortens its text
+
+- **WHEN** a road swipe is offered beside the tool strip and the minimap of a landscape iPhone
+- **THEN** the pill shows the longest of its three forms that fits
 
 #### Scenario: The pill stays ten seconds of play
 
