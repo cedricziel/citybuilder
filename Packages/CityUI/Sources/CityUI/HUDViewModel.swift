@@ -166,6 +166,12 @@ public final class HUDViewModel {
         isFirstStepsExpanded = false
     }
 
+    /// Something else took the build controls' place: the bottom edge ignores taps for a moment.
+    func noteSwap(at now: Date) {
+        swapShieldsScreen = false
+        barsSwappedAt = now
+    }
+
     func closeStocksTray() {
         isStocksTrayOpen = false
     }

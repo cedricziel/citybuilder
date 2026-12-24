@@ -49,6 +49,7 @@ export * from "./components/Inspector/Inspector";
 export * from "./components/Coachmark/Coachmark";
 export * from "./components/PlacementHUD/PlacementHUD";
 export * from "./components/PlacementBar/PlacementBar";
+export * from "./components/DemolishQuestion/DemolishQuestion";
 export * from "./components/PerfOverlay/PerfOverlay";
 export * from "./components/Sheet/Sheet";
 export * from "./components/InsetList/InsetList";
