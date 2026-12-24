@@ -1,15 +1,26 @@
 ## ADDED Requirements
 
 ### Requirement: Autosave triggers and feedback
-The iPhone, iPad and Mac shells SHALL request the autosaves of `persistence-save-load`. The pause menu SHALL show "Autosaved <how long ago>" ("Automatisch gespeichert: <vor wie langer Zeit>") once the game has autosaved. A failed autosave SHALL show the session banner "Autosave failed" ("Automatisches Speichern fehlgeschlagen"), which SHALL NOT claim a last save for a town that has none. No new panel or setting is added.
+The iPhone, iPad and Mac shells SHALL request the autosaves of `persistence-save-load`. The pause menu SHALL show "Autosaved <how long ago>" ("Automatisch gespeichert: <vor wie langer Zeit>") once the game has autosaved. No new panel or setting is added.
 
 #### Scenario: Pause menu says when
 - **WHEN** the game autosaved 20 seconds ago and the pause menu opens
 - **THEN** it shows "Autosaved now"
 
+### Requirement: A failed autosave shows a banner
+A failed autosave SHALL show the session banner "Autosave failed" ("Automatisches Speichern fehlgeschlagen"), which SHALL NOT claim a last save for a town that has none. Failures in a row SHALL be announced once, and again after three minutes or after a save that worked.
+
 #### Scenario: Failure uses the banner
 - **WHEN** an autosave fails
 - **THEN** the session banner shows "Autosave failed"
+
+#### Scenario: Saving keeps failing
+- **WHEN** autosaves keep failing
+- **THEN** the banner shows once, and again three minutes later
+
+#### Scenario: Failing again after a save
+- **WHEN** a save works and a later autosave fails
+- **THEN** the banner shows again
 
 #### Scenario: Town never saved
 - **WHEN** the first autosave of a new town fails

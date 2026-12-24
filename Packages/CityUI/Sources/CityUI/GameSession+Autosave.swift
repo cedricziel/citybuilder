@@ -1,36 +1,48 @@
 import CityCore
 import Foundation
 
-extension GameSession {
+public extension GameSession {
     /// Ends the game: runs `onEnd` once. The title screen calls this when
     /// it drops the session.
-    public func end() {
+    func end() {
         let handler = onEnd
         onEnd = nil
         handler?()
     }
 
     /// Tells the shell a step ran, and when it crossed into a new season.
-    func notifyAutosaveHooks(after events: [WorldEvent]) {
+    internal func notifyAutosaveHooks(after events: [WorldEvent]) {
         if events.contains(where: { if case .seasonChanged = $0 { true } else { false } }) {
             onSeasonChange?()
         }
         onPlayStep?()
     }
 
+    /// Failed autosaves in a row are announced once, and again after this long.
+    private static let failureReminder: TimeInterval = 180
+
     /// The autosave went wrong: say so through the session banner. The
     /// previous save, when the town has one, is untouched.
-    public func noteAutosaveFailed(townIsSaved: Bool) {
-        let banner = SessionBanner(
+    func noteAutosaveFailed(townIsSaved: Bool, now: Date = Date()) {
+        // A clock set back counts as due.
+        if let announced = autosaveFailureAnnounced,
+           (0 ..< Self.failureReminder).contains(now.timeIntervalSince(announced)) { return }
+        autosaveFailureAnnounced = now
+        show(SessionBanner(
             title: GameText.string("banner.autosaveFailed.title"),
             description: GameText.string(townIsSaved ? "banner.autosaveFailed.text" : "banner.autosaveFailed.unsavedText")
-        )
-        guard bannerState?.banner != banner, !bannerQueue.contains(where: { $0.banner == banner }) else { return }
-        bannerQueue.append(QueuedBanner(banner: banner, isUrgent: false, expiresAtTick: nil))
+        ))
+    }
+
+    /// A save worked: the next failure is news again, and one still waiting
+    /// to show is no longer true.
+    func noteSaveSucceeded() {
+        autosaveFailureAnnounced = nil
+        bannerQueue.removeAll { $0.banner.title == GameText.string("banner.autosaveFailed.title") }
     }
 
     /// "Autosaved 2 minutes ago", or nil before the first autosave.
-    func autosaveLine(now: Date = Date()) -> String? {
+    internal func autosaveLine(now: Date = Date()) -> String? {
         guard let lastAutosave else { return nil }
         let formatter = RelativeDateTimeFormatter()
         formatter.locale = Language.current.locale
