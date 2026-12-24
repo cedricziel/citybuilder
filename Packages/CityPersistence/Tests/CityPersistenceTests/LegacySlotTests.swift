@@ -103,3 +103,54 @@ func bothTownsSurviveADowngrade() throws {
     #expect(try store.load(gameID: firstID) == first)
     #expect(try store.load(gameID: secondID) == second)
 }
+
+@Test("a legacy save and its backup move together or not at all", arguments: ["json", "json.bak"])
+func legacySaveAndBackupStayTogether(immovable: String) throws {
+    let store = tempStore()
+    let legacy = store.url(for: SaveStore.legacyGameID)
+    try store.save(town(seed: 1), gameID: SaveStore.legacyGameID)
+    try Data("backup".utf8).write(to: legacy.appendingPathExtension("bak"))
+    let names = try fileNames(in: store)
+    // An immutable file refuses a rename while its neighbours can still move.
+    let locked = legacy.deletingPathExtension().appendingPathExtension(immovable).path
+    try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: locked)
+    defer { try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: locked) }
+
+    #expect(store.adoptLegacySave() == nil)
+
+    #expect(try fileNames(in: store) == names)
+}
+
+@Test("a kill between the two renames is finished under the backup's ID")
+func interruptedAdoptionIsFinished() throws {
+    let store = tempStore()
+    let id = UUID()
+    let world = town(seed: 1)
+    try store.save(world, gameID: SaveStore.legacyGameID)
+    try Data("backup".utf8).write(to: store.url(for: id).appendingPathExtension("bak"))
+
+    #expect(store.adoptLegacySave() == id)
+
+    #expect(try store.load(gameID: id) == world)
+    #expect(try fileNames(in: store) == ["\(id.uuidString).json", "\(id.uuidString).json.bak"])
+}
+
+@Test("a backup that belongs to a town or to the legacy slot lends no ID", arguments: [true, false])
+func ownedBackupLendsNoID(legacyHasBackup: Bool) throws {
+    let store = tempStore()
+    let other = UUID()
+    try Data("other".utf8).write(to: store.url(for: other).appendingPathExtension("bak"))
+    if legacyHasBackup {
+        // The legacy slot's own backup wins over a stray one.
+        let backup = store.url(for: SaveStore.legacyGameID).appendingPathExtension("bak")
+        try Data("legacy".utf8).write(to: backup)
+    } else {
+        try store.save(town(seed: 2), gameID: other)
+    }
+    try store.save(town(seed: 1), gameID: SaveStore.legacyGameID)
+
+    let id = try #require(store.adoptLegacySave())
+
+    #expect(id != other)
+    #expect(try Data(contentsOf: store.url(for: other).appendingPathExtension("bak")) == Data("other".utf8))
+}

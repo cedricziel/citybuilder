@@ -1,7 +1,7 @@
 import CityCore
 import CityPersistence
 import CityShell
-import CityUI
+@testable import CityUI
 import Foundation
 import Testing
 
@@ -11,9 +11,9 @@ private struct App {
     let store: SaveStore
     let hub: AutosaveHub
 
-    init(_ directory: URL) {
+    init(_ directory: URL, didSave: @escaping @MainActor (UUID) -> Void = { _ in }) {
         store = SaveStore(baseDirectory: directory)
-        hub = AutosaveHub(store: store)
+        hub = AutosaveHub(store: store, didSave: didSave)
     }
 
     /// A window's title screen, on screen.
@@ -92,6 +92,41 @@ struct AutosaveHubTests {
         #expect(!FileManager.default.fileExists(atPath: earlier.url(for: SaveStore.legacyGameID).path))
         let adopted = try #require(title.mostRecentSave)
         #expect(adopted.gameID != SaveStore.legacyGameID)
+    }
+
+    @Test("the app restores a save an interrupted write left behind, then adopts it")
+    func interruptedSaveRecovered() throws {
+        let earlier = SaveStore(baseDirectory: directory)
+        try earlier.save(World.newGame(layout: .singleIsland, seed: 0), gameID: SaveStore.legacyGameID)
+        let legacy = earlier.url(for: SaveStore.legacyGameID)
+        try FileManager.default.moveItem(at: legacy, to: legacy.appendingPathExtension("tmp"))
+
+        let title = App(directory).title()
+
+        let restored = try #require(title.mostRecentSave)
+        #expect(restored.gameID != SaveStore.legacyGameID)
+        #expect(!FileManager.default.fileExists(atPath: legacy.appendingPathExtension("tmp").path))
+    }
+
+    @Test("Quit to Title on the win sheet saves the town once and ends the game")
+    func winSheetQuit() throws {
+        var saves = 0
+        let app = App(directory) { _ in saves += 1 }
+        let title = app.title()
+        let town = try newGame(title, seed: 0)
+        play(town, ticks: 3)
+        let menu = TitleScreenHost.injectQuitToTitle(into: app.hub.pauseMenu(.iOS, for: town), viewModel: title)
+
+        let quit = try #require(ScenarioWonView.quitToTitle(from: town, pauseMenu: menu))
+        quit()
+
+        #expect(title.committedSession == nil)
+        #expect(town.onEnd == nil)
+        #expect(saves == 1)
+        #expect(try app.savedTick(town.gameID) == 3)
+        // A second write would have kept the first as the backup.
+        let backup = app.store.url(for: town.gameID).appendingPathExtension("bak")
+        #expect(!FileManager.default.fileExists(atPath: backup.path))
     }
 
     @Test("Save Game writes the town's own save, and Quit Without Saving writes nothing after it")

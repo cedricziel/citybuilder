@@ -163,6 +163,23 @@ struct ScenarioWonView: View {
         }
         .padding(32)
     }
+
+    /// Quit to Title, saving first; nil where there is no title to go to. A
+    /// failed save keeps the game open and says so.
+    @MainActor
+    static func quitToTitle(from session: GameSession, pauseMenu: PauseMenuConfig?) -> (() -> Void)? {
+        guard let pauseMenu, let quit = pauseMenu.onQuitToTitle else { return nil }
+        return {
+            do {
+                try pauseMenu.onSaveGame()
+            } catch {
+                session.isWinSheetPresented = false
+                session.noteSaveFailure(error)
+                return
+            }
+            quit()
+        }
+    }
 }
 
 extension CityRootView {
@@ -184,13 +201,16 @@ extension CityRootView {
 }
 
 extension View {
-    func goalsSheets(session: GameSession, goalsPresented: Binding<Bool>, onQuitToTitle: (() -> Void)?) -> some View {
+    func goalsSheets(session: GameSession, goalsPresented: Binding<Bool>, pauseMenu: PauseMenuConfig?) -> some View {
         sheet(isPresented: goalsPresented) {
             GoalsPanelView(model: GoalsPanelModel(world: session.world)) { goalsPresented.wrappedValue = false }
                 .hudSheetDetents()
         }
         .sheet(isPresented: Binding(get: { session.isWinSheetPresented }, set: { session.isWinSheetPresented = $0 })) {
-            ScenarioWonView(keepPlaying: { session.isWinSheetPresented = false }, quitToTitle: onQuitToTitle)
+            ScenarioWonView(
+                keepPlaying: { session.isWinSheetPresented = false },
+                quitToTitle: ScenarioWonView.quitToTitle(from: session, pauseMenu: pauseMenu)
+            )
         }
     }
 }

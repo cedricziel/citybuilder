@@ -20,6 +20,8 @@ public final class AutosaveHub {
     /// launches, whose seeded worlds are not saved unasked. `didSave` runs
     /// after every save (Apple TV uploads it to iCloud).
     public init(store: SaveStore, isEnabled: Bool = true, didSave: @escaping @MainActor (UUID) -> Void = { _ in }) {
+        // Before adoption, which would miss a legacy save left as a temporary file.
+        store.recoverInterruptedSaves()
         // Not on Apple TV: iCloud holds a record with the legacy ID and would restore it.
         #if !os(tvOS)
         store.adoptLegacySave()

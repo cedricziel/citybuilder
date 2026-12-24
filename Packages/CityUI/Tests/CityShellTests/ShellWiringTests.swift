@@ -28,7 +28,7 @@ struct ShellWiringTests {
             #expect(source.contains(wiring), "\(path) lost \(wiring)")
         }
         // Saving or listing saves by hand would skip the town's own ID.
-        for bypass in [".save(", ".autosave(", "SaveStoreFacade", "legacyGameID", "PauseMenuConfig("] {
+        for bypass in [".save(", ".autosave(", "SaveStoreFacade", "legacyGameID", "PauseMenuConfig(", "adoptLegacySave", "recoverInterrupted"] {
             #expect(!source.contains(bypass), "\(path) has \(bypass)")
         }
     }
