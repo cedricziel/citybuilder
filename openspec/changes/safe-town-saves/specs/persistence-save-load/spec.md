@@ -93,7 +93,7 @@ For each town the game SHALL keep the save before the current one, up to three c
 
 ### Requirement: Keeping earlier saves never costs the current one
 
-A save by hand SHALL keep the one before it as an autosave does. A save that cannot be decoded MUST NOT replace the backup. Keeping an earlier save MUST NOT delay or fail a save; on a full disk the current save wins.
+A save by hand SHALL keep the one before it as an autosave does. A save that cannot be decoded MUST NOT replace the backup. Keeping an earlier save MUST NOT delay or fail a save; on a full disk the current save wins, but the last copy of a town that still opens MUST NOT be removed.
 
 #### Scenario: A damaged save never replaces the backup
 
@@ -104,3 +104,8 @@ A save by hand SHALL keep the one before it as an autosave does. A save that can
 
 - **WHEN** a save does not fit because the disk is full
 - **THEN** the oldest earlier saves are removed until it does
+
+#### Scenario: A full disk never takes a town's last readable copy
+
+- **WHEN** a save does not fit and another town's save and backup are both damaged
+- **THEN** that town keeps its newest earlier save that opens, even if the new save then fails
