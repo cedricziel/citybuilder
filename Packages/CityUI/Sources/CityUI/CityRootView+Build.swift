@@ -12,16 +12,16 @@ extension CityRootView {
         let boardFrame = session.isOrdersPresented
             ? OrderBoardLayout.frame(
                 in: worldViewSize, insets: insets, layout: hudLayout, showsMinimap: showsCornerMinimap,
-                showsFirstSteps: session.firstStepsGuide != nil
+                showsFirstSteps: session.guideCard != nil
             )
             : nil
         let layout = boardFrame == nil ? hudLayout : hudLayout.withFirstStepsCollapsed
         let railInset = layout.railInset
-        let firstStepsGuide = session.firstStepsGuide
+        let guideCard = session.guideCard
         // The iPhone's tray stands beside the rail: what the left column shows moves over.
         let trayInset = trayInset(layout: layout, screenWidth: worldViewSize.width)
         let bannerGoesUnder = boardFrame == nil
-            && SessionBannerLayout.goesUnderGuide(layout: layout, showsFirstSteps: firstStepsGuide != nil)
+            && noticeGoesUnderGuide(layout: layout)
         let bannerFitsColumn = bannerFitsColumn(layout: layout, hudWidth: hudWidth - trayInset)
         let row = { (showsGuide: Bool, showsBanner: Bool) in
             topRow(
@@ -82,7 +82,7 @@ extension CityRootView {
         let trayInset = trayInset(layout: layout, screenWidth: worldViewSize.width)
         return HStack(alignment: .top, spacing: 8) {
             leftColumn(
-                layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: session.firstStepsGuide != nil,
+                layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: session.guideCard != nil,
                 showsBanner: shows.banner
             )
             // The event chip is the column's one control: Left and Right reach it.
@@ -120,11 +120,24 @@ extension CityRootView {
         .frame(maxWidth: .infinity)
     }
 
+    /// On an upright iPhone the banner goes under the guide card.
+    func noticeGoesUnderGuide(layout: HUDLayout) -> Bool {
+        SessionBannerLayout.goesUnderGuide(layout: layout, showsFirstSteps: session.guideCard != nil)
+    }
+
+    /// On a short screen the opened guide card reaches the minimap's corner.
+    func minimapStepsAside(layout: HUDLayout) -> Bool {
+        MinimapLayout.stepsAside(
+            for: layout, showsFirstSteps: session.guideCard != nil,
+            isFirstStepsExpanded: session.hud.isFirstStepsExpanded
+        )
+    }
+
     /// Whether the left column is wide enough for a session banner.
-    private func bannerFitsColumn(layout: HUDLayout, hudWidth: CGFloat) -> Bool {
+    func bannerFitsColumn(layout: HUDLayout, hudWidth: CGFloat) -> Bool {
         SessionBannerLayout.fitsColumn(width: MinimapLayout.trayColumnWidth(
             hudWidth: hudWidth, layout: layout, showsMinimap: showsCornerMinimap,
-            showsFirstSteps: session.firstStepsGuide != nil, isFirstStepsExpanded: session.hud.isFirstStepsExpanded
+            showsFirstSteps: session.guideCard != nil, isFirstStepsExpanded: session.hud.isFirstStepsExpanded
         ))
     }
 
@@ -200,16 +213,18 @@ extension CityRootView {
     /// The trailing column under the top bar: the minimap in the dock
     /// layout, the first-steps card and the order board.
     private func rightColumn(layout: HUDLayout, worldViewSize: CGSize, boardFrame: CGRect?, showsGuide: Bool) -> some View {
-        let guide = session.firstStepsGuide
+        let card = session.guideCard
         return VStack(alignment: .trailing, spacing: 8) {
             if MinimapLayout.corner(for: layout) == .topTrailing {
                 minimap(layout: layout, worldViewSize: worldViewSize)
             }
-            if showsGuide, let guide {
+            if showsGuide, let card {
                 FirstStepsCardView(
-                    guide: guide, layout: layout, hud: session.hud, onExpand: session.expandFirstSteps
-                ) { session.hideFirstSteps() }
-                    .panelTransition(.fade)
+                    guide: card, layout: layout, hud: session.hud, onExpand: session.expandFirstSteps,
+                    onStep: { session.showSailingStep($0, animated: !reduceMotion) },
+                    onHide: session.hideGuideCard
+                )
+                .panelTransition(.fade)
             }
             if let boardFrame {
                 OrdersBoardColumn(session: session, frame: boardFrame, isTV: layout.idiom == .tv)
@@ -217,7 +232,7 @@ extension CityRootView {
             }
         }
         .tvFocusSection()
-        .panelAnimation(value: guide == nil)
+        .panelAnimation(value: card == nil)
         .panelAnimation(value: boardFrame != nil)
     }
 
@@ -333,10 +348,7 @@ extension CityRootView {
         #if !os(tvOS)
         if showsCornerMinimap {
             // Hidden in place, not removed, so the tool strip beside it does not move under the card.
-            let isAside = MinimapLayout.stepsAside(
-                for: layout, showsFirstSteps: session.firstStepsGuide != nil,
-                isFirstStepsExpanded: session.hud.isFirstStepsExpanded
-            )
+            let isAside = minimapStepsAside(layout: layout)
             MinimapCard(session: session, layout: layout, worldViewSize: worldViewSize)
                 .opacity(isAside ? 0 : 1)
                 .allowsHitTesting(!isAside)

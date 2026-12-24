@@ -36,8 +36,8 @@ struct NoticeFitTests {
         let hud = HUDViewModel()
         if expanded { hud.expandFirstSteps() }
         return FirstStepsCardView(
-            guide: FirstStepsGuide(met: [], ledger: FirstStepsLedger(tax: 52, upkeep: 22)),
-            layout: layout(screen), hud: hud, onExpand: {}, onHide: {}
+            guide: .firstSteps(FirstStepsGuide(met: [], ledger: FirstStepsLedger(tax: 52, upkeep: 22))),
+            layout: layout(screen), hud: hud, onExpand: {}, onStep: { _ in }, onHide: {}
         )
     }
 
