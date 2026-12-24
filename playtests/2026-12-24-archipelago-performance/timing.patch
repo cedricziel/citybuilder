@@ -13,7 +13,7 @@ index f3539456..ce76d630 100644
          nil
 @@ -78,7 +78,11 @@ struct CitybuilderMacApp: App {
      }
- 
+
      private static func uiTestWorld(replacing world: World) -> World {
 -        #if DEBUG
 +        #if true
@@ -48,7 +48,7 @@ index fcd09de1..f40716ed 100644
          nil
 @@ -74,7 +74,11 @@ struct CitybuilderiOSApp: App {
      }
- 
+
      private static func uiTestWorld(replacing world: World) -> World {
 -        #if DEBUG
 +        #if true
@@ -167,7 +167,7 @@ index 0123c63c..8f9e9f51 100644
 --- a/Packages/CityRender2D/Sources/CityRender2D/IsoWorldScene.swift
 +++ b/Packages/CityRender2D/Sources/CityRender2D/IsoWorldScene.swift
 @@ -270,33 +270,34 @@ public final class IsoWorldScene: SKScene {
- 
+
      override public func update(_ currentTime: TimeInterval) {
          guard let snapshot = dataSource?.currentSnapshot() else { return }
 +        let updateStart = Perf.now(); defer { Perf.note("scene update", Perf.now() - updateStart) }
@@ -225,7 +225,7 @@ index 0123c63c..8f9e9f51 100644
 +        Perf.measure("u reconcileAreaOfEffect") { reconcileAreaOfEffect(with: snapshot) }
          pushListenerIfDue(currentTime: currentTime, camera: snapshot.camera)
      }
- 
+
 @@ -378,13 +379,20 @@ public final class IsoWorldScene: SKScene {
          let (width, height, grid) = (snapshot.mapWidth, snapshot.mapHeight, snapshot.terrainGrid)
          var gridChanged = false
@@ -260,7 +260,7 @@ index 42a70a5d..af21cd6e 100644
 -    let grid: [TerrainType]
 +    var grid: [TerrainType]
      private let transitions: [TerrainTransition?]
- 
+
      public init(width: Int, height: Int, grid: [TerrainType]) {
 diff --git a/Packages/CityUI/Sources/CityShell/AutosaveHub.swift b/Packages/CityUI/Sources/CityShell/AutosaveHub.swift
 index 44a337c7..b76b4c6b 100644
@@ -268,7 +268,7 @@ index 44a337c7..b76b4c6b 100644
 +++ b/Packages/CityUI/Sources/CityShell/AutosaveHub.swift
 @@ -147,7 +147,7 @@ public final class AutosaveHub {
      }
- 
+
      public static var isEnabledForLaunch: Bool {
 -        #if DEBUG
 +        #if true
@@ -292,7 +292,7 @@ index 58624b87..0fbe778c 100644
          if world.economy.balance < 0, !world.economy.gameOver {
 @@ -200,6 +202,16 @@ public final class GameSession {
      }
- 
+
      private var tickTimer: Timer?
 +    private var perfPhase = 0.0
 +    private var perfHome: Camera?
@@ -304,7 +304,7 @@ index 58624b87..0fbe778c 100644
 +        perfPhase += 2 * .pi / 480
 +        world.camera = Camera(centerX: home.centerX + 8 * cos(perfPhase), centerY: home.centerY + 8 * sin(perfPhase), zoom: Double(Perf.env["PERF_ZOOM"] ?? "") ?? home.zoom)
 +    }
- 
+
      /// The banner on screen and the tick it hides at.
      var bannerState: (banner: SessionBanner, hidesAtTick: UInt64)?
 @@ -256,21 +268,20 @@ public final class GameSession {
