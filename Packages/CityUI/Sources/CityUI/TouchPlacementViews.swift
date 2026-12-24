@@ -171,7 +171,8 @@ private struct PlacementHUDOverlay: View {
             GeometryReader { safe in
                 let layout = HUDMetrics.layout(for: safe.size)
                 if layout.isPhone {
-                    barArrows(hud, insets: safe.safeAreaInsets, layout: layout)
+                    // A demolish question is answered before the building moves on.
+                    if !session.asksDemolishInBar { barArrows(hud, insets: safe.safeAreaInsets, layout: layout) }
                 } else {
                     overlay(hud, insets: safe.safeAreaInsets, layout: layout)
                 }
