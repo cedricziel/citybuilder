@@ -42,6 +42,11 @@ public struct TownDetails: Equatable, Sendable {
         self.goalsTotal = goalsTotal
     }
 
+    /// Goes by its scenario's or chapter's title, numbered among its like.
+    var isNumbered: Bool {
+        name == nil && origin != .freePlay
+    }
+
     /// For a store that keeps no details.
     init(world: World) {
         self.init(

@@ -12,6 +12,9 @@ private final class NamedShelf: SaveStoreFacade, @unchecked Sendable {
     var details: [UUID: TownDetails] = [:]
     /// Towns whose details need a read first.
     var uncached: Set<UUID> = []
+    /// Towns with nothing stored: only a read tells what they are.
+    var unstored: Set<UUID> = []
+    private(set) var reads: [UUID] = []
     var readings: [UUID: TownReading] = [:]
     var backup: LoadedBackup?
     private(set) var renames: [String?] = []
@@ -53,15 +56,20 @@ private final class NamedShelf: SaveStoreFacade, @unchecked Sendable {
     }
 
     func cachedDetails(gameID: UUID) -> TownDetails? {
-        uncached.contains(gameID) ? nil : details[gameID]
+        uncached.contains(gameID) ? nil : storedDetails(gameID: gameID)
     }
 
     func storedDetails(gameID: UUID) -> TownDetails? {
-        details[gameID]
+        unstored.contains(gameID) ? nil : details[gameID]
     }
 
     func readTown(gameID: UUID) -> TownReading {
-        readings[gameID] ?? details[gameID].map(TownReading.ready) ?? .unreadable(nil)
+        reads.append(gameID)
+        return readings[gameID] ?? details[gameID].map(TownReading.ready) ?? .unreadable(nil)
+    }
+
+    func loadedDetails(gameID: UUID, world _: World) -> TownDetails? {
+        details[gameID]
     }
 }
 
@@ -219,6 +227,42 @@ func continueNamesTheTown() {
 }
 
 @MainActor
+@Test("Continue and Your Towns give a town the same number")
+func continueAndListNumberAlike() async throws {
+    let shelf = NamedShelf()
+    let newest = shelf.add(town(origin: .scenario(.guildTown), created: 30))
+    let needsUpdate = shelf.add(town(origin: .scenario(.guildTown), created: 20))
+    let unknown = shelf.add(town(origin: .scenario(.guildTown), created: 10))
+    shelf.uncached = [needsUpdate]
+    shelf.readings[needsUpdate] = .needsUpdate(shelf.details[needsUpdate])
+    shelf.unstored = [unknown]
+    let viewModel = title(shelf)
+    #expect(viewModel.continueTown == "The Guild Town 2 · 1206")
+
+    await viewModel.loadContinueTown()
+
+    let model = list(shelf)
+    await model.loadDetails()
+    let row = try #require(model.towns.first { $0.id == newest })
+    #expect(model.title(of: row) == "The Guild Town 3")
+    #expect(viewModel.continueTown == "The Guild Town 3 · 1206")
+}
+
+@MainActor
+@Test("a town that needs no number reads no other save for Continue")
+func unnumberedContinueReadsNothingElse() async {
+    let shelf = NamedShelf()
+    shelf.add(town())
+    shelf.unstored = [shelf.add(town(defaultName: "Fennelby"))]
+    let viewModel = title(shelf)
+
+    await viewModel.loadContinueTown()
+
+    #expect(shelf.reads.isEmpty)
+    #expect(viewModel.continueTown == "Saltmere · 1206")
+}
+
+@MainActor
 @Test("Continue reads a town without details after the title is up")
 func continueReadsAnUnknownTownLater() async {
     let shelf = NamedShelf()
@@ -244,6 +288,21 @@ func backupCardNamesTheTown() throws {
 
     let card = try #require(viewModel.committedSession?.backupCard)
     #expect(card.description.contains("Home"))
+}
+
+@MainActor
+@Test("the backup card names a town without details without reading its save again")
+func backupCardReadsTheSaveOnce() throws {
+    let shelf = NamedShelf()
+    shelf.unstored = [shelf.add(town())]
+    shelf.backup = LoadedBackup(writtenAt: nil)
+    let viewModel = title(shelf)
+
+    viewModel.continueRequested()
+
+    let card = try #require(viewModel.committedSession?.backupCard)
+    #expect(card.description.contains("Saltmere"))
+    #expect(shelf.reads.isEmpty)
 }
 
 @MainActor
