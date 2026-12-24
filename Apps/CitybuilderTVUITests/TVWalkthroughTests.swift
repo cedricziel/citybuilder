@@ -17,7 +17,8 @@ final class TVWalkthroughTests: XCTestCase {
     }
 
     func testKeptTwiceBannerTakesFocusAndHandsItToContinue() {
-        app.launchArguments = ["-uiTestResetSaves", "-uiTestKeptTwice"]
+        // In English whatever the simulator speaks: the button is found by its words.
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-uiTestResetSaves", "-uiTestKeptTwice"]
         app.launch()
         let ok = app.buttons["OK"]
         XCTAssertTrue(ok.waitForExistence(timeout: 10), "the banner should say a town is kept twice")

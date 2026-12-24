@@ -28,7 +28,7 @@ struct SessionBannerView: View {
 
     var body: some View {
         if let banner {
-            VStack(spacing: 2) {
+            VStack(spacing: isLarge ? 8 : 2) {
                 Text(banner.title)
                     .font(isLarge ? .title3.bold() : .headline)
                 Text(banner.description)
@@ -40,13 +40,14 @@ struct SessionBannerView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Parchment.edge)
-                    .padding(.top, 4)
+                    // A focused button grows: a large banner leaves it room.
+                    .padding(.top, isLarge ? 20 : 4)
                     .focused($resumeFocused)
                     .onAppear { resumeFocused = true }
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
+            .padding(.horizontal, isLarge ? 40 : 14)
+            .padding(.vertical, isLarge ? 24 : 8)
             .parchmentPanel()
             .hudChromeTypeSize()
             .measuringHUDPanel()
