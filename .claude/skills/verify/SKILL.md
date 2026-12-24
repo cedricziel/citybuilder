@@ -59,6 +59,7 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 | `-uiTestSeedOrders`      | An archipelago game with two accepted orders and two offers. The offers lapse one season in (60 s at 1×), each with its own banner.                        |
 | `-uiTestSeedArchipelago` | A new archipelago game, the largest map (seed 0), for performance shots.                                                                                   |
 | `-uiTestIslandGame`      | An island game on seed 0: hops (or the culture's crop) grow on the colony, not at home. A new game otherwise.                                              |
+| `-uiTestSeedWish`        | The same island game with a house at home that lacks only the luxury: the family asks as the game starts. With `-uiTestCulture`.                          |
 | `-uiTestOpenStocks`      | Opens the stocks tray under the status pill, for shots of the goods icons.                                                                                 |
 | `-uiTestShowStats`       | Shows the frame rate and the node and draw counts in the corner of the map.                                                                                |
 | `-uiTestFirstSteps`      | Keeps the first-hour guide ("First steps" card), which every other `-uiTest…` launch starts with dismissed.                                                |

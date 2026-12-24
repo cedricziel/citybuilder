@@ -240,3 +240,42 @@ func scenarioTheHouseStillAsks() {
     let house = sea.addCitizens()
     #expect(sea.told(within: 5) == [.houseAskedForLuxury(house: house)])
 }
+
+// MARK: - The test helper for shots
+
+@Test("The seeded wish is asked by the next ticks, not by the seed", arguments: Culture.allCases)
+func theSeededWishIsAskedByTheNextTicks(culture: Culture) {
+    var world = World.newGame(layout: .archipelago, seed: 0, culture: culture, islandGame: true)
+    world.seedLuxuryWish()
+    #expect(world.luxuryWish == nil)
+
+    let asked = (0 ..< 5).flatMap { _ in world.tick().events }.filter {
+        if case .houseAskedForLuxury = $0 { true } else { false }
+    }
+    #expect(asked.count == 1)
+    #expect(world.luxuryWish?.islandID == world.colonyIslandID)
+}
+
+@Test("The seeded wish leaves a game without islands to sail alone")
+func theSeededWishNeedsAnIslandGame() {
+    var world = World.newGame()
+    let buildings = world.buildings.count
+    world.seedLuxuryWish()
+    #expect(world.buildings.count == buildings)
+}
+
+@Test("The seeded wish lays its road where the town center has none")
+func theSeededWishLaysItsRoad() {
+    var world = World.newGame(layout: .archipelago, seed: 0, islandGame: true)
+    for road in world.buildings.values where road.kind == .road {
+        world.buildings[road.id] = nil
+        world.occupiedTiles[road.anchor] = nil
+    }
+    world.seedLuxuryWish()
+    #expect(world.buildings.values.count { $0.kind == .road } == 1)
+
+    for _ in 0 ..< 5 {
+        _ = world.tick()
+    }
+    #expect(world.luxuryWish != nil)
+}
