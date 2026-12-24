@@ -1,0 +1,21 @@
+.cb-port-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid rgba(107, 74, 41, 0.55);
+  border-radius: 10px;
+  background: #f7ecd0;
+  color: var(--cb-parchment-ink);
+  font: 600 15px/20px var(--cb-font);
+  cursor: pointer;
+}
+
+.cb-port-button--primary {
+  border-color: transparent;
+  background: #1f7a37;
+  color: #fff;
+}
