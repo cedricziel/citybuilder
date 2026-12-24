@@ -41,7 +41,8 @@ func releaseAfterDragSendsNoTap() {
     scene.handlePointerReleased(at: IsoMath.screenPoint(forTile: TileCoordinate(x: 3, y: 2)))
     #expect(harness.intents == [
         .dragTile(TileCoordinate(x: 2, y: 2)),
-        .dragTile(TileCoordinate(x: 3, y: 2))
+        .dragTile(TileCoordinate(x: 3, y: 2)),
+        .dragEnded(completed: true)
     ])
 }
 
@@ -125,6 +126,7 @@ func newDragStartsFresh() {
     harness.scene.handlePointerMoved(to: IsoMath.screenPoint(forTile: TileCoordinate(x: 5, y: 5)))
     #expect(harness.intents == [
         .dragTile(TileCoordinate(x: 1, y: 1)),
+        .dragEnded(completed: true),
         .dragTile(TileCoordinate(x: 5, y: 5))
     ])
 }

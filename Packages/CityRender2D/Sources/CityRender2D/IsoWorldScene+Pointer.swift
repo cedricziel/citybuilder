@@ -66,14 +66,14 @@ extension IsoWorldScene {
         dispatchDrag(at: sceneLocation)
     }
 
-    /// Finger / mouse released. A release that ends a drag sends no
-    /// tap: the drag already painted the last tile, and a tap there
-    /// would be rejected as occupied.
+    /// Finger / mouse released. A release that ends a mouse drag reports
+    /// the end and sends no tap: the drag already painted the last tile,
+    /// and a tap there would be rejected as occupied. A finger's drag
+    /// ends in `endStroke`.
     func handlePointerReleased(at sceneLocation: CGPoint) {
-        if lastDragPoint == nil {
-            dispatchTap(at: sceneLocation)
-        }
+        guard lastDragPoint != nil else { return dispatchTap(at: sceneLocation) }
         lastDragPoint = nil
+        intentSink?(.dragEnded(completed: true))
     }
 
     private func tile(forScene location: CGPoint, mapWidth: Int, mapHeight: Int) -> TileCoordinate? {

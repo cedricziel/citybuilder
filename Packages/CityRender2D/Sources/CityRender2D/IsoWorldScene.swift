@@ -178,6 +178,10 @@ public final class IsoWorldScene: SKScene {
 
     /// Where the drag under way last reported the pointer; nil while nothing drags.
     var lastDragPoint: CGPoint?
+    #if canImport(AppKit) && !canImport(UIKit)
+    /// Where the mouse button went down, until a drag from there has started.
+    var mouseDownPoint: CGPoint?
+    #endif
     /// The finger that may still tap or drag; nil once a second finger or a cancel voids it.
     var touchStroke: TouchStroke?
 
@@ -249,11 +253,19 @@ public final class IsoWorldScene: SKScene {
     }
 
     #elseif canImport(AppKit)
+    override public func mouseDown(with event: NSEvent) {
+        mouseDownPoint = event.location(in: self)
+    }
+
     override public func mouseUp(with event: NSEvent) {
+        mouseDownPoint = nil
         handlePointerReleased(at: event.location(in: self))
     }
 
     override public func mouseDragged(with event: NSEvent) {
+        // A fast drag first reports away from where the button went down.
+        if let mouseDownPoint { handlePointerMoved(to: mouseDownPoint) }
+        mouseDownPoint = nil
         handlePointerMoved(to: event.location(in: self))
     }
 
