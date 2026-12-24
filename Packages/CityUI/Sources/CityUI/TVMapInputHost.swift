@@ -173,6 +173,14 @@ final class TVMapInputController: GCEventViewController {
         }
     }
 
+    /// A press the system takes away must not count as held.
+    override func pressesCancelled(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+        if presses.contains(where: { $0.type == .select }) {
+            remote.sendUIKit(.selectCancelled, at: CACurrentMediaTime())
+        }
+        super.pressesCancelled(presses, with: event)
+    }
+
     private static func input(began type: UIPress.PressType) -> RemoteInput? {
         switch type {
         case .upArrow: .click(.up)

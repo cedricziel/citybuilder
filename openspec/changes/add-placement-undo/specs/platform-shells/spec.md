@@ -4,7 +4,7 @@
 
 ### Requirement: Undo after placing
 
-On iPhone and iPad, a pill above the build controls SHALL offer the offered step for undo, naming what was built and the money an undo gives back; a road swipe is one step with its tile count. On the Mac, Edit > Undo and ⌘Z SHALL take the step back, and there is no pill. The offer SHALL last ten seconds of play: time the game stands still does not count.
+On iPhone and iPad, a pill above the build controls SHALL offer the offered step for undo, naming what was built and the money an undo gives back; a road swipe is one step with its tile count. On the Mac, Edit > Undo and ⌘Z SHALL take the step back, and there is no pill. Apple TV has its own gesture and label (`tv-remote-controls`). The offer SHALL last ten seconds of play: time the game stands still does not count.
 
 The pill SHALL give way to a pending placement, a demolish question, a tile menu and the order board; on iPhone also to the stocks, the callout and the open First steps card, which share its place there. It SHALL sit above the rejection banner and the tray, so that they move it up instead of being covered. Its button SHALL take touches on at least 44 points of height. VoiceOver SHALL hear each step once, after a swipe has ended.
 

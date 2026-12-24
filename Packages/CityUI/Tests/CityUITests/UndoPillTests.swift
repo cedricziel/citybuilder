@@ -15,7 +15,7 @@ private func makeSession(phone: Bool = true, pad: Bool = false) -> GameSession {
     world.economy.balance = 1000
     let session = GameSession(world: world)
     session.showsPhonePanels = phone
-    session.showsUndoPill = phone || pad
+    session.undoIdiom = phone ? .phone : (pad ? .pad : .mac)
     session.confirmsBuildingPlacement = false
     return session
 }

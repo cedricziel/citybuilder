@@ -12858,6 +12858,24 @@
         }
       }
     },
+    "undo.holdHint" : {
+      "comment" : "Apple TV label after placing, and what VoiceOver adds there: hold the remote's select button to take the placement back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen gedrückt halten: Rückgängig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold select to undo"
+          }
+        }
+      }
+    },
     "undo.waiting" : {
       "comment" : "Pill after Undo while the game is paused; %@ is the building.",
       "extractionState" : "manual",

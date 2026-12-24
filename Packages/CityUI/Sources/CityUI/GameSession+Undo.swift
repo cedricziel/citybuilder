@@ -35,10 +35,18 @@ struct UndoClock {
 }
 
 extension GameSession {
-    /// Something on screen can offer an undo: the pill on iPhone and iPad, or
-    /// the Mac's Edit menu.
+    /// Something on screen can offer an undo: the pill on iPhone and iPad, the
+    /// Mac's Edit menu, or Apple TV's held select.
     private var offersUndo: Bool {
-        showsUndoPill || undoClock.manager != nil
+        showsUndoPill || showsUndoHold || undoClock.manager != nil
+    }
+
+    private var showsUndoPill: Bool {
+        undoIdiom?.isTouch == true
+    }
+
+    private var showsUndoHold: Bool {
+        undoIdiom == .tv
     }
 
     /// Nothing ticks, so a queued command waits.
@@ -58,21 +66,38 @@ extension GameSession {
         return undoPill
     }
 
-    /// Marks the player's next placements as one step.
-    func beginUndoStep() {
-        if offersUndo { enqueue(.beginUndoStep) }
+    /// Apple TV's label: the offer, while a tool is armed and holding select
+    /// would take it back. In inspect mode the hold opens the tile menu, and
+    /// while a road is painted it does nothing.
+    var undoHoldOffer: UndoPill? {
+        guard showsUndoHold, selectedTool != .inspect, !isPaintingRoad, routeAuthoring == nil,
+              overview == nil, demolishRequest == nil, tileMenuRequest == nil, !isOrdersPresented
+        else { return nil }
+        return undoPill
     }
 
-    /// The first tile of a drag begins the step the whole drag belongs to.
+    /// Marks the player's next placements as one step.
+    func beginUndoStep() {
+        if offersUndo, !undoClock.isDragging { enqueue(.beginUndoStep) }
+    }
+
+    /// The first tile of a drag, or of a road painted with the Apple TV
+    /// remote, begins the step the whole stretch belongs to.
     func beginDragUndoStep() {
         guard !undoClock.isDragging else { return }
-        undoClock.isDragging = true
         beginUndoStep()
+        undoClock.isDragging = true
     }
 
     func endDragUndoStep() {
         undoClock.isDragging = false
         refreshUndoPill()
+    }
+
+    /// A road painted with the Apple TV remote is one step, start to stop.
+    func paintingRoadChanged(from wasPainting: Bool) {
+        guard isPaintingRoad != wasPainting else { return }
+        if isPaintingRoad { beginDragUndoStep() } else { endDragUndoStep() }
     }
 
     func undoLastPlacement() {
@@ -156,11 +181,12 @@ extension GameSession {
     /// Once per step, when a road swipe has ended, and once more when its
     /// undo starts to wait.
     private func announceUndoPill() {
-        guard let pill = visibleUndoPill, !undoClock.isDragging,
+        let held = undoHoldOffer
+        guard let pill = visibleUndoPill ?? held, !undoClock.isDragging,
               pill.step != undoClock.announced?.step || pill.isWaiting != undoClock.announced?.isWaiting,
               !world.pendingCommands.contains(where: { if case .place = $0 { true } else { false } })
         else { return }
         undoClock.announced = pill
-        undoClock.announce(pill.title)
+        undoClock.announce(held == nil || pill.isWaiting ? pill.title : "\(pill.title). \(GameText.string("undo.holdHint"))")
     }
 }

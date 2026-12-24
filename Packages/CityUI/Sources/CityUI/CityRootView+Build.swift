@@ -205,6 +205,9 @@ extension CityRootView {
     private func bottomStack(layout: HUDLayout) -> some View {
         VStack(spacing: 8) {
             PlacementRejectionBanner(hud: session.hud)
+            #if os(tvOS)
+            if let tvRemote { UndoHoldLabel(remote: tvRemote) }
+            #endif
             if BuildTrayLayout.showsToolStrip(
                 drawerOpen: session.buildRail.openDrawer != nil, isPhone: layout.isPhone,
                 showsGuide: session.firstStepsGuide != nil

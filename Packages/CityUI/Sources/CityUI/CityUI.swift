@@ -71,7 +71,7 @@ public struct CityRootView: View {
                     .onChange(of: layout, initial: true) {
                         session.ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
                         session.showsPhonePanels = layout.isPhone
-                        session.showsUndoPill = layout.idiom.isTouch
+                        session.undoIdiom = layout.idiom
                     }
                     .ordersSheet(
                         session: session,
@@ -307,7 +307,9 @@ public final class GameSession {
 
     /// Apple TV road painting: select toggles it while the road tool is
     /// armed. Design D6.
-    public var isPaintingRoad = false
+    public var isPaintingRoad = false {
+        didSet { paintingRoadChanged(from: oldValue) }
+    }
 
     /// The tool taps and drags act with: inspect once the game is over.
     var activeTool: BuildTool {
@@ -379,7 +381,8 @@ public final class GameSession {
 
     /// The layout is an iPhone's, where panels share one place. The root view sets it.
     var showsPhonePanels = false
-    var showsUndoPill = false
+    /// Picks the undo control: a pill on touch, a held select on Apple TV.
+    var undoIdiom: HUDIdiom?
 
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
