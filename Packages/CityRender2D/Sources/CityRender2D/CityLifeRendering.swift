@@ -113,7 +113,7 @@ extension IsoWorldScene {
     }
 
     func reconcileStrollers(with snapshot: WorldSnapshot, now: TimeInterval) {
-        let wanted = StrollerPlanner.strollers(in: snapshot)
+        let wanted = strollerPlan.strollers(in: snapshot)
         let keys = Set(wanted.map { StrollerKey(house: $0.house, slot: $0.slot) })
         for (key, shown) in strollerNodes where !keys.contains(key) {
             shown.node.removeFromParent()
