@@ -19,6 +19,10 @@ extension World {
             applyPlace(kind: kind, anchor: anchor, owner: .rival(id), events: &events)
         case let .demolish(anchor):
             applyDemolish(anchor: anchor, events: &events)
+        case .beginUndoStep:
+            openUndoStep()
+        case let .undoPlacement(step):
+            applyUndo(step: step, events: &events)
         case .createRoute, .editRoute, .deleteRoute, .assignShipToRoute, .unassignShip, .setRoutePaused:
             applyRouteCommand(command)
         case let .commission(gallery):
@@ -108,8 +112,10 @@ extension World {
             roadGraph.addRoad(at: anchor)
         }
         stockpiles[id] = Self.newStockpile(for: kind)
+        var draw = MaterialDraw()
         if !materialCost.isEmpty {
-            let delivered = deductMaterialsPartial(cost: materialCost, for: building)
+            draw = deductMaterialsPartial(cost: materialCost, for: building)
+            let delivered = draw.delivered
             buildings[id]?.materialsDelivered = delivered
             let missing = shortfall(for: materialCost, delivered: delivered)
             if missing.isEmpty {
@@ -126,6 +132,9 @@ extension World {
                     events.append(.materialsDeducted(building: id, cost: taken))
                 }
             }
+        }
+        if owner == .player {
+            recordForUndo(id, paid: spec.cost, materials: draw.fromStores)
         }
         events.append(.buildingPlaced(building: id, kind: kind, anchor: anchor))
     }
