@@ -10,6 +10,7 @@ import { ThumbBar, type ThumbBarItem } from "../ThumbBar/ThumbBar";
 import { BuildDrawer, type BuildDrawerProps } from "../BuildDrawer/BuildDrawer";
 import { BuildTray, trayCategory, trayTileWidth, type BuildTrayProps } from "../BuildTray/BuildTray";
 import { ToolStrip, type ToolStripProps } from "../ToolStrip/ToolStrip";
+import { UndoPill, type UndoPillProps } from "../UndoPill/UndoPill";
 import { Minimap, type MinimapBuilding } from "../Minimap/Minimap";
 import { RejectionBanner } from "../RejectionBanner/RejectionBanner";
 import { SessionBanner } from "../SessionBanner/SessionBanner";
@@ -53,6 +54,12 @@ export interface GameScreenProps {
   tray?: Omit<BuildTrayProps, "orientation">;
   /** The armed tool on the tool strip at the bottom. */
   tool?: ToolStripProps;
+  /**
+   * The undo pill of a placement, touch devices only: beside the tool strip with the rail, above
+   * everything at the bottom in the dock. With the rail and a tool armed its place is kept, with or
+   * without the pill, and the strip stands in the middle of the row or left of it by what that place needs.
+   */
+  undo?: UndoPillProps;
   /** The iPhone's demolish question, in place of the tool strip and thumb bar. Phone only. */
   question?: DemolishQuestionProps;
   /** The red rejection capsule above the tool strip. */
@@ -125,6 +132,7 @@ export function GameScreen({
   drawer,
   tray,
   tool,
+  undo,
   question,
   rejection,
   banner,
@@ -201,11 +209,15 @@ export function GameScreen({
         <StocksPanel island={hud.island} stocks={hud.stocks ?? []} />
       </div>
     ) : null;
+  // An open tray hides the strip, but not the first-steps guide's warning.
+  const showsStrip = !!tool && !drawer && (!openTray || !!firstSteps) && !(phone && placing);
+  const pill = touch && undo ? <UndoPill {...undo} /> : null;
+  const reservesUndoSlot = touch && layout === "rail" && showsStrip && !(phone && stocksOpen);
+  const stackRef = useStripCentering();
   const bottomStack = (
-    <div className="cb-game__bottom-stack">
+    <div className="cb-game__bottom-stack" ref={stackRef}>
       {rejection ? <RejectionBanner message={rejection} /> : null}
-      {/* An open tray hides the strip, but not the first-steps guide's warning. */}
-      {tool && !drawer && (!openTray || firstSteps) && !(phone && placing) ? <ToolStrip {...tool} /> : null}
+      {showsStrip && tool ? <ToolStrip {...tool} /> : null}
     </div>
   );
   // A phone puts its row on the left. In portrait the menus fold into More; in landscape as many as fit
@@ -280,13 +292,17 @@ export function GameScreen({
               </div>
               <div className="cb-game__bottom">
                 {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
-                {bottomStack}
+                <div className="cb-game__strip-row">
+                  {bottomStack}
+                  {reservesUndoSlot ? <div className="cb-game__undo-slot">{pill}</div> : pill}
+                </div>
                 {stocksPanel}
                 {map}
               </div>
             </>
           ) : (
             <div className="cb-game__dock">
+              {pill}
               {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
               {drawer && !openTray ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
               {/* The phone's strip sits above its tray, so arming a tool does not move the tray. */}
@@ -323,6 +339,44 @@ export function GameScreen({
       ) : null}
     </WorldBackdrop>
   );
+}
+
+/** The chips' width with a six-digit stock, and the gap between two, as `ToolStrip` reserves them. */
+const reservedChip = 74;
+const chipGap = 10;
+
+/**
+ * Where the strip stands in its part of the bottom row (`StripAndUndoLayout` in CityUI): in the
+ * middle of the whole row, or left of it by what the undo button's place is short of room. The
+ * strip's stack keeps its part's width and is moved, by the width a six-digit stock would give it.
+ */
+function useStripCentering() {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const stack = ref.current;
+    const row = stack?.parentElement;
+    if (!stack || !row?.classList.contains("cb-game__strip-row")) return;
+    const place = () => {
+      const strip = stack.querySelector<HTMLElement>(".cb-tool-strip");
+      let drawn = Math.max(0, ...Array.from(stack.children, (child) => (child as HTMLElement).offsetWidth));
+      if (strip) {
+        const chips = Array.from(strip.querySelectorAll<HTMLElement>(".cb-good-chip"));
+        const reserved = chips.length * (reservedChip + chipGap) - chipGap;
+        const spare = strip.classList.contains("cb-tool-strip--stacked")
+          ? reserved + 16 - strip.offsetWidth
+          : chips.reduce((sum, chip) => sum + reservedChip - chip.offsetWidth, 0);
+        drawn = strip.offsetWidth + Math.max(spare, 0);
+      }
+      const shift = Math.max(Math.min((row.clientWidth - stack.offsetWidth) / 2, (stack.offsetWidth - drawn) / 2), 0);
+      stack.style.left = `${shift}px`;
+    };
+    place();
+    // The strip takes a second row after this effect, so its width is watched.
+    const observer = new ResizeObserver(place);
+    [row, stack, ...Array.from(stack.children)].forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  });
+  return ref;
 }
 
 function InspectorBlock({ inspector, touch }: { inspector: InspectorProps; touch: boolean }) {

@@ -136,3 +136,29 @@ export const PhonePlacing = () => (
     }}
   />
 );
+
+const granary = {
+  tool: "Granary",
+  art: "granary",
+  cost: 90,
+  hint: "Tap to position, then tap ✓ to place",
+  materials: [
+    { good: "wood", have: 42, need: 6 },
+    { good: "planks", have: 18, need: 4 },
+  ],
+} as const;
+
+/** An iPad held sideways: the strip leaves the undo pill its place, whether the pill shows or not. */
+export const PadUndo = () => (
+  <GameScreen tool={{ ...granary, materials: [...granary.materials] }} undo={{ title: "Granary built · $90" }} />
+);
+
+export const PhoneUndoSideways = () => (
+  <GameScreen
+    width={667}
+    height={375}
+    device="phone"
+    tool={{ ...granary, materials: [...granary.materials] }}
+    undo={{ title: "House built · $50" }}
+  />
+);
