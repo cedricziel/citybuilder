@@ -29,7 +29,8 @@ public extension World {
     }
 
     /// Constructs a fresh new game with the named topology and seed.
-    /// Spec: `world-terrain` / Requirement: World layout.
+    /// Only an archipelago game can be an island game.
+    /// Spec: `world-terrain` / Requirement: World layout, Island games.
     static func newGame(
         layout: WorldLayout,
         seed: UInt64,
@@ -39,7 +40,8 @@ public extension World {
         rivals: Bool = true,
         seasonalEvents: Bool = false,
         directives: [TerrainDirective] = [],
-        rivalCount: Int? = nil
+        rivalCount: Int? = nil,
+        islandGame: Bool = false
     ) -> World {
         let (terrain, width, height) = switch layout {
         case .singleIsland:
@@ -49,7 +51,8 @@ public extension World {
         }
         var world = generate(
             layout: layout, seed: seed, width: width, height: height, terrain: terrain,
-            culture: culture, age: age, difficulty: difficulty, rivals: rivals, directives: directives, rivalCount: rivalCount
+            culture: culture, age: age, difficulty: difficulty, rivals: rivals, directives: directives, rivalCount: rivalCount,
+            islandGame: islandGame
         )
         world.seasonalEvents.enabled = seasonalEvents
         return world
@@ -69,7 +72,8 @@ public extension World {
         difficulty: Difficulty = .normal,
         rivals: Bool = true,
         directives: [TerrainDirective] = [],
-        rivalCount: Int? = nil
+        rivalCount: Int? = nil,
+        islandGame: Bool = false
     ) -> World {
         var world = World(seed: seed, mapWidth: width, mapHeight: height, terrainGrid: grid)
         world.layout = layout
@@ -88,6 +92,9 @@ public extension World {
         world.calendar = CalendarState(startYear: age.startYear, isActive: true)
         world.culture = culture
         world.age = age
+        if layout == .archipelago, islandGame {
+            world.startIslandGame()
+        }
         if layout == .archipelago, rivals {
             world.seedRivals(count: rivalCount)
         }

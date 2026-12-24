@@ -164,7 +164,8 @@ public enum UITestSeed {
 
     /// The seed the launch arguments ask for, if any: `-uiTestSeedLived`, `-uiTestSeedShore`,
     /// `-uiTestSeedPort`, `-uiTestSeedArchipelago` (the largest map, seed 0, for frame times),
-    /// `-uiTestSeedOrders`, `-uiTestSeedFire`, `-uiTestSeedBlight`, `-uiTestSeedFever`, `-uiTestSeedFestival` or
+    /// `-uiTestIslandGame` (an island game on seed 0, with `-uiTestCulture`), `-uiTestSeedOrders`,
+    /// `-uiTestSeedFire`, `-uiTestSeedBlight`, `-uiTestSeedFever`, `-uiTestSeedFestival` or
     /// `-uiTestSeedTown` (with `-uiTestShowcase`, `-uiTestSeason`, `-uiTestCulture` and `-uiTestAge`),
     /// checked in that order. `-uiTestCamera x,y,zoom` then moves its camera.
     public static func world(fromArguments arguments: [String]) -> World? {
@@ -183,6 +184,9 @@ public enum UITestSeed {
         if arguments.contains("-uiTestSeedShore") { return shoreWorld() }
         if arguments.contains("-uiTestSeedPort") { return portWorld() }
         if arguments.contains("-uiTestSeedArchipelago") { return World.newGame(layout: .archipelago, seed: 0) }
+        if arguments.contains("-uiTestIslandGame") {
+            return World.newGame(layout: .archipelago, seed: 0, culture: culture(fromArguments: arguments), islandGame: true)
+        }
         if arguments.contains("-uiTestSeedOrders") { return ordersWorld() }
         if arguments.contains("-uiTestSeedFire") { return fireWorld() }
         if arguments.contains("-uiTestSeedBlight") { return eventWorld(.blight) }

@@ -129,6 +129,9 @@ struct Validator {
         if let category = building.category, !ItemSchema.buildingCategories.contains(category) {
             report("unknown category `\(category)`; expected one of \(ItemSchema.buildingCategories.sorted().joined(separator: ", "))")
         }
+        if let climate = building.climate, !ItemSchema.climates.contains(climate) {
+            report("unknown climate `\(climate)`; expected one of \(ItemSchema.climates.sorted().joined(separator: ", "))")
+        }
         checkGoods(building.materials, field: "materials", refs, report)
         if let recipe = building.recipe {
             checkGoods(recipe.inputs, field: "recipe.inputs", refs, report)

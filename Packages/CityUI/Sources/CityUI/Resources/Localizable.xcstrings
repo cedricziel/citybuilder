@@ -8484,6 +8484,96 @@
         }
       }
     },
+    "placement.wrongClimate" : {
+      "comment" : "Why a building can't go here.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wächst hier nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This doesn't grow here"
+          }
+        }
+      }
+    },
+    "placement.wrongClimate.coffee-grove" : {
+      "comment" : "%@ is the island where it grows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaffee wächst hier nicht. Er wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee doesn't grow here. It grows on %@."
+          }
+        }
+      }
+    },
+    "placement.wrongClimate.hop-garden" : {
+      "comment" : "%@ is the island where it grows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfen wächst hier nicht. Er wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hops don't grow here. They grow on %@."
+          }
+        }
+      }
+    },
+    "placement.wrongClimate.tea-garden" : {
+      "comment" : "%@ is the island where it grows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tee wächst hier nicht. Er wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea doesn't grow here. It grows on %@."
+          }
+        }
+      }
+    },
+    "placement.wrongClimate.vineyard" : {
+      "comment" : "%@ is the island where it grows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trauben wachsen hier nicht. Sie wachsen auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grapes don't grow here. They grow on %@."
+          }
+        }
+      }
+    },
     "problem.noMarketInReach" : {
       "comment" : "House problem.",
       "extractionState" : "manual",
