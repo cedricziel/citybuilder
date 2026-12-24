@@ -4,10 +4,9 @@ import Testing
 
 // Scenarios from openspec/changes/add-reason-to-sail (platform-shells).
 
-/// Seed 0 on Hard: the colony is Kelpwall, and the rivals hold the other
-/// temperate islands, so it is the only place the player's hops grow.
+/// Seed 0: the colony is Kelpwall.
 private func islandGame(culture: Culture = .northernEuropean) -> World {
-    World.newGame(layout: .archipelago, seed: 0, culture: culture, difficulty: .hard, islandGame: true)
+    World.newGame(layout: .archipelago, seed: 0, culture: culture, islandGame: true)
 }
 
 @Test("scenario: hops name kelpwall")

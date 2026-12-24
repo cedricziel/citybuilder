@@ -24,9 +24,15 @@ public extension World {
         islandGame?.colonyIslandID
     }
 
-    /// The player's island nearest `start` where `garden` grows, measured
+    /// The island to send a player to from `start`, where `garden` does not
+    /// grow: the colony, which the ship, the wood and the sailing steps point
+    /// at too. Otherwise the player's nearest island that grows it, measured
     /// between town centers; nil when the player has none.
-    func nearestIsland(growing garden: BuildingKind, from start: IslandID) -> Island? {
+    func island(toGrow garden: BuildingKind, from start: IslandID) -> Island? {
+        func grows(_ island: Island) -> Bool {
+            owner(ofIsland: island.id) == .player && (garden.climate ?? island.climate) == island.climate
+        }
+        if let colony = islands.first(where: { $0.id == colonyIslandID }), grows(colony) { return colony }
         let map = tileToIslandMap()
         func position(_ island: Island) -> TileCoordinate {
             townCenter(onIsland: island.id, tileToIsland: map)?.anchor ?? Self.startTarget(of: island)
@@ -37,7 +43,7 @@ public extension World {
             return (to.x - from.x) * (to.x - from.x) + (to.y - from.y) * (to.y - from.y)
         }
         return islands
-            .filter { owner(ofIsland: $0.id) == .player && (garden.climate ?? $0.climate) == $0.climate }
+            .filter(grows)
             .min { (distance($0), $0.id) < (distance($1), $1.id) }
     }
 }

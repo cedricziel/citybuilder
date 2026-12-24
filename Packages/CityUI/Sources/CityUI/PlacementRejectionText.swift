@@ -32,7 +32,7 @@ public enum PlacementRejectionText {
     public static func message(for rejection: PlacementRejection, in world: World) -> String {
         // A sentence per garden, because verb and pronoun follow the crop.
         if case let .wrongClimate(garden, refused) = rejection {
-            let island = world.nearestIsland(growing: garden, from: refused)
+            let island = world.island(toGrow: garden, from: refused)
             return island.map { GameText.string("placement.wrongClimate.\(garden.rawValue)", GameText.townName($0.name)) }
                 ?? message(for: rejection)
         }

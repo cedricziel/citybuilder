@@ -147,20 +147,33 @@ func gardensHaveTheirClimates() {
     #expect(BuildingKind.allCases.allSatisfy { ($0.climate != nil) == gardens.contains($0) })
 }
 
-@Test("the nearest of the player's islands where a garden grows")
-func nearestIslandWhereAGardenGrows() throws {
-    // On Hard the rivals hold the other temperate islands, so only the
-    // colony is left to the player.
-    let hard = islandGame(difficulty: .hard)
-    let home = try homeIsland(of: hard)
-    #expect(hard.nearestIsland(growing: .hopGarden, from: home.id)?.id == hard.colonyIslandID)
+@Test("scenario: the colony is named before a nearer island")
+func scenarioTheColonyIsNamedBeforeANearerIsland() throws {
+    var world = islandGame()
+    let map = world.tileToIslandMap()
+    let home = try homeIsland(of: world)
+    let northEast = try island(world.islandID(at: TileCoordinate(x: 220, y: 50)), in: world)
+    #expect(world.owner(ofIsland: northEast.id) == .player)
+    #expect(northEast.climate == .temperate)
+    // Wherever world generation puts the home town, stand it nearer to the
+    // north-east island than to the colony.
+    let center = try #require(world.townCenter(onIsland: home.id, tileToIsland: map))
+    world.buildings[center.id] = Building(
+        id: center.id, kind: .townCenter, anchor: TileCoordinate(x: 170, y: 125),
+        state: .operational, ticksSincePlacement: 0
+    )
+    #expect(world.island(toGrow: .hopGarden, from: home.id)?.id == world.colonyIslandID)
+}
 
-    // Without rivals three temperate islands are the player's: from the
-    // south-east one the colony's town center is nearest.
-    let alone = islandGame(rivals: false)
-    let southEast = try #require(alone.islandID(at: TileCoordinate(x: 230, y: 240)))
-    #expect(alone.islands.count { $0.climate == .temperate } == 3)
-    #expect(alone.nearestIsland(growing: .hopGarden, from: southEast)?.id == alone.colonyIslandID)
+@Test("the nearest of the player's islands is named when the colony does not grow the crop")
+func nearestIslandWhenTheColonyDoesNotGrowTheCrop() throws {
+    let world = islandGame()
+    let home = try homeIsland(of: world)
+    // Grapes: not on the temperate colony. The south-east island is
+    // tropical too, but a rival's.
+    let southEast = try #require(world.islandID(at: TileCoordinate(x: 230, y: 240)))
+    #expect(world.owner(ofIsland: southEast) != .player)
+    #expect(world.island(toGrow: .vineyard, from: southEast)?.id == home.id)
 }
 
 @Test("only an island game writes its key into the save")
