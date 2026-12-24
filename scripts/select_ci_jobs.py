@@ -8,8 +8,8 @@ without this script, when there is nothing to diff against (the weekly
 schedule, a manual run, no usable green run) and for changes to this
 script, its tests or the workflow.
 
-- Docs only (`openspec/`, `.claude/`, top-level `*.md` but README.md):
-  no code jobs.
+- Docs only (`openspec/`, `.claude/`, `playtests/`, top-level `*.md` but
+  README.md): no code jobs.
 - A file under `Packages/<P>/` affects P and every package that depends
   on P, directly or transitively, per the `.package(path:)` entries in
   each `Packages/*/Package.swift`. CityCore affects every package:
@@ -46,7 +46,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 # README.md is not docs-only: SpritesPipelineCutoverTests reads it.
-DOCS_ONLY = re.compile(r"^(openspec/|\.claude/|(?!README\.md$)[^/]+\.md$)")
+DOCS_ONLY = re.compile(r"^(openspec/|\.claude/|playtests/|(?!README\.md$)[^/]+\.md$)")
 PACKAGE_CALL = re.compile(r"\.package\(([^)]*)\)")
 LOCAL_DEPENDENCY = re.compile(r'\s*path:\s*"\.\./([^"/]+)"\s*')
 # The web build's own sources and the design-system previews it
