@@ -790,7 +790,7 @@ While a build or demolish tool is armed, the HUD SHALL show a tool strip with th
 - **WHEN** the sawmill tool is armed, no tile is hovered, and the camera is on the starting island
 - **THEN** the armed cost breakdown lists 4 wood with 6 on hand and 1 plank with 5 on hand
 
-The strip MUST show the name and the price whole. The material chips stand beside them in one row where they fit; where they do not, they take a row of their own under the name and the hint, inside the same strip. Whether they fit SHALL be judged as if each stock had six digits, so that a stock changing while the tool stays armed neither adds nor removes a row. On an iPhone or iPad in landscape the undo button SHALL have its place beside the strip from the moment a tool is armed, so that the strip neither moves nor changes rows when the button appears; the button's text SHALL take the longest form that fits that place.
+The strip MUST show the name and the price whole. The material chips stand beside them in one row where they fit; where they do not, they take a row of their own under the name and the hint, inside the same strip. Whether they fit SHALL be judged as if each stock had six digits, so that a stock changing while the tool stays armed neither adds nor removes a row. On an iPhone or iPad in landscape the undo button SHALL have its place beside the strip from the moment a tool is armed, so that the strip neither moves nor changes rows when the button appears; the button's text SHALL take the longest form that fits that place. In that row, beside the minimap where it shows, the strip SHALL stand in the middle, or left of it by no more than the place needs; where it stands SHALL depend on how wide the strip and the place are, not on whether the button shows.
 
 #### Scenario: Two materials on a small iPhone
 - **WHEN** the granary is armed on a 375-point iPhone in portrait, in German or English
@@ -807,6 +807,14 @@ The strip MUST show the name and the price whole. The material chips stand besid
 #### Scenario: Undo appears beside the strip
 - **WHEN** the player places an armed building on a landscape iPhone or iPad
 - **THEN** the undo button shows beside the strip and the strip keeps its width and height
+
+#### Scenario: A wide row
+- **WHEN** a building is armed in a landscape row with room for the strip in its middle and the undo button's place beside it
+- **THEN** the strip stands in the middle of the row
+
+#### Scenario: A row too narrow for both around the middle
+- **WHEN** the strip in the middle of the row would reach into the undo button's place
+- **THEN** the strip ends where that place begins
 
 #### Scenario: One material on a small iPhone held sideways
 - **WHEN** a building that takes one material is armed on a 667-point iPhone in landscape, with the minimap hidden, its default there

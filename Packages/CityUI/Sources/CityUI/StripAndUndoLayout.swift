@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// The tool strip, centred, and after it the undo button of a phone's or tablet's landscape row.
-/// While a tool is armed the button's slot is there before the button is, so
-/// the strip keeps its width, and with it its rows, when the button appears.
-/// Spec: `platform-shells` / Tool strip.
+/// The tool strip and, after it, the undo button of a phone's or tablet's
+/// landscape row. While a tool is armed the button's slot is there before the
+/// button is, so the strip keeps its width, and with it its rows, when the
+/// button appears. The strip stands in the middle of the row, or left of it by
+/// what the slot is short of room. Spec: `platform-shells` / Tool strip.
 struct StripAndUndoLayout: Layout {
     var reservesSlot: Bool
 
@@ -31,6 +32,14 @@ struct StripAndUndoLayout: Layout {
         return (max(width - undo - Self.spacing, 0), undo)
     }
 
+    /// Where the strip's middle goes. A banner alone has no glass and counts whole.
+    private func center(of strip: LayoutSubview, _ proposal: ProposedViewSize, in row: CGFloat) -> CGFloat {
+        let size = strip.dimensions(in: proposal)
+        let drawn = size[explicit: .toolStripEdge].map { size.width - 2 * $0 } ?? size.width
+        let room = proposal.width ?? row
+        return min(row / 2, max(room - drawn / 2, room / 2))
+    }
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
         guard let strip = subviews.first else { return .zero }
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
@@ -46,9 +55,10 @@ struct StripAndUndoLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
         guard let strip = subviews.first else { return }
         let widths = widths(bounds.width, subviews)
+        let proposal = ProposedViewSize(width: widths.strip, height: nil)
         strip.place(
-            at: CGPoint(x: bounds.minX + widths.strip / 2, y: bounds.maxY), anchor: .bottom,
-            proposal: ProposedViewSize(width: widths.strip, height: nil)
+            at: CGPoint(x: bounds.minX + center(of: strip, proposal, in: bounds.width), y: bounds.maxY),
+            anchor: .bottom, proposal: proposal
         )
         if subviews.count > 1 {
             subviews[1].place(

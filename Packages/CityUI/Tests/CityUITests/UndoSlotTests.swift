@@ -60,35 +60,108 @@ func theStripKeepsItsRowsWhenUndoAppears(_ test: SlotRow) {
     }
 }
 
+/// The bottom row of an 11-inch iPad held sideways.
 @MainActor
-@Test("an iPad held sideways keeps the strip's width when the undo button appears", arguments: [Language.de, .en])
-func aWideRowKeepsThePillInItsSlot(language: Language) throws {
+private let padLayout = HUDLayout.make(size: CGSize(width: 1180, height: 820), idiom: .pad)
+@MainActor
+private let padRow = 1180 - 2 * padLayout.margin - padLayout.railInset
+
+private let sixDigits = [Good.wood: 999_000, .planks: 999_000, .iron: 999_000]
+
+/// How wide the strip draws itself with room to spare.
+@MainActor
+private func drawnWidth(_ session: GameSession) -> CGFloat {
+    NSHostingController(rootView: ToolStripView(session: session, idiom: .pad).fixedSize())
+        .sizeThatFits(in: CGSize(width: 2000, height: 200)).width
+}
+
+/// Spec: in the middle of the row, or left of it by what the undo button's slot is short of room.
+@MainActor
+@Test(
+    "the strip is centred unless the undo button's slot needs the room",
+    arguments: [Language.de, .en], [CGFloat(760), 0, 1600]
+)
+func theStripIsCentredWhereTheSlotFits(language: Language, width: CGFloat) throws {
     try Language.$scoped.withValue(language) {
-        let session = armedSession(.house, idiom: .pad)
-        let row: CGFloat = 1050
-        @MainActor func frames() -> [String: CGRect] {
-            landscapeRow(
-                session, width: row, minimap: MinimapLayout.mapSize(for: HUDIdiom.pad).width + 8,
-                strip: ToolStripView(session: session, idiom: .pad)
-            )
+        // Zero stands for the iPad's own row, beside its minimap.
+        let minimap = width == 0 ? MinimapLayout.cardSize(for: padLayout).width : nil
+        let row = width == 0 ? padRow : width
+        let part = row - (minimap.map { $0 + StripAndUndoLayout.spacing } ?? 0)
+        let slotStart = part - StripAndUndoLayout.slot(beside: part) - StripAndUndoLayout.spacing
+        for kind in BuildPalette.kinds {
+            let session = armedSession(kind, idiom: .pad)
+            session.world.testMaterialCredits = sixDigits
+            let glass = drawnWidth(session)
+            let strip = try #require(landscapeRow(
+                session, width: row, minimap: minimap, strip: ToolStripView(session: session, idiom: .pad)
+            )["strip"])
+            if part / 2 + glass / 2 <= slotStart {
+                #expect(abs(strip.midX - part / 2) < 1, "\(kind) fits in the middle: \(strip.midX)")
+            } else if glass <= slotStart {
+                #expect(abs(strip.midX + glass / 2 - slotStart) < 1, "\(kind): \(strip.midX), \(glass)")
+            } else {
+                // The strip takes a second row or rewraps to fit, and can end up narrower than its part.
+                #expect(strip.midX >= slotStart / 2 - 1 && strip.midX <= part / 2 + 1, "\(kind): \(strip.midX)")
+            }
         }
-        let before = try #require(frames()["strip"])
-        session.handleTap(at: TileCoordinate(x: 3, y: 3))
-        session.step()
-        let after = frames()
-        let strip = try #require(after["strip"])
-        let pill = try #require(after["pill"])
-        let map = try #require(after["minimap"])
-        #expect(strip == before)
-        #expect(map.maxX == row)
-        #expect(pill.maxX == map.minX - StripAndUndoLayout.spacing)
-        #expect(strip.width == pill.maxX - StripAndUndoLayout.maximumSlot - StripAndUndoLayout.spacing)
     }
 }
 
-/// A route banner with no tool armed is narrower than its part of the row.
+struct HeldRow: CustomTestStringConvertible, Sendable {
+    let name: String
+    let idiom: HUDIdiom
+
+    var testDescription: String {
+        name
+    }
+
+    static let all = [
+        HeldRow(name: "SE", idiom: .phone),
+        HeldRow(name: "iPhone 17", idiom: .phone),
+        HeldRow(name: "iPad 11-inch", idiom: .pad)
+    ]
+
+    @MainActor
+    var width: CGFloat {
+        switch name {
+        case "SE": LandscapePhone.se.rowWidth
+        case "iPhone 17": LandscapePhone.iPhone17.rowWidth
+        default: padRow
+        }
+    }
+
+    @MainActor
+    var minimap: CGFloat? {
+        idiom == .pad ? MinimapLayout.cardSize(for: padLayout).width : nil
+    }
+}
+
 @MainActor
-@Test("what is narrower than its part of the row stays centred in it")
+@Test("the strip stays put when the undo button appears, a stock losing a digit too", arguments: HeldRow.all)
+func theStripStaysPutWhenUndoAppears(_ test: HeldRow) throws {
+    for kind in [BuildingKind.house, .lumberjackHut, .granary] {
+        let session = armedSession(kind, idiom: test.idiom)
+        // A house's planks go from 100 to 96.
+        session.world.testMaterialCredits = [.wood: 95, .planks: 95, .iron: 95]
+        func strip() throws -> CGRect {
+            try #require(landscapeRow(
+                session, width: test.width, minimap: test.minimap,
+                strip: ToolStripView(session: session, idiom: test.idiom)
+            )["strip"])
+        }
+        let before = try strip()
+        session.handleTap(at: TileCoordinate(x: 3, y: 3))
+        session.step()
+        #expect(session.visibleUndoPill != nil, "\(kind) offers no undo")
+        let after = try strip()
+        #expect(before.midX == after.midX, "\(kind): \(before) then \(after)")
+        #expect(before.width == after.width)
+    }
+}
+
+/// A route banner with no tool armed is narrower than the row.
+@MainActor
+@Test("a banner alone stays centred in the row")
 func narrowContentStaysCentred() throws {
     let session = armedSession(.house, idiom: .pad)
     session.clearTool()
