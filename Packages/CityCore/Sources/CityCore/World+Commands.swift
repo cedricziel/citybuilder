@@ -109,7 +109,7 @@ extension World {
         }
         stockpiles[id] = Self.newStockpile(for: kind)
         if !materialCost.isEmpty {
-            let delivered = deductMaterialsPartial(cost: materialCost, anchor: anchor)
+            let delivered = deductMaterialsPartial(cost: materialCost, for: building)
             buildings[id]?.materialsDelivered = delivered
             let missing = shortfall(for: materialCost, delivered: delivered)
             if missing.isEmpty {

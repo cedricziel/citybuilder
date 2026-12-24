@@ -51,11 +51,16 @@ extension GameSession {
     /// Every visible kind, category after category.
     var buildTrayTiles: [BuildTrayTile] {
         let anchor = world.camera.centerTile()
-        // One lookup for every tile: the HUD rebuilds them each tick.
-        let stock = world.islandStockpile(at: anchor, tileToIsland: world.tileToIslandMap())
+        let tileToIsland = world.tileToIslandMap()
+        // Summed once an island, as the HUD rebuilds the tiles each tick. From a
+        // centre over water, footprints of different sizes reach different islands.
+        var stocks: [IslandID?: [Good: Int]] = [:]
         var tiles: [BuildTrayTile] = []
         for category in BuildCategory.allCases {
             for (index, kind) in BuildCategory.kinds(in: category, isHidden: isHidden).enumerated() {
+                let island = world.islandID(for: kind, at: anchor, tileToIsland: tileToIsland)
+                let stock = stocks[island] ?? world.islandStockpile(on: island, tileToIsland: tileToIsland)
+                stocks[island] = stock
                 var tile = buildTrayTile(kind, anchor: anchor, stock: stock)
                 tile.startsCategory = index == 0 && !tiles.isEmpty
                 tiles.append(tile)
