@@ -182,6 +182,13 @@ extension GameSession {
             || PlacementBarLayout.frame(on: screen, height: hud.placementBarHeight).contains(middle)
     }
 
+    /// Once the bar is back from the tray, a building out of sight comes back into view: the map
+    /// stayed free to pan while the tray was up.
+    func showPendingBuildingWithBar(animated: Bool) {
+        guard showsPendingBar, isPlotHidden else { return }
+        bringPlotIntoView(animated: animated)
+    }
+
     /// Pans by the shortest way that shows the whole pending plot above the
     /// bar, as far as it fits. False if the map had nowhere to go.
     @discardableResult

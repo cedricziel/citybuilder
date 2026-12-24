@@ -416,7 +416,7 @@ On iPhone, when a pan has left the pending building hidden, the first tap on the
 - **THEN** the house is enqueued
 
 ### Requirement: Changing the building while placing
-On iPhone, tapping the building's picture in the placement bar SHALL open the build tray and keep the ghost on its tile. Picking another kind SHALL put that kind's ghost on the same tile and return to the placement bar. Closing the tray without a pick SHALL return to the placement bar with the ghost unchanged. A tap on the map while the tray is open SHALL move the ghost and bring the placement bar back. A tray that was closed before the picture was tapped SHALL be closed again when the player returns without a pick. While the tray is open, the nudge arrows SHALL be hidden. None of this SHALL enqueue a command.
+On iPhone, tapping the building's picture in the placement bar SHALL open the build tray and keep the ghost on its tile. Picking another kind SHALL put that kind's ghost on the same tile and return to the placement bar. Closing the tray without a pick SHALL return to the placement bar with the ghost unchanged. A tap on the map while the tray is open SHALL move the ghost and bring the placement bar back. A tray that was closed before the picture was tapped SHALL be closed again when the player returns without a pick. While the tray is open, the nudge arrows SHALL be hidden. When the placement bar returns, the map SHALL bring a hidden building into view, also one the player had panned away. None of this SHALL enqueue a command.
 
 #### Scenario: Another kind takes the ghost's tile
 - **WHEN** a house is pending at (3, 4) and the player picks the farm from the reopened tray
@@ -425,6 +425,10 @@ On iPhone, tapping the building's picture in the placement bar SHALL open the bu
 #### Scenario: Closing the tray keeps the ghost
 - **WHEN** a house is pending, and the player opens the tray from the placement bar and closes it
 - **THEN** the house is still pending on its tile
+
+#### Scenario: A hidden building comes into view with the bar
+- **WHEN** the player pans a pending house off the screen while the tray is open and then picks a farm
+- **THEN** the farm is visible above the bar, still pending, and no command is enqueued
 
 #### Scenario: A map tap returns to the bar
 - **WHEN** a house is pending, and the player opens the tray from the placement bar and taps another tile

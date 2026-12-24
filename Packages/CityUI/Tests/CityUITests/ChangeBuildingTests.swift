@@ -249,6 +249,32 @@ func pickingAKindForgetsTheSelectedTile() {
     #expect(session.selectedTile == nil)
 }
 
+/// The tray lets the map move, so the building may be out of sight when the bar comes back, and the
+/// player must not build what they cannot see.
+@MainActor
+@Test("scenario: a hidden building comes into view with the bar")
+func hiddenBuildingComesIntoViewWithTheBar() {
+    let session = makeSession()
+    var rail = housePending(in: session)
+    session.hud.placementBarHeight = 80
+    session.keepGhostClearOfBar(on: phoneScreen(portrait), animated: false)
+
+    rail.chooseAnother(in: session)
+    session.centerCamera(onX: 22, y: 22, animated: false)
+    #expect(session.isPlotHidden)
+    // The tray is up: nothing moves yet.
+    let panned = session.world.camera
+    session.showPendingBuildingWithBar(animated: false)
+    #expect(session.world.camera == panned)
+
+    rail.arm(.farm, in: session, keepsOpen: true)
+    session.showPendingBuildingWithBar(animated: false)
+
+    #expect(!session.isPlotHidden)
+    #expect(session.pendingPlacement?.anchor == site)
+    #expect(session.world.pendingCommands.isEmpty)
+}
+
 /// A double tap on the picture must not pick the tray tile that slides under the finger, and the
 /// bar that returns must not act on the tap that brought it.
 @MainActor
