@@ -32,6 +32,9 @@ public struct World: Codable, Sendable, Equatable {
     /// terrain changes; serialized so `IslandID` values stay stable
     /// across save/load.
     public internal(set) var islands: [Island] = []
+    /// Set for an island game only, so no other save carries the key and a
+    /// save without it decodes to nil (see `IslandGame.swift`).
+    public internal(set) var islandGame: IslandGame?
 
     /// Coordinates currently claimed by a building footprint. Buildings are
     /// modeled as opaque entity IDs for M1; full catalog arrives in M3.
