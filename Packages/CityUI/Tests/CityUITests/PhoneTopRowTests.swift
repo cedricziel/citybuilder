@@ -91,6 +91,19 @@ func menuButtonsAre44PointsSquare() {
     let more = NSHostingController(rootView: root.moreMenu(root.hudMenus).environment(\.hudRoundButtonSide, HUDMenuRow.side))
     #expect(more.sizeThatFits(in: CGSize(width: 200, height: 200)) == CGSize(width: 44, height: 44))
 }
+
+@Test("the upright iPhone's More carries the offer mark")
+@MainActor
+func thePhonesMoreCarriesTheOfferMark() {
+    func picture(_ state: OrderState) -> Data? {
+        let root = CityRootView(session: boardSession([order(1, state: state)]), pauseMenu: nil, settings: { EmptyView() })
+        let layout = phone(375, 667)
+        return ImageRenderer(content: root.phoneMenus(layout: layout, barWidth: 375).frame(width: 60, height: 60))
+            .nsImage?.tiffRepresentation
+    }
+    #expect(picture(.accepted) == picture(.accepted), "the rendering is repeatable")
+    #expect(picture(.offered) != picture(.accepted))
+}
 #endif
 
 @Test("scenario: too many menus for a short phone")

@@ -17,6 +17,10 @@ final class PlayerVoice: LoopVoice {
     private let loops: Bool
     /// The node's volume as last set.
     private var level: Float = 1
+    /// The share of `volume` it plays at.
+    private var gain: Float = 1
+    /// Counts the fades, so a new one takes over from one still running.
+    private var fades = 0
     /// A voice starts once and stops once; a stopped voice's node is gone (#264).
     /// A re-schedule or fade-in from before the stop does nothing.
     private var phase = Phase.idle
@@ -37,6 +41,12 @@ final class PlayerVoice: LoopVoice {
         start(fade: Self.loopFadeSeconds)
     }
 
+    func setGain(_ gain: Float) {
+        guard gain != self.gain else { return }
+        self.gain = gain
+        if phase == .playing { ramp(to: volume * gain, over: Self.loopFadeSeconds) {} }
+    }
+
     func stop() {
         stop(fade: Self.loopFadeSeconds)
     }
@@ -44,7 +54,7 @@ final class PlayerVoice: LoopVoice {
     func start(fade: Double) {
         guard phase == .idle else { return }
         phase = .playing
-        setLevel(fade > 0 ? 0 : volume)
+        setLevel(fade > 0 ? 0 : volume * gain)
         if loops {
             // Two copies queued, one more each time one finishes: the next
             // copy is always waiting, so there's no gap at the wrap.
@@ -54,7 +64,7 @@ final class PlayerVoice: LoopVoice {
             engine.nodes.schedule(file, on: node)
         }
         engine.nodes.play(node)
-        ramp(to: volume, over: fade) {}
+        ramp(to: volume * gain, over: fade) {}
     }
 
     func stop(fade: Double) {
@@ -88,7 +98,8 @@ final class PlayerVoice: LoopVoice {
         then finish: @escaping @MainActor () -> Void
     ) {
         let start = level
-        let ramping = phase
+        fades += 1
+        let fade = fades
         let steps = max(1, Int((seconds * Self.stepsPerSecond).rounded()))
         let step = seconds / Double(steps)
         // The fade holds the voice: a stopped voice is already gone from its owner, and its node
@@ -96,11 +107,8 @@ final class PlayerVoice: LoopVoice {
         Task { @MainActor in
             for index in 1 ... steps {
                 if step > 0 { try? await Task.sleep(for: .seconds(step)) }
-                // A stop owns the volume now; a stop's own fade always finishes.
-                if self.phase != ramping {
-                    if target == 0 { finish() }
-                    return
-                }
+                // A later fade owns the volume now. A stop's fade is always the last.
+                if self.fades != fade { return }
                 self.setLevel(start + (target - start) * Float(index) / Float(steps))
             }
             finish()

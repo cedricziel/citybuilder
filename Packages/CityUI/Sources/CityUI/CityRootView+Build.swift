@@ -306,7 +306,16 @@ extension CityRootView {
     private func minimap(layout: HUDLayout, worldViewSize: CGSize) -> some View {
         #if !os(tvOS)
         if showsCornerMinimap {
+            // Hidden in place, not removed, so the tool strip beside it does not move under the card.
+            let isAside = MinimapLayout.stepsAside(
+                for: layout, showsFirstSteps: session.firstStepsGuide != nil,
+                isFirstStepsExpanded: session.hud.isFirstStepsExpanded
+            )
             MinimapCard(session: session, layout: layout, worldViewSize: worldViewSize)
+                .opacity(isAside ? 0 : 1)
+                .allowsHitTesting(!isAside)
+                .accessibilityHidden(isAside)
+                .panelAnimation(value: isAside)
                 .panelTransition(.fade)
         }
         #endif

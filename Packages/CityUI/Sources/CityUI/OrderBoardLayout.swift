@@ -57,8 +57,12 @@ public enum OrderBoardLayout {
             showsFirstSteps: showsFirstSteps
         )
         var bottom = free.maxY
-        if layout.placement == .leftRail, !showsMinimap {
-            bottom = min(bottom, size.height - insets.bottom - layout.margin - toolStripBand)
+        if layout.placement == .leftRail {
+            // The board's column is the minimap's: it ends above it, else above the tool strip.
+            let limit = showsMinimap
+                ? MinimapLayout.frame(in: size, insets: insets, layout: layout).minY - MinimapLayout.gap
+                : size.height - insets.bottom - layout.margin - toolStripBand
+            bottom = min(bottom, limit)
         }
         let width = width(for: layout.idiom)
         let frame = CGRect(
