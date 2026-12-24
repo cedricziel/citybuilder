@@ -39,7 +39,7 @@ public struct LoadedSave: Sendable {
     public enum Source: Sendable, Equatable {
         case save
         /// The save was damaged; this is the one before it, written at `writtenAt`.
-        case backup(writtenAt: Date)
+        case backup(writtenAt: Date?)
     }
 
     public let world: World
@@ -205,11 +205,11 @@ public final class SaveStore: @unchecked Sendable {
                 let backup = backupURL(for: gameID)
                 guard writer.exists(at: backup),
                       let data = try? contents(of: backup),
-                      let world = try? decode(data),
-                      let date = try? JSONDecoder().decode(DatePeek.self, from: data).writtenAt
+                      let world = try? decode(data)
                 else { throw error }
                 Logger(subsystem: "com.cedricziel.citybuilder", category: "SaveStore")
                     .error("Loaded the backup of \(gameID, privacy: .public): \(error.description, privacy: .public)")
+                let date = try? JSONDecoder().decode(DatePeek.self, from: data).writtenAt
                 return LoadedSave(world: world, source: .backup(writtenAt: date))
             }
         }
