@@ -20,10 +20,15 @@ on:
 permissions:
   contents: read
 
+env:
+  # A released Xcode, the same in ci.yml, release-please.yml and
+  # rival-sweep.yml, so CI tests what the release ships.
+  XCODE_VERSION: "27.2"
+
 jobs:
   sweep:
     name: balance sweeps
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 150
     steps:
       - name: Checkout
@@ -34,7 +39,7 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: ${{ env.XCODE_VERSION }}
 
       # Each sweep step keeps the test's exit status, writes its per-game
       # lines even when a seed fails, and fails if it printed none.
