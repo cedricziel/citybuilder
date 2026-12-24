@@ -1,8 +1,7 @@
 @testable import CityCore
 
-/// Two islands in open water: home under the map's centre, and the colony
-/// west of it. The home port stands on the far shore, so the way there leads
-/// around the island.
+/// `World.twoIslandsFixture` with a port on the colony and one at home. The
+/// home port stands on the far shore, so the way there leads around the island.
 struct TwoIslands {
     static let colonyPortSpot = TileCoordinate(x: 8, y: 7)
     static let homePortSpot = TileCoordinate(x: 24, y: 7)
@@ -12,21 +11,7 @@ struct TwoIslands {
     var homePort = EntityID(raw: 0)
 
     init(homePort hasHomePort: Bool = true) {
-        world = World.fixtureWithTerrain(width: 40, height: 16, fill: .water, seed: 11)
-        for y in 0 ..< world.mapHeight {
-            for x in 0 ..< world.mapWidth where (2 ... 8).contains(x) || ((16 ... 24).contains(x) && (4 ... 11).contains(y)) {
-                world.terrainGrid[y * world.mapWidth + x] = .grass
-            }
-        }
-        for x in 0 ..< world.mapWidth {
-            for y in [0, 1, 14, 15] { world.terrainGrid[y * world.mapWidth + x] = .water }
-        }
-        world.economy.credit(100_000)
-        world.islands = IslandDetector.detectIslands(
-            width: world.mapWidth, height: world.mapHeight, terrain: world.terrainGrid,
-            mapHeightForClimate: world.mapHeight, seed: 11
-        )
-        world.seedUnlimitedTestInventory()
+        world = World.twoIslandsFixture()
         colonyPort = add(.port, at: Self.colonyPortSpot)
         if hasHomePort { homePort = add(.port, at: Self.homePortSpot) }
     }
@@ -37,13 +22,16 @@ struct TwoIslands {
         world.pendingCommands.append(.place(kind, at: anchor))
         _ = world.tick()
         guard let id = world.occupiedTiles[anchor] else { preconditionFailure("\(kind) at \(anchor) was refused") }
+        precondition(world.buildings[id]?.kind == kind, "\(anchor) was taken")
         world.buildings[id]?.state = .operational
         return id
     }
 
-    /// Roads along `y` from `xs`.
-    mutating func addRoad(_ xs: ClosedRange<Int>, y: Int) {
-        for x in xs { add(.road, at: TileCoordinate(x: x, y: y)) }
+    /// The road beside the colony port, which a 3 by 3 store at (4, 4) touches.
+    mutating func addPortRoad() {
+        for y in 4 ... 8 {
+            add(.road, at: TileCoordinate(x: 7, y: y))
+        }
     }
 
     @discardableResult
@@ -71,6 +59,8 @@ struct TwoIslands {
     }
 
     mutating func run(_ ticks: Int) {
-        for _ in 0 ..< ticks { _ = world.tick() }
+        for _ in 0 ..< ticks {
+            _ = world.tick()
+        }
     }
 }

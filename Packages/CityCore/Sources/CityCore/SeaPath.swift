@@ -64,7 +64,9 @@ extension World {
                 cost[next] = reached
                 previous[next] = current
                 let slot = reached + estimate(x + dx, y + dy) - least
-                while open.count <= slot { open.append([]) }
+                while open.count <= slot {
+                    open.append([])
+                }
                 open[slot].append(next)
             }
         }

@@ -97,6 +97,10 @@ public extension World {
             ship.state = .sailing
             return
         }
+        if route.isHomeRoute {
+            tickDockOnHomeRoute(&ship, route: route, stop: idx, portID: portID, events: &events)
+            return
+        }
         let actions = route.manifest[portID] ?? []
         // Drain the manifest until either it's exhausted or the current
         // action stalls. The same-docking-turn rule (spec scenario
@@ -218,7 +222,7 @@ public extension World {
     /// action). Returns `false` when the port's stock/free-capacity
     /// prevents any progress (the caller stalls or times out). At a
     /// rival's port the action is a trade (spec `rival-trade`).
-    private mutating func applyManifestAction(
+    internal mutating func applyManifestAction(
         _ action: ManifestAction,
         ship: inout Ship,
         portID: EntityID,

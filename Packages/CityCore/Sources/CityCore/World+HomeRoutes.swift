@@ -5,7 +5,8 @@ import Foundation
 public struct HomeOffer: Equatable, Sendable {
     public struct Item: Equatable, Sendable {
         public let good: Good
-        /// Units in the port and in the stores its roads reach.
+        /// Units in the port, and in the stores its roads reach beyond what
+        /// those keep for their houses.
         public let waiting: Int
     }
 
@@ -50,14 +51,16 @@ extension World {
             addHomeGood(good, to: route, from: id)
             return
         }
-        guard case let .success(passage) = homePassage(from: port), let ship = ships[passage.ship] else { return }
-        for stale in homeRoutes(from: id) { applyDeleteRoute(id: stale.id) }
+        guard case let .success((way, ship)) = homePassage(from: port) else { return }
+        for stale in homeRoutes(from: id) {
+            applyDeleteRoute(id: stale.id)
+        }
 
-        let between = passage.path.dropFirst().dropLast().map { Waypoint.sea(position: Fixed2D($0)) }
+        let between = way.path.dropFirst().dropLast().map { Waypoint.sea(position: Fixed2D($0)) }
         let route = Route(
             id: EntityID(raw: nextEntityRaw),
-            waypoints: [.port(id: id)] + between + [.port(id: passage.homePort)] + between.reversed(),
-            manifest: Self.homeManifest([good], from: id, to: passage.homePort, capacity: ship.shipClass.capacity),
+            waypoints: [.port(id: id)] + between + [.port(id: way.homePort)] + between.reversed(),
+            manifest: Self.homeManifest([good], from: id, to: way.homePort, capacity: ship.shipClass.capacity),
             speed: ship.shipClass.baseSpeed,
             state: .active,
             isHomeRoute: true
@@ -82,7 +85,7 @@ extension World {
     ) -> [PortID: [ManifestAction]] {
         [
             port: goods.map { .loadUpTo(good: $0, qty: capacity / goods.count) },
-            homePort: goods.map { .unloadUpTo(good: $0, qty: capacity) },
+            homePort: goods.map { .unloadUpTo(good: $0, qty: capacity) }
         ]
     }
 
@@ -102,9 +105,10 @@ extension World {
 
     private func homeGoods(at port: Building) -> [HomeOffer.Item] {
         var waiting: [Good: Int] = [:]
+        let reserves = hubReserves(service: hubService())
         for store in homeStores(of: port) {
             for good in Good.allCases {
-                let units = stockpiles[store.id]?.quantity(of: good) ?? 0
+                let units = spare(good, in: store.id, reserves: reserves)
                 if units > 0 { waiting[good, default: 0] += units }
             }
         }
@@ -114,12 +118,18 @@ extension World {
             guard let made = ProductionCatalog.recipe(for: building.kind)?.outputs,
                   islandFor(building: building, tileToIsland: map) == island
             else { continue }
-            for good in made.keys { waiting[good, default: 0] += 0 }
+            for good in made.keys {
+                waiting[good, default: 0] += 0
+            }
         }
         let chain = culture.luxuryChain
-        func rank(_ good: Good) -> Int { good == chain.raw ? 0 : good == chain.good ? 1 : 2 }
+        func rank(_ good: Good) -> Int {
+            good == chain.raw ? 0 : good == chain.good ? 1 : 2
+        }
         return Good.allCases.enumerated()
-            .compactMap { order, good in waiting[good].map { (key: (rank(good), -$0, order), item: HomeOffer.Item(good: good, waiting: $0)) } }
+            .compactMap { order, good in
+                waiting[good].map { (key: (rank(good), -$0, order), item: HomeOffer.Item(good: good, waiting: $0)) }
+            }
             .sorted { $0.key < $1.key }
             .map(\.item)
     }
@@ -137,30 +147,36 @@ extension World {
 
     // MARK: - The way home
 
-    private struct HomePassage {
+    private struct Crossing {
         let homePort: EntityID
         let path: [TileCoordinate]
-        let ship: EntityID
+        let length: Int64
     }
 
     /// The way to the home port with the shortest sea path, ties by lower ID,
     /// and the free ship of the lowest ID.
-    private func homePassage(from port: Building) -> Result<HomePassage, HomeOffer.Obstacle> {
+    private func homePassage(from port: Building) -> Result<(way: Crossing, ship: Ship), HomeOffer.Obstacle> {
         let map = tileToIslandMap()
         let home = homeIslandID(in: map)
         let homePorts = goodsBuffers(of: .player).filter {
             $0.kind == .port && $0.state == .operational && islandFor(building: $0, tileToIsland: map) == home
         }
         guard !homePorts.isEmpty else { return .failure(.noHomePort) }
-        var best: (port: EntityID, path: [TileCoordinate], length: Int64)?
-        for candidate in homePorts {
-            guard let from = port.shipAnchor, let to = candidate.shipAnchor, let path = seaPath(from: from, to: to) else { continue }
-            let length = zip(path, path.dropFirst()).reduce(Int64(0)) { $0 + Int64(Fixed2D($1.0).distance(to: Fixed2D($1.1)).raw) }
-            if best.map({ length < $0.length }) ?? true { best = (candidate.id, path, length) }
+        let crossings = homePorts.compactMap { crossing(from: port, to: $0) }
+        guard let best = crossings.min(by: { ($0.length, $0.homePort.raw) < ($1.length, $1.homePort.raw) }) else {
+            return .failure(.noSeaPath)
         }
-        guard let best else { return .failure(.noSeaPath) }
-        let free = ships.values.filter { $0.owner == .player && $0.state == .idle && $0.routeID == nil }
+        // A returning ship's route has ended.
+        let free = ships.values.filter { $0.owner == .player && ($0.state == .returning || ($0.state == .idle && $0.routeID == nil)) }
         guard let ship = free.min(by: { $0.id.raw < $1.id.raw }) else { return .failure(.noFreeShip) }
-        return .success(HomePassage(homePort: best.port, path: best.path, ship: ship.id))
+        return .success((best, ship))
+    }
+
+    private func crossing(from port: Building, to homePort: Building) -> Crossing? {
+        guard let from = port.shipAnchor, let to = homePort.shipAnchor, let path = seaPath(from: from, to: to) else { return nil }
+        let length = zip(path, path.dropFirst()).reduce(Int64(0)) { sum, leg in
+            sum + Int64(Fixed2D(leg.0).distance(to: Fixed2D(leg.1)).raw)
+        }
+        return Crossing(homePort: homePort.id, path: path, length: length)
     }
 }

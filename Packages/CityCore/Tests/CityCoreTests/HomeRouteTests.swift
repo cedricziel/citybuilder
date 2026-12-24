@@ -10,8 +10,7 @@ import Testing
 func scenarioAPortOffersWhatItsIslandHas() {
     var sea = TwoIslands()
     let store = sea.add(.warehouse, at: TileCoordinate(x: 4, y: 4))
-    sea.addRoad(4 ... 7, y: 6)
-    for y in 7 ... 8 { sea.add(.road, at: TileCoordinate(x: 7, y: y)) }
+    sea.addPortRoad()
     sea.addShip()
     sea.store(12, .hops, in: sea.colonyPort)
     sea.store(20, .wood, in: store)
@@ -52,7 +51,9 @@ func scenarioAHomePortOffersNothing() {
 func aPortSaysWhatElseStandsInTheWay() {
     var sea = TwoIslands()
     #expect(sea.world.homeOffer(from: sea.colonyPort).obstacle == .noFreeShip)
-    for y in 0 ..< sea.world.mapHeight { sea.world.terrainGrid[y * sea.world.mapWidth + 12] = .grass }
+    for y in 0 ..< sea.world.mapHeight {
+        sea.world.terrainGrid[y * sea.world.mapWidth + 12] = .grass
+    }
     #expect(sea.world.homeOffer(from: sea.colonyPort).obstacle == .noSeaPath)
 }
 
@@ -152,6 +153,22 @@ func scenarioNothingHappensWithoutAFreeShip() {
     #expect(sea.world == before)
 }
 
+@Test("scenario: a stopped ship is free at once")
+func scenarioAStoppedShipIsFreeAtOnce() throws {
+    var sea = TwoIslands()
+    let ship = sea.addShip()
+    sea.store(12, .hops, in: sea.colonyPort)
+    sea.bringHome(.hops)
+    let stopped = try #require(sea.world.routes.keys.first)
+    var events: [WorldEvent] = []
+    sea.world.apply(.deleteRoute(id: stopped), events: &events)
+    #expect(sea.world.ships[ship]?.state == .returning)
+    #expect(sea.world.homeOffer(from: sea.colonyPort).obstacle == nil)
+    sea.bringHome(.hops)
+    #expect(sea.world.ships[ship]?.routeID == sea.world.routes.keys.first)
+    #expect(sea.world.ships[ship]?.state == .sailing)
+}
+
 @Test("A good the port cannot offer changes nothing")
 func aGoodThePortCannotOfferChangesNothing() {
     var sea = TwoIslands()
@@ -171,7 +188,9 @@ func scenarioBringingHomeSurvivesASave() throws {
     var loaded = try JSONDecoder().decode(World.self, from: JSONEncoder().encode(sea.world))
     #expect(loaded == sea.world)
     sea.run(1000)
-    for _ in 0 ..< 1000 { _ = loaded.tick() }
+    for _ in 0 ..< 1000 {
+        _ = loaded.tick()
+    }
     #expect(loaded == sea.world)
 }
 
