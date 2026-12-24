@@ -144,28 +144,40 @@ struct TightLabelBudgetTests {
             let chips = spec.materialCost.values.reduce(-spacing) {
                 $0 + spacing + GoodChipView.iconWidth + GoodChipView.iconGap + Self.width(of: "999999/\($1)", in: count)
             }
-            // Beside the undo button's reserve too, where the choice of rows may not cost the name a point.
-            for reserve in [CGFloat(0), UndoPillView.reservedWidth] {
-                let plan = ToolStripArrangement.plan(
-                    available: Self.toolStripContent, title: title, hint: 250,
-                    chips: chips, reservedTrailing: reserve
-                )
-                #expect(plan.textWidth >= title, "\(kind) in \(language): \(title) points in \(plan.textWidth)")
-                if plan.isStacked { #expect(chips <= Self.toolStripContent, "\(kind): chips \(chips) points wide") }
-            }
+            let plan = ToolStripArrangement.plan(available: Self.toolStripContent, title: title, hint: 250, chips: chips)
+            #expect(plan.textWidth >= title, "\(kind) in \(language): \(title) points in \(plan.textWidth)")
+            if plan.isStacked { #expect(chips <= Self.toolStripContent, "\(kind): chips \(chips) points wide") }
         }
     }
 
-    @Test("one short chip stays beside the name, two take their own row, and the undo button's room counts")
+    @Test("one short chip stays beside the name, two take their own row")
     func stripRows() {
-        func plan(available: CGFloat, chips: CGFloat, reserve: CGFloat = 0) -> ToolStripArrangement.Plan {
-            ToolStripArrangement.plan(available: available, title: 85, hint: 80, chips: chips, reservedTrailing: reserve)
+        func plan(chips: CGFloat) -> ToolStripArrangement.Plan {
+            ToolStripArrangement.plan(available: 343, title: 85, hint: 80, chips: chips)
         }
-        #expect(!plan(available: 343, chips: 78).isStacked)
-        #expect(plan(available: 343, chips: 166).isStacked)
-        #expect(!plan(available: 427, chips: 78).isStacked)
-        #expect(plan(available: 427, chips: 78, reserve: UndoPillView.reservedWidth).isStacked)
+        #expect(!plan(chips: 78).isStacked)
+        #expect(plan(chips: 166).isStacked)
     }
+
+    #if canImport(AppKit)
+    @Test("scenario: one material stays on one row on a small iPhone held sideways", arguments: [Language.de, .en])
+    func oneMaterialKeepsOneRowSideways(language: Language) {
+        // The minimap is off by default on iPhone.
+        let row = LandscapePhone.se.rowWidth
+        let strip = row - StripAndUndoLayout.slot(beside: row) - StripAndUndoLayout.spacing
+        let content = strip - ToolStripArrangement.leading - ToolStripArrangement.trailing
+        for kind in BuildPalette.kinds {
+            let spec = BuildingCatalog.spec(for: kind)
+            guard spec.materialCost.count == 1, let count = spec.materialCost.values.first else { continue }
+            let title = Self.width(of: GameText.string(kind.nameKey, in: language), in: Font.subheadline.platformFont)
+                + Self.width(of: " · $\(spec.cost)", in: Font.price.platformFont)
+            let chip = GoodChipView.iconWidth + GoodChipView.iconGap
+                + Self.width(of: "999999/\(count)", in: Font.chipCount.platformFont)
+            let plan = ToolStripArrangement.plan(available: content, title: title, hint: 250, chips: chip)
+            #expect(!plan.isStacked, "\(kind) in \(language): \(title) points in \(content)")
+        }
+    }
+    #endif
 
     @Test("scenario: tight labels fit in German", arguments: labels)
     func germanFits(_ label: TightLabel) {

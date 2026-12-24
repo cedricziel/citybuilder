@@ -217,13 +217,7 @@ extension CityRootView {
                 drawerOpen: session.buildRail.openDrawer != nil, isPhone: layout.isPhone,
                 showsGuide: session.firstStepsGuide != nil
             ) {
-                // In landscape the undo button joins the strip's row, and the strip must not change rows when it does.
-                ToolStripView(
-                    session: session, idiom: layout.idiom,
-                    reservedTrailing: layout.isPhone && layout.placement == .leftRail && session.visibleUndoPill == nil
-                        ? UndoPillView.reservedWidth : 0
-                )
-                .frame(minWidth: session.stripWidthBesideUndoPill)
+                ToolStripView(session: session, idiom: layout.idiom)
             }
         }
         .panelAnimation(value: session.routeBanner != nil)
@@ -252,9 +246,11 @@ extension CityRootView {
                 // The minimap shares the bottom row, so the tool strip and
                 // the rejection banner stay left of it.
                 HStack(alignment: .bottom, spacing: 8) {
-                    bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
+                    StripAndUndoLayout(reservesSlot: session.reservesUndoSlot) {
+                        bottomStack(layout: layout).measuringPlacementControls()
+                        if layout.isPhone { UndoPillView(session: session) }
+                    }
                     if layout.isPhone {
-                        UndoPillView(session: session)
                         StocksPanelView(session: session, layout: layout).padding(.top, topBand)
                     }
                     if !Self.minimapYields(to: session.phonePanel, layout: layout) {

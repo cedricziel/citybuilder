@@ -78,12 +78,6 @@ struct UndoPillContent: View {
 /// "House built · $50 [Undo]" above the iPhone's tray, or as much of it as
 /// there is room for. Spec: `platform-shells` / Undo after placing.
 struct UndoPillView: View {
-    /// The room the tool strip leaves for the pill in an iPhone's landscape row.
-    static let reservedWidth: CGFloat = 150
-
-    /// What the tool strip keeps beside the pill, enough for its hint on two lines.
-    static let stripWidth: CGFloat = 220
-
     let session: GameSession
     var fonts = UndoPillFonts()
 
@@ -99,8 +93,6 @@ struct UndoPillView: View {
             .hudChromeTypeSize()
             .measuringHUDPanel()
             .panelTransition(.rise)
-            // Sized before the tool strip, which would otherwise split the row with it.
-            .layoutPriority(1)
         }
     }
 

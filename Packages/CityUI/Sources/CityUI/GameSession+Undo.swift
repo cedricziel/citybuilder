@@ -58,9 +58,12 @@ extension GameSession {
         return undoPill
     }
 
-    /// The tool strip's least width while the pill shares its row.
-    var stripWidthBesideUndoPill: CGFloat? {
-        visibleUndoPill != nil && selectedTool != .inspect ? UndoPillView.stripWidth : nil
+    /// Whether the landscape row keeps a place for the pill beside the tool strip,
+    /// shown or not: the strip is up and a placement can offer an undo.
+    var reservesUndoSlot: Bool {
+        showsPhonePanels && selectedTool != .inspect && phonePanel != .stocks && BuildTrayLayout.showsToolStrip(
+            drawerOpen: buildRail.openDrawer != nil, isPhone: true, showsGuide: firstStepsGuide != nil
+        )
     }
 
     /// Marks the player's next placements as one step.

@@ -98,13 +98,11 @@ public extension GameSession {
 struct ToolStripView: View {
     let session: GameSession
     let idiom: HUDIdiom
-    /// What the undo button will take beside the strip once it shows.
-    var reservedTrailing: CGFloat = 0
 
     var body: some View {
         let tool = session.selectedTool
         if tool != .inspect {
-            ToolStripLayout(reservedTrailing: reservedTrailing) {
+            ToolStripLayout {
                 Color.clear
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: HUDMetrics.cornerRadius, style: .continuous))
                     .toolStripPart(.background)

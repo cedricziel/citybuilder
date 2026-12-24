@@ -36,23 +36,49 @@ private let phoneFonts = UndoPillFonts(
     title: .system(size: 15, weight: .semibold), action: .system(size: 13, weight: .semibold)
 )
 
-/// Keeps the width the stand-in for the tool strip was given.
-private final class Width {
-    var value: CGFloat = 0
+/// Where each thing of the row ends up.
+private final class Frames {
+    var frames: [String: CGRect] = [:]
 
-    func record(_ width: CGFloat) -> Color {
-        value = width
+    func record(_ name: String, _ proxy: GeometryProxy) -> Color {
+        frames[name] = proxy.frame(in: .named("row"))
         return .clear
     }
+}
+
+/// The bottom row as `CityRootView` lays it out: the tool strip and the
+/// pill's slot, then the minimap when shown. Gives each one's frame.
+@MainActor
+func landscapeRow(
+    _ session: GameSession, width: CGFloat, minimap: CGFloat?, strip: some View, fonts: UndoPillFonts = UndoPillFonts()
+) -> [String: CGRect] {
+    let frames = Frames()
+    let row = HStack(alignment: .bottom, spacing: 8) {
+        StripAndUndoLayout(reservesSlot: session.reservesUndoSlot) {
+            strip.background(GeometryReader { frames.record("strip", $0) })
+            UndoPillView(session: session, fonts: fonts)
+                .background(GeometryReader { frames.record("pill", $0) })
+        }
+        if let minimap {
+            Color.clear.frame(width: minimap, height: 80)
+                .background(GeometryReader { frames.record("minimap", $0) })
+        }
+    }
+    .frame(width: width)
+    .coordinateSpace(name: "row")
+    _ = ImageRenderer(content: row).cgImage
+    return frames.frames
 }
 
 struct PillCase: CustomTestStringConvertible, Sendable {
     let language: Language
     let phone: LandscapePhone
     let tier: UndoPillTier
+    /// Off by default on iPhone; on, it leaves the pill its narrowest slot.
+    var minimap = false
 
     var testDescription: String {
-        "\(language.rawValue), \(phone.name): \(tier)"
+        "\(language.rawValue), \(phone.name)\(minimap ? ", minimap" : ""): \(tier)"
     }
 }
 
@@ -89,24 +115,12 @@ private func placedHut() -> GameSession {
     return session
 }
 
-/// What the pill takes of the bottom row as `CityRootView` lays it out: the
-/// tool strip, the pill, then the minimap.
 @MainActor
-private func pillWidth(_ session: GameSession, on phone: LandscapePhone) -> CGFloat {
-    let minimap = MinimapLayout.cardSize(for: phone.layout).width
-    let strip = Width()
-    let row = HStack(alignment: .bottom, spacing: 8) {
-        GeometryReader { proxy in
-            strip.record(proxy.size.width)
-        }
-        .frame(minWidth: session.stripWidthBesideUndoPill, maxWidth: .infinity)
-        .frame(height: 48)
-        UndoPillView(session: session, fonts: phoneFonts)
-        Color.clear.frame(width: minimap, height: 80)
-    }
-    .frame(width: phone.rowWidth)
-    _ = ImageRenderer(content: row).cgImage
-    return phone.rowWidth - strip.value - minimap - 16
+private func pillWidth(_ session: GameSession, on phone: LandscapePhone, minimap: Bool) -> CGFloat {
+    landscapeRow(
+        session, width: phone.rowWidth, minimap: minimap ? MinimapLayout.cardSize(for: phone.layout).width : nil,
+        strip: Color.clear.frame(height: 48), fonts: phoneFonts
+    )["pill"]?.width ?? 0
 }
 
 @MainActor
@@ -121,7 +135,9 @@ private let roadCases = [
     PillCase(language: .de, phone: .iPhone17, tier: .short),
     PillCase(language: .de, phone: .se, tier: .compact),
     PillCase(language: .en, phone: .iPhone17, tier: .full),
-    PillCase(language: .en, phone: .se, tier: .short)
+    PillCase(language: .en, phone: .se, tier: .short),
+    PillCase(language: .de, phone: .iPhone17, tier: .compact, minimap: true),
+    PillCase(language: .en, phone: .iPhone17, tier: .compact, minimap: true)
 ]
 
 @MainActor
@@ -130,15 +146,17 @@ func aNarrowPillShortensItsText(_ test: PillCase) throws {
     try Language.$scoped.withValue(test.language) {
         let session = swipedRoad()
         let expected = try width(of: test.tier, for: session)
-        #expect(abs(pillWidth(session, on: test.phone) - expected) < 1)
+        #expect(abs(pillWidth(session, on: test.phone, minimap: test.minimap) - expected) < 1)
     }
 }
 
 private let hutCases = [
-    PillCase(language: .de, phone: .iPhone17, tier: .compact),
+    PillCase(language: .de, phone: .iPhone17, tier: .full),
     PillCase(language: .de, phone: .se, tier: .compact),
     PillCase(language: .en, phone: .iPhone17, tier: .full),
-    PillCase(language: .en, phone: .se, tier: .compact)
+    PillCase(language: .en, phone: .se, tier: .compact),
+    PillCase(language: .de, phone: .se, tier: .compact, minimap: true),
+    PillCase(language: .en, phone: .iPhone17, tier: .compact, minimap: true)
 ]
 
 @MainActor
@@ -147,7 +165,7 @@ func aSingleBuildingHasNoCountToDrop(_ test: PillCase) throws {
     try Language.$scoped.withValue(test.language) {
         let session = placedHut()
         let expected = try width(of: test.tier, for: session)
-        #expect(abs(pillWidth(session, on: test.phone) - expected) < 1)
+        #expect(abs(pillWidth(session, on: test.phone, minimap: test.minimap) - expected) < 1)
     }
 }
 
@@ -159,7 +177,7 @@ func aWaitingPillShortensToo(language: Language) throws {
         session.isPaused = true
         session.undoLastPlacement()
         let expected = try width(of: .compact, for: session)
-        #expect(abs(pillWidth(session, on: .se) - expected) < 1)
+        #expect(abs(pillWidth(session, on: .se, minimap: true) - expected) < 1)
         #expect(expected <= 199)
     }
 }

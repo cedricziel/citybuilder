@@ -23,14 +23,10 @@ enum ToolStripArrangement {
     ///   - available: the strip's width less its padding.
     ///   - chips: the width the chips need with a six-digit stock, so that a stock
     ///     gaining a digit neither adds a row nor rewraps the hint; nil without materials.
-    ///   - reservedTrailing: what the undo button will take beside the strip once it shows.
-    static func plan(
-        available: CGFloat, title: CGFloat, hint: CGFloat,
-        chips: CGFloat?, reservedTrailing: CGFloat = 0
-    ) -> Plan {
+    static func plan(available: CGFloat, title: CGFloat, hint: CGFloat, chips: CGFloat?) -> Plan {
         let base = artWidth + cancelWidth + 2 * spacing
         var isStacked = false
-        var room = available - reservedTrailing - base
+        var room = available - base
         if let chips {
             let besideChips = room - 2 * spacing - separatorWidth - chips
             isStacked = besideChips < max(title, minimumText)
@@ -58,8 +54,6 @@ extension View {
 /// whole width it is offered and draws its glass around the content, so the
 /// choice depends on that width and not on how much of it was used last time.
 struct ToolStripLayout: Layout {
-    var reservedTrailing: CGFloat = 0
-
     private static let vertical: CGFloat = 6
     private static let rowGap: CGFloat = 4
 
@@ -93,7 +87,7 @@ struct ToolStripLayout: Layout {
         let available = width.map { $0 - padding } ?? .infinity
         let plan = ToolStripArrangement.plan(
             available: available, title: title.width.rounded(.up), hint: hintIdeal.rounded(.up),
-            chips: chips.map { max($0.width, reserved) }, reservedTrailing: reservedTrailing
+            chips: chips.map { max($0.width, reserved) }
         )
         let hint = part(.hint, of: subviews)?.sizeThatFits(ProposedViewSize(width: plan.textWidth, height: nil)) ?? .zero
         let chipsSize = chips ?? .zero
