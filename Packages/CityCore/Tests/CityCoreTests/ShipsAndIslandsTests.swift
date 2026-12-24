@@ -159,7 +159,7 @@ func scenarioAShipSaysWhatItDoes() throws {
         _ = sea.world.tick()
     }
     let trip: [ShipErrand] = [
-        .sailing(from: sea.home, to: sea.colony, route: route), .inPort(on: sea.colony, route: route),
+        .sailing(from: nil, to: sea.colony, route: route), .inPort(on: sea.colony, route: route),
         .sailing(from: sea.colony, to: sea.home, route: route), .inPort(on: sea.home, route: route)
     ]
     #expect(Array(seen.prefix(5)) == trip + [trip[0]])
@@ -172,7 +172,17 @@ func pausedRouteKeepsTheErrand() throws {
     sea.world.pendingCommands.append(.setRoutePaused(id: route, paused: true))
     sea.run(5)
     #expect(sea.world.routes[route]?.state == .paused)
-    #expect(sea.world.shipErrands[ship] == .sailing(from: sea.home, to: sea.colony, route: route))
+    #expect(sea.world.shipErrands[ship] == .sailing(from: nil, to: sea.colony, route: route))
+}
+
+@Test("A ship that gets a route with cargo on board names no port it never left")
+func aLoadedShipOnANewRouteNamesNoOrigin() throws {
+    var sea = TwoIslands.islandGame()
+    let ship = sea.addShip(cargo: [.wood: 5])
+    sea.store(40, .hops, in: sea.colonyPort)
+    sea.bringHome(.hops)
+    let route = try #require(sea.world.routes.keys.first)
+    #expect(sea.world.shipErrands[ship] == .sailing(from: nil, to: sea.colony, route: route))
 }
 
 @Test("A ship turns back when its route is deleted, breaks or has no port left")

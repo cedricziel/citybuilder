@@ -96,9 +96,8 @@ extension GameSession {
     /// Records that the build bar and the placement bar changed places.
     func noteBarSwap(wasUp: Bool) {
         if wasUp != showsPendingBar {
-            hud.swapShieldsScreen = false
             let now = Date()
-            hud.barsSwappedAt = now
+            hud.noteSwap(at: now)
             if showsPendingBar {
                 // The bar is back, and its own buttons must work.
                 hud.spotShield = BarSpotShield()

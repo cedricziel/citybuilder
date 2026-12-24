@@ -218,7 +218,7 @@ enum Fixtures {
             "name": "Salting", "prerequisites": "[scholarship]", "era": "medieval",
             "eraGate": "{ tier: citizens, residents: 1 }"
         ],
-        "Age": ["name": "Bronze", "orderEvery": "3"],
+        "Age": ["name": "Bronze", "orderEvery": "3", "luxuryImport": "{ limit: 3, price: 200 }"],
         "Tier": ["declineGrace": "3"],
         "Order": ["minAge": "medieval", "favour": "3", "penalty": "1"],
         "Event": ["minAge": "medieval", "enabled": "false", "firstYear": "4"],

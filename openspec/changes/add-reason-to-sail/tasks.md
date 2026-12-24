@@ -98,13 +98,13 @@ Boards: `p1-list`, `p1-lrun`, `l-list`, `s-list`.
 
 ## 7. PR 7 — The import and a house's first luxury (about 200 lines)
 
-Changed: `TownMarket.swift`, `World+Market.swift`, `World+Population.swift`, `TownMarketUI.swift`, `packs/core.yaml`.
+Changed: `TownMarket.swift`, `World+Market.swift`, `World+Population.swift`, `TownMarketUI.swift`, `packs/ages.yaml` and the generator's model of an age.
 
-- [ ] 7.1 Tests-first: translate every scenario of "Luxury import", "Market prices" and "A house moves up with its first luxury" into failing tests, except the scripted player's, which section 8 owns. Verify: they fail.
-- [ ] 7.2 Implement to green: the limits in force for the player (the pack's, or the import's by age) and the import price, used by the quotes, the limit left and the trade. `MarketLedger.left` takes the limit.
-- [ ] 7.3 Implement to green: a house takes its first unit from the hub as it moves up. Verify: "Other games let every ready house move up" and 1.1 are green.
+- [x] 7.1 Tests-first: translate every scenario of "Luxury import", "Market prices" and "A house moves up with its first luxury" into failing tests, except the scripted player's, which section 8 owns. Verify: they fail.
+- [x] 7.2 Implement to green: `marketQuote(_:)` alone decides the prices and the limits in force for the player (the pack's, or the import's by age). The quotes carry the limits, and the limit left and the trade read them there. A world without an island game quotes as before.
+- [x] 7.3 Implement to green: a house takes its first unit from the hub as it moves up. Verify: "Other games let every ready house move up" and 1.1 are green.
 - [ ] 7.4 The market section shows Buy for the luxury with no change to its layout. Verify: a view-model test, and a shot in the PR.
-- [ ] 7.5 Refactor under a green bar, and verify that `make test-scenarios` is clean.
+- [x] 7.5 Refactor under a green bar, and verify that `make test-scenarios` is clean.
 
 ## 8. PR 8 — A scripted player that sails (tests only)
 
@@ -115,16 +115,16 @@ Changed: `PlayerBot+MidGame.swift` and its sweeps. It proves the balance before 
 - [ ] 8.3 Run the pacing sweep for Easy, Normal and Hard, 10 seeds each: single island (must be equal to `main`), island game never sailing, island game sailing. Verify: the table is in the PR. On Normal, with the import held at 3, the sailing player holds on average at least 1.5 times the merchants of the one who never sails, from year 6 to 8. With the import by age, both have 40 and 60 merchants at once on every seed within 15 years. The sailing player failed the first of these on 2 of 5 seeds in the design's runs, so find out why first (design, Risks). If the first-luxury rule holds the sailor back, change the rule, not the gate.
 - [ ] 8.4 Check on every seed that the sailing player is never worse off than the one who only buys: no gate opens later by more than a year, and the average of merchants from year 6 to 8 is no lower. Verify: a test in the slow suite.
 - [ ] 8.5 Report the market taps a minute at 1× of the player who only buys, for each age, with the buttons the market has. If 24 a season is a chore, propose a standing order for the import, not a smaller amount.
-- [ ] 8.6 If a line fails, change the numbers in `packs/core.yaml` in this PR, and say so in the table.
+- [ ] 8.6 If a line fails, change the numbers in `packs/ages.yaml` in this PR, and say so in the table.
 
 ## 9. PR 9 — New Game offers Islands (about 120 lines)
 
-Board: `p1-new`. From here on players can start an island game. The dialog still opens on "One island".
+Boards: `p1-new` for the dialog; `p1-tile`, `s-tile` and `p1-ways` for the garden's tile. From here on players can start an island game. The dialog still opens on "One island".
 
 **Saves count from here on.** Until this section, `IslandGame` may gain a field without a default, because no player has such a save. Once this section ships, every new field needs a default for saves without it, and a test that loads one.
 
 - [ ] 9.1 Tests-first: translate the scenarios of "New Game offers rival towns" except "A new game opens on Islands", and "The tile says where" and "Other games keep the price", into failing tests. Verify: they fail.
-- [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony.
+- [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony ("On Kelpwall", "Auf Kelpwall") as plain text on the line where a locked tile names its technology, without the price's dark label. It keeps its colours, has no lock and can be picked. A long name shrinks to fit.
 - [ ] 9.3 Strings in both languages. `design/web`: `NewGameDialog`, `BuildTray`. Verify: as in 4.5 and 4.6.
 - [ ] 9.4 Run `playtests/2026-12-24-reason-to-sail-script.md` with the newcomer and the trader. Verify: the reports are in `playtests/`, and the orchestrator decides what to change before section 10.
 
@@ -132,7 +132,7 @@ Board: `p1-new`. From here on players can start an island game. The dialog still
 
 Starts only when the gate in design "Performance" is met and the owner agrees.
 
-- [ ] 10.1 Performance readings from a Mac and the owner's iPhone are in the PR body — DEFERRED (requires an iPhone)
+- [ ] 10.1 The gate is met: the readings from the owner's iPhone, on a release that holds #499 and #545, are in the PR body — DEFERRED (requires an iPhone). Readings from before those two fixes don't count.
 - [ ] 10.2 Tests-first: "A new game opens on Islands". Implement to green: the dialog's default and `cancel()`.
 - [ ] 10.3 Run the playtest script with five fresh testers, on the default. Verify: at least four have a working route within an hour and can say why.
 
