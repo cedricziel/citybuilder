@@ -118,3 +118,11 @@ func voiceOverIsNotHeldBack() {
     session.tapThumbBar(.done, holdsEarlyTaps: false)
     #expect(session.buildRail.openDrawer == nil)
 }
+
+@Test("the first hint names Build on iPhone")
+func firstHintNamesBuild() {
+    let phone = CoachmarkLayout.hintKey(idiom: .phone)
+    #expect(GameText.string(phone) == "Tap Build and pick a house.")
+    #expect(GameText.string(phone, in: .de) == "Tippe auf „Bauen“ und wähle ein Haus.")
+    #expect(GameText.string(CoachmarkLayout.hintKey(idiom: .pad)) == "Long-press a tile to build")
+}

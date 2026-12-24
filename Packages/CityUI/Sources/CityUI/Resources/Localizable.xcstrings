@@ -12654,6 +12654,24 @@
         }
       }
     },
+    "touch.buildHint" : {
+      "comment" : "First-time hint on iPhone. Names the thumb bar's Build button (thumbBar.build).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf „Bauen“ und wähle ein Haus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Build and pick a house."
+          }
+        }
+      }
+    },
     "touch.chooseBuilding" : {
       "comment" : "VoiceOver action on the placement bar: opens the build tray to pick another building.",
       "extractionState" : "manual",
