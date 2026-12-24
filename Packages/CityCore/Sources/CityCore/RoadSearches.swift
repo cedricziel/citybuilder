@@ -19,8 +19,9 @@ final class RoadSearches: @unchecked Sendable {
     }
 
     /// Paths kept at most, then it starts over. Carriers that turn round
-    /// anywhere on the road would otherwise add up without a bound.
-    static let pathLimit = 4096
+    /// anywhere on the road would otherwise add up without a bound. A town
+    /// with 1,200 roads keeps about 900 paths, under 1 MB.
+    static let pathLimit = 2048
 
     private let lock = NSLock()
     private var paths: [Trip: [TileCoordinate]?] = [:]

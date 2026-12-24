@@ -31,6 +31,7 @@ func scenarioCacheInvalidatedOnRoadChange() {
     #expect(graph.shortestPath(from: tile(0, 0), to: tile(6, 0))?.count == 9)
     #expect(graph.reach(from: [tile(0, 0)], upTo: 9)[tile(6, 0)] == 8)
 
+    // The missing path is kept as well, and forgotten once a road joins the ends.
     graph.removeRoad(at: tile(3, 1))
     #expect(graph.shortestPath(from: tile(0, 0), to: tile(6, 0)) == nil)
     #expect(graph.reach(from: [tile(0, 0)], upTo: 9)[tile(6, 0)] == nil)
@@ -55,11 +56,12 @@ func theSameSearchRunsOnceWhileTheRoadsStayAsTheyAre() {
     #expect(graph.searches.runs == 4)
 }
 
-@Test("a copy whose roads change keeps its searches to itself")
-func aCopyWhoseRoadsChangeKeepsItsSearchesToItself() {
+@Test("a copy shares what is kept until its own roads change")
+func aCopySharesWhatIsKeptUntilItsOwnRoadsChange() {
     let graph = ladder()
     #expect(graph.shortestPath(from: tile(0, 0), to: tile(6, 0))?.count == 7)
     var copy = graph
+    #expect(copy.searches === graph.searches)
     copy.removeRoad(at: tile(3, 0))
     #expect(copy.shortestPath(from: tile(0, 0), to: tile(6, 0))?.count == 9)
     #expect(graph.shortestPath(from: tile(0, 0), to: tile(6, 0))?.count == 7)
