@@ -52,6 +52,12 @@ extension World {
     /// Grass tiles the grove's clearing adds at most: a site with fewer
     /// than 150 − 4 grass cannot qualify, so its grove is not tried.
     static let groveClearing = 4
+    /// Most road tiles from an island game's home road ring to a tile
+    /// beside a port site.
+    static let homePortRoadReach = 10
+    /// How far inland of the water the home town center of an island game
+    /// aims.
+    static let coastTargetDepth = 9
 
     /// The anchor that would centre a 3×3 town center on the island's
     /// bounding box.
@@ -111,32 +117,122 @@ extension World {
     }
 
     /// Where world generation puts the island's town center, and which
-    /// rule chose it (design D1, D2, D4). Nil when no 3×3 land fits.
-    func townCenterSite(on island: Island, tileToIsland: [TileCoordinate: IslandID]) -> StartSite? {
+    /// rule chose it (design D1, D2, D4). Nil when no 3×3 land fits. An
+    /// island game passes its `colony`, which its home town center looks
+    /// toward.
+    func townCenterSite(
+        on island: Island, tileToIsland: [TileCoordinate: IslandID], colony: Island? = nil
+    ) -> StartSite? {
         let footprint = BuildingCatalog.spec(for: .townCenter).footprint
         let maxX = island.bounds.maxX - footprint.width + 1
         let maxY = island.bounds.maxY - footprint.height + 1
         guard island.bounds.minX <= maxX, island.bounds.minY <= maxY else { return nil }
-        let candidates = Self.candidates(
-            around: Self.startTarget(of: island), xs: island.bounds.minX ... maxX, ys: island.bounds.minY ... maxY
-        )
+        let xs = island.bounds.minX ... maxX, ys = island.bounds.minY ... maxY
+        let facing = island.id == homeIslandID(in: tileToIsland) ? colony : nil
+        if let facing, let anchor = coastSite(on: island, facing: facing, xs: xs, ys: ys, tileToIsland: tileToIsland) {
+            return StartSite(anchor: anchor, rule: .fair)
+        }
+        let candidates = Self.candidates(around: Self.startTarget(of: island), xs: xs, ys: ys)
         var grassiest: (anchor: TileCoordinate, grass: Int)?
         for anchor in candidates where ringSquareIsFreeGrass(anchor, island: island.id, tileToIsland: tileToIsland) {
-            let (xs, ys) = startBounds(ofTownCenterAt: anchor)
-            let land = landCounts(xs: xs, ys: ys)
-            let roomy = land.mountain * 4 <= land.tiles && land.grass + Self.groveClearing >= StartArea.minimumGrass
-            let grassLeft = roomy
-                ? grassAfterGrove(besideTownCenterAt: anchor, island: island.id, tileToIsland: tileToIsland) : 0
-            if grassLeft >= StartArea.minimumGrass { return StartSite(anchor: anchor, rule: .fair) }
+            let (areaXs, areaYs) = startBounds(ofTownCenterAt: anchor)
+            let land = landCounts(xs: areaXs, ys: areaYs)
+            if qualifies(anchor, land: land, island: island.id, tileToIsland: tileToIsland) {
+                return StartSite(anchor: anchor, rule: .fair)
+            }
             if land.grass > grassiest?.grass ?? -1 { grassiest = (anchor, land.grass) }
         }
         if let grassiest { return StartSite(anchor: grassiest.anchor, rule: .grassiest) }
-        let landSite = candidates.first { anchor in
-            footprint.tiles(anchor: anchor).allSatisfy {
-                tileToIsland[$0] == island.id && occupiedTiles[$0] == nil
+        let landSite = candidates.first { isFreeFootprint($0, island: island.id, tileToIsland: tileToIsland) }
+        return landSite.map { StartSite(anchor: $0, rule: .anyLand) }
+    }
+
+    private func isFreeFootprint(_ anchor: TileCoordinate, island: IslandID, tileToIsland: [TileCoordinate: IslandID]) -> Bool {
+        BuildingCatalog.spec(for: .townCenter).footprint.tiles(anchor: anchor).allSatisfy {
+            tileToIsland[$0] == island && occupiedTiles[$0] == nil
+        }
+    }
+
+    /// Whether `townCenterSite` would find any site on `island`: every one
+    /// of its rules needs a free 3×3 footprint.
+    func fitsTownCenter(on island: Island, tileToIsland: [TileCoordinate: IslandID]) -> Bool {
+        islandTiles(of: island, tileToIsland: tileToIsland)
+            .contains { isFreeFootprint($0, island: island.id, tileToIsland: tileToIsland) }
+    }
+
+    /// Grass and mountain alone rule most sites out before the grove is tried.
+    private func isRoomy(_ land: StartArea) -> Bool {
+        land.mountain * 4 <= land.tiles && land.grass + Self.groveClearing >= StartArea.minimumGrass
+    }
+
+    /// Whether a town center at `anchor`, its 5×5 square free grass, has
+    /// the room a fair start needs. `land` counts its start area.
+    private func qualifies(
+        _ anchor: TileCoordinate, land: StartArea, island: IslandID, tileToIsland: [TileCoordinate: IslandID]
+    ) -> Bool {
+        isRoomy(land)
+            && grassAfterGrove(besideTownCenterAt: anchor, island: island, tileToIsland: tileToIsland) >= StartArea.minimumGrass
+    }
+
+    /// The qualifying anchor nearest the coast target from which a road
+    /// reaches a port site. Spec: `world-terrain` / Home town near the
+    /// coast.
+    private func coastSite(
+        on island: Island, facing colony: Island, xs: ClosedRange<Int>, ys: ClosedRange<Int>,
+        tileToIsland: [TileCoordinate: IslandID]
+    ) -> TileCoordinate? {
+        guard let target = coastTarget(of: island, facing: colony) else { return nil }
+        let ports = portSites(on: island, tileToIsland: tileToIsland)
+        guard !ports.isEmpty else { return nil }
+        return Self.candidates(around: target, xs: xs, ys: ys).first { anchor in
+            guard ringSquareIsFreeGrass(anchor, island: island.id, tileToIsland: tileToIsland) else { return false }
+            let (areaXs, areaYs) = startBounds(ofTownCenterAt: anchor)
+            let land = landCounts(xs: areaXs, ys: areaYs)
+            guard isRoomy(land) else { return false }
+            let roads = roadSteps(
+                fromRingOf: anchor, island: island.id, tileToIsland: tileToIsland, reach: Self.homePortRoadReach
+            )
+            let ring = Set(Self.ringSquare(of: anchor))
+            // A port that would stand on the town or its ring is no port.
+            let served = ports.contains { port in
+                port.doors.contains { roads[$0] != nil } && ring.isDisjoint(with: port.tiles)
+            }
+            return served && qualifies(anchor, land: land, island: island.id, tileToIsland: tileToIsland)
+        }
+    }
+
+    /// The tile `coastTargetDepth` inland of the first water on the
+    /// straight line from the home island's centre target to the colony's.
+    private func coastTarget(of home: Island, facing colony: Island) -> TileCoordinate? {
+        let from = Self.startTarget(of: home), to = Self.startTarget(of: colony)
+        let length = max(abs(to.x - from.x), abs(to.y - from.y), 1)
+        func point(_ step: Int) -> TileCoordinate {
+            TileCoordinate(x: from.x + (to.x - from.x) * step / length, y: from.y + (to.y - from.y) * step / length)
+        }
+        let shore = (0 ... length).first { terrain(at: point($0)) == .water }
+        return shore.map { point(max(0, $0 - Self.coastTargetDepth)) }
+    }
+
+    /// Every free port site of `island`: its footprint, and the tiles
+    /// beside its land where a road serves it.
+    private func portSites(
+        on island: Island, tileToIsland: [TileCoordinate: IslandID]
+    ) -> [(tiles: [TileCoordinate], doors: [TileCoordinate])] {
+        var probe = self
+        probe.research.markResearched(.seafaring)
+        let footprint = BuildingCatalog.spec(for: .port).footprint
+        let bounds = island.bounds
+        return (bounds.minY - footprint.height + 1 ... bounds.maxY).flatMap { y in
+            (bounds.minX - footprint.width + 1 ... bounds.maxX).compactMap { x in
+                let anchor = TileCoordinate(x: x, y: y)
+                guard probe.siteRejection(.port, at: anchor, for: .player, tileToIsland: tileToIsland) == nil else { return nil }
+                let tiles = footprint.tiles(anchor: anchor)
+                let land = tiles.filter { tileToIsland[$0] == island.id }
+                let doors = land.flatMap { Self.sideNeighbours(of: Footprint(width: 1, height: 1), at: $0) }
+                    .filter { !tiles.contains($0) }
+                return land.isEmpty ? nil : (tiles, doors)
             }
         }
-        return landSite.map { StartSite(anchor: $0, rule: .anyLand) }
     }
 
     /// Grass in the start area once the grove for a town center at
@@ -298,9 +394,10 @@ extension World {
     }
 
     /// Road tiles from the town center's road ring, by land on its island: 0 for a ring tile, n for a
-    /// tile n steps beyond it, up to `starterMineRoadReach`. Roads may cross forest and mountain.
+    /// tile n steps beyond it, up to `reach`. Roads may cross forest and mountain.
     func roadSteps(
-        fromRingOf anchor: TileCoordinate, island: IslandID, tileToIsland: [TileCoordinate: IslandID]
+        fromRingOf anchor: TileCoordinate, island: IslandID, tileToIsland: [TileCoordinate: IslandID],
+        reach: Int = World.starterMineRoadReach
     ) -> [TileCoordinate: Int] {
         var steps: [TileCoordinate: Int] = [:]
         // The ring is free at world generation and road once the starter roads are laid.
@@ -314,7 +411,7 @@ extension World {
         while head < queue.count {
             let tile = queue[head]
             head += 1
-            guard let step = steps[tile], step < Self.starterMineRoadReach else { continue }
+            guard let step = steps[tile], step < reach else { continue }
             let free = Self.sideNeighbours(of: Footprint(width: 1, height: 1), at: tile).filter { next in
                 steps[next] == nil && tileToIsland[next] == island && occupiedTiles[next] == nil
             }

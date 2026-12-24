@@ -21,14 +21,19 @@ private func holdsMineSite(_ center: Building, in world: World) -> Bool {
     }
 }
 
+private func caseName(_ world: World) -> String {
+    world.isIslandGame ? "island game" : "\(world.layout)"
+}
+
 @Test("scenario: every town center's island has a mine site", arguments: Array(UInt64(0) ..< 50))
 func scenarioEveryTownCentersIslandHasAMineSite(seed: UInt64) {
-    for layout in WorldLayout.allCases {
-        let world = World.newGame(layout: layout, seed: seed)
+    var worlds = WorldLayout.allCases.map { World.newGame(layout: $0, seed: seed) }
+    worlds.append(World.newGame(layout: .archipelago, seed: seed, islandGame: true))
+    for world in worlds {
         // Every town center: the player's home and other islands, and
         // each rival's.
         for center in world.goodsBuffers() where center.kind == .townCenter {
-            #expect(holdsMineSite(center, in: world), "\(layout) seed \(seed) town center \(center.id.raw)")
+            #expect(holdsMineSite(center, in: world), "\(caseName(world)) seed \(seed) town center \(center.id.raw)")
         }
     }
 }
@@ -48,7 +53,7 @@ private func mountains(onIsland island: IslandID, seed: UInt64) -> (world: Int, 
 
 /// Road tiles from `center`'s road ring to its nearest mine site, once Mining is researched; nil
 /// beyond `World.starterMineRoadReach`.
-private func mineRoadSteps(from center: Building, in world: World) throws -> Int? {
+func mineRoadSteps(from center: Building, in world: World) throws -> Int? {
     var probe = world
     probe.research.markResearched(.mining)
     let map = probe.tileToIslandMap()
@@ -71,11 +76,12 @@ private func homeMineRoadSteps(_ world: World) throws -> Int? {
 
 @Test("scenario: a mine site lies near every town center", arguments: Array(UInt64(0) ..< 30))
 func scenarioAMineSiteLiesNearEveryTownCenter(seed: UInt64) throws {
-    for layout in WorldLayout.allCases {
-        // Without rivals every town center stays as generation left it, before rival towns build.
-        let world = World.newGame(layout: layout, seed: seed, rivals: false)
+    // Without rivals every town center stays as generation left it, before rival towns build.
+    var worlds = WorldLayout.allCases.map { World.newGame(layout: $0, seed: seed, rivals: false) }
+    worlds.append(World.newGame(layout: .archipelago, seed: seed, rivals: false, islandGame: true))
+    for world in worlds {
         for center in world.buildings.values where center.kind == .townCenter {
-            #expect(try mineRoadSteps(from: center, in: world) != nil, "\(layout) seed \(seed) town center \(center.id.raw)")
+            #expect(try mineRoadSteps(from: center, in: world) != nil, "\(caseName(world)) seed \(seed) town center \(center.id.raw)")
         }
     }
 }

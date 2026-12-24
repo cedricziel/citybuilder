@@ -5,7 +5,7 @@ import Testing
 // Scenarios from openspec/changes/add-reason-to-sail (world-terrain).
 
 /// A new sandbox island game on the archipelago.
-private func islandGame(
+func islandGame(
     seed: UInt64 = 0, culture: Culture = .northernEuropean, difficulty: Difficulty = .normal, rivals: Bool = true
 ) -> World {
     World.newGame(
@@ -13,15 +13,15 @@ private func islandGame(
     )
 }
 
-private func island(_ id: IslandID?, in world: World) throws -> Island {
+func island(_ id: IslandID?, in world: World) throws -> Island {
     try #require(world.islands.first { $0.id == id })
 }
 
-private func homeIsland(of world: World) throws -> Island {
+func homeIsland(of world: World) throws -> Island {
     try island(world.homeIslandID(in: world.tileToIslandMap()), in: world)
 }
 
-private func colonyIsland(of world: World) throws -> Island {
+func colonyIsland(of world: World) throws -> Island {
     try island(world.colonyIslandID, in: world)
 }
 
