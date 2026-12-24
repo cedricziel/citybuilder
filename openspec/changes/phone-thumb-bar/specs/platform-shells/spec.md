@@ -329,7 +329,7 @@ On iPhone, picking a kind SHALL arm its tool, highlight its tile and leave the t
 - **THEN** no tray is open and no tool is armed
 
 ### Requirement: Closing the build tray
-Closing the iPhone's build tray SHALL drop the tool armed from it. Arming Road or Demolish, selecting a tile and opening a sheet SHALL close the tray. While a placement is pending, opening a sheet MUST leave the placement, its tool and the tray behind it as they are.
+Closing the iPhone's build tray SHALL drop the tool armed from it. Arming Road or Demolish, selecting a tile and opening a sheet SHALL close the tray. Opening the tray SHALL put away an armed Road or Demolish, so that a map tap beside the tray neither lays road nor demolishes. While a placement is pending, opening a sheet MUST leave the placement, its tool and the tray behind it as they are.
 
 #### Scenario: Closing drops the tool
 - **WHEN** the tray is open with the house armed and the player closes it
@@ -338,6 +338,10 @@ Closing the iPhone's build tray SHALL drop the tool armed from it. Arming Road o
 #### Scenario: Road closes the tray and stays armed
 - **WHEN** the tray is open with the house armed and the player taps Road
 - **THEN** the tray is closed and the road tool is armed
+
+#### Scenario: Opening the tray puts Road and Demolish away
+- **WHEN** Road or Demolish is armed and the player taps a category
+- **THEN** the tray opens, no tool is armed and a map tap enqueues nothing
 
 #### Scenario: Pausing keeps a pending placement
 - **WHEN** a house from the tray is pending, and the game is paused and resumed
