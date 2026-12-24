@@ -43,6 +43,7 @@ public extension GameSession {
         hud.apply(snapshot)
         closeRivalStocks()
         noteStocksPanelGoods()
+        presentSailingNote(in: snapshot)
         routeList.snapshot = snapshot
         routeAuthoring?.snapshot = snapshot
         minimap.apply(snapshot)

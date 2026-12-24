@@ -77,6 +77,7 @@ struct SailingNoteTests {
         town.fire(BannerCountdown.lifetime * 2)
         #expect(town.session.shownNote == nil)
         town.session.isUnderSheet = false
+        town.fire(1)
         #expect(town.session.shownNote != nil)
     }
 
@@ -180,6 +181,51 @@ struct SailingNoteTests {
         let town = idleTown(storing: [:])
         town.askForLuxury()
         town.session.dismissNote()
+        town.fire(1)
         #expect(town.session.shownNote?.title == "A family wants to move up")
+    }
+
+    @Test("a route set in Ships & islands takes the idle ship's note with it")
+    func routeSetUnderTheSheet() {
+        let town = idleTown(storing: [.wood: 40])
+        town.session.isUnderSheet = true
+        town.fire(1)
+        town.session.enqueue(.bringHome(port: town.colonyPort, good: .wood))
+        town.fire(1)
+        town.session.isUnderSheet = false
+        town.fire(1)
+        #expect(town.session.shownNote == nil)
+    }
+
+    @Test("the question is dropped once the wish is gone or a ship brings the crop", arguments: [true, false])
+    func questionNoLongerHolds(fetched: Bool) {
+        let town = PortTown.islandGame()
+        town.session.isUnderSheet = true
+        town.askForLuxury()
+        if fetched {
+            let colony = town.colonyIsland
+            town.session.world.islandGame?.luxuryFrom = colony
+        } else {
+            town.store(12, .hops)
+            town.session.enqueue(.bringHome(port: town.colonyPort, good: .hops))
+        }
+        town.step()
+        #expect(town.session.world.shipsLuxuryHome == !fetched)
+        town.session.isUnderSheet = false
+        town.fire(1)
+        #expect(town.session.shownNote == nil)
+    }
+
+    @Test("the idle ship names what waits when its note shows")
+    func idleTextIsCurrent() {
+        let town = PortTown.islandGame()
+        town.session.isUnderSheet = true
+        town.store(40, .wood)
+        town.session.world.tickCount = 3 * CalendarState.ticksPerYear - 1
+        town.step(1)
+        town.store(20, .planks)
+        town.session.isUnderSheet = false
+        town.fire(1)
+        #expect(town.session.shownNote?.text == "Goods wait on \(town.colonyName): 40 wood, 20 planks.")
     }
 }
