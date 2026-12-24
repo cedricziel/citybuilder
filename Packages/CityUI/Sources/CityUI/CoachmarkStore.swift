@@ -52,6 +52,11 @@ public struct CoachmarkStore {
 
 /// Where the touch placement hint sits. Spec: `rendering-2_5d` / First-run coach mark for touch placement.
 enum CoachmarkLayout {
+    /// The iPhone has a Build button to name. Elsewhere the way in is the long press.
+    static func hintKey(idiom: HUDIdiom) -> String {
+        idiom == .phone ? "touch.buildHint" : "touch.longPressHint"
+    }
+
     /// Above the build controls on iPhone, so it covers none of them.
     static func bottomInset(idiom: HUDIdiom, controlsHeight: CGFloat) -> CGFloat {
         // As high as a wide banner sits, above the HUD's own margin.

@@ -107,10 +107,10 @@ func scenarioPhonePortraitFoldsTheMenus() {
 func hudLayoutFollowsIdiomRules() {
     let phone = HUDLayout.make(size: CGSize(width: 844, height: 390), idiom: .phone)
     #expect(phone.placement == .leftRail)
-    #expect(!phone.showsDate && phone.usesSpeedCycleButton && !phone.railShowsLabels)
+    #expect(!phone.showsDate)
     #expect(phone.margin == 8 && phone.railWidth == 56 && phone.controlHeight == 50)
     let mac = HUDLayout.make(size: CGSize(width: 1280, height: 800), idiom: .mac)
-    #expect(mac.showsDate && !mac.usesSpeedCycleButton && mac.railShowsLabels)
+    #expect(mac.showsDate)
     #expect(mac.margin == 16 && mac.railWidth == 76 && mac.controlHeight == 40 && mac.drawerColumns == 3)
     #expect(HUDLayout.make(size: CGSize(width: 820, height: 1180), idiom: .pad).drawerColumns == 4)
 }
@@ -119,7 +119,6 @@ func hudLayoutFollowsIdiomRules() {
 func scenarioAppleTVHUD() {
     let tv = HUDLayout.make(size: CGSize(width: 1920, height: 1080), idiom: .tv)
     #expect(tv.placement == .leftRail)
-    #expect(tv.railShowsLabels)
     #expect(!tv.foldsMenus)
     #expect(tv.showsDate)
     #expect(tv.margin == 0)

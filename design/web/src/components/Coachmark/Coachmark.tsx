@@ -4,7 +4,7 @@ import { Button } from "../Button/Button";
 import "./Coachmark.css";
 
 export interface CoachmarkProps {
-  /** The hint. Default "Long-press a tile to build" (the iOS first-run hint). */
+  /** The hint. Default "Long-press a tile to build" (iPad). The iPhone says "Tap Build and pick a house." */
   message?: string;
   /** Dismiss button title. Default "Got it". */
   action?: string;
