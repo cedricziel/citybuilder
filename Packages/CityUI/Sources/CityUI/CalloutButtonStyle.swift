@@ -21,6 +21,81 @@ struct CalloutButtonStyle: PrimitiveButtonStyle {
     }
 }
 
+/// The callout's button for its footer, whose small labels take taps beyond their frames.
+struct CalloutFooterButtonStyle: PrimitiveButtonStyle {
+    let reach: CalloutTouchReach
+
+    func makeBody(configuration: Configuration) -> some View {
+        Reaching(configuration: configuration, reach: reach)
+    }
+
+    private struct Reaching: View {
+        let configuration: PrimitiveButtonStyle.Configuration
+        let reach: CalloutTouchReach
+        @Environment(\.calloutTouchMinimum) private var minimum
+
+        var body: some View {
+            let shape = CalloutTouchShape(minimum: minimum, reach: reach)
+            Button(role: configuration.role, action: configuration.trigger) {
+                configuration.label.contentShape(shape)
+            }
+            .buttonStyle(CalloutButtonStyle())
+            .contentShape(.accessibility, shape)
+            .anchorPreference(key: CalloutTouchAreas.self, value: .bounds) { [CalloutTouchArea(label: $0, shape: shape)] }
+        }
+    }
+}
+
+/// The side a footer button's touch area grows to, and how far it may reach to the other.
+struct CalloutTouchReach: Equatable {
+    var grows: VerticalEdge
+    var nearGap: CGFloat
+}
+
+/// A footer button's touch area and VoiceOver frame: its label, grown to `minimum` each way. It
+/// changes no layout.
+struct CalloutTouchShape: Shape {
+    /// The Mac's pointer and the TV's focus need no more than the label.
+    static var platformMinimum: CGFloat {
+        #if os(iOS)
+        EventChipLayout.minimumTapSide
+        #else
+        0
+        #endif
+    }
+
+    var minimum: CGFloat
+    var reach: CalloutTouchReach
+
+    func path(in rect: CGRect) -> Path {
+        let width = max(rect.width, minimum)
+        let height = max(rect.height, minimum)
+        let near = min(reach.nearGap, height - rect.height)
+        let top = reach.grows == .bottom ? rect.minY - near : rect.maxY + near - height
+        return Path(CGRect(x: rect.midX - width / 2, y: top, width: width, height: height))
+    }
+}
+
+struct CalloutTouchArea {
+    let label: Anchor<CGRect>
+    let shape: CalloutTouchShape
+}
+
+/// Where the callout's footer buttons take taps, for tests to read.
+struct CalloutTouchAreas: PreferenceKey {
+    static var defaultValue: [CalloutTouchArea] {
+        []
+    }
+
+    static func reduce(value: inout [CalloutTouchArea], nextValue: () -> [CalloutTouchArea]) {
+        value += nextValue()
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var calloutTouchMinimum: CGFloat = CalloutTouchShape.platformMinimum
+}
+
 extension View {
     /// Gives buttons without a style of their own the callout's on iOS, where their default is
     /// borderless. The Mac and Apple TV draw a push button by default, which fades itself.

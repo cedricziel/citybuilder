@@ -228,26 +228,34 @@ struct InspectorCalloutView<Actions: View>: View {
     /// Details or Less, the actions, and Demolish. A paid demolish such as
     /// "Clear ruins — $15" is too long to share the row on an iPad, so it
     /// moves to a row of its own rather than wrap.
+    /// Their touch areas grow downwards, past the card's edge, clear of the buttons among the
+    /// details. In two rows, Actions is above Demolish and grows upwards.
     private var footer: some View {
-        ViewThatFits(in: .horizontal) {
+        let halfGap = InspectorCalloutLayout.spacing / 2
+        return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                footerToggleAndActions
+                toggleButton
+                Spacer(minLength: 0)
+                actions()
                 demolishButton
             }
             VStack(alignment: .trailing, spacing: InspectorCalloutLayout.spacing) {
-                HStack(spacing: 8) { footerToggleAndActions }
+                HStack(spacing: 8) {
+                    toggleButton
+                    Spacer(minLength: 0)
+                    actions()
+                        .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .top, nearGap: halfGap)))
+                }
                 demolishButton
+                    .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .bottom, nearGap: halfGap)))
             }
         }
         .font(.caption.weight(.semibold))
-        .buttonStyle(CalloutButtonStyle())
+        .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .bottom, nearGap: InspectorCalloutLayout.spacing)))
     }
 
-    @ViewBuilder
-    private var footerToggleAndActions: some View {
+    private var toggleButton: some View {
         Button(isExpanded ? GameText.string("inspector.less") : GameText.string("inspector.details")) { isExpanded.toggle() }
-        Spacer(minLength: 0)
-        actions()
     }
 
     @ViewBuilder
