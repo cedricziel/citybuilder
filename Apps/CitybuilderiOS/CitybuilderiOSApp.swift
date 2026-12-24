@@ -110,6 +110,7 @@ struct CitybuilderiOSApp: App {
                 // TitleScreenHost adds onQuitToTitle — spec `wire-quit-to-title` D2.
                 pauseMenuFactory: { [autosave] session in autosave.pauseMenu(.iOS, for: session) },
                 campaignProgress: campaignProgress,
+                testTown: autosave.testTown,
                 inGameSettings: { AudioSettingsSheet(audio: audio) },
                 titleSettings: { AudioSettingsSheet(audio: audio) }
             )

@@ -59,6 +59,14 @@ public final class AutosaveHub {
         TitleSaveStore(store: store, hub: self)
     }
 
+    /// The bundled test town, for the title screen's settings.
+    public var testTown: TestTownSource {
+        TestTownSource(
+            isOffered: { await TestTown.isOffered() },
+            load: { [store] in try TestTown.load(decodingWith: store) }
+        )
+    }
+
     /// `make` plus autosave. `make` sets the session's own `onEnd`.
     public func sessionFactory(_ make: @escaping GameSessionFactory) -> GameSessionFactory {
         { world in
@@ -92,7 +100,10 @@ public final class AutosaveHub {
         self.session = session
         let coordinator = AutosaveCoordinator(
             store: store,
-            gameProvider: { [weak session] in session.map { ($0.gameID, $0.world) } },
+            gameProvider: { [weak session] in
+                guard let session, !session.isScratch else { return nil }
+                return (session.gameID, session.world)
+            },
             onResult: { [weak session, store, didSave] result in
                 switch result {
                 case let .saved(date):
@@ -115,8 +126,9 @@ public final class AutosaveHub {
         self.coordinator = coordinator
     }
 
-    /// The player saves by hand.
+    /// The player saves by hand. A scratch game has nothing to save.
     public func save(_ session: GameSession) throws {
+        guard !session.isScratch else { return }
         if let coordinator {
             try coordinator.save(session.world, gameID: session.gameID)
         } else {

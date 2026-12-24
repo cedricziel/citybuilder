@@ -140,6 +140,8 @@ public final class GameSession {
     /// `instanceID` tells views apart and is never reused. `gameID` names the save: new until a save is opened.
     public let instanceID = UUID()
     public internal(set) var gameID = UUID()
+    /// A game that is never saved, as the test town is.
+    public internal(set) var isScratch = false
 
     public let hud: HUDViewModel
     /// Optional sink for the `WorldEvent` stream. When non-nil, the events

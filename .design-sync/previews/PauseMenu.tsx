@@ -9,3 +9,8 @@ export const Autosaved = () => <PauseMenu width={390} autosaved="Autosaved 2 min
 export const Mac = () => (
   <PauseMenu width={390} actions={[...defaultPauseActions, { label: "Quit", icon: "power", destructive: true }]} />
 );
+
+// The test town is never saved.
+export const TestTown = () => (
+  <PauseMenu width={390} actions={defaultPauseActions.filter((action) => action.label !== "Save Game")} />
+);

@@ -6,9 +6,11 @@ enum PerformancePreference {
     static let defaultsKey = "Citybuilder.showsPerformance"
 }
 
-/// The switch for the performance reading, a testing aid, as its own Settings tab.
+/// The testing aids, as their own Settings tab: the switch for the performance reading, and the
+/// test town where the build offers it.
 public struct PerformanceSettingsView: View {
     @AppStorage(PerformancePreference.defaultsKey) private var showsPerformance = false
+    @Environment(\.titleScreen) private var titleScreen
 
     public init() {}
 
@@ -18,6 +20,13 @@ public struct PerformanceSettingsView: View {
                 Toggle(GameText.string("settings.showPerformance"), isOn: $showsPerformance)
             } footer: {
                 Text(GameText.string("settings.showPerformance.note"))
+            }
+            if let titleScreen, titleScreen.offersTestTown {
+                Section {
+                    Button(GameText.string("settings.openTestTown")) { titleScreen.openTestTown() }
+                } footer: {
+                    Text(GameText.string("settings.openTestTown.note"))
+                }
             }
         }
     }
