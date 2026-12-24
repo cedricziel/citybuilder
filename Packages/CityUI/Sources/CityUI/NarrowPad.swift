@@ -48,7 +48,14 @@ extension GameSession {
             withBuildRail { $0.turnTrayIntoDrawer() }
         } else {
             withBuildRail { $0.close() }
+            hud.collapseFirstSteps()
         }
+    }
+
+    /// The layout the HUD draws in. The open board takes the card's column, and a building that
+    /// waits for confirmation may stand under the card: both leave First steps its capsule.
+    func hudLayout(_ layout: HUDLayout, showsBoard: Bool) -> HUDLayout {
+        showsBoard || pendingPlacement != nil ? layout.withFirstStepsCollapsed : layout
     }
 
     /// The orders sheet. A resize that turns it into the column takes it down, which is not a close.

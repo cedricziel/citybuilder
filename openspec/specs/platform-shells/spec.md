@@ -75,7 +75,7 @@ An iPad window narrower than 500 points SHALL lay out as an iPhone does: every r
 - **THEN** the category's tray opens or closes, or Road or Demolish is armed
 
 ### Requirement: An iPad window's controls stay clear
-Where the system reports window controls in the top-leading corner of an iPad window of any width, the HUD SHALL start below them, and everything that keeps clear of the top bar (the order board, the minimap, the inspector callout and the placement buttons) SHALL move with it. Without reported controls, as in full screen, nothing SHALL move.
+Where the system reports window controls in the top-leading corner of an iPad window of any width, the HUD SHALL start below them, and everything that keeps clear of the top bar (the order board, the minimap, the inspector callout and the placement buttons) SHALL move with it. Without reported controls, as in full screen, nothing SHALL move. While a building waits for confirmation, the First steps card SHALL show as its one-line capsule, so that it does not cover the building.
 
 #### Scenario: The window's controls do not cover the top row
 - **WHEN** the system reports window controls in the corner of an iPad window, narrow or wide
@@ -84,6 +84,10 @@ Where the system reports window controls in the top-leading corner of an iPad wi
 #### Scenario: What stands under the top bar moves with it
 - **WHEN** an iPad window with window controls shows the order board
 - **THEN** the board starts lower by the same room as the top bar
+
+#### Scenario: A waiting building keeps First steps a capsule
+- **WHEN** a narrow window with a waiting building is widened past the width where the card stands open
+- **THEN** First steps stays its capsule, and opens again as a card once nothing waits
 
 ### Requirement: Mac keyboard hotkeys
 On Mac, the system SHALL provide keyboard hotkeys for primary actions including: open build menu, select road tool, demolish tool, pause/resume, save, load, and camera controls.

@@ -15,7 +15,7 @@ extension CityRootView {
                 showsFirstSteps: session.guideCard != nil
             )
             : nil
-        let layout = boardFrame == nil ? hudLayout : hudLayout.withFirstStepsCollapsed
+        let layout = session.hudLayout(hudLayout, showsBoard: boardFrame != nil)
         let railInset = layout.railInset
         let guideCard = session.guideCard
         // The iPhone's tray stands beside the rail: what the left column shows moves over.

@@ -158,6 +158,34 @@ private func whatStandsUnderTheBarMovesWithIt(size: CGSize) throws {
 }
 
 @MainActor
+@Test("scenario: a waiting building keeps first steps a capsule", arguments: [650.0, 700, 1180])
+private func waitingBuildingKeepsTheCapsule(width: CGFloat) {
+    let session = makeSession(width: narrow)
+    placeAHouse(in: session)
+    // Opened on the narrow window, the card must not come along over the building.
+    session.expandFirstSteps()
+    resize(session, to: width)
+    let layout = padLayout(width: width)
+
+    #expect(!session.hud.isFirstStepsExpanded)
+    #expect(session.hudLayout(layout, showsBoard: false).collapsesFirstSteps)
+
+    session.cancelPendingPlacement()
+    #expect(session.hudLayout(layout, showsBoard: false) == layout)
+    #expect(session.hudLayout(layout, showsBoard: true) == layout.withFirstStepsCollapsed)
+}
+
+@MainActor
+@Test("an expanded card closes when a building starts to wait")
+func anExpandedCardClosesForAWaitingBuilding() {
+    let session = makeSession()
+    session.expandFirstSteps()
+    placeAHouse(in: session)
+
+    #expect(!session.hud.isFirstStepsExpanded)
+}
+
+@MainActor
 @Test("scenario: an open drawer becomes the tray", arguments: BuildCategory.allCases)
 private func openDrawerBecomesTheTray(category: BuildCategory) {
     let session = makeSession()
