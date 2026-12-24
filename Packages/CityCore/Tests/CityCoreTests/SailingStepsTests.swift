@@ -81,6 +81,28 @@ func scenarioALoadedGameShowsWhatItHadDone() throws {
     #expect(sea.world.sailingSteps?.met == Set(SailingSteps.Step.allCases))
 }
 
+@Test("A step whose buildings are gone is open again, and a landing stays met")
+func demolishedBuildingsReopenTheirStep() throws {
+    var sea = TwoIslands.islandGame()
+    sea.add(.brewery, at: brewerySpot)
+    for spot in gardenSpots {
+        sea.add(.hopGarden, at: spot)
+    }
+    sea.addShip()
+    sea.store(12, .hops, in: sea.colonyPort)
+    sea.bringHome(.hops)
+    sea.run(1200)
+    #expect(sea.world.sailingSteps?.met == Set(SailingSteps.Step.allCases))
+
+    sea.world.enqueue(.demolish(at: gardenSpots[0]))
+    sea.world.enqueue(.demolish(at: TwoIslands.homePortSpot))
+    sea.run(1)
+    #expect(!sea.world.shipsLuxuryHome)
+    #expect(sea.world.sailingSteps?.met == [.port, .bringHome])
+    try sea.saveAndLoad()
+    #expect(sea.world.sailingSteps?.met == [.port, .bringHome])
+}
+
 @Test("Other games have no sailing steps")
 func otherGamesHaveNoSailingSteps() {
     #expect(TwoIslands().world.sailingSteps == nil)
