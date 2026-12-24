@@ -56,7 +56,8 @@ extension CityRootView {
                 .padding(.leading, railInset)
             }
             if !bannerFitsColumn, showsWideBanner(layout: layout) { wideBanner }
-            if let authoring = session.routeAuthoring {
+            // A ghost keeps its bar over route mode, so it can still be cancelled.
+            if let authoring = session.routeAuthoring, !showsPlacementBar(layout: layout) {
                 VStack {
                     Spacer()
                     RouteAuthoringOverlay(session: session, authoring: authoring)
@@ -64,12 +65,14 @@ extension CityRootView {
                 }
                 .panelTransition(.slide(.bottom))
             } else {
-                buildControls(layout: layout, railInset: railInset, worldViewSize: worldViewSize)
+                bottomControls(layout: layout, railInset: railInset, worldViewSize: worldViewSize)
                     .panelAnimation(value: buildRail.openDrawer)
             }
         }
+        .placementBarSwap(session.hud, layout: layout, isShowing: showsPlacementBar(layout: layout), controlsHeight: bottomControlsHeight)
         .panelAnimation(value: session.routeAuthoring != nil)
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
+        .recordingHUDMeasurements(in: session.hud)
     }
 
     /// Whether the left column is wide enough for a session banner.
@@ -113,7 +116,7 @@ extension CityRootView {
                 minimap(layout: layout, worldViewSize: worldViewSize)
             }
             if let guide {
-                FirstStepsCardView(guide: guide, layout: layout) { session.hideFirstSteps() }
+                FirstStepsCardView(guide: guide, layout: layout, hud: session.hud) { session.hideFirstSteps() }
                     .panelTransition(.fade)
             }
             if let boardFrame {
@@ -129,37 +132,27 @@ extension CityRootView {
     @ViewBuilder
     private func topBar(layout: HUDLayout) -> some View {
         let pill = StatusPillView(hud: session.hud, session: session, layout: layout) { session.togglePause() }
-            .fixedSize()
         if layout.foldsMenus {
-            HStack(alignment: .top, spacing: 8) {
-                pill
-                Spacer(minLength: 0)
-                moreMenu
-            }
-            .hudChromeTypeSize()
+            FoldedTopBar(pill: pill, more: moreMenu)
+                .hudChromeTypeSize()
         } else {
-            HStack(alignment: .top, spacing: 8) {
-                Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
-                pill
-                menuButtons(layout: layout).frame(maxWidth: .infinity, alignment: .trailing)
-            }
-            .hudChromeTypeSize()
+            UnfoldedTopBar(idiom: layout.idiom, pill: pill, menus: menuButtons(layout: layout))
+                .hudChromeTypeSize()
         }
     }
 
     /// The rejection banner sits directly above the tool strip.
     private func bottomStack(layout: HUDLayout) -> some View {
-        let hidesStrip = buildRail.openDrawer != nil || (layout.isPhone && session.pendingPlacement != nil)
-        return VStack(spacing: 8) {
+        VStack(spacing: 8) {
             PlacementRejectionBanner(hud: session.hud)
-            if !hidesStrip {
+            if buildRail.openDrawer == nil {
                 ToolStripView(session: session, idiom: layout.idiom)
             }
         }
     }
 
     @ViewBuilder
-    private func buildControls(layout: HUDLayout, railInset: CGFloat, worldViewSize: CGSize) -> some View {
+    func buildControls(layout: HUDLayout, railInset: CGFloat, worldViewSize: CGSize) -> some View {
         switch layout.placement {
         case .leftRail:
             // A short landscape screen has no room for a tall drawer beside the rail under the
@@ -184,7 +177,7 @@ extension CityRootView {
                 // The minimap shares the bottom row, so the tool strip and
                 // the rejection banner stay left of it.
                 HStack(alignment: .bottom, spacing: 8) {
-                    bottomStack(layout: layout).frame(maxWidth: .infinity)
+                    bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
                     minimap(layout: layout, worldViewSize: worldViewSize)
                 }
                 .measuringBottomControls()
@@ -195,9 +188,12 @@ extension CityRootView {
                 Spacer()
                 VStack(spacing: 8) {
                     BuildDrawerView(session: session, rail: $buildRail, layout: layout)
-                    bottomStack(layout: layout)
-                    BuildRailView(session: session, rail: $buildRail, layout: layout)
-                        .tvFocusSection()
+                    VStack(spacing: 8) {
+                        bottomStack(layout: layout)
+                        BuildRailView(session: session, rail: $buildRail, layout: layout)
+                            .tvFocusSection()
+                    }
+                    .measuringPlacementControls()
                 }
                 .measuringBottomControls()
             }
@@ -269,6 +265,48 @@ extension View {
     func measuringBottomControls() -> some View {
         background(GeometryReader { proxy in
             Color.clear.preference(key: BottomControlsHeightKey.self, value: proxy.size.height)
+        })
+    }
+}
+
+/// The controls under the map that the placement buttons stay above.
+struct PlacementControlsHeightKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
+/// The frames of the panels that the inspector callout stays clear of.
+struct HUDPanelFramesKey: PreferenceKey {
+    static let defaultValue: [CGRect] = []
+
+    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
+        value += nextValue()
+    }
+}
+
+extension View {
+    /// Keeps what the HUD layer measured, for the views drawn over the map.
+    func recordingHUDMeasurements(in hud: HUDViewModel) -> some View {
+        onPreferenceChange(PlacementControlsHeightKey.self) { height in
+            MainActor.assumeIsolated { hud.placementControlsHeight = height }
+        }
+        .onPreferenceChange(HUDPanelFramesKey.self) { frames in
+            MainActor.assumeIsolated { hud.panelFrames = frames }
+        }
+    }
+
+    func measuringPlacementControls() -> some View {
+        background(GeometryReader { proxy in
+            Color.clear.preference(key: PlacementControlsHeightKey.self, value: proxy.size.height)
+        })
+    }
+
+    func measuringHUDPanel() -> some View {
+        background(GeometryReader { proxy in
+            Color.clear.preference(key: HUDPanelFramesKey.self, value: [proxy.frame(in: .global)])
         })
     }
 }

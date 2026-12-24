@@ -102,8 +102,7 @@ public enum PlacementHUDLayout {
     /// `reasonSize` is the capsule's measured size, nil without one.
     public static func actionRow(center: CGPoint, viewSize: CGSize, insets: EdgeInsets, reasonSize: CGSize?) -> ActionRow {
         let halfButton = buttonSize / 2
-        let lowestExtent = reasonSize.map { reasonDrop + $0.height / 2 } ?? halfButton
-        let maxY = viewSize.height - insets.bottom - edgeMargin - lowestExtent
+        let maxY = viewSize.height - insets.bottom - edgeMargin - lowestExtent(reasonSize: reasonSize)
         let minY = insets.top + edgeMargin + halfButton
         let y = max(min(center.y + arrowRadius + actionGap, maxY), minY)
         func inside(_ x: CGFloat, halfWidth: CGFloat) -> CGFloat {
@@ -117,6 +116,75 @@ public enum PlacementHUDLayout {
             confirm: CGPoint(x: x + actionGap, y: y),
             reason: CGPoint(x: inside(x, halfWidth: (reasonSize?.width ?? 0) / 2), y: y + reasonDrop)
         )
+    }
+
+    /// The safe area's insets widened by the HUD's own bars: the top bar,
+    /// the build rail or dock with the tool strip over it
+    /// (`bottomControlsHeight`, as measured) and the minimap. Placement
+    /// controls kept inside these never sit on a button such as Demolish.
+    static func clearInsets(
+        size: CGSize, insets: EdgeInsets, layout: HUDLayout, showsMinimap: Bool, bottomControlsHeight: CGFloat
+    ) -> EdgeInsets {
+        var clear = insets
+        // `edgeMargin` is added to these, and `topBarBottom` already ends in that gap.
+        clear.top = InspectorCalloutLayout.topBarBottom(topInset: insets.top, layout: layout) - edgeMargin
+        clear.leading += layout.margin + layout.railInset - edgeMargin
+        clear.bottom += layout.margin + bottomControlsHeight
+        if showsMinimap {
+            let minimap = MinimapLayout.frame(in: size, insets: insets, layout: layout)
+            switch MinimapLayout.corner(for: layout) {
+            case .topTrailing: clear.top = max(clear.top, minimap.maxY)
+            case .bottomTrailing: clear.trailing = max(clear.trailing, size.width - minimap.minX)
+            }
+        }
+        return clear
+    }
+
+    /// Centers of the four arrows and the action row.
+    public struct Controls {
+        public let arrows: [NudgeDirection: CGPoint]
+        public let row: ActionRow
+    }
+
+    /// Where every placement button sits for a ghost centered at `center`.
+    /// Arrows, checkmark, cancel and reason move as one group, only as far
+    /// as `insets` require, so they never overlap each other.
+    /// Without the action row, as beside the iPhone's placement bar, only the arrows need room.
+    public static func controls(
+        center: CGPoint, viewSize: CGSize, insets: EdgeInsets, reasonSize: CGSize?, showsActionRow: Bool = true
+    ) -> Controls {
+        let halfButton = buttonSize / 2
+        let offsets = NudgeDirection.allCases.map { ($0, arrowOffset(for: $0)) }
+        let (halfWidth, halfHeight) = (arrowReach.width, arrowReach.height)
+        // Room for the reason whether or not one shows, so that a nudge onto a refused tile moves nothing.
+        let reasonRoom = CGSize(width: 0, height: max(reasonSize?.height ?? 0, reservedReasonHeight))
+        let below = showsActionRow ? arrowRadius + actionGap + lowestExtent(reasonSize: reasonRoom) : halfHeight
+        let group = CGPoint(
+            x: max(min(center.x, viewSize.width - insets.trailing - edgeMargin - halfWidth), insets.leading + edgeMargin + halfWidth),
+            y: max(min(center.y, viewSize.height - insets.bottom - edgeMargin - below), insets.top + edgeMargin + halfHeight)
+        )
+        let arrows = offsets.map { ($0.0, CGPoint(x: group.x + $0.1.width, y: group.y + $0.1.height)) }
+        return Controls(
+            arrows: Dictionary(uniqueKeysWithValues: arrows),
+            row: actionRow(center: group, viewSize: viewSize, insets: insets, reasonSize: reasonSize)
+        )
+    }
+
+    /// How far the four arrows reach to each side of, and above and below, their middle.
+    static var arrowReach: CGSize {
+        let offset = arrowOffset(for: .se)
+        return CGSize(width: abs(offset.width) + buttonSize / 2, height: abs(offset.height) + buttonSize / 2)
+    }
+
+    /// A tap this close to the checkmark or cancel is a near miss, not a tap on the map.
+    static let nearMissReach: CGFloat = 12
+
+    /// A reason wrapped over two lines.
+    static let reservedReasonHeight: CGFloat = 44
+
+    /// How far the reason capsule, or without one the buttons, reach below the action row's center.
+    private static func lowestExtent(reasonSize: CGSize?) -> CGFloat {
+        reasonSize.map { reasonDrop + $0.height / 2 } ?? buttonSize / 2
     }
 
     /// Offset of an arrow button from the tile center: along the rendered

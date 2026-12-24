@@ -16,11 +16,13 @@ struct SnapshotHostView: View {
     let inspectingProvider: @MainActor @Sendable () -> Bool
     let areaOfEffectProvider: @MainActor @Sendable () -> AreaOfEffect?
     let routeOverlayProvider: @MainActor @Sendable () -> RouteOverlay?
+    /// From the environment, set where the map takes its gestures.
+    @Environment(\.demolishingProvider) private var demolishingProvider
     var body: some View {
         if let factory = SnapshotRendererRegistry.shared.factory {
             factory(
                 snapshotProvider, tapSink, dragSink, hoverSink, longPressSink, ghostProvider, selectionProvider,
-                inspectingProvider, areaOfEffectProvider, routeOverlayProvider
+                inspectingProvider, areaOfEffectProvider, routeOverlayProvider, demolishingProvider
             )
         } else {
             Color.black.overlay(
@@ -54,6 +56,8 @@ public final class SnapshotRendererRegistry {
     public typealias SelectionProvider = @MainActor @Sendable () -> TileCoordinate?
     /// Whether the Inspect tool is armed, so a tap on a building's status icon may select it.
     public typealias InspectingProvider = @MainActor @Sendable () -> Bool
+    /// Whether the Demolish tool is armed, so a tap on a roof may take its building.
+    public typealias DemolishingProvider = @MainActor @Sendable () -> Bool
     /// What the ghost or the selected building reaches. Spec:
     /// `rendering-2_5d` / Areas of effect while placing and selecting.
     public typealias AreaOfEffectProvider = @MainActor @Sendable () -> AreaOfEffect?
@@ -71,10 +75,22 @@ public final class SnapshotRendererRegistry {
         @escaping SelectionProvider,
         @escaping InspectingProvider,
         @escaping AreaOfEffectProvider,
-        @escaping RouteOverlayProvider
+        @escaping RouteOverlayProvider,
+        @escaping DemolishingProvider
     ) -> AnyView
 
     /// The registered renderer; nil until an app registers one, so tests
     /// and previews can draw a stand-in.
     public var factory: Factory?
+}
+
+extension EnvironmentValues {
+    @Entry var demolishingProvider: SnapshotRendererRegistry.DemolishingProvider = { false }
+}
+
+extension View {
+    /// Tells the renderer inside this view when `session` has Demolish armed.
+    func reportingDemolish(of session: GameSession) -> some View {
+        environment(\.demolishingProvider) { [weak session] in session?.activeTool == .demolish }
+    }
 }

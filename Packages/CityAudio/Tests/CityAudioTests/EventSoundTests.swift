@@ -18,7 +18,8 @@ private func shipped() throws -> (Manifest, Bindings) {
 private let soundedEvents = [
     "buildingDemolished", "placementRejected", "bankruptcyWarning", "bankruptcyResolved", "seasonChanged",
     "historyEvent", "ageAdvanced", "rivalAgeAdvanced", "scenarioWon", "monumentCompleted", "fuelRanOut",
-    "commissionStarted", "marketTraded", "tradeCompleted", "caravanSold", "orderFulfilled"
+    "commissionStarted", "marketTraded", "tradeCompleted", "caravanSold", "orderFulfilled", "buildingCaughtFire",
+    "fireExtinguished", "buildingBurntDown"
 ]
 
 @Test("scenario: every listed event has a sound")

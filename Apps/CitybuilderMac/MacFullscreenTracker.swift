@@ -3,7 +3,7 @@ import CityUI
 import Foundation
 
 /// AppKit-side wiring for the Mac launch-fullscreen behavior. The
-/// SwiftUI WindowGroup root view calls `applyLaunchFullscreenIfNeeded`
+/// SwiftUI window's root view calls `applyLaunchFullscreenIfNeeded`
 /// from `.onAppear`; the tracker keeps `NotificationCenter`
 /// observers alive so user-driven fullscreen transitions update the
 /// remembered preference. Spec: `add-fullscreen-launch` /
@@ -35,7 +35,7 @@ final class MacFullscreenTracker {
         }
     }
 
-    /// Runs from the WindowGroup root view's `.onAppear`. Enters
+    /// Runs from the window root view's `.onAppear`. Enters
     /// fullscreen exactly once at launch when the remembered
     /// preference is `true` and the window isn't already fullscreen.
     @MainActor

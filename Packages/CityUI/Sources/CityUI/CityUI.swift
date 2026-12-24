@@ -100,7 +100,7 @@ public struct CityRootView: View {
         .touchPlacementDialogs(session: session)
         .demolishConfirmation(session: session)
         .researchSheet(isPresented: $researchPresented, session: session)
-        .goalsSheets(session: session, goalsPresented: $goalsPresented, onQuitToTitle: pauseMenuConfig?.onQuitToTitle)
+        .goalsSheets(session: session, goalsPresented: $goalsPresented, pauseMenu: pauseMenuConfig)
         .standingsSheet(session: session, isPresented: $standingsPresented)
         .statisticsSheet(session: session)
         .chapterCardSheet(session: session)
@@ -132,15 +132,18 @@ public struct CityRootView: View {
 @Observable
 public final class GameSession {
     public var world: World
-    /// This session's identity for the views that show it. Unlike the
-    /// object's address, it is never reused by a later session.
+    /// `instanceID` tells views apart and is never reused. `gameID` names the save: new until a save is opened.
     public let instanceID = UUID()
+    public internal(set) var gameID = UUID()
 
     public let hud: HUDViewModel
     /// Optional sink for the per-tick `WorldEvent` stream. When non-nil,
     /// every tick's events are forwarded after the snapshot is applied.
     /// Per spec `audio-playback` "AudioCoordinator consumes per-tick events".
     public var audioEventConsumer: AudioEventConsumer?
+    /// Haptic feedback for placements, refusals and event warnings. The
+    /// phone buzzes; other platforms and tests swap it.
+    @ObservationIgnored public var haptics: any HapticPlaying = GameSession.platformHaptics()
     /// Optional sink for the per-tick `WorldSnapshot`. When non-nil, the
     /// session pushes each tick's snapshot to the audio layer before the
     /// matching events, so the coordinator can resolve entity positions
@@ -157,6 +160,11 @@ public final class GameSession {
     /// Requirement: Paused session does not tick the world.
     public var isPaused: Bool = false
 
+    /// Autosave hooks (`GameSession+Autosave.swift`); the shell owns the clock.
+    public var onPlayStep: (@MainActor () -> Void)?
+    public var onSeasonChange: (@MainActor () -> Void)?
+    public var lastAutosave: Date?
+
     /// Ticks per timer firing. Session state, never saved.
     public var speed: GameSpeed = .normal
     /// Route mode's view-model; non-nil while the player authors a route.
@@ -169,14 +177,6 @@ public final class GameSession {
     public internal(set) var cameraGlide: CameraGlide?
     /// The Apple TV map overview while it is open.
     public internal(set) var overview: MapOverview?
-
-    /// Ends the game: runs `onEnd` once. The title screen calls this when
-    /// it drops the session.
-    public func end() {
-        let handler = onEnd
-        onEnd = nil
-        handler?()
-    }
 
     public init(
         world: World = World.newGame(),
@@ -275,6 +275,7 @@ public final class GameSession {
         // building positions, not the prior tick's.
         audioSnapshotConsumer?(snapshot)
         audioEventConsumer?(result.events)
+        notifyAutosaveHooks(after: result.events)
     }
 
     /// One firing of the 10 Hz timer: `speed` ticks.
@@ -284,13 +285,16 @@ public final class GameSession {
         }
     }
 
-    /// The build tool currently armed for placement / demolition. When
-    /// `.inspect`, taps select the tile for the inspector. When `.place`
-    /// or `.demolish`, taps enqueue the corresponding command and leave
-    /// the tool armed so the player can place a run of roads or houses
-    /// in a row without re-arming.
+    /// The build tool currently armed for placement / demolition. When `.inspect`,
+    /// taps select the tile for the inspector. When `.place` or `.demolish`,
+    /// taps enqueue the corresponding command and leave the tool armed so the
+    /// player can place a run of roads or houses in a row without re-arming.
     public var selectedTool: BuildTool = .inspect {
-        didSet { isPaintingRoad = false }
+        didSet {
+            isPaintingRoad = false
+            // A ghost belongs to the tool it was started with.
+            pendingPlacement = nil
+        }
     }
 
     /// Apple TV road painting: select toggles it while the road tool is
@@ -352,32 +356,6 @@ public final class GameSession {
     public var lastPanY: CGFloat = 0
     public var lastMagnification: CGFloat = 1.0
 
-    /// Tap at a tile coordinate. Behavior depends on the armed tool:
-    /// - .inspect (default): select the tile for the inspector.
-    /// - .place(kind): enqueue a `.place` command. Tool stays armed so
-    ///   the player can place a run of roads or houses without re-arming.
-    ///   On iOS a building other than a road starts a pending placement
-    ///   instead (see `confirmsBuildingPlacement`).
-    /// - .demolish: demolish, asking first for a standing building.
-    /// Ignored while a placement is pending.
-    public func handleTap(at tile: TileCoordinate) {
-        guard pendingPlacement == nil else { return }
-        if routeAuthoring != nil { return handleRouteTap(at: tile) }
-        switch activeTool {
-        case .inspect:
-            UISounds.play(.tap)
-            if collapsesMarketOnMapTap, townMarket != nil { inspectorExpanded = false }
-            selectedTile = tile
-        case let .place(kind) where needsConfirmation(kind):
-            beginPendingPlacement(kind: kind, at: tile)
-        case let .place(kind):
-            if refusesPlacement(kind, at: tile) { return }
-            enqueue(.place(kind, at: tile))
-        case .demolish:
-            requestDemolish(at: tile)
-        }
-    }
-
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
 
@@ -387,9 +365,10 @@ public final class GameSession {
         }
     }
 
-    /// The building the player is positioning before committing it.
-    /// Transient: never saved. Spec: `rendering-2_5d` / Placement HUD.
-    public var pendingPlacement: PendingPlacement?
+    /// The building being positioned, never saved. Spec: `rendering-2_5d` / Placement HUD.
+    public var pendingPlacement: PendingPlacement? {
+        didSet { noteBarSwap(from: oldValue) }
+    }
 
     /// Set by a long-press; the iOS shell shows the tile menu while non-nil.
     public var tileMenuRequest: TileMenuRequest?
@@ -431,29 +410,6 @@ public final class GameSession {
     /// The last area of effect asked for, kept for the tick it was asked
     /// on. The scene and the count capsule both ask every frame.
     @ObservationIgnored var areaOfEffectCache: AreaOfEffectCache?
-
-    /// Apply a hover update from the renderer. `nil` clears the hover.
-    public func handleHover(at tile: TileCoordinate?) {
-        hoveredTile = tile
-    }
-
-    /// Apply a drag update. While a build tool is armed, this is the
-    /// "paint" pathway — every new tile under the finger gets a place /
-    /// demolish command enqueued. In inspect mode, drag is a no-op (pan
-    /// camera handles the gesture instead).
-    public func handleDrag(at tile: TileCoordinate) {
-        guard pendingPlacement == nil else { return }
-        switch activeTool {
-        case .inspect:
-            return
-        case let .place(kind) where needsConfirmation(kind):
-            return
-        case let .place(kind):
-            enqueue(.place(kind, at: tile))
-        case .demolish:
-            if demolishConfirmation(at: tile) == nil { enqueue(.demolish(at: tile)) }
-        }
-    }
 
     @MainActor
     public var worldView: some View {

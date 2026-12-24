@@ -95,7 +95,7 @@ public extension GameSession {
     }
 
     /// Long-press on a tile: select it for the inspector and ask for the
-    /// menu. Ignored while a placement is pending, like taps.
+    /// menu. Ignored while a placement is pending.
     func handleLongPress(at tile: TileCoordinate) {
         guard pendingPlacement == nil, routeAuthoring == nil, !isGameOver else { return }
         selectedTile = tile

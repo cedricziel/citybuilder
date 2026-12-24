@@ -256,6 +256,17 @@ func mapTapClosesTheTownMarket() throws {
     #expect(session.inspectorExpanded)
 }
 
+@MainActor
+@Test("scenario: A tap that moves a ghost leaves the town market open")
+func mapTapMovingAGhostKeepsTheMarketOpen() throws {
+    let session = try openMarketSession()
+    session.confirmsBuildingPlacement = true
+    session.beginPendingPlacement(kind: .house, at: TileCoordinate(x: 0, y: 0))
+    session.handleTap(at: TileCoordinate(x: 1, y: 0))
+    #expect(session.pendingPlacement?.anchor == TileCoordinate(x: 1, y: 0))
+    #expect(session.inspectorExpanded)
+}
+
 /// Mac and Apple TV keep Details open across selections.
 @MainActor
 @Test func mapTapKeepsTheMarketOpenOffTouch() throws {

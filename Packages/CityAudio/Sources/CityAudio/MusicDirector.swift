@@ -12,6 +12,7 @@ public final class MusicDirector {
     }
 
     static let defaultCrossfade = 3.0
+    static let holdFade = 0.2
     /// Assumed length of a track whose file can't be read.
     static let fallbackDuration = 180.0
 
@@ -63,6 +64,16 @@ public final class MusicDirector {
 
     public func setSeason(_ newSeason: Season?) {
         season = newSeason
+    }
+
+    /// Silences the music for at least `seconds`, for a sound that must be heard alone.
+    func hold(for seconds: Double) {
+        if let playing = current {
+            fadeOut(playing.path, Self.holdFade)
+            current = nil
+        }
+        nextStartAt = max(nextStartAt ?? 0, clock + seconds)
+        nextFade = crossfade
     }
 
     public func tick(dt: Double) {

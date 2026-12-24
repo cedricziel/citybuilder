@@ -24,13 +24,14 @@ private func meadow(_ buildings: [Building]) -> WorldSnapshot {
 }
 
 @MainActor
-private func render(_ snapshot: WorldSnapshot, inspecting: Bool = true) -> IsoWorldScene {
+private func render(_ snapshot: WorldSnapshot, inspecting: Bool = true, demolishing: Bool = false) -> IsoWorldScene {
     let scene = IsoWorldScene()
     scene.size = CGSize(width: 1024, height: 768)
     let source = FixedSnapshotSource(snapshot)
     scene.dataSource = source
     scene.userData = ["source": source]
     scene.inspectingProvider = { inspecting }
+    scene.demolishingProvider = { demolishing }
     scene.update(0)
     // Tests draw placeholder textures; a house's sprite is 144 x 112 pt in the app.
     for house in snapshot.buildings.values where house.kind == .house {
@@ -78,4 +79,29 @@ func aTapUnderAnotherToolGoesToTheTile() {
 func theBuildingInFrontWins() {
     let scene = render(meadow([building(1, .house, at: 5, 3), building(2, .house, at: 5, 5)]))
     #expect(tap(scene, onTile: TileCoordinate(x: 5, y: 4)) == [.tapTile(TileCoordinate(x: 5, y: 5))])
+}
+
+@MainActor
+@Test("scenario: Demolish takes a roof over empty ground for its building", arguments: [
+    (house: TileCoordinate(x: 5, y: 5), behind: TileCoordinate(x: 5, y: 4)),
+    // At the map's edge the roof stands over no tile at all.
+    (house: TileCoordinate(x: 0, y: 0), behind: TileCoordinate(x: 0, y: -1))
+])
+func demolishTakesARoofOverEmptyGround(house: TileCoordinate, behind: TileCoordinate) {
+    let scene = render(meadow([building(1, .house, at: house.x, house.y)]), inspecting: false, demolishing: true)
+    #expect(tap(scene, onTile: behind) == [.tapTile(house)])
+}
+
+@MainActor
+@Test("scenario: Demolish takes the road under a roof")
+func demolishTakesTheRoadUnderARoof() {
+    let scene = render(houseWithRoadBehind, inspecting: false, demolishing: true)
+    #expect(tap(scene, onTile: TileCoordinate(x: 5, y: 4)) == [.tapTile(TileCoordinate(x: 5, y: 4))])
+}
+
+@MainActor
+@Test("a place tool taps the empty ground under a roof")
+func aPlaceToolTapsTheGroundUnderARoof() {
+    let scene = render(meadow([building(1, .house, at: 5, 5)]), inspecting: false)
+    #expect(tap(scene, onTile: TileCoordinate(x: 5, y: 4)) == [.tapTile(TileCoordinate(x: 5, y: 4))])
 }

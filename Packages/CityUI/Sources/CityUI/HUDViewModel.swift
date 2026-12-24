@@ -29,6 +29,20 @@ public final class HUDViewModel {
     /// Whether the status pill's stocks tray is open. Spec:
     /// `platform-shells` / Status pill and stocks tray.
     public private(set) var isStocksTrayOpen = false
+    /// The stocks tray and banners as laid out, in full-screen coordinates:
+    /// the inspector callout stays clear of them.
+    var panelFrames: [CGRect] = []
+    /// The height of the dock and tool strip, or of the strip beside the
+    /// rail: the placement buttons stay above it.
+    var placementControlsHeight: CGFloat = 0
+    /// The iPhone's placement bar as laid out, zero until it is.
+    var placementBarHeight: CGFloat = 0
+    /// The screen the pending ghost was last placed on, to tell a turn of the phone.
+    var placementScreen: HUDScreen?
+    /// When the build bar and the placement bar last changed places.
+    var barsSwappedAt: Date?
+    /// Where the placement bar's buttons were, while taps there are swallowed.
+    var spotShield = BarSpotShield()
 
     /// How long a placement rejection stays on screen.
     public static let rejectionDisplaySeconds: TimeInterval = 2.5
@@ -96,6 +110,10 @@ public final class HUDViewModel {
         rejection = (message, now)
     }
 
+    func clearRejection() {
+        rejection = nil
+    }
+
     /// The rejection message to show at `date`, or nil once it expired.
     public func rejectionMessage(at date: Date) -> String? {
         guard let rejection, date.timeIntervalSince(rejection.shownAt) < Self.rejectionDisplaySeconds else {
@@ -114,8 +132,22 @@ public final class HUDViewModel {
         currentIslandRival.map { GameText.string("hud.rivalIsland", $0) } ?? currentIsland.map { GameText.townName($0.name) }
     }
 
+    /// The First steps capsule is expanded into its card, where it collapses.
+    public private(set) var isFirstStepsExpanded = false
+
+    /// The card and the stocks tray don't fit side by side on a phone: one closes the other.
+    func expandFirstSteps() {
+        isStocksTrayOpen = false
+        isFirstStepsExpanded = true
+    }
+
+    func collapseFirstSteps() {
+        isFirstStepsExpanded = false
+    }
+
     public func toggleStocksTray() {
         isStocksTrayOpen.toggle()
+        if isStocksTrayOpen { isFirstStepsExpanded = false }
     }
 
     /// The tray's chips: `stocksRow` while open, empty while closed.

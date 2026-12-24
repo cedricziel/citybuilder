@@ -63,7 +63,9 @@ export function StatusPill({
       <Stat label="Pop." value={population} mono />
       {island ? (
         <button type="button" className="cb-status-pill__island" aria-expanded={stocksOpen} onClick={onToggleStocks}>
-          <Stat label="Island" value={island} />
+          <span className="cb-status-pill__island-name">
+            <Stat label="Island" value={island} />
+          </span>
           <span className={`cb-status-pill__chevron ${stocksOpen ? "cb-status-pill__chevron--open" : ""}`}>
             <Icon name="chevron.down" size={11} />
           </span>

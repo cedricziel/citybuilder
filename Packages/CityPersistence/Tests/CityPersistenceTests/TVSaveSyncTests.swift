@@ -244,3 +244,17 @@ func resolvingAConflictForICloudReportsAFailedDownload() async throws {
 
     #expect(resolved == .unreachable)
 }
+
+@Test("Keeping the iCloud copy never replaces a save from a newer app version")
+func keepingICloudSparesANewerVersionSave() async throws {
+    let harness = Harness()
+    let id = UUID()
+    let newer = Data(#"{"version":\#(SaveFile.currentVersion + 1)}"#.utf8)
+    try harness.store.writer.write(newer, to: harness.store.url(for: id))
+    _ = try await harness.client.upload(gameID: id, body: saveBytes(world(seed: 2)), deviceID: "iPad")
+
+    let resolved = await harness.launchSync().resolveConflict(gameID: id, keepICloud: true)
+
+    #expect(resolved == .unreachable)
+    #expect(try harness.bytes(of: id) == newer)
+}

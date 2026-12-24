@@ -1,0 +1,116 @@
+# Spec Delta
+
+## Purpose
+
+Lets the player see every town they have saved, open any of them, tell them apart by name and origin, go back to an earlier save, and remove a town on purpose. No action here removes or replaces a town the player did not confirm.
+
+## ADDED Requirements
+
+### Requirement: Your Towns lists every save
+
+The title screen SHALL offer "Your Towns" when there are two or more saves. The list SHALL show every save, newest first, including a save that cannot be opened. Opening a town SHALL make later saves go to that same town. Listing MUST NOT change any save file.
+
+#### Scenario: All towns are listed newest first
+
+- **WHEN** the player has three saves and opens Your Towns
+- **THEN** all three are listed, the most recently played first
+
+#### Scenario: One save needs no list
+
+- **WHEN** the player has one save
+- **THEN** the title screen shows Continue without Your Towns
+
+#### Scenario: A damaged save stays listed
+
+- **WHEN** a save and its backup cannot be decoded
+- **THEN** its row is disabled, says "This town can't be opened", and the file is unchanged
+
+#### Scenario: A newer save asks for an update
+
+- **WHEN** a save was written by a newer app version
+- **THEN** its row is disabled and says "Update the game to open this town"
+
+### Requirement: Towns have names
+
+Every town SHALL have a name. A new free-play town SHALL get the first name from the built-in list that no other town uses. A scenario or chapter town SHALL show its translated title until it is renamed. The player SHALL be able to rename a town. A name that is empty after trimming spaces MUST be refused. Renaming MUST NOT change the save file or the order of the list.
+
+#### Scenario: A new town gets an unused name
+
+- **WHEN** the player starts a free-play game while a town has the first built-in name
+- **THEN** the new town gets the second one
+
+#### Scenario: Renaming leaves the save alone
+
+- **WHEN** the player renames an older town
+- **THEN** the list shows the new name, the save file is byte-identical, and Continue still opens the most recently played town
+
+#### Scenario: An empty name is refused
+
+- **WHEN** the player enters only spaces as a name
+- **THEN** the town keeps its old name
+
+### Requirement: Towns show where they came from
+
+The list SHALL separate free play from campaigns and scenarios. A campaign or scenario town SHALL show the title of its chapter or scenario, and whether it was won or lost. A town whose origin was not recorded SHALL show its chapter when the save holds one, and otherwise appear under free play.
+
+#### Scenario: A scenario town shows its scenario
+
+- **WHEN** the player starts the Guild Town scenario, saves and opens Your Towns
+- **THEN** the town is listed under campaigns and scenarios with the Guild Town title
+
+#### Scenario: A lost chapter is marked
+
+- **WHEN** a saved chapter has been lost
+- **THEN** its row says so, and the town can still be opened
+
+#### Scenario: A town from before origins existed
+
+- **WHEN** a save has no recorded origin and no chapter
+- **THEN** it is listed under free play
+
+### Requirement: Town details are rebuilt from the save
+
+Names, origins and summaries SHALL be stored apart from the save. A failure to write them MUST NOT fail the save. When they are missing, damaged or older than the save, the list SHALL rebuild them from the save, and MUST NOT hide the town.
+
+#### Scenario: Lost details do not hide a town
+
+- **WHEN** a town's details file is missing or damaged
+- **THEN** the town is listed with a default name and with details read from its save
+
+#### Scenario: Stale details are refreshed
+
+- **WHEN** an older build has written the save since the details were stored
+- **THEN** the list shows the age, year and residents from the save
+
+### Requirement: Deleting a town is confirmed and complete
+
+The player SHALL be able to delete a town from Your Towns after confirming a message that names the town and says it can't be undone. Deleting SHALL remove the save, its backups, its earlier saves and its details, and the save file MUST go last. A write that was requested before the deletion MUST NOT bring the town back. The game MUST NOT delete a town in any other way.
+
+#### Scenario: Cancelling keeps the town
+
+- **WHEN** the player chooses Delete and then cancels
+- **THEN** every file of the town is unchanged
+
+#### Scenario: A confirmed deletion removes one town
+
+- **WHEN** the player confirms deleting town A while town B exists
+- **THEN** no file of A is left and every file of B is unchanged
+
+#### Scenario: A late autosave does not restore a deleted town
+
+- **WHEN** an autosave of town A was requested before A was deleted and runs after it
+- **THEN** no save of A exists
+
+#### Scenario: An interrupted deletion can be repeated
+
+- **WHEN** a deletion fails after removing the backups
+- **THEN** the town is still listed, the player is told, and deleting again completes
+
+### Requirement: An earlier save opens as a new town
+
+Your Towns SHALL list the earlier saves of a town with their dates. Opening one SHALL create a new town from it and MUST NOT change the current one.
+
+#### Scenario: Going back keeps the current town
+
+- **WHEN** the player opens a checkpoint of town A and saves
+- **THEN** the list holds A with its latest save, and a new town made from the checkpoint

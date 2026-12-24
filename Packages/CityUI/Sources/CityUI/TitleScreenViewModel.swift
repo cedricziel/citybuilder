@@ -41,7 +41,21 @@ public struct SaveLoadFailure: Sendable, Equatable {
 /// a real `CityPersistence.SaveStore` adapter; tests use a fake.
 public protocol SaveStoreFacade: Sendable {
     func mostRecentSave() throws -> SaveSummary?
+    /// Every save, readable or not.
+    func listSaves() throws -> [SaveSummary]
     func load(gameID: UUID) throws -> World
+    /// The title is on screen, so a game still held from before ends, which saves it.
+    @MainActor func endLeftoverGame()
+}
+
+public extension SaveStoreFacade {
+    /// For a shell that holds no game past its views.
+    @MainActor func endLeftoverGame() {}
+
+    /// For a store that holds one save.
+    func listSaves() throws -> [SaveSummary] {
+        try mostRecentSave().map { [$0] } ?? []
+    }
 }
 
 /// How settling a save conflict ended. `superseded`: the iCloud copy
@@ -88,6 +102,10 @@ public typealias GameSessionFactory = @MainActor (World) -> GameSession
 @Observable
 public final class TitleScreenViewModel {
     public private(set) var mostRecentSave: SaveSummary?
+    /// Your Towns is worth a button once there are two saves.
+    private(set) var offersSavedTowns = false
+    /// The Your Towns sheet while it shows.
+    var savedTowns: SavedTownsModel?
     public var presentingNewGameDialog: Bool = false
     public var presentingSettings: Bool = false
     /// Chapter select while it shows. Spec: `platform-shells` / Campaigns
@@ -147,7 +165,7 @@ public final class TitleScreenViewModel {
         self.sessionFactory = sessionFactory
         self.cloudSync = cloudSync
         self.isPreparingCloudSaves = cloudSync != nil
-        self.mostRecentSave = (try? saveStore.mostRecentSave()) ?? nil
+        refreshMostRecentSave()
     }
 
     /// Restores saves from iCloud, then re-reads the Continue row and the
@@ -178,31 +196,59 @@ public final class TitleScreenViewModel {
         refreshMostRecentSave()
     }
 
+    /// The title screen came on screen. A game left behind, as by the Mac's
+    /// closed window, is saved before the saves are read.
+    public func titleAppeared() {
+        guard committedSession == nil else { return }
+        saveStore.endLeftoverGame()
+        refreshMostRecentSave()
+    }
+
     /// Re-query the facade — useful after returning from the game to
     /// the title screen, so a freshly-written save shows up.
     public func refreshMostRecentSave() {
         mostRecentSave = (try? saveStore.mostRecentSave()) ?? nil
+        offersSavedTowns = ((try? saveStore.listSaves().count) ?? 0) >= 2
     }
 
     public func continueRequested() {
         UISounds.play(.tap)
         guard !isPreparingCloudSaves, let summary = mostRecentSave else { return }
+        loadFailure = open(gameID: summary.gameID)
+    }
+
+    /// Opens a save as the town it is, so saving writes back to it. Returns
+    /// why it could not be loaded.
+    func open(gameID: UUID) -> SaveLoadFailure? {
         let world: World
         do {
-            world = try saveStore.load(gameID: summary.gameID)
+            world = try saveStore.load(gameID: gameID)
         } catch {
-            let failure = SaveLoadFailure(gameID: summary.gameID, reason: String(describing: error))
+            let failure = SaveLoadFailure(gameID: gameID, reason: String(describing: error))
             Self.logger.error(
-                "Continue failed to load save \(failure.gameID, privacy: .public): \(failure.reason, privacy: .public)"
+                "Failed to load save \(failure.gameID, privacy: .public): \(failure.reason, privacy: .public)"
             )
-            loadFailure = failure
-            return
+            return failure
         }
-        commit(world: world)
+        commit(world: world, gameID: gameID)
+        return nil
     }
 
     public func dismissLoadFailure() {
         loadFailure = nil
+    }
+
+    func savedTownsRequested() {
+        UISounds.play(.tap)
+        guard !isPreparingCloudSaves else { return }
+        loadFailure = nil
+        savedTowns = SavedTownsModel(
+            saves: (try? saveStore.listSaves()) ?? [],
+            saveStore: saveStore,
+            progress: campaignProgress
+        ) { [weak self] gameID in
+            self?.open(gameID: gameID)
+        }
     }
 
     public func newGameRequested() {
@@ -243,7 +289,7 @@ public final class TitleScreenViewModel {
             if let chapter = session.currentChapter { restart(chapter, like: session.world, culture: session.world.culture) }
         case .backToChapters:
             do {
-                try saveGame?(session)
+                if !session.world.isLost { try saveGame?(session) }
             } catch {
                 session.noteSaveFailure(error)
                 return
@@ -282,10 +328,12 @@ public final class TitleScreenViewModel {
         committedSession?.applyTestTool(fromArguments: arguments)
     }
 
-    public func commit(world: World, isNewGame: Bool = false) {
+    /// Only opening a save passes `gameID`; every other commit is a new town.
+    public func commit(world: World, isNewGame: Bool = false, gameID: UUID? = nil) {
         // End the old game before the factory starts the new one's sounds.
         committedSession?.end()
         let session = sessionFactory(world)
+        if let gameID { session.gameID = gameID }
         session.offersPinchHint = isNewGame
         session.campaignProgress = campaignProgress
         session.onChapterAction = { [weak self, weak session] action in
@@ -297,6 +345,7 @@ public final class TitleScreenViewModel {
             session.showChapterIntro()
         }
         presentingNewGameDialog = false
+        savedTowns = nil
         committedSession = session
     }
 

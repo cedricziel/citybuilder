@@ -35,6 +35,7 @@ extension CityRootView {
         tvMapLayer(content)
         #else
         let panned = content
+            .reportingDemolish(of: session)
             .simultaneousGesture(panGesture, including: Self.panGestureMask(allowsPan: session.allowsCameraPan))
         #if os(macOS)
         panned
@@ -42,7 +43,7 @@ extension CityRootView {
             .focusedSceneValue(\.gameSession, session)
             .focusedSceneValue(\.gameHasSheet, isAnySheetPresented)
         #else
-        panned.simultaneousGesture(zoomGesture)
+        panned.modifier(PinchZoom(session: session))
         #endif
         #endif
     }
@@ -68,24 +69,33 @@ extension CityRootView {
     }
 
     #endif
-
-    #if os(iOS)
-    /// Pinch on iOS. SwiftUI's
-    /// MagnificationGesture reports a cumulative scale factor; we apply
-    /// the delta since the last reading.
-    var zoomGesture: some Gesture {
-        MagnificationGesture()
-            .onChanged { magnitude in
-                let factor = magnitude / session.lastMagnification
-                session.handlePinch(factor: factor)
-                session.lastMagnification = magnitude
-            }
-            .onEnded { _ in
-                session.lastMagnification = 1.0
-            }
-    }
-    #endif
 }
+
+#if os(iOS)
+/// Pinch on iOS, around the point where it started.
+private struct PinchZoom: ViewModifier {
+    let session: GameSession
+    /// SwiftUI resets it when the pinch ends and when it is cancelled.
+    @GestureState private var isPinching = false
+
+    func body(content: Content) -> some View {
+        // The reader fills the screen, as the map does, so the gesture's points are the map's.
+        GeometryReader { proxy in
+            content.simultaneousGesture(
+                MagnifyGesture()
+                    .updating($isPinching) { _, isPinching, _ in isPinching = true }
+                    .onChanged { value in
+                        session.pinch(to: value.magnification, from: value.startLocation, in: proxy.size)
+                    }
+            )
+        }
+        .ignoresSafeArea()
+        .onChange(of: isPinching) { _, isPinching in
+            if !isPinching { session.lastMagnification = 1 }
+        }
+    }
+}
+#endif
 
 extension GameSession {
     /// Pans by what `translation`, a drag's total so far, adds to the last reading. The first
@@ -96,8 +106,19 @@ extension GameSession {
             lastPanX = translation.width * share
             lastPanY = translation.height * share
         }
-        handlePanDelta(deltaX: translation.width - lastPanX, deltaY: translation.height - lastPanY)
+        // A pinch holds its point still: the drag one of its fingers makes only keeps its place.
+        if lastMagnification == 1 {
+            handlePanDelta(deltaX: translation.width - lastPanX, deltaY: translation.height - lastPanY)
+        }
         lastPanX = translation.width
         lastPanY = translation.height
+    }
+
+    /// Zooms by what `magnification`, a pinch's total so far, adds to the last reading, keeping
+    /// the map point at `start` in place. `start` is in a view of `size` centred on the map's.
+    func pinch(to magnification: CGFloat, from start: CGPoint, in size: CGSize) {
+        let offset = CGSize(width: start.x - size.width / 2, height: start.y - size.height / 2)
+        zoom(by: magnification / lastMagnification, aroundScreenOffset: offset)
+        lastMagnification = magnification
     }
 }

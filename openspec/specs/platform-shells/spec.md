@@ -145,9 +145,56 @@ The platform Settings surface SHALL expose a music-volume slider, an SFX-volume 
 - **WHEN** the user opens Settings on any platform
 - **THEN** a "Credits & Licenses" row is visible and tappable
 
+### Requirement: Placement bar on iPhone
+
+While a building waits for confirmation on an iPhone, one placement bar SHALL replace the build rail or dock, the tool strip and, in landscape, the minimap. It SHALL show the building's picture, name, price and materials, then a cancel button and a confirm button. A material the island holds too little of SHALL read in red as "4 of 6". The bar SHALL lie along the bottom edge in portrait and 372 points wide in the bottom trailing corner in landscape, 8 points inside the safe area.
+
+While the site is refused, the reason SHALL sit on top of the bar and grow upwards, so the buttons never move, and the confirm button SHALL look disabled yet stay tappable. The bar replaces the rejection banner and the buttons beside the ghost. Both buttons MUST be at least 44 × 44 points with 8 points between them.
+
+For 0.35 seconds after the bar appears or leaves, the bottom edge MUST ignore taps. Where the confirm and cancel buttons were, and 12 points around them, taps MUST be swallowed for 1 second after the bar leaves, and a swallowed tap SHALL start that second again, so a second tap cannot arm Demolish or Road. The rest of the build controls work after 0.35 seconds, a new pending placement frees those places at once, and VoiceOver is not shielded. When the bar would cover the ghost or its arrows, the camera SHALL move so both stay visible, over 0.3 seconds, or at once with Reduce Motion. The bars SHALL slide and fade, or only fade with Reduce Motion.
+
+After the phone turns while a placement is pending, the camera MUST move so the ghost and its arrows lie below the top bar, inside the safe area and clear of the bar, wherever the ghost ended up. A pan by hand SHALL stay, even when it took the ghost off screen.
+
+VoiceOver SHALL read the building with its price and materials as one element with Place and Cancel actions, and SHALL announce the reason a site is refused. iPad, Mac and Apple TV keep their controls.
+
+#### Scenario: The buttons stay put when the reason appears
+
+- **WHEN** the bar is laid out with and without a refusal reason on a 375 × 667, 402 × 874, 874 × 402 or 667 × 375 screen
+- **THEN** cancel and confirm have the same frames, at least 44 × 44 points and 8 points apart, inside the safe area
+
+#### Scenario: Missing materials read as have of need
+
+- **WHEN** a warehouse waits on an island that holds no planks
+- **THEN** the bar reads "0 of 6" for the planks, marked short, and names the shortfall as its reason
+
+#### Scenario: Confirm on a refused site keeps the ghost
+
+- **WHEN** the player taps confirm on a site they cannot pay for
+- **THEN** the ghost stays, no command is enqueued and the refusal is given again
+
+#### Scenario: A second tap right after the swap does nothing
+
+- **WHEN** a button on the bar is tapped 0.34 seconds after it appeared
+- **THEN** nothing is placed or cancelled, and a tap 0.36 seconds after it appeared works
+
+#### Scenario: A second tap where confirm was is swallowed
+
+- **WHEN** the player taps confirm or cancel and taps the same place 0.45 or 0.7 seconds later
+- **THEN** no build tool is armed by it, while another build button tapped 0.4 seconds after the bar left works
+
+#### Scenario: The map moves a covered ghost above the bar
+
+- **WHEN** a pending ghost lies where the bar covers it
+- **THEN** the camera moves until the ghost and its arrows are clear of the bar
+
+#### Scenario: Turning the phone brings a ghost back from any edge
+
+- **WHEN** the phone turns, either way, and the pending ghost would lie past an edge of the new screen
+- **THEN** the camera moves until the ghost and its arrows are fully in the visible area, clear of the bar
+
 ### Requirement: Placement rejection feedback
 
-When a placement attempt is rejected, the HUD SHALL show a transient message that names the rejection reason in player language. The message MUST stay visible for 2.5 seconds, and a newer rejection MUST replace an older one. Shortfall messages MUST list each missing good and its quantity.
+When a placement attempt is rejected, the HUD SHALL show a transient message that names the rejection reason in player language, except where the iPhone's placement bar already shows it. The message MUST stay visible for 2.5 seconds, and a newer rejection MUST replace an older one. Shortfall messages MUST list each missing good and its quantity.
 
 #### Scenario: Material shortfall message names the missing goods
 
@@ -561,9 +608,27 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 - **WHEN** the player saves "unload 10 planks" for port B and commits a route from port A to port B
 - **THEN** the `CreateRoute` command's manifest for B is `[unloadUpTo(planks, 10)]`
 
+### Requirement: Top bar on iPad
+
+On an iPad the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge, and only then shrink: the date gives up its words for its symbol, then the island name shortens, and money is never shortened. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus, the menus SHALL take a second row. Nothing in the bar may leave the screen.
+
+#### Scenario: The orders entry stays on one line
+- **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
+- **THEN** the top bar is one row high and no wider than the screen
+
 ### Requirement: Status pill and stocks tray
 
 The status pill SHALL show the date, money, population, the current island's name and the speed control. Tapping the island name SHALL open the island's stocks tray under the pill, and tapping it again SHALL close it. The tray MUST be closed when a session starts, and MUST stay empty on a rival's island.
+
+The HUD MUST NOT grow wider than the screen. Where the menus fold into More, More SHALL stay fully visible: the status pill gives way, the island name first, and money is never shortened. While the First steps capsule shows, the tray SHALL drop columns to fit beside it, and the capsule SHALL shorten to fit while the tray is open. Opening the tray SHALL collapse an expanded First steps card, and expanding the card SHALL close the tray.
+
+#### Scenario: Six-digit money leaves More on screen
+- **WHEN** the treasury holds $999,085 on a phone 375 points wide
+- **THEN** the status pill and More both fit on the screen
+
+#### Scenario: Tray beside the capsule
+- **WHEN** the player opens the tray on a phone while the First steps capsule shows
+- **THEN** the tray takes two columns and nothing leaves the screen
 
 #### Scenario: Island name toggles the stocks tray
 - **WHEN** the camera is on an island holding 12 wood and the player taps the island name
@@ -617,7 +682,7 @@ The build controls SHALL offer three categories, Town, Gather and Craft, followe
 
 ### Requirement: Tool strip
 
-While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The placement rejection banner SHALL sit directly above the tool strip. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
+While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The placement rejection banner SHALL sit directly above the tool strip. On an iPhone the placement bar takes the strip's place while a building waits for confirmation. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
 
 #### Scenario: Tool strip chips without hover
 - **WHEN** the sawmill tool is armed, no tile is hovered, and the camera is on the starting island
@@ -1108,7 +1173,7 @@ The inspector callout SHALL be 220 points wide on iPhone, iPad and Mac, and 520 
 
 ### Requirement: Inspector callout beside the building
 
-Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. On iOS and iPadOS, a map tap while a town center's market shows SHALL close Details and then select as any map tap does. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
+Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. It MUST also stay clear of the open stocks tray and a session banner wherever a part of that area below, above or beside them holds it; where none does, as with tray and banner together on a short landscape phone, they draw over it. In a free area under 260 points tall the header scrolls with the details, so the footer stays on screen. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. On iOS and iPadOS, a map tap while a town center's market shows SHALL close Details and then select as any map tap does. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
 
 #### Scenario: Callout title and key lines
 - **WHEN** the player selects a peasant house with 2 of 4 residents
@@ -1133,6 +1198,10 @@ Selecting a building SHALL show the inspector as a callout next to it: 14 points
 #### Scenario: Callout stays on screen
 - **WHEN** a 220 by 120 point callout is placed for a building at the top of the free area in the rail layout
 - **THEN** the callout's top edge sits on the free area's top edge
+
+#### Scenario: Callout clears the open stocks tray
+- **WHEN** the stocks tray is open and the player selects a building
+- **THEN** the callout does not overlap the tray
 
 #### Scenario: A map tap closes the town market
 - **WHEN** the town center's Details are open on an iPhone and the player taps the map

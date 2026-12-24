@@ -565,6 +565,42 @@
         }
       }
     },
+    "banner.autosaveFailed.text" : {
+      "comment" : "Banner text when an autosave failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein letzter Spielstand ist sicher. Speichere im Pausenmenü."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last save is safe. Save from the pause menu."
+          }
+        }
+      }
+    },
+    "banner.autosaveFailed.title" : {
+      "comment" : "Banner title when an autosave failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisches Speichern fehlgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autosave failed"
+          }
+        }
+      }
+    },
     "banner.bankrupt.text" : {
       "comment" : "Game-over banner text.",
       "extractionState" : "manual",
@@ -7477,6 +7513,24 @@
         }
       }
     },
+    "pause.autosaved" : {
+      "comment" : "Pause menu line after an autosave; %@ is how long ago, such as \"now\" or \"2 minutes ago\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch gespeichert: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autosaved %@"
+          }
+        }
+      }
+    },
     "pause.quitPrompt" : {
       "comment" : "Quit confirmation title.",
       "extractionState" : "manual",
@@ -7653,6 +7707,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only one %@ per city"
+          }
+        }
+      }
+    },
+    "placement.bar.have" : {
+      "comment" : "Amount of a material in store and needed, on the placement bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
           }
         }
       }
@@ -10843,6 +10915,78 @@
         }
       }
     },
+    "stats.tab.goods" : {
+      "comment" : "Statistics sheet tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goods"
+          }
+        }
+      }
+    },
+    "stats.tab.money" : {
+      "comment" : "Statistics sheet tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Money"
+          }
+        }
+      }
+    },
+    "stats.tab.people" : {
+      "comment" : "Statistics sheet tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bevölkerung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People"
+          }
+        }
+      }
+    },
+    "stats.tab.rivals" : {
+      "comment" : "Statistics sheet tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachbarn"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rivals"
+          }
+        }
+      }
+    },
     "stats.title" : {
       "comment" : "Statistics sheet title and button.",
       "extractionState" : "manual",
@@ -11271,6 +11415,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Game…"
+          }
+        }
+      }
+    },
+    "title.played" : {
+      "comment" : "%@ is when, like 2 hours ago or 18 December.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespielt: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Played %@"
+          }
+        }
+      }
+    },
+    "title.townUnreadable" : {
+      "comment" : "A save in Your Towns that fails to load.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Stadt lässt sich nicht öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This town can't be opened"
+          }
+        }
+      }
+    },
+    "title.yourTowns" : {
+      "comment" : "Title button and sheet listing every saved town.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Städte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Towns"
           }
         }
       }

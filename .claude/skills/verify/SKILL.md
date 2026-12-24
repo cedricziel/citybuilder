@@ -32,9 +32,12 @@ xcodebuild -project Citybuilder.xcodeproj -scheme CitybuilderMac \
   - Starting stock is wood 6 / planks 5 / food 2.
   - Lumberjack (2 wood, $80) succeeds; a house (4 planks) fits too.
   - Locked buildings show a lock and are rejected with "Needs <Tech> research".
-- **Camera:** Pinch with two fingers (`touch2_path`) to zoom out and read the whole island.
+- **Camera:** Pinch with two fingers (`touch2_path`) to zoom out and read the whole island. On iOS the point where the pinch starts stays put, and a pinch with Inspect armed does not pan.
 - **Touch (iOS):** A tap that moves under 10 pt still places, inspects and demolishes. With road armed, rest 0.6 s and then swipe: the whole road, no tile menu. A swipe under Inspect pans without a jump. Long-press opens the menu under Inspect only.
+- **Top bar (iPad):** Check an 11-inch in portrait and landscape in German: the orders entry stays one line, the gear stays on screen, and a tight bar shows the date as its symbol.
+- **Placement bar (iPhone only):** Arm a building and tap a tile: a bar with cancel and check replaces the build controls; iPad, Mac and Apple TV keep the floating buttons. Check a refused site (reason on top of the bar), a tap on the bottom edge (the map pans above the bar) and a double tap on the check (the second one does nothing). `-uiTestPlace` starts a launch with a ghost already pending.
 - **Pause:** The pause button opens the menu. Tap Save Game ("Saved" appears), then Quit to Title. The title screen should now offer Continue, which restores money, buildings, and camera.
+- **Demolish on a roof:** With Demolish armed, a tap on a house's roof over empty ground asks to demolish that house; over a road it removes the road.
 
 ## In-game shots without input (Mac app)
 
@@ -53,24 +56,48 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 | `-uiTestSeedArchipelago` | A new archipelago game, the largest map (seed 0), for performance shots.                                                                                   |
 | `-uiTestOpenStocks`      | Opens the stocks tray under the status pill, for shots of the goods icons.                                                                                 |
 | `-uiTestShowStats`       | Shows the frame rate and the node and draw counts in the corner of the map.                                                                                |
-| `-uiTestFirstSteps`      | Keeps the first-hour guide ("First steps" card), which every other `-uiTest…` launch starts with dismissed.                                                  |
+| `-uiTestFirstSteps`      | Keeps the first-hour guide ("First steps" card), which every other `-uiTest…` launch starts with dismissed.                                                |
 | `-uiTestStartGame`       | Skips the title and starts the game at once, from the seed above (or a regular new game).                                                                  |
+| `-uiTestAutosave`        | Keeps autosave on, which every other `-uiTest…` launch turns off, in a fixed save folder (`citybuilder-ui-test-autosave`) that a relaunch finds. |
 | `-uiTestCamera x,y,zoom` | Puts the seeded game's camera on tile (x, y) at that zoom (0.25 to 4).                                                                                     |
 
-1. Build `CitybuilderMac` into your own derived-data folder (above).
+1. Build `CitybuilderMac` into your own derived-data folder (above). Then run a copy under a bundle identifier of its own. `cfprefsd` ignores `HOME` and `CFFIXED_USER_HOME`, so the build as it is writes window frames and settings into the owner's `com.cedricziel.citybuilder` preferences:
+
+   ```bash
+   mkdir -p <scratch>/iso && rm -rf <scratch>/iso/Citybuilder.app
+   cp -R <scratch>/dd-mac/Build/Products/Debug/Citybuilder.app <scratch>/iso/
+   plutil -replace CFBundleIdentifier -string com.cedricziel.citybuilder.agentrun <scratch>/iso/Citybuilder.app/Contents/Info.plist
+   codesign --force --deep --sign - <scratch>/iso/Citybuilder.app
+   ```
+
+   When you are done, `defaults delete com.cedricziel.citybuilder.agentrun`.
 2. Launch your binary, never the bundle id, so you never touch an instance someone else is running:
 
    ```bash
-   open -g -n <scratch>/dd-mac/Build/Products/Debug/Citybuilder.app --args \
+   open -g -n <scratch>/iso/Citybuilder.app --args \
      -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES \
      -uiTestSeedTown -uiTestStartGame [-uiTestSeason autumn] [-uiTestCamera 40.5,61.5,0.5]
    ```
 
+   - Put value flags first and the `-uiTest…` flags last. After a flag without a value, AppKit reads a later bare `NO` as a file to open, and no window appears.
+   - `-Citybuilder.macLaunchFullscreen NO` arrives as a string and is ignored, so the app goes fullscreen. Pass `"<false/>"` for windowed.
+
    A background launch sometimes opens no window. `open -g <app>` again sends a reopen event, and SwiftUI opens one.
 
-3. Find your window by your process: `pgrep -f '<scratch>/dd-mac/.*/Citybuilder'`, then the window whose owner PID matches in `CGWindowListCopyWindowInfo`.
+3. Find your window by your process: `pgrep -f '<scratch>/iso/.*/Citybuilder'`, then the window whose owner PID matches in `CGWindowListCopyWindowInfo`.
 4. `screencapture -x -o -l<windowid> shot.png` captures only that window, even behind others.
 5. Quit your instance (`kill <pid>`).
+
+**A title screen with saves** (Continue, Your Towns): that folder is named after the process ID, so fill it from a wrapper script that then `exec`s the binary, which keeps the ID. A game with no active window sometimes needs `open -g <app>` once more.
+
+```sh
+export TMPDIR="$(getconf DARWIN_USER_TEMP_DIR)" CFFIXED_USER_HOME=<scratch>/fakehome
+mkdir -p "${TMPDIR%/}/citybuilder-ui-test-$$" && cp <scratch>/seed/*.json "${TMPDIR%/}/citybuilder-ui-test-$$/"
+exec <scratch>/iso/Citybuilder.app/Contents/MacOS/Citybuilder \
+  -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES -uiTestSeedTown
+```
+
+Write the seed files with `SaveStore.save` from a throwaway package test. `CFFIXED_USER_HOME` is a second guard: a build without `DEBUG` ignores the flag, and would otherwise use the player's saves.
 
 Any `-uiTest…` flag also gives the launch a save folder of its own under the temporary directory (and, on Apple TV, an in-memory iCloud), so pause-menu and quit-to-title saves never touch the player's games or Continue slot.
 
@@ -104,6 +131,7 @@ The tvOS simulator runtime is a separate download of several GB. Check `xcrun si
    - `-uiTestSeedPort` (Debug only) starts a Renaissance game with a player port under the camera, for the Routes and manifest-editor walks.
    - The test class is `@MainActor` and has no `setUp`, because Swift 6 isolation rejects an override there.
    - With an older Xcode that still has Simulator.app, choose I/O > Show Apple TV Remote, or use the keyboard with the simulator window focused (arrow keys move, Return selects, Escape is Back, Space is Play/Pause).
+
 6. Saves live in Caches on Apple TV: `xcrun simctl get_app_container <UDID> com.cedricziel.citybuilder data` then `Library/Caches/Citybuilder/saves/`.
 
 ## Gotchas

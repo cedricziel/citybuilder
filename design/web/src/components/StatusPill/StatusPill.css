@@ -17,7 +17,7 @@
 }
 
 .cb-status-pill--phone {
-  gap: 12px;
+  gap: 8px;
 }
 
 .cb-status-pill__date {
@@ -60,6 +60,10 @@
   color: var(--cb-label);
   font: inherit;
   cursor: pointer;
+}
+
+.cb-status-pill__island-name {
+  display: contents;
 }
 
 .cb-status-pill__chevron {

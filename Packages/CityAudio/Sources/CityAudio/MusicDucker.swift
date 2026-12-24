@@ -1,7 +1,7 @@
 import Foundation
 
 /// Volume-ducker that sits between `AudioCoordinator` and the production
-/// `EngineCuePlayer`. Every cue still flows through, but SFX cues
+/// `EngineCuePlayer`. Every cue still flows through, but the important ones
 /// additionally pull the `music` mixer's `outputVolume` down to half its
 /// configured level for a short window and ramp it back up. Per spec
 /// `audio-playback` — Music ducking.
@@ -18,6 +18,7 @@ public final class MusicDucker {
     private let inner: AudioCoordinator.CueDispatcher
     private let readMusicVolume: VolumeReader
     private let writeMusicVolume: VolumeWriter
+    private let ducks: @MainActor (DispatchedCue) -> Bool
     private let sleep: Sleeper
     private let attackSeconds: Double
     private let releaseSeconds: Double
@@ -39,11 +40,13 @@ public final class MusicDucker {
         attackSeconds: Double = 0.03,
         releaseSeconds: Double = 0.30,
         duckFactor: Float = 0.5,
+        ducks: @escaping @MainActor (DispatchedCue) -> Bool = { $0.cue.bus == .sfx },
         sleep: @escaping Sleeper = { try await Task.sleep(nanoseconds: $0) }
     ) {
         self.inner = inner
         self.readMusicVolume = readMusicVolume
         self.writeMusicVolume = writeMusicVolume
+        self.ducks = ducks
         self.sleep = sleep
         self.attackSeconds = attackSeconds
         self.releaseSeconds = releaseSeconds
@@ -54,7 +57,7 @@ public final class MusicDucker {
     /// when constructing the coordinator so every dispatched cue passes
     /// through the ducker first.
     public func dispatch(_ dispatched: DispatchedCue) {
-        if dispatched.cue.bus == .sfx {
+        if ducks(dispatched) {
             duck()
         }
         inner(dispatched)

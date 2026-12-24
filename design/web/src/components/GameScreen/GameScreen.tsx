@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { WorldBackdrop, defaultIsland, defaultTown, type AreaOfEffect, type PlacedBuilding, type WorldBackdropProps } from "../WorldBackdrop/WorldBackdrop";
 import type { HUDFrameProps } from "../HUDFrame/HUDFrame";
 import { HUDMenuButtons, type HUDMenuButtonsProps } from "../HUDButton/HUDButton";
@@ -14,6 +14,7 @@ import { SessionBanner } from "../SessionBanner/SessionBanner";
 import { Inspector, type InspectorProps } from "../Inspector/Inspector";
 import { Coachmark } from "../Coachmark/Coachmark";
 import { PlacementHUD } from "../PlacementHUD/PlacementHUD";
+import { PlacementBar, type PlacementBarProps } from "../PlacementBar/PlacementBar";
 import { Button } from "../Button/Button";
 import { FirstStepsCard, type FirstStepsCardProps } from "../FirstStepsCard/FirstStepsCard";
 import { AreaCountCapsule, type AreaCountTone } from "../AreaCountCapsule/AreaCountCapsule";
@@ -25,8 +26,9 @@ export interface GameScreenProps {
   height?: number;
   /**
    * `pad` (the default), `phone` or `mac`. Touch devices add the Actions
-   * button, coachmark and placement HUD; the phone narrows the rail and
-   * hides the minimap; the Mac shows hotkeys. `touch` is an alias of `pad`.
+   * button, coachmark and placement HUD; the phone narrows the rail, hides
+   * the minimap and swaps its build controls for the placement bar while
+   * `placing`; the Mac shows hotkeys. `touch` is an alias of `pad`.
    */
   device?: "pad" | "phone" | "mac" | "touch";
   /**
@@ -68,6 +70,8 @@ export interface GameScreenProps {
     count?: { text: string; tone?: AreaCountTone };
     /** The gold ring on the ground, in map tiles; the ghost stands at (4, 4). */
     area?: AreaOfEffect;
+    /** The iPhone's placement bar for this building. Phone only; without it the phone keeps its build controls. */
+    bar?: Omit<PlacementBarProps, "art" | "reason">;
   };
   /** Map props passed to `WorldBackdrop` (map, buildings, units, zoom, season, selected). */
   world?: Omit<WorldBackdropProps, "width" | "height" | "children">;
@@ -97,8 +101,8 @@ const defaultHud: HUDFrameProps = {
  * A whole in-game screen as the game lays it out: the status pill and menu
  * buttons along the top, the stocks tray and banners under them, the build
  * rail on the left (or the dock along the bottom in portrait) with its
- * drawer, the tool strip and rejection banner at the bottom, the minimap
- * in a corner, and optional touch overlays or a sheet. Start here for any
+ * drawer, the tool strip and rejection banner at the bottom (on a phone,
+ * the placement bar while `placing`), the minimap in a corner, and optional touch overlays or a sheet. Start here for any
  * gameplay mock.
  */
 export function GameScreen({
@@ -128,7 +132,9 @@ export function GameScreen({
   const touch = kind !== "mac";
   const phone = kind === "phone";
   const layout = placement ?? (width > height ? "rail" : "dock");
-  const showsMinimap = minimap ?? !phone;
+  // The bar replaces the rail or dock, the tool strip and a landscape minimap.
+  const bar = phone ? placing?.bar : undefined;
+  const showsMinimap = (minimap ?? !phone) && !(bar && layout === "rail");
   const mapRows = world?.map ?? defaultIsland;
   const focusY = 0.62;
   const worldProps: Omit<WorldBackdropProps, "width" | "height" | "children"> =
@@ -158,6 +164,12 @@ export function GameScreen({
     />
   ) : null;
   const rail = <BuildRail placement={layout} active={active} phone={phone} hotkeys={kind === "mac"} />;
+  const placementBar =
+    bar && placing ? (
+      <div className="cb-game__place-bar">
+        <PlacementBar {...bar} art={placing.art} reason={(placing.valid ?? true) ? undefined : placing.reason} />
+      </div>
+    ) : null;
   const bottomStack = (
     <div className="cb-game__bottom-stack">
       {rejection ? <RejectionBanner message={rejection} /> : null}
@@ -170,10 +182,29 @@ export function GameScreen({
   const showsDateChip = phone && !!hud.date && (!firstSteps || phoneHudWidth >= 112 + 8 + 214);
   // A phone in portrait puts the pill on the left and folds the menu buttons into More.
   const folds = phone && layout === "dock";
+  // On an iPad the menus take a second row where even the smallest pill cannot sit beside them
+  // (`PadTopBar` in CityUI).
+  const topRef = useRef<HTMLDivElement>(null);
+  const [stacked, setStacked] = useState(false);
+  useLayoutEffect(() => {
+    const top = topRef.current;
+    const pill = top?.querySelector<HTMLElement>(".cb-status-pill");
+    const menus = top?.querySelector<HTMLElement>(".cb-game__top-side--end > *");
+    if (kind !== "pad" || !top || !pill || !menus) return setStacked(false);
+    // The smallest pill has its island name left out.
+    const name = pill.querySelector<HTMLElement>(".cb-status-pill__island-name");
+    if (name) name.style.width = "0";
+    pill.style.flex = "none";
+    pill.style.width = "max-content";
+    const floor = pill.offsetWidth;
+    pill.style.flex = pill.style.width = "";
+    if (name) name.style.width = "";
+    setStacked(floor + 8 + menus.offsetWidth > top.clientWidth);
+  });
   return (
     <WorldBackdrop width={width} height={height} {...worldProps}>
-      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""}`}>
-        <div className="cb-game__top">
+      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""} ${stacked ? "cb-game--stacked" : ""}`}>
+        <div className="cb-game__top" ref={topRef}>
           {folds ? null : <span className="cb-game__top-side" />}
           <StatusPill
             date={hud.date}
@@ -205,30 +236,31 @@ export function GameScreen({
             {firstSteps ? <FirstStepsCard {...firstSteps} /> : null}
           </div>
         </div>
-        {layout === "rail" ? (
-          <>
-            <div className="cb-game__rail">
-              {rail}
-              {drawer ? <BuildDrawer columns={phone ? 4 : 3} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
-            </div>
-            <div className="cb-game__bottom">
+        {placementBar ??
+          (layout === "rail" ? (
+            <>
+              <div className="cb-game__rail">
+                {rail}
+                {drawer ? <BuildDrawer columns={phone ? 4 : 3} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
+              </div>
+              <div className="cb-game__bottom">
+                {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
+                {bottomStack}
+                {map}
+              </div>
+            </>
+          ) : (
+            <div className="cb-game__dock">
               {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
+              {drawer ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
               {bottomStack}
-              {map}
+              {rail}
             </div>
-          </>
-        ) : (
-          <div className="cb-game__dock">
-            {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
-            {drawer ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
-            {bottomStack}
-            {rail}
-          </div>
-        )}
+          ))}
       </div>
       {touch && placing ? (
         <div className="cb-game__placing">
-          <PlacementHUD valid={placing.valid ?? true} reason={placing.reason}>
+          <PlacementHUD valid={placing.valid ?? true} reason={placing.reason} arrowsOnly={!!bar}>
             <span />
           </PlacementHUD>
         </div>
