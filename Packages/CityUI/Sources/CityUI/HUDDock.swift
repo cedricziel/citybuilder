@@ -71,15 +71,6 @@ public struct HUDLayout: Equatable, Sendable {
         !isPhone
     }
 
-    public var usesSpeedCycleButton: Bool {
-        isPhone
-    }
-
-    /// The vertical rail drops its labels on a phone; the dock keeps them.
-    public var railShowsLabels: Bool {
-        !isPhone
-    }
-
     /// The orders entry is a round button with the offer dot where the top
     /// bar has no room for its word: on a phone, and on Apple TV (#305).
     public var showsRoundOrdersEntry: Bool {

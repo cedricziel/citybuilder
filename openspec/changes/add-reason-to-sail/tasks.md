@@ -57,7 +57,8 @@ New: `SeaPath.swift`, `World+HomeRoutes.swift`. Changed: `Command.swift`, `World
 - [x] 3.4 Implement to green: the pure query `homeOffer(from:)`, then the command on top of it, there and back, with a second good on the same route.
 - [x] 3.5 Tests-first, then implement to green: "A home route keeps moving". An ordinary route keeps today's code path. Verify: every existing ship and route test passes unchanged.
 - [x] 3.6 Tests-first, then implement to green: "A port gathers for its home route", with the supply carriers that exist.
-- [ ] 3.7 Refactor under a green bar. Verify: `make test-citycore-framework-free` passes, and the determinism fixture gains one `bringHome` and is equal on macOS and Linux.
+- [x] 3.7 Refactor under a green bar. Verify: `make test-citycore-framework-free` passes, and the determinism fixture gains one `bringHome` and is equal on macOS and Linux.
+- [x] 3.8 Tests-first, then implement to green: "Ships keep to the water", for ordinary routes and returning ships too. In a PR of its own. Verify: a route that never touched land sails as before, and the determinism fixture is unchanged.
 
 ## 4. PR 4 — "Bring hops home" in the port's callout (about 400 lines)
 

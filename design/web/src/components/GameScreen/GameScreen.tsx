@@ -6,6 +6,7 @@ import { StatusPill, type GameSpeed } from "../StatusPill/StatusPill";
 import { DateChip, seasonOf } from "../DateChip/DateChip";
 import { StocksTray } from "../StocksTray/StocksTray";
 import { BuildRail, type BuildRailItem } from "../BuildRail/BuildRail";
+import { ThumbBar, type ThumbBarItem } from "../ThumbBar/ThumbBar";
 import { BuildDrawer, type BuildDrawerProps } from "../BuildDrawer/BuildDrawer";
 import { BuildTray, trayCategory, trayTileWidth, type BuildTrayProps } from "../BuildTray/BuildTray";
 import { ToolStrip, type ToolStripProps } from "../ToolStrip/ToolStrip";
@@ -27,7 +28,7 @@ export interface GameScreenProps {
   height?: number;
   /**
    * `pad` (the default), `phone` or `mac`. Touch devices add the Actions
-   * button, coachmark and placement HUD; the phone narrows the rail, hides
+   * button, coachmark and placement HUD; the phone has the thumb bar, hides
    * the minimap and swaps its build controls for the placement bar while
    * `placing`; the Mac shows hotkeys. `touch` is an alias of `pad`.
    */
@@ -47,7 +48,7 @@ export interface GameScreenProps {
   menu?: HUDMenuButtonsProps;
   /** The open build drawer; it highlights its category on the rail. */
   drawer?: BuildDrawerProps;
-  /** The iPhone's build tray; the rail highlights its leading tile's category. Phone only. */
+  /** The iPhone's build tray; the thumb bar shows Done and highlights the leading tile's category. Phone only. */
   tray?: Omit<BuildTrayProps, "orientation">;
   /** The armed tool on the tool strip at the bottom. */
   tool?: ToolStripProps;
@@ -61,7 +62,7 @@ export interface GameScreenProps {
   minimap?: boolean;
   /** Inspector content (inspect mode only). */
   inspector?: InspectorProps;
-  /** Show the iOS first-run "Long-press a tile to build" hint. */
+  /** Show the iOS first-run hint. */
   coachmark?: boolean;
   /** A pending touch placement: a ghost of `art` on an empty tile, centered low on screen under the nudge HUD. */
   placing?: {
@@ -171,7 +172,17 @@ export function GameScreen({
       device={kind === "mac" ? "mac" : phone ? "phone" : "pad"}
     />
   ) : null;
-  const rail = <BuildRail placement={layout} active={active} phone={phone} hotkeys={kind === "mac"} />;
+  const rail = phone ? (
+    <ThumbBar
+      placement={layout}
+      building={!!openTray}
+      active={(active ?? (stocksOpen ? "Stocks" : undefined)) as ThumbBarItem | undefined}
+      paused={paused}
+      speed={speed}
+    />
+  ) : (
+    <BuildRail placement={layout} active={active} hotkeys={kind === "mac"} />
+  );
   const placementBar =
     bar && placing ? (
       <div className="cb-game__place-bar">
@@ -263,8 +274,10 @@ export function GameScreen({
             <div className="cb-game__dock">
               {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
               {drawer && !openTray ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
+              {/* The phone's strip sits above its tray, so arming a tool does not move the tray. */}
+              {phone ? bottomStack : null}
               {openTray ? <BuildTray {...openTray} orientation="row" /> : null}
-              {bottomStack}
+              {phone ? null : bottomStack}
               {rail}
             </div>
           ))}
@@ -283,7 +296,7 @@ export function GameScreen({
       ) : null}
       {touch && coachmark && !placing ? (
         <div className="cb-game__coachmark">
-          <Coachmark />
+          <Coachmark message={phone ? "Tap Build and pick a house." : undefined} />
         </div>
       ) : null}
       {children}

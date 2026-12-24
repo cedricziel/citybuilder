@@ -44,6 +44,8 @@ public final class HUDViewModel {
     var placementShowsMinimap = false
     /// When the build bar and the placement bar last changed places.
     var barsSwappedAt: Date?
+    /// When the thumb bar last changed between its resting and building items.
+    var thumbBarSwappedAt: Date?
     /// Where the placement bar's buttons were, while taps there are swallowed.
     var spotShield = BarSpotShield()
 

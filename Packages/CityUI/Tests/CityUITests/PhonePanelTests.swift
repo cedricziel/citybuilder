@@ -22,7 +22,7 @@ private func makeSession(phone: Bool = true) -> GameSession {
 @MainActor
 private func armHouse(in session: GameSession) {
     session.withBuildRail {
-        $0.toggleTray(.town, in: session)
+        $0.showTray(at: .town, in: session)
         $0.arm(.house, in: session, keepsOpen: true)
     }
 }
@@ -53,12 +53,12 @@ func selectionClosesTheStocks() {
 func openingTheTrayClearsTheSelectionAndStocks() {
     let session = makeSession()
     session.handleTap(at: site)
-    session.withBuildRail { $0.toggleTray(.town, in: session) }
+    session.withBuildRail { $0.showTray(at: .town, in: session) }
     #expect(session.phonePanel == .tray)
     #expect(session.selectedTile == nil)
 
     session.toggleStocks()
-    session.withBuildRail { $0.toggleTray(.town, in: session) }
+    session.withBuildRail { $0.showTray(at: .town, in: session) }
     #expect(session.phonePanel == .tray)
     #expect(!session.hud.isStocksTrayOpen)
 }
@@ -78,7 +78,7 @@ func armingRoadClosesTheStocks() {
 func buildingCollapsesTheCard() {
     let session = makeSession()
     session.expandFirstSteps()
-    session.withBuildRail { $0.toggleTray(.town, in: session) }
+    session.withBuildRail { $0.showTray(at: .town, in: session) }
     #expect(!session.hud.isFirstStepsExpanded)
     #expect(session.phonePanel == .tray)
 }
