@@ -107,12 +107,40 @@ function Row({ town, onOpen, onMenu }: RowProps) {
   );
 }
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** As far as the game's field takes `draft`: 24 characters as the player sees
+ * them, not counting leading spaces, which are trimmed. `maxLength` counts
+ * UTF-16 units, so it would cut a name of emoji short. */
+function limited(draft: string) {
+  const leading = draft.length - draft.trimStart().length;
+  return Array.from(graphemes.segment(draft), (part) => part.segment)
+    .slice(0, leading + 24)
+    .join("");
+}
+
+/** Cuts as the name is typed or pasted. */
+function limit(field: HTMLInputElement) {
+  const name = limited(field.value);
+  if (name !== field.value) field.value = name;
+}
+
 function RenameDialog({ name, original }: { name: string; original: string }) {
   return (
     <div className="cb-rename">
       <div className="cb-rename__alert" role="dialog" aria-label="Rename Town">
         <div className="cb-rename__title">Rename Town</div>
-        <input className="cb-rename__field" aria-label="Town name" defaultValue={name} placeholder={original} maxLength={24} />
+        <input
+          className="cb-rename__field"
+          aria-label="Town name"
+          defaultValue={limited(name)}
+          placeholder={original}
+          // Text still being composed, as with an input method, is left alone.
+          onInput={(event) => {
+            if (!(event.nativeEvent as InputEvent).isComposing) limit(event.currentTarget);
+          }}
+          onCompositionEnd={(event) => limit(event.currentTarget)}
+        />
         <div className="cb-rename__buttons">
           <button type="button">Cancel</button>
           <button type="button" className="cb-rename__confirm">
