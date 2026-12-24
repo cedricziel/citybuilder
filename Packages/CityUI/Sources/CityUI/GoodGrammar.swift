@@ -7,6 +7,7 @@ extension Good {
     func name(counting count: Int) -> String {
         guard count == 1 else { return displayName }
         return switch self {
+        case .hops: GameText.string("good.hops.one")
         case .planks: GameText.string("good.planks.one")
         case .tools: GameText.string("good.tools.one")
         case .herbs: GameText.string("good.herbs.one")
@@ -14,6 +15,16 @@ extension Good {
         case .coffeeCherries: GameText.string("good.coffeeCherries.one")
         case .grapes: GameText.string("good.grapes.one")
         default: displayName
+        }
+    }
+
+    /// Whether the name as a subject takes a plural verb: "Hops sail", but in
+    /// German "Hopfen segelt".
+    var takesPluralVerb: Bool {
+        switch self {
+        case .planks, .herbs, .teaLeaves, .coffeeCherries, .grapes: true
+        case .hops, .tools: Language.current != .de
+        default: false
         }
     }
 

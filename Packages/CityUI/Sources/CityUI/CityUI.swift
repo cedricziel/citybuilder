@@ -172,6 +172,10 @@ public final class GameSession {
     public let minimap = MinimapModel()
     /// A minimap tap's camera move in progress; a pan stops it.
     public internal(set) var cameraGlide: CameraGlide?
+    /// The order to bring a good home and its banner (`GameSession+HomeRoutes.swift`).
+    var homeRoutes = HomeRouteState()
+    @ObservationIgnored let homeCallouts = HomeCalloutCache()
+    @ObservationIgnored var shipFollow: ShipFollow?
     /// The Apple TV map overview while it is open.
     public internal(set) var overview: MapOverview?
 
@@ -258,6 +262,7 @@ public final class GameSession {
         guard !isPaused, deficitHint == nil, chapterCard == nil else { return }
         let result = world.tick()
         noteBannerEvents(in: result.events)
+        noteHomeRouteOrder()
         refreshFirstSteps()
         noteIdleGoods()
         let snapshot = world.snapshot()
@@ -277,6 +282,7 @@ public final class GameSession {
 
     /// One firing of the 10 Hz timer: `speed` ticks.
     public func timerFired() {
+        ageRouteBanner()
         for _ in 0 ..< speed.rawValue {
             step()
         }

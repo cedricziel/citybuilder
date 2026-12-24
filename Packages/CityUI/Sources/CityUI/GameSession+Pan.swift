@@ -30,6 +30,7 @@ extension GameSession {
     /// "drag up → scroll down" in scroll-bar parlance.
     public func handlePanDelta(deltaX: CGFloat, deltaY: CGFloat) {
         cameraGlide = nil
+        shipFollow = nil
         let zoom = max(world.camera.zoom, 0.0001)
         let move = Self.cameraDelta(forScreenDelta: CGSize(width: deltaX, height: deltaY), zoom: zoom)
         world.camera.pan(deltaX: move.x, deltaY: move.y)

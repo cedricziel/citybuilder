@@ -116,6 +116,7 @@ struct MacMapInputHost: NSViewRepresentable {
 
         private func handleKey(_ event: NSEvent, session: GameSession) -> Bool {
             guard !(window?.firstResponder is NSText) else { return false }
+            session.shipFollow = nil
             let characters = event.charactersIgnoringModifiers ?? ""
             let modifiers = event.modifierFlags.intersection([.command, .control, .option])
             if modifiers == .command, let action = MacMapInput.commandKey(characters) {
