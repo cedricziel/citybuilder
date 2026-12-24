@@ -239,6 +239,22 @@ func scenarioAHouseThatHasBeenSuppliedCanNotBeUndone() throws {
     #expect(building(at: plot, in: world) != nil)
 }
 
+@Test("scenario: a met goal ends the offer")
+func scenarioAMetGoalEndsTheOffer() {
+    var (world, _) = town()
+    world.goals = [GoalState(goal: .buildings(.house, 1)), GoalState(goal: .treasury(1_000_000))]
+    place(.house, at: plot, in: &world)
+    let step = world.undoOffer?.step
+    #expect(step != nil)
+    SignatureFixture.run(&world, ticks: 40)
+    #expect(world.goals[0].isMet)
+
+    undo(step, in: &world)
+
+    #expect(world.undoOffer == nil)
+    #expect(building(at: plot, in: world) != nil)
+}
+
 @Test("scenario: the offer runs out")
 func scenarioTheOfferRunsOut() {
     var (world, _) = town()

@@ -6,7 +6,7 @@
 
 The player's placements after a `beginUndoStep` command SHALL form one step: one building, or one stretch of road. The latest step SHALL be offered for undo. `undoPlacement` for the offered step SHALL, at a tick boundary, remove what the step built, credit its full price and return each material to the store that gave it, past the store's limit if need be. An undone building MUST NOT count as having used materials in the season's statistics.
 
-The offer SHALL end at the next placement or demolish, when anything of the step burns, when a good has moved in or out of it or is on its way, and after 300 ticks. Residents of a house SHALL NOT end it. An `undoPlacement` without a matching offer SHALL do nothing. Placements outside a step SHALL offer nothing.
+The offer SHALL end at the next placement or demolish, when anything of the step burns, when a good has moved in or out of it or is on its way, when a chapter goal is met, and after 300 ticks. Residents of a house SHALL NOT end it. An `undoPlacement` without a matching offer SHALL do nothing. Placements outside a step SHALL offer nothing.
 
 #### Scenario: Undo takes a building back in full
 
@@ -77,6 +77,11 @@ The offer SHALL end at the next placement or demolish, when anything of the step
 
 - **WHEN** a porter has delivered to the placed house and the step is undone
 - **THEN** the house stays
+
+#### Scenario: A met goal ends the offer
+
+- **WHEN** a placed house completes a goal for houses and the step is undone
+- **THEN** the house stays and the goal stays met
 
 #### Scenario: The offer runs out
 

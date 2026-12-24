@@ -23,7 +23,7 @@ It queues `beginUndoStep` before a tap or at the start of a drag. The player's p
 
 ### D2. When the offer ends
 
-At the next placement or a demolish; when anything of the step burns; when a good has moved in or out of it (stock, a carrier bound to or from it, supplies in a house, a finished production cycle, a planted tree, a delivery to the site); when a route sails to it; after 300 ticks, ten seconds at 3×. The shell's own countdown is ten seconds of play. Residents do not end it.
+At the next placement or a demolish; when anything of the step burns; when a good has moved in or out of it (stock, a carrier bound to or from it, supplies in a house, a finished production cycle, a planted tree, a delivery to the site); when a route sails to it; when a goal is met, since a met goal stays met and placing, finishing and undoing would tick a building goal for free; after 300 ticks, ten seconds at 3×. The shell's own countdown is ten seconds of play. Residents do not end it.
 
 ### D3. Materials return to their stores
 
