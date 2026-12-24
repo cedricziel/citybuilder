@@ -2,7 +2,7 @@
 
 ### Requirement: Routes button and route list
 
-The HUD SHALL show a "Ships & islands" button when the player owns a port, a ship or town centers on two islands, or the world has a route. It SHALL open the "Ships & islands" list, whose Routes section has one row per route in ID order. A row's title SHALL read "Route <n>" by list position, its stops line SHALL join the route's port stops with " → " (a player port reads "Your port (<x>, <y>)" from its anchor, a rival port "<rival name>'s port"), and its status SHALL read "Active", "Paused" or "Broken" followed by " · <n> ship" or " · <n> ships". Each row SHALL offer Pause or Resume, Assign ship and Delete, and tapping a row SHALL select it for the map overlay (tapping the selected row clears the selection). The list SHALL offer New Route, titled "Plan a route yourself", with a line that names several stops and trade with rivals.
+The HUD SHALL show a "Ships & islands" button when the player owns a port, a ship or town centers on two islands, or the world has a route. It SHALL open the "Ships & islands" list, whose Routes section has one row per route in ID order, except a home route that sails, which its ship's row shows. A row's title SHALL read "Route <n>" by list position, its stops line SHALL join the route's port stops with " → " (a player port reads "Your port (<x>, <y>)" from its anchor, a rival port "<rival name>'s port"), and its status SHALL read "Active", "Paused" or "Broken" followed by " · <n> ship" or " · <n> ships". Each row SHALL offer Pause or Resume, Assign ship and Delete, and tapping a row SHALL select it for the map overlay (tapping the selected row clears the selection). The list SHALL offer New Route, titled "Plan a route yourself", with a line that names several stops and trade with rivals.
 
 #### Scenario: Routes button needs a port, ship or route
 
@@ -15,6 +15,10 @@ The HUD SHALL show a "Ships & islands" button when the player owns a port, a shi
 
 - **WHEN** the world has one active route from the player's port anchored at (3, 4) to rival Mosshold's port, with one ship assigned
 - **THEN** the row reads "Route 1", "Your port (3, 4) → Mosshold's port" and "Active · 1 ship"
+
+#### Scenario: A home route that sails is listed once
+- **WHEN** the world's only route is an active home route with one ship
+- **THEN** the ship's row has "Stop" and the list has no route row; once the ship is off the route, the route has a row
 
 #### Scenario: Pausing from the route list
 
@@ -124,7 +128,7 @@ When a `bringHome` command makes a route or adds a good to one, a banner SHALL s
 - **THEN** the camera stays where the player puts it
 
 ### Requirement: Ships and islands
-The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. The player's islands SHALL be those with a building of the player's: home first, then the colony island, then the rest. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and in an island game that the luxury's crop grows there; tapping it SHALL close the list and move the camera to that island's town center, or to the player's oldest building there when it has none. A ship's row SHALL say "At anchor", its cargo and the two islands it sails between, its cargo and the island in whose port it lies, or that it turns back, and tapping it SHALL close the list and follow the ship. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
+The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. The player's islands SHALL be those with a building of the player's: home first, then the colony island, then the rest. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and in an island game that the luxury's crop grows there; tapping it SHALL close the list and move the camera to that island's town center, or to the player's oldest building there when it has none. A ship's row SHALL say "At anchor", its cargo and the two islands it sails between (when empty, the island it sails to), its cargo and the island in whose port it lies, or that it turns back, and tapping it SHALL close the list and follow the ship. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
 
 #### Scenario: An island is two taps away
 - **WHEN** an iPhone player in portrait taps the island's name and then "Kelpwall"
