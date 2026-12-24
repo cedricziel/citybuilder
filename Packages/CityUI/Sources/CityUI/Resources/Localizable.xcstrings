@@ -1123,6 +1123,24 @@
         }
       }
     },
+    "banner.keptTwice.text" : {
+      "comment" : "Apple TV banner during play: another device changed the town, so play goes on in a copy. Town names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein anderes Apple TV hat %1$@ weitergespielt. Du spielst jetzt in „%2$@“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another Apple TV played %1$@. You go on in “%2$@”."
+          }
+        }
+      }
+    },
     "banner.monument.text" : {
       "comment" : "Monument banner; the English % is literal.",
       "extractionState" : "manual",

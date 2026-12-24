@@ -68,8 +68,8 @@ Scope and tests are in [`release-slice.md`](release-slice.md), "PR B". Never mer
 Needs M5 for `retire`, and M4 for names.
 
 - [ ] 7.1 Tests-first: "A conflict keeps both towns", "Names and deletions sync" and "Sync never silently destroys data", with a fake database and two sync actors; confirm red
-- [ ] 7.2 First PR: `TVSaveSync` writes through the store; compare digests; the table in D10; the derived ID; the move during play
-- [ ] 7.3 First PR: remove the conflict prompt; add the "both kept" banner to the canvas and get it approved; `design/web`
+- [x] 7.2 First PR: `TVSaveSync` writes through the store; compare digests; the table in D10; the derived ID; the move during play
+- [x] 7.3 First PR: remove the conflict prompt; add the "both kept" banner to the canvas and get it approved; `design/web`
 - [ ] 7.4 Second PR: the new record fields, renames, deletion markers and pending deletions (D11); update `CloudKitSchema.md` and note it on #68
 - [ ] 7.5 Update the `icloud-sync` delta in `add-tvos-port`, which still says last write wins
 - [ ] 7.6 Refactor under a green bar

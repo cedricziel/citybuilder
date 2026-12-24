@@ -11,8 +11,8 @@ struct CitybuilderTVApp: App {
     private let audio: AudioStack
     private let saveStore: SaveStore
     private let saveSync: TVSaveSync
-    /// What a Debug launch puts into its iCloud before the first sync.
-    private let seedCloud: @Sendable () async -> Void
+    /// The launch sync, which a Debug launch may seed with a conflict.
+    private let launchSync: @Sendable () async -> TVLaunchSyncResult
     private let autosave: AutosaveHub
     private let campaignProgress = CampaignProgressStore.make()
     @Environment(\.scenePhase) private var scenePhase
@@ -21,9 +21,9 @@ struct CitybuilderTVApp: App {
         Language.adoptAtLaunch()
         let saveStore = SaveStore(baseDirectory: Self.uiTestSaveDirectory)
         self.saveStore = saveStore
-        let (saveSync, seedCloud) = Self.makeSaveSync(store: saveStore)
+        let (saveSync, launchSync) = Self.makeSaveSync(store: saveStore)
         self.saveSync = saveSync
-        self.seedCloud = seedCloud
+        self.launchSync = launchSync
         // Autosave stays off on Apple TV until its iCloud sync is ready for it.
         autosave = AutosaveHub(
             store: saveStore, isEnabled: false,
@@ -79,20 +79,26 @@ struct CitybuilderTVApp: App {
         #endif
     }
 
-    private static func makeSaveSync(store: SaveStore) -> (TVSaveSync, seed: @Sendable () async -> Void) {
+    private static func makeSaveSync(
+        store: SaveStore
+    ) -> (TVSaveSync, launch: @Sendable () async -> TVLaunchSyncResult) {
         #if DEBUG
         let arguments = ProcessInfo.processInfo.arguments
         if UITestSeed.isActive(fromArguments: arguments) {
             let suite = "citybuilder.uiTests"
             try? FileManager.default.removeItem(at: store.baseDirectory)
             UserDefaults().removePersistentDomain(forName: suite)
-            let keptTwice = arguments.contains(KeptTwiceSeed.flag)
-            let iCloud = InMemoryCloudKitClient(accountAvailable: keptTwice)
+            let conflicts = arguments.contains(KeptTwiceSeed.flag) || arguments.contains(KeptTwiceSeed.inPlayFlag)
+            let iCloud = InMemoryCloudKitClient(accountAvailable: conflicts)
             let sync = TVSaveSync(store: store, client: iCloud, deviceID: "Apple TV", defaultsSuite: suite)
-            return (sync, seed: { if keptTwice { await KeptTwiceSeed.run(store: store, sync: sync, iCloud: iCloud) } })
+            guard conflicts else { return (sync, launch: { await sync.launch() }) }
+            return (sync, launch: {
+                await KeptTwiceSeed.launch(store: store, sync: sync, iCloud: iCloud, arguments: arguments)
+            })
         }
         #endif
-        return (TVSaveSync(store: store, client: CloudKitDatabaseClient(), deviceID: "Apple TV"), seed: {})
+        let sync = TVSaveSync(store: store, client: CloudKitDatabaseClient(), deviceID: "Apple TV")
+        return (sync, launch: { await sync.launch() })
     }
 
     /// Debug builds start a new game from a `UITestSeed` world when launched with its flag
@@ -131,11 +137,19 @@ struct CitybuilderTVApp: App {
                 },
                 pauseMenuFactory: { [autosave] session in autosave.pauseMenu(.tvOS, for: session) },
                 cloudSync: TitleScreenCloudSync(
-                    restoreSaves: { [saveSync, seedCloud] in
-                        await seedCloud()
-                        return await saveSync.launch().keptTwice.map { TownKeptTwice(original: $0.original, copy: $0.copy) }
+                    restoreSaves: { [saveSync, launchSync, autosave] in
+                        // Another device may change the town in play: it goes on in a copy.
+                        await saveSync.onConflictInPlay { gameID in
+                            autosave.moveTownInPlay(from: gameID) { town in
+                                Task { await saveSync.keptTownsSeen([KeptTown(original: town.original, copy: town.copy)]) }
+                            }
+                        }
+                        return await launchSync().keptTwice.map { TownKeptTwice(original: $0.original, copy: $0.copy) }
                     },
-                    isAccountAvailable: { [saveSync] in await saveSync.isAccountAvailable() }
+                    isAccountAvailable: { [saveSync] in await saveSync.isAccountAvailable() },
+                    keptTownsSeen: { [saveSync] towns in
+                        await saveSync.keptTownsSeen(towns.map { KeptTown(original: $0.original, copy: $0.copy) })
+                    }
                 ),
                 campaignProgress: campaignProgress,
                 inGameSettings: { SettingsSheet(audio: audio) },

@@ -102,13 +102,17 @@ public protocol SaveStoreFacade: Sendable {
 public struct TitleScreenCloudSync: Sendable {
     public let restoreSaves: @Sendable () async -> [TownKeptTwice]
     public let isAccountAvailable: @Sendable () async -> Bool
+    /// The player closed the banner for these towns.
+    public let keptTownsSeen: @Sendable ([TownKeptTwice]) async -> Void
 
     public init(
         restoreSaves: @escaping @Sendable () async -> [TownKeptTwice],
-        isAccountAvailable: @escaping @Sendable () async -> Bool
+        isAccountAvailable: @escaping @Sendable () async -> Bool,
+        keptTownsSeen: @escaping @Sendable ([TownKeptTwice]) async -> Void = { _ in }
     ) {
         self.restoreSaves = restoreSaves
         self.isAccountAvailable = isAccountAvailable
+        self.keptTownsSeen = keptTownsSeen
     }
 }
 
@@ -167,6 +171,8 @@ public final class TitleScreenViewModel {
     /// The banner for them.
     var keptNotice: SessionBanner?
     var keptNoticeShown: Date?
+    /// The last naming or reporting of kept towns, for tests to wait on.
+    var keptNoticeTask: Task<Void, Never>?
     /// True while iCloud saves are being restored; Continue and New Game
     /// wait for it, so neither acts on a save the restore is replacing.
     public private(set) var isPreparingCloudSaves: Bool
@@ -178,7 +184,7 @@ public final class TitleScreenViewModel {
 
     let saveStore: SaveStoreFacade
     private let sessionFactory: GameSessionFactory
-    private let cloudSync: TitleScreenCloudSync?
+    let cloudSync: TitleScreenCloudSync?
 
     public init(
         saveStore: SaveStoreFacade,
@@ -416,8 +422,11 @@ public final class TitleScreenViewModel {
     /// `wire-quit-to-title` / `title-screen` Requirement: Return-to-
     /// title transition.
     public func returnToTitle() {
+        let unread = committedSession?.keptNotice?.town
         committedSession?.end()
         committedSession = nil
         refreshMostRecentSave()
+        // A banner the game didn't show for its full time shows here once more.
+        if let unread { keptNoticeTask = Task { await noteKeptTwice([unread]) } }
     }
 }

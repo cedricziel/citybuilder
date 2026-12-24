@@ -22,6 +22,8 @@ public final class AutosaveHub {
     private var coordinator: AutosaveCoordinator?
     /// Held until the game ends, so closing the Mac's window can't free it before the last save.
     private var session: GameSession?
+    /// The game on screen, autosaved or not: sync may have to move it.
+    private weak var inPlay: GameSession?
 
     /// `isEnabled` is false on Apple TV, and for UI-test and screenshot
     /// launches, whose seeded worlds are not saved unasked. `didSave` runs
@@ -99,6 +101,12 @@ public final class AutosaveHub {
         coordinator?.end()
         coordinator = nil
         self.session = nil
+        inPlay = session
+        let ownEnd = session.onEnd
+        session.onEnd = { [weak self] in
+            ownEnd?()
+            self?.inPlay = nil
+        }
         guard isEnabled else { return }
         self.session = session
         let coordinator = AutosaveCoordinator(
@@ -144,6 +152,19 @@ public final class AutosaveHub {
         }
         session.noteSaveSucceeded()
         didSave(session.gameID)
+    }
+
+    /// Moves the game on screen off `gameID`, which another device changed,
+    /// onto a copy of its save, and returns the copy's ID. Nil when that town
+    /// isn't being played. `seen` runs once the player was told.
+    public func moveTownInPlay(from gameID: UUID, seen: @escaping @MainActor (TownKeptTwice) -> Void) -> UUID? {
+        guard let inPlay, inPlay.gameID == gameID, !inPlay.isScratch,
+              let copy = try? store.keepCopy(of: gameID)
+        else { return nil }
+        // A snapshot still being written must not replace what sync downloads.
+        store.retire(gameID: gameID)
+        inPlay.townMoved(TownKeptTwice(original: gameID, copy: copy), in: titleStore, seen: seen)
+        return copy
     }
 
     /// Ends the game the hub still holds, which saves it.

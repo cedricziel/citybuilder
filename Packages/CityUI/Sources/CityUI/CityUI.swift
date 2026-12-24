@@ -140,6 +140,8 @@ public final class GameSession {
     /// Says the town was read from its backup, while the game waits for the
     /// player to read it. It shows before the deficit hint.
     public internal(set) var backupCard: SessionBanner?
+    /// Says play went on in a copy of the town (`GameSession+KeptTwice.swift`).
+    var keptNotice: KeptNotice?
     /// The player hid the first-hour guide, or met every step, this
     /// session (`first-hour-guidance` D2).
     var isFirstStepsDismissed = false

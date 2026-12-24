@@ -56,12 +56,18 @@ extension TitleScreenViewModel {
         return gameIDs.map { id in titles[id] ?? saves.first { $0.gameID == id }?.displayName ?? "" }
     }
 
+    private func reportSeen(_ towns: [TownKeptTwice]) {
+        guard let cloudSync else { return }
+        keptNoticeTask = Task { await cloudSync.keptTownsSeen(towns) }
+    }
+
     func keptNoticeAppeared(at date: Date = Date()) {
         keptNoticeShown = date
     }
 
     func dismissKeptNotice(at date: Date = Date()) {
         guard let shown = keptNoticeShown, date.timeIntervalSince(shown) >= Self.keptNoticeHold else { return }
+        reportSeen(keptTwice)
         keptTwice = []
         keptNotice = nil
         keptNoticeShown = nil

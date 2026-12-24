@@ -3,23 +3,39 @@ import CityPersistence
 import CityUI
 import Foundation
 
-/// `-uiTestKeptTwice`: a town changed both here and in the in-memory iCloud
-/// since the last sync, so the launch sync keeps it twice. For the
-/// walk-through test and shots of the banner that says so.
+/// A town another device changed, in the in-memory iCloud: for the
+/// walk-through tests and shots of the banner that says it is kept twice.
 enum KeptTwiceSeed {
+    /// Changed on both sides before the launch sync, which keeps it twice.
     static let flag = "-uiTestKeptTwice"
+    /// Changed in iCloud after the launch sync, so that the game's next save
+    /// finds it.
+    static let inPlayFlag = "-uiTestKeptInPlay"
 
-    static func run(store: SaveStore, sync: TVSaveSync, iCloud: InMemoryCloudKitClient) async {
-        guard await iCloud.records.isEmpty else { return }
+    /// The launch sync, with the conflict the flags ask for.
+    static func launch(
+        store: SaveStore, sync: TVSaveSync, iCloud: InMemoryCloudKitClient, arguments: [String]
+    ) async -> TVLaunchSyncResult {
+        // The title screen can come back, and syncs again.
+        guard await iCloud.records.isEmpty else { return await sync.launch() }
+        let inPlay = arguments.contains(inPlayFlag)
         let gameID = UUID()
         _ = try? store.save(UITestSeed.townWorld(), gameID: gameID)
         await sync.didSave(gameID: gameID)
+        if !inPlay {
+            await savedElsewhere(gameID, iCloud: iCloud)
+            _ = try? store.save(UITestSeed.livedTownWorld(), gameID: gameID)
+        }
+        let result = await sync.launch()
+        if inPlay { await savedElsewhere(gameID, iCloud: iCloud) }
+        return result
+    }
+
+    private static func savedElsewhere(_ gameID: UUID, iCloud: InMemoryCloudKitClient) async {
         guard let synced = await iCloud.records[gameID] else { return }
-        // Another Apple TV saves the town, and so does this one.
         _ = try? await iCloud.upload(
             gameID: gameID, body: synced.body, deviceID: "Another Apple TV", expecting: .anyRecord
         )
-        _ = try? store.save(UITestSeed.livedTownWorld(), gameID: gameID)
     }
 }
 #endif
