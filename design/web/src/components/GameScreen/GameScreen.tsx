@@ -3,7 +3,6 @@ import { WorldBackdrop, defaultIsland, defaultTown, type AreaOfEffect, type Plac
 import type { HUDFrameProps } from "../HUDFrame/HUDFrame";
 import { HUDMenuButtons, type HUDMenuButtonsProps } from "../HUDButton/HUDButton";
 import { StatusPill, type GameSpeed } from "../StatusPill/StatusPill";
-import { DateChip, seasonOf } from "../DateChip/DateChip";
 import { StocksTray } from "../StocksTray/StocksTray";
 import { BuildRail, type BuildRailItem } from "../BuildRail/BuildRail";
 import { ThumbBar, type ThumbBarItem } from "../ThumbBar/ThumbBar";
@@ -196,12 +195,10 @@ export function GameScreen({
       {tool && !drawer && (!openTray || firstSteps) && !(phone && placing) ? <ToolStrip {...tool} /> : null}
     </div>
   );
-  // The game hides the date chip when the row cannot hold it beside the first-steps capsule
-  // (`DateChipLayout` in CityUI: 112pt chip + 8pt gap + 214pt capsule, in the 8pt-margin HUD width).
-  const phoneHudWidth = width - 16;
-  const showsDateChip = phone && !!hud.date && (!firstSteps || phoneHudWidth >= 112 + 8 + 214);
-  // A phone in portrait puts the pill on the left and folds the menu buttons into More.
+  // A phone puts its row on the left. In portrait the menus fold into More; in landscape as many as fit
+  // show beside the 326pt row (`HUDMenuRow` in CityUI: 44pt buttons, 8pt apart, after the 56pt rail).
   const folds = phone && layout === "dock";
+  const places = phone && !folds ? Math.floor((width - 16 - 64 - 326) / 52) : undefined;
   // On an iPad the menus take a second row where even the smallest pill cannot sit beside them
   // (`PadTopBar` in CityUI).
   const topRef = useRef<HTMLDivElement>(null);
@@ -225,7 +222,7 @@ export function GameScreen({
     <WorldBackdrop width={width} height={height} {...worldProps}>
       <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""} ${stacked ? "cb-game--stacked" : ""} ${openTray ? "cb-game--tray" : ""}`}>
         <div className="cb-game__top" ref={topRef}>
-          {folds ? null : <span className="cb-game__top-side" />}
+          {phone ? null : <span className="cb-game__top-side" />}
           <StatusPill
             date={hud.date}
             timeOfDay={hud.timeOfDay}
@@ -238,16 +235,11 @@ export function GameScreen({
             device={kind}
           />
           <span className="cb-game__top-side cb-game__top-side--end">
-            <HUDMenuButtons minimap={showsMinimap ? "shown" : "hidden"} folded={folds} {...menu} />
+            <HUDMenuButtons minimap={showsMinimap ? "shown" : "hidden"} folded={folds} places={places} {...menu} />
           </span>
         </div>
         <div className="cb-game__middle">
           <div className="cb-game__center">
-            {showsDateChip ? (
-              <span className="cb-game__date">
-                <DateChip date={hud.date!} season={seasonOf(hud.date!)} />
-              </span>
-            ) : null}
             {stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={phone ? 3 : 6} /> : null}
             {banner ? <SessionBanner title={banner.title} description={banner.description} onResume={banner.onResume} /> : null}
           </div>

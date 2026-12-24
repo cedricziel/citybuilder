@@ -4632,6 +4632,24 @@
         }
       }
     },
+    "hud.date" : {
+      "comment" : "iPhone top row label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
     "hud.hideMinimap" : {
       "comment" : "Minimap toggle.",
       "extractionState" : "manual",
@@ -12650,6 +12668,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap to position, then tap ✓ to place"
+          }
+        }
+      }
+    },
+    "tool.positionPlace.phone" : {
+      "comment" : "Tool strip on iPhone, beside the material costs: tap a tile, then the check button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen, dann ✓"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap, then ✓"
           }
         }
       }

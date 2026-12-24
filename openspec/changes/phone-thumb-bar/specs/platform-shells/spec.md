@@ -257,6 +257,25 @@ The inspector callout and its pointer, the build drawer, the build tray, the Sta
 - **WHEN** the system appearance is dark and the inspector callout shows
 - **THEN** the callout draws on the same paper with dark ink
 
+### Requirement: Touch placement hint
+On an iPad, the tool strip's hint for a building other than a road SHALL read "Tap to position, then tap ✓ to place". On an iPhone it SHALL read "Tap, then ✓", so the line fits beside the material costs on a 375-point phone in English and German. When the hint ends with the count a lumberjack hut's or forester's site would reach, it SHALL read "Tap to position" before the count on both. A road's hint SHALL read "Tap or drag to place road". The Mac and Apple TV hints do not change. On an iPhone the caption SHALL take up to two lines, so a first-hour guide warning after the hint is not cut off.
+
+#### Scenario: The guide's warning wraps on a phone
+- **WHEN** the guide shows, no farm stands and the house tool is armed on a 375-point phone
+- **THEN** the caption takes a second line for "No farm yet: residents need food", and the build tray does not move
+
+#### Scenario: A road hint keeps tap or drag on touch
+- **WHEN** the road tool is armed on a phone
+- **THEN** the hint reads "Tap or drag to place road"
+
+#### Scenario: A hut's hint is short enough for its count
+- **WHEN** a lumberjack hut is armed on a phone at a site that reaches 9 trees
+- **THEN** the hint reads "Tap to position · 9 trees in reach"
+
+#### Scenario: The phone's hint is short beside the costs
+- **WHEN** the house tool is armed on a 375-point phone
+- **THEN** the hint reads "Tap, then ✓" and is whole beside the planks and wood costs
+
 ## REMOVED Requirements
 
 ### Requirement: Phone date chip

@@ -5,26 +5,68 @@ import SwiftUI
 /// file stays under SwiftLint's 500-line ceiling. Spec:
 /// `add-game-pause-menu` / `pause-menu` (pause sheet + HUD button).
 extension CityRootView {
-    /// The menu buttons in one row at the top right: goals, research,
-    /// standings, statistics and routes when they apply, then settings.
+    /// The menus that apply now, in the order of `HUDMenu`.
+    var hudMenus: [HUDMenu] {
+        HUDMenu.allCases.filter { menu in
+            switch menu {
+            case .orders: return session.ordersChip != nil
+            case .goals: return !session.world.goals.isEmpty
+            case .research, .statistics: return true
+            case .standings: return StandingsPanelModel.isAvailable(in: session.world)
+            case .routes: return session.showsRoutesButton
+            case .minimap:
+                #if os(tvOS)
+                return false
+                #else
+                return true
+                #endif
+            case .settings: return settingsContent != nil
+            }
+        }
+    }
+
+    /// The menu buttons in one row at the top right.
     func menuButtons(layout: HUDLayout) -> some View {
         HStack(spacing: 6) {
             #if os(tvOS)
             TVZoomButtons(session: session)
             TVMapButton(session: session, remote: tvRemote)
             #endif
-            ordersChip(layout: layout)
-            goalsButton
-            researchButton
-            standingsButton
-            statisticsButton
-            routesButton
+            ForEach(hudMenus, id: \.self) { menuButton($0, layout: layout) }
+        }
+    }
+
+    /// The iPhone's menus: More in portrait; in landscape the buttons that fit
+    /// beside the top row, then More with the rest.
+    @ViewBuilder
+    func phoneMenus(layout: HUDLayout, barWidth: CGFloat) -> some View {
+        if layout.foldsMenus {
+            moreMenu(hudMenus)
+        } else {
+            let split = HUDMenuRow.split(hudMenus, width: HUDMenuRow.freeWidth(barWidth: barWidth))
+            HStack(spacing: HUDMenuRow.spacing) {
+                ForEach(split.row, id: \.self) { menuButton($0, layout: layout) }
+                if !split.more.isEmpty {
+                    moreMenu(split.more)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    func menuButton(_ menu: HUDMenu, layout: HUDLayout) -> some View {
+        switch menu {
+        case .orders: ordersChip(layout: layout)
+        case .goals: goalsButton
+        case .research: researchButton
+        case .standings: standingsButton
+        case .statistics: statisticsButton
+        case .routes: routesButton
+        case .minimap:
             #if !os(tvOS)
             minimapButton
             #endif
-            if settingsContent != nil {
-                settingsButton
-            }
+        case .settings: settingsButton
         }
     }
 
@@ -36,8 +78,7 @@ extension CityRootView {
         } label: {
             Image(systemName: showsMinimap ? "map.fill" : "map")
                 .hudIconFont()
-                .padding(8)
-                .background(.thinMaterial, in: Circle())
+                .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
         .hotkey(KeyEquivalent(MinimapLayout.hotkey))
@@ -45,41 +86,45 @@ extension CityRootView {
         .accessibilityIdentifier("hud.minimapToggle")
     }
 
-    /// The same buttons folded into one More menu, for a phone in
-    /// portrait. Spec: `platform-shells` / Adaptive HUD per idiom.
-    var moreMenu: some View {
+    /// Menus folded into one More button. Spec: `platform-shells` / Adaptive
+    /// HUD per idiom, Menus that do not fit fold into More.
+    func moreMenu(_ menus: [HUDMenu]) -> some View {
         Menu {
-            if !session.world.goals.isEmpty {
-                Button(GameText.string("goals.title"), systemImage: "flag.checkered") { goalsPresented = true }
-            }
-            if let chip = session.ordersChip {
-                Button(chip.label, systemImage: "scroll.fill") { session.toggleOrdersBoard() }
-            }
-            Button(GameText.string("research.title"), systemImage: "book.fill") { researchPresented = true }
-                .disabled(!session.isResearchAvailable)
-            if StandingsPanelModel.isAvailable(in: session.world) {
-                Button(GameText.string("standings.title"), systemImage: "trophy.fill") { standingsPresented = true }
-            }
-            Button(GameText.string("stats.title"), systemImage: "chart.xyaxis.line") { session.isStatisticsPresented = true }
-            if session.showsRoutesButton {
-                Button(GameText.string("routes.title"), systemImage: "ferry.fill") { routesPresented = true }
-            }
-            #if !os(tvOS)
-            Button(showsMinimap ? GameText.string("hud.hideMinimap") : GameText.string("hud.showMinimap"), systemImage: "map") {
-                showsMinimap.toggle()
-            }
-            #endif
-            if settingsContent != nil {
-                Button(GameText.string("common.settings"), systemImage: "gearshape.fill") { settingsPresented = true }
-            }
+            ForEach(menus, id: \.self) { moreEntry($0) }
         } label: {
             Image(systemName: "ellipsis.circle")
                 .hudIconFont()
-                .padding(8)
-                .background(.thinMaterial, in: Circle())
+                .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(GameText.string("hud.more"))
+    }
+
+    @ViewBuilder
+    private func moreEntry(_ menu: HUDMenu) -> some View {
+        switch menu {
+        case .orders:
+            if let chip = session.ordersChip {
+                Button(chip.label, systemImage: "scroll.fill") { session.toggleOrdersBoard() }
+            }
+        case .goals:
+            Button(GameText.string("goals.title"), systemImage: "flag.checkered") { goalsPresented = true }
+        case .research:
+            Button(GameText.string("research.title"), systemImage: "book.fill") { researchPresented = true }
+                .disabled(!session.isResearchAvailable)
+        case .standings:
+            Button(GameText.string("standings.title"), systemImage: "trophy.fill") { standingsPresented = true }
+        case .statistics:
+            Button(GameText.string("stats.title"), systemImage: "chart.xyaxis.line") { session.isStatisticsPresented = true }
+        case .routes:
+            Button(GameText.string("routes.title"), systemImage: "ferry.fill") { routesPresented = true }
+        case .minimap:
+            Button(showsMinimap ? GameText.string("hud.hideMinimap") : GameText.string("hud.showMinimap"), systemImage: "map") {
+                showsMinimap.toggle()
+            }
+        case .settings:
+            Button(GameText.string("common.settings"), systemImage: "gearshape.fill") { settingsPresented = true }
+        }
     }
 
     var researchButton: some View {
@@ -88,8 +133,7 @@ extension CityRootView {
         } label: {
             Image(systemName: "book.fill")
                 .hudIconFont()
-                .padding(8)
-                .background(.thinMaterial, in: Circle())
+                .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
         .disabled(!session.isResearchAvailable)
@@ -103,8 +147,7 @@ extension CityRootView {
         } label: {
             Image(systemName: "gearshape.fill")
                 .hudIconFont()
-                .padding(8)
-                .background(.thinMaterial, in: Circle())
+                .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(GameText.string("common.settings"))
