@@ -81,7 +81,7 @@ The bar replaces the build bar while a ghost waits, on both sizes and in both or
 - Rotating from portrait to landscape could leave the ghost below the screen edge with ✓ still active.
 - In portrait, tapping ✓ again 450 or 700 ms later armed Demolish, whose button appears where ✓ was.
 
-Commit `9d34e226` has fixes for both and for the arrows. I built it but didn't play it.
+Commit `9d34e226` fixes both, and the arrows. It passed on the iPhone 17 and SE sizes in a second test on another Mac. On an 11-inch iPad I checked it myself: five quick taps on one arrow move the ghost five tiles, ✓ builds one house, and the ghost stays reachable after rotating both ways.
 
 ### Autosave (#442, at `a26d3927`)
 
@@ -89,7 +89,30 @@ No town was rolled back, lost or mixed up, on the iPhone 17 or the Mac. I compar
 
 - **iPhone:** a v0.2.13 town survives the update. Two towns stay apart. Leaving with Home, or swiping the app away from the game or from the home screen, keeps the latest state. A waiting ghost and an open pause menu are still there on return.
 - **Mac:** the red button, with and without Settings open, and Cmd-Q save at that moment, and Continue opens the town there. Quit Without Saving leaves the files unchanged. I used an isolated copy of the app and pressed its buttons from a helper inside it.
-- **During play:** it saves at season changes, every two to three minutes, and makes no extra towns.
+- **During play:** it saves at season changes, every two to three minutes, and makes no extra towns. A save in the second year caused no hitch (longest gap between frames 33 ms) and showed no banner.
+
+### iPad top bar (#470 and #471, at `b53989bc`)
+
+In v0.2.13 the Orders button is stretched tall and pushes the others aside. With $999,800 in German, the gear, minimap and First steps are cut off on an 11-inch iPad in portrait. ([39](2026-12-24-mobile-feel/39-ipad-bar-before-after.png))
+
+The new bar keeps everything on screen, on the 11-inch iPad in German and English and on the 744 pt iPad mini in German. If the goals and routes buttons show too, the menus can take a second row, and the panels below move down. ([40](2026-12-24-mobile-feel/40-ipad-mini-all-buttons-before-after.png))
+
+At `80286541` the 11-inch bar changed between one and two rows at nightfall and sunrise, because the moon icon is narrower. #471 gives the icon a fixed width, and the bar then stayed at two rows through a full day.
+
+### Season change
+
+The first autumn and the first winter each freeze the game for about 2.5 to 3 seconds in a Release build on the simulator. v0.2.13 does the same, so it isn't new.
+
+| Change | v0.2.13 | Candidate `45b569b2` |
+|---|---|---|
+| Summer to autumn | 2664 and 2638 ms | 2539 and 2746 ms |
+| Autumn to winter | 3036 and 3056 ms | 3008 and 3018 ms |
+
+Spring to summer has no freeze, and neither does the second year (longest gap 34 ms). Only the first appearance of each look is slow.
+
+### Last play before release
+
+I played `b53989bc` for about 12 minutes on the iPhone 17 from a fresh install, then briefly on the 11-inch iPad. There was no crash, no stuck control and no unreadable screen. The town survived Home, a swipe away and Quit to Title. Killing the app without warning goes back to the last autosave.
 
 ### Small problems for the next version
 
@@ -100,6 +123,14 @@ No town was rolled back, lost or mixed up, on the iPhone 17 or the Mac. I compar
 15. **Towns look alike in Your Towns.** Three new towns all read "Medieval · 1200, 0 residents" with the same picture. Only the time played tells them apart. ([38](2026-12-24-mobile-feel/38-your-towns-alike.png))
 16. **Panning can hide the ghost behind the placement bar** (#467), with ✓ still active.
 17. **A town can appear twice after a downgrade.** Going back to v0.2.13, saving, and updating again lists the town at both moments. Nothing is lost.
+18. **The first autumn and winter freeze the game** for 2.5 to 3 seconds. See the table above.
+19. **"Einw." is squeezed on the iPad mini in portrait.** It reads "EIN…" in a new town and "E:" with $999,800.
+20. **"Herbst 12…" is cut off** in the two-row iPad bar, although the row has room.
+21. **First steps touches the minimap** by a few points on the iPad mini in landscape. No text is hidden.
+22. **Some German text is still English:** "TAX", "UPKEEP" and "NET" in First steps, and the arrows' accessibility labels ("Move nw").
+23. **Black bars on the newest iPad mini** (A20 Pro, 756 pt). In the simulator the title screen doesn't fill the display. v0.2.13 does the same. Check it on a real one.
+24. **A lumberjack runs out of trees fast.** One placed with "9 trees in reach" was idle in under a minute. The banner explains it, but it hits new players early.
+25. **An unanswered crown order disappears** at the end of spring. I saw no message.
 
 ## Findings: performance
 
@@ -203,5 +234,7 @@ Steps 7 and 9 depend on the camera. Take positions from the screenshot if the ma
 - A large town. The biggest I played had about ten buildings.
 - iPhone Pro Max, large text sizes, VoiceOver, and the German HUD.
 - In the retest: what the sounds sound like, lifting one finger before the other in a pinch, and a campaign save (there are no chapters yet).
-- For the placement bar: `9d34e226` in play, an iPad, spoken VoiceOver, and the longest building names ("Temple Garden", "Kräutergarten").
-- For autosave: whether a save during play causes a hitch, a banner or a sound. The Mac was too busy to judge.
+- For the placement bar: spoken VoiceOver, and the longest building names ("Temple Garden", "Kräutergarten").
+- For autosave: whether a save makes a sound. From code, it doesn't.
+- For the iPad bar: the iPad mini through a full day at `b53989bc`, and a played town with goals and a port. I added those two to a save by hand.
+- Season freezes on a real device. All timings come from the simulator.
