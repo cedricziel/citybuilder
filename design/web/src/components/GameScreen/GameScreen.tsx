@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { WorldBackdrop, defaultIsland, defaultTown, type AreaOfEffect, type PlacedBuilding, type WorldBackdropProps } from "../WorldBackdrop/WorldBackdrop";
 import type { HUDFrameProps } from "../HUDFrame/HUDFrame";
 import { HUDMenuButtons, type HUDMenuButtonsProps } from "../HUDButton/HUDButton";
@@ -182,10 +182,29 @@ export function GameScreen({
   const showsDateChip = phone && !!hud.date && (!firstSteps || phoneHudWidth >= 112 + 8 + 214);
   // A phone in portrait puts the pill on the left and folds the menu buttons into More.
   const folds = phone && layout === "dock";
+  // On an iPad the menus take a second row where even the smallest pill cannot sit beside them
+  // (`PadTopBar` in CityUI).
+  const topRef = useRef<HTMLDivElement>(null);
+  const [stacked, setStacked] = useState(false);
+  useLayoutEffect(() => {
+    const top = topRef.current;
+    const pill = top?.querySelector<HTMLElement>(".cb-status-pill");
+    const menus = top?.querySelector<HTMLElement>(".cb-game__top-side--end > *");
+    if (kind !== "pad" || !top || !pill || !menus) return setStacked(false);
+    // The smallest pill has its island name left out.
+    const name = pill.querySelector<HTMLElement>(".cb-status-pill__island-name");
+    if (name) name.style.width = "0";
+    pill.style.flex = "none";
+    pill.style.width = "max-content";
+    const floor = pill.offsetWidth;
+    pill.style.flex = pill.style.width = "";
+    if (name) name.style.width = "";
+    setStacked(floor + 8 + menus.offsetWidth > top.clientWidth);
+  });
   return (
     <WorldBackdrop width={width} height={height} {...worldProps}>
-      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""}`}>
-        <div className="cb-game__top">
+      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""} ${stacked ? "cb-game--stacked" : ""}`}>
+        <div className="cb-game__top" ref={topRef}>
           {folds ? null : <span className="cb-game__top-side" />}
           <StatusPill
             date={hud.date}
