@@ -31,6 +31,45 @@ The HUD SHALL adapt its layout to the shape of the screen on iPhone, iPad and Ma
 - **WHEN** the app runs on Mac
 - **THEN** primary actions are exposed both in the on-screen HUD and in the macOS menu bar
 
+### Requirement: A narrow iPad window uses the iPhone layout
+An iPad window narrower than 440 points SHALL lay out as an iPhone does: every rule that names iPhone applies to it, including the sheet heights, the first-run hint and the demolish question and road confirmation. An iPad window of 440 points or more, and an iPhone, SHALL NOT change. Resizing across that width MUST keep the armed tool, an open sheet or order board and a building waiting for confirmation, and MUST NOT place a building. An open drawer SHALL become the tray at the same category and back; an armed Road or Demolish SHALL instead stay and close the drawer. Choosing another kind for a waiting building ends when the window widens. With a hardware keyboard, 1, 2, 3, R and X SHALL keep working in the narrow window.
+
+#### Scenario: A narrow iPad window takes the iPhone layout
+- **WHEN** the HUD layout is made for an iPad view 439 points wide and for one 440 points wide
+- **THEN** the first is the iPhone's layout and the second the iPad's
+
+#### Scenario: An armed tool survives resizing
+- **WHEN** an iPad window with a tool armed is narrowed below 440 points and widened again
+- **THEN** the same tool is armed and nothing has been placed
+
+#### Scenario: A waiting building survives resizing
+- **WHEN** an iPad window with a building waiting for confirmation is narrowed below 440 points and widened again
+- **THEN** the building waits on the same tile and has not been placed
+
+#### Scenario: Widening ends choosing another building
+- **WHEN** a narrow window is widened while the tray is open to choose another kind for a waiting building
+- **THEN** the building keeps waiting and no drawer stays open for the choice
+
+#### Scenario: An open drawer becomes the tray
+- **WHEN** an iPad window with a category's drawer open is narrowed below 440 points and widened again
+- **THEN** the tray is open at that category while narrow and the drawer is open at it again afterwards
+
+#### Scenario: A scrolled tray becomes that category's drawer
+- **WHEN** a narrow window's tray is scrolled to another category and the window is widened
+- **THEN** that category's drawer is open
+
+#### Scenario: An open sheet survives resizing
+- **WHEN** an iPad window with the pause menu, Statistics or the order board open is resized across 440 points
+- **THEN** each is still open
+
+#### Scenario: Demolish and hint rules follow the layout
+- **WHEN** an iPad window is narrower than 440 points
+- **THEN** road demolish asks first and the first-run hint names the Build button, and neither holds once it is widened
+
+#### Scenario: The build keys work in a narrow window
+- **WHEN** 1, 2, 3, R or X is pressed on a hardware keyboard in a narrow window
+- **THEN** the category's tray opens or closes, or Road or Demolish is armed
+
 ### Requirement: Mac keyboard hotkeys
 On Mac, the system SHALL provide keyboard hotkeys for primary actions including: open build menu, select road tool, demolish tool, pause/resume, save, load, and camera controls.
 
