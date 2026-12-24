@@ -81,10 +81,7 @@ extension View {
     func demolishConfirmation(session: GameSession) -> some View {
         alert(
             session.demolishRequest?.title ?? "",
-            isPresented: Binding(
-                get: { session.demolishRequest != nil && !session.showsPhonePanels },
-                set: { if !$0 { session.cancelDemolish() } }
-            ),
+            isPresented: session.demolishAlertBinding,
             presenting: session.demolishRequest
         ) { _ in
             Button(GameText.string("tool.demolish"), role: .destructive, action: session.confirmDemolish)

@@ -41,7 +41,7 @@ extension View {
     /// get a floor. Apple TV sheets get the TV width.
     func hudSheetDetents() -> some View {
         #if os(iOS)
-        presentationDetents(HUDMetrics.idiom == .phone ? [.fraction(0.62), .large] : [.large])
+        modifier(PhoneSheetDetents())
         #elseif os(tvOS)
         tvSheetWidth()
         #else
@@ -49,6 +49,21 @@ extension View {
         #endif
     }
 }
+
+extension EnvironmentValues {
+    /// The idiom that the HUD under a sheet lays out as. Nil outside a game, where the device's counts.
+    @Entry var hudSheetIdiom: HUDIdiom?
+}
+
+#if os(iOS)
+private struct PhoneSheetDetents: ViewModifier {
+    @Environment(\.hudSheetIdiom) private var idiom
+
+    func body(content: Content) -> some View {
+        content.presentationDetents((idiom ?? HUDMetrics.idiom) == .phone ? [.fraction(0.62), .large] : [.large])
+    }
+}
+#endif
 
 /// Date, money, population, island and speed in one capsule; on iPhone a row without
 /// controls. Spec: `platform-shells` / Status pill and stocks tray, Top row on iPhone.

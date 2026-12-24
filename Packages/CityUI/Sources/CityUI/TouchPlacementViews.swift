@@ -82,7 +82,7 @@ private struct TouchPlacementDialogs: ViewModifier {
             }
             .overlay(alignment: .bottom) {
                 if hintVisible, session.pendingPlacement == nil {
-                    CoachmarkView {
+                    CoachmarkView(idiom: session.panelIdiom) {
                         coachmarks.dismissTouchPlacementHint()
                         hintVisible = false
                     }
@@ -106,13 +106,14 @@ private struct TouchPlacementDialogs: ViewModifier {
 }
 
 private struct CoachmarkView: View {
+    let idiom: HUDIdiom
     let dismiss: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "hand.tap")
             // A sentence, not a HUD label: it wraps, where German is too long for a narrow phone.
-            Text(l10n: CoachmarkLayout.hintKey(idiom: HUDMetrics.idiom))
+            Text(l10n: CoachmarkLayout.hintKey(idiom: idiom))
                 .font(.callout)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)

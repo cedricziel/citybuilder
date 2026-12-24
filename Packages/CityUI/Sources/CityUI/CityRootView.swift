@@ -67,8 +67,7 @@ public struct CityRootView: View {
                 ), insets: insets)
                     .padding(layout.margin)
                     .onChange(of: layout, initial: true) {
-                        session.ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
-                        session.showsPhonePanels = layout.isPhone
+                        session.adopt(layout)
                     }
                     .ordersSheet(
                         session: session,
@@ -111,6 +110,8 @@ public struct CityRootView: View {
                     .settingsSheet(isPresented: settingsBinding(whilePaused: true), content: settingsContent)
             }
         )
+        // Outside the sheets, so that they inherit it.
+        .environment(\.hudSheetIdiom, session.panelIdiom)
     }
 
     var isAnySheetPresented: Bool {

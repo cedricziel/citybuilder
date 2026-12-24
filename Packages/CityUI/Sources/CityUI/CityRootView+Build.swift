@@ -54,6 +54,7 @@ extension CityRootView {
                 .panelTransition(.slide(.bottom))
             } else {
                 bottomControls(screen: HUDScreen(size: worldViewSize, insets: insets, layout: layout), railInset: railInset)
+                    .narrowPadBuildKeys(session: session, layout: layout)
                     // A drawer animates on its category; the tray only as it opens and closes.
                     .panelAnimation(value: layout.isPhone ? nil : session.buildRail.openDrawer)
                     .panelAnimation(value: layout.isPhone && session.buildRail.openDrawer != nil)
@@ -120,18 +121,17 @@ extension CityRootView {
 
     /// What closes the drawer or the iPhone's tray, and the first hint that an open tray answers.
     func handlingBuildPanels(_ content: some View) -> some View {
-        let isPhone = HUDMetrics.idiom == .phone
-        return content
+        content
             .onChange(of: isAnySheetPresented) { _, presented in
-                if presented { session.buildRail.sheetOpened(in: session, isPhone: isPhone) }
+                if presented { session.buildRail.sheetOpened(in: session, isPhone: session.showsPhonePanels) }
             }
             .onChange(of: session.isChoosingBuilding) { _, choosing in
                 if !choosing { session.buildRail.choosingEnded(in: session) }
             }
             .touchPlacementDialogs(
                 session: session,
-                isTrayOpen: isPhone && session.buildRail.openDrawer != nil,
-                hintInset: CoachmarkLayout.bottomInset(idiom: HUDMetrics.idiom, controlsHeight: bottomControlsHeight)
+                isTrayOpen: session.showsPhonePanels && session.buildRail.openDrawer != nil,
+                hintInset: CoachmarkLayout.bottomInset(idiom: session.panelIdiom, controlsHeight: bottomControlsHeight)
             )
     }
 
