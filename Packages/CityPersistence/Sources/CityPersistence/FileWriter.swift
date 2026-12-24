@@ -8,6 +8,15 @@ public protocol FileWriter: Sendable {
     func read(from url: URL) throws -> Data
     func remove(at url: URL) throws
     func exists(at url: URL) -> Bool
+    /// Makes `copy` hold what `url` holds, without reading it into memory
+    /// where the file system can do that.
+    func copy(_ url: URL, to copy: URL) throws
+}
+
+public extension FileWriter {
+    func copy(_ url: URL, to copy: URL) throws {
+        try write(read(from: url), to: copy)
+    }
 }
 
 public struct AtomicDiskWriter: FileWriter, Sendable {

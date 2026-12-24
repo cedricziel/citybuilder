@@ -54,6 +54,8 @@ private func fullTown(in store: SaveStore) throws -> UUID {
     try Data("not a save".utf8).write(to: store.url(for: gameID))
     try store.save(playedTown(atTick: 1), gameID: gameID)
     try store.autosave(playedTown(atTick: 2), gameID: gameID)
+    try store.keepSessionStart(gameID: gameID, loaded: store.loadReportingSource(gameID: gameID))
+    store.finishUpkeep()
     return gameID
 }
 
@@ -72,7 +74,8 @@ func deletionRemovesOneTown() throws {
     let doomed = try fullTown(in: store)
     let other = try fullTown(in: store)
     let kept = try files(of: other, in: store)
-    #expect(try files(of: doomed, in: store).count == 4)
+    // Save, backup, damaged copy, details, a checkpoint and the session's start.
+    #expect(try files(of: doomed, in: store).count == 6)
 
     try store.delete(gameID: doomed)
 
@@ -96,13 +99,17 @@ func lateWritesDoNotRestoreATown() throws {
 
 @Test(
     "scenario: an interrupted deletion can be repeated",
-    arguments: [".json.bak", ".json.damaged", "info", ".json"]
+    arguments: ["start.json", ".json.bak", ".json.damaged", "info", ".json"]
 )
 func interruptedDeletionCanBeRepeated(step: String) throws {
     let writer = StubbornWriter()
     let store = tempStore(writer: writer)
     let gameID = try fullTown(in: store)
-    let suffix = step == "info" ? "info/\(gameID.uuidString).json" : "\(gameID.uuidString)\(step)"
+    let suffix = switch step {
+    case "start.json": "earlier/\(gameID.uuidString)/start.json"
+    case "info": "info/\(gameID.uuidString).json"
+    default: "\(gameID.uuidString)\(step)"
+    }
     writer.failing.withLock { $0 = suffix }
 
     #expect(throws: (any Error).self) { try store.delete(gameID: gameID) }
