@@ -33,8 +33,20 @@ extension GameSession {
         shipFollow = nil
         let zoom = max(world.camera.zoom, 0.0001)
         let move = Self.cameraDelta(forScreenDelta: CGSize(width: deltaX, height: deltaY), zoom: zoom)
-        world.camera.pan(deltaX: move.x, deltaY: move.y)
+        updateCamera { $0.pan(deltaX: move.x, deltaY: move.y) }
         cameraDidMove()
+    }
+
+    /// Changes the camera and nothing else of the world. A snapshot copies the camera and derives
+    /// nothing from it, so the one taken stays good with the new camera in it: a pan costs no
+    /// snapshot. Write the camera through this, not through `world`.
+    func updateCamera(_ change: (inout Camera) -> Void) {
+        var camera = world.camera
+        change(&camera)
+        let taken = takenSnapshot
+        world.camera = camera
+        takenSnapshot = taken
+        takenSnapshot?.camera = camera
     }
 
     /// The camera move, in tiles, that shifts the content by `delta` on screen.

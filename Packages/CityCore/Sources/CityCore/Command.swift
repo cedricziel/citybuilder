@@ -29,6 +29,13 @@ public enum Command: Codable, Equatable, Sendable {
     /// Demolish the building anchored at the given tile (if any).
     case demolish(at: TileCoordinate)
 
+    /// Open a placement step: the player's placements after it are one
+    /// undo. Never saved.
+    case beginUndoStep
+
+    /// Take the offered step back, if it is still `step`. Never saved.
+    case undoPlacement(step: UInt32)
+
     /// Make `tech` the current research. Spec: `research` / Choosing
     /// research.
     case chooseResearch(Tech)

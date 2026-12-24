@@ -58,7 +58,7 @@ private func title(_ shelf: TownShelf, progress: CampaignProgressModel = Campaig
 }
 
 @MainActor
-@Test("a new game never saves over an existing town")
+@Test("scenario: a new game leaves the old town alone")
 func aNewGameNeverSavesOverATown() throws {
     let shelf = TownShelf()
     let viewModel = title(shelf)
@@ -99,7 +99,7 @@ func continueAndYourTownsSaveBackToTheTownTheyOpened() throws {
 }
 
 @MainActor
-@Test("Your Towns lists every save, newest first")
+@Test("scenario: all towns are listed newest first")
 func yourTownsListsEverySaveNewestFirst() async throws {
     let shelf = TownShelf()
     let ids = [UUID(), UUID(), UUID()]
@@ -117,7 +117,7 @@ func yourTownsListsEverySaveNewestFirst() async throws {
 }
 
 @MainActor
-@Test("a save that can't be loaded stays listed and disabled")
+@Test("scenario: a damaged save stays listed")
 func aSaveThatCantBeLoadedStaysListedAndDisabled() async throws {
     let shelf = TownShelf()
     let good = UUID(), broken = UUID()
@@ -156,7 +156,7 @@ func closingYourTownsStopsLoading() async throws {
 }
 
 @MainActor
-@Test("Your Towns shows only with two or more saves")
+@Test("scenario: one save needs no list")
 func yourTownsShowsOnlyWithTwoOrMoreSaves() {
     let shelf = TownShelf()
     let viewModel = title(shelf)
@@ -204,7 +204,7 @@ func aTownSaysWhenItWasLastPlayed() throws {
 }
 
 @MainActor
-@Test("Retry and Next chapter start new towns")
+@Test("scenario: retry starts a new town")
 func retryAndNextChapterStartNewTowns() throws {
     let viewModel = title(TownShelf(), progress: testProgress(won: ["c1"]))
     let chapter = try #require(viewModel.campaignProgress.chapter("c2"))

@@ -28,4 +28,25 @@ extension View {
     func hudOneLine(minimumScale: CGFloat = 0.7) -> some View {
         lineLimit(1).minimumScaleFactor(minimumScale)
     }
+
+    /// A round glass HUD button's face, at least `hudRoundButtonSide` across.
+    func hudRoundButtonFace() -> some View {
+        modifier(HUDRoundButtonFace())
+    }
+}
+
+extension EnvironmentValues {
+    /// The smallest side of a round HUD button: 44 points on iPhone's top bar.
+    @Entry var hudRoundButtonSide: CGFloat = 0
+}
+
+private struct HUDRoundButtonFace: ViewModifier {
+    @Environment(\.hudRoundButtonSide) private var side
+
+    func body(content: Content) -> some View {
+        content
+            .padding(8)
+            .frame(minWidth: side, minHeight: side)
+            .background(.thinMaterial, in: Circle())
+    }
 }

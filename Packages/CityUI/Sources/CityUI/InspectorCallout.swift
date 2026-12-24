@@ -134,8 +134,8 @@ public enum InspectorCalloutLayout {
 
     /// The safe area minus the pill row, rail and dock, the minimap's band
     /// while it shows, the first-steps card's column (or, collapsed, its
-    /// capsule's band) while it shows, and the band of the date and event
-    /// chips under the pill, `leadingChipsHeight` tall. It also clears
+    /// capsule's band) while it shows, and the band of the event chip
+    /// under the pill, `leadingChipsHeight` tall. It also clears
     /// `panels`, the stocks tray and banners as the HUD measures them. Spec:
     /// `platform-shells` / Minimap layout, First-hour guide.
     public static func freeArea(
@@ -162,7 +162,7 @@ public enum InspectorCalloutLayout {
         }
         if showsFirstSteps {
             if layout.collapsesFirstSteps {
-                top = max(top, rightColumnTop + layout.focusableHeight(FirstStepsCardView.capsuleHeight) + MinimapLayout.gap)
+                top = max(top, rightColumnTop + FirstStepsCardView.capsuleTargetHeight(layout: layout) + MinimapLayout.gap)
             } else {
                 right = min(right, size.width - insets.trailing - margin - FirstStepsCardView.width - MinimapLayout.gap)
             }
@@ -170,7 +170,7 @@ public enum InspectorCalloutLayout {
         if showsOrdersBoard {
             right = min(right, size.width - insets.trailing - margin - OrderBoardLayout.width(for: layout.idiom) - MinimapLayout.gap)
         }
-        // The left column's chips draw over the callout, so it starts below them.
+        // The left column's chip draws over the callout, so it starts below them.
         if leadingChipsHeight > 0 {
             top = max(top, topBarBottom(topInset: insets.top, layout: layout) + leadingChipsHeight + MinimapLayout.gap)
         }
@@ -220,26 +220,22 @@ struct InspectorCalloutView<Actions: View>: View {
     /// The scroll view's current height; the rest of `size` is the
     /// header, footer, spacing and padding.
     @State private var scrollHeight: CGFloat = 0
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         // The safe area is read before it is ignored: inside, the insets
         // read zero, and on Apple TV the callout then ran under the top bar.
         GeometryReader { safe in
-            fullScreen(insets: safe.safeAreaInsets, leadingChipsHeight: leadingChipsHeight(hudWidth: safe.size.width - layout.margin * 2))
+            fullScreen(insets: safe.safeAreaInsets)
         }
     }
 
-    /// The date and event chips under the status pill, as the HUD layer shows them.
-    private func leadingChipsHeight(hudWidth: CGFloat) -> CGFloat {
-        let showsDate = !session.hud.dateText.isEmpty && DateChipLayout.isShown(
-            layout: layout, hudWidth: hudWidth, showsFirstSteps: session.firstStepsGuide != nil, typeSize: typeSize
-        )
-        return DateChipLayout.columnChipsHeight(showsDate: showsDate, showsEvent: session.hud.eventChip != nil, layout: layout)
+    /// The event chip under the top bar, as the HUD layer shows it.
+    private var leadingChipsHeight: CGFloat {
+        session.hud.eventChip == nil ? 0 : EventChipLayout.height(layout: layout)
     }
 
-    private func fullScreen(insets: EdgeInsets, leadingChipsHeight: CGFloat) -> some View {
+    private func fullScreen(insets: EdgeInsets) -> some View {
         // Full-screen coordinates, the same space the world view projects into.
         GeometryReader { proxy in
             let port = session.portHomeSection

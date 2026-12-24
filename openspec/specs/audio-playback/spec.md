@@ -182,7 +182,7 @@ Three settings keys SHALL be persisted and synced via the CloudKit key-value sto
 
 ### Requirement: AudioCoordinator consumes per-tick events
 
-`CityAudio` SHALL expose an `AudioCoordinator` type that accepts a `[WorldEvent]` per tick and routes each event through the bindings table to the engine. The coordinator MUST be the only public entry point the app shells use to dispatch audio. It MUST be safe to call from the main actor.
+`CityAudio` SHALL expose an `AudioCoordinator` type that accepts the `[WorldEvent]` of the ticks one timer firing ran and routes each event through the bindings table to the engine. The coordinator MUST be the only public entry point the app shells use to dispatch audio. It MUST be safe to call from the main actor.
 
 #### Scenario: Coordinator dispatches every event
 
@@ -358,7 +358,7 @@ These keys SHALL participate in `AudioSettingsSync` cross-device sync. Changing 
 
 ### Requirement: Snapshot-driven loop teardown
 
-`AudioCoordinator` SHALL expose a `consumeSnapshot(_ snapshot: WorldSnapshot)` method intended to be called by the app shell once per tick after `consume(events:)`. The method MUST iterate `activeLoops` and call `stopLoop(for:)` for every entity ID not present in `snapshot.buildings`. The method MUST be idempotent and safe to call from `@MainActor` contexts.
+`AudioCoordinator` SHALL expose a `consumeSnapshot(_ snapshot: WorldSnapshot)` method intended to be called by the app shell once per timer firing that ran a tick, before `consume(events:)`. The method MUST iterate `activeLoops` and call `stopLoop(for:)` for every entity ID not present in `snapshot.buildings`. The method MUST be idempotent and safe to call from `@MainActor` contexts.
 
 #### Scenario: Snapshot diff stops loops for missing entities
 
@@ -369,6 +369,20 @@ These keys SHALL participate in `AudioSettingsSync` cross-device sync. Changing 
 
 - **WHEN** `consumeSnapshot(_:)` is called with a snapshot whose `buildings` map contains every currently-looping entity
 - **THEN** no `stopLoop` calls fire and no audio state changes
+
+### Requirement: No loop for a removed building
+
+`consume(events:)` MUST NOT start a loop for an entity that the last snapshot lacks. That snapshot is the state after the firing's last tick, while the events are those of all its ticks, so nothing would stop the loop until the next ticked firing. Before the first snapshot, loops start as bound. One-shot cues are not affected.
+
+#### Scenario: No loop starts for a building the snapshot lacks
+
+- **WHEN** `consume(events:)` receives a loop-start event for an entity that the last snapshot's `buildings` does not contain
+- **THEN** no cue is dispatched and no loop is registered
+
+#### Scenario: A removed building's own sound still plays
+
+- **WHEN** `consume(events:)` receives `buildingDemolished` or `buildingBurntDown` for an entity that the last snapshot's `buildings` does not contain
+- **THEN** the one-shot cue is dispatched
 
 ### Requirement: Music ducking
 

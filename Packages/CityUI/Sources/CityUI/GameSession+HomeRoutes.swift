@@ -180,7 +180,7 @@ extension GameSession {
         guard homeRoutes.banner != nil else { return }
         if phonePanel != .none {
             homeRoutes.banner = nil
-        } else if !isPaused, deficitHint == nil, chapterCard == nil {
+        } else if !isPaused, !holdsForCard, chapterCard == nil {
             homeRoutes.bannerFirings -= 1
             if homeRoutes.bannerFirings <= 0 { homeRoutes.banner = nil }
         }

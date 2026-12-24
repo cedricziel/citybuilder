@@ -151,6 +151,11 @@ extension World {
         guard isScenarioRunning, tickCount.isMultiple(of: Self.goalCheckIntervalTicks) else { return }
         for index in goals.indices where !goals[index].isMet {
             updateGoal(at: index)
+            // A goal stays met, so what may have met it is no longer free
+            // to take back.
+            if goals[index].isMet {
+                undoJournal.close()
+            }
         }
         if goals.allSatisfy({ $0.isMet || $0.isBonus }) {
             scenarioWon = true

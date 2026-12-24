@@ -210,8 +210,7 @@ extension CityRootView {
         } label: {
             Image(systemName: "chart.xyaxis.line")
                 .hudIconFont()
-                .padding(8)
-                .background(.thinMaterial, in: Circle())
+                .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(GameText.string("stats.title"))

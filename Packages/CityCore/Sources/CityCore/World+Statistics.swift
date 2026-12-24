@@ -26,6 +26,15 @@ extension World {
         statistics.current.goods[good, default: GoodFlow()][keyPath: field] += amount
     }
 
+    /// Takes back what a finished building was counted to have used, when
+    /// an undo returns it.
+    mutating func forgetConstruction(of kind: BuildingKind) {
+        for (good, amount) in BuildingCatalog.spec(for: kind).materialCost {
+            let used = statistics.current.goods[good]?.usedByConstruction ?? 0
+            statistics.current.goods[good]?.usedByConstruction = max(0, used - amount)
+        }
+    }
+
     /// What a player house actually drew; called where houses consume.
     mutating func recordHouseUse(of good: Good, drawn: Int, by house: Building) {
         guard house.owner == .player, drawn > 0 else { return }
