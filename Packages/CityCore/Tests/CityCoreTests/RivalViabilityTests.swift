@@ -94,9 +94,9 @@ func scenarioRivalsAreViableAcrossSeeds(_ viability: ViabilityCase) {
         #expect(residents[4] >= residentsFloor(viability.difficulty), "rival \(rival) has \(residents[4]) at year 5")
         // The sweep's evidence for design "M3 result", one line per rival.
         printSweepLine(
-            "RIVAL_SWEEP seed=\(viability.seed) difficulty=\(viability.difficulty.rawValue) rival=\(rival)",
-            "year3=\(residents[2]) year5=\(residents[4]) year15=\(residents[14])",
-            "lowestTreasury=\(run.lowestTreasury[rival] ?? 0)"
+            "RIVAL_SWEEP seed=\(viability.seed) difficulty=\(viability.difficulty.rawValue) rival=\(rival) "
+                + "year3=\(residents[2]) year5=\(residents[4]) year15=\(residents[14]) "
+                + "lowestTreasury=\(run.lowestTreasury[rival] ?? 0)"
         )
     }
 }
