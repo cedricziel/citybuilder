@@ -99,6 +99,9 @@
     "BuildDrawer": {
       "cardMode": "column"
     },
+    "BuildTray": {
+      "cardMode": "column"
+    },
     "FirstStepsCard": {
       "cardMode": "column"
     },

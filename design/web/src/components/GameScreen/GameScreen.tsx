@@ -7,6 +7,7 @@ import { DateChip, seasonOf } from "../DateChip/DateChip";
 import { StocksTray } from "../StocksTray/StocksTray";
 import { BuildRail, type BuildRailItem } from "../BuildRail/BuildRail";
 import { BuildDrawer, type BuildDrawerProps } from "../BuildDrawer/BuildDrawer";
+import { BuildTray, trayCategory, type BuildTrayProps } from "../BuildTray/BuildTray";
 import { ToolStrip, type ToolStripProps } from "../ToolStrip/ToolStrip";
 import { Minimap, type MinimapBuilding } from "../Minimap/Minimap";
 import { RejectionBanner } from "../RejectionBanner/RejectionBanner";
@@ -46,6 +47,8 @@ export interface GameScreenProps {
   menu?: HUDMenuButtonsProps;
   /** The open build drawer; it highlights its category on the rail. */
   drawer?: BuildDrawerProps;
+  /** The iPhone's build tray; the rail highlights its leading tile's category. Phone only. */
+  tray?: Omit<BuildTrayProps, "orientation">;
   /** The armed tool on the tool strip at the bottom. */
   tool?: ToolStripProps;
   /** The red rejection capsule above the tool strip. */
@@ -116,6 +119,7 @@ export function GameScreen({
   speed = 1,
   menu,
   drawer,
+  tray,
   tool,
   rejection,
   banner,
@@ -148,7 +152,10 @@ export function GameScreen({
           area: (placing.valid ?? true) ? (placing.area ?? world?.area) : undefined,
         }
       : { ...world };
+  // A waiting building's bar covers the tray.
+  const openTray = phone && !bar ? tray : undefined;
   const active: BuildRailItem | undefined =
+    (openTray && trayCategory(openTray.tiles, openTray.leading)) ??
     (drawer?.category as BuildRailItem | undefined) ?? (tool?.tool === "Road" || tool?.tool === "Demolish" ? (tool.tool as BuildRailItem) : undefined);
   const map = showsMinimap ? (
     <Minimap
@@ -173,7 +180,8 @@ export function GameScreen({
   const bottomStack = (
     <div className="cb-game__bottom-stack">
       {rejection ? <RejectionBanner message={rejection} /> : null}
-      {tool && !drawer && !(phone && placing) ? <ToolStrip {...tool} /> : null}
+      {/* An open tray hides the strip, but not the first-steps guide's warning. */}
+      {tool && !drawer && (!openTray || firstSteps) && !(phone && placing) ? <ToolStrip {...tool} /> : null}
     </div>
   );
   // The game hides the date chip when the row cannot hold it beside the first-steps capsule
@@ -203,7 +211,7 @@ export function GameScreen({
   });
   return (
     <WorldBackdrop width={width} height={height} {...worldProps}>
-      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""} ${stacked ? "cb-game--stacked" : ""}`}>
+      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""} ${stacked ? "cb-game--stacked" : ""} ${openTray ? "cb-game--tray" : ""}`}>
         <div className="cb-game__top" ref={topRef}>
           {folds ? null : <span className="cb-game__top-side" />}
           <StatusPill
@@ -241,7 +249,8 @@ export function GameScreen({
             <>
               <div className="cb-game__rail">
                 {rail}
-                {drawer ? <BuildDrawer columns={phone ? 4 : 3} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
+                {drawer && !openTray ? <BuildDrawer columns={phone ? 4 : 3} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
+                {openTray ? <BuildTray {...openTray} orientation="column" /> : null}
               </div>
               <div className="cb-game__bottom">
                 {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
@@ -252,7 +261,8 @@ export function GameScreen({
           ) : (
             <div className="cb-game__dock">
               {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
-              {drawer ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
+              {drawer && !openTray ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
+              {openTray ? <BuildTray {...openTray} orientation="row" /> : null}
               {bottomStack}
               {rail}
             </div>
