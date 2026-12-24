@@ -68,7 +68,8 @@ extension SaveStore {
     }
 
     /// Makes a new town from the earlier save in `file`, leaving the town it
-    /// came from alone.
+    /// came from alone. A copy gives up no earlier save: on a full disk it
+    /// fails, and nothing of it stays.
     public func openAsNewTown(from file: URL, of gameID: UUID, named name: String) throws -> UUID {
         do {
             let data = try fileLock.withLock { try writer.read(from: file) }
@@ -78,10 +79,17 @@ extension SaveStore {
             if case let .scenario(scenario)? = storedInfo(gameID: gameID)?.origin { noteScenario(scenario, for: copy) }
             try fileLock.withLock {
                 // Written, not cloned: its new date makes it the newest town.
-                try writeMakingRoom(data, to: url(for: copy))
+                try writer.write(data, to: url(for: copy))
                 noteSaved(world, gameID: copy)
             }
-            try? rename(gameID: copy, to: name)
+            do {
+                // Fails when the details didn't fit: without its name the copy
+                // would pass for the town it came from.
+                try rename(gameID: copy, to: name)
+            } catch {
+                try? delete(gameID: copy)
+                throw error
+            }
             return copy
         } catch let error as SaveError {
             throw error

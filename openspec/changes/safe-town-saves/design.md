@@ -93,7 +93,7 @@ Each town keeps at most five older files:
 
 - A lost or bankrupt town adds no checkpoint, so the saves from before the loss stay. Opening it keeps the older session start too.
 - Checkpoints and the session start are clones of the finished file, made off the caller's thread: nothing is encoded again, and a failed copy is only a missing earlier save.
-- On a full disk, earlier saves of any town are removed, oldest first, until the current save fits. The newest one that opens stays when its town's save and backup are both damaged.
+- On a full disk, earlier saves of any town are removed, oldest first, until the current save fits. The newest one that opens stays when its town's save and backup are both damaged. A town made from an earlier save gives up none of them and fails instead.
 - Opening an earlier save copies it to a new ID, with "(earlier)" added to the name. The current town stays as it is. Rejected: replacing the current town, because that would be a save replacing a save.
 - A town has at most seven save files: the save, the backup, the last damaged one, three checkpoints and the session start. For a large archipelago save of about 1.4 MB that is under 10 MB a town.
 
