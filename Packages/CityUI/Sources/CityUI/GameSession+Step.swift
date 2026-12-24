@@ -12,6 +12,7 @@ public extension GameSession {
     /// firings, so speed does not shorten it.
     func timerFired() {
         ageRouteBanner()
+        ageSailingNote()
         advance(ticks: speed.rawValue)
         advanceUndoClock()
     }
@@ -32,6 +33,7 @@ public extension GameSession {
         }
         guard ticked else { return }
         noteHomeRouteOrder()
+        noteSailingEvents(in: events)
         refreshSailingCard()
         refreshFirstSteps()
         noteIdleGoods()
@@ -41,6 +43,7 @@ public extension GameSession {
         hud.apply(snapshot)
         closeRivalStocks()
         noteStocksPanelGoods()
+        presentSailingNote(in: snapshot)
         routeList.snapshot = snapshot
         routeAuthoring?.snapshot = snapshot
         minimap.apply(snapshot)
