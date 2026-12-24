@@ -26,6 +26,7 @@ extension GameSession {
     /// events show a banner, Age changes show a banner, Game-over banner
     /// and tools.
     public var banner: SessionBanner? {
+        if let backupCard { return backupCard }
         // A chapter's lost card says it instead; one card, not two.
         if isGameOver { return chapterCard == nil ? Self.gameOverBanner : nil }
         if let deficitHint { return deficitHint }
@@ -233,7 +234,26 @@ extension GameSession {
         }
     }
 
-    /// Resume, the pause control or Esc: the simulation runs again.
+    /// A card waits for the player, so no time passes.
+    var holdsForCard: Bool {
+        backupCard != nil || deficitHint != nil
+    }
+
+    /// The card that offers Resume, if one shows.
+    var heldCard: SessionBanner? {
+        backupCard ?? (isGameOver ? nil : deficitHint)
+    }
+
+    /// Resume, the pause control or Esc: the card showing goes. The
+    /// simulation runs once none is left, unless the game is paused.
+    public func dismissHeldCard() {
+        if backupCard != nil {
+            backupCard = nil
+        } else {
+            dismissDeficitHint()
+        }
+    }
+
     public func dismissDeficitHint() {
         deficitHint = nil
     }
@@ -376,42 +396,6 @@ enum SessionBannerLayout {
     }
 }
 
-/// Parchment-coloured card announcing a history event or a new age. With
-/// `onResume` it holds the game and offers Resume (`deficit-hint` D1).
-struct SessionBannerView: View {
-    let banner: SessionBanner?
-    var onResume: (() -> Void)?
-    @FocusState private var resumeFocused: Bool
-
-    var body: some View {
-        if let banner {
-            VStack(spacing: 2) {
-                Text(banner.title)
-                    .font(.headline)
-                Text(banner.description)
-                    .font(.caption)
-                    .multilineTextAlignment(.center)
-                if let onResume {
-                    Button(GameText.string("pause.resume"), action: onResume)
-                        .buttonStyle(.borderedProminent)
-                        .tint(Parchment.edge)
-                        .padding(.top, 4)
-                        .focused($resumeFocused)
-                        .onAppear { resumeFocused = true }
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .parchmentPanel()
-            .hudChromeTypeSize()
-            .measuringHUDPanel()
-            .padding(.horizontal, 24)
-            .panelTransition(.slide(.top))
-            .accessibilityElement(children: onResume == nil ? .combine : .contain)
-        }
-    }
-}
-
 extension GameSession {
     /// A win shows the ending card in a chapter, else the win sheet; a
     /// loss shows the lost card in a chapter.
@@ -430,9 +414,10 @@ extension GameSession {
 
     /// A save that failed when leaving a chapter game, which stays open.
     func noteSaveFailure(_ error: any Error) {
+        let townIsSaved = (error as? SaveFailure)?.townIsSaved == true
         show(SessionBanner(
             title: GameText.string("banner.saveFailed.title"),
-            description: GameText.string("banner.saveFailed.text", "\(error)")
+            description: GameText.string(townIsSaved ? "banner.autosaveFailed.text" : "banner.autosaveFailed.unsavedText")
         ))
     }
 }

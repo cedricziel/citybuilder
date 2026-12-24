@@ -29,13 +29,13 @@ Every PR also meets these rules:
 
 New: `IslandGame.swift`. Changed: `World.swift`, `World+Fixture.swift`, `World+Placement.swift`, `Terrain.swift`, `packs/core.yaml`, GameDataGen, `PlacementRejectionText.swift`.
 
-- [ ] 1.1 Tests-first: record the encoded hash of archipelago games with seeds 0 to 9, a single-island game, Island Rivalry and one chapter on `main`, and pin them. Verify: green before any change.
-- [ ] 1.2 Tests-first: translate every scenario of "Island games", "Home and colony islands", "Garden climates", "Climate band metadata", "Saves from before island games" and "Hops name Kelpwall" into failing tests. Verify: they fail for the missing behaviour.
-- [ ] 1.3 Implement to green: the flag, its decoding, and `newGame(…, islandGame:)` with false as its default.
-- [ ] 1.4 Implement to green: the garden climates as content (`make gamedata`), the climates of home and colony, and `wrongClimate` after the site rules and before the materials.
-- [ ] 1.5 Implement to green: the refusal text with the island's name, English and German. Verify: `make l10n-check` passes.
-- [ ] 1.6 Add the debug launch flag `-uiTestIslandGame` and describe it in the `verify` and `playtest` skills. Verify: the playtesting test that checks the flags passes.
-- [ ] 1.7 Refactor under a green bar, and verify that `make test-scenarios` is clean and 1.1 is still green.
+- [x] 1.1 Tests-first: record the encoded hash of archipelago games with seeds 0 to 9, a single-island game, Island Rivalry and one chapter on `main`, and pin them. Verify: green before any change.
+- [x] 1.2 Tests-first: translate every scenario of "Island games", "Home and colony islands", "Garden climates", "Climate band metadata", "Saves from before island games" and "Hops name Kelpwall" into failing tests. Verify: they fail for the missing behaviour.
+- [x] 1.3 Implement to green: the flag, its decoding, and `newGame(…, islandGame:)` with false as its default.
+- [x] 1.4 Implement to green: the garden climates as content (`make gamedata`), the climates of home and colony, and `wrongClimate` after the site rules and before the materials.
+- [x] 1.5 Implement to green: the refusal text with the island's name, English and German. Verify: `make l10n-check` passes.
+- [x] 1.6 Add the debug launch flag `-uiTestIslandGame` and describe it in the `verify` and `playtest` skills. Verify: the playtesting test that checks the flags passes.
+- [x] 1.7 Refactor under a green bar, and verify that `make test-scenarios` is clean and 1.1 is still green.
 
 ## 2. PR 2 — The coastal start (about 250 lines)
 
@@ -66,7 +66,7 @@ Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `p
 
 - [ ] 4.1 Tests-first: translate every scenario of "Bring home from a port", "A port shows and stops its home route", "A port leads past what stands in the way", "Show me lands where a port can stand" and "A new home route is announced" into failing tests. Verify: they fail.
 - [ ] 4.2 Implement to green: the callout's model from `homeOffer(from:)`: what sails, Stop, the main button, other goods, and what stands in the way in plain text.
-- [ ] 4.3 Implement to green: the site a "Show me" leads to, as a pure query in CityCore, for a port and a shipyard.
+- [x] 4.3 Implement to green: the site a "Show me" leads to, as a pure query in CityCore, for a port and a shipyard. With it, all else the callout and its banner ask CityCore: what sails already, what the only ship is busy with, the time to the first load, and a command that takes one good off again.
 - [ ] 4.4 Implement to green: the banner with the seconds to the first load, Follow ship and Undo. Following stops at the first touch, pinch or key.
 - [ ] 4.5 Strings in English and German; `make l10n-check` passes.
 - [ ] 4.6 `design/web`: `Inspector` gets the port's states, new `RouteBanner`, both with previews. Verify: `npm run typecheck` and `npm run build` pass.

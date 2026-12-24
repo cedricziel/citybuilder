@@ -201,7 +201,7 @@ struct AutosaveTests {
         #expect(try harness.store.load(gameID: harness.gameID).tickCount == 6)
     }
 
-    @Test("an older snapshot never replaces a newer save of the same game")
+    @Test("scenario: an older snapshot is dropped")
     func manualSaveOutlastsHeldAutosave() async throws {
         let harness = AutosaveHarness()
         harness.writer.holdsFirstWrite = true

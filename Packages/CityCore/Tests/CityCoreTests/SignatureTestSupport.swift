@@ -77,6 +77,7 @@ enum SignatureFixture {
         return -1
     }
 
+    @discardableResult
     static func run(_ world: inout World, ticks: Int) -> [WorldEvent] {
         var events: [WorldEvent] = []
         for _ in 0 ..< ticks {

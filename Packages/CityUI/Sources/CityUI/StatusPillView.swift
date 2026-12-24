@@ -50,17 +50,20 @@ extension View {
     }
 }
 
-/// Date, money, population, island and speed in one capsule. Spec:
-/// `platform-shells` / Status pill and stocks tray.
+/// Date, money, population, island and speed in one capsule; on iPhone a row without
+/// controls. Spec: `platform-shells` / Status pill and stocks tray, Top row on iPhone.
 struct StatusPillView: View {
     let hud: HUDViewModel
     let session: GameSession
     let layout: HUDLayout
     let onTogglePause: () -> Void
+    @Environment(\.dynamicTypeSize) var typeSize
     private let labels = LayoutDecisions.decisions(for: .compact).labels
 
     var body: some View {
-        if layout.idiom == .pad {
+        if layout.isPhone {
+            phoneRow
+        } else if layout.idiom == .pad {
             // A tight bar keeps the island's name readable: the date gives up its words first.
             ViewThatFits(in: .horizontal) {
                 capsule(showsDateText: true)
@@ -73,7 +76,7 @@ struct StatusPillView: View {
 
     private func capsule(showsDateText: Bool) -> some View {
         HStack(spacing: spacing) {
-            if layout.showsDate, !hud.dateText.isEmpty {
+            if !hud.dateText.isEmpty {
                 date(showsText: showsDateText)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -87,10 +90,7 @@ struct StatusPillView: View {
             if let name = hud.currentIslandName {
                 islandButton(name)
             }
-            // The iPhone has pause and speed on the thumb bar.
-            if !layout.isPhone {
-                SpeedControlView(session: session, layout: layout, onTogglePause: onTogglePause)
-            }
+            SpeedControlView(session: session, layout: layout, onTogglePause: onTogglePause)
         }
         .padding(.leading, 16)
         .padding([.trailing, .vertical], 3)
@@ -117,11 +117,7 @@ struct StatusPillView: View {
 
     /// The iPad's is a little tighter than the Mac's, so that the bar fits an iPad mini.
     private var spacing: CGFloat {
-        switch layout.idiom {
-        case .phone: 8
-        case .pad: 14
-        case .mac, .tv: 18
-        }
+        layout.idiom == .pad ? 14 : 18
     }
 
     /// On a full iPad bar the caption gives way to a symbol, as the date's words do; the figure never does.
@@ -152,14 +148,14 @@ struct StatusPillView: View {
             .foregroundStyle(.secondary)
     }
 
-    private func stat(_ label: String, _ value: Text) -> some View {
-        stat(value) { Self.caption(label) }
+    func stat(_ label: String, _ value: Text, valueSize: CGFloat = 15) -> some View {
+        stat(value, valueSize: valueSize) { Self.caption(label) }
     }
 
-    private func stat(_ value: some View, @ViewBuilder caption: () -> some View) -> some View {
+    private func stat(_ value: some View, valueSize: CGFloat = 15, @ViewBuilder caption: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             caption()
-            value.font(.system(size: 15, weight: .semibold))
+            value.font(.system(size: valueSize, weight: .semibold))
         }
         .lineLimit(labels.statValueLineLimit)
         .minimumScaleFactor(labels.minimumScaleFactor)
@@ -195,21 +191,6 @@ struct StatusPillView: View {
         .padding(.horizontal, -8)
         .accessibilityLabel(GameText.string("a11y.islandStocks", name))
         .accessibilityValue(hud.isStocksTrayOpen ? GameText.string("a11y.shown") : GameText.string("a11y.hidden"))
-    }
-}
-
-/// The top bar where the menus fold into More: the pill at the left, More at the right.
-/// The pill is offered what More leaves, so its labels shrink and More stays on screen.
-struct FoldedTopBar<Pill: View, More: View>: View {
-    let pill: Pill
-    let more: More
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            pill
-            Spacer(minLength: 0)
-            more
-        }
     }
 }
 
@@ -251,6 +232,7 @@ struct SpeedControlView: View {
         }
         .padding(3)
         .frame(height: height)
+        .fixedSize(horizontal: true, vertical: false)
         .background(.thinMaterial, in: Capsule())
     }
 

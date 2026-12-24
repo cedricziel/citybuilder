@@ -78,13 +78,23 @@ export const MacRejection = () => (
 
 export const PortraitDock = () => <GameScreen width={430} height={H + 60} device="phone" coachmark />;
 
-export const PhoneDateChip = () => (
+export const PhoneTopRow = () => (
   <GameScreen
-    width={430}
-    height={H + 60}
+    width={375}
+    height={667}
     device="phone"
-    hud={{ date: "Autumn 1203", money: "$1,250", population: "84", island: "Greenhold" }}
+    hud={{ date: "Autumn 1203", money: "$999,085", population: "248", island: "Greenhold" }}
     firstSteps={{ collapsed: true, ledger: { tax: 0, upkeep: 0 } }}
+  />
+);
+
+export const PhoneLandscapeMenus = () => (
+  <GameScreen
+    width={667}
+    height={375}
+    device="phone"
+    hud={{ date: "Autumn 1203", money: "$999,085", population: "248", island: "Greenhold" }}
+    menu={{ standings: true, routes: true }}
   />
 );
 

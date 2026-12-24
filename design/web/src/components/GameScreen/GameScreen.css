@@ -44,6 +44,44 @@
   justify-content: flex-end;
 }
 
+/* The phone's top bar: the row, then the menus at their own width, 44pt targets 8pt apart. */
+.cb-game--phone .cb-game__top .cb-status-pill {
+  flex: 1 1 0;
+}
+
+.cb-game--phone .cb-game__top-side--end {
+  flex: none;
+}
+
+.cb-game--phone .cb-hud-cluster__row {
+  gap: 8px;
+}
+
+.cb-game--phone .cb-game__top .cb-hud-button__disc {
+  width: 44px;
+  height: 44px;
+}
+
+.cb-game--rail.cb-game--phone .cb-game__top {
+  justify-content: space-between;
+  margin-left: 64px;
+}
+
+.cb-game--rail.cb-game--phone .cb-game__top .cb-status-pill {
+  flex: 0 0 326px;
+}
+
+/* The capsule is 36pt in a 44pt target. */
+.cb-game--phone .cb-first-steps-capsule {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.cb-game--phone .cb-first-steps-capsule__glass {
+  min-height: 36px;
+}
+
 /* On an iPad the menus keep their width: the pill stays centred while it fits, then moves left, then
    shrinks. A tight bar drops the date's words before the island name shortens. */
 .cb-game--pad .cb-game__top-side--end {
@@ -130,11 +168,6 @@
   min-width: 0;
 }
 
-/* The phone's date chip sits at the left edge of the centre column, level with the first-steps capsule. */
-.cb-game__date {
-  align-self: flex-start;
-}
-
 .cb-game__right {
   display: flex;
   flex-direction: column;
@@ -161,7 +194,7 @@
    or a row as wide as the dock. */
 .cb-game--rail .cb-game__rail > .cb-tray {
   align-self: stretch;
-  margin: 66px 0 8px;
+  margin: 60px 0 8px;
 }
 
 .cb-game--rail.cb-game--phone.cb-game--tray .cb-game__middle,

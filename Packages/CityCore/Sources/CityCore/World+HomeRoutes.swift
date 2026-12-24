@@ -14,31 +14,84 @@ public struct HomeOffer: Equatable, Sendable {
     public enum Obstacle: Error, Equatable, Sendable {
         case noHomePort
         case noSeaPath
+        case noShip
         case noFreeShip
     }
 
-    /// The culture's raw luxury, its finished one, then the rest by units.
+    /// What a home route carries now.
+    public struct Voyage: Equatable, Sendable {
+        public let route: RouteID
+        /// The island the goods come from.
+        public let island: IslandID
+        public let goods: [Good]
+        public let ship: EntityID
+    }
+
+    /// The island the goods go to; nil when the port cannot bring any home.
+    public let home: IslandID?
+    /// What is not on its way yet: the culture's raw luxury, its finished
+    /// one, then the rest by units.
     public let goods: [Item]
+    /// What sails from this port already.
+    public let voyage: Voyage?
     public let obstacle: Obstacle?
+    /// What the player's only ship does instead, when it is on another
+    /// port's home route.
+    public let busy: Voyage?
 }
 
 public extension World {
     /// What the player's `port` can bring home. Searches the whole sea when
     /// nothing leads home, so ask when a port is opened, not every frame.
     func homeOffer(from port: EntityID) -> HomeOffer {
-        guard let port = offeringPort(port) else { return HomeOffer(goods: [], obstacle: nil) }
+        guard let port = offeringPort(port) else {
+            return HomeOffer(home: nil, goods: [], voyage: nil, obstacle: nil, busy: nil)
+        }
+        let voyage = homeRoute(from: port.id).flatMap(homeVoyage)
         var obstacle: HomeOffer.Obstacle?
-        if homeRoute(from: port.id) == nil, case let .failure(reason) = homePassage(from: port) {
+        if voyage == nil, case let .failure(reason) = homePassage(from: port) {
             obstacle = reason
         }
-        return HomeOffer(goods: homeGoods(at: port), obstacle: obstacle)
+        let fleet = ships.values.filter { $0.owner == .player }
+        let onlyRoute = fleet.count == 1 ? fleet[0].routeID.flatMap { routes[$0] } : nil
+        return HomeOffer(
+            home: homeIslandID(in: tileToIslandMap()),
+            goods: homeGoods(at: port).filter { voyage?.goods.contains($0.good) != true },
+            voyage: voyage,
+            obstacle: obstacle,
+            busy: obstacle == .noFreeShip ? onlyRoute.flatMap(homeVoyage) : nil
+        )
+    }
+
+    /// Ticks until the ship of a home route has loaded at its port and
+    /// reached home, when the load is ready. Nil for any other route.
+    func ticksToNextLanding(on route: RouteID) -> Int? {
+        guard let route = routes[route], route.isHomeRoute, let ship = homeShip(of: route),
+              let home = route.waypoints.lastIndex(where: { if case .port = $0 { true } else { false } })
+        else { return nil }
+        var ticks = 0, position = ship.position
+        func sail(to target: Fixed2D) {
+            let speed = max(1, Int(route.speed.raw))
+            ticks += (Int(position.distance(to: target).raw) + speed - 1) / speed
+            position = target
+        }
+        for stop in ship.approach {
+            sail(to: Fixed2D(stop))
+        }
+        // On to the port, the first stop, and from there home.
+        let count = route.waypoints.count
+        let next = ship.waypointIdx == 0 ? count : ship.waypointIdx
+        for step in next ... count + home {
+            sail(to: waypointPosition(route.waypoints[step % count]))
+        }
+        return ticks
     }
 
     /// The home route that sails from `port`. One that is broken or has no
     /// ship does not sail, and `bringHome` replaces it.
     func homeRoute(from port: EntityID) -> Route? {
         homeRoutes(from: port).first { route in
-            !route.state.isBroken && ships.values.contains { $0.routeID == route.id }
+            !route.state.isBroken && homeShip(of: route) != nil
         }
     }
 }
@@ -72,12 +125,28 @@ extension World {
         ships[ship.id]?.approach = passage.approach
     }
 
+    /// Spec: `sea-transport` / Take a good off a home route.
+    mutating func applyLeaveHomeGood(port id: EntityID, good: Good) {
+        guard let route = homeRoute(from: id), let loaded = route.manifest[id]?.map(\.good), loaded.contains(good) else { return }
+        let left = loaded.filter { $0 != good }
+        if left.isEmpty {
+            applyDeleteRoute(id: route.id)
+        } else {
+            setHomeGoods(left, on: route, from: id)
+        }
+    }
+
     private mutating func addHomeGood(_ good: Good, to route: Route, from port: EntityID) {
         let loaded = (route.manifest[port] ?? []).map(\.good)
-        guard !loaded.contains(good), let homePort = route.manifest.keys.first(where: { $0 != port }),
+        guard !loaded.contains(good) else { return }
+        setHomeGoods(loaded + [good], on: route, from: port)
+    }
+
+    private mutating func setHomeGoods(_ goods: [Good], on route: Route, from port: EntityID) {
+        guard let homePort = route.manifest.keys.first(where: { $0 != port }),
               let capacity = ships.values.filter({ $0.routeID == route.id }).map(\.shipClass.capacity).min()
         else { return }
-        routes[route.id]?.manifest = Self.homeManifest(loaded + [good], from: port, to: homePort, capacity: capacity)
+        routes[route.id]?.manifest = Self.homeManifest(goods, from: port, to: homePort, capacity: capacity)
     }
 
     private static func homeManifest(
@@ -91,6 +160,17 @@ extension World {
 
     private func homeRoutes(from port: EntityID) -> [Route] {
         routes.values.filter { $0.isHomeRoute && $0.waypoints.first == .port(id: port) }.sorted { $0.id.raw < $1.id.raw }
+    }
+
+    private func homeShip(of route: Route) -> Ship? {
+        ships.values.filter { $0.routeID == route.id }.min { $0.id.raw < $1.id.raw }
+    }
+
+    private func homeVoyage(of route: Route) -> HomeOffer.Voyage? {
+        guard route.isHomeRoute, let ship = homeShip(of: route), case let .port(id)? = route.waypoints.first,
+              let port = buildings[id], let island = islandFor(building: port, tileToIsland: tileToIslandMap())
+        else { return nil }
+        return .init(route: route.id, island: island, goods: (route.manifest[id] ?? []).map(\.good), ship: ship.id)
     }
 
     // MARK: - The port's side
@@ -172,8 +252,10 @@ extension World {
         guard let best = crossings.min(by: { ($0.length, $0.homePort.raw) < ($1.length, $1.homePort.raw) }) else {
             return .failure(.noSeaPath)
         }
+        let fleet = ships.values.filter { $0.owner == .player }
+        guard !fleet.isEmpty else { return .failure(.noShip) }
         // A returning ship's route has ended.
-        let free = ships.values.filter { $0.owner == .player && ($0.state == .returning || ($0.state == .idle && $0.routeID == nil)) }
+        let free = fleet.filter { $0.state == .returning || ($0.state == .idle && $0.routeID == nil) }
         for ship in free.sorted(by: { $0.id.raw < $1.id.raw }) {
             guard let start = waterTile(nearest: ship.position.tile), let path = seaPath(from: start, to: best.path[0]) else { continue }
             return .success(Passage(way: best, ship: ship, approach: path.dropLast()))

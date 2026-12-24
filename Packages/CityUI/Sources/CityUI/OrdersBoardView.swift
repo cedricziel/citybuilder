@@ -198,9 +198,8 @@ struct OrdersChipView: View {
         Button(action: action) {
             if layout.showsRoundOrdersEntry {
                 Image(systemName: "scroll.fill")
-                    .imageScale(.large)
-                    .padding(8)
-                    .background(.thinMaterial, in: Circle())
+                    .hudIconFont()
+                    .hudRoundButtonFace()
                     .overlay(alignment: .topTrailing) { badge }
             } else {
                 HStack(spacing: 6) {

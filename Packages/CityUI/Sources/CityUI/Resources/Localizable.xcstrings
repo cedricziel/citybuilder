@@ -691,6 +691,96 @@
         }
       }
     },
+    "banner.backup.dated" : {
+      "comment" : "Backup card; %@ is a date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor, gespeichert am %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest save of this town was damaged. You are playing from the save before it, made on %@."
+          }
+        }
+      }
+    },
+    "banner.backup.text" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest save of this town was damaged. You are playing from the save before it."
+          }
+        }
+      }
+    },
+    "banner.backup.title" : {
+      "comment" : "Title of the card shown when a damaged save made the game load the backup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älteren Spielstand geladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loaded an earlier save"
+          }
+        }
+      }
+    },
+    "banner.backup.today" : {
+      "comment" : "Backup card; %@ is a time of day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor, gespeichert heute um %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest save of this town was damaged. You are playing from the save before it, made today at %@."
+          }
+        }
+      }
+    },
+    "banner.backup.yesterday" : {
+      "comment" : "Backup card; %@ is a time of day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor, gespeichert gestern um %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest save of this town was damaged. You are playing from the save before it, made yesterday at %@."
+          }
+        }
+      }
+    },
     "banner.bankrupt.text" : {
       "comment" : "Game-over banner text.",
       "extractionState" : "manual",
@@ -1389,24 +1479,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ enters the %2$@"
-          }
-        }
-      }
-    },
-    "banner.saveFailed.text" : {
-      "comment" : "%@ is the error.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. Das Spiel bleibt offen; versuch es im Pausemenü noch einmal."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. The game stays open; try again from the pause menu."
           }
         }
       }
@@ -4646,6 +4718,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Travelling scholar"
+          }
+        }
+      }
+    },
+    "hud.date" : {
+      "comment" : "iPhone top row label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
           }
         }
       }
@@ -8053,19 +8143,37 @@
       }
     },
     "pause.saveFailed" : {
-      "comment" : "Pause menu status; %@ is the error.",
+      "comment" : "Pause menu status after a failed save of a town saved before.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speichern fehlgeschlagen: %@"
+            "value" : "Speichern fehlgeschlagen. Dein letzter Spielstand ist sicher."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't save: %@"
+            "value" : "Couldn't save. Your last save is safe."
+          }
+        }
+      }
+    },
+    "pause.saveFailed.unsaved" : {
+      "comment" : "Pause menu status after a failed first save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern fehlgeschlagen. Diese Stadt ist noch nicht gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save. This town isn't saved yet."
           }
         }
       }
@@ -8480,6 +8588,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only %@ towns build this"
+          }
+        }
+      }
+    },
+    "placement.wrongClimate" : {
+      "comment" : "Why a building can't go here.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wächst hier nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This doesn't grow here"
+          }
+        }
+      }
+    },
+    "placement.wrongClimate.coffee-grove" : {
+      "comment" : "%@ is the island where it grows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaffee wächst hier nicht. Er wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee doesn't grow here. It grows on %@."
+          }
+        }
+      }
+    },
+    "placement.wrongClimate.hop-garden" : {
+      "comment" : "%@ is the island where it grows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfen wächst hier nicht. Er wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hops don't grow here. They grow on %@."
+          }
+        }
+      }
+    },
+    "placement.wrongClimate.tea-garden" : {
+      "comment" : "%@ is the island where it grows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tee wächst hier nicht. Er wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea doesn't grow here. It grows on %@."
+          }
+        }
+      }
+    },
+    "placement.wrongClimate.vineyard" : {
+      "comment" : "%@ is the island where it grows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trauben wachsen hier nicht. Sie wachsen auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grapes don't grow here. They grow on %@."
           }
         }
       }
@@ -12560,6 +12758,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap to position, then tap ✓ to place"
+          }
+        }
+      }
+    },
+    "tool.positionPlace.phone" : {
+      "comment" : "Tool strip on iPhone, beside the material costs: tap a tile, then the check button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen, dann ✓"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap, then ✓"
           }
         }
       }

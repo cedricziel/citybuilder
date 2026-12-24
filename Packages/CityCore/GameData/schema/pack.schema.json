@@ -155,6 +155,7 @@
               "plantTicks": { "description": "Ticks per forest tile planted; only planting buildings set it.", "$ref": "#/$defs/positive" },
               "catchmentRadius": { "description": "Tiles around the footprint (Chebyshev) a gathering or planting building works. Omit for none.", "$ref": "#/$defs/positive" },
               "category": { "description": "Build drawer. Omit for none.", "enum": ["town", "gather", "craft"] },
+              "climate": { "description": "Island climate it needs in an island game. Omit for any.", "enum": ["temperate", "tropical"] },
               "materials": { "$ref": "#/$defs/amounts" },
               "recipe": { "$ref": "#/$defs/recipe" },
               "unlockedBy": { "$ref": "#/$defs/id" },

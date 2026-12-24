@@ -83,7 +83,7 @@ While a port has a home route, its callout SHALL show a line that names the good
 - **THEN** the main button reads "Bring wood home too", although no ship is free
 
 ### Requirement: A port leads past what stands in the way
-When something stands in the way of a port's first home route, its callout SHALL say so in plain text on the callout's own ground, not in the colours of a problem, and SHALL offer the next step as its main button. Without a port at home: "<home island> needs a port first." and "Show me", which moves the camera home to a free port site and opens the build tray at the port. Without a free ship: a line that says what the ship is busy with, or that all ships are, and "Show me a place for a shipyard", which does the same for a shipyard. Without a way by sea: "No way by sea from here.", with no button.
+When something stands in the way of a port's first home route, its callout SHALL say so in plain text on the callout's own ground, not in the colours of a problem, and SHALL offer the next step as its main button. Without a port at home: "<home island> needs a port first." and "Show me", which moves the camera home to a free port site and opens the build tray at the port. Without a free ship: a line that says what the ship is busy with, that all ships are, or that there is no ship yet, and "Show me a place for a shipyard", which does the same for a shipyard. Without a way by sea: "No way by sea from here.", with no button.
 
 #### Scenario: A busy ship is no error
 - **WHEN** the player's only ship brings hops from Kelpwall and the player taps a port on Stillwick
@@ -223,11 +223,15 @@ In an island game, when no route has existed by the end of the third year, a ban
 - **THEN** its row reads "At anchor. Kelpwall needs a port."
 
 ### Requirement: A garden names the island it grows on
-A placement rejected with `wrongClimate` SHALL say that the crop does not grow on this island, and SHALL name the nearest of the player's islands where it does, by distance between town centers. In the build tray and drawer, a garden that cannot grow on the island in view SHALL show the name of that island in place of its price, and SHALL stay selectable.
+A placement rejected with `wrongClimate` SHALL say that the crop does not grow on this island, and SHALL name an island where it does: the colony island when the player owns it and the crop grows there, and otherwise the nearest of the player's islands, by distance between town centers. In the build tray and drawer, a garden that cannot grow on the island in view SHALL show the name of that island in place of its price, and SHALL stay selectable.
 
 #### Scenario: Hops name Kelpwall
 - **WHEN** the player places a hop garden at home in an island game whose colony is Kelpwall
 - **THEN** the message reads "Hops don't grow here. They grow on Kelpwall."
+
+#### Scenario: The colony is named before a nearer island
+- **WHEN** the player places a hop garden at home, and another island of theirs that grows hops is nearer than the colony
+- **THEN** the message names the colony
 
 #### Scenario: The tile says where
 - **WHEN** the camera is on the home island and Cultivation is researched
