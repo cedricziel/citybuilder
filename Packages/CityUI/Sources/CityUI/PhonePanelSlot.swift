@@ -43,6 +43,12 @@ extension GameSession {
             yieldToPhonePanel()
         }
         hud.toggleStocksTray()
+        noteStocksPanelGoods()
+    }
+
+    /// The iPhone's open panel marks what ran out, from its first frame on.
+    func noteStocksPanelGoods() {
+        if showsPhonePanels, hud.isStocksTrayOpen { hud.noteGoodsInUse(snapshot) }
     }
 
     /// The iPhone has no stocks panel on a rival's island.

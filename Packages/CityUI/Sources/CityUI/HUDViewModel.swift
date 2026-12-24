@@ -27,13 +27,17 @@ public final class HUDViewModel {
     /// Whether the status pill's stocks tray is open. Spec:
     /// `platform-shells` / Status pill and stocks tray.
     public private(set) var isStocksTrayOpen = false {
-        didSet { if !isStocksTrayOpen { showsAllGoods = false } }
+        didSet {
+            guard !isStocksTrayOpen else { return }
+            showsAllGoods = false
+            goodsInUse = []
+        }
     }
 
     /// Whether the iPhone's stocks panel lists every good.
     var showsAllGoods = false
-    /// The goods someone on `currentIsland` needs or takes in.
-    private var goodsInUse: Set<Good> = []
+    /// The goods someone on `currentIsland` needs or takes in, while the iPhone's panel is open.
+    private(set) var goodsInUse: Set<Good> = []
     /// The stocks tray and banners as laid out, in full-screen coordinates:
     /// the inspector callout stays clear of them.
     var panelFrames: [CGRect] = []
@@ -85,6 +89,10 @@ public final class HUDViewModel {
             snapshot.islandSummaries[$0.id]
         }
         currentIslandRival = currentIsland.flatMap { snapshot.rival(onIsland: $0.id)?.displayName }
+    }
+
+    /// Walks every building, so only the open iPhone panel asks for it, after `apply`.
+    func noteGoodsInUse(_ snapshot: WorldSnapshot) {
         // A rival's island shows no stocks.
         let shown = currentIslandRival == nil ? currentIsland : nil
         let inUse = shown.map { snapshot.goodsInUse(onIsland: $0.id) } ?? []
@@ -174,22 +182,30 @@ public final class HUDViewModel {
 
     /// Goods chips to render under the badge row. A chip exists for
     /// every good with non-zero stock OR non-zero capacity on the
-    /// current island, or that someone there needs. Iteration follows `Good.allCases`, which is the
+    /// current island. Iteration follows `Good.allCases`, which is the
     /// stable catalog order — chips never reshuffle frame-to-frame.
     public var stocksRow: [HUDGoodChip] {
+        chips(alsoListing: [])
+    }
+
+    /// What the iPhone's panel lists: `stocksRow`, and what ran out with no store to hold it.
+    var stocksPanelRow: [HUDGoodChip] {
+        chips(alsoListing: goodsInUse)
+    }
+
+    private func chips(alsoListing extra: Set<Good>) -> [HUDGoodChip] {
         guard let island = currentIsland, currentIslandRival == nil else { return [] }
         return Good.allCases.compactMap { good in
             let stock = island.stockpile[good] ?? 0
             let capacity = island.capacity[good] ?? 0
-            let isShort = stock == 0 && goodsInUse.contains(good)
-            guard stock > 0 || capacity > 0 || isShort else { return nil }
-            return HUDGoodChip(good: good, count: stock, isShort: isShort)
+            guard stock > 0 || capacity > 0 || extra.contains(good) else { return nil }
+            return HUDGoodChip(good: good, count: stock, isShort: stock == 0 && goodsInUse.contains(good))
         }
     }
 
     /// The goods the island holds, and those it has run out of.
     public var stocksShortList: [HUDGoodChip] {
-        stocksRow.filter { $0.count >= 1 || $0.isShort }
+        stocksPanelRow.filter { $0.count >= 1 || $0.isShort }
     }
 }
 

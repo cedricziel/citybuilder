@@ -7,18 +7,23 @@ import Testing
 
 private let house = TileCoordinate(x: 4, y: 4)
 
-/// The HUD as it reads `world` with the camera on the house.
-private func hud(_ world: World) -> HUDViewModel {
+/// `world` with its islands named, as the HUD shows only a named one, and the camera on the house.
+private func lookingAtTheHouse(_ world: World) -> World {
     var world = world
-    // The strip fixture names no islands, and the HUD shows only a named one.
     world.islands = IslandDetector.detectIslands(
         width: world.mapWidth, height: world.mapHeight, terrain: world.terrainGrid,
         mapHeightForClimate: world.mapHeight, seed: world.seed
     )
-    var snapshot = world.snapshot()
-    snapshot.camera = Camera(centerX: Double(house.x), centerY: Double(house.y))
+    world.camera = Camera(centerX: Double(house.x), centerY: Double(house.y), zoom: 1)
+    return world
+}
+
+/// The HUD as it reads `world` with the iPhone's panel open.
+private func hud(_ world: World) -> HUDViewModel {
+    let snapshot = lookingAtTheHouse(world).snapshot()
     let hud = HUDViewModel()
     hud.apply(snapshot)
+    hud.noteGoodsInUse(snapshot)
     return hud
 }
 
@@ -58,6 +63,40 @@ func inputsOfPlayerBuildings() {
     let short = hud(world).stocksShortList
     #expect(chip(.flour, in: short) == HUDGoodChip(good: .flour, count: 0, isShort: true))
     #expect(chip(.wool, in: short) == nil)
+}
+
+@Test("a needed good that nothing stores is listed in the iPhone's panel alone")
+func unstorableNeedStaysOffTheTray() {
+    var world = World.fixtureWithTerrain(width: 24, height: 24, fill: .grass, seed: 1)
+    placeOperational(.house, at: house, residents: 4, in: &world)
+    let hud = hud(world)
+    #expect(chip(.food, in: hud.stocksRow) == nil)
+    #expect(chip(.food, in: hud.stocksPanelRow) == HUDGoodChip(good: .food, count: 0, isShort: true))
+    #expect(chip(.food, in: hud.stocksShortList) != nil)
+}
+
+@Test("only the open iPhone panel looks for the goods in use")
+@MainActor
+func onlyTheOpenPanelLooksForTheGoodsInUse() {
+    var (world, _) = marketStrip()
+    placeOperational(.house, at: house, residents: 4, in: &world)
+    let session = GameSession(world: lookingAtTheHouse(world))
+    session.showsPhonePanels = true
+    session.step()
+    #expect(session.hud.goodsInUse.isEmpty)
+    session.toggleStocks()
+    #expect(session.hud.goodsInUse.contains(.food), "the first frame is right")
+    session.step()
+    #expect(session.hud.goodsInUse.contains(.food))
+    session.toggleStocks()
+    session.step()
+    #expect(session.hud.goodsInUse.isEmpty)
+
+    let pad = GameSession(world: lookingAtTheHouse(world))
+    pad.showsPhonePanels = false
+    pad.toggleStocks()
+    pad.step()
+    #expect(pad.hud.goodsInUse.isEmpty)
 }
 
 @Test("scenario: no stocks for a rival")

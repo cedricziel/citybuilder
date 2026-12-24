@@ -539,7 +539,7 @@ On iPhone the Stocks button SHALL open the island's goods in a panel: above the 
 - **THEN** the Stocks button is disabled and no panel is open
 
 ### Requirement: The stocks panel shows what matters first
-The iPhone stocks panel SHALL first list only the goods the island holds, the goods a tier living there needs, and the inputs of the player's buildings there. A listed good with a count of 0 SHALL be marked "short". "All goods (N)" SHALL show every good the island holds or can store, N being their number, and "Only what matters" SHALL return to the short list.
+The iPhone stocks panel SHALL first list only the goods the island holds, the goods a tier living there needs, and the inputs of the player's buildings there. A listed good with a count of 0 SHALL be marked "short". "All goods (N)" SHALL show every good the island holds or can store, and every good marked "short", N being their number, and "Only what matters" SHALL return to the short list.
 
 #### Scenario: A needed good that ran out is marked
 - **WHEN** peasants live on an island with no food

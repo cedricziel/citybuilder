@@ -15,8 +15,8 @@ struct StocksPanelView: View {
     }
 
     var body: some View {
-        if session.phonePanel == .stocks, !hud.stocksRow.isEmpty {
-            let all = hud.stocksRow
+        if session.phonePanel == .stocks, !hud.stocksPanelRow.isEmpty {
+            let all = hud.stocksPanelRow
             let goods = hud.showsAllGoods ? all : hud.stocksShortList
             VStack(spacing: 0) {
                 header(goodsCount: all.count)

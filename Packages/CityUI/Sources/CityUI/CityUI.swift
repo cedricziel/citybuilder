@@ -194,6 +194,7 @@ public final class GameSession {
         noteBuildingProblems(in: snapshot)
         hud.apply(snapshot)
         closeRivalStocks()
+        noteStocksPanelGoods()
         routeList.snapshot = snapshot
         routeAuthoring?.snapshot = snapshot
         minimap.apply(snapshot)
