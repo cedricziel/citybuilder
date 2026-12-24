@@ -1,5 +1,72 @@
 # Changelog
 
+## [0.2.18](https://github.com/cedricziel/citybuilder/compare/v0.2.17...v0.2.18) (2026-12-24)
+
+
+### Features
+
+* **citycore:** let a house move up with its first luxury ([5eb8551](https://github.com/cedricziel/citybuilder/commit/5eb85514fce794bf7bc0bf4a29c1b2485a254b64))
+* **citycore:** list the islands and say what each ship does ([c0d693a](https://github.com/cedricziel/citybuilder/commit/c0d693a7daf98b5da10b3346742e656d80bc864a))
+* **citycore:** sell a few luxuries in an island game ([a1b3370](https://github.com/cedricziel/citybuilder/commit/a1b33705473983f6b6863869a3af335811db69af))
+* **citycore:** sell a few luxuries in an island game, one house at a time ([0fd8309](https://github.com/cedricziel/citybuilder/commit/0fd83098eb12153ca12617765e5de7f80bfe1c92))
+* **cityui:** bring a colony's goods home from its port ([b64482a](https://github.com/cedricziel/citybuilder/commit/b64482a8d8e624b455ea9fdf841c923d89531807))
+* **cityui:** delete a town from Your Towns ([8f70e44](https://github.com/cedricziel/citybuilder/commit/8f70e44ab48fe52cf7b98411dcd625fae8d6a559))
+* **cityui:** delete a town from Your Towns ([8afa976](https://github.com/cedricziel/citybuilder/commit/8afa976fbda3ff247c2212c44f960a99c82264fb))
+* **cityui:** give the title's store a way to delete a town ([9bf4a63](https://github.com/cedricziel/citybuilder/commit/9bf4a63e9bbbf4bcc259dd85e4d1a54d44fb10a9))
+* **cityui:** offer the undo pill on iPad ([9db9167](https://github.com/cedricziel/citybuilder/commit/9db91679ac727c19b0b9f6e000f3d77f13b694f2))
+* **cityui:** open a town's earlier saves as a new town ([cbb8b5b](https://github.com/cedricziel/citybuilder/commit/cbb8b5b90003ac4d71db95e17ba0a383e5813ab8))
+* **cityui:** rename a town from Your Towns ([f84206b](https://github.com/cedricziel/citybuilder/commit/f84206b13574118d3eddb2ea590239b373e11def))
+* **cityui:** show Buy for an imported luxury ([eb85e63](https://github.com/cedricziel/citybuilder/commit/eb85e6346ac1e972c4cba8a56b3e5150a320e5de))
+* **cityui:** show the iPhone's stocks in a panel, what matters first ([0344aa2](https://github.com/cedricziel/citybuilder/commit/0344aa20653cc799087e2f8f0be5bcb047c4180b))
+* **cityui:** show the sailing steps in the First steps card's place ([351a13b](https://github.com/cedricziel/citybuilder/commit/351a13bfc0942db38238e4d97597cddfcfcc964d))
+* **cityui:** show the sailing steps to the luxury ([af5fa19](https://github.com/cedricziel/citybuilder/commit/af5fa19e2e82a49cff2bf8de2dbfd26a7988b97e))
+* **design:** add the delete confirmation to design/web ([9c09fa5](https://github.com/cedricziel/citybuilder/commit/9c09fa5ce2d0fbc589182b6f7a6f51a43116fe4a))
+* **design:** close up the Mac's full status pill in the web recreation ([3893960](https://github.com/cedricziel/citybuilder/commit/389396025f50585b2cd9cf099a7cdec0a0d3ba70))
+* **persistence:** delete a town completely or keep it listed ([52b83fb](https://github.com/cedricziel/citybuilder/commit/52b83fbefb04cf03afed2eaf9cd4ee4ee5556e67))
+* **persistence:** keep a town's earlier saves ([7cdec23](https://github.com/cedricziel/citybuilder/commit/7cdec23ba345b65c273202435046a837ea1d7c47))
+* **persistence:** keep a town's earlier saves ([c0d8761](https://github.com/cedricziel/citybuilder/commit/c0d8761430089ca3314144714a7a115c1ef4dda5))
+* **persistence:** keep a town's earlier saves ([923e2a8](https://github.com/cedricziel/citybuilder/commit/923e2a88e0914b1b0ef4d7f39afab1861e7c5b92))
+* **persistence:** report a town's current state and open a save by its file ([cb523ce](https://github.com/cedricziel/citybuilder/commit/cb523ce4ed89d6aebb03b154b50e2346223aaeaa))
+* **persistence:** report a town's current state and open a save by its file ([b309236](https://github.com/cedricziel/citybuilder/commit/b309236a5ac2342bd725d190c3b8201eb007c098))
+* seed an island game whose family asks for the luxury ([43a9b90](https://github.com/cedricziel/citybuilder/commit/43a9b9037af16390b5b3eaba1b697c6bcbb7da56))
+* **web:** add the sailing steps card ([a438db4](https://github.com/cedricziel/citybuilder/commit/a438db4300337221f7d1c434ba8fe4288364304b))
+
+
+### Bug Fixes
+
+* **audio:** keep a busy town's workshops under the music ([88e9c6c](https://github.com/cedricziel/citybuilder/commit/88e9c6c6d16f0bca9bb05357b7166f9742864a8d))
+* **audio:** share the level of workshop loops so busy towns stay under the music ([a432643](https://github.com/cedricziel/citybuilder/commit/a4326439c32827631dbc7cd22446ff6a5f28470b))
+* **citycore:** name a ship's origin only when it brings something from there ([1827071](https://github.com/cedricziel/citybuilder/commit/182707148eac29f21829b0483ea8f481993ca0e8)), closes [#580](https://github.com/cedricziel/citybuilder/issues/580)
+* **cityrender2d:** paint every tile a quick drag crosses ([da730f2](https://github.com/cedricziel/citybuilder/commit/da730f25b90f0d98335afc94abd122a4d6216347))
+* **cityui:** fade the callout's buttons that are off ([f7ca8c4](https://github.com/cedricziel/citybuilder/commit/f7ca8c4cf2eaf26eeb0b860f1e10e0dc5c6eb2a0))
+* **cityui:** fade the callout's buttons that are off ([00f8fee](https://github.com/cedricziel/citybuilder/commit/00f8fee648b3afccac663a7331dd45cb0bd26edc)), closes [#587](https://github.com/cedricziel/citybuilder/issues/587)
+* **cityui:** fold the iPad's menus into More to keep season and year ([3be8655](https://github.com/cedricziel/citybuilder/commit/3be8655b4691f50302caa72889c8cbc19bf35d34))
+* **cityui:** keep the callout's height beside the minimap on an iPhone in landscape ([927c750](https://github.com/cedricziel/citybuilder/commit/927c750be45fb832bcab75eeddfd33459113e014))
+* **cityui:** keep the hint and the event chip clear of the open First steps card ([01c654d](https://github.com/cedricziel/citybuilder/commit/01c654d841c4ef14405c61fe1260e72f5620739f))
+* **cityui:** keep the hint and the event chip clear of the open First steps card ([d7b73cb](https://github.com/cedricziel/citybuilder/commit/d7b73cb2801496da5a2c32970ab7312fd9fd0e56))
+* **cityui:** keep the marked tiles in view while the iPhone asks to demolish ([764239f](https://github.com/cedricziel/citybuilder/commit/764239f602dbe6f5855604c6f75a612f268749e0))
+* **cityui:** keep the open First steps card readable on a short screen ([a79690c](https://github.com/cedricziel/citybuilder/commit/a79690c1e6d9ba23a800b50e66649952becf1f48))
+* **cityui:** keep the whole date in a narrow Mac window ([c22dde5](https://github.com/cedricziel/citybuilder/commit/c22dde507feb868365a2ee91b97746bee6694f26))
+* **cityui:** keep the whole date in a narrow Mac window ([1886c44](https://github.com/cedricziel/citybuilder/commit/1886c44e75399dd64e089456378a8b1b4841f72f)), closes [#559](https://github.com/cedricziel/citybuilder/issues/559)
+* **cityui:** make the same room for the sailing card as for First steps ([fc2c71a](https://github.com/cedricziel/citybuilder/commit/fc2c71a01074d133895bd5a6c5dcf929c2c2b4f3))
+* **cityui:** mark a waiting offer on the iPhone's More ([ba31978](https://github.com/cedricziel/citybuilder/commit/ba31978cd501d46a7629e6eeb75b9e3060b3023d))
+* **cityui:** move the callout layout into its own file ([1c30469](https://github.com/cedricziel/citybuilder/commit/1c30469f7319cfd2587268c613bc02054e1ec1f1))
+* **cityui:** move the callout layout into its own file ([adaa560](https://github.com/cedricziel/citybuilder/commit/adaa560c25085d733b552e567b9161387be979f5))
+* **cityui:** put a space before the dots in "Löschen …" ([c5e0417](https://github.com/cedricziel/citybuilder/commit/c5e0417bcff13c02f343f6a616af1178550db16c))
+* **cityui:** put the iPad's first-run hint above the dock ([00f288a](https://github.com/cedricziel/citybuilder/commit/00f288ac265f1891f8863dce7927aecc28924986))
+* **cityui:** show a notice under First steps on an upright iPhone ([fc01fd1](https://github.com/cedricziel/citybuilder/commit/fc01fd13d10f0fbd8dbb93a72f3a205d0bf6ccc8))
+* **cityui:** show a notice under First steps on an upright iPhone ([211424e](https://github.com/cedricziel/citybuilder/commit/211424ee7f8599e1afcec04a1a0870ca4ff02bdc)), closes [#569](https://github.com/cedricziel/citybuilder/issues/569)
+* **cityui:** show a shorter undo pill where the text does not fit ([7de6386](https://github.com/cedricziel/citybuilder/commit/7de6386a5c2b5382bf6fa65b1378da153b3d3039))
+* **design:** fade the callout's off buttons as the game does ([3f2b4a5](https://github.com/cedricziel/citybuilder/commit/3f2b4a58606514e8e3d070b7a2610c4c3e4cff25))
+* **persistence:** give up no earlier save to make a copy ([26c9cd3](https://github.com/cedricziel/citybuilder/commit/26c9cd3c8ed199796d79dc1ca7bc0c171a0d7734))
+* **persistence:** give up no earlier save to make a copy ([d58dcf9](https://github.com/cedricziel/citybuilder/commit/d58dcf934862925df09a82477fd4122a6fbe6ee3))
+* **persistence:** never drop a town's last readable copy on a full disk ([f03368e](https://github.com/cedricziel/citybuilder/commit/f03368eb726850b624049342ea0e939ceb55bd53))
+* **persistence:** never drop a town's last readable copy on a full disk ([dd8cdca](https://github.com/cedricziel/citybuilder/commit/dd8cdca777352d802bf5ae35fbfb5968084f57c0))
+* **render2d:** check sprite art in tests, not at launch ([91735ce](https://github.com/cedricziel/citybuilder/commit/91735ce7a4b52fbd91e266798fc35e0073be1689))
+* **ui:** close the delete question with Escape on the Mac ([9fd80b1](https://github.com/cedricziel/citybuilder/commit/9fd80b101f9ee2e435a7a50a25b5a5a699efd4a4))
+* **ui:** keep Continue's year when the stored details are behind ([31d84af](https://github.com/cedricziel/citybuilder/commit/31d84af3e25883301c3a34b193903e920fba43c1))
+* **ui:** keep Continue's year when the stored details are behind ([946e3b9](https://github.com/cedricziel/citybuilder/commit/946e3b9f2c9c86c515d395c3bcd847fd37c4dc91))
+
 ## [0.2.17](https://github.com/cedricziel/citybuilder/compare/v0.2.16...v0.2.17) (2026-12-24)
 
 
