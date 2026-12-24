@@ -157,6 +157,22 @@
   left: 8px;
 }
 
+/* The phone's tray: under the top bar beside the rail, with the middle and bottom rows right of it,
+   or a row as wide as the dock. */
+.cb-game--rail .cb-game__rail > .cb-tray {
+  align-self: stretch;
+  margin: 66px 0 8px;
+}
+
+.cb-game--rail.cb-game--phone.cb-game--tray .cb-game__middle,
+.cb-game--rail.cb-game--phone.cb-game--tray .cb-game__bottom {
+  margin-left: 168px;
+}
+
+.cb-game__dock > .cb-tray {
+  align-self: stretch;
+}
+
 .cb-game__bottom {
   display: flex;
   align-items: flex-end;

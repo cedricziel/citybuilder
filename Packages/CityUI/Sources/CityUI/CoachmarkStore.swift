@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// A place to keep one-bit flags. `UserDefaults` in the app, a dictionary
@@ -46,5 +47,23 @@ public struct CoachmarkStore {
     /// showing it is what uses it up: call this once it has shown.
     public func markPinchZoomHintShown() {
         flags.setFlag(true, forKey: Self.pinchZoomKey)
+    }
+}
+
+/// Where the touch placement hint sits. Spec: `rendering-2_5d` / First-run coach mark for touch placement.
+enum CoachmarkLayout {
+    /// Above the build controls on iPhone, so it covers none of them.
+    static func bottomInset(idiom: HUDIdiom, controlsHeight: CGFloat) -> CGFloat {
+        // As high as a wide banner sits, above the HUD's own margin.
+        let margin = HUDLayout(placement: .bottomDock, idiom: idiom).margin
+        return idiom == .phone ? SessionBannerLayout.bottomInset(controlsHeight: controlsHeight) + margin : 24
+    }
+}
+
+extension CoachmarkStore {
+    /// An open build tray answers the hint: it is gone for good. True when the tray is open.
+    func noteBuildTray(isOpen: Bool) -> Bool {
+        if isOpen { dismissTouchPlacementHint() }
+        return isOpen
     }
 }

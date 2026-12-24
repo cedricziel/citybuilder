@@ -413,8 +413,9 @@ enum SessionBannerLayout {
 
     /// With a left rail an open drawer stands full height beside it, under
     /// where a wide banner would go, so the banner waits while it is open.
-    static func showsWide(placement: HUDDock, drawerOpen: Bool) -> Bool {
-        placement == .bottomDock || !drawerOpen
+    /// The iPhone's tray is narrow: its banner goes beside it.
+    static func showsWide(placement: HUDDock, drawerOpen: Bool, isPhone: Bool = false) -> Bool {
+        placement == .bottomDock || !drawerOpen || isPhone
     }
 }
 

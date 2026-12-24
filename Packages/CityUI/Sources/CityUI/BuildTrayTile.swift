@@ -1,0 +1,88 @@
+import CityCore
+import CoreGraphics
+
+/// What one tile of the iPhone's build tray shows. Spec: `platform-shells` /
+/// Build tray marks what is missing, Locked tiles in the build tray.
+struct BuildTrayTile: Equatable {
+    let kind: BuildingKind
+    /// Set on a category's first tile, all but the tray's first: its separator hangs on it.
+    var startsCategory = false
+    /// The price, or beside the lock what keeps the tile locked.
+    let caption: String
+    let spokenLabel: String
+    let isLocked: Bool
+    let isUnaffordable: Bool
+    let isMissingGoods: Bool
+    /// The corner's good: the first one missing, else what the building makes.
+    let badge: Good?
+
+    var category: BuildCategory? {
+        BuildCategory.of(kind)
+    }
+}
+
+enum BuildTrayLayout {
+    static let tileHeight: CGFloat = 80
+    static let spacing: CGFloat = 8
+    /// Paper around the tiles.
+    static let padding: CGFloat = 6
+
+    static func tileWidth(screenWidth: CGFloat) -> CGFloat {
+        screenWidth < 390 ? 77 : 84
+    }
+
+    /// The room an open tray takes beside the rail; over the dock it takes none.
+    static func columnInset(layout: HUDLayout, isOpen: Bool, screenWidth: CGFloat) -> CGFloat {
+        guard isOpen, layout.isPhone, layout.placement == .leftRail else { return 0 }
+        return tileWidth(screenWidth: screenWidth) + 2 * padding + 8
+    }
+
+    /// An open tray or drawer covers the tool strip; on iPhone the strip stays
+    /// for the first-hour guide's warning.
+    static func showsToolStrip(drawerOpen: Bool, isPhone: Bool, showsGuide: Bool) -> Bool {
+        !drawerOpen || (isPhone && showsGuide)
+    }
+}
+
+extension GameSession {
+    /// Every visible kind, category after category.
+    var buildTrayTiles: [BuildTrayTile] {
+        let anchor = world.camera.centerTile()
+        // One lookup for every tile: the HUD rebuilds them each tick.
+        let stock = world.islandStockpile(at: anchor, tileToIsland: world.tileToIslandMap())
+        var tiles: [BuildTrayTile] = []
+        for category in BuildCategory.allCases {
+            for (index, kind) in BuildCategory.kinds(in: category, isHidden: isHidden).enumerated() {
+                var tile = buildTrayTile(kind, anchor: anchor, stock: stock)
+                tile.startsCategory = index == 0 && !tiles.isEmpty
+                tiles.append(tile)
+            }
+        }
+        return tiles
+    }
+
+    private func buildTrayTile(_ kind: BuildingKind, anchor: TileCoordinate, stock: [Good: Int]) -> BuildTrayTile {
+        let name = BuildTool.place(kind).displayName
+        let caption = drawerCaption(for: kind)
+        if isLocked(kind) {
+            // A chapter's closed building has no tech to name: the caption says it is closed.
+            return BuildTrayTile(
+                kind: kind, caption: lockingTech(for: kind)?.displayName ?? caption, spokenLabel: "\(name), \(caption)",
+                isLocked: true, isUnaffordable: false, isMissingGoods: false, badge: nil
+            )
+        }
+        let spec = BuildingCatalog.spec(for: kind)
+        // The breakdown says for VoiceOver whether a missing good is on its way.
+        let isShort = spec.materialCost.contains { stock[$0.key, default: 0] < $0.value }
+        let breakdown = isShort ? costBreakdown(for: kind, anchor: anchor) ?? [:] : [:]
+        let missing = Good.allCases.compactMap { good in
+            breakdown[good].flatMap { $0.isShort ? (good: good, cost: $0) : nil }
+        }
+        let spoken = [name, caption] + missing.map { ToolStripView.label(for: $0.good, cost: $0.cost) }
+        return BuildTrayTile(
+            kind: kind, caption: caption, spokenLabel: spoken.joined(separator: ", "),
+            isLocked: false, isUnaffordable: world.economy.balance < spec.cost,
+            isMissingGoods: !missing.isEmpty, badge: missing.first?.good ?? BuildDrawerView.badge(for: kind)
+        )
+    }
+}

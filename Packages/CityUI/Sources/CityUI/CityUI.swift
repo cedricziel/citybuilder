@@ -50,7 +50,7 @@ public struct CityRootView: View {
 
     public var body: some View {
         @Bindable var sessionBinding = session
-        return rootContent(isPaused: $sessionBinding.isPaused)
+        return handlingBuildPanels(rootContent(isPaused: $sessionBinding.isPaused))
     }
 
     private func rootContent(isPaused isPausedBinding: Binding<Bool>) -> some View {
@@ -94,10 +94,6 @@ public struct CityRootView: View {
                 .zIndex(2)
             #endif
         }
-        .onChange(of: isAnySheetPresented) { _, presented in
-            if presented { buildRail.close() }
-        }
-        .touchPlacementDialogs(session: session)
         .demolishConfirmation(session: session)
         .researchSheet(isPresented: $researchPresented, session: session)
         .goalsSheets(session: session, goalsPresented: $goalsPresented, pauseMenu: pauseMenuConfig)

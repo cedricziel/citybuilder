@@ -8,6 +8,7 @@ struct BuildRailView: View {
     let session: GameSession
     @Binding var rail: BuildRailModel
     let layout: HUDLayout
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isVertical: Bool {
         layout.placement == .leftRail
@@ -23,9 +24,10 @@ struct BuildRailView: View {
                     label: category.label,
                     art: .building(category.representative),
                     hotkey: category.hotkey,
+                    // An open tray keeps its highlight with the road armed.
                     isOn: rail.highlightedCategory(armed: session.selectedTool) == category
-                        && session.selectedTool != .place(.road)
-                ) { rail.toggle(category) }
+                        && (session.selectedTool != .place(.road) || (layout.isPhone && rail.openDrawer != nil))
+                ) { pick(category) }
             }
             separator
             item(
@@ -33,13 +35,13 @@ struct BuildRailView: View {
                 art: .building(.road),
                 hotkey: BuildRailModel.roadHotkey,
                 isOn: session.selectedTool == .place(.road)
-            ) { arm(.place(.road)) }
+            ) { rail.armPathTool(.place(.road), in: session) }
             item(
                 label: GameText.string("tool.demolish"),
                 art: .symbol("xmark", .red),
                 hotkey: BuildRailModel.demolishHotkey,
                 isOn: session.selectedTool == .demolish
-            ) { arm(.demolish) }
+            ) { rail.armPathTool(.demolish, in: session) }
         }
         .padding(4)
         .disabled(session.isGameOver)
@@ -49,9 +51,12 @@ struct BuildRailView: View {
         .hudChromeTypeSize()
     }
 
-    private func arm(_ tool: BuildTool) {
-        rail.close()
-        session.selectTool(tool)
+    private func pick(_ category: BuildCategory) {
+        guard layout.isPhone else { return rail.toggle(category) }
+        // Animated, so an open tray glides to the category.
+        withAnimation(PanelMotion.animation(reduceMotion: reduceMotion)) {
+            rail.toggleTray(category, in: session)
+        }
     }
 
     @ViewBuilder
@@ -224,18 +229,10 @@ struct BuildDrawerView: View {
             .padding(.vertical, 6)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity)
-            .background(isArmed ? Parchment.raised : Parchment.sunk, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(isArmed ? Parchment.alert : Parchment.edge.opacity(0.25), lineWidth: isArmed ? 2 : 1)
-            }
+            .parchmentTile(isArmed: isArmed)
             .overlay(alignment: .topTrailing) {
                 if let good = Self.badge(for: kind) {
-                    GoodIcon(good: good, size: 14)
-                        .padding(3)
-                        .background(Parchment.raised, in: Circle())
-                        .overlay(Circle().strokeBorder(Parchment.edge, lineWidth: 1))
-                        .padding(3)
+                    GoodIcon(good: good, size: 14).modifier(TileBadgeDisc())
                 }
             }
             .opacity(locked ? 0.5 : 1)

@@ -64,12 +64,15 @@ public enum BuildCategory: String, CaseIterable, Hashable, Sendable {
     }
 }
 
-/// Which drawer is open. Picking a kind arms it and closes the drawer.
+/// Which drawer is open, or on iPhone where the build tray is. Picking a drawer's kind closes it;
+/// picking a tray's kind leaves the tray open.
 public struct BuildRailModel: Equatable, Sendable {
     public static let roadHotkey: Character = "r"
     public static let demolishHotkey: Character = "x"
 
     public private(set) var openDrawer: BuildCategory?
+    /// The tray's tile at its leading edge: where it is scrolled to, and whose category it highlights.
+    public var leadingTile: BuildingKind?
 
     public init() {}
 
@@ -84,17 +87,54 @@ public struct BuildRailModel: Equatable, Sendable {
     }
 
     @MainActor
-    public mutating func arm(_ kind: BuildingKind, in session: GameSession) {
+    public mutating func arm(_ kind: BuildingKind, in session: GameSession, keepsOpen: Bool = false) {
         guard !session.isLocked(kind) else { return }
+        // Setting the tool again would drop a pending building.
         if session.selectedTool != .place(kind) {
             session.selectTool(.place(kind))
         }
-        openDrawer = nil
+        if !keepsOpen { close() }
     }
 
-    /// The open drawer, or with none open the armed kind's category.
+    /// A category button on iPhone: it opens the tray at the category or scrolls there, and on the
+    /// category already highlighted it closes the tray.
+    @MainActor
+    public mutating func toggleTray(_ category: BuildCategory, in session: GameSession) {
+        if openDrawer != nil, highlightedCategory(armed: session.selectedTool) == category {
+            closeTray(in: session)
+            UISounds.play(.close)
+        } else {
+            if openDrawer == nil { UISounds.play(.open) }
+            openDrawer = category
+            leadingTile = BuildCategory.kinds(in: category, isHidden: session.isHidden).first
+        }
+    }
+
+    /// Road and Demolish close the drawer and arm their tool.
+    @MainActor
+    public mutating func armPathTool(_ tool: BuildTool, in session: GameSession) {
+        close()
+        session.selectTool(tool)
+    }
+
+    /// Closes the tray and drops the building it armed. A building waiting for confirmation keeps
+    /// the tray, the tool and itself: the placement bar covers the tray meanwhile.
+    @MainActor
+    public mutating func closeTray(in session: GameSession) {
+        guard openDrawer != nil, session.pendingPlacement == nil else { return }
+        if case let .place(kind) = session.selectedTool, kind != .road { session.clearTool() }
+        close()
+    }
+
+    /// A sheet, the pause menu among them, closes the drawer or tray.
+    @MainActor
+    public mutating func sheetOpened(in session: GameSession, isPhone: Bool) {
+        if isPhone { closeTray(in: session) } else { close() }
+    }
+
+    /// The open drawer or the tray's leading tile, else the armed kind's category.
     public func highlightedCategory(armed: BuildTool) -> BuildCategory? {
-        if let openDrawer { return openDrawer }
+        if let openDrawer { return leadingTile.flatMap(BuildCategory.of) ?? openDrawer }
         if case let .place(kind) = armed { return BuildCategory.of(kind) }
         return nil
     }

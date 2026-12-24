@@ -7,7 +7,7 @@ import Testing
 // (First-run coach mark for touch placement). The store is driven directly
 // with an in-memory flag store; the overlay itself is iOS-only.
 
-private final class MemoryFlags: FlagStoring {
+final class MemoryFlags: FlagStoring {
     var values: [String: Bool] = [:]
 
     func flag(forKey key: String) -> Bool {
