@@ -119,12 +119,12 @@ Changed: `PlayerBot+MidGame.swift` and its sweeps. It proves the balance before 
 
 ## 9. PR 9 — New Game offers Islands (about 120 lines)
 
-Board: `p1-new`. From here on players can start an island game. The dialog still opens on "One island".
+Boards: `p1-new` for the dialog; `p1-tile`, `s-tile` and `p1-ways` for the garden's tile. From here on players can start an island game. The dialog still opens on "One island".
 
 **Saves count from here on.** Until this section, `IslandGame` may gain a field without a default, because no player has such a save. Once this section ships, every new field needs a default for saves without it, and a test that loads one.
 
 - [ ] 9.1 Tests-first: translate the scenarios of "New Game offers rival towns" except "A new game opens on Islands", and "The tile says where" and "Other games keep the price", into failing tests. Verify: they fail.
-- [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony.
+- [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony ("On Kelpwall", "Auf Kelpwall") as plain text on the line where a locked tile names its technology, without the price's dark label. It keeps its colours, has no lock and can be picked. A long name shrinks to fit.
 - [ ] 9.3 Strings in both languages. `design/web`: `NewGameDialog`, `BuildTray`. Verify: as in 4.5 and 4.6.
 - [ ] 9.4 Run `playtests/2026-12-24-reason-to-sail-script.md` with the newcomer and the trader. Verify: the reports are in `playtests/`, and the orchestrator decides what to change before section 10.
 
