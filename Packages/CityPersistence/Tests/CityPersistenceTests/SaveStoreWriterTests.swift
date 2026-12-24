@@ -159,7 +159,7 @@ struct SaveStoreWriterTests {
         #expect(try store.save(world(atTick: 5), gameID: other, ticket: earlier))
     }
 
-    @Test("a newer-version save throws unknownVersion even with a good backup, and its bytes stay the same after save and autosave")
+    @Test("scenario: a newer version is never replaced")
     func newerVersionIsKept() throws {
         let store = tempStore()
         let gameID = UUID()

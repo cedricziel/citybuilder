@@ -20,7 +20,7 @@ public extension GameSession {
         var events: [WorldEvent] = []
         var ticked = false
         for _ in 0 ..< ticks {
-            guard !isPaused, deficitHint == nil, chapterCard == nil else { break }
+            guard !isPaused, !holdsForCard, chapterCard == nil else { break }
             let result = world.tick()
             lastTickNanos = result.metrics.wallClockNanoseconds
             noteBannerEvents(in: result.events)

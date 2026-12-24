@@ -14,3 +14,5 @@ export const Mac = () => (
 export const TestTown = () => (
   <PauseMenu width={390} actions={defaultPauseActions.filter((action) => action.label !== "Save Game")} />
 );
+
+export const UnsavedQuit = () => <PauseMenu width={390} unsavedQuit />;
