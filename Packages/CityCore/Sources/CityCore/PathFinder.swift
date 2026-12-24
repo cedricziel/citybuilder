@@ -66,33 +66,3 @@ public enum PathFinder {
         return result.reversed()
     }
 }
-
-/// Light cache for path results keyed by (graph generation, start, goal).
-/// Stored inside World so save/load picks up a fresh cache (cache is empty
-/// after decode — desired: no stale paths survive a load).
-public struct PathCache: Codable, Sendable, Equatable {
-    public private(set) var generation: UInt64 = 0
-    public private(set) var entries: [Key: [TileCoordinate]] = [:]
-
-    public struct Key: Hashable, Codable, Sendable {
-        public let start: TileCoordinate
-        public let goal: TileCoordinate
-    }
-
-    public init() {}
-
-    public mutating func invalidate(currentGeneration: UInt64) {
-        if generation != currentGeneration {
-            generation = currentGeneration
-            entries.removeAll()
-        }
-    }
-
-    public mutating func store(_ path: [TileCoordinate], for key: Key) {
-        entries[key] = path
-    }
-
-    public func lookup(_ key: Key) -> [TileCoordinate]? {
-        entries[key]
-    }
-}
