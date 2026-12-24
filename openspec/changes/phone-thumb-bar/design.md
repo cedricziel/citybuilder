@@ -31,7 +31,7 @@ Swift sources are under `Packages/CityUI/Sources/CityUI/` unless a path says oth
 **Goals:**
 - A thumb reaches every frequent action on an iPhone: build, place, stocks, pause, speed.
 - The first house takes 4 taps (Build, House, the map, ✓), the next one 2, another building of the same category 3.
-- The town stays visible. The resting HUD covers at most 20% of an iPhone and 26% of an SE.
+- The town stays visible. The resting HUD covers at most 20% of an iPhone, and of an SE 26% in portrait and 28% in landscape.
 - Each PR leaves a complete game that can be released.
 
 **Non-Goals:**
@@ -43,7 +43,7 @@ Swift sources are under `Packages/CityUI/Sources/CityUI/` unless a path says oth
 ## Decisions
 
 ### D1: One slot for panels, held in the session
-A new `PhonePanelSlot` on `GameSession` says which panel is open: none, tray, stocks, callout or tool strip. Each "open" call closes the others and applies the clearing rules of "One panel at a time on iPhone". Views only read it. The pause strip shows when the slot is empty and the game is paused.
+A new `PhonePanelSlot` on `GameSession` says which panel is open: none, tray, stocks, callout or tool strip (the strip of Road and Demolish). Each "open" call closes the others and applies the clearing rules of "One panel at a time on iPhone". Views only read it. The strip that stays over the tray for the First steps guide (D3) is part of the tray and not a slot of its own. The pause strip shows when the slot is empty and the game is paused.
 
 *Alternative:* each view closes the others itself, as First steps and the stocks tray do today. With five panels that is twenty rules in five files, and tests would need views.
 
@@ -93,6 +93,8 @@ Today `session.isPaused` also means "the pause sheet is open". Three places depe
 - `presentsSettings(fromPauseSheet:settingsPresented:isPaused:)`, which picks the sheet that Settings opens from.
 
 A session property, `pausesInPlace`, is true on a phone and false elsewhere, set the way `confirmsBuildingPlacement` is. Tests set it directly. `dismissPause` clears only the menu flag when `pausesInPlace` is true. Esc and the Apple TV Menu button keep setting `isPaused`.
+
+The placement bar takes the thumb bar's place, so Pause and Resume are out of reach while a building is pending. To place while paused, the player pauses first; ✓ or ✗ brings Resume back. Until PR 3 the pause button is in the status pill and works during a placement, which is why PR 2 must keep a pending building through a pause.
 
 Choosing a speed still resumes a paused game ("Game speed"). In route mode the bar is hidden, so pause and speed are out of reach until the player commits or cancels, as with today's dock.
 

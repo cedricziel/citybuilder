@@ -69,7 +69,7 @@ The build controls SHALL offer three categories, Town, Gather and Craft, followe
 
 ### Requirement: Town center market panel
 
-Selecting a player town center SHALL show a market section in the inspector's details. It SHALL list, in catalog order, every good the market sells (a non-zero buy limit) and every good with a non-zero limit that the island holds or produces or that the player traded this season, as "Wood — buy $6 (10 left) · sell $2 (20 left)", leaving out a side whose limit is 0. The other goods with a non-zero limit SHALL be collapsed under an "Other goods (N)" button, which shows them, in catalog order, when chosen. On iPhone in portrait the market SHALL take the form of "Town market on iPhone", with the same rows, order and rules. Elsewhere each row SHALL offer Buy 1, Buy 5, Sell 1 and Sell 5, each enqueueing the matching market command for that town center. A Buy button SHALL be disabled when nothing is left to buy, the town center is full, or the balance is below the price. A Sell button SHALL be disabled when nothing is left to sell or the island holds none of the good. Every button SHALL be disabled after the game is over. A rival's town center SHALL show no market.
+Selecting a player town center SHALL show a market section in the inspector's details. It SHALL list, in catalog order, every good the market sells (a non-zero buy limit) and every good with a non-zero limit that the island holds or produces or that the player traded this season, as "Wood — buy $6 (10 left) · sell $2 (20 left)", leaving out a side whose limit is 0. The other goods with a non-zero limit SHALL be collapsed under an "Other goods (N)" button, which shows them, in catalog order, when chosen. On iPhone in portrait the market SHALL take the form of "Town market on iPhone", with the same rows, order and rules. Elsewhere each row SHALL offer Buy 1, Buy 5, Sell 1 and Sell 5, each enqueueing the matching market command for that town center. A Buy button SHALL be disabled when nothing is left to buy, no storage on its island has room for the good, or the balance is below the price. A Sell button SHALL be disabled when nothing is left to sell or the island holds none of the good. Every button SHALL be disabled after the game is over. A rival's town center SHALL show no market.
 
 #### Scenario: Town market rows
 - **WHEN** the player selects their town center at the start of a season with $1,000
@@ -340,7 +340,7 @@ Closing the iPhone's build tray SHALL drop the tool armed from it. Arming Road o
 - **THEN** the tray is closed and the road tool is armed
 
 #### Scenario: Pausing keeps a pending placement
-- **WHEN** a house from the tray is pending, and the player pauses and resumes
+- **WHEN** a house from the tray is pending, and the game is paused and resumed
 - **THEN** the house is still pending on its tile, and confirming it brings the tray back
 
 ### Requirement: Tool strip over the build tray
@@ -511,7 +511,7 @@ The iPhone stocks panel SHALL first list only the goods the island holds, the go
 - **THEN** wine is missing from the short list and present under All goods
 
 ### Requirement: One panel at a time on iPhone
-On iPhone the build tray, the stocks panel, the inspector callout and the strip of Road and Demolish SHALL share one place, and opening one SHALL close the others. Opening the tray SHALL clear the selection. Opening the stocks SHALL clear the selection and drop the tool. Selecting a tile SHALL close the tray and the stocks. The pause strip SHALL show there only while the place is otherwise empty.
+On iPhone the build tray, the stocks panel, the inspector callout and the strip of Road and Demolish SHALL share one place, and opening one SHALL close the others. The guide's strip over the tray is no panel. Opening the tray SHALL clear the selection. Opening the stocks SHALL clear the selection and drop the tool. Selecting a tile SHALL close the tray and the stocks. The pause strip SHALL show there only while the place is otherwise empty.
 
 #### Scenario: Stocks close the tray
 - **WHEN** the tray is open with the house tool armed and the player opens the stocks
@@ -551,7 +551,11 @@ On iPhone a timed banner SHALL NOT show while a placement is pending. A banner o
 - **THEN** the deficit hint shows at once
 
 ### Requirement: Pausing on iPhone keeps the town in view
-On iPhone the pause button SHALL stop time without a sheet. While paused, a filled Resume button SHALL take the place of Pause, and a strip above the thumb bar SHALL read "Game Paused" and "You can still build." with a Menu button. While paused and placing, a "Paused" tag SHALL show under the top row.
+On iPhone the pause button SHALL stop time without a sheet. While paused, a filled Resume button SHALL take the place of Pause, and a strip above the thumb bar SHALL read "Game Paused" and "You can still build." with a Menu button. While paused and placing, a "Paused" tag SHALL show under the top row. The placement bar covers Pause and Resume until the player confirms or cancels.
+
+#### Scenario: A placement hides Resume, not the pause
+- **WHEN** the game is paused on a phone, and the player picks a tile for a house and cancels it
+- **THEN** the "Paused" tag shows while the house is pending, and afterwards the game is still paused with Resume in the bar
 
 #### Scenario: Pause shows the strip
 - **WHEN** the player taps Pause on a phone
