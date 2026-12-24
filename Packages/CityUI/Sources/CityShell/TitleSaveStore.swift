@@ -91,6 +91,10 @@ struct TitleSaveStore: SaveStoreFacade {
         }
     }
 
+    func defaultName(gameID: UUID) -> String? {
+        store.defaultName(for: gameID)
+    }
+
     private static func details(_ info: TownInfo) -> TownDetails {
         let origin: TownDetails.Origin = switch info.origin {
         case .freePlay: .freePlay
