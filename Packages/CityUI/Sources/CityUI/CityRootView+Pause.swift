@@ -50,11 +50,7 @@ extension CityRootView {
             ForEach(menus.prefix(count), id: \.self) { menuButton($0, layout: layout) }
             if count < menus.count {
                 let folded = Array(menus.dropFirst(count))
-                moreMenu(folded)
-                    // A waiting offer keeps its dot while orders are inside.
-                    .overlay(alignment: .topTrailing) {
-                        if folded.contains(.orders), session.ordersChip?.hasOffer == true { OrdersOfferDot() }
-                    }
+                moreMenu(folded, offerWaits: Self.hidesOffer(folded, chip: session.ordersChip))
             }
         }
     }
@@ -109,9 +105,18 @@ extension CityRootView {
         .accessibilityIdentifier("hud.minimapToggle")
     }
 
+    /// Whether an offer waits on an order board that is folded away.
+    static func hidesOffer(_ folded: [HUDMenu], chip: OrdersChipModel?) -> Bool {
+        folded.contains(.orders) && chip?.hasOffer == true
+    }
+
+    static func moreLabel(offerWaits: Bool) -> String {
+        GameText.string("hud.more") + (offerWaits ? GameText.string("orders.chip.offerWaits") : "")
+    }
+
     /// Menus folded into one More button. Spec: `platform-shells` / Adaptive
     /// HUD per idiom, Menus that do not fit fold into More.
-    func moreMenu(_ menus: [HUDMenu]) -> some View {
+    func moreMenu(_ menus: [HUDMenu], offerWaits: Bool = false) -> some View {
         Menu {
             ForEach(menus, id: \.self) { moreEntry($0) }
         } label: {
@@ -120,7 +125,11 @@ extension CityRootView {
                 .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(GameText.string("hud.more"))
+        .accessibilityLabel(Self.moreLabel(offerWaits: offerWaits))
+        // The dot and the label stand in for the folded orders button.
+        .overlay(alignment: .topTrailing) {
+            if offerWaits { OrdersOfferDot() }
+        }
     }
 
     @ViewBuilder
