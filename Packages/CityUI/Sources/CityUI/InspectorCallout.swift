@@ -124,7 +124,8 @@ public enum InspectorCalloutLayout {
     }
 
     /// The safe area minus the pill row, rail and dock, the minimap's band
-    /// while it shows, the first-steps card's column (or, collapsed, its
+    /// while it shows (on a short screen with the rail only the minimap itself,
+    /// as a panel), the first-steps card's column (or, collapsed, its
     /// capsule's band) while it shows, and the band of the event chip
     /// under the pill, `leadingChipsHeight` tall. It also clears
     /// `panels`, the stocks tray and banners as the HUD measures them. Spec:
@@ -142,10 +143,17 @@ public enum InspectorCalloutLayout {
         var bottom = size.height - insets.bottom - margin - (layout.placement == .bottomDock ? 74 : 0)
         // The card stacks under the minimap when both sit top-right.
         var rightColumnTop = top
+        var panels = panels
         if showsMinimap {
             let minimap = MinimapLayout.frame(in: size, insets: insets, layout: layout)
             switch MinimapLayout.corner(for: layout) {
-            case .bottomTrailing: bottom = min(bottom, minimap.minY - MinimapLayout.gap)
+            case .bottomTrailing:
+                // A short screen has no height to spare: the area keeps it, left of the minimap.
+                if layout.isCompactHeight {
+                    panels.insert(minimap, at: 0)
+                } else {
+                    bottom = min(bottom, minimap.minY - MinimapLayout.gap)
+                }
             case .topTrailing:
                 top = max(top, minimap.maxY + MinimapLayout.gap)
                 rightColumnTop = top
