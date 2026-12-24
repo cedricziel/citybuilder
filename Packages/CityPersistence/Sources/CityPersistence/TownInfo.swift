@@ -56,4 +56,7 @@ public struct TownInfo: Codable, Equatable, Sendable {
     public var summary: Summary
     /// The save `summary` describes.
     var save: Stamp
+    /// The format that save was written in, so that a build too old to open it
+    /// doesn't take these details for current.
+    var saveVersion: Int?
 }

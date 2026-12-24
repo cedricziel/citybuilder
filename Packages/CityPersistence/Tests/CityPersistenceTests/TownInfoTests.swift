@@ -149,6 +149,18 @@ func currentDetailsSkipTheSave() throws {
     #expect(store.currentInfo(gameID: gameID) == nil)
 }
 
+@Test("details a newer version wrote don't count as current")
+func newerDetailsAreNotCurrent() throws {
+    let store = tempStore()
+    let gameID = store.newTownID()
+    try store.save(savedTown(), gameID: gameID)
+    var info = try #require(store.storedInfo(gameID: gameID))
+    info.saveVersion = SaveFile.currentVersion + 1
+    try JSONEncoder().encode(info).write(to: store.infoURL(for: gameID))
+
+    #expect(store.currentInfo(gameID: gameID) == nil)
+}
+
 @Test("a save from a newer version keeps the stored name")
 func newerSaveKeepsTheName() throws {
     let store = tempStore()

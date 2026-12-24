@@ -15,7 +15,9 @@ public extension SaveStore {
 
     /// The stored details when they describe the save on disk.
     func currentInfo(gameID: UUID) -> TownInfo? {
-        guard let info = storedInfo(gameID: gameID), info.save == stamp(gameID: gameID) else { return nil }
+        guard let info = storedInfo(gameID: gameID), info.save == stamp(gameID: gameID),
+              info.saveVersion ?? SaveFile.currentVersion <= SaveFile.currentVersion
+        else { return nil }
         return info
     }
 
@@ -85,7 +87,8 @@ extension SaveStore {
             origin: origin,
             created: stored?.created ?? save.modified,
             summary: TownInfo.Summary(world: world),
-            save: save
+            save: save,
+            saveVersion: SaveFile.currentVersion
         )
     }
 
