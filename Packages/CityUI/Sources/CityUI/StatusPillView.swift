@@ -87,7 +87,10 @@ struct StatusPillView: View {
             if let name = hud.currentIslandName {
                 islandButton(name)
             }
-            SpeedControlView(session: session, layout: layout, onTogglePause: onTogglePause)
+            // The iPhone has pause and speed on the thumb bar.
+            if !layout.isPhone {
+                SpeedControlView(session: session, layout: layout, onTogglePause: onTogglePause)
+            }
         }
         .padding(.leading, 16)
         .padding([.trailing, .vertical], 3)
@@ -210,8 +213,8 @@ struct FoldedTopBar<Pill: View, More: View>: View {
     }
 }
 
-/// Pause plus 1×, 2× and 3×; a single cycling button on a phone. Choosing
-/// a speed resumes. Spec: `platform-shells` / Game speed.
+/// Pause plus 1×, 2× and 3×. Choosing a speed resumes. The iPhone has its own on the thumb bar.
+/// Spec: `platform-shells` / Game speed.
 struct SpeedControlView: View {
     let session: GameSession
     let layout: HUDLayout
@@ -238,17 +241,12 @@ struct SpeedControlView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(session.isPaused ? GameText.string("pause.resume") : GameText.string("commands.pause"))
             .pauseHotkeys()
-            if layout.usesSpeedCycleButton {
-                segment(session.speed.label, isOn: false, action: session.stepSpeed)
-                    .accessibilityLabel(GameText.string("a11y.speed", session.speed.label))
-            } else {
-                ForEach(GameSpeed.allCases, id: \.self) { speed in
-                    segment(speed.label, isOn: !session.isPaused && session.speed == speed) {
-                        session.choose(speed: speed)
-                    }
-                    .accessibilityLabel(GameText.string("a11y.speed", speed.label))
-                    .accessibilityAddTraits(session.speed == speed ? .isSelected : [])
+            ForEach(GameSpeed.allCases, id: \.self) { speed in
+                segment(speed.label, isOn: !session.isPaused && session.speed == speed) {
+                    session.choose(speed: speed)
                 }
+                .accessibilityLabel(GameText.string("a11y.speed", speed.label))
+                .accessibilityAddTraits(session.speed == speed ? .isSelected : [])
             }
         }
         .padding(3)
@@ -260,7 +258,7 @@ struct SpeedControlView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13, weight: isOn ? .bold : .semibold, design: .monospaced))
-                .foregroundStyle(isOn || layout.usesSpeedCycleButton ? Color.primary : Color.secondary)
+                .foregroundStyle(isOn ? Color.primary : Color.secondary)
                 .padding(.horizontal, 8)
                 .frame(minWidth: buttonSize, minHeight: buttonSize)
                 .background(isOn ? HUDMetrics.fill : Color.clear, in: Capsule())

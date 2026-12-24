@@ -358,7 +358,13 @@ public final class GameSession {
 
     /// The build controls' open drawer or tray. Session state, so the rules that close it need
     /// no view.
-    var buildRail = BuildRailModel()
+    var buildRail = BuildRailModel() {
+        didSet {
+            // The thumb bar's items change places with the tray.
+            if (oldValue.openDrawer == nil) != (buildRail.openDrawer == nil) { hud.thumbBarSwappedAt = Date() }
+        }
+    }
+
     /// The layout is an iPhone's, where panels share one place. The root view sets it.
     var showsPhonePanels = false
 
