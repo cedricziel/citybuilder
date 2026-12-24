@@ -104,6 +104,10 @@ public enum Command: Codable, Equatable, Sendable {
     /// `sea-transport` / Bring a good home.
     case bringHome(port: EntityID, good: Good)
 
+    /// Takes a good off the port's home route again; the last one ends the
+    /// route. Spec: `sea-transport` / Take a good off a home route.
+    case leaveHomeGood(port: EntityID, good: Good)
+
     // MARK: - orders
 
     /// Take an offer on. Spec: `orders` / The player accepts, declines and
