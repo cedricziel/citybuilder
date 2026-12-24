@@ -137,5 +137,5 @@ func theForesterSitsInTheGatherDrawerAfterTheLumberjackHut() {
 @Test("scenario: a hut's hint is short enough for its count")
 func hutHintIsShortEnoughForItsCount() {
     #expect(ToolStripText.hint(for: .place(.lumberjackHut), idiom: .phone, inReach: 9) == "Tap to position · 9 trees in reach")
-    #expect(ToolStripText.hint(for: .place(.lumberjackHut), idiom: .phone) == "Tap to position, then tap ✓ to place")
+    #expect(ToolStripText.hint(for: .place(.lumberjackHut), idiom: .phone) == "Tap, then ✓")
 }

@@ -62,6 +62,9 @@ struct TightLabelBudgetTests {
     /// The strip's sprite (32), cancel button (36), two gaps of 10 and its padding (10 and 6).
     static let toolStripWidth = phoneHUDWidth - 104
 
+    /// A cost chip's icon, gap and "99/99".
+    static let costChipWidth = 20 + width(of: "99/99", in: Font(size: 12, weight: .semibold, isMonospaced: true).platformFont)
+
     /// The tool strip title's " · $cost", drawn monospaced after the name.
     static let costSuffixWidth = width(
         of: " · $\(BuildPalette.kinds.map { BuildingCatalog.spec(for: $0).cost }.max() ?? 0)",
@@ -92,6 +95,12 @@ struct TightLabelBudgetTests {
             return strings("tool.demolishHint.tap", "tool.positionPlace", in: language)
                 + [GameText.string("tool.dragPlace.tap", road, in: language)]
                 + ["aoe.trees", "aoe.grass"].map { "\(short) · \(GameText.string($0, 18, in: language))" }
+        },
+        // Beside planks and wood, each an icon (16), a gap of 4 and a count, after a divider; three more gaps of 10.
+        TightLabel(
+            name: "tool strip hint beside two costs", font: .caption2, width: toolStripWidth - 1 - 30 - 2 * costChipWidth
+        ) { language in
+            strings("tool.positionPlace.phone", in: language)
         },
         // The sheet is at least 320 wide; a row pads 24 outside and 12 inside, its icon takes 20 and a gap of 10.
         TightLabel(name: "pause menu action", font: .body, width: 320 - 48 - 24 - 30) { language in

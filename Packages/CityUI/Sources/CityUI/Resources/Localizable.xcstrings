@@ -12582,6 +12582,24 @@
         }
       }
     },
+    "tool.positionPlace.phone" : {
+      "comment" : "Tool strip on iPhone, beside the material costs: tap a tile, then the check button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen, dann ✓"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap, then ✓"
+          }
+        }
+      }
+    },
     "tool.positionPlace.short" : {
       "comment" : "Place hint on touch when the in-reach count follows it.",
       "extractionState" : "manual",
