@@ -178,7 +178,7 @@ In an island game, when a full citizen house of the player, on an island where t
 - **THEN** no banner is shown
 
 ### Requirement: Sailing steps
-After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once a ship has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names, at a free site for the port while the port is missing. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
+After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once such a route has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names, at a free site for the port while the port is missing. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
 
 #### Scenario: The steps wait for Show me
 - **WHEN** the house has asked and the player tapped "Not now"
@@ -205,11 +205,15 @@ After "Show me" a "Set sail" card SHALL take the place of the First steps guide,
 - **THEN** the card is shown with the steps already met
 
 ### Requirement: The first merchants after sailing
-In an island game, the first time a house on the home island moves up to merchants after a ship has brought its culture's luxury or raw luxury home, a banner SHALL say that a family has moved up thanks to that ship and name the island the good came from. It SHALL show once per game.
+In an island game, the first time a house on the home island moves up to merchants after a ship has brought its culture's luxury or raw luxury home, a banner SHALL say that a family has moved up thanks to that ship and name the island the good came from. A landing SHALL count only when the ship's route loads that good on an island other than home, and that island SHALL be the one named; other cargo counts for nothing, and the next trip that does load it gets the credit. It SHALL show once per game.
 
 #### Scenario: The ship gets the credit
 - **WHEN** hops from Kelpwall have been unloaded at home and a citizen house becomes merchants
 - **THEN** the banner names Kelpwall, and the next house shows none
+
+#### Scenario: Cargo the route does not load gives no credit
+- **WHEN** a ship lands hops at home that its route does not load, and later hops from Kelpwall that it does
+- **THEN** the merchants after the first landing show no banner, and the first after the second name Kelpwall
 
 #### Scenario: Imported beer gives no credit
 - **WHEN** a house becomes merchants on imported beer and no ship has brought hops or beer home

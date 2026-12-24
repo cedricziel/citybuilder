@@ -61,6 +61,23 @@ func aRouteThatLoadsNothingDoesNotMeetTheLastStep() throws {
     #expect(sea.world.sailingSteps?.met == [.port])
 }
 
+@Test("Hops that land without the route loading them leave the last step open until a trip that does")
+func aLandingTheRouteDoesNotLoadLeavesTheLastStepOpen() {
+    var sea = TwoIslands.islandGame()
+    sea.addShip(cargo: [.hops: 5])
+    sea.store(1, .wood, in: sea.colonyPort)
+    sea.bringHome(.wood)
+    sea.run(1200)
+    #expect(sea.stock(.hops, in: sea.homePort) > 0)
+    #expect(sea.world.sailingSteps?.met == [.port])
+
+    sea.store(12, .hops, in: sea.colonyPort)
+    sea.bringHome(.hops)
+    sea.run(1200)
+    #expect(sea.world.islandGame?.luxuryFrom == sea.world.colonyIslandID)
+    #expect(sea.world.sailingSteps?.met == [.port, .bringHome])
+}
+
 @Test("scenario: a loaded game shows what it had done")
 func scenarioALoadedGameShowsWhatItHadDone() throws {
     var sea = TwoIslands.islandGame()
