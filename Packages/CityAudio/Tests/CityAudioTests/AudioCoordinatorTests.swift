@@ -245,6 +245,42 @@ func scenarioSnapshotDiffStopsLoopsForMissingEntities() {
 }
 
 @MainActor
+@Test("scenario: no loop starts for a building the snapshot lacks")
+func scenarioNoLoopStartsForABuildingTheSnapshotLacks() {
+    // A firing of several ticks pushes its last snapshot, then every
+    // tick's events: a later tick may have removed the building.
+    let bindings = Bindings(bindings: [
+        "productionResumed": [Bindings.Cue(file: "loop/saw.caf", bus: .loop, loop: true)]
+    ])
+    var dispatched: [DispatchedCue] = []
+    let coordinator = AudioCoordinator(bindings: bindings) { dispatched.append($0) }
+    let entity = EntityID(raw: 43)
+    coordinator.consumeSnapshot(emptySnapshot())
+    coordinator.consume(events: [.productionResumed(producer: entity, kind: .sawmill)])
+    #expect(dispatched.isEmpty)
+    #expect(!coordinator.hasActiveLoop(for: entity))
+}
+
+@MainActor
+@Test("scenario: a removed building's own sound still plays")
+func scenarioARemovedBuildingsOwnSoundStillPlays() {
+    let bindings = Bindings(bindings: [
+        "buildingDemolished": [Bindings.Cue(file: "sfx/demolish.caf", bus: .sfx)],
+        "buildingBurntDown": [Bindings.Cue(file: "sfx/demolish.caf", bus: .sfx)]
+    ])
+    var heard: [String] = []
+    let coordinator = AudioCoordinator(bindings: bindings) { heard.append($0.event ?? "") }
+    let entity = EntityID(raw: 44)
+    let anchor = TileCoordinate(x: 1, y: 1)
+    coordinator.consumeSnapshot(emptySnapshot())
+    coordinator.consume(events: [
+        .buildingDemolished(building: entity, kind: .sawmill, anchor: anchor),
+        .buildingBurntDown(building: entity, kind: .sawmill)
+    ])
+    #expect(heard == ["buildingDemolished", "buildingBurntDown"])
+}
+
+@MainActor
 @Test("scenario: snapshot consume is a no-op for unchanged worlds")
 func scenarioSnapshotConsumeIsANoOpForUnchangedWorlds() {
     let bindings = Bindings(

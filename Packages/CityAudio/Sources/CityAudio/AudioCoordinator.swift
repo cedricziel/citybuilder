@@ -44,8 +44,9 @@ public final class AudioCoordinator: @unchecked Sendable {
     /// Caches the latest `WorldSnapshot` so `consume(events:)` can look up
     /// the position of each event's primary entity, and tears down loops
     /// for entities that have left the world (demolished, deserialized,
-    /// etc.). The game loop calls this once per tick before forwarding
-    /// the same tick's events. Idempotent for unchanged worlds.
+    /// etc.). The game loop calls this once per timer firing that ran a
+    /// tick, with the state after its last tick, before forwarding the
+    /// events of all its ticks. Idempotent for unchanged worlds.
     /// Spec: `audio-playback` — Snapshot-driven loop teardown.
     @MainActor
     public func consumeSnapshot(_ snapshot: WorldSnapshot) {
@@ -94,13 +95,19 @@ public final class AudioCoordinator: @unchecked Sendable {
             if cue.loop == true, let entityId = event.primaryEntityID {
                 // Idempotent loop start — second dispatch for the same
                 // entity is a no-op until the matching stopLoop arrives.
-                guard activeLoops[entityId] == nil else { continue }
+                guard activeLoops[entityId] == nil, !isGone(entityId) else { continue }
                 activeLoops[entityId] = cue
                 dispatch(dispatched)
             } else {
                 dispatch(dispatched)
             }
         }
+    }
+
+    /// Whether the last snapshot lacks the building, which a loop would
+    /// then outlast. Unknown before the first snapshot.
+    private func isGone(_ entity: EntityID) -> Bool {
+        cachedSnapshot.map { $0.buildings[entity] == nil } ?? false
     }
 
     /// Whether the event is a rival town's own: from its building, or a carrier on its island.

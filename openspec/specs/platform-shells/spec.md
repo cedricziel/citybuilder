@@ -660,11 +660,15 @@ The HUD MUST NOT grow wider than the screen. Where the menus fold into More, Mor
 
 ### Requirement: Game speed
 
-The speed control SHALL offer 1×, 2× and 3× game speed next to the pause button. At speed n each firing of the session's 10 Hz timer MUST advance the world by n ticks. On the compact idiom a single button SHALL step through 1×, 2× and 3× and back to 1×. Choosing a speed, or stepping it, SHALL also resume a paused game. Speed is session state and MUST NOT be saved.
+The speed control SHALL offer 1×, 2× and 3× game speed next to the pause button. At speed n each firing of the session's 10 Hz timer MUST advance the world by n ticks, then take one world snapshot, after the last of them, and hand the HUD and the audio layer that snapshot and all n ticks' events. On the compact idiom a single button SHALL step through 1×, 2× and 3× and back to 1×. Choosing a speed, or stepping it, SHALL also resume a paused game. Speed is session state and MUST NOT be saved.
 
 #### Scenario: Double speed runs two ticks per timer firing
 - **WHEN** the speed is 2× and the session's timer fires once
 - **THEN** the world's tick count rises by 2
+
+#### Scenario: Triple speed takes one snapshot a firing
+- **WHEN** the speed is 3× and the session's timer fires once
+- **THEN** one snapshot of the third tick reaches the audio layer, followed by the three ticks' events
 
 #### Scenario: Compact speed button cycles
 - **WHEN** the compact speed button is tapped three times starting from 1×
