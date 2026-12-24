@@ -1295,6 +1295,8 @@ A tile whose ground is plain grass, beach or water, with no transition, SHALL ha
 
 The backdrop SHALL look the same as a sprite per tile, in every season and at night, under every overlay. Transition sprites, buildings and figures SHALL stay ordinary nodes. A tree or rock object over plain ground SHALL stand alone at the same z and column slot it has over a ground sprite. A terrain change SHALL update which tiles the backdrop draws, and a season change SHALL update its looks.
 
+Drawing a season's looks SHALL copy each sprite image back from the GPU only once. Once a town has shown for three seconds, the scene SHALL draw the next season whose look differs off the main thread, one season at a time. A season that arrives before its looks are ready SHALL be drawn at once.
+
 #### Scenario: Plain ground is one node
 
 - **WHEN** the scene shows grass, beach and sea with no transitions between them
@@ -1324,6 +1326,11 @@ The backdrop SHALL look the same as a sprite per tile, in every season and at ni
 
 - **WHEN** the season turns from summer to winter
 - **THEN** the backdrop draws the winter looks
+
+#### Scenario: The next season's ground is drawn ahead
+
+- **WHEN** a town has shown spring for three seconds and autumn then begins
+- **THEN** the backdrop shows the autumn looks, and the main thread copied no image for them
 
 ### Requirement: The ground backdrop follows pause and Reduce Motion
 

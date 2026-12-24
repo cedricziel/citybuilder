@@ -49,6 +49,11 @@ public final class IsoWorldScene: SKScene {
     /// The backdrop's animation clock: it advances only while motion runs.
     var groundClock: TimeInterval = 0
     var groundClockSeen: TimeInterval?
+    /// The backdrop's look strips; tests give a scene its own.
+    var lookStrips = GroundLookStrips.shared
+    /// Since when the looks on screen have shown, and the season whose successor was asked for.
+    var groundLooksSettling: TimeInterval?
+    var groundLooksPreparedAfter: Season?
     var shownTiles: VisibleTiles?
     /// Tiles whose terrain sprite the next reconcile works out again: their object changed, or a
     /// season change dropped their node.
@@ -276,6 +281,7 @@ public final class IsoWorldScene: SKScene {
         updateTreeSway(zoom: snapshot.camera.zoom, now: currentTime)
         updateBuildingMotion(now: currentTime)
         updateGroundMotion(now: currentTime)
+        prepareNextGroundLooks(now: currentTime)
         reconcileCarriers(with: snapshot, now: currentTime)
         reconcileRoutes(with: snapshot)
         reconcileShips(with: snapshot)
