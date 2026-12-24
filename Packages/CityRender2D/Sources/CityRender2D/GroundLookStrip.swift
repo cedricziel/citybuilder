@@ -23,7 +23,8 @@ struct GroundLookStripPlan: @unchecked Sendable {
         guard let context = CGContext(
             data: nil, width: Int(cell.width) * columns, height: Int(cell.height) * cells.count, bitsPerComponent: 8,
             bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
+        )
+        else { return nil }
         for (row, rowCells) in cells.enumerated() {
             for (column, names) in rowCells.enumerated() {
                 let origin = CGPoint(x: CGFloat(column) * cell.width, y: CGFloat(row) * cell.height)
