@@ -142,6 +142,8 @@ public final class GameSession {
     public internal(set) var backupCard: SessionBanner?
     /// Says play went on in a copy of the town (`GameSession+KeptTwice.swift`).
     var keptNotice: KeptNotice?
+    /// Copies whose banner showed for its full time here.
+    var readKeptCopies: Set<UUID> = []
     /// The player hid the first-hour guide, or met every step, this
     /// session (`first-hour-guidance` D2).
     var isFirstStepsDismissed = false

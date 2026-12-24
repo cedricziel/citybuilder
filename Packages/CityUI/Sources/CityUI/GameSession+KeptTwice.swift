@@ -42,6 +42,7 @@ extension GameSession {
     func keptNoticeSeen() {
         guard let notice = keptNotice else { return }
         keptNotice = nil
+        readKeptCopies.insert(notice.town.copy)
         notice.seen(notice.town)
         holdOrShowBanners()
     }

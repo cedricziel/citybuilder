@@ -19,12 +19,19 @@ extension TitleScreenViewModel {
     /// under way, for Continue.
     static let keptNoticeHold: TimeInterval = 0.8
 
-    /// Raises the banner for `towns`, naming them now: the view reads it on
-    /// every render.
+    /// Raises the banner for the towns among `towns` it doesn't name yet and
+    /// the player hasn't read of, naming them now: the view reads it on every
+    /// render.
     func noteKeptTwice(_ towns: [TownKeptTwice]) async {
-        guard !towns.isEmpty else { return }
-        keptTwice += towns
-        keptNotice = await keptBanner()
+        var known = readKeptCopies.union(keptTwice.map(\.copy))
+        let new = towns.filter { known.insert($0.copy).inserted }
+        guard !new.isEmpty else { return }
+        keptTwice += new
+        let named = keptTwice
+        let banner = await keptBanner()
+        // Meanwhile a later call may have added towns, or the player closed
+        // the banner.
+        if keptTwice == named { keptNotice = banner }
     }
 
     private func keptBanner() async -> SessionBanner? {
@@ -68,6 +75,7 @@ extension TitleScreenViewModel {
     func dismissKeptNotice(at date: Date = Date()) {
         guard let shown = keptNoticeShown, date.timeIntervalSince(shown) >= Self.keptNoticeHold else { return }
         reportSeen(keptTwice)
+        readKeptCopies.formUnion(keptTwice.map(\.copy))
         keptTwice = []
         keptNotice = nil
         keptNoticeShown = nil

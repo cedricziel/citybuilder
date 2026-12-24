@@ -11,6 +11,32 @@ import AppKit
 
 private final class TwiceFacade: SaveStoreFacade, @unchecked Sendable {
     var details: [UUID: TownDetails] = [:]
+    /// Towns nothing is stored about. Reading one waits to be released.
+    private var unstored: [UUID: TownDetails] = [:]
+    let readStarted = DispatchSemaphore(value: 0), readMayEnd = DispatchSemaphore(value: 0)
+
+    func addUnstored(_ name: String) -> UUID {
+        let id = UUID()
+        unstored[id] = TownDetails(defaultName: name, age: .medieval, year: 1206, residents: 96)
+        return id
+    }
+
+    /// Returns once a read is waiting.
+    func readBegins() async {
+        await withCheckedContinuation { continuation in
+            DispatchQueue.global().async {
+                self.readStarted.wait()
+                continuation.resume()
+            }
+        }
+    }
+
+    func readTown(gameID: UUID) -> TownReading {
+        guard let town = unstored[gameID] else { return .unreadable(details[gameID]) }
+        readStarted.signal()
+        readMayEnd.wait()
+        return .ready(town)
+    }
 
     func add(_ name: String) -> UUID {
         let id = UUID()
@@ -46,12 +72,26 @@ private actor Seen {
     }
 }
 
+/// What the next sync reports.
+private final class Reports: @unchecked Sendable {
+    var towns: [TownKeptTwice]
+
+    init(_ towns: [TownKeptTwice] = []) {
+        self.towns = towns
+    }
+}
+
 @MainActor
 private func title(_ facade: TwiceFacade, kept: [TownKeptTwice], seen: Seen = Seen()) async -> TitleScreenViewModel {
+    await title(facade, reports: Reports(kept), seen: seen)
+}
+
+@MainActor
+private func title(_ facade: TwiceFacade, reports: Reports, seen: Seen = Seen()) async -> TitleScreenViewModel {
     let model = TitleScreenViewModel(
         saveStore: facade, sessionFactory: { GameSession(world: $0) },
         cloudSync: TitleScreenCloudSync(
-            restoreSaves: { kept }, isAccountAvailable: { true }, keptTownsSeen: { await seen.add($0) }
+            restoreSaves: { reports.towns }, isAccountAvailable: { true }, keptTownsSeen: { await seen.add($0) }
         )
     )
     await model.prepareCloudSaves()
@@ -171,6 +211,84 @@ func anUnseenBannerComesBackOnTheTitle(wasSeen: Bool) async throws {
     await model.keptNoticeTask?.value
 
     #expect((model.keptNotice == nil) == wasSeen)
+}
+
+// The title screen is built again after every game, and syncs again: the sync
+// still reports a town until it was seen.
+
+@MainActor
+@Test("a town quit before its banner was read is counted once", arguments: [false, true])
+func aTownQuitEarlyIsCountedOnce(syncsFirst: Bool) async throws {
+    let facade = TwiceFacade()
+    let town = TownKeptTwice(original: facade.add("Saltmere"), copy: facade.add("Saltmere 2"))
+    let reports = Reports()
+    let model = await title(facade, reports: reports)
+    model.continueRequested()
+    try #require(model.committedSession).townMoved(town, in: facade) { _ in }
+    reports.towns = [town]
+
+    model.returnToTitle()
+    if !syncsFirst { await model.keptNoticeTask?.value }
+    await model.prepareCloudSaves()
+    await model.keptNoticeTask?.value
+
+    #expect(model.keptNotice?.title == "Both towns are kept")
+}
+
+@MainActor
+@Test("a title banner left unread is not counted again after a game")
+func anUnreadTitleBannerIsNotCountedAgain() async {
+    let facade = TwiceFacade()
+    let model = await title(facade, kept: [TownKeptTwice(original: facade.add("A"), copy: facade.add("A 2"))])
+
+    model.continueRequested()
+    model.returnToTitle()
+    await model.prepareCloudSaves()
+
+    #expect(model.keptNotice?.title == "Both towns are kept")
+}
+
+@MainActor
+@Test("a banner that was read stays away, though the report of that is still under way", arguments: [false, true])
+func aReadBannerStaysAway(readInGame: Bool) async throws {
+    let facade = TwiceFacade()
+    let town = TownKeptTwice(original: facade.add("A"), copy: facade.add("A 2"))
+    // The sync has not heard yet that the town was seen.
+    let reports = Reports(readInGame ? [] : [town])
+    let model = await title(facade, reports: reports)
+    if !readInGame {
+        model.keptNoticeAppeared(at: shown)
+        model.dismissKeptNotice(at: shown.addingTimeInterval(1))
+    }
+    model.continueRequested()
+    if readInGame {
+        let session = try #require(model.committedSession)
+        session.townMoved(town, in: facade) { _ in }
+        session.keptNoticeSeen()
+        reports.towns = [town]
+    }
+
+    model.returnToTitle()
+    await model.prepareCloudSaves()
+
+    #expect(model.keptNotice == nil)
+}
+
+@MainActor
+@Test("of two calls under way, the one that names fewer towns doesn't win")
+func theLaterBannerStands() async {
+    let facade = TwiceFacade()
+    let slow = TownKeptTwice(original: facade.addUnstored("A"), copy: facade.add("A 2"))
+    let quick = TownKeptTwice(original: facade.add("B"), copy: facade.add("B 2"))
+    let model = await title(facade, kept: [])
+
+    let first = Task { await model.noteKeptTwice([slow]) }
+    await facade.readBegins()
+    await model.noteKeptTwice([quick])
+    facade.readMayEnd.signal()
+    await first.value
+
+    #expect(model.keptNotice?.title == "2 towns are kept twice")
 }
 
 @MainActor

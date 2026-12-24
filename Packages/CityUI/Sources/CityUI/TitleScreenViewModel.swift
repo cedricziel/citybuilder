@@ -168,6 +168,9 @@ public final class TitleScreenViewModel {
     public private(set) var iCloudNotice: String?
     /// Towns sync kept twice, until the player acknowledges the banner.
     var keptTwice: [TownKeptTwice] = []
+    /// Copies whose banner the player read. Sync may hear of that only after it
+    /// has reported them again.
+    var readKeptCopies: Set<UUID> = []
     /// The banner for them.
     var keptNotice: SessionBanner?
     var keptNoticeShown: Date?
@@ -423,6 +426,7 @@ public final class TitleScreenViewModel {
     /// title transition.
     public func returnToTitle() {
         let unread = committedSession?.keptNotice?.town
+        readKeptCopies.formUnion(committedSession?.readKeptCopies ?? [])
         committedSession?.end()
         committedSession = nil
         refreshMostRecentSave()
