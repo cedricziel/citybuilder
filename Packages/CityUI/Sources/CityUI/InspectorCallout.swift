@@ -201,7 +201,7 @@ public extension GameSession {
     var inspector: InspectorViewModel {
         guard let selectedTile else { return InspectorViewModel(bullets: []) }
         return InspectorViewModel.make(
-            from: world.snapshot(), tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
+            from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
         )
     }
 

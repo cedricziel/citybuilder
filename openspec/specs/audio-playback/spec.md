@@ -182,7 +182,7 @@ Three settings keys SHALL be persisted and synced via the CloudKit key-value sto
 
 ### Requirement: AudioCoordinator consumes per-tick events
 
-`CityAudio` SHALL expose an `AudioCoordinator` type that accepts a `[WorldEvent]` per tick and routes each event through the bindings table to the engine. The coordinator MUST be the only public entry point the app shells use to dispatch audio. It MUST be safe to call from the main actor.
+`CityAudio` SHALL expose an `AudioCoordinator` type that accepts the `[WorldEvent]` of the ticks one timer firing ran and routes each event through the bindings table to the engine. The coordinator MUST be the only public entry point the app shells use to dispatch audio. It MUST be safe to call from the main actor.
 
 #### Scenario: Coordinator dispatches every event
 
@@ -358,7 +358,7 @@ These keys SHALL participate in `AudioSettingsSync` cross-device sync. Changing 
 
 ### Requirement: Snapshot-driven loop teardown
 
-`AudioCoordinator` SHALL expose a `consumeSnapshot(_ snapshot: WorldSnapshot)` method intended to be called by the app shell once per tick after `consume(events:)`. The method MUST iterate `activeLoops` and call `stopLoop(for:)` for every entity ID not present in `snapshot.buildings`. The method MUST be idempotent and safe to call from `@MainActor` contexts.
+`AudioCoordinator` SHALL expose a `consumeSnapshot(_ snapshot: WorldSnapshot)` method intended to be called by the app shell once per timer firing that ran a tick, before `consume(events:)`. The method MUST iterate `activeLoops` and call `stopLoop(for:)` for every entity ID not present in `snapshot.buildings`. The method MUST be idempotent and safe to call from `@MainActor` contexts.
 
 #### Scenario: Snapshot diff stops loops for missing entities
 
