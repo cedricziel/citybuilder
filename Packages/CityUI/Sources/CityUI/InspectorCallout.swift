@@ -230,28 +230,39 @@ struct InspectorCalloutView<Actions: View>: View {
     /// moves to a row of its own rather than wrap.
     /// Their touch areas grow downwards, past the card's edge, clear of the buttons among the
     /// details. In two rows, Actions is above Demolish and grows upwards.
+    /// A Demolish that goes at once (roads, ruins, fires) stays inside the card instead, where a
+    /// near miss can't reach it. It grows upwards, over text: those have no buttons of their own.
     private var footer: some View {
-        let halfGap = InspectorCalloutLayout.spacing / 2
+        let spacing = InspectorCalloutLayout.spacing
+        let inset = InspectorCalloutLayout.padding.height
+        let asks = session.demolishConfirmation(at: tile) != nil
+        let down = CalloutTouchReach(grows: .bottom, nearGap: spacing)
+        let oneRow = asks ? down : CalloutTouchReach(grows: .top, nearGap: inset)
+        let ownRow = asks
+            ? CalloutTouchReach(grows: .bottom, nearGap: spacing / 2)
+            : CalloutTouchReach(grows: .top, nearGap: inset, limit: spacing)
+        let aboveDemolish = CalloutTouchReach(grows: .top, nearGap: asks ? spacing / 2 : 0)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 toggleButton
                 Spacer(minLength: 0)
                 actions()
                 demolishButton
+                    .buttonStyle(CalloutFooterButtonStyle(reach: oneRow))
             }
-            VStack(alignment: .trailing, spacing: InspectorCalloutLayout.spacing) {
+            VStack(alignment: .trailing, spacing: spacing) {
                 HStack(spacing: 8) {
                     toggleButton
                     Spacer(minLength: 0)
                     actions()
-                        .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .top, nearGap: halfGap)))
+                        .buttonStyle(CalloutFooterButtonStyle(reach: aboveDemolish))
                 }
                 demolishButton
-                    .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .bottom, nearGap: halfGap)))
+                    .buttonStyle(CalloutFooterButtonStyle(reach: ownRow))
             }
         }
         .font(.caption.weight(.semibold))
-        .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .bottom, nearGap: InspectorCalloutLayout.spacing)))
+        .buttonStyle(CalloutFooterButtonStyle(reach: down))
     }
 
     private var toggleButton: some View {

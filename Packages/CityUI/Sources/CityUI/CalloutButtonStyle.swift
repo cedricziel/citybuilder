@@ -46,10 +46,12 @@ struct CalloutFooterButtonStyle: PrimitiveButtonStyle {
     }
 }
 
-/// The side a footer button's touch area grows to, and how far it may reach to the other.
+/// The side a footer button's touch area grows to, how far it may reach to the other, and how far
+/// it may grow on its own side.
 struct CalloutTouchReach: Equatable {
     var grows: VerticalEdge
     var nearGap: CGFloat
+    var limit = CGFloat.infinity
 }
 
 /// A footer button's touch area and VoiceOver frame: its label, grown to `minimum` each way. It
@@ -71,8 +73,9 @@ struct CalloutTouchShape: Shape {
         let width = max(rect.width, minimum)
         let height = max(rect.height, minimum)
         let near = min(reach.nearGap, height - rect.height)
-        let top = reach.grows == .bottom ? rect.minY - near : rect.maxY + near - height
-        return Path(CGRect(x: rect.midX - width / 2, y: top, width: width, height: height))
+        let far = min(height - rect.height - near, reach.limit)
+        let above = reach.grows == .bottom ? near : far
+        return Path(CGRect(x: rect.midX - width / 2, y: rect.minY - above, width: width, height: rect.height + near + far))
     }
 }
 

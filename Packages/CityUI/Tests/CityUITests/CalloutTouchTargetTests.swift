@@ -20,16 +20,22 @@ private final class Recorder {
     var footer = Footer()
 }
 
-/// The callout of `kind`, with an Actions button standing in for the iOS one.
 @MainActor
-private func callout(
-    _ kind: BuildingKind, actions: String, minimum: CGFloat, record: Recorder
-) -> (NSHostingView<some View>, NSWindow) {
+private func selection(_ kind: BuildingKind, _ state: BuildingState = .operational) -> GameSession {
     var (world, _) = marketStrip()
-    placeOperational(kind, at: plot, in: &world)
+    let id = placeOperational(kind, at: plot, in: &world)
+    world.buildings[id]?.state = state
     world.economy.balance = 10000
     let session = GameSession(world: world)
     session.selectedTile = plot
+    return session
+}
+
+/// The callout of the selection, with an Actions button standing in for the iOS one.
+@MainActor
+private func callout(
+    _ session: GameSession, actions: String, minimum: CGFloat, record: Recorder
+) -> (NSHostingView<some View>, NSWindow) {
     let view = InspectorCalloutView(
         session: session, viewModel: session.inspector, tile: plot, layout: HUDMetrics.layout(for: canvas),
         showsMinimap: false, isExpanded: .constant(false)
@@ -59,21 +65,26 @@ private func callout(
 }
 
 @MainActor
-private func footer(_ kind: BuildingKind, actions: String) -> Footer {
+private func footer(_ kind: BuildingKind, _ state: BuildingState = .operational, actions: String = "Actions") -> Footer {
     let record = Recorder()
-    _ = callout(kind, actions: actions, minimum: 44, record: record)
+    _ = callout(selection(kind, state), actions: actions, minimum: 44, record: record)
     return record.footer
 }
 
-private func expectTargets(_ footer: Footer) {
-    #expect(footer.targets.count == 3, "Details, Actions and Demolish")
-    for (label, target) in zip(footer.labels, footer.targets) {
-        #expect(target.width >= 44 && target.height >= 44, "\(target.size) around a label of \(label.size)")
-        #expect(target.insetBy(dx: -0.5, dy: -0.5).contains(label), "\(target) misses its label \(label)")
+private func rows(_ footer: Footer) -> Int {
+    Set(footer.labels.map { $0.midY.rounded() }).count
+}
+
+private func expectTargets(_ footer: Footer, demolishHeight: CGFloat = 44, _ what: String = "") {
+    #expect(footer.targets.count == 3, "Details, Actions and Demolish \(what)")
+    let heights: [CGFloat] = [44, 44, demolishHeight]
+    for ((label, target), height) in zip(zip(footer.labels, footer.targets), heights) {
+        #expect(target.width >= 44 && target.height >= height - 0.5, "\(what) \(target.size) around a label of \(label.size)")
+        #expect(target.insetBy(dx: -0.5, dy: -0.5).contains(label), "\(what) \(target) misses its label \(label)")
     }
     for (index, target) in footer.targets.enumerated() {
         for other in footer.targets.dropFirst(index + 1) {
-            #expect(!target.insetBy(dx: 0.5, dy: 0.5).intersects(other), "\(target) overlaps \(other)")
+            #expect(!target.insetBy(dx: 0.5, dy: 0.5).intersects(other), "\(what) \(target) overlaps \(other)")
         }
     }
 }
@@ -81,24 +92,73 @@ private func expectTargets(_ footer: Footer) {
 @MainActor
 @Test("scenario: the footer in one row has 44 point targets")
 func footerRowTargets() {
-    let footer = footer(.house, actions: "Actions")
-    #expect(Set(footer.labels.map { $0.midY.rounded() }).count == 1, "expected one row")
+    let footer = footer(.house)
+    #expect(rows(footer) == 1, "expected one row")
     expectTargets(footer)
 }
 
 @MainActor
 @Test("scenario: a stacked footer has 44 point targets that don't overlap")
 func stackedFooterTargets() {
-    let footer = footer(.ruins, actions: "Actions and more")
-    #expect(Set(footer.labels.map { $0.midY.rounded() }).count == 2, "expected two rows")
+    let footer = footer(.house, actions: "Actions and many more of them")
+    #expect(rows(footer) == 2, "expected two rows")
     expectTargets(footer)
+}
+
+/// Every building the callout can show, standing, being built or on fire where it can burn.
+private let cases: [(BuildingKind, BuildingState)] = BuildingKind.allCases.flatMap { kind in
+    let states: [BuildingState] = [.operational, .constructing] + (World.isFlammable(kind) ? [.burning] : [])
+    return states.map { (kind, $0) }
+}
+
+private func goesAtOnce(_ kind: BuildingKind, _ state: BuildingState) -> Bool {
+    kind == .road || kind == .ruins || state == .burning
+}
+
+@MainActor
+@Test("scenario: the callout's Demolish asks, but for roads, ruins and fires")
+func demolishAsks() {
+    for (kind, state) in cases {
+        let session = selection(kind, state)
+        let inspector = session.inspector
+        let alone = inspector.commission == nil && inspector.exportPicker == nil && inspector.routeStartPort == nil
+            && session.townMarket == nil && session.portHomeSection == nil
+        session.demolishSelection()
+        #expect((session.demolishRequest == nil) == goesAtOnce(kind, state), "\(kind) \(state)")
+        // What lets such a Demolish reach up over the details.
+        if goesAtOnce(kind, state) { #expect(alone, "\(kind) \(state) has a button above its footer") }
+    }
+}
+
+@MainActor
+@Test("scenario: a Demolish that does not ask takes no tap outside the card")
+func demolishAtOnceStaysInTheCard() throws {
+    var rowCounts: Set<Int> = []
+    for (kind, state) in cases where goesAtOnce(kind, state) {
+        let footer = footer(kind, state, actions: "Actions")
+        rowCounts.insert(rows(footer))
+        // Two rows leave it the card's padding and the gap between them.
+        let height = rows(footer) == 1 ? 44 : (footer.labels.last?.height ?? 0) + 16
+        expectTargets(footer, demolishHeight: height, "\(kind) \(state):")
+        let label = try #require(footer.labels.last)
+        let target = try #require(footer.targets.last)
+        #expect(target.maxY <= label.maxY + InspectorCalloutLayout.padding.height + 0.5, "\(kind) \(state): \(target)")
+    }
+    // A long title stacks the footer, so both arrangements are covered.
+    let stacked = footer(.ruins, actions: "Actions and many more of them")
+    rowCounts.insert(rows(stacked))
+    expectTargets(stacked, demolishHeight: (stacked.labels.last?.height ?? 0) + 16, "stacked ruins:")
+    let label = try #require(stacked.labels.last)
+    let target = try #require(stacked.targets.last)
+    #expect(target.maxY <= label.maxY + InspectorCalloutLayout.padding.height + 0.5, "stacked ruins: \(target)")
+    #expect(rowCounts == [1, 2])
 }
 
 @MainActor
 @Test("scenario: the larger targets leave the callout's look alone")
 func targetsDoNotChangeTheLook() throws {
     func drawing(minimum: CGFloat) throws -> Data {
-        let (host, window) = callout(.ruins, actions: "Actions and more", minimum: minimum, record: Recorder())
+        let (host, window) = callout(selection(.ruins), actions: "Actions and more", minimum: minimum, record: Recorder())
         defer { window.close() }
         let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
