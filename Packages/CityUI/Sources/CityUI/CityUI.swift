@@ -70,6 +70,7 @@ public struct CityRootView: View {
                     .padding(layout.margin)
                     .onChange(of: layout, initial: true) {
                         session.ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
+                        session.showsPhonePanels = layout.isPhone
                     }
                     .ordersSheet(
                         session: session,
@@ -358,13 +359,17 @@ public final class GameSession {
     /// The build controls' open drawer or tray. Session state, so the rules that close it need
     /// no view.
     var buildRail = BuildRailModel()
+    /// The layout is an iPhone's, where panels share one place. The root view sets it.
+    var showsPhonePanels = false
 
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
 
     public var selectedTile: TileCoordinate? {
         didSet {
-            if selectedTile != nil, ordersReplaceInspector { isOrdersPresented = false }
+            guard selectedTile != nil else { return }
+            if ordersReplaceInspector { isOrdersPresented = false }
+            giveThePlaceToTheCallout()
         }
     }
 
@@ -374,6 +379,7 @@ public final class GameSession {
             let wasUp = oldValue != nil && !isChoosingBuilding
             if pendingPlacement == nil { isChoosingBuilding = false }
             noteBarSwap(wasUp: wasUp)
+            if oldValue == nil, pendingPlacement != nil { yieldToPhonePanel() }
         }
     }
 

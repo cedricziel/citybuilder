@@ -9,6 +9,7 @@ struct FirstStepsCardView: View {
     let layout: HUDLayout
     /// Holds whether the capsule is expanded and whether the stocks tray is open beside it.
     let hud: HUDViewModel
+    let onExpand: () -> Void
     let onHide: () -> Void
 
     static let width: CGFloat = 300
@@ -33,7 +34,7 @@ struct FirstStepsCardView: View {
     }
 
     private var capsule: some View {
-        Button(action: hud.expandFirstSteps) {
+        Button(action: onExpand) {
             // One line that never breaks "First / step / s": the net drops out before the count does.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {

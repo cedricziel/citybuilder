@@ -121,10 +121,6 @@ extension CityRootView {
             .onChange(of: session.isChoosingBuilding) { _, choosing in
                 if !choosing { session.buildRail.choosingEnded(in: session) }
             }
-            .onChange(of: session.selectedTile) { _, tile in
-                // Looking at a tile leaves the iPhone's tray.
-                if tile != nil, isPhone { session.buildRail.closeTray(in: session) }
-            }
             .touchPlacementDialogs(
                 session: session,
                 isTrayOpen: isPhone && session.buildRail.openDrawer != nil,
@@ -167,7 +163,9 @@ extension CityRootView {
                 minimap(layout: layout, worldViewSize: worldViewSize)
             }
             if let guide {
-                FirstStepsCardView(guide: guide, layout: layout, hud: session.hud) { session.hideFirstSteps() }
+                FirstStepsCardView(
+                    guide: guide, layout: layout, hud: session.hud, onExpand: session.expandFirstSteps
+                ) { session.hideFirstSteps() }
                     .panelTransition(.fade)
             }
             if let boardFrame {
