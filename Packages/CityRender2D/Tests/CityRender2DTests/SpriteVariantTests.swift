@@ -118,10 +118,9 @@ func scenarioMissingVariantPngFailsTheDebugCatalogCheck() {
 @Test("scenario: complete variant inventory passes the debug catalog check")
 func scenarioCompleteVariantInventoryPassesTheDebugCatalogCheck() {
     // The catalog enumerator MUST list every variant declared in the
-    // SpriteAtlas tables. Whether each PNG resolves at runtime is
-    // covered by the per-process assertCatalogComplete check that runs
-    // at app launch; here we pin the enumeration contract that gives
-    // that check something to verify.
+    // SpriteAtlas tables. Whether each PNG exists is checked by
+    // `SpriteCatalogArtTests`; here we pin the enumeration contract
+    // that gives that check something to verify.
     let names = SpriteAtlas.catalogSpriteNames
     for (kind, count) in SpriteAtlas.terrainVariantCounts {
         for variant in 0 ..< count {

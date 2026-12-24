@@ -277,9 +277,8 @@ public enum SpriteAtlas {
 
     /// Returns the named texture, or `placeholderTexture` if the
     /// lookup fails. The missing name is logged exactly once per
-    /// process lifetime so a catalog bug that escaped the debug-only
-    /// `assertCatalogComplete()` check still surfaces loudly in
-    /// release without crashing the renderer.
+    /// process lifetime, so art missing from a build still surfaces
+    /// loudly without crashing the renderer.
     public static func textureOrPlaceholder(named name: String) -> SKTexture {
         textureOrPlaceholder(named: name, log: missLog)
     }
@@ -416,26 +415,11 @@ public enum SpriteAtlas {
     /// Returns the subset of `names` that do not resolve to a packed
     /// atlas texture. A name is considered missing if its prefix maps
     /// to an unknown atlas OR the atlas does not list the name in its
-    /// `textureNames`. Used by the DEBUG `assertCatalogComplete()`
-    /// startup check; also useful as a direct test surface.
+    /// `textureNames`. It asks the loaded atlases, so it needs an app's
+    /// bundle; `SpriteCatalogArtTests` checks the committed art.
     public static func missingSprites(in names: [String]) -> [String] {
         names.filter { texture(named: $0) == nil }
     }
-
-    #if DEBUG
-    /// DEBUG-only: scans the full catalog and fires a `precondition`
-    /// listing the missing sprite names. Call once from the app shell
-    /// at first `SpriteAtlas` use (e.g., from `IsoWorldScene.didMove`).
-    /// In release builds this symbol is elided and the renderer's
-    /// per-draw magenta placeholder is the only safety net.
-    public static func assertCatalogComplete() {
-        let missing = missingSprites(in: catalogSpriteNames)
-        precondition(
-            missing.isEmpty,
-            "Sprite catalog is missing assets: \(missing.sorted().joined(separator: ", "))"
-        )
-    }
-    #endif
 
     // MARK: - Test-only state probes
 
