@@ -42,6 +42,7 @@ export type IconName =
   | "map.fill"
   | "map"
   | "ferry.fill"
+  | "plus"
   | "scroll.fill"
   | "person.fill"
   | "party.popper.fill";
@@ -312,6 +313,11 @@ const glyphs: Record<IconName, ReactElement> = {
     <g {...stroke} strokeWidth={1.6}>
       <path d="M2.8 6 9 3.5l6 2.5 6.2-2.5v14.5L15 20.5 9 18l-6.2 2.5Z" />
       <path d="M9 3.5V18M15 6v14.5" />
+    </g>
+  ),
+  plus: (
+    <g {...stroke} strokeWidth={2.4}>
+      <path d="M12 5v14M5 12h14" />
     </g>
   ),
   "ferry.fill": (
