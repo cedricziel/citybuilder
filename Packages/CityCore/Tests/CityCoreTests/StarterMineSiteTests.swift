@@ -28,7 +28,7 @@ private func caseName(_ world: World) -> String {
 @Test("scenario: every town center's island has a mine site", arguments: Array(UInt64(0) ..< 50))
 func scenarioEveryTownCentersIslandHasAMineSite(seed: UInt64) {
     var worlds = WorldLayout.allCases.map { World.newGame(layout: $0, seed: seed) }
-    worlds.append(World.newGame(layout: .archipelago, seed: seed, islandGame: true))
+    worlds.append(islandGame(seed: seed))
     for world in worlds {
         // Every town center: the player's home and other islands, and
         // each rival's.
@@ -62,10 +62,12 @@ func mineRoadSteps(from center: Building, in world: World) throws -> Int? {
     let ring = Set(World.ringSquare(of: center.anchor))
     let mine = BuildingCatalog.spec(for: .mine).footprint
     return map.filter { $0.value == island }.keys.compactMap { corner -> Int? in
-        guard !mine.tiles(anchor: corner).contains(where: ring.contains),
+        // The road is the cheap test, so it goes first.
+        guard let nearest = World.sideNeighbours(of: mine, at: corner).compactMap({ steps[$0] }).min(),
+              !mine.tiles(anchor: corner).contains(where: ring.contains),
               probe.siteRejection(.mine, at: corner, for: center.owner, tileToIsland: map) == nil
         else { return nil }
-        return World.sideNeighbours(of: mine, at: corner).compactMap { steps[$0] }.min()
+        return nearest
     }.min()
 }
 
@@ -78,7 +80,8 @@ private func homeMineRoadSteps(_ world: World) throws -> Int? {
 func scenarioAMineSiteLiesNearEveryTownCenter(seed: UInt64) throws {
     // Without rivals every town center stays as generation left it, before rival towns build.
     var worlds = WorldLayout.allCases.map { World.newGame(layout: $0, seed: seed, rivals: false) }
-    worlds.append(World.newGame(layout: .archipelago, seed: seed, rivals: false, islandGame: true))
+    // Nothing has ticked, so rivals have not built either.
+    worlds.append(islandGame(seed: seed))
     for world in worlds {
         for center in world.buildings.values where center.kind == .townCenter {
             #expect(try mineRoadSteps(from: center, in: world) != nil, "\(caseName(world)) seed \(seed) town center \(center.id.raw)")

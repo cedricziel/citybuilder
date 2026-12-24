@@ -4,15 +4,6 @@ import Testing
 
 // Scenarios from openspec/changes/add-reason-to-sail (world-terrain).
 
-/// A new sandbox island game on the archipelago.
-func islandGame(
-    seed: UInt64 = 0, culture: Culture = .northernEuropean, difficulty: Difficulty = .normal, rivals: Bool = true
-) -> World {
-    World.newGame(
-        layout: .archipelago, seed: seed, culture: culture, difficulty: difficulty, rivals: rivals, islandGame: true
-    )
-}
-
 func island(_ id: IslandID?, in world: World) throws -> Island {
     try #require(world.islands.first { $0.id == id })
 }

@@ -62,6 +62,8 @@ A second island can grow the home island's missing crop: on the archipelago the 
 
 Measured on 20 seeds: 0 to 9 road tiles to a home port, against 23 to 43 today. Moving the target without the filter left some seeds at 21 to 26.
 
+**Known limit.** A town center needs a 5×5 square of grass, and scattered forest leaves the home island few of those. On seeds 0 to 49, Northern European, the town stands a median of 9 tiles from the point inland of the facing coast, more than 20 tiles away on 7 seeds and at most 52; on seed 49 it lands on the side away from the colony. Every seed still has a fair start and a port within ten road tiles, which is what the player needs, so the town does not clear forest. Look at it again if playtests complain.
+
 Cost: the town has water on one side, so there is less room. The scripted player's first merchant came at minute 15.6 to 18.2 on the coast and at 15.5 to 17.5 inland.
 
 ### D4. What the game starts with

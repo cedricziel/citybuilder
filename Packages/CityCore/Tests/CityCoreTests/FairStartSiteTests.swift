@@ -312,7 +312,7 @@ func scenarioEveryStartIsFairAcrossSeeds(seed: UInt64) {
         rows.append(sweep(world, generated: generated))
     }
     // Difficulty moves no town center, so one island game stands for all three.
-    rows.append(sweep(World.newGame(layout: .archipelago, seed: seed, islandGame: true), generated: generated))
+    rows.append(sweep(islandGame(seed: seed), generated: generated))
     if seed == 0 {
         let single = World.newGame()
         rows.append(sweep(single, generated: IslandGenerator.generate()))

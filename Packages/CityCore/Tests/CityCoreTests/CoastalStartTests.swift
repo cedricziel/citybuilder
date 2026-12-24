@@ -24,28 +24,35 @@ private func portRoadSteps(from center: Building, in world: World) throws -> Int
     let steps = world.roadSteps(fromRingOf: center.anchor, island: island.id, tileToIsland: map)
     let port = BuildingCatalog.spec(for: .port).footprint
     return portAnchors(on: island).compactMap { anchor -> Int? in
-        guard world.siteRejection(.port, at: anchor, for: .player, tileToIsland: map) == nil else { return nil }
         let tiles = port.tiles(anchor: anchor)
-        return tiles.filter { map[$0] == island.id }
+        let nearest = tiles.filter { map[$0] == island.id }
             .flatMap { World.sideNeighbours(of: Footprint(width: 1, height: 1), at: $0) }
             .filter { !tiles.contains($0) }
             .compactMap { steps[$0] }
             .min()
+        // The road is the cheap test, so it goes first.
+        guard let nearest, world.siteRejection(.port, at: anchor, for: .player, tileToIsland: map) == nil else { return nil }
+        return nearest
     }.min()
 }
 
 /// Water tiles a ship can reach from the coast of `island`.
-private func waters(reachedFrom island: Island, in world: World) -> Set<TileCoordinate> {
-    let map = world.tileToIslandMap()
-    let beside = { (tile: TileCoordinate) in World.sideNeighbours(of: Footprint(width: 1, height: 1), at: tile) }
-    var reached = Set(
-        world.islandTiles(of: island, tileToIsland: map).flatMap(beside).filter { world.terrain(at: $0) == .water }
-    )
-    var queue = Array(reached)
-    while let tile = queue.popLast() {
-        for next in beside(tile) where world.terrain(at: next) == .water && reached.insert(next).inserted {
-            queue.append(next)
+private func waters(reachedFrom island: Island, in world: World) -> [TileCoordinate] {
+    var seen = [Bool](repeating: false, count: world.terrainGrid.count)
+    var reached: [TileCoordinate] = []
+    func visit(besides tile: TileCoordinate) {
+        for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            let next = TileCoordinate(x: tile.x + dx, y: tile.y + dy)
+            guard world.terrain(at: next) == .water, !seen[next.y * world.mapWidth + next.x] else { continue }
+            seen[next.y * world.mapWidth + next.x] = true
+            reached.append(next)
         }
+    }
+    world.islandTiles(of: island, tileToIsland: world.tileToIslandMap()).forEach(visit)
+    var head = 0
+    while head < reached.count {
+        visit(besides: reached[head])
+        head += 1
     }
     return reached
 }
@@ -58,8 +65,7 @@ func scenarioTheHomePortIsWithinTenRoadTiles(seed: UInt64) throws {
 
 @Test("scenario: a start on the coast is still fair", arguments: Array(UInt64(0) ..< 50))
 func scenarioAStartOnTheCoastIsStillFair(seed: UInt64) throws {
-    // Without rivals every town center stays as generation left it.
-    let world = islandGame(seed: seed, rivals: false)
+    let world = islandGame(seed: seed)
     let center = try homeCenter(of: world)
     let area = world.startArea(ofTownCenterAt: center.anchor)
     #expect(area.isFair, "seed \(seed): \(area)")
