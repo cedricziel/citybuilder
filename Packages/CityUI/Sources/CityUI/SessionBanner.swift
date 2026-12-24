@@ -222,6 +222,8 @@ extension GameSession {
             centerCamera(onX: Double(minX + maxX + 1) / 2, y: Double(minY + maxY + 1) / 2, animated: animated)
         }
         guard let banner = seasonalChipBanner() else { return }
+        // On iPhone the details take the open card's place.
+        yieldToPhonePanel()
         // The player asked: it takes the slot at once, paused or not, and the
         // banner it interrupts comes back next.
         bannerQueue.removeAll { $0.banner == banner }
