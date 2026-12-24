@@ -71,4 +71,11 @@ extension CoachmarkStore {
         if isOpen { dismissTouchPlacementHint() }
         return isOpen
     }
+
+    /// The hint waits for a pending placement and for a held card. On iPhone
+    /// portrait a card (the backup or the deficit hint) sits over the hint's
+    /// place, so the hint shows only once the card is closed.
+    static func touchPlacementHintShows(hintVisible: Bool, session: GameSession) -> Bool {
+        hintVisible && session.pendingPlacement == nil && session.heldCard == nil
+    }
 }
