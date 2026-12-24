@@ -51,6 +51,22 @@ private func topBarFits(screen: CGSize, town: Int) {
         #expect(bar.size.height <= row, "\(language): \(bar.size.height) high")
     }
 }
+
+/// A width that changes with the sun moves a full bar between one and two rows.
+@Test("scenario: the pill is as wide by night as by day")
+@MainActor
+private func pillKeepsItsWidthAllDay() {
+    let world = World.newGame(layout: .archipelago, seed: 0)
+    let session = GameSession(world: world)
+    session.hud.apply(world.snapshot())
+    let layout = HUDLayout.make(size: pads[1], idiom: .pad)
+    let widths = [TimeOfDay.Phase.night, .dawn, .day, .dusk].map { phase in
+        session.hud.timeOfDaySymbol = HUDViewModel.symbol(for: phase)
+        let pill = NSHostingController(rootView: StatusPillView(hud: session.hud, session: session, layout: layout) {})
+        return [0, 10000].map { pill.sizeThatFits(in: CGSize(width: $0, height: 400)).width }
+    }
+    #expect(Set(widths).count == 1, "night, dawn, day, dusk: \(widths)")
+}
 #endif
 
 // MARK: - Where the two go

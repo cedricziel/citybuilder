@@ -100,7 +100,9 @@ struct StatusPillView: View {
         let label = Label {
             Text(hud.dateText).font(.system(size: 12, weight: .semibold))
         } icon: {
+            // One width on iPad, or a full bar changes rows at nightfall: sunrise and sunset are 22 pt wide.
             Image(systemName: hud.timeOfDaySymbol).font(.system(size: 14))
+                .frame(width: layout.idiom == .pad ? 22 : nil)
         }
         if showsText {
             label
