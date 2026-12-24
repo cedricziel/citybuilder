@@ -7,6 +7,11 @@ extension Fixed2D {
     init(_ tile: TileCoordinate) {
         self.init(x: Fixed(Int32(tile.x)), y: Fixed(Int32(tile.y)))
     }
+
+    /// The tile this point lies on.
+    var tile: TileCoordinate {
+        TileCoordinate(x: Int(x.raw / Fixed.scale), y: Int(y.raw / Fixed.scale))
+    }
 }
 
 extension World {

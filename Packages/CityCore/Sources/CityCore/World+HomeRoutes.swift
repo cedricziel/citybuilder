@@ -51,7 +51,8 @@ extension World {
             addHomeGood(good, to: route, from: id)
             return
         }
-        guard case let .success((way, ship)) = homePassage(from: port) else { return }
+        guard case let .success(passage) = homePassage(from: port) else { return }
+        let way = passage.way, ship = passage.ship
         for stale in homeRoutes(from: id) {
             applyDeleteRoute(id: stale.id)
         }
@@ -68,8 +69,7 @@ extension World {
         nextEntityRaw &+= 1
         routes[route.id] = route
         applyAssignShipToRoute(shipID: ship.id, routeID: route.id)
-        let start = route.waypoints.firstIndex { !segmentCrossesLand(from: ship.position, to: waypointPosition($0)) }
-        ships[ship.id]?.waypointIdx = start ?? 0
+        ships[ship.id]?.approach = passage.approach
     }
 
     private mutating func addHomeGood(_ good: Good, to route: Route, from port: EntityID) {
@@ -153,9 +153,15 @@ extension World {
         let length: Int64
     }
 
+    private struct Passage {
+        let way: Crossing
+        let ship: Ship
+        let approach: [TileCoordinate]
+    }
+
     /// The way to the home port with the shortest sea path, ties by lower ID,
-    /// and the free ship of the lowest ID.
-    private func homePassage(from port: Building) -> Result<(way: Crossing, ship: Ship), HomeOffer.Obstacle> {
+    /// and the free ship of the lowest ID that can reach the port.
+    private func homePassage(from port: Building) -> Result<Passage, HomeOffer.Obstacle> {
         let map = tileToIslandMap()
         let home = homeIslandID(in: map)
         let homePorts = goodsBuffers(of: .player).filter {
@@ -168,8 +174,11 @@ extension World {
         }
         // A returning ship's route has ended.
         let free = ships.values.filter { $0.owner == .player && ($0.state == .returning || ($0.state == .idle && $0.routeID == nil)) }
-        guard let ship = free.min(by: { $0.id.raw < $1.id.raw }) else { return .failure(.noFreeShip) }
-        return .success((best, ship))
+        for ship in free.sorted(by: { $0.id.raw < $1.id.raw }) {
+            guard let path = seaPath(from: ship.position.tile, to: best.path[0]) else { continue }
+            return .success(Passage(way: best, ship: ship, approach: path.dropLast()))
+        }
+        return .failure(.noFreeShip)
     }
 
     private func crossing(from port: Building, to homePort: Building) -> Crossing? {

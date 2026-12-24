@@ -138,6 +138,7 @@ extension World {
         }
         for (shipID, newIdx) in newIdxByShip {
             ships[shipID]?.waypointIdx = newIdx
+            ships[shipID]?.approach = []
         }
     }
 
@@ -153,6 +154,7 @@ extension World {
         guard routes[routeID] != nil, ships[shipID] != nil else { return }
         ships[shipID]?.routeID = routeID
         ships[shipID]?.waypointIdx = 0
+        ships[shipID]?.approach = []
         ships[shipID]?.state = .sailing
     }
 

@@ -59,6 +59,8 @@ public struct Ship: Hashable, Codable, Sendable {
     public var dockedTicksWaited: Int
     /// Spec: `sea-transport` / Ships have an owner.
     public internal(set) var owner: Owner
+    /// The stops still to pass before the ship joins its home route.
+    public internal(set) var approach: [TileCoordinate] = []
 
     public init(
         id: EntityID,
@@ -93,7 +95,8 @@ public extension Ship {
         shipClass.capacity - cargo.values.reduce(0, +)
     }
 
-    /// Reads a missing `owner` (saves before rivals) as the player's.
+    /// Reads a missing `owner` (saves before rivals) as the player's, and a
+    /// missing `approach` (saves before home routes) as none.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decode(EntityID.self, forKey: .id)
@@ -107,6 +110,7 @@ public extension Ship {
         self.dockedManifestIndex = try container.decode(Int.self, forKey: .dockedManifestIndex)
         self.dockedTicksWaited = try container.decode(Int.self, forKey: .dockedTicksWaited)
         self.owner = try container.decodeIfPresent(Owner.self, forKey: .owner) ?? .player
+        self.approach = try container.decodeIfPresent([TileCoordinate].self, forKey: .approach) ?? []
     }
 }
 

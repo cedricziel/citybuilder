@@ -20,7 +20,7 @@ The simulation SHALL find a path over water between two water tiles as a list of
 - **THEN** both lists are equal
 
 ### Requirement: What a port can bring home
-For an operational port of the player on an island other than home, the simulation SHALL say which goods it can bring home, how many units of each wait, and what stands in the way. **Home** is the player's island under the map's centre tile. The goods SHALL be those that wait, or that an operational building of the player makes on the port's island, in this order: the player's culture's raw luxury, its finished luxury, then the others by units waiting, ties by catalog order. A unit **waits** when it lies in the port, or in another goods buffer of the player, ports left out, whose road network reaches the port, beyond what a hub keeps there for the houses it serves. The home port SHALL be the operational player port on home with the shortest sea path, ties by lower ID. What stands in the way SHALL be the first of: no port at home, no sea path, no free ship. A free ship is a player ship that is idle without a route, or on its way back from a route that ended. A port that already has a home route needs no free ship.
+For an operational port of the player on an island other than home, the simulation SHALL say which goods it can bring home, how many units of each wait, and what stands in the way. **Home** is the player's island under the map's centre tile. The goods SHALL be those that wait, or that an operational building of the player makes on the port's island, in this order: the player's culture's raw luxury, its finished luxury, then the others by units waiting, ties by catalog order. A unit **waits** when it lies in the port, or in another goods buffer of the player, ports left out, whose road network reaches the port, beyond what a hub keeps there for the houses it serves. The home port SHALL be the operational player port on home with the shortest sea path, ties by lower ID. What stands in the way SHALL be the first of: no port at home, no sea path, no free ship. A free ship is a player ship that is idle without a route, or on its way back from a route that ended, and from which a sea path leads to the port. A port that already has a home route needs no free ship.
 
 #### Scenario: A port offers what its island has
 - **WHEN** a Northern European player's colony port holds 12 hops, and the colony's town center, linked to it by road, holds 20 wood
@@ -43,7 +43,7 @@ For an operational port of the player on an island other than home, the simulati
 - **THEN** there are none
 
 ### Requirement: Bring a good home
-A `bringHome(port:good:)` command SHALL make a **home route**: a route, marked as such in the save, that carries the good from the port to the home port of "What a port can bring home", over the sea path there and back, with the free ship of the lowest ID. The ship SHALL start at the first of the route's stops that it can reach in a straight line over water, or at the first stop when there is none. When something stands in the way, or the port cannot offer the good, the command SHALL change nothing.
+A `bringHome(port:good:)` command SHALL make a **home route**: a route, marked as such in the save, that carries the good from the port to the home port of "What a port can bring home", over the sea path there and back, with the free ship of the lowest ID. The ship SHALL sail to the port over the sea path from where it lies, and then along the route. It SHALL reach each stop exactly before it turns to the next, so that no leg crosses land. The way to the port SHALL persist with the save. When something stands in the way, or the port cannot offer the good, the command SHALL change nothing.
 
 A port SHALL have at most one home route. For a port that has one, the command SHALL add the good to it, for the same ships; a good it already carries SHALL change nothing. A home route that is broken or has no ship counts as none, and the command SHALL replace it. Each good SHALL load at most the ship's capacity divided by the number of goods. `EditRoute` on a home route SHALL turn it into an ordinary route. Routes from before this change are ordinary routes and SHALL sail as they did.
 
@@ -62,6 +62,14 @@ A port SHALL have at most one home route. For a port that has one, the command S
 #### Scenario: The same good changes nothing
 - **WHEN** a port already brings hops home and `bringHome` is applied with that port and hops
 - **THEN** the world is unchanged
+
+#### Scenario: A ship behind an island sails around it
+- **WHEN** the free ship lies on the far side of the home island, where no stop of the route can be reached in a straight line over water, and `bringHome` is applied
+- **THEN** the ship is on a water tile at every tick until it has loaded at the port
+
+#### Scenario: A ship on a lake is not free
+- **WHEN** the player's idle ship with the lowest ID lies on water that no sea path joins to the port
+- **THEN** it does not count as free for that port, and `bringHome` takes the next free ship that can reach the port, or changes nothing when there is none
 
 #### Scenario: Nothing happens without a free ship
 - **WHEN** the player's only ship sails another route and `bringHome` is applied for a port without a home route
