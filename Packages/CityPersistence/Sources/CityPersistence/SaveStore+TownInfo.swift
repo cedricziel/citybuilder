@@ -54,6 +54,23 @@ public extension SaveStore {
         return UUID()
     }
 
+    /// The player's own name for a town, nil to go back to its original one.
+    /// Writes the details alone, never the save, so a town that can't be
+    /// opened keeps its save as it is. Throws when there are no details to
+    /// write into.
+    func rename(gameID: UUID, to name: String?) throws {
+        try fileLock.withLock {
+            let url = infoURL(for: gameID)
+            let data = try writer.read(from: url)
+            _ = try JSONDecoder().decode(TownInfo.self, from: data)
+            // Edited as plain JSON, so that fields a newer version wrote survive.
+            guard var fields = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            else { throw SaveError.ioFailed(reason: "details are not an object") }
+            fields["name"] = name
+            try writer.write(JSONSerialization.data(withJSONObject: fields), to: url)
+        }
+    }
+
     /// Where a new town comes from, for its first save. Only a scenario needs
     /// saying: the save holds its chapter.
     func noteScenario(_ scenarioID: String, for gameID: UUID) {
