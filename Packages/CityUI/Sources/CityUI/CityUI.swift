@@ -18,7 +18,6 @@ public struct CityRootView: View {
     @State var standingsPresented: Bool = false
     @State var routesPresented: Bool = false
     @State var pauseMenuViewModel: PauseMenuViewModel?
-    @State var buildRail = BuildRailModel()
     @AppStorage var showsMinimap: Bool
     let settingsContent: (() -> AnyView)?
     let pauseMenuConfig: PauseMenuConfig?
@@ -355,6 +354,10 @@ public final class GameSession {
     /// The map's drag when it took the pending building, and whether a drag began on an arrow.
     var placementDrag: PlacementDrag?
     var isArrowPan = false
+
+    /// The build controls' open drawer or tray. Session state, so the rules that close it need
+    /// no view.
+    var buildRail = BuildRailModel()
 
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
