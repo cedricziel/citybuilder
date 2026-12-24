@@ -1,8 +1,8 @@
-import CityPersistence
 import CityRender2D
 import Foundation
 import Testing
 @testable import CityCore
+@testable import CityPersistence
 @testable import CityShell
 @testable import CityUI
 
@@ -46,6 +46,15 @@ private func files(in directory: URL) throws -> [String: Data] {
     return files
 }
 
+/// What `now` holds differently from `before`, to name in a failure.
+private func differences(_ now: [String: Data], from before: [String: Data]) -> [String] {
+    Set(now.keys).union(before.keys).sorted().compactMap { path in
+        if before[path] == nil { return "new \(path)" }
+        if now[path] == nil { return "gone \(path)" }
+        return now[path] == before[path] ? nil : "changed \(path)"
+    }
+}
+
 @MainActor
 private func play(_ session: GameSession, ticks: Int) {
     for _ in 0 ..< ticks {
@@ -73,6 +82,8 @@ struct TestTownTests {
             try play(#require(title.committedSession), ticks: 5)
             title.returnToTitle()
         }
+        // Their checkpoints are copied off this thread: let those land first.
+        store.finishUpkeep()
         let changes = writer.changes
         let saved = try files(in: directory)
         let continued = title.mostRecentSave
@@ -101,9 +112,12 @@ struct TestTownTests {
         title.titleAppeared()
         hub.appLeftForeground()
 
+        // Whatever the test town had queued is written by now, so it would show.
+        store.finishUpkeep()
         #expect(title.committedSession == nil)
-        #expect(writer.changes == changes)
-        #expect(try files(in: directory) == saved)
+        #expect(writer.changes == changes, "also: \(writer.changes.dropFirst(changes.count))")
+        let left = try files(in: directory)
+        #expect(left == saved, "\(differences(left, from: saved))")
         #expect(title.mostRecentSave == continued)
         #expect(try hub.titleStore.listSaves() == towns)
         #expect(title.offersSavedTowns)

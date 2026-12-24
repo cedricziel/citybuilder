@@ -44,7 +44,7 @@
 }
 
 .cb-market__button:disabled {
-  color: var(--cb-tertiary-label);
+  opacity: 0.5;
   cursor: default;
 }
 

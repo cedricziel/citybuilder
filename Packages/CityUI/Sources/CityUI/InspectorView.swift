@@ -244,6 +244,8 @@ public struct InspectorView: View {
                         }
                     }
                     .font(.caption)
+                    // A menu, not a button to fade: it keeps the system's style.
+                    .buttonStyle(.automatic)
                 }
             }
             .padding(isFramed ? 12 : 0)

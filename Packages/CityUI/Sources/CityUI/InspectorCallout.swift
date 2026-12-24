@@ -151,6 +151,7 @@ struct InspectorCalloutView<Actions: View>: View {
         .padding(.horizontal, InspectorCalloutLayout.padding.width)
         .padding(.vertical, InspectorCalloutLayout.padding.height)
         .frame(width: width(holding: port), alignment: .leading)
+        .fadingUnstyledButtons()
         .parchmentPanel()
     }
 
@@ -239,7 +240,7 @@ struct InspectorCalloutView<Actions: View>: View {
             }
         }
         .font(.caption.weight(.semibold))
-        .buttonStyle(.borderless)
+        .buttonStyle(CalloutButtonStyle())
     }
 
     @ViewBuilder

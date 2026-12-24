@@ -275,6 +275,7 @@ public final class GameSession {
 
     /// The layout is an iPhone's, where panels share one place. The root view sets it.
     var showsPhonePanels = false
+    var showsUndoPill = false
 
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
