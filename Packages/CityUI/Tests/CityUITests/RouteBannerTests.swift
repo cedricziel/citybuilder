@@ -135,6 +135,23 @@ struct RouteBannerTests {
         #expect(abs(town.session.world.camera.centerY - Double(ship.position.y.raw) / Double(Fixed.scale)) < 0.1)
     }
 
+    @Test("following takes no snapshot, and every frame shows the camera where it is")
+    func followKeepsTheSnapshot() {
+        let town = PortTown()
+        town.store(12, .hops)
+        town.bring(.hops)
+        let start = town.session.world.camera
+        town.session.followShip(now: 100)
+        _ = town.session.frameSnapshot(at: 100)
+        let taken = town.session.snapshotsTaken
+        for frame in 1 ... 30 {
+            let snapshot = town.session.frameSnapshot(at: 100 + Double(frame) / 60)
+            #expect(snapshot.camera == town.session.world.camera)
+        }
+        #expect(town.session.world.camera != start)
+        #expect(town.session.snapshotsTaken == taken)
+    }
+
     @Test("scenario: following ends with a touch")
     func endsWithATouch() {
         let town = PortTown()

@@ -212,11 +212,13 @@ extension GameSession {
         let share = min(1, max(0, now - follow.lastFrame) * ShipFollow.pace)
         let camera = world.camera
         let target = (x: Double(ship.position.x.raw) / Double(Fixed.scale), y: Double(ship.position.y.raw) / Double(Fixed.scale))
-        world.camera = Camera(
-            centerX: camera.centerX + (target.x - camera.centerX) * share,
-            centerY: camera.centerY + (target.y - camera.centerY) * share,
-            zoom: camera.zoom
-        )
+        updateCamera {
+            $0 = Camera(
+                centerX: camera.centerX + (target.x - camera.centerX) * share,
+                centerY: camera.centerY + (target.y - camera.centerY) * share,
+                zoom: camera.zoom
+            )
+        }
         cameraDidMove()
         follow.lastFrame = now
         follow.camera = world.camera
