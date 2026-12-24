@@ -41,17 +41,27 @@ Every town SHALL have a name. A new free-play town SHALL get a name from the bui
 
 ### Requirement: A town can be renamed
 
-The player SHALL be able to rename a town. A name MUST be trimmed of spaces, refused when empty, and short enough to fit a row. Renaming MUST NOT change the save file, the order of the list or another town's name.
+The player SHALL be able to rename a town from its row's menu. A name MUST be trimmed of spaces and hold at most 24 characters; a long one wraps and is never cut off. An empty name SHALL bring back the town's original name, which the empty field shows. Renaming MUST NOT change the save file, the list's order or another town's name, apart from the numbers of towns that share a title. A town that can't be opened SHALL offer it when its details are stored.
 
 #### Scenario: Renaming leaves the save alone
 
 - **WHEN** the player renames an older town
 - **THEN** the list shows the new name, the save file is byte-identical, and Continue still opens the most recently played town
 
-#### Scenario: An empty name is refused
+#### Scenario: An empty name brings the original name back
 
-- **WHEN** the player enters only spaces as a name
-- **THEN** the town keeps its old name
+- **WHEN** the player saves an empty field or only spaces for a renamed town
+- **THEN** the town shows its original name again
+
+#### Scenario: A name is trimmed and limited
+
+- **WHEN** the player enters a longer name with spaces at its ends
+- **THEN** the town takes its first 24 characters without those spaces
+
+#### Scenario: A town that cannot be opened is renamed
+
+- **WHEN** the player renames a damaged town or one saved by a newer version, whose details are stored
+- **THEN** the list shows the new name and the save file is byte-identical
 
 ### Requirement: Towns show where they came from
 
