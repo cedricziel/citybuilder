@@ -132,7 +132,7 @@ Boards: `p1-new` for the dialog; `p1-tile`, `s-tile` and `p1-ways` for the garde
 
 Starts only when the gate in design "Performance" is met and the owner agrees.
 
-- [ ] 10.1 The gate is met: the minimap's stall (#542) is fixed on `main`, and the readings from the owner's iPhone, on a release that holds that fix, are in the PR body — DEFERRED (requires an iPhone). The ground's part is done (#499); readings from before it don't count.
+- [ ] 10.1 The gate is met: the readings from the owner's iPhone, on a release that holds #499 and #545, are in the PR body — DEFERRED (requires an iPhone). Readings from before those two fixes don't count.
 - [ ] 10.2 Tests-first: "A new game opens on Islands". Implement to green: the dialog's default and `cancel()`.
 - [ ] 10.3 Run the playtest script with five fresh testers, on the default. Verify: at least four have a working route within an hour and can say why.
 

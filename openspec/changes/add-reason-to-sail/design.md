@@ -210,7 +210,7 @@ The archipelago map is 300 by 300 tiles against 96 by 96, almost ten times the a
 
 **Where it stands (24 December 2026):**
 - Fixed: the ground was drawn again whenever a tree fell or was planted. Since #499 it is kept, and the slow frames in 40 seconds at 1× went from 169 to 2 in the simulator. Readings from before #499, the ones in #497 among them, no longer describe the game.
-- Open: the minimap's stall (#542), whose fix is being built.
+- Fixed: an open minimap stalled a large archipelago town every few ticks (#542). Since #545 a moving ship no longer redraws the map, and the frames over 100 ms in 40 seconds at 1× went from 133 to 0 in the simulator with four ships sailing.
 - Open: the readings on the owner's iPhone, which come with a release.
 
 ## Risks / Trade-offs
@@ -230,4 +230,4 @@ Additive. Three optional keys in the save, no version bump. A build from before 
 ## Open Questions
 
 - The owner may still overrule the approval with a comment on the canvas.
-- Whether the frame rate allows the default (D10): the minimap's stall (#542) and the owner's iPhone readings are still to come.
+- Whether the frame rate allows the default (D10): the owner's iPhone readings are still to come.
