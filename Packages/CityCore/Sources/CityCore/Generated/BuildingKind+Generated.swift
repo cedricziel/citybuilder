@@ -560,6 +560,55 @@ public enum BuildingKind: String, CaseIterable, Codable, Sendable {
         }
     }
 
+    public var climate: Climate? {
+        switch self {
+        case .house: nil
+        case .warehouse: nil
+        case .granary: nil
+        case .fireWatch: nil
+        case .ruins: nil
+        case .road: nil
+        case .lumberjackHut: nil
+        case .forester: nil
+        case .sawmill: nil
+        case .farm: nil
+        case .bakery: nil
+        case .grainFarm: nil
+        case .windmill: nil
+        case .quernHouse: nil
+        case .mine: nil
+        case .charcoalBurner: nil
+        case .smelter: nil
+        case .toolsmith: nil
+        case .sheepFarm: nil
+        case .weaver: nil
+        case .library: nil
+        case .townCenter: nil
+        case .port: nil
+        case .shipyard: nil
+        case .marketplace: nil
+        case .hopGarden: .temperate
+        case .brewery: nil
+        case .meadHall: nil
+        case .vineyard: .tropical
+        case .winery: nil
+        case .forum: nil
+        case .teaGarden: .tropical
+        case .teaHouse: nil
+        case .templeGarden: nil
+        case .coffeeGrove: .tropical
+        case .roastery: nil
+        case .caravanserai: nil
+        case .monument: nil
+        case .guildHall: nil
+        case .gallery: nil
+        case .steamEngine: nil
+        case .powerPlant: nil
+        case .herbGarden: nil
+        case .physician: nil
+        }
+    }
+
     public var isCrop: Bool {
         switch self {
         case .house: false

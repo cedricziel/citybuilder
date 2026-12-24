@@ -108,6 +108,8 @@ public struct Building: Equatable, Sendable {
     public var culture: String?
     public var placement: Placement?
     public var hasCodeEffect: Bool
+    /// The island climate it needs in an island game; nil for any.
+    public var climate: String?
     /// A crop field, which blight slows.
     public var isCrop: Bool
     /// A good the building burns on an interval, from its store.
