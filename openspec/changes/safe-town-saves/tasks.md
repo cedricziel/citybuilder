@@ -55,9 +55,9 @@ Scope and tests are in [`release-slice.md`](release-slice.md), "PR B". Never mer
 
 ## 6. M6 — Earlier saves (about 450 lines)
 
-- [ ] 6.1 Tests-first: "Earlier saves are kept" and "An earlier save opens as a new town", with a test clock; confirm red
-- [ ] 6.2 Checkpoints and the session start in `saves/earlier/<UUID>/` (D8)
-- [ ] 6.3 Deleting a town removes them; extend the M5 tests
+- [x] 6.1 Tests-first: "Earlier saves are kept" and "An earlier save opens as a new town", with a test clock; confirm red
+- [x] 6.2 Checkpoints and the session start in `saves/earlier/<UUID>/` (D8)
+- [x] 6.3 Deleting a town removes them; extend the M5 tests
 - [ ] 6.4 Offer earlier saves for a town whose save and backup are both damaged
 - [ ] 6.5 The earlier-saves list; English and German; `design/web` `SavedTowns`
 - [ ] 6.6 Refactor under a green bar

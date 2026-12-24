@@ -150,7 +150,7 @@ func sessionStartFollowsWhatWasLoaded() throws {
     #expect(kept(.sessionStart, of: gameID, in: store) == [0])
 }
 
-@Test("a save by hand or by itself keeps the one before, never a damaged one", arguments: [true, false])
+@Test("scenario: a damaged save never replaces the backup", arguments: [true, false])
 func backupIsOnlyEverAGoodSave(byHand: Bool) throws {
     let store = tempStore()
     let gameID = store.newTownID()
@@ -197,7 +197,7 @@ func interruptedPruneIsRepaired() throws {
     #expect(kept(.checkpoint, of: gameID, in: store) == [40, 30, 20])
 }
 
-@Test("on a full disk the current save wins, and the oldest earlier saves go first")
+@Test("scenario: a full disk keeps the current save")
 func currentSaveWinsOnAFullDisk() throws {
     let writer = TroubledWriter()
     let store = tempStore(writer: writer)

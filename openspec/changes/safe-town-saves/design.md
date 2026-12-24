@@ -87,13 +87,15 @@ Each town keeps at most five older files:
 
 | Kept | Where | When it is replaced |
 |---|---|---|
-| The save before the current one | `<UUID>.json.bak` | Every save |
+| The save before the current one | `<UUID>.json.bak` | Every save, by hand or by itself, that follows a readable save from another tick |
 | Three checkpoints | `saves/earlier/<UUID>/` | One is added when the newest is at least ten minutes old, and the oldest is dropped |
 | The start of this session | `saves/earlier/<UUID>/start.json` | When the town is opened again |
 
-- A lost or bankrupt town adds no checkpoint, so the saves from before the loss stay.
+- A lost or bankrupt town adds no checkpoint, so the saves from before the loss stay. Opening it keeps the older session start too.
+- Checkpoints and the session start are clones of the finished file, made off the caller's thread: nothing is encoded again, and a failed copy is only a missing earlier save.
+- On a full disk, earlier saves are removed, oldest first, until the current save fits.
 - Opening an earlier save copies it to a new ID, with "(earlier)" added to the name. The current town stays as it is. Rejected: replacing the current town, because that would be a save replacing a save.
-- With today's test fixtures (78 to 727 KB a save), five files are under 4 MB per town.
+- A town has at most seven save files: the save, the backup, the last damaged one, three checkpoints and the session start. For a large archipelago save of about 1.4 MB that is under 10 MB a town.
 
 ### D9. Sync writes through the store
 
