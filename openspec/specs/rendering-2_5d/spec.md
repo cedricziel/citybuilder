@@ -529,9 +529,9 @@ The pending placement's anchor SHALL be clamped to the map's tile range `(0..<ma
 
 ### Requirement: Placement HUD
 
-CityUI on iOS SHALL render a `PlacementHUD` overlay whenever `GameSession.pendingPlacement` is non-nil. The HUD MUST display four iso-aligned arrow buttons (NE, SE, SW, NW), a central checkmark button, and a cancel button. Each arrow button MUST nudge the pending anchor along the matching direction (the `.nudgePlacement` transition) and MAY be disabled when that step would leave the map. The checkmark button MUST confirm (the `.confirmPlacement` transition) and is tinted by whether the placement is currently valid; confirming an invalid one shows why instead of placing. The cancel button MUST cancel (the `.cancelPlacement` transition). All buttons MUST have hit targets of at least 44 × 44 points to satisfy iOS touch-target guidelines. The arrows sit a fixed distance from the tile, along the rendered diamond's diagonals, so they stay large at any zoom.
+CityUI on iOS SHALL render a `PlacementHUD` overlay whenever `GameSession.pendingPlacement` is non-nil. The HUD MUST display four iso-aligned arrow buttons (NE, SE, SW, NW). On iPad it MUST also display a central checkmark button and a cancel button; on iPhone those two and the reason belong to the placement bar (`platform-shells` / Placement bar on iPhone). Each arrow button MUST nudge the pending anchor along the matching direction (the `.nudgePlacement` transition) and MAY be disabled when that step would leave the map. The checkmark button MUST confirm (the `.confirmPlacement` transition) and is tinted by whether the placement is currently valid; confirming an invalid one shows why instead of placing. The cancel button MUST cancel (the `.cancelPlacement` transition). All buttons MUST have hit targets of at least 44 × 44 points to satisfy iOS touch-target guidelines. The arrows sit a fixed distance from the tile, along the rendered diamond's diagonals, so they stay large at any zoom.
 
-Arrows, checkmark, cancel and reason MUST stay inside the safe area and clear of the top bar, the build rail or dock, the tool strip and a shown minimap. When the tile is too close to one of these, the buttons MUST move inward together, without overlapping each other. A tap within 12 points of an arrow, the checkmark or cancel button MUST NOT reach the map.
+Arrows, checkmark, cancel and reason MUST stay inside the safe area and clear of the top bar, the build rail or dock, the tool strip and a shown minimap. On iPhone the arrows MUST stay clear of the top bar, a shown portrait minimap and the placement bar, which in landscape holds them up only where it is under them. When the tile is too close to one of these, the buttons MUST move inward together, without overlapping each other. A tap within 12 points of an arrow, the checkmark or cancel button MUST NOT reach the map.
 
 After an arrow tap the buttons MUST stay where they are until 0.8 seconds after the last arrow tap, and while a finger is down on them, so that repeated taps in one spot nudge one tile each. A map tap, a pan or a zoom MUST move them to the tile at once.
 
@@ -562,7 +562,7 @@ The HUD MUST NOT render on macOS; the Mac shell continues to commit placement on
 #### Scenario: Placement buttons stay reachable at the screen's edge
 
 - **WHEN** the pending tile is at or beyond any edge or corner of an iPhone screen, in portrait or landscape
-- **THEN** all four arrows, the checkmark and cancel are on screen, clear of the top bar and the build controls, and apart from each other
+- **THEN** all four arrows, and on iPad the checkmark and cancel, are on screen, clear of the top bar and the build controls, and apart from each other
 
 #### Scenario: Repeated taps on one arrow
 
