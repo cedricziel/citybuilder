@@ -33,6 +33,13 @@ public final class CampaignProgressModel {
         chapters.first { $0.id == id }
     }
 
+    /// Whether any campaign lists a chapter that exists and is not coming later.
+    var hasPlayableChapter: Bool {
+        campaigns.contains { campaign in
+            campaign.chapters.contains { chapter($0)?.comingLater == false }
+        }
+    }
+
     /// Records a win here at once and hands it to storage. Returns the next
     /// chapter of its campaign that is now open, if any.
     @discardableResult

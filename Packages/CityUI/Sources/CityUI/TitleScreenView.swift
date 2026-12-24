@@ -203,13 +203,15 @@ public struct TitleScreenView: View {
                 .accessibilityIdentifier("title.newGame")
                 .menuEntrance(3, entered: entered)
 
-                Button(GameText.string("campaigns.title")) {
-                    viewModel.campaignsRequested()
+                if viewModel.offersCampaigns {
+                    Button(GameText.string("campaigns.title")) {
+                        viewModel.campaignsRequested()
+                    }
+                    .titleMenuButtonStyle()
+                    .disabled(viewModel.isPreparingCloudSaves)
+                    .accessibilityIdentifier("title.campaigns")
+                    .menuEntrance(4, entered: entered)
                 }
-                .titleMenuButtonStyle()
-                .disabled(viewModel.isPreparingCloudSaves)
-                .accessibilityIdentifier("title.campaigns")
-                .menuEntrance(4, entered: entered)
 
                 Button(GameText.string("common.settings")) {
                     viewModel.settingsRequested()

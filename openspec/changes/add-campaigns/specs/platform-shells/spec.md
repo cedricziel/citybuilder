@@ -2,7 +2,12 @@
 
 ### Requirement: Campaigns on the title screen
 
-The title screen SHALL offer a Campaigns entry next to New Game. It SHALL open the chapter select screen, which lists each campaign with its chapters. A chapter SHALL show as locked, open or won. A won chapter SHALL show its best difficulty and its laurels. A locked chapter SHALL name what opens it. Choosing an open or won chapter SHALL offer the difficulties the chapter allows, and the culture picker when the chapter leaves the culture to the player.
+The title screen SHALL offer a Campaigns entry next to New Game while at least one campaign has a chapter to play, one that is in the pack and not coming later. With none, it SHALL show no Campaigns entry. The entry SHALL open the chapter select screen, which lists each campaign with its chapters. A chapter SHALL show as locked, open or won. A won chapter SHALL show its best difficulty and its laurels. A locked chapter SHALL name what opens it. Choosing an open or won chapter SHALL offer the difficulties the chapter allows, and the culture picker when the chapter leaves the culture to the player.
+
+#### Scenario: No chapter to play hides Campaigns
+
+- **WHEN** the campaign pack is empty, or every chapter in it is coming later
+- **THEN** the title screen shows no Campaigns entry
 
 #### Scenario: Locked chapter names its key
 

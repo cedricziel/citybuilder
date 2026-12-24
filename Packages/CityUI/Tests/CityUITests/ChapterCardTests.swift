@@ -15,7 +15,7 @@ private func chapterSession(_ id: String = "c2", progress: CampaignProgressModel
     return try (title, #require(title.committedSession))
 }
 
-private struct EmptySaves: SaveStoreFacade {
+struct EmptySaves: SaveStoreFacade {
     func mostRecentSave() throws -> SaveSummary? {
         nil
     }

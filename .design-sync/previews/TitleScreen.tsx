@@ -25,7 +25,7 @@ export const WithCampaigns = () => (
 );
 
 export const WithTowns = () => (
-  <div style={{ width: 800, height: 660 }}>
-    <TitleScreen continueSave="Greenhold — Spring 1206" showTowns showCampaigns />
+  <div style={{ width: 800, height: 600 }}>
+    <TitleScreen continueSave="Greenhold — Spring 1206" showTowns />
   </div>
 );
