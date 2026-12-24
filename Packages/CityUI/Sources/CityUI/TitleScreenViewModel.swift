@@ -84,6 +84,11 @@ public protocol SaveStoreFacade: Sendable {
     /// Removes the town and every file kept for it. A game still held can't
     /// save it back.
     func deleteTown(gameID: UUID) throws
+    /// The town's saves that open. Reads them all: call it off the main actor.
+    func townHistory(gameID: UUID) -> TownHistory
+    /// Makes a new town from `save` and leaves the town it came from as it is.
+    /// Returns the new town's ID. Call it off the main actor.
+    func openEarlierSave(_ save: TownSave, of gameID: UUID, named name: String) throws -> UUID
     /// The details of a town just loaded, taken from `world` if none are
     /// stored, so its save isn't read twice.
     func loadedDetails(gameID: UUID, world: World) -> TownDetails?
@@ -303,7 +308,7 @@ public final class TitleScreenViewModel {
             saveStore: saveStore,
             progress: campaignProgress,
             renamed: { [weak self] in self?.refreshContinueTown() },
-            deleted: { [weak self] in self?.townDeleted() },
+            townsChanged: { [weak self] in self?.townsChanged() },
             open: { [weak self] gameID in self?.open(gameID: gameID) }
         )
     }

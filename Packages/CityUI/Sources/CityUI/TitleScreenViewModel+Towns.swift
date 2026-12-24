@@ -56,8 +56,9 @@ extension TitleScreenViewModel {
         return found
     }
 
-    /// The deleted town may have been the one Continue offers, or the last.
-    func townDeleted() {
+    /// A town was deleted or added. It may be the one Continue offers now, or
+    /// the last one is gone.
+    func townsChanged() {
         let offered = mostRecentSave
         refreshMostRecentSave()
         // With the same town still offered, nothing would read it again.

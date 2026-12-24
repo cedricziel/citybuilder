@@ -94,6 +94,27 @@ enum TownName {
         String(draft.prefix(draft.prefix(while: \.isWhitespace).count + limit))
     }
 
+    /// What a town made from an earlier save is called: "Saltmere (earlier)",
+    /// then "(earlier 2)". The name gives way, a whole character at a time, so
+    /// that the suffix fits.
+    static func copy(of name: String, taken: Set<String>, in language: Language = .current) -> String {
+        let suffixed = { (name: String, number: Int) in
+            number == 1
+                ? GameText.string("towns.earlier.copyName", name, in: language)
+                : GameText.string("towns.earlier.copyNameNumbered", name, number, in: language)
+        }
+        // A copy of a copy doesn't say so twice.
+        let old = (1 ... 99).map { suffixed("", $0) }.first { name.hasSuffix($0) }
+        let original = old.map { String(name.dropLast($0.count)) } ?? name
+        var number = 1
+        while true {
+            let room = limit - suffixed("", number).count
+            let copy = suffixed(String(original.prefix(room)).trimmingCharacters(in: .whitespaces), number)
+            if !taken.contains(copy) { return copy }
+            number += 1
+        }
+    }
+
     /// The name as it is kept: without spaces at the ends and no longer than
     /// the limit. Nil when nothing is left, which means the original name.
     static func cleaned(_ text: String) -> String? {

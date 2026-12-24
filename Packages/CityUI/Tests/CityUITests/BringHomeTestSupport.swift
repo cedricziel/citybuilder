@@ -11,9 +11,9 @@ struct PortTown {
 
     let session: GameSession
 
-    init(homePort: Bool = true, ship: Bool = true) {
+    init(homePort: Bool = true, colonyPort: Bool = true, ship: Bool = true) {
         var world = World.twoIslandsFixture()
-        Self.add(.port, at: Self.colonyPortSpot, to: &world)
+        if colonyPort { Self.add(.port, at: Self.colonyPortSpot, to: &world) }
         if homePort { Self.add(.port, at: Self.homePortSpot, to: &world) }
         if ship {
             let id = EntityID(raw: 9000)

@@ -1,0 +1,15 @@
+/* A row is at least 44px tall, so an open step is a large enough button. */
+.cb-sailing-steps__step {
+  min-height: 44px;
+  align-items: center;
+}
+
+button.cb-sailing-steps__step {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}

@@ -89,6 +89,7 @@ Every `-uiTestâ€¦` flag works in Debug builds only. A launch with any `-uiTestâ€
 | `-uiTestSeedShore` | A port, a shipyard and a ship. |
 | `-uiTestSeedArchipelago` | A new archipelago game on the largest map. |
 | `-uiTestIslandGame` | An island game on seed 0, where the culture's luxury grows only away from home. A new game as it is: no extra stock or funds. With `-uiTestCulture`, and `-uiTestFirstSteps` for the guide. |
+| `-uiTestSeedWish` | The same island game with one full citizen house at home that lacks only the luxury, so the family's question shows as the game starts. With `-uiTestCulture`. |
 | `-uiTestSeasons n` | Runs the seeded game `n` more seasons first, for a history. |
 | `-uiTestSeason`, `-uiTestCulture`, `-uiTestAge` | Season, culture and age of a town seed. |
 | `-uiTestCamera x,y,zoom` | Puts the camera on a tile. |

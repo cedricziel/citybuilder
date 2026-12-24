@@ -22,6 +22,15 @@ public extension SaveStoreFacade {
         throw CocoaError(.featureUnsupported)
     }
 
+    /// For a store that keeps no earlier saves.
+    func townHistory(gameID _: UUID) -> TownHistory {
+        TownHistory()
+    }
+
+    func openEarlierSave(_: TownSave, of _: UUID, named _: String) throws -> UUID {
+        throw CocoaError(.featureUnsupported)
+    }
+
     /// For a store that records no origins.
     func noteScenario(_: Scenario, for _: UUID) {}
 
