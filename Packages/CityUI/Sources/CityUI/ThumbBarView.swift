@@ -51,8 +51,8 @@ struct ThumbBarView: View {
             .contentShape(RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)
-        .disabled(isDisabled(item))
-        .opacity(isDisabled(item) ? 0.4 : 1)
+        .disabled(session.isThumbBarItemDisabled(item))
+        .opacity(session.isThumbBarItemDisabled(item) ? 0.4 : 1)
         .accessibilityLabel(spokenLabel(item))
         .accessibilityAddTraits(isOn(item) ? .isSelected : [])
     }
@@ -124,10 +124,6 @@ struct ThumbBarView: View {
         case .pause: session.isPaused
         case .build, .done, .speed: false
         }
-    }
-
-    private func isDisabled(_ item: ThumbBarItem) -> Bool {
-        session.isGameOver && item.changesTheTown
     }
 
     @ViewBuilder

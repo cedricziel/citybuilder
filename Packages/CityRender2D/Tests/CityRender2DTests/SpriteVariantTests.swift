@@ -109,7 +109,6 @@ func scenarioMissingVariantPngFailsTheDebugCatalogCheck() {
     // as the fixture for "this variant PNG is missing". The presence
     // check returns it in the missing-list, which is the input
     // assertCatalogComplete fires its precondition on.
-    SpriteAtlas.resetForTesting()
     let absent = "terrain-grass-v99"
     let missing = SpriteAtlas.missingSprites(in: [absent])
     #expect(missing.contains(absent))
@@ -149,7 +148,6 @@ func scenarioPlacedGrassTilePicksItsVariantFromItsCoord() {
     // Identity (`===`) holds because the named-texture cache returns
     // the same SKTexture instance for a given name; if the asset is
     // missing both sides resolve to the shared placeholderTexture.
-    SpriteAtlas.resetForTesting()
     let count = SpriteAtlas.terrainVariantCounts[.grass] ?? 1
     for coord in [
         TileCoordinate(x: 0, y: 0),
@@ -169,7 +167,6 @@ func scenarioPlacedGrassTilePicksItsVariantFromItsCoord() {
 @Test("scenario: placed road tile picks its connection sprite")
 @MainActor
 func scenarioPlacedRoadTilePicksItsConnectionSprite() {
-    SpriteAtlas.resetForTesting()
     let scene = IsoWorldScene()
     let link = RoadLink(mask: 2 | 8, plaza: true)
     let spec = SpriteSpec(coord: TileCoordinate(x: 9, y: 4), kind: .building(
@@ -206,7 +203,6 @@ func scenarioGhostPreviewMatchesPlacementVariant() {
     // (cache identity via `===`) to the texture the placed road tile
     // would use at that coord. The ghost is the only child with
     // zPosition 1000, so it is unambiguous to locate.
-    SpriteAtlas.resetForTesting()
     let world = World.fixtureWithTerrain(width: 4, height: 4, fill: .grass, seed: 1)
     var camWorld = world
     camWorld.camera = Camera(centerX: 2, centerY: 2, zoom: 1.0)

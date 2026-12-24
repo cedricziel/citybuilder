@@ -20,6 +20,7 @@ extension IsoWorldScene {
     /// A finger landed. A second one voids the first: two fingers never tap or paint.
     func touchBegan(_ touch: ObjectIdentifier, at sceneLocation: CGPoint, inView viewLocation: CGPoint, isOnlyTouch: Bool) {
         endStroke(completed: false)
+        intentSink?(.touchDown)
         touchStroke = isOnlyTouch ? TouchStroke(touch: touch, sceneStart: sceneLocation, viewStart: viewLocation) : nil
     }
 

@@ -115,15 +115,20 @@ public final class PauseMenuViewModel {
         self.onQuit = onQuit
     }
 
-    /// Ordered list of actions to render. Resume / Save Game /
-    /// Settings always present; Quit to Title only when its callback
-    /// is wired; Quit only on Mac.
+    /// Ordered list of actions to render. Resume and Settings always
+    /// present; Save Game unless the game is never saved; Quit to Title
+    /// only when its callback is wired; Quit only on Mac.
     public var actions: [PauseMenuAction] {
         var result: [PauseMenuAction] = [
             PauseMenuAction(kind: .resume, label: GameText.string("pause.resume"), systemImage: "play.fill"),
-            PauseMenuAction(kind: .saveGame, label: GameText.string("pause.saveGame"), systemImage: "tray.and.arrow.down"),
             PauseMenuAction(kind: .settings, label: GameText.string("common.settings"), systemImage: "gear")
         ]
+        if !session.isScratch {
+            let save = PauseMenuAction(
+                kind: .saveGame, label: GameText.string("pause.saveGame"), systemImage: "tray.and.arrow.down"
+            )
+            result.insert(save, at: 1)
+        }
         if onQuitToTitle != nil {
             result.append(
                 PauseMenuAction(kind: .quitToTitle, label: GameText.string("pause.quitToTitle"), systemImage: "house")

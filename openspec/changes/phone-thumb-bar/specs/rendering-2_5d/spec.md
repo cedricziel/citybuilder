@@ -54,7 +54,7 @@ The rule is the session flag `GameSession.confirmsBuildingPlacement`, on by defa
 
 ### Requirement: First-run coach mark for touch placement
 
-CityUI on iOS SHALL show a one-time coach mark on first launch: "Tap Build and pick a house." above the thumb bar on iPhone, and "Long-press a tile to build" on iPad. On iPhone it MUST NOT cover the build controls, and opening the build tray SHALL also dismiss it. The coach mark MUST be dismissable and MUST NOT show again once dismissed. State persists via `UserDefaults` under a stable key. The coach mark MUST NOT show on macOS.
+CityUI on iOS SHALL show a one-time coach mark on first launch: "Tap Build and pick a house." on iPhone, and "Long-press a tile to build" on iPad. It MUST NOT cover the build controls: it sits above the thumb bar on iPhone and above the dock on iPad. On iPhone, opening the build tray SHALL also dismiss it. The coach mark MUST be dismissable and MUST NOT show again once dismissed. State persists via `UserDefaults` under a stable key. The coach mark MUST NOT show on macOS.
 
 #### Scenario: First-run coach mark shows once and is dismissable
 
@@ -65,6 +65,11 @@ CityUI on iOS SHALL show a one-time coach mark on first launch: "Tap Build and p
 
 - **WHEN** the player launches the app on iOS with the stored coach-mark flag set to `true`
 - **THEN** the coach-mark overlay is not presented
+
+#### Scenario: The coach mark leaves the build controls free
+
+- **WHEN** the coach mark shows on an iPhone or an iPad
+- **THEN** it sits above the thumb bar or the dock and covers none of its buttons
 
 #### Scenario: Opening the build tray dismisses the coach mark on iPhone
 

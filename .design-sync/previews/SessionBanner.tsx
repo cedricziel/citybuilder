@@ -41,7 +41,7 @@ export const LoadedBackup = () => (
     <div style={{ padding: "16px 24px", display: "flex", justifyContent: "center" }}>
       <SessionBanner
         title="Loaded an earlier save"
-        description="The latest save of this town was damaged. You are playing from the save before it, made today at 14:32."
+        description="The latest save of Saltmere was damaged. You are playing from the save before it, made today at 14:32."
         onResume={() => {}}
       />
     </div>

@@ -45,18 +45,24 @@ public extension World {
         guard let shipyard = buildings[shipyardID], shipyard.kind == .shipyard,
               let waterTile = shipyard.seaFaceTiles.first
         else { return nil }
+        return addShip(at: waterTile, owner: shipyard.owner)
+    }
+
+    /// An idle, empty ship of the default class on `tile`.
+    @discardableResult
+    internal mutating func addShip(at tile: TileCoordinate, owner: Owner) -> EntityID {
         let id = EntityID(raw: nextEntityRaw)
         nextEntityRaw &+= 1
         ships[id] = Ship(
             id: id,
-            position: Fixed2D(x: Fixed(Int32(waterTile.x)), y: Fixed(Int32(waterTile.y))),
+            position: Fixed2D(x: Fixed(Int32(tile.x)), y: Fixed(Int32(tile.y))),
             heading: .zero,
             routeID: nil,
             waypointIdx: 0,
             cargo: [:],
             state: .idle,
             shipClass: .default,
-            owner: shipyard.owner
+            owner: owner
         )
         return id
     }

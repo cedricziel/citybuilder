@@ -32,12 +32,16 @@ The title screen SHALL offer "Your Towns" when there are two or more saves. The 
 
 ### Requirement: Towns have names
 
-Every town SHALL have a name. A new free-play town SHALL get the first name from the built-in list that no other town uses. A scenario or chapter town SHALL show its translated title until it is renamed. The player SHALL be able to rename a town. A name that is empty after trimming spaces MUST be refused. Renaming MUST NOT change the save file or the order of the list.
+Every town SHALL have a name. A new free-play town SHALL get a name from the built-in list that no other town uses, chosen by the town's ID so that it comes out the same when it is lost. A scenario or chapter town SHALL show its translated title until it is renamed; towns that share a title SHALL be numbered, not counting renamed ones.
 
 #### Scenario: A new town gets an unused name
 
-- **WHEN** the player starts a free-play game while a town has the first built-in name
-- **THEN** the new town gets the second one
+- **WHEN** the player starts a free-play game while other towns exist
+- **THEN** the new town gets a name from the list that none of them has
+
+### Requirement: A town can be renamed
+
+The player SHALL be able to rename a town. A name MUST be trimmed of spaces, refused when empty, and short enough to fit a row. Renaming MUST NOT change the save file, the order of the list or another town's name.
 
 #### Scenario: Renaming leaves the save alone
 
@@ -75,12 +79,12 @@ Names, origins and summaries SHALL be stored apart from the save. A failure to w
 #### Scenario: Lost details do not hide a town
 
 - **WHEN** a town's details file is missing or damaged
-- **THEN** the town is listed with a default name and with details read from its save
+- **THEN** the town is listed with the same default name as before and with details read from its save
 
 #### Scenario: Stale details are refreshed
 
 - **WHEN** an older build has written the save since the details were stored
-- **THEN** the list shows the age, year and residents from the save
+- **THEN** the list shows the age, year and residents from the save, and keeps the player's name
 
 ### Requirement: Deleting a town is confirmed and complete
 

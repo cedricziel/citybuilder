@@ -41,5 +41,6 @@ extension World {
         let map = tileToIslandMap()
         guard let home = homeIslandID(in: map), islandFor(building: port, tileToIsland: map) == home else { return }
         goalCounters.landedAtHome[good, default: 0] += amount
+        noteLuxuryLanding(good, ship: ship, map: map)
     }
 }

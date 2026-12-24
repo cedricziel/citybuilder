@@ -30,23 +30,43 @@ private func padSession(island: String) -> GameSession {
     return session
 }
 
-/// The bar with the real pill and menu row, as SwiftUI sizes it at the HUD's width.
+private struct BarParts<Pill: View, Menus: View> {
+    let pill: Pill
+    let menus: Menus
+    let width: CGFloat
+}
+
+/// The real pill and menu row of a town, and the width the HUD gives them.
+@MainActor
+private func barParts(
+    _ screen: CGSize, town: Town, idiom: HUDIdiom = .pad
+) -> BarParts<some View, some View> {
+    let session = padSession(island: town.island)
+    session.hud.money = town.money
+    session.hud.dateText = "Herbst 1200"
+    let layout = HUDLayout.make(size: screen, idiom: idiom)
+    let root = CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() })
+    return BarParts(
+        pill: StatusPillView(hud: session.hud, session: session, layout: layout) {},
+        menus: root.menuButtons(layout: layout), width: screen.width - layout.margin * 2 - layout.railInset
+    )
+}
+
+/// The size a view takes when offered `width`.
+@MainActor
+private func size(_ view: some View, offered width: CGFloat) -> CGSize {
+    NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: width, height: 400))
+}
+
+/// The bar with those parts, as SwiftUI sizes it at the HUD's width.
 @MainActor
 private func barSize(
     _ screen: CGSize, town: Town, language: Language, idiom: HUDIdiom = .pad
 ) -> (size: CGSize, width: CGFloat) {
     Language.$scoped.withValue(language) {
-        let session = padSession(island: town.island)
-        session.hud.money = town.money
-        let layout = HUDLayout.make(size: screen, idiom: idiom)
-        let root = CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() })
-        let bar = UnfoldedTopBar(
-            idiom: idiom, pill: StatusPillView(hud: session.hud, session: session, layout: layout) {},
-            menus: root.menuButtons(layout: layout)
-        )
-        let width = screen.width - layout.margin * 2 - layout.railInset
-        let size = NSHostingController(rootView: bar).sizeThatFits(in: CGSize(width: width, height: 400))
-        return (size, width)
+        let parts = barParts(screen, town: town, idiom: idiom)
+        let bar = UnfoldedTopBar(idiom: idiom, pill: parts.pill, menus: parts.menus)
+        return (size(bar, offered: parts.width), parts.width)
     }
 }
 
@@ -58,6 +78,25 @@ private func topBarFits(screen: CGSize, town: Int) {
         let bar = barSize(screen, town: towns[town], language: language)
         #expect(bar.size.width <= bar.width, "\(language): \(bar.size.width) in \(bar.width)")
         #expect(bar.size.height <= row, "\(language): \(bar.size.height) high")
+    }
+}
+
+/// The pill and the menus where the bar puts them, and the width the whole pill asks for.
+@Test("scenario: an ipad in portrait keeps season and year", arguments: [pads[0], pads[1]], [0, 1])
+@MainActor
+private func portraitKeepsTheDate(screen: CGSize, town: Int) {
+    for language in Language.shipped {
+        Language.$scoped.withValue(language) {
+            let parts = barParts(screen, town: towns[town])
+            let ideal = size(parts.pill, offered: 10000)
+            let frames = WideTopBar.frames(width: parts.width) {
+                size(parts.pill, offered: $0 ?? 10000)
+            } menus: {
+                size(parts.menus, offered: $0)
+            }
+            #expect(frames.pill.width == ideal.width, "\(language): \(frames.pill.width) of \(ideal.width)")
+            #expect(frames.menus.minY == 0, "\(language): a second row")
+        }
     }
 }
 
@@ -135,6 +174,28 @@ private func macTopBarFits(windowWidth: Double, town: Int) {
 }
 #endif
 
+#if canImport(AppKit)
+/// The width the menu row takes when the bar offers it `offered` points.
+@MainActor
+private func menusWidth(_ offered: CGFloat) -> CGFloat {
+    size(barParts(pads[1], town: towns[0]).menus, offered: offered).width
+}
+
+@Test("scenario: the ipad's menus fold into more where they do not fit", arguments: Language.shipped)
+@MainActor
+private func padMenusFold(language: Language) {
+    Language.$scoped.withValue(language) {
+        let all = menusWidth(10000)
+        for offered: CGFloat in [250, 180, 100] where offered < all {
+            #expect(menusWidth(offered) <= offered, "\(menusWidth(offered)) offered \(offered) of \(all)")
+        }
+        // Fold only as many as the width demands.
+        #expect(menusWidth(all - 1) > all - 100, "\(menusWidth(all - 1)) of \(all)")
+        #expect(menusWidth(all) == all)
+    }
+}
+#endif
+
 // MARK: - Where the two go
 
 private let menus = CGSize(width: 300, height: 36)
@@ -146,30 +207,42 @@ private func pill(_ offered: CGFloat?) -> CGSize {
 
 @Test("the pill stays centred while the menus leave room")
 private func pillCentred() {
-    let frames = WideTopBar.frames(width: 1200, menus: menus, pill: pill)
+    let frames = WideTopBar.frames(width: 1200, pill: pill) { _ in menus }
     #expect(frames.pill == CGRect(x: 350, y: 0, width: 500, height: 50))
     #expect(frames.menus == CGRect(x: 900, y: 0, width: 300, height: 36))
 }
 
 @Test("without room in the middle the pill moves left at full width")
 private func pillMovesLeft() {
-    let frames = WideTopBar.frames(width: 900, menus: menus, pill: pill)
+    let frames = WideTopBar.frames(width: 900, pill: pill) { _ in menus }
     #expect(frames.pill == CGRect(x: 92, y: 0, width: 500, height: 50))
     #expect(frames.menus.maxX == 900)
 }
 
 @Test("only then does the pill shrink")
 private func pillShrinks() {
-    let frames = WideTopBar.frames(width: 700, menus: menus, pill: pill)
+    let frames = WideTopBar.frames(width: 700, pill: pill) { _ in menus }
     #expect(frames.pill == CGRect(x: 0, y: 0, width: 392, height: 50))
     #expect(frames.menus.minX - frames.pill.maxX == WideTopBar.spacing)
 }
 
 @Test("where the smallest pill cannot sit beside them the menus take a second row")
 private func menusDrop() {
-    let frames = WideTopBar.frames(width: 620, menus: menus, pill: pill)
+    let frames = WideTopBar.frames(width: 620, pill: pill) { _ in menus }
     #expect(frames.pill == CGRect(x: 60, y: 0, width: 500, height: 50))
     #expect(frames.menus == CGRect(x: 320, y: 58, width: 300, height: 36))
+}
+
+/// Menus 300 wide that fold down to 44.
+private func foldingMenus(_ offered: CGFloat?) -> CGSize {
+    CGSize(width: offered.map { min(300, max(44, $0)) } ?? 300, height: 36)
+}
+
+@Test("folding menus give way before the pill does")
+private func menusFoldBeforeThePillShrinks() {
+    let frames = WideTopBar.frames(width: 700, pill: pill, menus: foldingMenus)
+    #expect(frames.pill == CGRect(x: 0, y: 0, width: 500, height: 50))
+    #expect(frames.menus == CGRect(x: 508, y: 0, width: 192, height: 36))
 }
 
 #if canImport(AppKit)

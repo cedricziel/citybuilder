@@ -111,9 +111,9 @@ func yourTownsListsEverySaveNewestFirst() async throws {
     let list = try #require(viewModel.savedTowns)
 
     #expect(list.towns.map(\.id) == ids.reversed())
-    #expect(list.towns.allSatisfy { $0.state == .loading })
+    #expect(list.towns.allSatisfy { $0.reading == nil })
     await list.loadDetails()
-    #expect(list.towns.allSatisfy { if case .ready = $0.state { true } else { false } })
+    #expect(list.towns.allSatisfy { if case .ready = $0.reading { true } else { false } })
 }
 
 @MainActor
@@ -152,7 +152,7 @@ func closingYourTownsStopsLoading() async throws {
     loading.cancel()
     await loading.value
 
-    #expect(list.towns.allSatisfy { $0.state == .loading })
+    #expect(list.towns.allSatisfy { $0.reading == nil })
 }
 
 @MainActor
@@ -171,20 +171,6 @@ func yourTownsShowsOnlyWithTwoOrMoreSaves() {
     viewModel.committedSession.map(shelf.save)
     viewModel.returnToTitle()
     #expect(viewModel.offersSavedTowns)
-}
-
-@MainActor
-@Test("a town is named by its age and year, a chapter town by its chapter")
-func aTownIsNamedByItsAgeOrChapter() throws {
-    let list = SavedTownsModel(saves: [], saveStore: TownShelf(), progress: testProgress(won: ["c1"])) { _ in nil }
-    let town = TownDetails(age: .medieval, year: 1206, residents: 184, chapterID: nil)
-    #expect(list.heading(of: town) == "Medieval · 1206")
-    #expect(list.summaryLine(of: town) == "184 residents")
-
-    let chapter = try #require(list.progress.chapter("c2"))
-    let played = TownDetails(age: .medieval, year: 1208, residents: 96, chapterID: chapter.id)
-    #expect(list.heading(of: played) == chapter.displayTitle)
-    #expect(list.summaryLine(of: played) == "1208 · 96 residents")
 }
 
 @Test("a town says when it was last played")

@@ -9,7 +9,7 @@ import Testing
 
 /// A square map with a one-tile water border; every land tile starts
 /// as `fill`.
-private struct TerrainSketch {
+struct TerrainSketch {
     let width: Int
     let height: Int
     var tiles: [TerrainType]
@@ -232,9 +232,11 @@ func scenarioNoRoomForAGrovePlantsNone() {
 
 // MARK: - Independence from difficulty and rivals
 
-@Test("scenario: difficulty does not move town centers")
-func scenarioDifficultyDoesNotMoveTownCenters() {
-    let worlds = Difficulty.allCases.map { World.newGame(layout: .archipelago, seed: 11, difficulty: $0) }
+@Test("scenario: difficulty does not move town centers", arguments: [false, true])
+func scenarioDifficultyDoesNotMoveTownCenters(islandGame: Bool) {
+    let worlds = Difficulty.allCases.map {
+        World.newGame(layout: .archipelago, seed: 11, difficulty: $0, islandGame: islandGame)
+    }
     let anchors = worlds.map { townCenters(in: $0).map(\.anchor) }
     for world in worlds.dropFirst() {
         #expect(world.terrainGrid == worlds[0].terrainGrid)
@@ -244,10 +246,10 @@ func scenarioDifficultyDoesNotMoveTownCenters() {
     }
 }
 
-@Test("scenario: rivals get the same start rule as the player")
-func scenarioRivalsGetTheSameStartRuleAsThePlayer() throws {
-    let withRivals = World.newGame(layout: .archipelago, seed: 4, difficulty: .hard, rivals: true)
-    let without = World.newGame(layout: .archipelago, seed: 4, difficulty: .hard, rivals: false)
+@Test("scenario: rivals get the same start rule as the player", arguments: [false, true])
+func scenarioRivalsGetTheSameStartRuleAsThePlayer(islandGame: Bool) throws {
+    let withRivals = World.newGame(layout: .archipelago, seed: 4, difficulty: .hard, rivals: true, islandGame: islandGame)
+    let without = World.newGame(layout: .archipelago, seed: 4, difficulty: .hard, rivals: false, islandGame: islandGame)
     let map = without.tileToIslandMap()
     #expect(!withRivals.rivals.isEmpty)
     for rival in withRivals.rivals {
@@ -289,8 +291,9 @@ private func sweep(_ world: World, generated: [TerrainType]) -> SweepRow {
         if area.isFair { fair += 1 }
         trees.append(area.hutSiteTrees)
     }
+    let colony = pristine.islands.first { $0.id == world.colonyIslandID }
     for island in pristine.islands {
-        let site = pristine.townCenterSite(on: island, tileToIsland: map)
+        let site = pristine.townCenterSite(on: island, tileToIsland: map, colony: colony)
         if site?.rule != .fair || !anchors.contains(site?.anchor ?? TileCoordinate(x: -1, y: -1)) {
             fallbacks += 1
         }
@@ -308,6 +311,8 @@ func scenarioEveryStartIsFairAcrossSeeds(seed: UInt64) {
         terrains.append(world.terrainGrid)
         rows.append(sweep(world, generated: generated))
     }
+    // Difficulty moves no town center, so one island game stands for all three.
+    rows.append(sweep(islandGame(seed: seed), generated: generated))
     if seed == 0 {
         let single = World.newGame()
         rows.append(sweep(single, generated: IslandGenerator.generate()))

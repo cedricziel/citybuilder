@@ -34,6 +34,7 @@ struct Validator {
             log.error("no house tiers: declare at least one `Tier` item in a pack", at: Origin(file: "index.yaml"))
         }
         checkLogistics()
+        checkIslandStart(refs)
     }
 
     struct References {
@@ -372,6 +373,15 @@ struct Validator {
 }
 
 extension Validator {
+    /// At most one `IslandStart`, whose stock names known goods.
+    func checkIslandStart(_ refs: References) {
+        for (index, start) in data.islandStarts.enumerated() {
+            let report = { (message: String) in log.error(message, at: start.origin, item: "IslandStart \(start.id)") }
+            if index > 0 { report("a second `IslandStart` item, first declared at \(data.islandStarts[0].origin)") }
+            checkGoods(start.colonyStock, field: "colonyStock", refs, report)
+        }
+    }
+
     /// Exactly one `Logistics` item with positive values, and vehicles that
     /// each start in a known age of their own and hold the minimum load.
     func checkLogistics() {

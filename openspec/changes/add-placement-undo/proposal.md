@@ -10,7 +10,7 @@ A mis-placed building costs half its price to remove, and a mis-dragged road cos
 - Two commands, `beginUndoStep` and `undoPlacement`, applied at tick boundaries.
 - Saves hold neither the commands nor the offer. The save version stays at 12, so 0.2.15 still opens a town saved by a newer build.
 
-Later pull requests add the controls: a pill on iPhone and iPad, Edit > Undo on the Mac and a tile menu row on Apple TV.
+Then the controls: a pill on iPhone and Edit > Undo on the Mac, and later a pill on iPad and a tile menu row on Apple TV.
 
 ## Capabilities
 
@@ -18,7 +18,8 @@ Later pull requests add the controls: a pill on iPhone and iPad, Edit > Undo on 
 
 - `buildings-and-construction`: the last placement can be undone.
 - `persistence-save-load`: saves leave the undo offer out.
+- `platform-shells`: the pill on iPhone and the Mac's Edit menu.
 
 ## Impact
 
-`CityCore` (commands, `World`), `CityPersistence` (`SaveFile`). No control on screen yet.
+`CityCore` (commands, `World`), `CityPersistence` (`SaveFile`), `CityUI` (the pill, the Edit menu).

@@ -7,6 +7,18 @@ public struct IslandGame: Codable, Hashable, Sendable {
     /// The smallest other island that held a town center when the world was
     /// made. Kept, because a town center can be demolished later.
     public let colonyIslandID: IslandID?
+    /// The island of the house that asked for the luxury; nil until one asks.
+    var askedFrom: IslandID?
+    /// The island the first luxury or crop came home from by ship.
+    var luxuryFrom: IslandID?
+    var hasThanked = false
+    var hasHadRoute = false
+}
+
+extension Island {
+    func grows(_ garden: BuildingKind) -> Bool {
+        (garden.climate ?? climate) == climate
+    }
 }
 
 extension Climate {
@@ -30,7 +42,7 @@ public extension World {
     /// between town centers; nil when the player has none.
     func island(toGrow garden: BuildingKind, from start: IslandID) -> Island? {
         func grows(_ island: Island) -> Bool {
-            owner(ofIsland: island.id) == .player && (garden.climate ?? island.climate) == island.climate
+            owner(ofIsland: island.id) == .player && island.grows(garden)
         }
         if let colony = islands.first(where: { $0.id == colonyIslandID }), grows(colony) { return colony }
         let map = tileToIslandMap()
@@ -49,22 +61,84 @@ public extension World {
 }
 
 extension World {
-    /// Makes a freshly generated archipelago an island game: the colony gets
-    /// the climate the culture's garden needs, the home island the other one.
-    mutating func startIslandGame() {
+    /// The colony of an island game: the smallest island other than home
+    /// that can hold a town center, ties going to the lower ID.
+    func colonyCandidate() -> Island? {
         let map = tileToIslandMap()
         let home = homeIslandID(in: map)
-        let colony = islands
-            .filter { $0.id != home && townCenter(onIsland: $0.id, tileToIsland: map) != nil }
-            .min { ($0.tileCount, $0.id) < ($1.tileCount, $1.id) }?.id
-        islandGame = IslandGame(colonyIslandID: colony)
-        guard let needed = culture.luxuryChain.garden.climate else { return }
-        for index in islands.indices {
-            switch islands[index].id {
-            case colony: islands[index].climate = needed
-            case home: islands[index].climate = needed.other
-            default: break
+        return islands.filter { $0.id != home }
+            .sorted { ($0.tileCount, $0.id) < ($1.tileCount, $1.id) }
+            .first { fitsTownCenter(on: $0, tileToIsland: map) }
+    }
+
+    /// Makes a freshly generated archipelago an island game: the colony gets
+    /// the climate the culture's garden needs and the home island the other
+    /// one, Seafaring is known, a ship waits off the home coast and the
+    /// colony holds the materials for its port. Spec: `world-terrain` / What
+    /// an island game starts with.
+    mutating func startIslandGame(colony: Island?) {
+        let map = tileToIslandMap()
+        let home = homeIslandID(in: map)
+        islandGame = IslandGame(colonyIslandID: colony?.id)
+        research.markResearched(.seafaring)
+        if let needed = culture.luxuryChain.garden.climate {
+            for index in islands.indices {
+                switch islands[index].id {
+                case colony?.id: islands[index].climate = needed
+                case home: islands[index].climate = needed.other
+                default: break
+                }
             }
+        }
+        guard let colony, let store = townCenter(onIsland: colony.id, tileToIsland: map) else { return }
+        for (good, amount) in IslandStartCatalog.colonyStock {
+            stockpiles[store.id]?.deposit(good, amount: amount)
+        }
+        if let home, let center = townCenter(onIsland: home, tileToIsland: map) {
+            anchorStartingShip(near: center, reaching: colony, tileToIsland: map)
+        }
+    }
+
+    /// Puts the player's first ship on the water tile nearest `center`, ties
+    /// by row then column, among those a ship can sail from to the coast of
+    /// `colony`.
+    private mutating func anchorStartingShip(
+        near center: Building, reaching colony: Island, tileToIsland: [TileCoordinate: IslandID]
+    ) {
+        // Flood the water from the colony's coast. Tile indices, not
+        // coordinates, because the sea is most of the map.
+        var reached = [Bool](repeating: false, count: terrainGrid.count)
+        var queue: [Int] = []
+        func visit(_ index: Int) {
+            if !reached[index], terrainGrid[index] == .water {
+                reached[index] = true
+                queue.append(index)
+            }
+        }
+        func visit(besides index: Int) {
+            let x = index % mapWidth
+            if x > 0 { visit(index - 1) }
+            if x < mapWidth - 1 { visit(index + 1) }
+            if index >= mapWidth { visit(index - mapWidth) }
+            if index < terrainGrid.count - mapWidth { visit(index + mapWidth) }
+        }
+        for tile in islandTiles(of: colony, tileToIsland: tileToIsland) {
+            visit(besides: tile.y * mapWidth + tile.x)
+        }
+        var head = 0
+        while head < queue.count {
+            visit(besides: queue[head])
+            head += 1
+        }
+        let footprint = BuildingCatalog.spec(for: .townCenter).footprint
+        let middleX = center.anchor.x + footprint.width / 2, middleY = center.anchor.y + footprint.height / 2
+        func distance(_ index: Int) -> Int {
+            let dx = index % mapWidth - middleX, dy = index / mapWidth - middleY
+            return dx * dx + dy * dy
+        }
+        // Index order is row, then column.
+        if let index = queue.min(by: { (distance($0), $0) < (distance($1), $1) }) {
+            addShip(at: TileCoordinate(x: index % mapWidth, y: index / mapWidth), owner: .player)
         }
     }
 

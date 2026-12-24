@@ -1,48 +1,40 @@
 import CityCore
 import Foundation
 
-/// What a Your Towns row shows of a loaded save.
-struct TownDetails: Equatable, Sendable {
-    let age: Age
-    let year: Int
-    let residents: Int
-    /// Set for a chapter game.
-    let chapterID: String?
-}
-
-extension TownDetails {
-    init(world: World) {
-        self.init(
-            age: world.age,
-            year: world.date.year,
-            residents: Int(world.snapshot().totalPopulation),
-            chapterID: world.chapterRules.chapterID
-        )
-    }
-}
-
-/// Your Towns: every save, newest first, filled in as each one loads.
-/// Spec: `safe-town-saves` (release slice, A6).
+/// Your Towns: every save, newest first, filled in as each one is read.
+/// Spec: `safe-town-saves` (release slice, A6; `saved-towns`).
 @MainActor
 @Observable
 final class SavedTownsModel: Identifiable {
-    enum RowState: Equatable {
-        case loading
-        case ready(TownDetails)
-        case unreadable
-    }
-
     struct Town: Identifiable, Equatable {
         let save: SaveSummary
-        var state = RowState.loading
+        /// Nil while the save is being read.
+        var reading: TownReading?
 
         var id: UUID {
             save.gameID
         }
 
         var canOpen: Bool {
-            state != .unreadable
+            switch reading {
+            case .none, .ready: true
+            case .needsUpdate, .unreadable: false
+            }
         }
+
+        var details: TownDetails? {
+            reading?.details
+        }
+    }
+
+    enum SectionID {
+        case freePlay, campaigns
+    }
+
+    struct Section: Identifiable, Equatable {
+        let id: SectionID
+        let title: String
+        let towns: [Town]
     }
 
     private(set) var towns: [Town]
@@ -59,23 +51,34 @@ final class SavedTownsModel: Identifiable {
         progress: CampaignProgressModel,
         open: @escaping (UUID) -> SaveLoadFailure?
     ) {
-        towns = saves.sorted { $0.writeDate > $1.writeDate }.map { Town(save: $0) }
+        towns = saves.sorted { $0.writeDate > $1.writeDate }.map { save in
+            Town(save: save, reading: saveStore.cachedDetails(gameID: save.gameID).map(TownReading.ready))
+        }
         self.saveStore = saveStore
         self.progress = progress
         openSave = open
     }
 
-    /// Loads one save at a time off the main actor, until every row is filled
+    /// Reads one save at a time off the main actor, until every row is filled
     /// or the task is cancelled, as it is when the sheet closes.
     func loadDetails() async {
-        for index in towns.indices where towns[index].state == .loading {
+        for index in towns.indices where towns[index].reading == nil {
             guard !Task.isCancelled else { return }
             let saveStore = saveStore, gameID = towns[index].id
-            let details = await Task.detached(priority: .userInitiated) {
-                (try? saveStore.load(gameID: gameID)).map { TownDetails(world: $0) }
+            towns[index].reading = await Task.detached(priority: .userInitiated) {
+                saveStore.readTown(gameID: gameID)
             }.value
-            towns[index].state = details.map(RowState.ready) ?? .unreadable
         }
+    }
+
+    /// Free play first, then campaigns and scenarios; a town not read yet
+    /// counts as free play. Empty sections are left out.
+    var sections: [Section] {
+        let isCampaign = { (town: Town) in (town.details?.origin ?? .freePlay) != .freePlay }
+        return [
+            Section(id: .freePlay, title: GameText.string("towns.freePlay"), towns: towns.filter { !isCampaign($0) }),
+            Section(id: .campaigns, title: GameText.string("towns.campaigns"), towns: towns.filter(isCampaign))
+        ].filter { !$0.towns.isEmpty }
     }
 
     func open(_ town: Town) {
@@ -88,19 +91,52 @@ final class SavedTownsModel: Identifiable {
         openFailure = nil
     }
 
-    /// "Medieval · 1206", or the chapter's title.
-    func heading(of town: TownDetails) -> String {
-        chapter(of: town)?.displayTitle ?? "\(town.age.displayName) · \(ChapterText.year(town.year))"
+    /// The town's name, or the save's date while nothing is known of it.
+    func title(of town: Town) -> String {
+        let known = Dictionary(towns.compactMap { town in town.details.map { (town.id, $0) } }) { first, _ in first }
+        return TownTitles.titles(known, progress: progress)[town.id] ?? town.save.displayName
     }
 
-    /// The residents, after the year for a chapter.
-    func summaryLine(of town: TownDetails) -> String {
-        let residents = GameText.string("count.resident", town.residents)
-        return chapter(of: town) == nil ? residents : "\(ChapterText.year(town.year)) · \(residents)"
+    /// "The Long Chronicle · Chapter 3" or "Scenario".
+    func subtitle(of town: Town) -> String? {
+        switch town.details?.origin {
+        case .scenario: return GameText.string("towns.scenario")
+        case let .chapter(id):
+            for campaign in progress.campaigns {
+                guard let index = campaign.chapters.firstIndex(of: id) else { continue }
+                return "\(campaign.displayTitle) · \(GameText.string("chapter.number", index + 1))"
+            }
+            return nil
+        case .freePlay, nil: return nil
+        }
     }
 
-    private func chapter(of town: TownDetails) -> Chapter? {
-        town.chapterID.flatMap { progress.chapter($0) }
+    /// "Medieval · 1206 · 184 residents"; a campaign or scenario town leaves
+    /// out the age and, while it runs, adds its goals.
+    func detailLine(of town: Town) -> String? {
+        guard let details = town.details else { return nil }
+        let isCampaign = details.origin != .freePlay
+        var parts = isCampaign ? [] : [details.age.displayName]
+        parts += [ChapterText.year(details.year), GameText.string("count.resident", details.residents)]
+        if isCampaign, details.outcome == .running, details.goalsTotal > 0 {
+            parts.append(GameText.string("towns.goals", details.goalsMet, details.goalsTotal))
+        }
+        return parts.joined(separator: " · ")
+    }
+
+    /// Won or lost, for a campaign or scenario town.
+    func result(of town: Town) -> TownDetails.Outcome? {
+        guard let details = town.details, details.origin != .freePlay, details.outcome != .running else { return nil }
+        return details.outcome
+    }
+
+    /// Why a row is disabled.
+    static func warning(for town: Town) -> String? {
+        switch town.reading {
+        case .needsUpdate: GameText.string("title.townNeedsUpdate")
+        case .unreadable: GameText.string("title.townUnreadable")
+        case .none, .ready: nil
+        }
     }
 
     /// "Played 2 hours ago" within a week, else "Played December 18".
