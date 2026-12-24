@@ -176,6 +176,46 @@ func nearestIslandWhenTheColonyDoesNotGrowTheCrop() throws {
     #expect(world.island(toGrow: .vineyard, from: southEast)?.id == home.id)
 }
 
+/// Stands the town center of `id` at `anchor`, for lookups that measure
+/// between town centers.
+private func moveTownCenter(on id: IslandID, to anchor: TileCoordinate, in world: inout World) throws {
+    let center = try #require(world.townCenter(onIsland: id, tileToIsland: world.tileToIslandMap()))
+    world.buildings[center.id] = Building(
+        id: center.id, kind: .townCenter, anchor: anchor, state: .operational, ticksSincePlacement: 0
+    )
+}
+
+/// Seed 0 without rivals and with no colony: the player's hops grow on the
+/// north-east, north-west and south-west islands.
+private func islandGameWithoutAColony() -> World {
+    var world = islandGame(rivals: false)
+    world.islandGame = IslandGame(colonyIslandID: nil)
+    return world
+}
+
+@Test("the nearer of the islands that grow the crop is named")
+func theNearerOfTheIslandsThatGrowTheCropIsNamed() throws {
+    var world = islandGameWithoutAColony()
+    let home = try homeIsland(of: world)
+    let southWest = try #require(world.islandID(at: TileCoordinate(x: 70, y: 230)))
+    // Toward the south-west island, which has the highest ID of the three.
+    try moveTownCenter(on: home.id, to: TileCoordinate(x: 120, y: 180), in: &world)
+    #expect(world.island(toGrow: .hopGarden, from: home.id)?.id == southWest)
+}
+
+@Test("of two islands equally near, the lower ID is named")
+func ofTwoIslandsEquallyNearTheLowerIDIsNamed() throws {
+    var world = islandGameWithoutAColony()
+    let home = try homeIsland(of: world)
+    let northEast = try #require(world.islandID(at: TileCoordinate(x: 220, y: 50)))
+    let northWest = try #require(world.islandID(at: TileCoordinate(x: 60, y: 60)))
+    // Mirrored about the home town center, and nearer than the third.
+    try moveTownCenter(on: home.id, to: TileCoordinate(x: 140, y: 130), in: &world)
+    try moveTownCenter(on: northEast, to: TileCoordinate(x: 210, y: 60), in: &world)
+    try moveTownCenter(on: northWest, to: TileCoordinate(x: 70, y: 60), in: &world)
+    #expect(world.island(toGrow: .hopGarden, from: home.id)?.id == min(northEast, northWest))
+}
+
 @Test("only an island game writes its key into the save")
 func onlyAnIslandGameWritesItsKey() throws {
     func keys(_ world: World) throws -> [String] {
