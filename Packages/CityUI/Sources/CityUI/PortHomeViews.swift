@@ -129,7 +129,41 @@ private struct PortButtonBody: View {
     }
 }
 
-/// The banner of a new home route, above the bottom controls.
+/// A banner on parchment above the bottom controls, with its buttons. It
+/// takes no focus and is read out as it appears.
+struct ParchmentBannerView<Buttons: View>: View {
+    let title: String
+    let text: String
+    let identifier: String
+    var icon: Image?
+    @ViewBuilder let buttons: Buttons
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    icon?.resizable().scaledToFit().frame(width: 34, height: 32).accessibilityHidden(true)
+                    Text(title).font(Parchment.title())
+                }
+                Text(text).font(.subheadline)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+            buttons
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .frame(maxWidth: RouteBannerView.maxWidth)
+        .parchmentPanel()
+        .hudChromeTypeSize()
+        .measuringHUDPanel()
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(identifier)
+        .onAppear { AccessibilityNotification.Announcement("\(title). \(text)").post() }
+    }
+}
+
+/// The banner of a new home route.
 struct RouteBannerView: View {
     static let maxWidth: CGFloat = 420
 
@@ -138,13 +172,7 @@ struct RouteBannerView: View {
     let onUndo: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(banner.title).font(Parchment.title())
-                Text(banner.text).font(.subheadline)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .combine)
+        ParchmentBannerView(title: banner.title, text: banner.text, identifier: "route.banner") {
             if banner.undo != nil {
                 HStack(spacing: 8) {
                     Button(action: onFollow) {
@@ -156,14 +184,36 @@ struct RouteBannerView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
-        .frame(maxWidth: Self.maxWidth)
-        .parchmentPanel()
-        .hudChromeTypeSize()
-        .measuringHUDPanel()
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("route.banner")
-        .onAppear { AccessibilityNotification.Announcement("\(banner.title). \(banner.text)").post() }
+    }
+}
+
+/// The question, the thanks or the idle ship.
+struct SailingNoteView: View {
+    let note: SailingNote
+    let onAccept: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        ParchmentBannerView(title: note.title, text: note.text, identifier: "sailing.note", icon: icon) {
+            HStack(spacing: 8) {
+                Button(action: onAccept) {
+                    Text(note.action).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(PortButtonStyle(isPrimary: note.dismiss != nil))
+                if let dismiss = note.dismiss {
+                    Button(dismiss, action: onDismiss)
+                        .buttonStyle(PortButtonStyle(isPrimary: false))
+                }
+            }
+        }
+        // A note with other words is another banner, and is read out again.
+        .id(note.text)
+    }
+
+    private var icon: Image {
+        switch note.kind {
+        case .question, .thanks: BuildingIconLoader.image(for: .house)
+        case .idleShip: Image(systemName: "ferry.fill")
+        }
     }
 }

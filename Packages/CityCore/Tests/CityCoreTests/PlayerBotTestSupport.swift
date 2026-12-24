@@ -14,13 +14,18 @@ struct PlayerBot {
     /// Researches and builds the bread, tools and luxury chains once the
     /// town has `midGameHouses` houses (#186, `PlayerBot+MidGame.swift`).
     let midGame: MidGameOrder?
+    /// Set in an island game, where the luxury's crop does not grow at home
+    /// (`PlayerBot+Islands.swift`).
+    let luxury: LuxuryPlan?
     private var script = RivalAIState()
+    private var expandsAt: UInt64 = 0
 
-    init(center: Building, tradesAtMarket: Bool, firstSteps: [BuildingKind] = [], midGame: MidGameOrder? = nil) {
+    init(center: Building, tradesAtMarket: Bool, firstSteps: [BuildingKind] = [], midGame: MidGameOrder? = nil, luxury: LuxuryPlan? = nil) {
         self.center = center
         self.tradesAtMarket = tradesAtMarket
         self.firstSteps = firstSteps
         self.midGame = midGame
+        self.luxury = luxury
     }
 
     /// The first-hour guide's order: food first so houses fill, then the
@@ -55,10 +60,7 @@ struct PlayerBot {
             if place(kind, in: &world, plan: &plan, stock: stock) { return }
         }
         guard !town.waiting else { return }
-        let chain = missingMidGameKinds(in: world, town: town) + missingWoolChainKinds(in: world, town: town, stock: stock)
-        for kind in chain where place(kind, in: &world, plan: &plan, stock: stock) {
-            return
-        }
+        if buildChains(in: &world, town: town, plan: &plan, stock: stock) { return }
         if RivalAI.scriptKind(at: script.scriptIndex) == .house, town.houses >= Self.houseCap {
             script.advance()
         }
@@ -68,6 +70,22 @@ struct PlayerBot {
             script.waitTurns += 1
             if script.waitTurns >= RivalAI.waitLimit { script.advance() }
         }
+    }
+
+    /// Builds the next missing building of the mid-game chains or, once a
+    /// season in an island game, more of a chain that runs short.
+    private mutating func buildChains(in world: inout World, town: Town, plan: inout RivalTownPlan, stock: [Good: Int]) -> Bool {
+        let missing = missingMidGameKinds(in: world, town: town) + missingWoolChainKinds(in: world, town: town, stock: stock)
+        for kind in missing where place(kind, in: &world, plan: &plan, stock: stock, goesBeyondPlan: luxury != nil) {
+            return true
+        }
+        guard world.tickCount >= expandsAt else { return false }
+        let short = shortChainKinds(in: world, town: town, stock: stock)
+        for kind in short where place(kind, in: &world, plan: &plan, stock: stock, goesBeyondPlan: true) {
+            expandsAt = world.tickCount + CalendarState.ticksPerSeason
+            return true
+        }
+        return false
     }
 
     /// While trading: sells planks, then wood, above `keepOnSale` when
@@ -106,9 +124,10 @@ struct PlayerBot {
     }
 
     /// Enqueues any purchase, the ring roads and the building; false
-    /// when the bot must wait.
+    /// when the bot must wait. A full town plan ends the search unless the
+    /// bot `goesBeyondPlan`.
     func place(
-        _ kind: BuildingKind, in world: inout World, plan: inout RivalTownPlan, stock: [Good: Int]
+        _ kind: BuildingKind, in world: inout World, plan: inout RivalTownPlan, stock: [Good: Int], goesBeyondPlan: Bool = false
     ) -> Bool {
         var buys: [Command] = []
         var price: Int64 = 0
@@ -121,7 +140,9 @@ struct PlayerBot {
             price += Int64(missing) * good.marketPrice(.bought)
         }
         let cost = BuildingCatalog.spec(for: kind).cost + Self.cushion + price
-        guard world.economy.balance >= cost, let slot = plan.slot(for: kind) ?? roadsideMineSlot(kind, in: world) else { return false }
+        guard world.economy.balance >= cost,
+              let slot = plan.slot(for: kind) ?? roadsideMineSlot(kind, in: world) ?? (goesBeyondPlan ? outerSlot(kind, in: world) : nil)
+        else { return false }
         guard world.economy.balance >= cost + BuildingCatalog.spec(for: .road).cost * Int64(slot.roads.count)
         else { return false }
         for command in buys + slot.roads.map({ .place(.road, at: $0) }) + [.place(kind, at: slot.anchor)] {

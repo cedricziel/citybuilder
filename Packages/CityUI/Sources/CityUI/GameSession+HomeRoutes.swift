@@ -15,10 +15,7 @@ struct HomeRouteState {
 
     var pending: Pending?
     var banner: RouteBanner?
-    /// Timer firings the banner has left: 20 seconds of play.
-    var bannerFirings = 0
-
-    static let bannerLifetime = 200
+    var countdown = BannerCountdown()
 }
 
 /// "Follow ship" at work. View state only.
@@ -172,7 +169,7 @@ extension GameSession {
         else { return }
         homeRoutes.pending = nil
         homeRoutes.banner = RouteBanner.answer(to: order, in: world)
-        homeRoutes.bannerFirings = HomeRouteState.bannerLifetime
+        homeRoutes.countdown.restart()
     }
 
     /// One timer firing: another panel puts the banner away, and so does time.
@@ -180,10 +177,14 @@ extension GameSession {
         guard homeRoutes.banner != nil else { return }
         if phonePanel != .none {
             homeRoutes.banner = nil
-        } else if !isPaused, !holdsForCard, chapterCard == nil {
-            homeRoutes.bannerFirings -= 1
-            if homeRoutes.bannerFirings <= 0 { homeRoutes.banner = nil }
+        } else if isBannerTimeRunning, homeRoutes.countdown.fire() {
+            homeRoutes.banner = nil
         }
+    }
+
+    /// A banner loses no time while the game waits for the player.
+    var isBannerTimeRunning: Bool {
+        !isPaused && !holdsForCard && chapterCard == nil
     }
 
     func undoHomeRoute() {
