@@ -99,15 +99,9 @@ extension World {
     /// (the hub's porter load) or takes the owner's cart on a long road.
     /// Spec: `warehouses-and-logistics` / Market hubs gather house goods.
     mutating func spawnRestockCarriers(service: HubService, events: inout [WorldEvent]) {
-        var reserves: [EntityID: [Good: Int]] = [:]
-        for hub in service.hubs {
-            let factor = hub.kind.hub?.reserveConsumptions ?? 0
-            for (good, eaten) in consumption(of: service.housesOf[hub.id] ?? []) {
-                reserves[hub.id, default: [:]][good] = factor * eaten
-            }
-        }
+        let reserves = hubReserves(service: service)
         func surplus(of good: Good, at building: Building) -> Int {
-            (stockpiles[building.id]?.quantity(of: good) ?? 0) - (reserves[building.id]?[good] ?? 0)
+            spare(good, in: building.id, reserves: reserves)
         }
         for hub in service.hubs {
             guard let spec = hub.kind.hub, let hubRoad = anyAdjacentRoad(anchor: hub.anchor, footprint: hub.footprint)
@@ -134,6 +128,23 @@ extension World {
                 dispatchSupply(good, from: source, to: hub.id, along: path, haul: haul, events: &events)
             }
         }
+    }
+
+    /// What each hub keeps of a good for the houses it serves.
+    func hubReserves(service: HubService) -> [EntityID: [Good: Int]] {
+        var reserves: [EntityID: [Good: Int]] = [:]
+        for hub in service.hubs {
+            let factor = hub.kind.hub?.reserveConsumptions ?? 0
+            for (good, eaten) in consumption(of: service.housesOf[hub.id] ?? []) {
+                reserves[hub.id, default: [:]][good] = factor * eaten
+            }
+        }
+        return reserves
+    }
+
+    /// Units of `good` in `store` above what it keeps for its houses.
+    func spare(_ good: Good, in store: EntityID, reserves: [EntityID: [Good: Int]]) -> Int {
+        (stockpiles[store]?.quantity(of: good) ?? 0) - (reserves[store]?[good] ?? 0)
     }
 
     /// What `houses` eat of each good per interval, in `Good` order, counting

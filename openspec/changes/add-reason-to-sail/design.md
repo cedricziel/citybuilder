@@ -134,7 +134,7 @@ So two wishes conflict after the Renaissance. The gates ask for five and eight m
 
 "Never stuck" was the firm rule, so the import grows. The wish for beer falls into the first hour, when the import is still 3, so the goal of this milestone holds either way. What later ages need is a second reason to sail, and soil and ore are meant to be that.
 
-**The price** is 200%, $32. The scripted player had more than $6,000 by minute 16, so the price does not limit anyone; it only has to stay above every price the luxury sells for ($16 at most), or buying and selling would make money. The market has buttons for 1 and 5. At 3 a season the import is one to three taps a minute at 1×, and at 24 it is five or more. That chore is what the ship takes away.
+**The price** is 200%, $32. The scripted player had more than $6,000 by minute 16, so the price does not limit anyone; it only has to stay above every price the luxury sells for ($16 at most), or buying and selling would make money. The market has buttons for 1 and 5. At 3 a season the import is one to three taps a minute at 1×, and at 24 it is five or more. That chore is what the ship takes away. Section 8 counts the taps; if they are as bad as that, the answer is a standing order for the import, not a smaller amount.
 
 ### D7. "Bring hops home" is one command
 
@@ -210,7 +210,7 @@ The archipelago map is 300 by 300 tiles against 96 by 96, almost ten times the a
 - **[The mine site is built over]** The near mine site is a small rock that a player can build around or cover before Mining is known, and then there are no tools and no merchants. The scripted player did this on every seed until told not to. This is a risk today as well. → Not fixed here; it needs its own issue. The playtest notes it.
 - **[Rivals and sailing together are much for a first game]** Two rivals on Normal is today's default for the archipelago. → Keep it; they start on other islands and never attack. The playtest asks what the tester thought of them.
 - **[The import stops the wish]** A player who buys enough never sails. → At 3 a season it feeds about one house (D6), and the wish stays in the list. After the Renaissance the import can replace a route (D6).
-- **[A sailor waits longer for steam power]** On 2 of 5 seeds the scripted sailor never had 40 merchants at once in twelve years, although the one who only bought did. Beer lay unused in the stores on both, so something else was short, or the houses moved up one by one and fell back one by one. The cause is not known. → Section 8 finds it before a player meets it. If the first-luxury rule is the cause, the rule changes, not the gate.
+- **[A sailor waits longer for steam power]** On 2 of 5 seeds the scripted sailor never had 40 merchants at once in twelve years, although the one who only bought did. Beer lay unused in the stores on both, so something else was short, or the houses moved up one by one and fell back one by one. The cause is not known. → Section 8 finds it before a player meets it. If the first-luxury rule is the cause, the rule changes, not the gate: a sailor must never be worse off than a player who only buys.
 - **[Gathering empties the colony's town center]** The port takes the wood that the colony would build with. → It gathers only what a route loads, up to 40 a good at a time, and only after the player asked for that good. Watch for it in the playtest.
 - **[Three iPhone changes meet in the same views]** → The UI PRs start after `phone-thumb-bar` PR 3 and PR 4b are merged.
 
