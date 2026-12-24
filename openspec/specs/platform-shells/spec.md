@@ -690,6 +690,22 @@ On iOS, Settings SHALL offer a "Show performance" switch, off by default. While 
 - **WHEN** the reading stands beside an open First steps card on an iPhone SE
 - **THEN** its lines wrap and no number is cut off
 
+### Requirement: A closed game stops ticking
+
+A session's tick timer SHALL stop when the game closes: when the player returns to the title, when another town replaces it, or when a game left from before ends. A closed session's world MUST NOT advance from the timer, even while something still refers to it. The timer MUST NOT keep a session alive, and SHALL stop itself when its session is released without closing. Pausing and moving to the background do not close a game.
+
+#### Scenario: A closed game's timer no longer fires
+- **WHEN** a session is ended and something still refers to it
+- **THEN** its timer is stopped and its world's tick count no longer rises
+
+#### Scenario: A replaced game is released and its timer stops
+- **WHEN** the player opens another town, then returns to the title
+- **THEN** each dropped session is released and its timer is stopped, while the town on screen keeps ticking
+
+#### Scenario: A game dropped without closing stops its timer
+- **WHEN** a session is released without being ended
+- **THEN** its timer stops at its next firing
+
 ### Requirement: Build categories, rail and drawers
 
 The build controls SHALL offer three categories, Town, Gather and Craft, followed by Road and Demolish. Every player-buildable kind except the road MUST belong to exactly one category. Tapping a category SHALL open its drawer, which lists the category's visible kinds with their sprite, name, cost and lock state; tapping the open category again SHALL close it. Picking a kind in the drawer SHALL arm that tool and close the drawer. A locked kind MUST be shown dimmed with a lock and MUST NOT arm. Arming any build or demolish tool SHALL clear the selection. Opening a sheet SHALL close the drawer. With no drawer open, the category of the armed kind SHALL be highlighted. On the Mac the keys 1, 2 and 3 SHALL open the Town, Gather and Craft drawers, R SHALL arm the road and X SHALL arm demolish.
