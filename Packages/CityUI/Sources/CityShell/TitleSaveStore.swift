@@ -36,6 +36,10 @@ struct TitleSaveStore: SaveStoreFacade {
         store.noteScenario(scenario.rawValue, for: gameID)
     }
 
+    func renameTown(gameID: UUID, to name: String?) throws {
+        try store.rename(gameID: gameID, to: name)
+    }
+
     func cachedDetails(gameID: UUID) -> TownDetails? {
         store.currentInfo(gameID: gameID).map(Self.details)
     }

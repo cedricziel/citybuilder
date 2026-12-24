@@ -56,7 +56,9 @@ Quit to Title ignores a failed save today. It will ask: "The town couldn't be sa
 
 - The save is written first, then the info. A failed info write never fails a save.
 - A missing or damaged info file is rebuilt from the save. The town is never hidden. A lost scenario origin falls back to free play. A chapter can still be read from the world.
-- Rename touches only the info file, so it doesn't change what Continue opens.
+- Rename touches only the info file, so it doesn't change what Continue opens. That also lets a town that can't be opened be renamed. It needs a stored info file, so a town without one offers no rename.
+- Rename edits the file's JSON in place, so fields written by a newer version survive.
+- Only the player's own name is stored. The original name, typed or left by an empty field, is stored as no name, so the town keeps following its title.
 - Only a scenario has to be passed in when a town starts. The store holds it until the first save.
 
 **Default names.** A stable hash of the town's ID picks one of 64 invented names, the same in every language and none of them an island's. A new town gets an ID whose name no other town has, so a lost info file gets the same name back without looking at any other town.

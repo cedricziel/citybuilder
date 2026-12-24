@@ -78,6 +78,9 @@ public protocol SaveStoreFacade: Sendable {
     func storedDetails(gameID: UUID) -> TownDetails?
     /// The town's details, read from its save if need be: call it off the main actor.
     func readTown(gameID: UUID) -> TownReading
+    /// The player's own name for a town, nil for its original one. The save
+    /// is left as it is.
+    func renameTown(gameID: UUID, to name: String?) throws
     /// The details of a town just loaded, taken from `world` if none are
     /// stored, so its save isn't read twice.
     func loadedDetails(gameID: UUID, world: World) -> TownDetails?
@@ -93,6 +96,9 @@ public extension SaveStoreFacade {
     func newTownID() -> UUID {
         UUID()
     }
+
+    /// For a store that names no towns.
+    func renameTown(gameID _: UUID, to _: String?) throws {}
 
     func loadedDetails(gameID _: UUID, world: World) -> TownDetails? {
         TownDetails(world: world)
@@ -171,8 +177,10 @@ public final class TitleScreenViewModel {
     public private(set) var mostRecentSave: SaveSummary?
     /// "Saltmere · 1206" under Continue; nil until the town is read.
     var continueTown: String?
-    /// Your Towns is worth a button once there are two saves.
+    /// From the first save on: a single town can be renamed there too.
     private(set) var offersSavedTowns = false
+    /// Continue offers the newest town; this says whether there are more.
+    private(set) var hasOtherTowns = false
     /// The Your Towns sheet while it shows.
     var savedTowns: SavedTownsModel?
     public var presentingNewGameDialog: Bool = false
@@ -286,7 +294,9 @@ public final class TitleScreenViewModel {
     /// the title screen, so a freshly-written save shows up.
     public func refreshMostRecentSave() {
         mostRecentSave = (try? saveStore.mostRecentSave()) ?? nil
-        offersSavedTowns = ((try? saveStore.listSaves().count) ?? 0) >= 2
+        let towns = (try? saveStore.listSaves().count) ?? 0
+        offersSavedTowns = towns >= 1
+        hasOtherTowns = towns >= 2
         continueTown = cachedContinueTown()
     }
 
@@ -317,7 +327,7 @@ public final class TitleScreenViewModel {
 
     /// With other towns saved, it points to them: Continue only offers the newest.
     var loadFailureMessage: String {
-        GameText.string(offersSavedTowns ? "title.loadFailedOtherTowns" : "title.loadFailed")
+        GameText.string(hasOtherTowns ? "title.loadFailedOtherTowns" : "title.loadFailed")
     }
 
     public func dismissLoadFailure() {
@@ -331,10 +341,10 @@ public final class TitleScreenViewModel {
         savedTowns = SavedTownsModel(
             saves: (try? saveStore.listSaves()) ?? [],
             saveStore: saveStore,
-            progress: campaignProgress
-        ) { [weak self] gameID in
-            self?.open(gameID: gameID)
-        }
+            progress: campaignProgress,
+            renamed: { [weak self] in self?.refreshContinueTown() },
+            open: { [weak self] gameID in self?.open(gameID: gameID) }
+        )
     }
 
     public func newGameRequested() {

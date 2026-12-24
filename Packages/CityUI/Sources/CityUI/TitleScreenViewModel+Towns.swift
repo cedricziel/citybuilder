@@ -17,14 +17,26 @@ extension TitleScreenViewModel {
         guard let save = mostRecentSave else { return }
         let cached = saveStore.cachedDetails(gameID: save.gameID)
         let found = cached == nil ? await readTowns([save.gameID]) : [:]
-        guard mostRecentSave == save, let details = cached ?? found[save.gameID] else { return }
+        guard mostRecentSave == save, let read = cached ?? found[save.gameID] else { return }
+        let details = latest(read, gameID: save.gameID)
         continueTown = continueText(details, gameID: save.gameID)
         guard details.isNumbered else { return }
         let unknown = ((try? saveStore.listSaves()) ?? []).map(\.gameID)
             .filter { $0 != save.gameID && saveStore.storedDetails(gameID: $0) == nil }
         let others = await readTowns(unknown)
         guard mostRecentSave == save, !others.isEmpty else { return }
-        continueTown = continueText(details, gameID: save.gameID, read: others)
+        continueTown = continueText(latest(details, gameID: save.gameID), gameID: save.gameID, read: others)
+    }
+
+    /// Asked for after every read: the town may have been renamed during it.
+    private func latest(_ read: TownDetails, gameID: UUID) -> TownDetails {
+        saveStore.storedDetails(gameID: gameID) ?? read
+    }
+
+    /// After a rename, which can change the name or the number under Continue.
+    func refreshContinueTown() {
+        guard let save = mostRecentSave, let details = saveStore.storedDetails(gameID: save.gameID) else { return }
+        continueTown = continueText(details, gameID: save.gameID)
     }
 
     private func readTowns(_ gameIDs: [UUID]) async -> [UUID: TownDetails] {
