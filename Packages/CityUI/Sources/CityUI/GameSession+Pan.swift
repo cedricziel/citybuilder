@@ -38,9 +38,4 @@ extension GameSession {
         world.camera.pan(deltaX: dCol, deltaY: dRow)
         cameraDidMove()
     }
-
-    /// Apply a pinch factor (relative to last reading) to the zoom.
-    public func handlePinch(factor: CGFloat) {
-        world.camera.multiplyZoom(by: Double(factor))
-    }
 }
