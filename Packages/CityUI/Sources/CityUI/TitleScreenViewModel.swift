@@ -335,9 +335,12 @@ public final class TitleScreenViewModel {
     func openTestTown() {
         guard offersTestTown, !isPreparingCloudSaves, let testTown else { return }
         do {
-            let world = try testTown.load()
+            var world = try testTown.load()
+            world.camera = Camera.overTown(of: world) ?? world.camera
             presentingSettings = false
             commit(world: world, isScratch: true)
+            // Nobody needs a guide in a test town, and its card would squeeze the reading.
+            committedSession?.hideFirstSteps()
         } catch {
             Self.logger.error("Failed to load the test town: \(String(describing: error), privacy: .public)")
         }

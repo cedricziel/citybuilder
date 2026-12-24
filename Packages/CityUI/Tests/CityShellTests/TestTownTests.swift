@@ -1,4 +1,5 @@
 import CityPersistence
+import CityRender2D
 import Foundation
 import Testing
 @testable import CityCore
@@ -103,6 +104,35 @@ struct TestTownTests {
         #expect(title.mostRecentSave == continued)
         #expect(try hub.titleStore.listSaves() == towns)
         #expect(title.offersSavedTowns)
+    }
+
+    @Test(
+        "scenario: The test town opens on its buildings",
+        arguments: [CGSize(width: 402, height: 874), CGSize(width: 375, height: 667)] // iPhone 17 and SE
+    )
+    func opensOnItsBuildings(screen: CGSize) async throws {
+        let hub = AutosaveHub(store: SaveStore(baseDirectory: directory), terminationNotification: nil)
+        let title = TitleScreenViewModel(
+            saveStore: hub.titleStore, sessionFactory: hub.sessionFactory { GameSession(world: $0) }
+        )
+        title.testTown = hub.testTown
+        await title.checkTestTown()
+        title.openTestTown()
+        let session = try #require(title.committedSession)
+        play(session, ticks: 1)
+
+        let camera = session.world.camera
+        let centre = IsoMath.screenPoint(forTileFractionalX: camera.centerX, fractionalY: camera.centerY)
+        let built = session.world.buildings.values.filter { $0.owner == .player && $0.kind != .road }
+        // Clear of the top row and the build controls, 100 points each.
+        let inView = built.count { building in
+            let point = IsoMath.screenPoint(forTile: building.anchor)
+            return abs(point.x - centre.x) * camera.zoom <= screen.width / 2
+                && abs(point.y - centre.y) * camera.zoom <= screen.height / 2 - 100
+        }
+        // Half: the reading then times the town being drawn, not the forest around it.
+        #expect(inView * 2 >= built.count, "\(inView) of \(built.count) in view")
+        #expect(session.firstStepsGuide == nil)
     }
 
     @Test("a town started after the test town saves as usual")
