@@ -131,6 +131,16 @@
   gap: 8px;
 }
 
+/* The placement bar: along the bottom in portrait, 372px in the trailing corner in landscape. */
+.cb-game__place-bar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cb-game--rail .cb-game__place-bar > .cb-place-bar {
+  width: 372px;
+}
+
 .cb-game__placing {
   position: absolute;
   left: 50%;

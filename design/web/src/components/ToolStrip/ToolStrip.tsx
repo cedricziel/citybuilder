@@ -27,7 +27,8 @@ export interface ToolStripProps {
 /**
  * The armed tool along the bottom of the screen: its sprite, name and
  * price, what to do, the materials it takes and a cancel cross, on a 12pt
- * glass strip. The rejection banner sits right above it.
+ * glass strip. The rejection banner sits right above it. On iPhone the
+ * `PlacementBar` takes its place while a building waits for confirmation.
  */
 export function ToolStrip({ tool, art, cost, hint, materials = [], onCancel }: ToolStripProps) {
   return (
