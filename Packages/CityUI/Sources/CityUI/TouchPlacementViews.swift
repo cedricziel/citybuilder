@@ -9,7 +9,6 @@ import SwiftUI
 extension CityRootView {
     /// The nudge arrows and checkmark. A sibling of the world view inside
     /// the root `ZStack` so both share the full-screen coordinate space.
-    @ViewBuilder
     var touchPlacementHUD: some View {
         #if os(iOS)
         PlacementHUDOverlay(session: session)
@@ -36,10 +35,9 @@ extension CityRootView {
 
 extension View {
     /// Attaches the tile menu dialog and the first-run hint on iOS.
-    @ViewBuilder
-    func touchPlacementDialogs(session: GameSession) -> some View {
+    func touchPlacementDialogs(session: GameSession, isTrayOpen: Bool, hintInset: CGFloat) -> some View {
         #if os(iOS)
-        modifier(TouchPlacementDialogs(session: session))
+        modifier(TouchPlacementDialogs(session: session, isTrayOpen: isTrayOpen, hintInset: hintInset))
         #else
         self
         #endif
@@ -49,12 +47,16 @@ extension View {
 #if os(iOS)
 private struct TouchPlacementDialogs: ViewModifier {
     let session: GameSession
+    let isTrayOpen: Bool
+    let hintInset: CGFloat
     private let coachmarks: CoachmarkStore
     @State private var hintVisible: Bool
 
-    init(session: GameSession) {
+    init(session: GameSession, isTrayOpen: Bool, hintInset: CGFloat) {
         let coachmarks = CoachmarkStore()
         self.session = session
+        self.isTrayOpen = isTrayOpen
+        self.hintInset = hintInset
         self.coachmarks = coachmarks
         _hintVisible = State(initialValue: coachmarks.shouldShowTouchPlacementHint)
     }
@@ -75,12 +77,16 @@ private struct TouchPlacementDialogs: ViewModifier {
                 }
             }
             .onAppear { session.showPinchZoomHintIfNew(using: coachmarks) }
+            .onChange(of: isTrayOpen) { _, isOpen in
+                if coachmarks.noteBuildTray(isOpen: isOpen) { hintVisible = false }
+            }
             .overlay(alignment: .bottom) {
                 if hintVisible, session.pendingPlacement == nil {
                     CoachmarkView {
                         coachmarks.dismissTouchPlacementHint()
                         hintVisible = false
                     }
+                    .padding(.bottom, hintInset)
                 }
             }
     }
@@ -105,9 +111,11 @@ private struct CoachmarkView: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "hand.tap")
+            // A sentence, not a HUD label: it wraps, where German is too long for a narrow phone.
             Text(l10n: "touch.longPressHint")
                 .font(.callout)
-                .hudOneLine(minimumScale: 0.6)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
             Button(action: dismiss) {
                 Text(l10n: "touch.gotIt").hudOneLine()
             }
@@ -117,7 +125,6 @@ private struct CoachmarkView: View {
         .padding(12)
         .background(.thinMaterial, in: Capsule())
         .padding(.horizontal, 16)
-        .padding(.bottom, 24)
     }
 }
 
