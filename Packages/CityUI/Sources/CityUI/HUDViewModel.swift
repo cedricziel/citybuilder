@@ -20,8 +20,6 @@ public final class HUDViewModel {
     public var dateText: String = ""
     /// SF Symbol for the time of day. Spec: `platform-shells` (city life).
     public var timeOfDaySymbol: String = "sun.max.fill"
-    /// SF Symbol for the season, next to the date on a phone.
-    public var seasonSymbol: String = "camera.macro"
     /// The seasonal event warned or under way. Spec: `platform-shells` /
     /// Seasonal events show banners and a chip.
     public var eventChip: EventChip?
@@ -44,6 +42,8 @@ public final class HUDViewModel {
     var placementShowsMinimap = false
     /// When the build bar and the placement bar last changed places.
     var barsSwappedAt: Date?
+    /// When the thumb bar last changed between its resting and building items.
+    var thumbBarSwappedAt: Date?
     /// Where the placement bar's buttons were, while taps there are swallowed.
     var spotShield = BarSpotShield()
 
@@ -68,7 +68,6 @@ public final class HUDViewModel {
         population = snapshot.totalPopulation
         dateText = GameText.date(snapshot.date)
         timeOfDaySymbol = Self.symbol(for: TimeOfDay(tick: snapshot.tickCount).phase)
-        seasonSymbol = Self.symbol(for: snapshot.date.season)
         eventChip = snapshot.seasonalEvent.map { onset in
             EventChip(onset, burning: snapshot.isSeasonalEventUnderWay ? snapshot.buildings.values.count { $0.state == .burning } : nil)
         }
@@ -148,6 +147,10 @@ public final class HUDViewModel {
         isFirstStepsExpanded = false
     }
 
+    func closeStocksTray() {
+        isStocksTrayOpen = false
+    }
+
     public func toggleStocksTray() {
         isStocksTrayOpen.toggle()
         if isStocksTrayOpen { isFirstStepsExpanded = false }
@@ -187,15 +190,6 @@ public struct HUDGoodChip: Hashable, Sendable {
 }
 
 extension HUDViewModel {
-    static func symbol(for season: Season) -> String {
-        switch season {
-        case .spring: "camera.macro"
-        case .summer: "sun.max.fill"
-        case .autumn: "leaf.fill"
-        case .winter: "snowflake"
-        }
-    }
-
     static func symbol(for phase: TimeOfDay.Phase) -> String {
         switch phase {
         case .night: "moon.stars.fill"

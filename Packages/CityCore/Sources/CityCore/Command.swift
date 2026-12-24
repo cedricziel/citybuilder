@@ -29,6 +29,13 @@ public enum Command: Codable, Equatable, Sendable {
     /// Demolish the building anchored at the given tile (if any).
     case demolish(at: TileCoordinate)
 
+    /// Open a placement step: the player's placements after it are one
+    /// undo. Never saved.
+    case beginUndoStep
+
+    /// Take the offered step back, if it is still `step`. Never saved.
+    case undoPlacement(step: UInt32)
+
     /// Make `tech` the current research. Spec: `research` / Choosing
     /// research.
     case chooseResearch(Tech)
@@ -91,6 +98,15 @@ public enum Command: Codable, Equatable, Sendable {
     /// A rival sells up to the quantity of a good from its goods buffers.
     /// Spec: `rival-towns` / Rival market trades.
     case rivalMarketSell(RivalID, Good, Int)
+
+    /// Bring a good from a port on another island to the home port, with a
+    /// free ship or the one that already sails home from there. Spec:
+    /// `sea-transport` / Bring a good home.
+    case bringHome(port: EntityID, good: Good)
+
+    /// Takes a good off the port's home route again; the last one ends the
+    /// route. Spec: `sea-transport` / Take a good off a home route.
+    case leaveHomeGood(port: EntityID, good: Good)
 
     // MARK: - orders
 

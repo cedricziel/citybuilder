@@ -153,7 +153,7 @@ private func aGhostMidScreenKeepsTheControlsAroundIt(screen: Screen) {
 private let shortPhones = [phones[1], phones[3]]
 
 /// The tray and the column banner where the HUD puts them: centered in the
-/// left column, under the bar and the date chip.
+/// left column, under the bar and the event chip.
 private func columnPanels(on screen: Screen, chips: CGFloat) -> (tray: CGRect, banner: CGRect) {
     let layout = screen.layout
     let hudWidth = screen.safeArea.width - layout.margin * 2

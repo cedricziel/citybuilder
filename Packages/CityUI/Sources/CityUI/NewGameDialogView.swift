@@ -23,43 +23,52 @@ public struct NewGameDialogView: View {
     }
 
     public var body: some View {
+        // A remote cannot reach a Start button below the long form, and a TV
+        // is wide, so Apple TV shows the buttons under the title and the form
+        // in two columns. As one focus section the button row takes Up from
+        // either column.
+        #if os(tvOS)
         ScrollView {
-            content
-        }
-        .tvDefaultFocus($startFocused, true)
-    }
-
-    private var content: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text(l10n: "newGame.title")
-                .font(.title.bold())
-            // A remote cannot reach a Start button below the long form,
-            // and a TV is wide, so Apple TV shows the buttons under the
-            // title and the form in two columns. As one focus section the
-            // button row takes Up from either column.
-            #if os(tvOS)
-            actionButtons
-                .tvFocusSection()
-            HStack(alignment: .top, spacing: 60) {
-                VStack(alignment: .leading, spacing: 20) {
-                    worldSections
-                }
-                VStack(alignment: .leading, spacing: 20) {
-                    townSections
+            VStack(alignment: .leading, spacing: 20) {
+                title
+                actionButtons
+                    .tvFocusSection()
+                HStack(alignment: .top, spacing: 60) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        worldSections
+                    }
+                    VStack(alignment: .leading, spacing: 20) {
+                        townSections
+                    }
                 }
             }
-            #else
-            worldSections
-            townSections
-            actionButtons
-            #endif
+            .padding(24)
+            .frame(width: 1400)
         }
-        .padding(24)
-        #if os(tvOS)
-        .frame(width: 1400)
+        .tvDefaultFocus($startFocused, true)
         #else
+        // Start stays on screen: on a short one only the form scrolls.
+        PinnedFooterLayout {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    title
+                    worldSections
+                    townSections
+                }
+                .padding([.horizontal, .top], 24)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            actionButtons
+                .padding(.top, 20)
+                .padding([.horizontal, .bottom], 24)
+        }
         .frame(minWidth: 360, idealWidth: 440)
         #endif
+    }
+
+    private var title: some View {
+        Text(l10n: "newGame.title")
+            .font(.title.bold())
     }
 
     @ViewBuilder

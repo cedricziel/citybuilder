@@ -18,7 +18,6 @@ public struct CityRootView: View {
     @State var standingsPresented: Bool = false
     @State var routesPresented: Bool = false
     @State var pauseMenuViewModel: PauseMenuViewModel?
-    @State var buildRail = BuildRailModel()
     @AppStorage var showsMinimap: Bool
     let settingsContent: (() -> AnyView)?
     let pauseMenuConfig: PauseMenuConfig?
@@ -71,6 +70,7 @@ public struct CityRootView: View {
                     .padding(layout.margin)
                     .onChange(of: layout, initial: true) {
                         session.ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
+                        session.showsPhonePanels = layout.isPhone
                     }
                     .ordersSheet(
                         session: session,
@@ -185,7 +185,10 @@ public final class GameSession {
         self.audioEventConsumer = audioEventConsumer
         self.audioSnapshotConsumer = audioSnapshotConsumer
         routeList.commandSink = { [weak self] in self?.enqueue($0) }
-        minimap.apply(world.snapshot())
+        let snapshot = world.snapshot()
+        // The deficit hint holds the first step, so the status bar fills now.
+        hud.apply(snapshot)
+        minimap.apply(snapshot)
         minimap.camera = world.camera
         // A save in the red emits no warning on load (`deficit-hint` D2).
         if world.economy.balance < 0, !world.economy.gameOver {
@@ -202,7 +205,7 @@ public final class GameSession {
     private var tickTimer: Timer?
 
     /// The banner on screen and the tick it hides at.
-    var bannerState: (banner: SessionBanner, hidesAtTick: UInt64)?
+    var bannerState: ShownBanner?
     /// Banners waiting their turn, urgent ones ("Fire!") first.
     var bannerQueue: [QueuedBanner] = []
     /// True while a tick's events queue their banners, so the slot goes to
@@ -213,6 +216,9 @@ public final class GameSession {
     /// The deficit hint while it shows; the simulation waits for the
     /// player to dismiss it (`deficit-hint` D1).
     public internal(set) var deficitHint: SessionBanner?
+    /// Says the town was read from its backup, while the game waits for the
+    /// player to read it. It shows before the deficit hint.
+    public internal(set) var backupCard: SessionBanner?
     /// The player hid the first-hour guide, or met every step, this
     /// session (`first-hour-guidance` D2).
     var isFirstStepsDismissed = false
@@ -255,7 +261,7 @@ public final class GameSession {
     /// While `isPaused == true` the call is a no-op so the world,
     /// snapshot, and audio events stay frozen.
     public func step() {
-        guard !isPaused, deficitHint == nil, chapterCard == nil else { return }
+        guard !isPaused, !holdsForCard, chapterCard == nil else { return }
         let result = world.tick()
         noteBannerEvents(in: result.events)
         refreshFirstSteps()
@@ -315,8 +321,8 @@ public final class GameSession {
     /// a pause the game makes itself. Spec: `platform-shells` / Interface
     /// actions make a sound.
     public func togglePause() {
-        if deficitHint != nil {
-            dismissDeficitHint()
+        if holdsForCard {
+            dismissHeldCard()
         } else {
             isPaused.toggle()
         }
@@ -356,12 +362,26 @@ public final class GameSession {
     var placementDrag: PlacementDrag?
     var isArrowPan = false
 
+    /// The build controls' open drawer or tray. Session state, so the rules that close it need
+    /// no view.
+    var buildRail = BuildRailModel() {
+        didSet {
+            // The thumb bar's items change places with the tray.
+            if (oldValue.openDrawer == nil) != (buildRail.openDrawer == nil) { hud.thumbBarSwappedAt = Date() }
+        }
+    }
+
+    /// The layout is an iPhone's, where panels share one place. The root view sets it.
+    var showsPhonePanels = false
+
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
 
     public var selectedTile: TileCoordinate? {
         didSet {
-            if selectedTile != nil, ordersReplaceInspector { isOrdersPresented = false }
+            guard selectedTile != nil else { return }
+            if ordersReplaceInspector { isOrdersPresented = false }
+            giveThePlaceToTheCallout()
         }
     }
 
@@ -371,6 +391,9 @@ public final class GameSession {
             let wasUp = oldValue != nil && !isChoosingBuilding
             if pendingPlacement == nil { isChoosingBuilding = false }
             noteBarSwap(wasUp: wasUp)
+            guard (oldValue == nil) != (pendingPlacement == nil) else { return }
+            if pendingPlacement != nil { yieldToPhonePanel() }
+            holdOrShowBanners()
         }
     }
 

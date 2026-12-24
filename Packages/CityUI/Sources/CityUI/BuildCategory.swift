@@ -101,25 +101,23 @@ public struct BuildRailModel: Equatable, Sendable {
         if !keepsOpen { close() }
     }
 
-    /// A category button on iPhone: it opens the tray at the category or scrolls there, and on the
-    /// category already highlighted it closes the tray.
+    /// Build or a category button on iPhone: it opens the tray at the category, or scrolls it back
+    /// to the category's first tile. Done closes it.
     @MainActor
-    public mutating func toggleTray(_ category: BuildCategory, in session: GameSession) {
-        if openDrawer != nil, highlightedCategory(armed: session.selectedTool) == category {
-            closeTray(in: session)
-            UISounds.play(.close)
-        } else {
-            // Behind the tray, an armed Road or Demolish would act on the next map tap unseen.
-            if session.selectedTool == .demolish || session.selectedTool == .place(.road) { session.clearTool() }
-            if openDrawer == nil { UISounds.play(.open) }
-            openTray(at: category, in: session)
-        }
+    public mutating func showTray(at category: BuildCategory, in session: GameSession) {
+        // Behind the tray, an armed Road or Demolish would act on the next map tap unseen.
+        if session.selectedTool == .demolish || session.selectedTool == .place(.road) { session.clearTool() }
+        if openDrawer == nil { UISounds.play(.open) }
+        openTray(at: category, in: session)
     }
 
     @MainActor
     private mutating func openTray(at category: BuildCategory, in session: GameSession) {
         openDrawer = category
         leadingTile = BuildCategory.kinds(in: category, isHidden: session.isHidden).first
+        session.selectedTile = nil
+        session.hud.closeStocksTray()
+        session.yieldToPhonePanel()
     }
 
     /// The placement bar's picture: the tray opens over the waiting building, where it was left.
@@ -144,6 +142,8 @@ public struct BuildRailModel: Equatable, Sendable {
     public mutating func armPathTool(_ tool: BuildTool, in session: GameSession) {
         close()
         session.selectTool(tool)
+        if session.showsPhonePanels { session.hud.closeStocksTray() }
+        session.yieldToPhonePanel()
     }
 
     /// Closes the tray and drops the building it armed. A building waiting for confirmation keeps

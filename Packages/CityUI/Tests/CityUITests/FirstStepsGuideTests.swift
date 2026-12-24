@@ -253,7 +253,7 @@ func collapsedCapsuleLowersFreeArea() {
         size: size, insets: insets, layout: phone, showsMinimap: false, showsFirstSteps: true
     )
     #expect(freeWithCapsule.width == free.width)
-    #expect(freeWithCapsule.minY == free.minY + FirstStepsCardView.capsuleHeight + MinimapLayout.gap)
+    #expect(freeWithCapsule.minY == free.minY + FirstStepsCardView.capsuleTargetHeight(layout: phone) + MinimapLayout.gap)
     let capsuleColumn = MinimapLayout.trayColumnWidth(hudWidth: 800, layout: phone, showsMinimap: false, showsFirstSteps: true)
     let fullColumn = MinimapLayout.trayColumnWidth(hudWidth: 800, layout: phone, showsMinimap: false)
     #expect(fullColumn - capsuleColumn == FirstStepsCardView.trayCapsuleWidth + 8)

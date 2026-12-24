@@ -45,19 +45,20 @@ Changed: `World+StartSites.swift`, `World+Fixture.swift`, `packs/core.yaml`.
 - [x] 2.2 Implement to green: the free port sites, and the coast target and filter for the home island (design D3).
 - [x] 2.3 Implement to green: Seafaring, the ship and the colony's stock, with the amounts as content. A flood fill over water from the colony's coast finds the ship's tile.
 - [x] 2.4 Refactor under a green bar. Verify: "Every start is fair across seeds" and the starter mine site tests pass for island games too, and 1.1 is still green.
-- [ ] 2.5 Verify with `-uiTestIslandGame`: on an iPhone in portrait the camera opens on the town. Say in the PR whether the sea and the ship are in view.
+- [x] 2.5 Verify with `-uiTestIslandGame`: on an iPhone in portrait the camera opens on the town. Say in the PR whether the sea and the ship are in view.
 
 ## 3. PR 3 — Sea paths and home routes (about 450 lines)
 
 New: `SeaPath.swift`, `World+HomeRoutes.swift`. Changed: `Command.swift`, `World+Commands.swift`, `RouteValidation.swift` (share the segment test), `Systems/ShipTick.swift`, `World+Supply.swift`, `SeaTransport.swift` (the mark on a route). If it passes 500 lines, "A port gathers for its home route" becomes its own PR.
 
-- [ ] 3.1 Tests-first: translate every scenario of "Sea path between two water tiles" into failing tests. Verify: they fail.
-- [ ] 3.2 Implement to green: A* with integer costs and a fixed tie order, then pulling the path straight with the validator's segment test. Verify: a path across the 300 by 300 map takes under 5 ms in a release build.
-- [ ] 3.3 Tests-first: translate every scenario of "What a port can bring home" and "Bring a good home" into failing tests, with one that a save without the mark loads ordinary routes. Verify: they fail.
-- [ ] 3.4 Implement to green: the pure query `homeOffer(from:)`, then the command on top of it, there and back, with a second good on the same route.
-- [ ] 3.5 Tests-first, then implement to green: "A home route keeps moving". An ordinary route keeps today's code path. Verify: every existing ship and route test passes unchanged.
-- [ ] 3.6 Tests-first, then implement to green: "A port gathers for its home route", with the supply carriers that exist.
-- [ ] 3.7 Refactor under a green bar. Verify: `make test-citycore-framework-free` passes, and the determinism fixture gains one `bringHome` and is equal on macOS and Linux.
+- [x] 3.1 Tests-first: translate every scenario of "Sea path between two water tiles" into failing tests. Verify: they fail.
+- [x] 3.2 Implement to green: A* with integer costs and a fixed tie order, then pulling the path straight with the validator's segment test. Verify: a path across the 300 by 300 map takes under 5 ms in a release build.
+- [x] 3.3 Tests-first: translate every scenario of "What a port can bring home" and "Bring a good home" into failing tests, with one that a save without the mark loads ordinary routes. Verify: they fail.
+- [x] 3.4 Implement to green: the pure query `homeOffer(from:)`, then the command on top of it, there and back, with a second good on the same route.
+- [x] 3.5 Tests-first, then implement to green: "A home route keeps moving". An ordinary route keeps today's code path. Verify: every existing ship and route test passes unchanged.
+- [x] 3.6 Tests-first, then implement to green: "A port gathers for its home route", with the supply carriers that exist.
+- [x] 3.7 Refactor under a green bar. Verify: `make test-citycore-framework-free` passes, and the determinism fixture gains one `bringHome` and is equal on macOS and Linux.
+- [x] 3.8 Tests-first, then implement to green: "Ships keep to the water", for ordinary routes and returning ships too. In a PR of its own. Verify: a route that never touched land sails as before, and the determinism fixture is unchanged.
 
 ## 4. PR 4 — "Bring hops home" in the port's callout (about 400 lines)
 
@@ -65,7 +66,7 @@ Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `p
 
 - [ ] 4.1 Tests-first: translate every scenario of "Bring home from a port", "A port shows and stops its home route", "A port leads past what stands in the way", "Show me lands where a port can stand" and "A new home route is announced" into failing tests. Verify: they fail.
 - [ ] 4.2 Implement to green: the callout's model from `homeOffer(from:)`: what sails, Stop, the main button, other goods, and what stands in the way in plain text.
-- [ ] 4.3 Implement to green: the site a "Show me" leads to, as a pure query in CityCore, for a port and a shipyard.
+- [x] 4.3 Implement to green: the site a "Show me" leads to, as a pure query in CityCore, for a port and a shipyard. With it, all else the callout and its banner ask CityCore: what sails already, what the only ship is busy with, the time to the first load, and a command that takes one good off again.
 - [ ] 4.4 Implement to green: the banner with the seconds to the first load, Follow ship and Undo. Following stops at the first touch, pinch or key.
 - [ ] 4.5 Strings in English and German; `make l10n-check` passes.
 - [ ] 4.6 `design/web`: `Inspector` gets the port's states, new `RouteBanner`, both with previews. Verify: `npm run typecheck` and `npm run build` pass.
@@ -109,8 +110,10 @@ Changed: `PlayerBot+MidGame.swift` and its sweeps. It proves the balance before 
 
 - [ ] 8.1 Teach the bot two behaviours for island games: *never sails* (buys the import by hand) and *sails* (port, two gardens, home port, brewery, `bringHome`). It keeps the four tiles of the near mine site free until Mining is known, or it never gets tools.
 - [ ] 8.2 Translate "A player who never sails still advances" into a test on 5 seeds, in the slow suite.
-- [ ] 8.3 Run the pacing sweep for Easy, Normal and Hard, 10 seeds each: single island (must be equal to `main`), island game never sailing, island game sailing. Verify: the table is in the PR. On Normal, with the import held at 3, the sailing player holds on average at least 1.5 times the merchants of the one who never sails, from year 6 to 8. With the import by age, both have 40 and 60 merchants at once on every seed within 15 years. The sailing player failed the first of these on 2 of 5 seeds in the design's runs, so find out why first (design, Risks).
-- [ ] 8.4 If a line fails, change the numbers in `packs/core.yaml` in this PR, and say so in the table.
+- [ ] 8.3 Run the pacing sweep for Easy, Normal and Hard, 10 seeds each: single island (must be equal to `main`), island game never sailing, island game sailing. Verify: the table is in the PR. On Normal, with the import held at 3, the sailing player holds on average at least 1.5 times the merchants of the one who never sails, from year 6 to 8. With the import by age, both have 40 and 60 merchants at once on every seed within 15 years. The sailing player failed the first of these on 2 of 5 seeds in the design's runs, so find out why first (design, Risks). If the first-luxury rule holds the sailor back, change the rule, not the gate.
+- [ ] 8.4 Check on every seed that the sailing player is never worse off than the one who only buys: no gate opens later by more than a year, and the average of merchants from year 6 to 8 is no lower. Verify: a test in the slow suite.
+- [ ] 8.5 Report the market taps a minute at 1× of the player who only buys, for each age, with the buttons the market has. If 24 a season is a chore, propose a standing order for the import, not a smaller amount.
+- [ ] 8.6 If a line fails, change the numbers in `packs/core.yaml` in this PR, and say so in the table.
 
 ## 9. PR 9 — New Game offers Islands (about 120 lines)
 

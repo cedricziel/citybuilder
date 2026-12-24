@@ -20,8 +20,27 @@
   height: 40px;
 }
 
+/* The phone's row: figures spread over its width, the island's name shortening first. */
 .cb-status-pill--phone {
+  justify-content: space-between;
   gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  min-width: 0;
+}
+
+.cb-status-pill--phone .cb-status-pill__island-name {
+  display: flex;
+  min-width: 0;
+}
+
+.cb-status-pill--phone .cb-status-pill__island-name > .cb-status-pill__stat {
+  min-width: 0;
+}
+
+.cb-status-pill--phone .cb-status-pill__island-name .cb-status-pill__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cb-status-pill__date {
@@ -141,8 +160,4 @@
   font-weight: 700;
   color: var(--cb-label);
   background: rgba(120, 120, 128, 0.28);
-}
-
-.cb-speed__segment--cycle {
-  color: var(--cb-label);
 }

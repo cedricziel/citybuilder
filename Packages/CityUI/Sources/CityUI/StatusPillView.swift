@@ -50,17 +50,20 @@ extension View {
     }
 }
 
-/// Date, money, population, island and speed in one capsule. Spec:
-/// `platform-shells` / Status pill and stocks tray.
+/// Date, money, population, island and speed in one capsule; on iPhone a row without
+/// controls. Spec: `platform-shells` / Status pill and stocks tray, Top row on iPhone.
 struct StatusPillView: View {
     let hud: HUDViewModel
     let session: GameSession
     let layout: HUDLayout
     let onTogglePause: () -> Void
+    @Environment(\.dynamicTypeSize) var typeSize
     private let labels = LayoutDecisions.decisions(for: .compact).labels
 
     var body: some View {
-        if layout.idiom == .pad {
+        if layout.isPhone {
+            phoneRow
+        } else if layout.idiom == .pad {
             // A tight bar keeps the island's name readable: the date gives up its words first.
             ViewThatFits(in: .horizontal) {
                 capsule(showsDateText: true)
@@ -73,7 +76,7 @@ struct StatusPillView: View {
 
     private func capsule(showsDateText: Bool) -> some View {
         HStack(spacing: spacing) {
-            if layout.showsDate, !hud.dateText.isEmpty {
+            if !hud.dateText.isEmpty {
                 date(showsText: showsDateText)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -114,11 +117,7 @@ struct StatusPillView: View {
 
     /// The iPad's is a little tighter than the Mac's, so that the bar fits an iPad mini.
     private var spacing: CGFloat {
-        switch layout.idiom {
-        case .phone: 8
-        case .pad: 14
-        case .mac, .tv: 18
-        }
+        layout.idiom == .pad ? 14 : 18
     }
 
     /// On a full iPad bar the caption gives way to a symbol, as the date's words do; the figure never does.
@@ -149,14 +148,14 @@ struct StatusPillView: View {
             .foregroundStyle(.secondary)
     }
 
-    private func stat(_ label: String, _ value: Text) -> some View {
-        stat(value) { Self.caption(label) }
+    func stat(_ label: String, _ value: Text, valueSize: CGFloat = 15) -> some View {
+        stat(value, valueSize: valueSize) { Self.caption(label) }
     }
 
-    private func stat(_ value: some View, @ViewBuilder caption: () -> some View) -> some View {
+    private func stat(_ value: some View, valueSize: CGFloat = 15, @ViewBuilder caption: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             caption()
-            value.font(.system(size: 15, weight: .semibold))
+            value.font(.system(size: valueSize, weight: .semibold))
         }
         .lineLimit(labels.statValueLineLimit)
         .minimumScaleFactor(labels.minimumScaleFactor)
@@ -176,7 +175,7 @@ struct StatusPillView: View {
     }
 
     private func islandButton(_ name: String) -> some View {
-        Button(action: hud.toggleStocksTray) {
+        Button(action: session.toggleStocks) {
             HStack(spacing: 6) {
                 islandName(name)
                 Image(systemName: "chevron.down")
@@ -195,23 +194,8 @@ struct StatusPillView: View {
     }
 }
 
-/// The top bar where the menus fold into More: the pill at the left, More at the right.
-/// The pill is offered what More leaves, so its labels shrink and More stays on screen.
-struct FoldedTopBar<Pill: View, More: View>: View {
-    let pill: Pill
-    let more: More
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            pill
-            Spacer(minLength: 0)
-            more
-        }
-    }
-}
-
-/// Pause plus 1×, 2× and 3×; a single cycling button on a phone. Choosing
-/// a speed resumes. Spec: `platform-shells` / Game speed.
+/// Pause plus 1×, 2× and 3×. Choosing a speed resumes. The iPhone has its own on the thumb bar.
+/// Spec: `platform-shells` / Game speed.
 struct SpeedControlView: View {
     let session: GameSession
     let layout: HUDLayout
@@ -238,21 +222,17 @@ struct SpeedControlView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(session.isPaused ? GameText.string("pause.resume") : GameText.string("commands.pause"))
             .pauseHotkeys()
-            if layout.usesSpeedCycleButton {
-                segment(session.speed.label, isOn: false, action: session.stepSpeed)
-                    .accessibilityLabel(GameText.string("a11y.speed", session.speed.label))
-            } else {
-                ForEach(GameSpeed.allCases, id: \.self) { speed in
-                    segment(speed.label, isOn: !session.isPaused && session.speed == speed) {
-                        session.choose(speed: speed)
-                    }
-                    .accessibilityLabel(GameText.string("a11y.speed", speed.label))
-                    .accessibilityAddTraits(session.speed == speed ? .isSelected : [])
+            ForEach(GameSpeed.allCases, id: \.self) { speed in
+                segment(speed.label, isOn: !session.isPaused && session.speed == speed) {
+                    session.choose(speed: speed)
                 }
+                .accessibilityLabel(GameText.string("a11y.speed", speed.label))
+                .accessibilityAddTraits(session.speed == speed ? .isSelected : [])
             }
         }
         .padding(3)
         .frame(height: height)
+        .fixedSize(horizontal: true, vertical: false)
         .background(.thinMaterial, in: Capsule())
     }
 
@@ -260,7 +240,7 @@ struct SpeedControlView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13, weight: isOn ? .bold : .semibold, design: .monospaced))
-                .foregroundStyle(isOn || layout.usesSpeedCycleButton ? Color.primary : Color.secondary)
+                .foregroundStyle(isOn ? Color.primary : Color.secondary)
                 .padding(.horizontal, 8)
                 .frame(minWidth: buttonSize, minHeight: buttonSize)
                 .background(isOn ? HUDMetrics.fill : Color.clear, in: Capsule())

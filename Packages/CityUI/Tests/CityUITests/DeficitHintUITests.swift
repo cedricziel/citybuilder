@@ -108,3 +108,20 @@ func scenarioDeficitHintShowsOnce() {
     session.noteBannerEvents(in: [.bankruptcyWarning(deficitTicks: 1)])
     #expect(!showsDeficitHint(session))
 }
+
+@MainActor
+@Test("a town loaded in debt fills the status bar behind the hint")
+func townLoadedInDebtFillsTheStatusBar() {
+    var world = World.newGame()
+    var residents = HousePopulation()
+    residents.population = 7
+    world.populations[EntityID(raw: world.nextEntityRaw)] = residents
+    world.economy.balance = -40
+
+    let session = GameSession(world: world)
+
+    #expect(session.deficitHint != nil)
+    #expect(session.hud.money == -40)
+    #expect(session.hud.population == 7)
+    #expect(session.hud.currentIsland != nil)
+}

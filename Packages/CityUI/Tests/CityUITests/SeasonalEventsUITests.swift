@@ -245,8 +245,8 @@ func glyphOnlyChipKeepsTheRowShort() {
     let phone = HUDLayout.make(size: CGSize(width: 320, height: 568), idiom: .phone)
     let chip = EventChip(SeasonalEventOnset(event: .fire, season: .summer), burning: 0)
     let label = NSHostingController(rootView: EventChipLabel(chip: chip, layout: phone))
-    #expect(label.sizeThatFits(in: CGSize(width: 78, height: 100)).height == DateChipLayout.height)
-    #expect(DateChipLayout.height + 2 * EventChipLayout.tapOutset(layout: phone) == EventChipLayout.minimumTapSide)
+    #expect(label.sizeThatFits(in: CGSize(width: 78, height: 100)).height == EventChipLayout.chipHeight)
+    #expect(EventChipLayout.chipHeight + 2 * EventChipLayout.tapOutset(layout: phone) == EventChipLayout.minimumTapSide)
 }
 #endif
 
@@ -255,7 +255,7 @@ func chipOnAppleTV() {
     let tv = HUDLayout.make(size: CGSize(width: 1920, height: 1080), idiom: .tv)
     let phone = HUDLayout.make(size: CGSize(width: 402, height: 874), idiom: .phone)
     #expect(EventChipLayout.height(layout: tv) == tv.controlHeight)
-    #expect(EventChipLayout.height(layout: phone) == DateChipLayout.height)
+    #expect(EventChipLayout.height(layout: phone) == EventChipLayout.chipHeight)
 }
 
 // MARK: - Festival

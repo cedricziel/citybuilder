@@ -14,6 +14,7 @@ extension World {
         spawnSupplyCarriers(consumers: consumers, events: &events)
         spawnRestockCarriers(service: service, events: &events)
         spawnExportCarriers(tileToIsland: tileToIsland, events: &events)
+        spawnHomeRouteCarriers(service: service, events: &events)
         runPorterSystem(service: service, events: &events)
     }
 

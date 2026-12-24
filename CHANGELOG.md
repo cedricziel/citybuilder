@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.16](https://github.com/cedricziel/citybuilder/compare/v0.2.15...v0.2.16) (2026-12-24)
+
+
+### Features
+
+* **cityrender2d:** report the end of a finger's drag ([53f6c0f](https://github.com/cedricziel/citybuilder/commit/53f6c0f8b6a363f92cfeebe406438bd5a5235e0b))
+* **cityui:** change the building from the placement bar ([a874b87](https://github.com/cedricziel/citybuilder/commit/a874b871908d28c1de052aeb7ea8b76d8fbcb434))
+
+
+### Bug Fixes
+
+* **cityui:** ask before a demolish drag removes roads on iPhone ([38faec8](https://github.com/cedricziel/citybuilder/commit/38faec8a36e58809c11ac68e07ad576c97a6e49c))
+* **cityui:** ask before a demolish drag removes roads on iPhone ([aed5008](https://github.com/cedricziel/citybuilder/commit/aed5008433882df85142208a9f4753c2bfff5fdf))
+* **cityui:** make counted nouns agree in German and English ([8489422](https://github.com/cedricziel/citybuilder/commit/8489422a27f4cb5be06ab93bbb09d290eed9c002))
+* **cityui:** make counted nouns agree in German and English ([1e20148](https://github.com/cedricziel/citybuilder/commit/1e20148a27ca4eb514677502998e05f252fb37cb))
+* **cityui:** put Road and Demolish away when the iPhone's tray opens ([c13d5a1](https://github.com/cedricziel/citybuilder/commit/c13d5a19bb04c3155b93951ed311cf08d54a3456))
+* **cityui:** put Road and Demolish away when the iPhone's tray opens ([d9ccc21](https://github.com/cedricziel/citybuilder/commit/d9ccc2189a915591cecb92cd6e24c343cef05d8e))
+* **cityui:** show a hidden building when the bar returns from the tray ([9722274](https://github.com/cedricziel/citybuilder/commit/972227468b7b5a2f447ae742543ff647a69af341))
+* **core:** pay for a port from the island it stands on ([e56d969](https://github.com/cedricziel/citybuilder/commit/e56d969f36ffc81c740530a1e5969705d00c8fa2))
+* **core:** pay for a port from the island it stands on ([e76ba22](https://github.com/cedricziel/citybuilder/commit/e76ba22decacfe3fee12f99fa51c04edfc8dcf7a))
+
 ## [0.2.15](https://github.com/cedricziel/citybuilder/compare/v0.2.14...v0.2.15) (2026-12-24)
 
 

@@ -3,9 +3,9 @@ import { WorldBackdrop, defaultIsland, defaultTown, type AreaOfEffect, type Plac
 import type { HUDFrameProps } from "../HUDFrame/HUDFrame";
 import { HUDMenuButtons, type HUDMenuButtonsProps } from "../HUDButton/HUDButton";
 import { StatusPill, type GameSpeed } from "../StatusPill/StatusPill";
-import { DateChip, seasonOf } from "../DateChip/DateChip";
 import { StocksTray } from "../StocksTray/StocksTray";
 import { BuildRail, type BuildRailItem } from "../BuildRail/BuildRail";
+import { ThumbBar, type ThumbBarItem } from "../ThumbBar/ThumbBar";
 import { BuildDrawer, type BuildDrawerProps } from "../BuildDrawer/BuildDrawer";
 import { BuildTray, trayCategory, trayTileWidth, type BuildTrayProps } from "../BuildTray/BuildTray";
 import { ToolStrip, type ToolStripProps } from "../ToolStrip/ToolStrip";
@@ -27,7 +27,7 @@ export interface GameScreenProps {
   height?: number;
   /**
    * `pad` (the default), `phone` or `mac`. Touch devices add the Actions
-   * button, coachmark and placement HUD; the phone narrows the rail, hides
+   * button, coachmark and placement HUD; the phone has the thumb bar, hides
    * the minimap and swaps its build controls for the placement bar while
    * `placing`; the Mac shows hotkeys. `touch` is an alias of `pad`.
    */
@@ -47,7 +47,7 @@ export interface GameScreenProps {
   menu?: HUDMenuButtonsProps;
   /** The open build drawer; it highlights its category on the rail. */
   drawer?: BuildDrawerProps;
-  /** The iPhone's build tray; the rail highlights its leading tile's category. Phone only. */
+  /** The iPhone's build tray; the thumb bar shows Done and highlights the leading tile's category. Phone only. */
   tray?: Omit<BuildTrayProps, "orientation">;
   /** The armed tool on the tool strip at the bottom. */
   tool?: ToolStripProps;
@@ -61,7 +61,7 @@ export interface GameScreenProps {
   minimap?: boolean;
   /** Inspector content (inspect mode only). */
   inspector?: InspectorProps;
-  /** Show the iOS first-run "Long-press a tile to build" hint. */
+  /** Show the iOS first-run hint. */
   coachmark?: boolean;
   /** A pending touch placement: a ghost of `art` on an empty tile, centered low on screen under the nudge HUD. */
   placing?: {
@@ -171,7 +171,17 @@ export function GameScreen({
       device={kind === "mac" ? "mac" : phone ? "phone" : "pad"}
     />
   ) : null;
-  const rail = <BuildRail placement={layout} active={active} phone={phone} hotkeys={kind === "mac"} />;
+  const rail = phone ? (
+    <ThumbBar
+      placement={layout}
+      building={!!openTray}
+      active={(active ?? (stocksOpen ? "Stocks" : undefined)) as ThumbBarItem | undefined}
+      paused={paused}
+      speed={speed}
+    />
+  ) : (
+    <BuildRail placement={layout} active={active} hotkeys={kind === "mac"} />
+  );
   const placementBar =
     bar && placing ? (
       <div className="cb-game__place-bar">
@@ -185,12 +195,10 @@ export function GameScreen({
       {tool && !drawer && (!openTray || firstSteps) && !(phone && placing) ? <ToolStrip {...tool} /> : null}
     </div>
   );
-  // The game hides the date chip when the row cannot hold it beside the first-steps capsule
-  // (`DateChipLayout` in CityUI: 112pt chip + 8pt gap + 214pt capsule, in the 8pt-margin HUD width).
-  const phoneHudWidth = width - 16;
-  const showsDateChip = phone && !!hud.date && (!firstSteps || phoneHudWidth >= 112 + 8 + 214);
-  // A phone in portrait puts the pill on the left and folds the menu buttons into More.
+  // A phone puts its row on the left. In portrait the menus fold into More; in landscape as many as fit
+  // show beside the 326pt row (`HUDMenuRow` in CityUI: 44pt buttons, 8pt apart, after the 56pt rail).
   const folds = phone && layout === "dock";
+  const places = phone && !folds ? Math.floor((width - 16 - 64 - 326) / 52) : undefined;
   // On an iPad the menus take a second row where even the smallest pill cannot sit beside them
   // (`PadTopBar` in CityUI).
   const topRef = useRef<HTMLDivElement>(null);
@@ -214,7 +222,7 @@ export function GameScreen({
     <WorldBackdrop width={width} height={height} {...worldProps}>
       <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""} ${stacked ? "cb-game--stacked" : ""} ${openTray ? "cb-game--tray" : ""}`}>
         <div className="cb-game__top" ref={topRef}>
-          {folds ? null : <span className="cb-game__top-side" />}
+          {phone ? null : <span className="cb-game__top-side" />}
           <StatusPill
             date={hud.date}
             timeOfDay={hud.timeOfDay}
@@ -227,16 +235,11 @@ export function GameScreen({
             device={kind}
           />
           <span className="cb-game__top-side cb-game__top-side--end">
-            <HUDMenuButtons minimap={showsMinimap ? "shown" : "hidden"} folded={folds} {...menu} />
+            <HUDMenuButtons minimap={showsMinimap ? "shown" : "hidden"} folded={folds} places={places} {...menu} />
           </span>
         </div>
         <div className="cb-game__middle">
           <div className="cb-game__center">
-            {showsDateChip ? (
-              <span className="cb-game__date">
-                <DateChip date={hud.date!} season={seasonOf(hud.date!)} />
-              </span>
-            ) : null}
             {stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={phone ? 3 : 6} /> : null}
             {banner ? <SessionBanner title={banner.title} description={banner.description} onResume={banner.onResume} /> : null}
           </div>
@@ -263,8 +266,10 @@ export function GameScreen({
             <div className="cb-game__dock">
               {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
               {drawer && !openTray ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
+              {/* The phone's strip sits above its tray, so arming a tool does not move the tray. */}
+              {phone ? bottomStack : null}
               {openTray ? <BuildTray {...openTray} orientation="row" /> : null}
-              {bottomStack}
+              {phone ? null : bottomStack}
               {rail}
             </div>
           ))}
@@ -283,7 +288,7 @@ export function GameScreen({
       ) : null}
       {touch && coachmark && !placing ? (
         <div className="cb-game__coachmark">
-          <Coachmark />
+          <Coachmark message={phone ? "Tap Build and pick a house." : undefined} />
         </div>
       ) : null}
       {children}

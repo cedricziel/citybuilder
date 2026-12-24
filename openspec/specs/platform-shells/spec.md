@@ -454,6 +454,20 @@ In Sandbox mode with the Archipelago layout, the New Game dialog SHALL show a "R
 - **WHEN** the player picks Scenario mode with Single Island selected and then selects Island Rivalry
 - **THEN** the layout is Archipelago and the layout picker is disabled
 
+### Requirement: New Game keeps Start on screen
+
+On iOS, iPadOS and macOS, the New Game dialog SHALL keep Cancel and Start on screen at any height. While the form and the buttons fit, the buttons SHALL follow the form; otherwise the form SHALL scroll and the buttons SHALL stay at the bottom edge.
+
+#### Scenario: Short screen keeps the buttons at the bottom
+
+- **WHEN** the form is taller than the dialog, as on an iPhone SE
+- **THEN** Cancel and Start sit at the bottom edge and the form scrolls above them
+
+#### Scenario: Tall screen keeps the buttons below the form
+
+- **WHEN** the form and the buttons fit in the dialog
+- **THEN** the buttons sit directly below the last section
+
 ### Requirement: Standings panel
 
 When the world has rivals, the HUD SHALL offer a standings panel listing each standing row with a colour swatch, name, population, age and wealth, with the player's row in bold. Without rivals the button SHALL be hidden.
@@ -608,13 +622,17 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 - **WHEN** the player saves "unload 10 planks" for port B and commits a route from port A to port B
 - **THEN** the `CreateRoute` command's manifest for B is `[unloadUpTo(planks, 10)]`
 
-### Requirement: Top bar on iPad
+### Requirement: Top bar on iPad and Mac
 
-On an iPad the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge, and only then shrink: the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus, the menus SHALL take a second row. Nothing in the bar may leave the screen.
+On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge, and only then shrink: the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus, the menus SHALL take a second row. Nothing in the bar may leave the screen.
 
 #### Scenario: The orders entry stays on one line
 - **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
 - **THEN** the top bar is one row high and no wider than the screen
+
+#### Scenario: The Mac orders entry stays on one line
+- **WHEN** a Mac window 900, 1200 or 1440 points wide shows the orders entry, in German or English, with $999,800 and a long island name
+- **THEN** the top bar is one row high and no wider than the window
 
 #### Scenario: A full pill keeps the population figure
 - **WHEN** an iPad mini in portrait has no room for the population's caption
@@ -698,7 +716,7 @@ While a build or demolish tool is armed, the HUD SHALL show a tool strip with th
 
 ### Requirement: Quit asks whether to save
 
-On the Mac, the pause menu's Quit SHALL ask whether to save first, offering Save and Quit, Quit Without Saving and Cancel. Save and Quit SHALL save and then quit; if the save fails the game MUST stay open and show the error. Quit Without Saving SHALL quit without saving. Cancel SHALL leave the game paused.
+On the Mac, the pause menu's Quit SHALL ask whether to save first, offering Save and Quit, Quit Without Saving and Cancel. Save and Quit SHALL save and then quit; if the save fails the game MUST stay open and say in plain words that it couldn't save and whether the town has an earlier save. Quit Without Saving SHALL quit without saving. Cancel SHALL leave the game paused.
 
 #### Scenario: Quit asks before terminating
 - **WHEN** the player chooses Quit in the pause menu
@@ -848,6 +866,7 @@ While the hint shows, the simulation SHALL be paused without opening the pause m
 
 - **WHEN** a session starts on a world whose treasury is below zero and whose game is not over
 - **THEN** the session shows the deficit hint and is paused
+- **AND** the status bar behind it shows the town's money, residents and island
 
 #### Scenario: Deficit hint shows once
 

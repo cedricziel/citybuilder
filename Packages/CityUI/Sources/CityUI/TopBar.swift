@@ -9,8 +9,8 @@ struct UnfoldedTopBar<Pill: View, Menus: View>: View {
     let menus: Menus
 
     var body: some View {
-        if idiom == .pad {
-            PadTopBar {
+        if idiom == .pad || idiom == .mac {
+            WideTopBar {
                 pill
                 menus
             }
@@ -24,11 +24,12 @@ struct UnfoldedTopBar<Pill: View, Menus: View>: View {
     }
 }
 
-/// An iPad has no room for equal halves beside the pill. The menus keep their
-/// natural width; the pill stays centred while it fits, then moves left, then
-/// shrinks. Where even the smallest pill does not fit beside them, as on an
-/// iPad mini with every button showing, the menus take a second row.
-struct PadTopBar: Layout {
+/// An iPad or a Mac window has no room for equal halves beside the pill, which
+/// would squeeze the orders entry's word. The menus keep their natural width;
+/// the pill stays centred while it fits, then moves left, then shrinks. Where
+/// even the smallest pill does not fit beside them, as on an iPad mini with
+/// every button showing, the menus take a second row.
+struct WideTopBar: Layout {
     static let spacing: CGFloat = 8
 
     /// `pill` is the size the pill takes when offered a width.

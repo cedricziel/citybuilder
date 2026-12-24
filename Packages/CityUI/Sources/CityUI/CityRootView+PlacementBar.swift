@@ -27,7 +27,7 @@ extension CityRootView {
             Spacer(minLength: 0)
             HStack(spacing: 0) {
                 Spacer(minLength: 0)
-                PlacementBarHost(session: session) { buildRail.chooseAnother(in: session) }
+                PlacementBarHost(session: session) { session.buildRail.chooseAnother(in: session) }
                     .frame(maxWidth: layout.placement == .leftRail ? PlacementBarLayout.landscapeWidth : .infinity)
                     .measuringBottomControls()
             }

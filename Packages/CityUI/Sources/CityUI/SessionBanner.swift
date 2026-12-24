@@ -26,6 +26,7 @@ extension GameSession {
     /// events show a banner, Age changes show a banner, Game-over banner
     /// and tools.
     public var banner: SessionBanner? {
+        if let backupCard { return backupCard }
         // A chapter's lost card says it instead; one card, not two.
         if isGameOver { return chapterCard == nil ? Self.gameOverBanner : nil }
         if let deficitHint { return deficitHint }
@@ -224,13 +225,35 @@ extension GameSession {
         // The player asked: it takes the slot at once, paused or not, and the
         // banner it interrupts comes back next.
         bannerQueue.removeAll { $0.banner == banner }
-        if let shown = bannerState?.banner, isBannerShowing, shown != banner {
-            bannerQueue.insert(QueuedBanner(banner: shown, isUrgent: false, expiresAtTick: nil), at: 0)
+        if bannerState?.banner != banner { requeueShownBanner() }
+        let replay = QueuedBanner(banner: banner, isUrgent: false, expiresAtTick: nil)
+        if holdsTimedBanners {
+            bannerQueue.insert(replay, at: 0)
+        } else {
+            present(replay)
         }
-        bannerState = (banner, world.tickCount + Self.bannerTicks)
     }
 
-    /// Resume, the pause control or Esc: the simulation runs again.
+    /// A card waits for the player, so no time passes.
+    var holdsForCard: Bool {
+        backupCard != nil || deficitHint != nil
+    }
+
+    /// The card that offers Resume, if one shows.
+    var heldCard: SessionBanner? {
+        backupCard ?? (isGameOver ? nil : deficitHint)
+    }
+
+    /// Resume, the pause control or Esc: the card showing goes. The
+    /// simulation runs once none is left, unless the game is paused.
+    public func dismissHeldCard() {
+        if backupCard != nil {
+            backupCard = nil
+        } else {
+            dismissDeficitHint()
+        }
+    }
+
     public func dismissDeficitHint() {
         deficitHint = nil
     }
@@ -341,58 +364,12 @@ extension GameSession {
             description: GameText.string("banner.idle.text", named, good)
         )
     }
-
-    /// A banner shows, or waits while one shows: one at a time, each once.
-    /// An urgent one ("Fire!") goes ahead of the others, and a newer urgent
-    /// one with the same title takes the place of the one waiting.
-    /// A banner that goes stale at `expiringAt` (an order offer that lapses)
-    /// is dropped if it is still waiting then.
-    func show(expiringAt expiry: UInt64? = nil, _ banner: SessionBanner, isUrgent: Bool = false) {
-        guard bannerState?.banner != banner || !isBannerShowing, !bannerQueue.contains(where: { $0.banner == banner }) else { return }
-        if isUrgent {
-            bannerQueue.removeAll { $0.isUrgent && $0.banner.title == banner.title }
-        }
-        let place = isUrgent ? bannerQueue.firstIndex { !$0.isUrgent } ?? bannerQueue.endIndex : bannerQueue.endIndex
-        bannerQueue.insert(QueuedBanner(banner: banner, isUrgent: isUrgent, expiresAtTick: expiry), at: place)
-        if bannerQueue.count > Self.bannerQueueLimit, let oldest = bannerQueue.firstIndex(where: { !$0.isUrgent }) {
-            bannerQueue.remove(at: oldest)
-        }
-        if !isQueueingTickBanners {
-            showNextBanner()
-        }
-    }
-
-    /// The next waiting banner, once the one before has hidden and the gap passed.
-    private func showNextBanner() {
-        let free = bannerState.map { world.tickCount >= $0.hidesAtTick + Self.bannerGapTicks } ?? true
-        bannerQueue.removeAll { $0.expiresAtTick.map { world.tickCount >= $0 } ?? false }
-        guard free, !bannerQueue.isEmpty else { return }
-        bannerState = (bannerQueue.removeFirst().banner, world.tickCount + Self.bannerTicks)
-    }
-
-    private var isBannerShowing: Bool {
-        bannerState.map { world.tickCount < $0.hidesAtTick } ?? false
-    }
-
-    /// A banner shows or waits, so a hint should hold back.
-    private var isBannerBusy: Bool {
-        isBannerShowing || !bannerQueue.isEmpty
-    }
 }
 
 private extension WorldEvent {
     var isIgnition: Bool {
         if case .buildingCaughtFire = self { true } else { false }
     }
-}
-
-/// A banner waiting for the slot.
-struct QueuedBanner {
-    let banner: SessionBanner
-    /// "Fire!" goes ahead of the others.
-    let isUrgent: Bool
-    /// The tick it goes stale at, such as an order offer's end; nil for never.
-    let expiresAtTick: UInt64?
 }
 
 /// Where the session banner goes. Spec: `platform-shells` / Session banners.
@@ -419,42 +396,6 @@ enum SessionBannerLayout {
     }
 }
 
-/// Parchment-coloured card announcing a history event or a new age. With
-/// `onResume` it holds the game and offers Resume (`deficit-hint` D1).
-struct SessionBannerView: View {
-    let banner: SessionBanner?
-    var onResume: (() -> Void)?
-    @FocusState private var resumeFocused: Bool
-
-    var body: some View {
-        if let banner {
-            VStack(spacing: 2) {
-                Text(banner.title)
-                    .font(.headline)
-                Text(banner.description)
-                    .font(.caption)
-                    .multilineTextAlignment(.center)
-                if let onResume {
-                    Button(GameText.string("pause.resume"), action: onResume)
-                        .buttonStyle(.borderedProminent)
-                        .tint(Parchment.edge)
-                        .padding(.top, 4)
-                        .focused($resumeFocused)
-                        .onAppear { resumeFocused = true }
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .parchmentPanel()
-            .hudChromeTypeSize()
-            .measuringHUDPanel()
-            .padding(.horizontal, 24)
-            .panelTransition(.slide(.top))
-            .accessibilityElement(children: onResume == nil ? .combine : .contain)
-        }
-    }
-}
-
 extension GameSession {
     /// A win shows the ending card in a chapter, else the win sheet; a
     /// loss shows the lost card in a chapter.
@@ -473,9 +414,10 @@ extension GameSession {
 
     /// A save that failed when leaving a chapter game, which stays open.
     func noteSaveFailure(_ error: any Error) {
+        let townIsSaved = (error as? SaveFailure)?.townIsSaved == true
         show(SessionBanner(
             title: GameText.string("banner.saveFailed.title"),
-            description: GameText.string("banner.saveFailed.text", "\(error)")
+            description: GameText.string(townIsSaved ? "banner.autosaveFailed.text" : "banner.autosaveFailed.unsavedText")
         ))
     }
 }

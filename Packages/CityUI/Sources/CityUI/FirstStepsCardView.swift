@@ -9,10 +9,17 @@ struct FirstStepsCardView: View {
     let layout: HUDLayout
     /// Holds whether the capsule is expanded and whether the stocks tray is open beside it.
     let hud: HUDViewModel
+    let onExpand: () -> Void
     let onHide: () -> Void
 
     static let width: CGFloat = 300
     static let capsuleHeight: CGFloat = 32
+
+    /// On iPhone the capsule's target is 44 points around a 36-point face.
+    static func capsuleTargetHeight(layout: HUDLayout) -> CGFloat {
+        layout.isPhone ? EventChipLayout.minimumTapSide : layout.focusableHeight(capsuleHeight)
+    }
+
     /// The capsule beside an open stocks tray: the net, then the words, drop out to fit it.
     nonisolated static let trayCapsuleWidth: CGFloat = 104
 
@@ -33,7 +40,7 @@ struct FirstStepsCardView: View {
     }
 
     private var capsule: some View {
-        Button(action: hud.expandFirstSteps) {
+        Button(action: onExpand) {
             // One line that never breaks "First / step / s": the net drops out before the count does.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
@@ -52,8 +59,10 @@ struct FirstStepsCardView: View {
             .hudOneLine(minimumScale: 0.6)
             .hudChromeTypeSize()
             .padding(.horizontal, 12)
-            .frame(minHeight: layout.focusableHeight(Self.capsuleHeight))
+            .frame(minHeight: layout.isPhone ? 36 : layout.focusableHeight(Self.capsuleHeight))
             .background(.thinMaterial, in: Capsule())
+            .frame(minHeight: Self.capsuleTargetHeight(layout: layout))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .frame(maxWidth: hud.isStocksTrayOpen ? Self.trayCapsuleWidth : nil, alignment: .trailing)

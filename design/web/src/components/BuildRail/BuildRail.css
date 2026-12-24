@@ -8,10 +8,6 @@
   width: 76px;
 }
 
-.cb-rail--rail.cb-rail--phone {
-  width: 56px;
-}
-
 .cb-rail--dock {
   flex-direction: row;
   align-items: center;
@@ -60,14 +56,6 @@
 
 .cb-rail--dock .cb-rail__item {
   width: 76px;
-}
-
-.cb-rail--dock.cb-rail--phone .cb-rail__item {
-  width: 64px;
-}
-
-.cb-rail--no-labels .cb-rail__item {
-  height: 44px;
 }
 
 /* The accent at 18% with a 1.5pt accent outline. */

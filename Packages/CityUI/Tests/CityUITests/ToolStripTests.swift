@@ -16,9 +16,22 @@ func scenarioToolStripChipsWithoutHover() throws {
     #expect(breakdown[.planks] == GhostCost(need: 1, have: 5, status: .ok))
 }
 
+@Test("scenario: the phone's hint is short beside the costs")
+func scenarioThePhonesHintIsShortBesideTheCosts() {
+    #expect(ToolStripText.hint(for: .place(.house), idiom: .phone) == "Tap, then ✓")
+    #expect(ToolStripText.hint(for: .place(.house), idiom: .pad) == "Tap to position, then tap ✓ to place")
+}
+
+@Test("scenario: the guide's warning wraps on a phone")
+func scenarioTheGuidesWarningWrapsOnAPhone() {
+    #expect(ToolStripView.captionLines(idiom: .phone) == 2)
+    for idiom in [HUDIdiom.pad, .mac, .tv] {
+        #expect(ToolStripView.captionLines(idiom: idiom) == 1)
+    }
+}
+
 @Test("scenario: tool strip hint")
 func scenarioToolStripHint() {
-    #expect(ToolStripText.hint(for: .place(.house), idiom: .phone) == "Tap to position, then tap ✓ to place")
     #expect(ToolStripText.hint(for: .demolish, idiom: .mac) == "Click a building to demolish")
     #expect(ToolStripText.hint(for: .place(.house), idiom: .mac) == "Click or drag to place house")
 }

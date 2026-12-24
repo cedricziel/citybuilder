@@ -28,7 +28,7 @@ private func tile(_ kind: BuildingKind, in session: GameSession) -> BuildTrayTil
 @MainActor
 private func houseArmed(in session: GameSession) -> BuildRailModel {
     var rail = BuildRailModel()
-    rail.toggleTray(.town, in: session)
+    rail.showTray(at: .town, in: session)
     rail.arm(.house, in: session, keepsOpen: true)
     return rail
 }
@@ -52,10 +52,10 @@ func trayListsEveryCategoryInOrder() {
 func categoryButtonJumpsToItsTiles() {
     let session = makeSession()
     var rail = BuildRailModel()
-    rail.toggleTray(.gather, in: session)
+    rail.showTray(at: .gather, in: session)
     #expect(rail.openDrawer != nil)
     #expect(rail.leadingTile == session.buildTrayTiles.first { $0.category == .gather }?.kind)
-    rail.toggleTray(.craft, in: session)
+    rail.showTray(at: .craft, in: session)
     #expect(rail.openDrawer != nil)
     #expect(rail.leadingTile == session.buildTrayTiles.first { $0.category == .craft }?.kind)
     #expect(rail.highlightedCategory(armed: session.selectedTool) == .craft)
@@ -197,8 +197,7 @@ func tileMenuLeavesNoTray() {
 func closingDropsTheTool() {
     let session = makeSession()
     var rail = houseArmed(in: session)
-    // The second tap on the highlighted category.
-    rail.toggleTray(.town, in: session)
+    rail.closeTray(in: session)
     #expect(rail.openDrawer == nil)
     #expect(session.selectedTool == .inspect)
 }
@@ -222,7 +221,7 @@ func openingTheTrayPutsRoadAndDemolishAway(tool: BuildTool) {
     let session = makeSession()
     var rail = BuildRailModel()
     rail.armPathTool(tool, in: session)
-    rail.toggleTray(.town, in: session)
+    rail.showTray(at: .town, in: session)
     #expect(rail.openDrawer == .town)
     #expect(session.selectedTool == .inspect)
     // The next map tap only looks at the tile.
@@ -311,6 +310,23 @@ func coachMarkLeavesTheBuildControlsFree(size: CGSize) {
 }
 
 @MainActor
+@Test("scenario: the highlighted category jumps back after scrolling")
+func highlightedCategoryJumpsBackAfterScrolling() {
+    let session = makeSession()
+    var rail = houseArmed(in: session)
+    let town = session.buildTrayTiles.filter { $0.category == .town }.map(\.kind)
+    rail.leadingTile = town[1]
+
+    rail.showTray(at: .town, in: session)
+    #expect(rail.openDrawer != nil)
+    #expect(rail.leadingTile == town[0])
+    #expect(session.selectedTool == .place(.house))
+
+    rail.showTray(at: .town, in: session)
+    #expect(rail.openDrawer != nil)
+}
+
+@MainActor
 @Test("scenario: opening the build tray dismisses the coach mark on iphone")
 func openingTheTrayDismissesTheCoachMark() {
     let flags = MemoryFlags()
@@ -319,7 +335,7 @@ func openingTheTrayDismissesTheCoachMark() {
     var rail = BuildRailModel()
     #expect(!store.noteBuildTray(isOpen: rail.openDrawer != nil))
     #expect(store.shouldShowTouchPlacementHint)
-    rail.toggleTray(.town, in: session)
+    rail.showTray(at: .town, in: session)
     #expect(store.noteBuildTray(isOpen: rail.openDrawer != nil))
     #expect(flags.values[CoachmarkStore.touchPlacementKey] == true)
 }
