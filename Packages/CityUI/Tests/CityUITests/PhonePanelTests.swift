@@ -190,3 +190,43 @@ func bannersShowDuringAPlacementOffThePhone() {
     session.beginPendingPlacement(kind: .house, at: site)
     #expect(session.banner == history)
 }
+
+/// A phone game with the fire warned and the first steps open.
+@MainActor
+private func warnedSession(phone: Bool = true) -> GameSession {
+    var world = World.newGame(layout: .singleIsland, seed: 0, rivals: false, seasonalEvents: true)
+    world.seasonalEvents.warned = SeasonalEventOnset(event: .fire, season: .autumn)
+    let session = GameSession(world: world)
+    session.showsPhonePanels = phone
+    session.expandFirstSteps()
+    return session
+}
+
+@MainActor
+@Test("scenario: the event chip closes the card and shows the warning")
+func eventChipClosesTheCard() {
+    let session = warnedSession()
+    session.replaySeasonalWarning(animated: false)
+    #expect(!session.hud.isFirstStepsExpanded)
+    #expect(session.banner?.title == "Dry autumn ahead")
+}
+
+@MainActor
+@Test("scenario: the touch hint waits while the first steps card is open")
+func touchHintWaitsForTheCard() {
+    let session = makeSession()
+    #expect(!session.hidesTouchHint)
+    session.expandFirstSteps()
+    #expect(session.hidesTouchHint)
+    session.hud.collapseFirstSteps()
+    #expect(!session.hidesTouchHint)
+}
+
+@MainActor
+@Test("an open card that was put away no longer holds the hint back")
+func hiddenCardDoesNotHoldTheHint() {
+    let session = makeSession()
+    session.expandFirstSteps()
+    session.hideFirstSteps()
+    #expect(!session.hidesTouchHint)
+}

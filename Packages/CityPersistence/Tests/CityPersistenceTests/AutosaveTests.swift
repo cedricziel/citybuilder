@@ -63,6 +63,11 @@ private final class ProbeWriter: FileWriter, @unchecked Sendable {
         try disk.remove(at: url)
     }
 
+    /// Checkpoint copies don't count: these tests count saves.
+    func copy(_ url: URL, to copy: URL) throws {
+        try disk.copy(url, to: copy)
+    }
+
     func exists(at url: URL) -> Bool {
         disk.exists(at: url)
     }

@@ -86,6 +86,7 @@ struct TitleSaveStore: SaveStoreFacade {
 
     func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
         let loaded = try store.loadReportingSource(gameID: gameID)
+        store.keepSessionStart(gameID: gameID, loaded: loaded)
         let backup: LoadedBackup? = switch loaded.source {
         case .save: nil
         case let .backup(writtenAt): LoadedBackup(writtenAt: writtenAt)

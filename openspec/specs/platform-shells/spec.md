@@ -373,6 +373,18 @@ The New Game dialog SHALL let the player pick one of the five ages, default to M
 - **WHEN** the player selects Industrial and starts
 - **THEN** the committed world's age is Industrial
 
+### Requirement: Notices keep their width beside First steps
+
+On an iPhone in portrait, a banner SHALL show at its normal width under the First steps card or capsule. Where the open card and the banner don't both fit above the thumb bar, the banner SHALL take the card's place while it shows. It MUST NOT cover the thumb bar. VoiceOver SHALL announce a banner when it shows.
+
+#### Scenario: A notice goes under the open card
+- **WHEN** an order offer lapses with the card open and room for both
+- **THEN** the banner shows under the card at its normal width
+
+#### Scenario: A notice takes the card's place
+- **WHEN** a banner shows on a screen too short for both
+- **THEN** the card is hidden until the banner has gone
+
 ### Requirement: Age changes show a banner
 
 When the age advances, the game screen SHALL show a banner titled "The <Age> age begins" for 60 ticks.
@@ -1100,7 +1112,7 @@ The game screen SHALL show a "First steps" guide while all of these hold: at lea
 
 A step SHALL count as met when the world meets it as it stands, so a loaded save shows the steps its world meets, and SHALL then stay met for the rest of the session. Buildings of other owners SHALL NOT count. Each step SHALL carry one line saying why it matters: farms feed residents, a house needs planks, residents pay tax, tax against upkeep decides the treasury, and the market turns surplus into cash; a line that names a gesture SHALL use the platform's verb: "Tap" on iPhone and iPad, "Click" on the Mac, "Select" on Apple TV.
 
-The guide SHALL show the tax, the upkeep and the net (tax minus upkeep) of one collection as they stand, and SHALL mark the net as negative when it is below zero. The guide SHALL NOT pause the simulation or take input focus, and SHALL offer a control that hides it for the rest of the session. On a screen narrower than 600 points or shorter than 500 points the guide SHALL collapse to one line with the count of met steps and the net, which expands when activated; assistive technologies SHALL hear the collapsed line as the count and the net in words, and SHALL be able to expand and collapse it.
+The guide SHALL show the tax, the upkeep and the net (tax minus upkeep) of one collection as they stand, and SHALL mark the net as negative when it is below zero. The guide SHALL NOT pause the simulation or take input focus, and SHALL offer a control that hides it for the rest of the session. On a screen narrower than 600 points or shorter than 500 points the guide SHALL collapse to one line with the count of met steps and the net, which expands when activated; assistive technologies SHALL hear the collapsed line as the count and the net in words, and SHALL be able to expand and collapse it. The expanded guide SHALL stay on screen, scrolling where it is taller than the room under the top bar, and where the minimap sits in the bottom corner the minimap SHALL step aside until the guide collapses.
 
 #### Scenario: Guide shows on a new game
 
@@ -1176,6 +1188,16 @@ The guide SHALL show the tax, the upkeep and the net (tax minus upkeep) of one c
 
 - **WHEN** the game screen is 844 by 390 points
 - **THEN** the guide shows as its one-line form
+
+#### Scenario: Open guide scrolls on a short screen
+
+- **WHEN** the player expands the guide on a screen too short to hold it
+- **THEN** the guide ends at the bottom of the screen and every step can be scrolled into view
+
+#### Scenario: Minimap steps aside for the open guide
+
+- **WHEN** the minimap shows on an iPhone in landscape and the player expands the guide
+- **THEN** the minimap is hidden until the guide collapses, and the tool strip does not move
 
 ### Requirement: Tool strip warns while the guide shows
 
@@ -1303,7 +1325,11 @@ The inspector callout SHALL be 220 points wide on iPhone, iPad and Mac, and 520 
 
 ### Requirement: Inspector callout beside the building
 
-Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. It MUST also stay clear of the open stocks tray and a session banner wherever a part of that area below, above or beside them holds it; where none does, as with tray and banner together on a short landscape phone, they draw over it. In a free area under 260 points tall the header scrolls with the details, so the footer stays on screen. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. On iOS and iPadOS, a map tap while a town center's market shows SHALL close Details and then select as any map tap does. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
+Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. It MUST also stay clear of the open stocks tray and a session banner wherever a part of that area below, above or beside them holds it; where none does, as with tray and banner together on a short landscape phone, they draw over it. In a free area under 260 points tall the header scrolls with the details, so the footer stays on screen. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. On iOS and iPadOS, a map tap while a town center's market shows SHALL close Details and then select as any map tap does. A button in the callout that is off SHALL be drawn clearly lighter than one that works, its text still readable on the paper. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
+
+#### Scenario: A button that is off is faded
+- **WHEN** a town center holds none of a good its market buys, or the treasury can't pay for "Clear ruins" or "Commission art"
+- **THEN** the button is drawn lighter than it is while it works
 
 #### Scenario: Callout title and key lines
 - **WHEN** the player selects a peasant house with 2 of 4 residents

@@ -81,7 +81,7 @@ private struct TouchPlacementDialogs: ViewModifier {
                 if coachmarks.noteBuildTray(isOpen: isOpen) { hintVisible = false }
             }
             .overlay(alignment: .bottom) {
-                if hintVisible, session.pendingPlacement == nil {
+                if hintVisible, !session.hidesTouchHint {
                     CoachmarkView(idiom: session.panelIdiom) {
                         coachmarks.dismissTouchPlacementHint()
                         hintVisible = false

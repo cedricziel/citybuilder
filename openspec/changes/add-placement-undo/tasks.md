@@ -18,5 +18,5 @@ Board `o2-p-undo` of the phone HUD canvas, and its landscape and SE boards.
 
 ## 3. M3 — iPad and Apple TV
 
-- [ ] 3.1 The pill on iPad, after its board.
+- [x] 3.1 The pill on iPad, after its board.
 - [ ] 3.2 A tile menu row on Apple TV.

@@ -68,6 +68,7 @@ public struct CityRootView: View {
                     .padding(layout.margin)
                     .onChange(of: layout, initial: true) {
                         session.adopt(layout)
+                        session.showsUndoPill = layout.idiom.isTouch
                     }
                     .ordersSheet(
                         session: session,
