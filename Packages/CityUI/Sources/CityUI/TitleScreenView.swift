@@ -36,11 +36,14 @@ public struct TitleScreenView: View {
         viewModel.mostRecentSave == nil ? .newGame : .continueGame
     }
 
+    private var isSheetPresented: Bool {
+        viewModel.presentingNewGameDialog || viewModel.presentingSettings || viewModel.chapterSelect != nil
+            || viewModel.savedTowns != nil
+    }
+
     public var body: some View {
         ZStack {
-            TitleBackdrop(
-                active: !viewModel.presentingNewGameDialog && !viewModel.presentingSettings && viewModel.chapterSelect == nil
-            )
+            TitleBackdrop(active: !isSheetPresented)
             scrim
             menu
                 // The menu sits on a dark scrim in either appearance.
@@ -49,7 +52,7 @@ public struct TitleScreenView: View {
         .onAppear { entered = true }
         #if os(tvOS)
         // tvOS sheets are translucent; hide the title behind them.
-        .opacity(viewModel.presentingNewGameDialog || viewModel.presentingSettings || viewModel.chapterSelect != nil ? 0 : 1)
+        .opacity(isSheetPresented ? 0 : 1)
         #endif
         // Continue and New Game are disabled while iCloud is checked.
         .tvDefaultFocus($focusedButton, primaryButton, enabled: !viewModel.isPreparingCloudSaves)
@@ -110,6 +113,9 @@ public struct TitleScreenView: View {
                 #endif
             }
         }
+        .sheet(item: $viewModel.savedTowns) { model in
+            SavedTownsView(model: model) { viewModel.savedTowns = nil }
+        }
         .sheet(isPresented: $viewModel.presentingSettings) {
             if let content = settingsContent {
                 content().tvSheetWidth()
@@ -134,7 +140,15 @@ public struct TitleScreenView: View {
         .allowsHitTesting(false)
     }
 
+    /// Scrolls where the buttons don't all fit, as on an iPhone in landscape.
     private var menu: some View {
+        ViewThatFits(in: .vertical) {
+            menuColumn
+            ScrollView { menuColumn }
+        }
+    }
+
+    private var menuColumn: some View {
         // Title at the top, buttons in the lower third: the town shows between.
         VStack(spacing: 32) {
             Text(verbatim: "Citybuilder")
@@ -168,6 +182,15 @@ public struct TitleScreenView: View {
                     .accessibilityIdentifier("title.continue")
                     .menuEntrance(1, entered: entered)
                 }
+                if viewModel.offersSavedTowns {
+                    Button(GameText.string("title.yourTowns")) {
+                        viewModel.savedTownsRequested()
+                    }
+                    .titleMenuButtonStyle()
+                    .disabled(viewModel.isPreparingCloudSaves)
+                    .accessibilityIdentifier("title.yourTowns")
+                    .menuEntrance(2, entered: entered)
+                }
                 Button(GameText.string("title.newGame")) {
                     viewModel.newGameRequested()
                 }
@@ -175,7 +198,7 @@ public struct TitleScreenView: View {
                 .disabled(viewModel.isPreparingCloudSaves)
                 .focused($focusedButton, equals: .newGame)
                 .accessibilityIdentifier("title.newGame")
-                .menuEntrance(2, entered: entered)
+                .menuEntrance(3, entered: entered)
 
                 Button(GameText.string("campaigns.title")) {
                     viewModel.campaignsRequested()
@@ -183,14 +206,14 @@ public struct TitleScreenView: View {
                 .titleMenuButtonStyle()
                 .disabled(viewModel.isPreparingCloudSaves)
                 .accessibilityIdentifier("title.campaigns")
-                .menuEntrance(3, entered: entered)
+                .menuEntrance(4, entered: entered)
 
                 Button(GameText.string("common.settings")) {
                     viewModel.settingsRequested()
                 }
                 .titleMenuButtonStyle()
                 .accessibilityIdentifier("title.settings")
-                .menuEntrance(4, entered: entered)
+                .menuEntrance(5, entered: entered)
 
                 #if os(macOS)
                 Button(GameText.string("common.quit")) {
@@ -198,7 +221,7 @@ public struct TitleScreenView: View {
                 }
                 .titleMenuButtonStyle()
                 .accessibilityIdentifier("title.quit")
-                .menuEntrance(5, entered: entered)
+                .menuEntrance(6, entered: entered)
                 #endif
             }
             .padding(.bottom, 40)

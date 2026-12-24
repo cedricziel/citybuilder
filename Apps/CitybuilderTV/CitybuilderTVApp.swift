@@ -12,7 +12,6 @@ struct CitybuilderTVApp: App {
     private let saveSync: TVSaveSync
     private let campaignProgress = CampaignProgressStore.make()
     @Environment(\.scenePhase) private var scenePhase
-    private static let defaultGameID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
 
     init() {
         Language.adoptAtLaunch()
@@ -23,7 +22,7 @@ struct CitybuilderTVApp: App {
         self.audio = audio
         UISounds.sink = { [audio] sound in audio.playInterfaceSound(sound.rawValue) }
         SnapshotRendererRegistry.shared
-            .factory = { [audio] provider, tapSink, _, hoverSink, longPressSink, ghost, selection, inspecting, area, route in
+            .factory = { [audio] provider, tapSink, _, hoverSink, longPressSink, ghost, selection, inspect, area, route, demolish in
                 AnyView(
                     IsoWorldView(
                         snapshotProvider: provider,
@@ -40,7 +39,8 @@ struct CitybuilderTVApp: App {
                             return IsoWorldScene.GhostState(kind: state.kind, tile: state.tile, valid: state.valid)
                         },
                         selectionProvider: selection,
-                        inspectingProvider: inspecting,
+                        inspectingProvider: inspect,
+                        demolishingProvider: demolish,
                         areaOfEffectProvider: area,
                         routeOverlayProvider: {
                             route().map {
@@ -120,8 +120,9 @@ struct CitybuilderTVApp: App {
                     PauseMenuConfig(
                         platform: .tvOS,
                         onSaveGame: { [saveStore, saveSync, session] in
-                            try saveStore.save(session.world, gameID: Self.defaultGameID)
-                            Task { await saveSync.didSave(gameID: Self.defaultGameID) }
+                            let gameID = session.gameID
+                            try saveStore.save(session.world, gameID: gameID)
+                            Task { await saveSync.didSave(gameID: gameID) }
                         }
                     )
                 },
@@ -152,12 +153,15 @@ private struct SaveStoreFacadeAdapter: SaveStoreFacade {
     let store: SaveStore
 
     func mostRecentSave() throws -> SaveSummary? {
-        guard let meta = try store.mostRecentSave() else { return nil }
-        return SaveSummary(
-            gameID: meta.gameID,
-            writeDate: meta.writeDate,
-            displayName: meta.displayName
-        )
+        try store.mostRecentSave().map(summary)
+    }
+
+    func listSaves() throws -> [SaveSummary] {
+        try store.listSaves().map(summary)
+    }
+
+    private func summary(_ meta: SaveMetadata) -> SaveSummary {
+        SaveSummary(gameID: meta.gameID, writeDate: meta.writeDate, displayName: meta.displayName)
     }
 
     func load(gameID: UUID) throws -> World {

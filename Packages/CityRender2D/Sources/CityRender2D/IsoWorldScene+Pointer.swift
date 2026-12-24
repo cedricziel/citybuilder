@@ -75,20 +75,25 @@ extension IsoWorldScene {
     }
 
     private func dispatchTap(at sceneLocation: CGPoint) {
-        // A tap on a status icon or a building's sprite selects the building, but only with the Inspect
-        // tool: under Demolish or a place tool the tap belongs to the tile underneath.
+        // With the Inspect tool a tap on a status icon or a building's sprite selects the building.
         if inspectingProvider?() == true, let anchor = statusIconTile(at: sceneLocation) ?? buildingTile(at: sceneLocation) {
             intentSink?(.tapTile(anchor))
             return
         }
-        guard let snapshot = dataSource?.currentSnapshot(),
-              let coord = tile(forScene: sceneLocation, mapWidth: snapshot.mapWidth, mapHeight: snapshot.mapHeight)
-        else { return }
-        intentSink?(.tapTile(coord))
+        guard let snapshot = dataSource?.currentSnapshot() else { return }
+        var target = tile(forScene: sceneLocation, mapWidth: snapshot.mapWidth, mapHeight: snapshot.mapHeight)
+        // With Demolish armed, a roof over empty ground stands for its building. A road or building
+        // under the finger keeps the tap, so roads behind houses stay reachable.
+        if demolishingProvider?() == true, target.flatMap({ snapshot.occupiedTiles[$0] }) == nil {
+            target = buildingTile(at: sceneLocation) ?? target
+        }
+        if let target {
+            intentSink?(.tapTile(target))
+        }
     }
 
     /// The anchor of the frontmost standing building whose sprite covers `sceneLocation`, so a tap on a
-    /// roof selects the building rather than the tile behind it.
+    /// roof can reach the building rather than the tile behind it.
     func buildingTile(at sceneLocation: CGPoint) -> TileCoordinate? {
         guard let snapshot = dataSource?.currentSnapshot() else { return nil }
         let point = convert(sceneLocation, to: buildingLayer)
