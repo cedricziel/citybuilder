@@ -1,0 +1,91 @@
+import SwiftUI
+import Testing
+@testable import CityCore
+@testable import CityUI
+
+// The iPad's top bar. Spec: `platform-shells` / Adaptive HUD per idiom.
+
+/// iPad mini and 11-inch in portrait, and the 11-inch in landscape.
+private let pads = [CGSize(width: 744, height: 1133), CGSize(width: 834, height: 1210), CGSize(width: 1210, height: 834)]
+private struct Town {
+    let money: Int64
+    let island: String
+}
+
+private let towns = [
+    Town(money: 1000, island: "Markgrund"), Town(money: 999_800, island: "Markgrund"),
+    Town(money: 999_800, island: "Neu-Schwarzenberg-Hinterland")
+]
+
+#if canImport(AppKit)
+/// The bar with the real pill and menu row, as SwiftUI sizes it at the HUD's width.
+@MainActor
+private func barSize(_ screen: CGSize, town: Town, language: Language) -> (size: CGSize, width: CGFloat) {
+    Language.$scoped.withValue(language) {
+        let world = World.newGame(layout: .archipelago, seed: 0)
+        let session = GameSession(world: world)
+        session.hud.apply(world.snapshot())
+        session.hud.money = town.money
+        session.hud.currentIsland = IslandSummary(
+            id: 1, name: town.island, bounds: TileBoundingBox(minX: 0, minY: 0, maxX: 4, maxY: 4), stockpile: [:], capacity: [:]
+        )
+        let layout = HUDLayout.make(size: screen, idiom: .pad)
+        let root = CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() })
+        let bar = UnfoldedTopBar(
+            idiom: .pad, pill: StatusPillView(hud: session.hud, session: session, layout: layout) {},
+            menus: root.menuButtons(layout: layout)
+        )
+        let width = screen.width - layout.margin * 2 - layout.railInset
+        let size = NSHostingController(rootView: bar).sizeThatFits(in: CGSize(width: width, height: 400))
+        return (size, width)
+    }
+}
+
+@Test("scenario: the orders chip stays on one line and the menus on screen", arguments: pads, towns.indices)
+@MainActor
+private func topBarFits(screen: CGSize, town: Int) {
+    let row = HUDLayout.make(size: screen, idiom: .pad).controlHeight
+    for language in Language.shipped {
+        let bar = barSize(screen, town: towns[town], language: language)
+        #expect(bar.size.width <= bar.width, "\(language): \(bar.size.width) in \(bar.width)")
+        #expect(bar.size.height <= row, "\(language): \(bar.size.height) high")
+    }
+}
+#endif
+
+// MARK: - Where the two go
+
+private let menus = CGSize(width: 300, height: 36)
+
+/// A pill 500 wide that shrinks to 350.
+private func pill(_ offered: CGFloat?) -> CGSize {
+    CGSize(width: offered.map { min(500, max(350, $0)) } ?? 500, height: 50)
+}
+
+@Test("the pill stays centred while the menus leave room")
+private func pillCentred() {
+    let frames = PadTopBar.frames(width: 1200, menus: menus, pill: pill)
+    #expect(frames.pill == CGRect(x: 350, y: 0, width: 500, height: 50))
+    #expect(frames.menus == CGRect(x: 900, y: 0, width: 300, height: 36))
+}
+
+@Test("without room in the middle the pill moves left at full width")
+private func pillMovesLeft() {
+    let frames = PadTopBar.frames(width: 900, menus: menus, pill: pill)
+    #expect(frames.pill == CGRect(x: 92, y: 0, width: 500, height: 50))
+    #expect(frames.menus.maxX == 900)
+}
+
+@Test("only then does the pill shrink")
+private func pillShrinks() {
+    let frames = PadTopBar.frames(width: 700, menus: menus, pill: pill)
+    #expect(frames.pill == CGRect(x: 0, y: 0, width: 392, height: 50))
+    #expect(frames.menus.minX - frames.pill.maxX == PadTopBar.spacing)
+}
+
+@Test("where the smallest pill cannot sit beside them the menus take a second row")
+private func menusDrop() {
+    let frames = PadTopBar.frames(width: 620, menus: menus, pill: pill)
+    #expect(frames.pill == CGRect(x: 60, y: 0, width: 500, height: 50))
+    #expect(frames.menus == CGRect(x: 320, y: 58, width: 300, height: 36))
+}

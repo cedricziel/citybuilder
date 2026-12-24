@@ -60,16 +60,24 @@ struct StatusPillView: View {
     private let labels = LayoutDecisions.decisions(for: .compact).labels
 
     var body: some View {
-        HStack(spacing: layout.isPhone ? 8 : 18) {
+        if layout.idiom == .pad {
+            // A tight bar keeps the island's name readable: the date gives up its words first.
+            ViewThatFits(in: .horizontal) {
+                capsule(showsDateText: true)
+                capsule(showsDateText: false)
+            }
+        } else {
+            capsule(showsDateText: true)
+        }
+    }
+
+    private func capsule(showsDateText: Bool) -> some View {
+        HStack(spacing: spacing) {
             if layout.showsDate, !hud.dateText.isEmpty {
-                Label {
-                    Text(hud.dateText).font(.system(size: 12, weight: .semibold))
-                } icon: {
-                    Image(systemName: hud.timeOfDaySymbol).font(.system(size: 14))
-                }
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .accessibilityLabel(GameText.string("a11y.date", hud.dateText))
+                date(showsText: showsDateText)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .accessibilityLabel(GameText.string("a11y.date", hud.dateText))
             }
             // Money never shrinks; on a tight bar the island name gives way first.
             stat(GameText.string("hud.money"), Text(hud.formattedMoney).monospaced())
@@ -85,6 +93,29 @@ struct StatusPillView: View {
         .padding([.trailing, .vertical], 3)
         .frame(height: layout.controlHeight)
         .background(.thinMaterial, in: Capsule())
+    }
+
+    @ViewBuilder
+    private func date(showsText: Bool) -> some View {
+        let label = Label {
+            Text(hud.dateText).font(.system(size: 12, weight: .semibold))
+        } icon: {
+            Image(systemName: hud.timeOfDaySymbol).font(.system(size: 14))
+        }
+        if showsText {
+            label
+        } else {
+            label.labelStyle(.iconOnly)
+        }
+    }
+
+    /// The iPad's is a little tighter than the Mac's, so that the bar fits an iPad mini.
+    private var spacing: CGFloat {
+        switch layout.idiom {
+        case .phone: 8
+        case .pad: 16
+        case .mac, .tv: 18
+        }
     }
 
     private static func caption(_ text: String) -> some View {
