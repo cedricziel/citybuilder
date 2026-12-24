@@ -28,17 +28,24 @@ public final class EngineCuePlayer {
     /// One-shots read whole, so a busy pool node can take the next one without a restart (#264).
     private var bufferCache: [String: AVAudioPCMBuffer] = [:]
     /// Holds back repeats of one one-shot (#264).
-    private var limiter = OneShotLimiter()
+    private var limiter: OneShotLimiter
     /// Loops without an entity (music, the ambient bed), keyed by path.
     private var loopPlayers: [String: AVAudioPlayerNode] = [:]
     /// Music tracks playing once, by path.
     private var musicVoices: [String: PlayerVoice] = [:]
     /// Building loops, one voice per entity, nearest the listener.
-    private lazy var buildingLoops = EntityLoopMixer { [unowned self] dispatched in
+    private lazy var buildingLoops = EntityLoopMixer(perSound: loopsPerSound) { [unowned self] dispatched in
         self.makeVoice(for: dispatched)
     }
 
-    public init(engine: AudioEngine, bundle: Bundle = .main, oneShotPoolSize: Int = 4) {
+    private let loopsPerSound: Int?
+
+    public init(
+        engine: AudioEngine, bundle: Bundle = .main, oneShotPoolSize: Int = 4,
+        oneShotGaps: [String: TimeInterval] = [:], loopsPerSound: Int? = nil
+    ) {
+        limiter = OneShotLimiter(gaps: oneShotGaps)
+        self.loopsPerSound = loopsPerSound
         self.engine = engine
         self.bundle = bundle
         oneShots = OneShotDriver(nodes: engine.nodes)

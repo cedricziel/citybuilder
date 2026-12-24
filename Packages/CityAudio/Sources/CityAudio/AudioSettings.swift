@@ -9,6 +9,8 @@ import Foundation
 /// adds iCloud key-value sync on top of the same three keys.
 public final class AudioSettings: @unchecked Sendable {
     private let defaults: UserDefaults
+    /// Called after a volume or mute is set, so the running mix follows at once.
+    var onMixChange: (() -> Void)?
 
     /// Storage keys — kept here so `icloud-sync` can use the same names
     /// when wiring the CloudKit KV-store mirror.
@@ -49,7 +51,10 @@ public final class AudioSettings: @unchecked Sendable {
             }
             return defaults.float(forKey: Key.musicVolume)
         }
-        set { defaults.set(newValue, forKey: Key.musicVolume) }
+        set {
+            defaults.set(newValue, forKey: Key.musicVolume)
+            onMixChange?()
+        }
     }
 
     public var sfxVolume: Float {
@@ -59,12 +64,18 @@ public final class AudioSettings: @unchecked Sendable {
             }
             return defaults.float(forKey: Key.sfxVolume)
         }
-        set { defaults.set(newValue, forKey: Key.sfxVolume) }
+        set {
+            defaults.set(newValue, forKey: Key.sfxVolume)
+            onMixChange?()
+        }
     }
 
     public var isMuted: Bool {
         get { defaults.bool(forKey: Key.muted) }
-        set { defaults.set(newValue, forKey: Key.muted) }
+        set {
+            defaults.set(newValue, forKey: Key.muted)
+            onMixChange?()
+        }
     }
 
     /// Spatial audio toggle. When false, the engine bypasses the
