@@ -66,9 +66,10 @@ public extension World {
     /// Ticks until the ship of a home route has loaded at its port and
     /// reached home, when the load is ready. Nil for any other route.
     func ticksToNextLanding(on route: RouteID) -> Int? {
-        guard let route = routes[route], route.isHomeRoute, let ship = homeShip(of: route), let loading = route.waypoints.first
+        guard let route = routes[route], route.isHomeRoute, let ship = homeShip(of: route),
+              let home = route.waypoints.lastIndex(where: { if case .port = $0 { true } else { false } })
         else { return nil }
-        var ticks = 0, position = ship.position, hasLoaded = false
+        var ticks = 0, position = ship.position
         func sail(to target: Fixed2D) {
             let speed = max(1, Int(route.speed.raw))
             ticks += (Int(position.distance(to: target).raw) + speed - 1) / speed
@@ -77,16 +78,13 @@ public extension World {
         for stop in ship.approach {
             sail(to: Fixed2D(stop))
         }
-        for step in 0 ..< 2 * route.waypoints.count {
-            let stop = route.waypoints[(ship.waypointIdx + step) % route.waypoints.count]
-            sail(to: waypointPosition(stop))
-            if stop == loading {
-                hasLoaded = true
-            } else if hasLoaded, case .port = stop {
-                return ticks
-            }
+        // On to the port, the first stop, and from there home.
+        let count = route.waypoints.count
+        let next = ship.waypointIdx == 0 ? count : ship.waypointIdx
+        for step in next ... count + home {
+            sail(to: waypointPosition(route.waypoints[step % count]))
         }
-        return nil
+        return ticks
     }
 
     /// The home route that sails from `port`. One that is broken or has no

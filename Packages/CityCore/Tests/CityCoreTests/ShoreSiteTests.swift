@@ -108,6 +108,29 @@ struct ShoreSiteTests {
         }
     }
 
+    @Test("a ship on its way home brings the next load after another round")
+    func timeToTheNextLoad() throws {
+        var islands = TwoIslands()
+        let ship = islands.addShip()
+        islands.store(40, .hops, in: islands.colonyPort)
+        islands.bringHome(.hops)
+        let route = try #require(islands.world.homeRoute(from: islands.colonyPort)).id
+        while islands.world.ships[ship]?.cargo.isEmpty == true {
+            islands.run(1)
+        }
+        islands.store(40, .hops, in: islands.colonyPort)
+        let promised = try #require(islands.world.ticksToNextLanding(on: route))
+        var ticks = 0
+        while islands.stock(.hops, in: islands.homePort) < 41, ticks < 3000 {
+            islands.run(1)
+            ticks += 1
+        }
+        #expect(abs(ticks - promised) <= 5, "promised \(promised), took \(ticks)")
+
+        islands.world.routes[route]?.isHomeRoute = false
+        #expect(islands.world.ticksToNextLanding(on: route) == nil, "an ordinary route has no such time")
+    }
+
     @Test("scenario: taking a good off leaves the others")
     func takingAGoodOff() {
         var islands = TwoIslands()
