@@ -369,7 +369,7 @@ public struct World: Codable, Sendable, Equatable {
             for (shipID, ship) in ships {
                 guard let routeID = ship.routeID else { continue }
                 if let state = routes[routeID]?.state, !state.isBroken { continue }
-                ships[shipID]?.state = .returning
+                ships[shipID]?.turnBack()
             }
         }
         events.append(.buildingDemolished(building: id, kind: building.kind, anchor: building.anchor))

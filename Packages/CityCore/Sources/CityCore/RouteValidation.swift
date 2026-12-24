@@ -146,7 +146,7 @@ extension World {
         guard routes[id] != nil else { return }
         routes.removeValue(forKey: id)
         for (shipID, ship) in ships where ship.routeID == id {
-            ships[shipID]?.state = .returning
+            ships[shipID]?.turnBack()
         }
     }
 
