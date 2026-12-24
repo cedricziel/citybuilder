@@ -19,6 +19,7 @@ public enum PlacementRejectionText {
         case let .alreadyBuilt(kind): GameText.string("placement.alreadyBuilt", GameText.inSentence(BuildTool.place(kind).displayName))
         case .foreignIsland: GameText.string("placement.foreignIsland")
         case .closed: GameText.string("placement.closed")
+        case .wrongClimate: GameText.string("placement.wrongClimate")
         case let .insufficientMaterials(shortfall):
             GameText.string("placement.needsMore", Good.allCases.compactMap { good in
                 shortfall[good].map { GameText.string("placement.more", $0, GameText.inSentence(good.name(counting: $0))) }
@@ -26,8 +27,15 @@ public enum PlacementRejectionText {
         }
     }
 
-    /// Like `message(for:)`, naming the rival whose island it is.
+    /// Like `message(for:)`, naming the rival whose island it is, or the
+    /// island a garden grows on.
     public static func message(for rejection: PlacementRejection, in world: World) -> String {
+        // A sentence per garden, because verb and pronoun follow the crop.
+        if case let .wrongClimate(garden, refused) = rejection {
+            let island = world.island(toGrow: garden, from: refused)
+            return island.map { GameText.string("placement.wrongClimate.\(garden.rawValue)", GameText.townName($0.name)) }
+                ?? message(for: rejection)
+        }
         if case let .foreignIsland(.rival(id)) = rejection, let name = world.rival(id)?.displayName {
             return GameText.string("placement.rivalIsland", name)
         }

@@ -2,6 +2,7 @@ import CityCore
 import CityPersistence
 import CityUI
 import Foundation
+import os
 import SwiftUI
 #if os(iOS)
 import UIKit
@@ -13,6 +14,8 @@ import UIKit
 /// `persistence-save-load` / Autosave.
 @MainActor
 public final class AutosaveHub {
+    private static let logger = Logger(subsystem: "com.cedricziel.citybuilder", category: "AutosaveHub")
+
     private let store: SaveStore
     private let isEnabled: Bool
     private let didSave: @MainActor (UUID) -> Void
@@ -129,10 +132,15 @@ public final class AutosaveHub {
     /// The player saves by hand. A scratch game has nothing to save.
     public func save(_ session: GameSession) throws {
         guard !session.isScratch else { return }
-        if let coordinator {
-            try coordinator.save(session.world, gameID: session.gameID)
-        } else {
-            try store.save(session.world, gameID: session.gameID)
+        do {
+            if let coordinator {
+                try coordinator.save(session.world, gameID: session.gameID)
+            } else {
+                try store.save(session.world, gameID: session.gameID)
+            }
+        } catch {
+            Self.logger.error("save failed: \(error)")
+            throw SaveFailure(townIsSaved: store.exists(gameID: session.gameID), underlying: error)
         }
         session.noteSaveSucceeded()
         didSave(session.gameID)

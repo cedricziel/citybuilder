@@ -297,6 +297,23 @@ struct FailedAutosaveTests {
         return town.banner
     }
 
+    @Test("a failed save by hand says whether the town has an earlier save", arguments: [true, false])
+    func failedSaveByHand(savedBefore: Bool) throws {
+        let app = App(directory)
+        let town = try newGame(app.title(), seed: 0)
+        play(town, ticks: 30)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        if savedBefore {
+            try app.hub.save(town)
+        }
+        try setPermissions(0o500)
+        defer { try? setPermissions(0o755) }
+
+        let failure = #expect(throws: SaveFailure.self) { try app.hub.save(town) }
+
+        #expect(failure?.townIsSaved == savedBefore)
+    }
+
     @Test("after a save that works, the next failed autosave is announced again", arguments: [true, false])
     func announcedAgain(savedByHand: Bool) throws {
         let app = App(directory)

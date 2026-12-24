@@ -184,20 +184,16 @@ struct ScenarioWonView: View {
 }
 
 extension CityRootView {
-    @ViewBuilder
     var goalsButton: some View {
-        if !session.world.goals.isEmpty {
-            Button {
-                goalsPresented = true
-            } label: {
-                Image(systemName: "flag.checkered")
-                    .hudIconFont()
-                    .padding(8)
-                    .background(.thinMaterial, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(GameText.string("goals.title"))
+        Button {
+            goalsPresented = true
+        } label: {
+            Image(systemName: "flag.checkered")
+                .hudIconFont()
+                .hudRoundButtonFace()
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(GameText.string("goals.title"))
     }
 }
 

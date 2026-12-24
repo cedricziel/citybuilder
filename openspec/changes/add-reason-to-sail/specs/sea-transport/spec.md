@@ -1,3 +1,30 @@
+## MODIFIED Requirements
+
+### Requirement: Ship state machine
+A ship SHALL be in exactly one of four states: `.idle`, `.sailing`, `.docked`, `.returning`. Allowed transitions:
+- `.idle → .sailing` when assigned a valid `.active` route.
+- `.sailing → .docked` on arrival at a `.port` waypoint.
+- `.docked → .sailing` when manifest execution at that port completes (all actions applied OR `dockTimeout` elapsed).
+- `.sailing → .returning` when the route transitions to `.broken` or the next-waypoint port is removed.
+- `.returning → .idle` on arrival at the nearest port that water leads to, or at once, where the ship is, when there is none.
+- `.sailing → .idle` when no water leads to the ship's next waypoint. Its `routeID` is cleared.
+
+#### Scenario: Idle ship transitions to sailing on route assignment
+- **WHEN** an `.idle` ship is assigned to a route whose `validate(route:)` returns `.valid`
+- **THEN** within one tick the ship's state is `.sailing` and `waypointIdx` is set to the first sea or port waypoint after the ship's current position
+
+#### Scenario: Sailing ship docks on arrival at port waypoint
+- **WHEN** a `.sailing` ship moves within arrival epsilon of a `.port` waypoint
+- **THEN** within one tick the ship's state becomes `.docked`
+
+#### Scenario: Broken route triggers returning state
+- **WHEN** the route a `.sailing` ship is following transitions to `.broken`
+- **THEN** within one tick the ship's state becomes `.returning`
+
+#### Scenario: Returning ship becomes idle on reaching a port
+- **WHEN** a `.returning` ship arrives within arrival epsilon of the port it heads for
+- **THEN** within one tick the ship's state becomes `.idle` and its `routeID` is cleared
+
 ## ADDED Requirements
 
 ### Requirement: Sea path between two water tiles
@@ -18,6 +45,25 @@ The simulation SHALL find a path over water between two water tiles as a list of
 #### Scenario: The same path every time
 - **WHEN** the same path is asked for twice, in two worlds made from the same seed
 - **THEN** both lists are equal
+
+### Requirement: Ships keep to the water
+A ship SHALL NOT cross land on any route, on the way to its route, between a route's last and first stop, or on its way back from a route that ended. When the straight line to its next target crosses land, it SHALL sail a sea path there instead. When that line is clear, it SHALL sail as before. The nearest port for a returning ship SHALL be the one with the shortest straight line among those that water leads to, ties by lower ID. The stops still to pass SHALL persist with the save. A ship that a save places over land SHALL leave it by the nearest water tile.
+
+#### Scenario: A returning ship sails around an island
+- **WHEN** a ship's route ends while an island lies between the ship and the only port
+- **THEN** the ship is on a water tile at every tick until it reaches that port and is idle
+
+#### Scenario: A ship joins an ordinary route around an island
+- **WHEN** a ship that lies behind an island is assigned to an ordinary route
+- **THEN** it is on a water tile at every tick on the way to the first stop, and on the way from the last stop back to the first
+
+#### Scenario: No water leads to a port
+- **WHEN** a returning ship lies on a lake without a port
+- **THEN** it becomes idle where it is
+
+#### Scenario: Stop and bring home again over land
+- **WHEN** a save places a returning ship over an island, and `bringHome` is applied
+- **THEN** the ship counts as free, leaves the land by the nearest water tile and sails to the port
 
 ### Requirement: What a port can bring home
 For an operational port of the player on an island other than home, the simulation SHALL say which goods it can bring home, how many units of each wait, and what stands in the way. **Home** is the player's island under the map's centre tile. The goods SHALL be those that wait, or that an operational building of the player makes on the port's island, in this order: the player's culture's raw luxury, its finished luxury, then the others by units waiting, ties by catalog order. A unit **waits** when it lies in the port, or in another goods buffer of the player, ports left out, whose road network reaches the port, beyond what a hub keeps there for the houses it serves. The home port SHALL be the operational player port on home with the shortest sea path, ties by lower ID. What stands in the way SHALL be the first of: no port at home, no sea path, no free ship. A free ship is a player ship that is idle without a route, or on its way back from a route that ended, and from which a sea path leads to the port. A port that already has a home route needs no free ship.

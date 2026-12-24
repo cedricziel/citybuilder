@@ -86,6 +86,8 @@ public enum ButtonRole: Sendable {
 public final class PauseMenuViewModel {
     public let session: GameSession
     public private(set) var statusMessage: String?
+    /// How long `statusMessage` stays: a failure as long as a banner.
+    public private(set) var statusDuration: TimeInterval = 2
     /// True while the Quit row's save-or-discard prompt is showing.
     public var isConfirmingQuit = false
     /// True while Quit to Title asks, after a failed save.
@@ -158,9 +160,10 @@ public final class PauseMenuViewModel {
         case .saveGame:
             do {
                 try onSaveGame()
+                statusDuration = 2
                 statusMessage = GameText.string("pause.saved")
             } catch {
-                statusMessage = GameText.string("pause.saveFailed", "\(error)")
+                reportSaveFailure(error)
             }
         case .settings:
             onSettings()
@@ -194,10 +197,16 @@ public final class PauseMenuViewModel {
             do {
                 try onSaveGame()
             } catch {
-                statusMessage = GameText.string("pause.saveFailed", "\(error)")
+                reportSaveFailure(error)
                 return
             }
         }
         onQuit?()
+    }
+
+    private func reportSaveFailure(_ error: any Error) {
+        let townIsSaved = (error as? SaveFailure)?.townIsSaved == true
+        statusDuration = TimeInterval(GameSession.bannerTicks) / 10
+        statusMessage = GameText.string(townIsSaved ? "pause.saveFailed" : "pause.saveFailed.unsaved")
     }
 }

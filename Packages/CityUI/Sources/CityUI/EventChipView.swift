@@ -46,15 +46,17 @@ public struct EventChip: Equatable, Sendable {
 /// card when it shows. Where the column is too narrow for the words in the
 /// player's language, only the glyph shows, so the text never truncates.
 enum EventChipLayout {
-    /// The smallest side of the glyph-only chip's tap target.
+    /// The smallest side of the chip's tap target.
     static let minimumTapSide: CGFloat = 44
 
-    /// As tall as the date chip, and on Apple TV tall enough for its focus highlight.
+    static let chipHeight: CGFloat = 26
+
+    /// On Apple TV tall enough for its focus highlight.
     static func height(layout: HUDLayout) -> CGFloat {
-        layout.focusableHeight(DateChipLayout.height)
+        layout.focusableHeight(chipHeight)
     }
 
-    /// How far the glyph-only chip's tap target reaches past it above and below, so it is
+    /// How far the chip's tap target reaches past it above and below, so it is
     /// `minimumTapSide` tall without making the column's row taller.
     static func tapOutset(layout: HUDLayout) -> CGFloat {
         max(0, (minimumTapSide - height(layout: layout)) / 2)
@@ -91,18 +93,22 @@ struct EventChipLabel: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        // Each variant sets its own tap shape: one around the outer view would cut the glyph's
+        // Each variant sets its own tap shape: one around the outer view would cut the
         // target back to the row.
         ViewThatFits(in: .horizontal) {
-            capsule(showsText: true).contentShape(Rectangle())
-            // The glyph alone is too small to tap: its target grows to 44 points, reaching
-            // past the row above and below rather than making it taller.
-            capsule(showsText: false)
-                .frame(minWidth: EventChipLayout.minimumTapSide)
-                .padding(.vertical, EventChipLayout.tapOutset(layout: layout))
-                .contentShape(Rectangle())
-                .padding(.vertical, -EventChipLayout.tapOutset(layout: layout))
+            tappable(capsule(showsText: true))
+            // The glyph alone is narrower than a target too.
+            tappable(capsule(showsText: false).frame(minWidth: EventChipLayout.minimumTapSide))
         }
+    }
+
+    /// The chip is too low to tap: its target grows to 44 points, reaching past the row
+    /// above and below rather than making it taller.
+    private func tappable(_ chip: some View) -> some View {
+        chip
+            .padding(.vertical, EventChipLayout.tapOutset(layout: layout))
+            .contentShape(Rectangle())
+            .padding(.vertical, -EventChipLayout.tapOutset(layout: layout))
     }
 
     private func capsule(showsText: Bool) -> some View {
