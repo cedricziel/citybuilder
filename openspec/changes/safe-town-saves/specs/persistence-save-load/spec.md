@@ -46,7 +46,7 @@ All writes, loads and deletions of saves, including those made by sync, SHALL go
 
 ### Requirement: Loading a backup is reported
 
-When a damaged save makes the game load a backup, the player SHALL see a card that says an earlier save was loaded and when it was made: today or yesterday with the time, otherwise the date, in the player's language and clock. Without a date it SHALL say no time. The card SHALL hold the game until the player resumes, and resuming MUST NOT unpause a paused game. A deficit hint SHALL follow it, holding the game in turn. Until towns have names, the card says "this town".
+When a damaged save makes the game load a backup, the player SHALL see a card that says an earlier save was loaded and when it was made: today or yesterday with the time, otherwise the date, in the player's language and clock. Without a date it SHALL say no time. The card SHALL hold the game until the player resumes, and resuming MUST NOT unpause a paused game. A deficit hint SHALL follow it, holding the game in turn. The card SHALL name the town.
 
 #### Scenario: The player is told about the backup
 
