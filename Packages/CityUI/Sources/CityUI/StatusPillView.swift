@@ -135,11 +135,22 @@ struct StatusPillView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// On a full iPad mini bar only the chevron is left, which still opens the tray.
+    @ViewBuilder
+    private func islandName(_ name: String) -> some View {
+        let label = stat(GameText.string("hud.island"), Text(name))
+            .foregroundStyle(.primary)
+        if layout.idiom == .pad {
+            LegibleOrHidden(minimumWidth: 40) { label }
+        } else {
+            label
+        }
+    }
+
     private func islandButton(_ name: String) -> some View {
         Button(action: hud.toggleStocksTray) {
             HStack(spacing: 6) {
-                stat(GameText.string("hud.island"), Text(name))
-                    .foregroundStyle(.primary)
+                islandName(name)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)

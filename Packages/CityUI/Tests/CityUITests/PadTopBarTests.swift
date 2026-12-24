@@ -89,3 +89,24 @@ private func menusDrop() {
     #expect(frames.pill == CGRect(x: 60, y: 0, width: 500, height: 50))
     #expect(frames.menus == CGRect(x: 320, y: 58, width: 300, height: 36))
 }
+
+@MainActor
+struct LegibleOrHiddenTests {
+    private func width(of text: String, offered: CGFloat) -> CGFloat {
+        let view = LegibleOrHidden(minimumWidth: 40) { Text(verbatim: text).lineLimit(1) }
+        return NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: offered, height: 100)).width
+    }
+
+    @Test func aSliverIsHidden() {
+        #expect(width(of: "Markgrund", offered: 12) == 0)
+    }
+
+    @Test func aReadableWidthTruncates() {
+        let shown = width(of: "Neu-Schwarzenberg-Hinterland", offered: 60)
+        #expect(shown > 0 && shown <= 60)
+    }
+
+    @Test func aShortNameStaysWhereItFits() {
+        #expect(width(of: "Au", offered: 30) > 0)
+    }
+}

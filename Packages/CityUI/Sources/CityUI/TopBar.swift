@@ -69,3 +69,31 @@ struct PadTopBar: Layout {
         }
     }
 }
+
+/// Shows its content only where there is room to read it: a squeezed label would
+/// leave slivers of letters behind. Content narrower than the minimum stays.
+struct LegibleOrHidden<Content: View>: View {
+    let minimumWidth: CGFloat
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        Threshold(minimumWidth: minimumWidth) { content }
+            .clipped()
+    }
+
+    private struct Threshold: Layout {
+        let minimumWidth: CGFloat
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+            let size = subviews[0].sizeThatFits(proposal)
+            guard let offered = proposal.width,
+                  offered < min(minimumWidth, subviews[0].sizeThatFits(.unspecified).width)
+            else { return size }
+            return CGSize(width: 0, height: size.height)
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+            subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+        }
+    }
+}
