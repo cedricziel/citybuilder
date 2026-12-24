@@ -12,6 +12,10 @@
   white-space: nowrap;
 }
 
+.cb-status-pill--pad {
+  gap: 14px;
+}
+
 .cb-status-pill--mac {
   height: 40px;
 }
@@ -39,6 +43,14 @@
   line-height: 12px;
   letter-spacing: 0.3px;
   text-transform: uppercase;
+  color: var(--cb-secondary-label);
+}
+
+/* A full iPad bar: a person takes the caption's line. */
+.cb-status-pill__symbol {
+  display: flex;
+  align-items: center;
+  height: 12px;
   color: var(--cb-secondary-label);
 }
 

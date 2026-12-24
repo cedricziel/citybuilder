@@ -18,6 +18,12 @@ export const PausedAtNight = () => (
   </OnMap>
 );
 
+export const PadFull = () => (
+  <OnMap>
+    <StatusPill tight date="Autumn 1203" money="$999,800" population="84" island="Greenhold" speed={1} />
+  </OnMap>
+);
+
 export const Mac = () => (
   <OnMap>
     <StatusPill device="mac" date="Autumn 498 BC" timeOfDay="dusk" money="$3,410" population="156" island="Kallisto" speed={3} />

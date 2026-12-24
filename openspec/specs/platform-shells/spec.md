@@ -610,11 +610,15 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 
 ### Requirement: Top bar on iPad
 
-On an iPad the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge, and only then shrink: the date gives up its words for its symbol, then the island name shortens, and money is never shortened. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus, the menus SHALL take a second row. Nothing in the bar may leave the screen.
+On an iPad the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge, and only then shrink: the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus, the menus SHALL take a second row. Nothing in the bar may leave the screen.
 
 #### Scenario: The orders entry stays on one line
 - **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
 - **THEN** the top bar is one row high and no wider than the screen
+
+#### Scenario: A full pill keeps the population figure
+- **WHEN** an iPad mini in portrait has no room for the population's caption
+- **THEN** a symbol stands in for it and the figure shows whole at full size
 
 ### Requirement: Status pill and stocks tray
 
