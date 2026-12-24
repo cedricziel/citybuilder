@@ -56,7 +56,8 @@ extension CityRootView {
                 .padding(.leading, railInset)
             }
             if !bannerFitsColumn, showsWideBanner(layout: layout) { wideBanner }
-            if let authoring = session.routeAuthoring {
+            // A ghost keeps its bar over route mode, so it can still be cancelled.
+            if let authoring = session.routeAuthoring, !showsPlacementBar(layout: layout) {
                 VStack {
                     Spacer()
                     RouteAuthoringOverlay(session: session, authoring: authoring)
@@ -64,10 +65,11 @@ extension CityRootView {
                 }
                 .panelTransition(.slide(.bottom))
             } else {
-                buildControls(layout: layout, railInset: railInset, worldViewSize: worldViewSize)
+                bottomControls(layout: layout, railInset: railInset, worldViewSize: worldViewSize)
                     .panelAnimation(value: buildRail.openDrawer)
             }
         }
+        .placementBarSwap(session.hud, layout: layout, isShowing: showsPlacementBar(layout: layout), controlsHeight: bottomControlsHeight)
         .panelAnimation(value: session.routeAuthoring != nil)
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
         .recordingHUDMeasurements(in: session.hud)
@@ -145,17 +147,16 @@ extension CityRootView {
 
     /// The rejection banner sits directly above the tool strip.
     private func bottomStack(layout: HUDLayout) -> some View {
-        let hidesStrip = buildRail.openDrawer != nil || (layout.isPhone && session.pendingPlacement != nil)
-        return VStack(spacing: 8) {
+        VStack(spacing: 8) {
             PlacementRejectionBanner(hud: session.hud)
-            if !hidesStrip {
+            if buildRail.openDrawer == nil {
                 ToolStripView(session: session, idiom: layout.idiom)
             }
         }
     }
 
     @ViewBuilder
-    private func buildControls(layout: HUDLayout, railInset: CGFloat, worldViewSize: CGSize) -> some View {
+    func buildControls(layout: HUDLayout, railInset: CGFloat, worldViewSize: CGSize) -> some View {
         switch layout.placement {
         case .leftRail:
             // A short landscape screen has no room for a tall drawer beside the rail under the

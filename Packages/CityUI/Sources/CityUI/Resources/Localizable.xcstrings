@@ -7711,6 +7711,24 @@
         }
       }
     },
+    "placement.bar.have" : {
+      "comment" : "Amount of a material in store and needed, on the placement bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "placement.closed" : {
       "comment" : "Why a building can't go here.",
       "extractionState" : "manual",

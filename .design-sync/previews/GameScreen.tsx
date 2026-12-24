@@ -114,3 +114,17 @@ export const GoalsSheet = () => (
     sheet={<GoalsPanel goals={[{ text: "Residents 32/40", met: false }, { text: "Bread 20/20", met: true }]} />}
   />
 );
+
+export const PhonePlacing = () => (
+  <GameScreen
+    width={430}
+    height={H + 60}
+    device="phone"
+    placing={{
+      art: "house",
+      valid: false,
+      reason: "Tile occupied",
+      bar: { name: "House", cost: 50, materials: [{ good: "planks", have: 18, need: 4 }] },
+    }}
+  />
+);

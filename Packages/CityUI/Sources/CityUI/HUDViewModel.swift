@@ -35,6 +35,14 @@ public final class HUDViewModel {
     /// The height of the dock and tool strip, or of the strip beside the
     /// rail: the placement buttons stay above it.
     var placementControlsHeight: CGFloat = 0
+    /// The iPhone's placement bar as laid out, zero until it is.
+    var placementBarHeight: CGFloat = 0
+    /// The screen the pending ghost was last placed on, to tell a turn of the phone.
+    var placementScreen: HUDScreen?
+    /// When the build bar and the placement bar last changed places.
+    var barsSwappedAt: Date?
+    /// Where the placement bar's buttons were, while taps there are swallowed.
+    var spotShield = BarSpotShield()
 
     /// How long a placement rejection stays on screen.
     public static let rejectionDisplaySeconds: TimeInterval = 2.5
@@ -100,6 +108,10 @@ public final class HUDViewModel {
     /// replacing any message already showing.
     public func showRejection(_ message: String, now: Date) {
         rejection = (message, now)
+    }
+
+    func clearRejection() {
+        rejection = nil
     }
 
     /// The rejection message to show at `date`, or nil once it expired.
