@@ -153,6 +153,8 @@ While the site is refused, the reason SHALL sit on top of the bar and grow upwar
 
 For 0.35 seconds after the bar appears or leaves, the bottom edge MUST ignore taps. When the bar would cover the ghost or its arrows, the camera SHALL move so both stay visible, over 0.3 seconds, or at once with Reduce Motion. The bars SHALL slide and fade, or only fade with Reduce Motion.
 
+After the phone turns while a placement is pending, the camera MUST move so the ghost and its arrows lie below the top bar, inside the safe area and clear of the bar, wherever the ghost ended up. A pan by hand SHALL stay, even when it took the ghost off screen.
+
 VoiceOver SHALL read the building with its price and materials as one element with Place and Cancel actions, and SHALL announce the reason a site is refused. iPad, Mac and Apple TV keep their controls.
 
 #### Scenario: The buttons stay put when the reason appears
@@ -179,6 +181,11 @@ VoiceOver SHALL read the building with its price and materials as one element wi
 
 - **WHEN** a pending ghost lies where the bar covers it
 - **THEN** the camera moves until the ghost and its arrows are clear of the bar
+
+#### Scenario: Turning the phone brings a ghost back from any edge
+
+- **WHEN** the phone turns, either way, and the pending ghost would lie past an edge of the new screen
+- **THEN** the camera moves until the ghost and its arrows are fully in the visible area, clear of the bar
 
 ### Requirement: Placement rejection feedback
 
