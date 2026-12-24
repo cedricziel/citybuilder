@@ -37,6 +37,26 @@ public struct SaveLoadFailure: Sendable, Equatable {
     }
 }
 
+/// The backup a town was read from because its save was damaged.
+public struct LoadedBackup: Equatable, Sendable {
+    public let writtenAt: Date?
+
+    public init(writtenAt: Date?) {
+        self.writtenAt = writtenAt
+    }
+}
+
+/// A town as opened from its save, or from `backup`.
+public struct LoadedTown: Sendable {
+    public let world: World
+    public let backup: LoadedBackup?
+
+    public init(world: World, backup: LoadedBackup? = nil) {
+        self.world = world
+        self.backup = backup
+    }
+}
+
 /// Injection seam for the title-screen view-model: the app shell wires
 /// a real `CityPersistence.SaveStore` adapter; tests use a fake.
 public protocol SaveStoreFacade: Sendable {
@@ -44,6 +64,8 @@ public protocol SaveStoreFacade: Sendable {
     /// Every save, readable or not.
     func listSaves() throws -> [SaveSummary]
     func load(gameID: UUID) throws -> World
+    /// `load`, saying whether the backup was read.
+    func loadReportingBackup(gameID: UUID) throws -> LoadedTown
     /// The title is on screen, so a game still held from before ends, which saves it.
     @MainActor func endLeftoverGame()
 }
@@ -51,6 +73,11 @@ public protocol SaveStoreFacade: Sendable {
 public extension SaveStoreFacade {
     /// For a shell that holds no game past its views.
     @MainActor func endLeftoverGame() {}
+
+    /// For a store that keeps no backups.
+    func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
+        try LoadedTown(world: load(gameID: gameID))
+    }
 
     /// For a store that holds one save.
     func listSaves() throws -> [SaveSummary] {
@@ -225,9 +252,9 @@ public final class TitleScreenViewModel {
     /// Opens a save as the town it is, so saving writes back to it. Returns
     /// why it could not be loaded.
     func open(gameID: UUID) -> SaveLoadFailure? {
-        let world: World
+        let town: LoadedTown
         do {
-            world = try saveStore.load(gameID: gameID)
+            town = try saveStore.loadReportingBackup(gameID: gameID)
         } catch {
             let failure = SaveLoadFailure(gameID: gameID, reason: String(describing: error))
             Self.logger.error(
@@ -235,7 +262,7 @@ public final class TitleScreenViewModel {
             )
             return failure
         }
-        commit(world: world, gameID: gameID)
+        commit(world: town.world, gameID: gameID, backup: town.backup)
         return nil
     }
 
@@ -347,11 +374,12 @@ public final class TitleScreenViewModel {
     }
 
     /// Only opening a save passes `gameID`; every other commit is a new town.
-    public func commit(world: World, isNewGame: Bool = false, gameID: UUID? = nil) {
+    public func commit(world: World, isNewGame: Bool = false, gameID: UUID? = nil, backup: LoadedBackup? = nil) {
         // End the old game before the factory starts the new one's sounds.
         committedSession?.end()
         let session = sessionFactory(world)
         if let gameID { session.gameID = gameID }
+        if let backup { session.backupCard = GameSession.backupCard(writtenAt: backup.writtenAt) }
         session.offersPinchHint = isNewGame
         session.campaignProgress = campaignProgress
         session.onChapterAction = { [weak self, weak session] action in
