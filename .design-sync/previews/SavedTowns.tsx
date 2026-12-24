@@ -35,3 +35,14 @@ export const Loading = () => (
     ]}
   />
 );
+
+const renameTowns = [
+  { title: "Oberschwarzbach-am-Stein", detail: "Medieval · 1206 · 184 residents", played: "Played 2 hours ago", picture: "house" as const },
+  { title: "Saltmere", detail: "Antiquity · 492 BC · 61 residents", played: "Played yesterday", picture: "vineyard" as const },
+];
+
+export const LongName = () => <SavedTowns width={375} height={400} towns={renameTowns} />;
+
+export const Rename = () => <SavedTowns width={375} height={400} towns={renameTowns} rename={{ name: "Saltmere", original: "Saltmere" }} />;
+
+export const RenameEmptied = () => <SavedTowns width={375} height={400} towns={renameTowns} rename={{ name: "", original: "Saltmere" }} />;

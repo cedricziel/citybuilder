@@ -38,6 +38,11 @@ export interface SavedTownsProps {
   onClose?: () => void;
   /** A readable row was tapped. */
   onOpen?: (town: SavedTown) => void;
+  /** The ··· button of a town with details, which offers "Rename…". */
+  onMenu?: (town: SavedTown) => void;
+  /** The rename dialog over the sheet. `name` is what the field holds, up to 24
+   * characters; `original` shows in an emptied field, and saving brings it back. */
+  rename?: { name: string; original: string };
 }
 
 const sections = [
@@ -45,7 +50,9 @@ const sections = [
   { header: "Campaigns and scenarios", campaign: true },
 ];
 
-function Row({ town, onOpen }: { town: SavedTown; onOpen?: (town: SavedTown) => void }) {
+type RowProps = { town: SavedTown } & Pick<SavedTownsProps, "onOpen" | "onMenu">;
+
+function Row({ town, onOpen, onMenu }: RowProps) {
   const warning = town.needsUpdate ? "Update the game to open this town" : town.unreadable ? "This town can't be opened" : null;
   return (
     <ListRow onClick={warning ? undefined : () => onOpen?.(town)}>
@@ -54,7 +61,7 @@ function Row({ town, onOpen }: { town: SavedTown; onOpen?: (town: SavedTown) => 
           {town.loading ? <span className="cb-saved-town__spinner" /> : null}
           {town.picture && !town.loading ? <BuildingSprite building={town.picture} /> : null}
         </div>
-        <div>
+        <div className="cb-saved-town__text">
           <div className="cb-saved-town__title">
             {town.title}
             {town.result ? (
@@ -71,25 +78,63 @@ function Row({ town, onOpen }: { town: SavedTown; onOpen?: (town: SavedTown) => 
             <div className="cb-saved-town__line">{town.played}</div>
           ) : null}
         </div>
+        {town.detail && !town.loading ? (
+          <button
+            type="button"
+            className="cb-saved-town__menu"
+            aria-label={`More actions for ${town.title}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onMenu?.(town);
+            }}
+          >
+            <span aria-hidden="true">···</span>
+          </button>
+        ) : null}
       </div>
     </ListRow>
   );
 }
 
-/** The "Your Towns" sheet: free play, then campaigns and scenarios; a tap opens the town. */
-export function SavedTowns({ towns, width, height, style, onClose, onOpen }: SavedTownsProps) {
+function RenameDialog({ name, original }: { name: string; original: string }) {
   return (
+    <div className="cb-rename">
+      <div className="cb-rename__alert" role="dialog" aria-label="Rename Town">
+        <div className="cb-rename__title">Rename Town</div>
+        <input className="cb-rename__field" aria-label="Town name" defaultValue={name} placeholder={original} maxLength={24} />
+        <div className="cb-rename__buttons">
+          <button type="button">Cancel</button>
+          <button type="button" className="cb-rename__confirm">
+            Rename
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The "Your Towns" sheet: free play, then campaigns and scenarios; a tap opens
+ * the town, its ··· button renames it. */
+export function SavedTowns({ towns, width, height, style, onClose, onOpen, onMenu, rename }: SavedTownsProps) {
+  const sheet = (
     <Sheet title="Your Towns" doneLabel="Close" onDone={onClose} width={width} height={height} style={style}>
       {sections.map(({ header, campaign }) => {
         const rows = towns.filter((town) => Boolean(town.campaign) === campaign);
         return rows.length ? (
           <InsetList key={header} header={header}>
             {rows.map((town, index) => (
-              <Row key={index} town={town} onOpen={onOpen} />
+              <Row key={index} town={town} onOpen={onOpen} onMenu={onMenu} />
             ))}
           </InsetList>
         ) : null;
       })}
     </Sheet>
+  );
+  if (!rename) return sheet;
+  return (
+    <div className="cb-rename-host" style={{ width }}>
+      {sheet}
+      <RenameDialog {...rename} />
+    </div>
   );
 }
