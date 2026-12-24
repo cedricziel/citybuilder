@@ -185,7 +185,10 @@ public final class GameSession {
         self.audioEventConsumer = audioEventConsumer
         self.audioSnapshotConsumer = audioSnapshotConsumer
         routeList.commandSink = { [weak self] in self?.enqueue($0) }
-        minimap.apply(world.snapshot())
+        let snapshot = world.snapshot()
+        // The deficit hint holds the first step, so the status bar fills now.
+        hud.apply(snapshot)
+        minimap.apply(snapshot)
         minimap.camera = world.camera
         // A save in the red emits no warning on load (`deficit-hint` D2).
         if world.economy.balance < 0, !world.economy.gameOver {

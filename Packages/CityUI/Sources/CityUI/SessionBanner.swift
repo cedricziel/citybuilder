@@ -419,42 +419,6 @@ enum SessionBannerLayout {
     }
 }
 
-/// Parchment-coloured card announcing a history event or a new age. With
-/// `onResume` it holds the game and offers Resume (`deficit-hint` D1).
-struct SessionBannerView: View {
-    let banner: SessionBanner?
-    var onResume: (() -> Void)?
-    @FocusState private var resumeFocused: Bool
-
-    var body: some View {
-        if let banner {
-            VStack(spacing: 2) {
-                Text(banner.title)
-                    .font(.headline)
-                Text(banner.description)
-                    .font(.caption)
-                    .multilineTextAlignment(.center)
-                if let onResume {
-                    Button(GameText.string("pause.resume"), action: onResume)
-                        .buttonStyle(.borderedProminent)
-                        .tint(Parchment.edge)
-                        .padding(.top, 4)
-                        .focused($resumeFocused)
-                        .onAppear { resumeFocused = true }
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .parchmentPanel()
-            .hudChromeTypeSize()
-            .measuringHUDPanel()
-            .padding(.horizontal, 24)
-            .panelTransition(.slide(.top))
-            .accessibilityElement(children: onResume == nil ? .combine : .contain)
-        }
-    }
-}
-
 extension GameSession {
     /// A win shows the ending card in a chapter, else the win sheet; a
     /// loss shows the lost card in a chapter.
