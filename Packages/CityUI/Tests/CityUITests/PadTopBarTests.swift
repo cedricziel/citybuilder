@@ -3,7 +3,7 @@ import Testing
 @testable import CityCore
 @testable import CityUI
 
-// The iPad's top bar. Spec: `platform-shells` / Adaptive HUD per idiom.
+// The iPad's and the Mac's top bar. Spec: `platform-shells` / Top bar on iPad and Mac.
 
 /// iPad mini and 11-inch in portrait, and the 11-inch in landscape.
 private let pads = [CGSize(width: 744, height: 1133), CGSize(width: 834, height: 1210), CGSize(width: 1210, height: 834)]
@@ -32,14 +32,16 @@ private func padSession(island: String) -> GameSession {
 
 /// The bar with the real pill and menu row, as SwiftUI sizes it at the HUD's width.
 @MainActor
-private func barSize(_ screen: CGSize, town: Town, language: Language) -> (size: CGSize, width: CGFloat) {
+private func barSize(
+    _ screen: CGSize, town: Town, language: Language, idiom: HUDIdiom = .pad
+) -> (size: CGSize, width: CGFloat) {
     Language.$scoped.withValue(language) {
         let session = padSession(island: town.island)
         session.hud.money = town.money
-        let layout = HUDLayout.make(size: screen, idiom: .pad)
+        let layout = HUDLayout.make(size: screen, idiom: idiom)
         let root = CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() })
         let bar = UnfoldedTopBar(
-            idiom: .pad, pill: StatusPillView(hud: session.hud, session: session, layout: layout) {},
+            idiom: idiom, pill: StatusPillView(hud: session.hud, session: session, layout: layout) {},
             menus: root.menuButtons(layout: layout)
         )
         let width = screen.width - layout.margin * 2 - layout.railInset
@@ -99,12 +101,37 @@ private func dateIsWholeAtTheIdealWidth(island: String) {
     }
 }
 
+/// A row squeezes what can shrink, even at its own ideal width, so the speed
+/// labels would turn into dots.
+@Test("scenario: the speed labels are never shortened", arguments: [HUDIdiom.pad, .mac])
+@MainActor
+private func speedLabelsStayWhole(idiom: HUDIdiom) {
+    let session = padSession(island: "Au")
+    let layout = HUDLayout.make(size: pads[1], idiom: idiom)
+    let control = NSHostingController(rootView: SpeedControlView(session: session, layout: layout) {})
+    let widths = [0, 10000].map { control.sizeThatFits(in: CGSize(width: $0, height: 400)).width }
+    #expect(widths[0] == widths[1], "\(widths)")
+}
+
 @Test("scenario: the smallest pill still holds the whole population")
 @MainActor
 private func populationFigureNeverShrinks() {
     let one = pillWidths(date: "Herbst 1200", island: "Markgrund", population: 8) { _ in [0] }[1]
     let five = pillWidths(date: "Herbst 1200", island: "Markgrund", population: 88888) { _ in [0] }[1]
     #expect(five - one >= 24, "one digit \(one), five digits \(five)")
+}
+#endif
+
+#if canImport(AppKit)
+/// The narrowest window, one as wide as the report's and a wide one.
+@Test("scenario: the mac orders entry stays on one line", arguments: [900.0, 1200, 1440], towns.indices)
+@MainActor
+private func macTopBarFits(windowWidth: Double, town: Int) {
+    for language in Language.shipped {
+        let bar = barSize(CGSize(width: windowWidth, height: 842), town: towns[town], language: language, idiom: .mac)
+        #expect(bar.size.width <= bar.width, "\(language): \(bar.size.width) in \(bar.width)")
+        #expect(bar.size.height <= 60, "\(language): \(bar.size.height) high")
+    }
 }
 #endif
 
@@ -119,28 +146,28 @@ private func pill(_ offered: CGFloat?) -> CGSize {
 
 @Test("the pill stays centred while the menus leave room")
 private func pillCentred() {
-    let frames = PadTopBar.frames(width: 1200, menus: menus, pill: pill)
+    let frames = WideTopBar.frames(width: 1200, menus: menus, pill: pill)
     #expect(frames.pill == CGRect(x: 350, y: 0, width: 500, height: 50))
     #expect(frames.menus == CGRect(x: 900, y: 0, width: 300, height: 36))
 }
 
 @Test("without room in the middle the pill moves left at full width")
 private func pillMovesLeft() {
-    let frames = PadTopBar.frames(width: 900, menus: menus, pill: pill)
+    let frames = WideTopBar.frames(width: 900, menus: menus, pill: pill)
     #expect(frames.pill == CGRect(x: 92, y: 0, width: 500, height: 50))
     #expect(frames.menus.maxX == 900)
 }
 
 @Test("only then does the pill shrink")
 private func pillShrinks() {
-    let frames = PadTopBar.frames(width: 700, menus: menus, pill: pill)
+    let frames = WideTopBar.frames(width: 700, menus: menus, pill: pill)
     #expect(frames.pill == CGRect(x: 0, y: 0, width: 392, height: 50))
-    #expect(frames.menus.minX - frames.pill.maxX == PadTopBar.spacing)
+    #expect(frames.menus.minX - frames.pill.maxX == WideTopBar.spacing)
 }
 
 @Test("where the smallest pill cannot sit beside them the menus take a second row")
 private func menusDrop() {
-    let frames = PadTopBar.frames(width: 620, menus: menus, pill: pill)
+    let frames = WideTopBar.frames(width: 620, menus: menus, pill: pill)
     #expect(frames.pill == CGRect(x: 60, y: 0, width: 500, height: 50))
     #expect(frames.menus == CGRect(x: 320, y: 58, width: 300, height: 36))
 }
