@@ -23,7 +23,10 @@ final class EntityLoopMixer {
     private(set) var voices: [EntityID: LoopVoice] = [:]
     private var listener: TileCoordinate?
 
-    init(makeVoice: @escaping VoiceFactory) {
+    private let perSound: Int?
+
+    init(perSound: Int? = nil, makeVoice: @escaping VoiceFactory) {
+        self.perSound = perSound
         self.makeVoice = makeVoice
     }
 
@@ -54,7 +57,9 @@ final class EntityLoopMixer {
         let audible = LoopSelection.audible(
             wanted.mapValues(\.position),
             listener: listener,
-            playing: Set(voices.keys)
+            playing: Set(voices.keys),
+            sounds: wanted.mapValues(\.cue.file),
+            perSound: perSound
         )
         for (entity, voice) in voices where !audible.contains(entity) {
             voices.removeValue(forKey: entity)

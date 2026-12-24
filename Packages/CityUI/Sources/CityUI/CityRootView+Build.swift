@@ -116,7 +116,7 @@ extension CityRootView {
                 minimap(layout: layout, worldViewSize: worldViewSize)
             }
             if let guide {
-                FirstStepsCardView(guide: guide, layout: layout) { session.hideFirstSteps() }
+                FirstStepsCardView(guide: guide, layout: layout, hud: session.hud) { session.hideFirstSteps() }
                     .panelTransition(.fade)
             }
             if let boardFrame {
@@ -132,18 +132,13 @@ extension CityRootView {
     @ViewBuilder
     private func topBar(layout: HUDLayout) -> some View {
         let pill = StatusPillView(hud: session.hud, session: session, layout: layout) { session.togglePause() }
-            .fixedSize()
         if layout.foldsMenus {
-            HStack(alignment: .top, spacing: 8) {
-                pill
-                Spacer(minLength: 0)
-                moreMenu
-            }
-            .hudChromeTypeSize()
+            FoldedTopBar(pill: pill, more: moreMenu)
+                .hudChromeTypeSize()
         } else {
             HStack(alignment: .top, spacing: 8) {
                 Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
-                pill
+                pill.fixedSize()
                 menuButtons(layout: layout).frame(maxWidth: .infinity, alignment: .trailing)
             }
             .hudChromeTypeSize()

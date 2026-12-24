@@ -58,33 +58,18 @@ public final class AudioStack {
             max: settings.spatialMaxDistance
         )
         let session = PlatformAudioSession(engine: engine)
-        let player = EngineCuePlayer(engine: engine, bundle: bundle)
+        let player = EngineCuePlayer(
+            engine: engine, bundle: bundle,
+            oneShotGaps: bindings.oneShotGaps ?? [:], loopsPerSound: bindings.loopsPerSound
+        )
 
         Self.applyVolumes(settings, to: engine)
+        settings.onMixChange = { [weak settings, weak engine] in
+            guard let settings, let engine else { return }
+            Self.applyVolumes(settings, to: engine)
+        }
 
-        // Production dispatcher: route every dispatched cue to the cue
-        // player. When music ducking is enabled, wrap the player in a
-        // `MusicDucker` so SFX cues briefly dip the music bus. The flag
-        // is read once at construction; toggling at runtime requires a
-        // stack rebuild (intentional — same shape as spatial audio).
-        let playDispatcher: AudioCoordinator.CueDispatcher = { [weak player] dispatched in
-            player?.play(dispatched)
-        }
-        let dispatcher: AudioCoordinator.CueDispatcher
-        if settings.musicDucksUnderSFX {
-            let ducker = MusicDucker(
-                inner: playDispatcher,
-                readMusicVolume: { [weak engine] in
-                    engine?.bus(.music).outputVolume ?? 0
-                },
-                writeMusicVolume: { [weak engine] value in
-                    engine?.setVolume(value, on: .music)
-                }
-            )
-            dispatcher = { dispatched in ducker.dispatch(dispatched) }
-        } else {
-            dispatcher = playDispatcher
-        }
+        let dispatcher = Self.dispatcher(settings: settings, bindings: bindings, engine: engine, player: player)
         let coordinator = AudioCoordinator(bindings: bindings, dispatch: dispatcher) { [weak player] entity in
             player?.stopLoop(entity: entity)
         }
@@ -113,7 +98,10 @@ public final class AudioStack {
         // Pull any cloud-stored values into UserDefaults at launch so the
         // engine starts with the latest cross-device volumes.
         if let sync = settingsSync {
-            Task { await sync.pullCloudToLocal() }
+            Task {
+                await sync.pullCloudToLocal()
+                Self.applyVolumes(settings, to: engine)
+            }
         }
         // Attach the interruption observer (and re-confirm session category
         // on iOS — idempotent). configureSessionEarly() above already did
@@ -121,6 +109,29 @@ public final class AudioStack {
         // bookkeeping in sync.
         try? session.activate()
         startClock()
+    }
+
+    /// The production dispatcher: every cue goes to the cue player, through a
+    /// `MusicDucker` when ducking is enabled, so important cues briefly dip the
+    /// music. The flag is read once at construction; toggling it needs a stack
+    /// rebuild (intentional, the same shape as spatial audio).
+    private static func dispatcher(
+        settings: AudioSettings, bindings: Bindings, engine: AudioEngine, player: EngineCuePlayer
+    ) -> AudioCoordinator.CueDispatcher {
+        let play: AudioCoordinator.CueDispatcher = { [weak player] dispatched in
+            player?.play(dispatched)
+        }
+        guard settings.musicDucksUnderSFX else { return play }
+        let ducker = MusicDucker(
+            inner: play,
+            // A gain on top of the set volume, so a slider moved mid-duck keeps its value.
+            readMusicVolume: { 1 },
+            writeMusicVolume: { [weak engine] value in
+                engine?.musicGain = value
+            },
+            ducks: bindings.ducksMusic(for:)
+        )
+        return { dispatched in ducker.dispatch(dispatched) }
     }
 
     /// Ticks the music and the ambient crossfades by wall-clock time,
@@ -147,7 +158,7 @@ public final class AudioStack {
     }
 
     /// Applies the persisted bus volumes and mute to the engine.
-    private static func applyVolumes(_ settings: AudioSettings, to engine: AudioEngine) {
+    private nonisolated static func applyVolumes(_ settings: AudioSettings, to engine: AudioEngine) {
         engine.setVolume(settings.musicVolume, on: .music)
         engine.setVolume(settings.sfxVolume, on: .sfx)
         engine.setVolume(settings.sfxVolume, on: .ambient)
@@ -167,6 +178,9 @@ public final class AudioStack {
     public func consume(events: [WorldEvent]) {
         ambientBed.consume(events: events)
         coordinator.consume(events: events)
+        if events.contains(.gameOver), let bells = bindings.bindings["gameOver"]?.first?.file {
+            music.hold(for: player.duration(of: bells) ?? 0)
+        }
     }
 
     /// Plays the interface sound bound to `ui.<name>`, if any. Spec:

@@ -28,6 +28,8 @@ export interface FirstStepsCardProps {
    * "First steps 2/5 · net -$16".
    */
   collapsed?: boolean;
+  /** The capsule beside an open stocks tray: the count without the net. */
+  compact?: boolean;
   /** The card's close button. */
   onHide?: () => void;
   /** The capsule was tapped: show the card. */
@@ -53,7 +55,7 @@ export function formatMoney(amount: number): string {
  * with the tax, upkeep and net ledger and the five steps, or on a narrow or
  * short screen a one-line capsule that expands when tapped.
  */
-export function FirstStepsCard({ steps = defaultFirstSteps, ledger, collapsed = false, onHide, onExpand }: FirstStepsCardProps) {
+export function FirstStepsCard({ steps = defaultFirstSteps, ledger, collapsed = false, compact = false, onHide, onExpand }: FirstStepsCardProps) {
   const net = ledger.tax - ledger.upkeep;
   const metCount = steps.filter((step) => step.met).length;
   if (collapsed) {
@@ -63,7 +65,9 @@ export function FirstStepsCard({ steps = defaultFirstSteps, ledger, collapsed = 
           <span className="cb-first-steps-capsule__title">
             First steps {metCount}/{steps.length}
           </span>
-          <span className={`cb-first-steps-capsule__net ${net < 0 ? "cb-first-steps--negative" : ""}`}>· net {formatMoney(net)}</span>
+          {compact ? null : (
+            <span className={`cb-first-steps-capsule__net ${net < 0 ? "cb-first-steps--negative" : ""}`}>· net {formatMoney(net)}</span>
+          )}
         </Glass>
       </button>
     );
