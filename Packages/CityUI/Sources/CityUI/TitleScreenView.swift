@@ -59,8 +59,8 @@ public struct TitleScreenView: View {
         .sheet(isPresented: $viewModel.presentingNewGameDialog) {
             NewGameDialogView(
                 viewModel: NewGameDialogViewModel(),
-                onStart: { world in
-                    viewModel.commit(world: world, isNewGame: true)
+                onStart: { world, scenario in
+                    viewModel.commit(world: world, isNewGame: true, scenario: scenario)
                 },
                 onCancel: {
                     viewModel.presentingNewGameDialog = false
