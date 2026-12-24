@@ -190,19 +190,6 @@ func scenarioNewerLocalOverwritesOlderRemote() async throws {
     #expect(try await harness.client.records[id]?.body == harness.bytes(of: id))
 }
 
-@Test("scenario: newer remote presented to user")
-func scenarioNewerRemotePresentedToUser() async throws {
-    let harness = Harness()
-    let id = UUID()
-    try harness.store.save(world(seed: 1), gameID: id)
-    _ = try await harness.client.upload(gameID: id, body: saveBytes(world(seed: 2)), deviceID: "iPad")
-
-    let result = await harness.launchSync().launch()
-
-    #expect(result.conflicts == [id])
-    #expect(try harness.store.load(gameID: id) == world(seed: 1))
-}
-
 @Test("scenario: other-device warning shown")
 func scenarioOtherDeviceWarningShown() async throws {
     let client = InMemoryCloudKitClient(accountAvailable: true)

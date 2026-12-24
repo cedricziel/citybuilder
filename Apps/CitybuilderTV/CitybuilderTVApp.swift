@@ -127,15 +127,10 @@ struct CitybuilderTVApp: App {
                 },
                 pauseMenuFactory: { [autosave] session in autosave.pauseMenu(.tvOS, for: session) },
                 cloudSync: TitleScreenCloudSync(
-                    restoreSaves: { [saveSync] in await saveSync.launch().conflicts },
-                    isAccountAvailable: { [saveSync] in await saveSync.isAccountAvailable() },
-                    resolveConflict: { [saveSync] gameID, keepICloud in
-                        switch await saveSync.resolveConflict(gameID: gameID, keepICloud: keepICloud) {
-                        case .resolved: .resolved
-                        case .unreachable: .unreachable
-                        case .superseded: .superseded
-                        }
-                    }
+                    restoreSaves: { [saveSync] in
+                        await saveSync.launch().keptTwice.map { TownKeptTwice(original: $0.original, copy: $0.copy) }
+                    },
+                    isAccountAvailable: { [saveSync] in await saveSync.isAccountAvailable() }
                 ),
                 campaignProgress: campaignProgress,
                 inGameSettings: { SettingsSheet(audio: audio) },

@@ -59,7 +59,7 @@ public final class SaveStore: @unchecked Sendable {
     private var written: [UUID: SaveTicket] = [:]
     /// Towns deleted by this store, which take no more writes: a game still
     /// held would otherwise save one back. Guarded by `fileLock`.
-    private var deleted: Set<UUID> = []
+    var deleted: Set<UUID> = []
     /// Towns just opened, and the file each was read from, until it is kept as
     /// the start of the session. Guarded by `fileLock`.
     var startsToKeep: [UUID: URL] = [:]

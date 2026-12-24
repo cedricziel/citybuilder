@@ -5,6 +5,10 @@ import SwiftUI
 struct SessionBannerView: View {
     let banner: SessionBanner?
     var onResume: (() -> Void)?
+    /// What the button says, "Resume" when nil.
+    var buttonTitle: String?
+    /// For a screen read from across the room with no game under it.
+    var isLarge = false
     @FocusState private var resumeFocused: Bool
     #if os(macOS)
     @Environment(\.appearsActive) private var appearsActive
@@ -26,13 +30,13 @@ struct SessionBannerView: View {
         if let banner {
             VStack(spacing: 2) {
                 Text(banner.title)
-                    .font(.headline)
+                    .font(isLarge ? .title3.bold() : .headline)
                 Text(banner.description)
-                    .font(.caption)
+                    .font(isLarge ? .body : .caption)
                     .multilineTextAlignment(.center)
                 if let onResume {
                     Button(action: onResume) {
-                        Text(GameText.string("pause.resume")).foregroundStyle(resumeInk)
+                        Text(buttonTitle ?? GameText.string("pause.resume")).foregroundStyle(resumeInk)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Parchment.edge)

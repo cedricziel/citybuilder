@@ -55,7 +55,15 @@ public struct TitleScreenView: View {
         .opacity(isSheetPresented ? 0 : 1)
         #endif
         // Continue and New Game are disabled while iCloud is checked.
-        .tvDefaultFocus($focusedButton, primaryButton, enabled: !viewModel.isPreparingCloudSaves)
+        // The kept-twice banner's OK takes the focus, and hands it to Continue.
+        .tvDefaultFocus(
+            $focusedButton, primaryButton,
+            enabled: !viewModel.isPreparingCloudSaves && viewModel.keptNotice == nil
+        )
+        .onChange(of: viewModel.keptNotice == nil) { _, gone in
+            if gone { focusedButton = primaryButton }
+        }
+        .announcingBanners(viewModel.keptNotice)
         .sheet(isPresented: $viewModel.presentingNewGameDialog) {
             NewGameDialogView(
                 viewModel: NewGameDialogViewModel(),
@@ -80,23 +88,6 @@ public struct TitleScreenView: View {
             Button(GameText.string("common.ok"), role: .cancel) {}
         } message: {
             Text(viewModel.loadFailureMessage)
-        }
-        .alert(
-            GameText.string("title.conflictTitle"),
-            isPresented: Binding(
-                get: { !viewModel.saveConflicts.isEmpty && !viewModel.isResolvingSaveConflict },
-                set: { _ in }
-            )
-        ) {
-            Button(GameText.string("title.loadCloudSave")) {
-                Task { await viewModel.resolveSaveConflict(keepICloud: true) }
-            }
-            Button(GameText.string("title.keepThisSave")) {
-                Task { await viewModel.resolveSaveConflict(keepICloud: false) }
-            }
-        } message: {
-            Text((viewModel.saveConflictFailure.map { $0 + "\n\n" } ?? "")
-                + GameText.string("title.conflictMessage"))
         }
         .sheet(isPresented: Binding(
             get: { viewModel.chapterSelect != nil },
@@ -154,6 +145,14 @@ public struct TitleScreenView: View {
     private var menuColumn: some View {
         // Title at the top, buttons in the lower third: the town shows between.
         VStack(spacing: 32) {
+            if let notice = viewModel.keptNotice {
+                SessionBannerView(
+                    banner: notice, onResume: { viewModel.dismissKeptNotice() },
+                    buttonTitle: GameText.string("common.ok"), isLarge: true
+                )
+                .onAppear { viewModel.keptNoticeAppeared() }
+                .accessibilityIdentifier("title.keptTwice")
+            }
             Text(verbatim: "Citybuilder")
                 .font(.system(size: 56, weight: .bold, design: .serif))
                 .foregroundStyle(.white)

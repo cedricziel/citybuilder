@@ -7,7 +7,7 @@ import Testing
 // and knows by their contents which copy changed since the last sync.
 
 /// Dies after `remaining` changes to the disk, as a stopped app does.
-private final class StoppingWriter: FileWriter, @unchecked Sendable {
+final class StoppingWriter: FileWriter, @unchecked Sendable {
     private let disk = AtomicDiskWriter()
     private var remaining: Int
 
@@ -45,7 +45,7 @@ private final class StoppingWriter: FileWriter, @unchecked Sendable {
 }
 
 /// Writes nothing that needs room; a clone needs none.
-private final class FullDiskWriter: FileWriter {
+final class FullDiskWriter: FileWriter {
     private let disk = AtomicDiskWriter()
 
     func write(_: Data, to _: URL) throws {
@@ -69,7 +69,7 @@ private final class FullDiskWriter: FileWriter {
     }
 }
 
-private extension Harness {
+extension Harness {
     /// A town this Apple TV has synced, which another device then played.
     func townPlayedElsewhere() async throws -> UUID {
         let id = UUID()
@@ -98,13 +98,13 @@ func anUnchangedLocalCopyFollowsICloud() async throws {
 
     let result = await harness.launchSync().launch()
 
-    #expect(result.conflicts.isEmpty)
+    #expect(result.keptTwice.isEmpty)
     #expect(try harness.store.load(gameID: id) == world(seed: 2))
     #expect(harness.backup(of: id) == world(seed: 1))
 }
 
-@Test("A town changed on both sides is a conflict whichever copy is dated later", arguments: [-3600.0, 3600.0])
-func changedOnBothSidesIsAConflict(offset: TimeInterval) async throws {
+@Test("A town changed on both sides is kept twice whichever copy is dated later", arguments: [-3600.0, 3600.0])
+func changedOnBothSidesIsKeptTwice(offset: TimeInterval) async throws {
     let harness = Harness()
     let id = try await harness.townPlayedElsewhere()
     try harness.store.save(world(seed: 3), gameID: id)
@@ -114,9 +114,9 @@ func changedOnBothSidesIsAConflict(offset: TimeInterval) async throws {
     let result = await sync.launch()
     await sync.settle()
 
-    #expect(result.conflicts == [id])
-    #expect(try harness.store.load(gameID: id) == world(seed: 3))
-    #expect(try await harness.store.decode(#require(harness.client.records[id]).body) == world(seed: 2))
+    let kept = try #require(result.keptTwice.first)
+    #expect(try harness.store.load(gameID: id) == world(seed: 2))
+    #expect(try harness.store.load(gameID: kept.copy) == world(seed: 3))
 }
 
 @Test("A save whose date changed, and nothing else, is not uploaded again")
@@ -148,7 +148,7 @@ func stoppingADownloadLosesNothing(changesBeforeStopping: Int) async throws {
 
     let result = await harness.launchSync().launch()
 
-    #expect(result.conflicts.isEmpty)
+    #expect(result.keptTwice.isEmpty)
     #expect(try harness.store.load(gameID: id) == world(seed: 2))
     #expect(harness.backup(of: id) == world(seed: 1))
 }
@@ -218,20 +218,8 @@ func aDeletedTownIsNotWrittenBack() async throws {
     let id = try await harness.townPlayedElsewhere()
     try harness.store.delete(gameID: id)
 
-    let resolved = await harness.launchSync().resolveConflict(gameID: id, keepICloud: true)
+    let result = await harness.launchSync().launch()
 
-    #expect(resolved == .unreachable)
+    #expect(result.restored.isEmpty)
     #expect(!harness.store.exists(gameID: id))
-}
-
-@Test("Keeping the iCloud copy keeps this save as the backup")
-func keepingICloudBacksUpTheLocalSave() async throws {
-    let harness = Harness()
-    let id = try await harness.townPlayedElsewhere()
-    try harness.store.save(world(seed: 3), gameID: id)
-
-    let resolved = await harness.launchSync().resolveConflict(gameID: id, keepICloud: true)
-
-    #expect(resolved == .resolved)
-    #expect(harness.backup(of: id) == world(seed: 3))
 }

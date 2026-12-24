@@ -13986,78 +13986,6 @@
         }
       }
     },
-    "title.cloudUnreachable" : {
-      "comment" : "iCloud error.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud ist nicht erreichbar. Prüfe deine Verbindung und versuch es noch einmal."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud could not be reached. Check your connection and try again."
-          }
-        }
-      }
-    },
-    "title.conflictChanged" : {
-      "comment" : "iCloud conflict changed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Während du gewählt hast, kam ein neuerer Spielstand aus iCloud. Wähle noch einmal."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A newer save arrived in iCloud while you were choosing. Choose again."
-          }
-        }
-      }
-    },
-    "title.conflictMessage" : {
-      "comment" : "iCloud save conflict alert text.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lade den neueren Spielstand aus iCloud, oder behalte den auf diesem Gerät und ersetze damit die Kopie in iCloud."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load the newer save from iCloud, or keep the save on this device and replace the iCloud copy."
-          }
-        }
-      }
-    },
-    "title.conflictTitle" : {
-      "comment" : "iCloud save conflict alert title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In iCloud liegt ein neuerer Spielstand"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A newer save is in iCloud"
-          }
-        }
-      }
-    },
     "title.continue" : {
       "comment" : "Continues the last game.",
       "extractionState" : "manual",
@@ -14072,42 +14000,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
-          }
-        }
-      }
-    },
-    "title.keepThisSave" : {
-      "comment" : "Keeps the local save in a conflict.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diesen Spielstand behalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep This Save"
-          }
-        }
-      }
-    },
-    "title.loadCloudSave" : {
-      "comment" : "Picks the iCloud save in a conflict.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud-Spielstand laden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load iCloud Save"
           }
         }
       }
@@ -14162,6 +14054,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This save could not be loaded"
+          }
+        }
+      }
+    },
+    "title.keptTwice.manyMessage" : {
+      "comment" : "Under the banner for several towns kept twice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie wurden auf zwei Apple TVs gespielt. Die von diesem Apple TV tragen in „Deine Städte“ eine Nummer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They were played on two Apple TVs. Those from this Apple TV carry a number in Your Towns."
+          }
+        }
+      }
+    },
+    "title.keptTwice.manyTitle" : {
+      "comment" : "Apple TV banner: several towns were changed on two devices.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Städte gibt es jetzt doppelt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld towns are kept twice"
+          }
+        }
+      }
+    },
+    "title.keptTwice.message" : {
+      "comment" : "Town name, then the name its second copy was given.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wurde auf zwei Apple TVs gespielt. Die Stadt von diesem Apple TV heißt jetzt „%2$@“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ was played on two Apple TVs. The one from this Apple TV is now “%2$@”."
+          }
+        }
+      }
+    },
+    "title.keptTwice.title" : {
+      "comment" : "Apple TV banner: one town was changed on two devices.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beide Städte bleiben erhalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both towns are kept"
           }
         }
       }

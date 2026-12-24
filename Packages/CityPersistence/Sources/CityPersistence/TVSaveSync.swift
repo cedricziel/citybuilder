@@ -1,19 +1,22 @@
 import Foundation
 
-/// How settling a conflict ended. `superseded` means the iCloud copy
-/// changed after the player was asked, so the player must choose again.
-public enum TVConflictResolution: Equatable, Sendable {
-    case resolved
-    case unreachable
-    case superseded
+/// A town changed both here and in iCloud: iCloud's copy kept the ID, and
+/// this device's is the town `copy`.
+public struct KeptTown: Equatable, Sendable {
+    public let original: UUID
+    public let copy: UUID
+
+    public init(original: UUID, copy: UUID) {
+        self.original = original
+        self.copy = copy
+    }
 }
 
-/// What a launch sync did: games downloaded because they had no local
-/// copy or an unchanged one, and games changed both here and in iCloud. A
-/// conflict is never overwritten here; the player decides.
+/// What a launch sync did: games downloaded because they had no local copy or
+/// an unchanged one, and games it kept twice.
 public struct TVLaunchSyncResult: Equatable, Sendable {
     public var restored: [UUID] = []
-    public var conflicts: [UUID] = []
+    public var keptTwice: [KeptTown] = []
 }
 
 /// Keeps Apple TV saves in iCloud. Apple TV saves live in Caches, which
@@ -26,10 +29,10 @@ public struct TVLaunchSyncResult: Equatable, Sendable {
 /// Apple TVs on an account can write the same game (the legacy slot, or one
 /// restored from iCloud), so each copy is compared with its state at the last
 /// sync: the local save by its digest, the record by its change tag. When
-/// both changed, neither replaces the other: the game is reported as a
-/// conflict and stays pending until the player resolves it. Sync passes run
-/// one at a time, in call order, and every CloudKit call gives up after
-/// `callTimeout`.
+/// both changed, neither replaces the other: at launch iCloud's copy keeps
+/// the ID and this device's becomes a second town. An upload that meets such
+/// a game leaves it pending until then. Sync passes run one at a time, in
+/// call order, and every CloudKit call gives up after `callTimeout`.
 /// Spec: `icloud-sync` / Apple TV keeps saves in iCloud.
 public actor TVSaveSync {
     static let pendingUploadsKey = "tvSaveSync.pendingUploads"
@@ -44,7 +47,7 @@ public actor TVSaveSync {
     private let callTimeout: Duration
     private var lastPass: Task<Void, Never>?
     private var hasLaunched = false
-    /// The iCloud copy each reported conflict was decided against.
+    /// The iCloud copy each pending conflict was found against.
     private var conflictVersions: [UUID: CloudRecordSummary] = [:]
 
     /// `defaultsSuite` names the `UserDefaults` suite that holds the
@@ -93,39 +96,6 @@ public actor TVSaveSync {
 
     public func isAccountAvailable() async -> Bool {
         await client.isAccountAvailable()
-    }
-
-    /// Settles a reported conflict: keeping iCloud replaces the local save,
-    /// which stays as the backup, and keeping the local save replaces the
-    /// iCloud copy. Keeping the local save is `superseded` when the iCloud
-    /// copy changed after the conflict was reported, so a save the player
-    /// never saw is not replaced. A failed upload of the kept local save
-    /// stays pending.
-    public func resolveConflict(gameID: UUID, keepICloud: Bool) async -> TVConflictResolution {
-        await serialized { sync in
-            if keepICloud {
-                guard await sync.restore(gameID: gameID, replacing: sync.store.digest(gameID: gameID))
-                else { return .unreachable }
-                sync.conflictVersions[gameID] = nil
-                return .resolved
-            }
-            guard let remote = try? await sync.remoteRecords() else { return .unreachable }
-            if let current = remote[gameID] {
-                guard sync.isKnownConflict(gameID: gameID, remote: current) else {
-                    sync.conflictVersions[gameID] = current
-                    return .superseded
-                }
-                // The player chose the local save over this iCloud copy.
-                // Without a digest, the local save counts as changed since.
-                sync.setSynced(current.modificationDate, changeTag: current.changeTag, digest: nil, for: gameID)
-            }
-            sync.conflictVersions[gameID] = nil
-            sync.addPendingUploads([gameID])
-            guard await sync.uploadPending(remote: remote).contains(gameID) else { return .resolved }
-            // iCloud changed between the listing and the upload.
-            sync.conflictVersions[gameID] = try? await sync.remoteRecords()[gameID]
-            return .superseded
-        }
     }
 
     /// Returns once every pass started so far has finished.
@@ -183,9 +153,11 @@ public actor TVSaveSync {
                     result.restored.append(gameID)
                 }
             case .bothChanged:
-                if await adoptIfIdentical(gameID: gameID) == .notOurs {
-                    conflictVersions[gameID] = remote[gameID]
-                    result.conflicts.append(gameID)
+                switch await keepBoth(gameID: gameID) {
+                case let .twice(copy): result.keptTwice.append(KeptTown(original: gameID, copy: copy))
+                case .replaced: result.restored.append(gameID)
+                case .alike: break
+                case .later: conflictVersions[gameID] = remote[gameID]
                 }
             case .upload:
                 newerLocal.append(gameID)
@@ -297,7 +269,11 @@ public actor TVSaveSync {
               let record = try? await call({ try await $0.fetchLatest(gameID: gameID) }),
               record.body == local
         else { return .notOurs }
-        let digest = SaveStore.digest(local)
+        return adopt(record, for: gameID)
+    }
+
+    private func adopt(_ record: CloudRecord, for gameID: UUID) -> Adoption {
+        let digest = SaveStore.digest(record.body)
         setSynced(record.modificationDate, changeTag: record.changeTag, digest: digest, for: gameID)
         // Saves are written outside this actor, so one may have landed
         // during the download; it stays pending.
@@ -309,12 +285,50 @@ public actor TVSaveSync {
         return .synced
     }
 
+    private enum Resolution {
+        /// Both are towns now: this device's under `copy`.
+        case twice(copy: UUID)
+        /// The local save was damaged, so iCloud's took its place.
+        case replaced
+        /// The two were the same save after all.
+        case alike
+        /// Nothing local changed: iCloud, or room on the disk, was missing.
+        case later
+    }
+
+    /// Keeps this device's save under a new ID, then downloads iCloud's over
+    /// it. Nothing local is replaced until the copy is there.
+    private func keepBoth(gameID: UUID) async -> Resolution {
+        guard let local = try? store.writer.read(from: store.url(for: gameID)),
+              let record = try? await call({ try await $0.fetchLatest(gameID: gameID) })
+        else { return .later }
+        if record.body == local {
+            _ = adopt(record, for: gameID)
+            return .alike
+        }
+        guard (try? store.decode(record.body)) != nil else { return .later }
+        let digest = SaveStore.digest(local)
+        var copy: UUID?
+        if (try? store.decode(local)) != nil {
+            guard let made = try? store.keepCopy(of: gameID, expecting: digest) else { return .later }
+            addPendingUploads([made])
+            copy = made
+        }
+        guard apply(record, to: gameID, replacing: digest) else { return .later }
+        return copy.map(Resolution.twice) ?? .replaced
+    }
+
     /// Downloads the iCloud copy over the save with digest `local`, nil for
     /// none. A save written during the download is kept instead.
     private func restore(gameID: UUID, replacing local: String?) async -> Bool {
         guard let record = try? await call({ try await $0.fetchLatest(gameID: gameID) }),
-              (try? store.decode(record.body)) != nil,
-              (try? store.replace(gameID: gameID, with: record.body, expecting: local, dated: record.modificationDate)) == true
+              (try? store.decode(record.body)) != nil
+        else { return false }
+        return apply(record, to: gameID, replacing: local)
+    }
+
+    private func apply(_ record: CloudRecord, to gameID: UUID, replacing local: String?) -> Bool {
+        guard (try? store.replace(gameID: gameID, with: record.body, expecting: local, dated: record.modificationDate)) == true
         else { return false }
         setSynced(record.modificationDate, changeTag: record.changeTag, digest: SaveStore.digest(record.body), for: gameID)
         setPendingUploads(pendingUploads.subtracting([gameID]))

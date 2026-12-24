@@ -40,14 +40,7 @@ public extension SaveStore {
     /// An ID for a new town. Its default name is one no other town has, and
     /// follows from the ID alone, so it comes out the same if it is ever lost.
     func newTownID() -> UUID {
-        var taken: Set<String> = []
-        for gameID in savedTownIDs() {
-            if let info = storedInfo(gameID: gameID) {
-                taken.formUnion([info.defaultName, info.name].compactMap(\.self))
-            } else {
-                taken.insert(TownNames.preferred(for: gameID))
-            }
-        }
+        let taken = takenNames()
         for _ in 0 ..< 1000 {
             let gameID = UUID()
             if !taken.contains(TownNames.preferred(for: gameID)) { return gameID }
@@ -101,7 +94,7 @@ extension SaveStore {
         try? writer.write(data, to: infoURL(for: gameID))
     }
 
-    private func info(of world: World, gameID: UUID, save: TownInfo.Stamp) -> TownInfo {
+    func info(of world: World, gameID: UUID, save: TownInfo.Stamp) -> TownInfo {
         let stored = storedInfo(gameID: gameID)
         let scenario = scenarios.withLock { $0[gameID] }
         let origin = world.chapterRules.chapterID.map(TownInfo.Origin.chapter)
@@ -145,6 +138,19 @@ extension SaveStore {
             guard let data = try? writer.read(from: backupURL(for: gameID)), let world = try? decode(data) else { throw error }
             return world
         }
+    }
+
+    /// The names towns hold: stored, or due to a town with nothing stored.
+    func takenNames() -> Set<String> {
+        var taken: Set<String> = []
+        for gameID in savedTownIDs() {
+            if let info = storedInfo(gameID: gameID) {
+                taken.formUnion([info.defaultName, info.name].compactMap(\.self))
+            } else {
+                taken.insert(TownNames.preferred(for: gameID))
+            }
+        }
+        return taken
     }
 
     private func savedTownIDs() -> [UUID] {

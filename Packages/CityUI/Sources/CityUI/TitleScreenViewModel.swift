@@ -96,33 +96,19 @@ public protocol SaveStoreFacade: Sendable {
     @MainActor func endLeftoverGame()
 }
 
-/// How settling a save conflict ended. `superseded`: the iCloud copy
-/// changed after the player was asked, so the player chooses again.
-public enum SaveConflictResolution: Equatable, Sendable {
-    case resolved
-    case unreachable
-    case superseded
-}
-
-/// iCloud hooks for a title screen whose saves need iCloud to survive,
-/// as on Apple TV. `restoreSaves` downloads saves missing locally, runs
-/// before the Continue row is read, and returns the games whose iCloud
-/// copy is newer than the local one. `resolveConflict` keeps the iCloud
-/// copy (true) or the local one (false), and says how that ended.
-/// Spec: `icloud-sync`.
+/// iCloud hooks for a title screen whose saves need iCloud to survive, as on
+/// Apple TV. `restoreSaves` syncs the saves, runs before the Continue row is
+/// read, and returns the towns it kept twice. Spec: `icloud-sync`.
 public struct TitleScreenCloudSync: Sendable {
-    public let restoreSaves: @Sendable () async -> [UUID]
+    public let restoreSaves: @Sendable () async -> [TownKeptTwice]
     public let isAccountAvailable: @Sendable () async -> Bool
-    public let resolveConflict: @Sendable (UUID, Bool) async -> SaveConflictResolution
 
     public init(
-        restoreSaves: @escaping @Sendable () async -> [UUID],
-        isAccountAvailable: @escaping @Sendable () async -> Bool,
-        resolveConflict: @escaping @Sendable (UUID, Bool) async -> SaveConflictResolution = { _, _ in .resolved }
+        restoreSaves: @escaping @Sendable () async -> [TownKeptTwice],
+        isAccountAvailable: @escaping @Sendable () async -> Bool
     ) {
         self.restoreSaves = restoreSaves
         self.isAccountAvailable = isAccountAvailable
-        self.resolveConflict = resolveConflict
     }
 }
 
@@ -176,25 +162,14 @@ public final class TitleScreenViewModel {
     /// Shown, and never dismissible, while no iCloud account is signed in
     /// on a title screen with cloud sync.
     public private(set) var iCloudNotice: String?
-    /// Games whose iCloud save is newer than the local one, waiting for
-    /// the player to pick which copy to keep.
-    public private(set) var saveConflicts: [UUID] = []
+    /// Towns sync kept twice, until the player acknowledges the banner.
+    var keptTwice: [TownKeptTwice] = []
+    /// The banner for them.
+    var keptNotice: SessionBanner?
+    var keptNoticeShown: Date?
     /// True while iCloud saves are being restored; Continue and New Game
     /// wait for it, so neither acts on a save the restore is replacing.
     public private(set) var isPreparingCloudSaves: Bool
-    /// Why the last attempt to settle the first conflict failed.
-    public private(set) var saveConflictFailure: String?
-    /// True while a conflict is being settled.
-    public private(set) var isResolvingSaveConflict = false
-
-    public static var saveConflictSupersededText: String {
-        GameText.string("title.conflictChanged")
-    }
-
-    public static var saveConflictFailureText: String {
-        GameText.string("title.cloudUnreachable")
-    }
-
     public static var iCloudNoticeText: String {
         GameText.string("title.cloudSignIn")
     }
@@ -224,27 +199,10 @@ public final class TitleScreenViewModel {
     public func prepareCloudSaves() async {
         guard let cloudSync else { return }
         isPreparingCloudSaves = true
-        saveConflicts = await cloudSync.restoreSaves()
+        await noteKeptTwice(cloudSync.restoreSaves())
         refreshMostRecentSave()
         isPreparingCloudSaves = false
         iCloudNotice = await cloudSync.isAccountAvailable() ? nil : Self.iCloudNoticeText
-    }
-
-    /// Settles the first pending conflict by keeping the iCloud copy or
-    /// the local one, which then replaces the other. A conflict that could
-    /// not be settled stays, with `saveConflictFailure` set.
-    public func resolveSaveConflict(keepICloud: Bool) async {
-        guard let cloudSync, let gameID = saveConflicts.first, !isResolvingSaveConflict else { return }
-        isResolvingSaveConflict = true
-        defer { isResolvingSaveConflict = false }
-        let resolution = await cloudSync.resolveConflict(gameID, keepICloud)
-        guard resolution == .resolved else {
-            saveConflictFailure = resolution == .superseded ? Self.saveConflictSupersededText : Self.saveConflictFailureText
-            return
-        }
-        saveConflictFailure = nil
-        saveConflicts.removeAll { $0 == gameID }
-        refreshMostRecentSave()
     }
 
     /// The title screen came on screen. A game left behind, as by the Mac's
