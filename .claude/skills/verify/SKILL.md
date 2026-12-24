@@ -79,13 +79,13 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 2. Launch your binary, never the bundle id, so you never touch an instance someone else is running:
 
    ```bash
-   open -g -n <scratch>/iso/Citybuilder.app --args \
-     -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES \
+   .claude/skills/verify/launch-mac-behind.sh <scratch>/iso/Citybuilder.app \
      -uiTestSeedTown -uiTestStartGame [-uiTestSeason autumn] [-uiTestCamera 40.5,61.5,0.5]
    ```
 
    - Put value flags first and the `-uiTest…` flags last. After a flag without a value, AppKit reads a later bare `NO` as a file to open, and no window appears.
-   - `-Citybuilder.macLaunchFullscreen NO` arrives as a string and is ignored, so the app goes fullscreen. Pass `"<false/>"` for windowed.
+   - The script launches in the background, windowed, and prints the process ID. If the app comes to the front in the first 10 seconds, the script quits it and fails: find out why before you launch again, because the owner may be using the Mac.
+   - Windowed needs `-Citybuilder.macLaunchFullscreen '<false/>'`, which the script passes. `NO` arrives as a string, the game ignores it, and the app covers the owner's screen.
 
    A background launch sometimes opens no window. `open -g <app>` again sends a reopen event, and SwiftUI opens one.
 
@@ -99,7 +99,7 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 export TMPDIR="$(getconf DARWIN_USER_TEMP_DIR)" CFFIXED_USER_HOME=<scratch>/fakehome
 mkdir -p "${TMPDIR%/}/citybuilder-ui-test-$$" && cp <scratch>/seed/*.json "${TMPDIR%/}/citybuilder-ui-test-$$/"
 exec <scratch>/iso/Citybuilder.app/Contents/MacOS/Citybuilder \
-  -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES -uiTestSeedTown
+  -Citybuilder.macLaunchFullscreen '<false/>' -ApplePersistenceIgnoreState YES -uiTestSeedTown
 ```
 
 Write the seed files with `SaveStore.save` from a throwaway package test. `CFFIXED_USER_HOME` is a second guard: a build without `DEBUG` ignores the flag, and would otherwise use the player's saves.
