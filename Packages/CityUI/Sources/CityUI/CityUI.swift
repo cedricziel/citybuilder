@@ -356,6 +356,9 @@ public final class GameSession {
     public var lastPanX: CGFloat = 0
     public var lastPanY: CGFloat = 0
     public var lastMagnification: CGFloat = 1.0
+    /// The map's drag when it took the pending building, and whether a drag began on an arrow.
+    var placementDrag: PlacementDrag?
+    var isArrowPan = false
 
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false

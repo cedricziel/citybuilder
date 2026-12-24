@@ -36,7 +36,7 @@ extension CityRootView {
         #else
         let panned = content
             .reportingDemolish(of: session)
-            .simultaneousGesture(panGesture, including: Self.panGestureMask(allowsPan: session.allowsCameraPan))
+            .modifier(MapPan(session: session))
         #if os(macOS)
         panned
             .background { MacMapInputHost(session: session, stepBack: stepBackState) }
@@ -47,29 +47,40 @@ extension CityRootView {
         #endif
         #endif
     }
+}
 
-    #if !os(tvOS)
-    /// One-finger drag (iOS) / left-mouse drag (Mac) pans the camera.
-    /// Deltas are kept in screen pixels; the GameSession translates to
-    /// tile-space via CityRender2D.InputTranslator.
-    var panGesture: some Gesture {
+#if !os(tvOS)
+/// One-finger drag (iOS) / left-mouse drag (Mac): it pans the camera, or on
+/// the iPhone carries the pending building it started on.
+private struct MapPan: ViewModifier {
+    let session: GameSession
+    /// SwiftUI resets it when the drag ends and when it is cancelled.
+    @GestureState private var isDragging = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .simultaneousGesture(drag, including: CityRootView.panGestureMask(allowsPan: session.allowsCameraPan))
+            .onChange(of: isDragging) { _, isDragging in
+                if !isDragging { session.endDrag(animated: !reduceMotion) }
+            }
+    }
+
+    private var drag: some Gesture {
         // A recognised drag cancels the scene's touches, so it must not start while a tap is possible.
-        DragGesture(minimumDistance: max(Self.touchSlop, 1))
+        // The map fills the screen, so screen points are its points.
+        DragGesture(minimumDistance: max(CityRootView.touchSlop, 1), coordinateSpace: .global)
+            .updating($isDragging) { _, isDragging, _ in isDragging = true }
             .onChanged { value in
                 // When a build tool is armed, drag is "paint" — handled
                 // by the SKScene's mouseDragged / touchesMoved. The pan
                 // gesture stays out of the way.
                 guard session.allowsCameraPan else { return }
-                session.panDrag(to: value.translation, slop: Self.touchSlop)
-            }
-            .onEnded { _ in
-                session.lastPanX = 0
-                session.lastPanY = 0
+                session.mapDrag(from: value.startLocation, to: value.location, slop: CityRootView.touchSlop)
             }
     }
-
-    #endif
 }
+#endif
 
 #if os(iOS)
 /// Pinch on iOS, around the point where it started.
@@ -117,6 +128,7 @@ extension GameSession {
     /// Zooms by what `magnification`, a pinch's total so far, adds to the last reading, keeping
     /// the map point at `start` in place. `start` is in a view of `size` centred on the map's.
     func pinch(to magnification: CGFloat, from start: CGPoint, in size: CGSize) {
+        dropCarriedBuilding()
         let offset = CGSize(width: start.x - size.width / 2, height: start.y - size.height / 2)
         zoom(by: magnification / lastMagnification, aroundScreenOffset: offset)
         lastMagnification = magnification

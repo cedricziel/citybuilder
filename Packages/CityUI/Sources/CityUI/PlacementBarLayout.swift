@@ -90,12 +90,10 @@ enum PlacementClearance {
     /// The arrows' reach, or the plot's where the zoomed footprint is larger.
     static func reach(footprint: Footprint, zoom: CGFloat) -> EdgeInsets {
         let arrows = PlacementHUDLayout.arrowReach
-        // The plot runs from the anchor tile down to both sides, one iso tile per step.
-        let down = CGFloat(footprint.width + footprint.height - 1) * PlacementHUDLayout.halfTileHeight * zoom
-        let right = CGFloat(footprint.width) * PlacementHUDLayout.halfTileWidth * zoom
-        let left = CGFloat(footprint.height) * PlacementHUDLayout.halfTileWidth * zoom
+        let plot = PlacementHUDLayout.plotReach(footprint: footprint, zoom: zoom)
         return EdgeInsets(
-            top: arrows.height, leading: max(arrows.width, left), bottom: max(arrows.height, down), trailing: max(arrows.width, right)
+            top: arrows.height, leading: max(arrows.width, plot.leading),
+            bottom: max(arrows.height, plot.bottom), trailing: max(arrows.width, plot.trailing)
         )
     }
 
@@ -146,9 +144,11 @@ extension GameSession {
     /// ghost visible. After the screen changed, as on a turn of the phone, a
     /// ghost that ended up past any edge comes back too.
     func keepGhostClearOfBar(on screen: HUDScreen, showsMinimap: Bool = false, animated: Bool) {
-        guard let pending = pendingPlacement else { return }
+        // The map holds still while a finger carries the building.
+        guard let pending = pendingPlacement, placementDrag == nil else { return }
         let turned = hud.placementScreen.map { $0 != screen } ?? false
         hud.placementScreen = screen
+        hud.placementShowsMinimap = showsMinimap
         guard hud.placementBarHeight > 0 else { return }
         let camera = settledCamera
         let ghost = PlacementHUDLayout.viewPoint(forTile: pending.anchor, camera: camera, viewSize: screen.size)
@@ -162,5 +162,45 @@ extension GameSession {
         guard shift != .zero else { return }
         let move = Self.cameraDelta(forScreenDelta: shift, zoom: camera.zoom)
         centerCamera(onX: camera.centerX + move.x, y: camera.centerY + move.y, animated: animated, over: 0.3)
+    }
+
+    /// The box around the pending plot, where the map is heading.
+    func plotFrame(viewSize: CGSize) -> CGRect? {
+        guard let pending = pendingPlacement else { return nil }
+        return PlacementHUDLayout.plotFrame(
+            anchor: pending.anchor, footprint: BuildingCatalog.spec(for: pending.kind).footprint,
+            camera: settledCamera, viewSize: viewSize
+        )
+    }
+
+    /// The plot's middle is outside the free area or behind the bar.
+    var isPlotHidden: Bool {
+        guard let screen = hud.placementScreen, let plot = plotFrame(viewSize: screen.size) else { return false }
+        let middle = CGPoint(x: plot.midX, y: plot.midY)
+        return !PlacementBarLayout.freeArea(on: screen, showsMinimap: hud.placementShowsMinimap).contains(middle)
+            || PlacementBarLayout.frame(on: screen, height: hud.placementBarHeight).contains(middle)
+    }
+
+    /// Pans by the shortest way that shows the whole pending plot above the
+    /// bar, as far as it fits. False if the map had nowhere to go.
+    @discardableResult
+    func bringPlotIntoView(animated: Bool) -> Bool {
+        guard let screen = hud.placementScreen, let plot = plotFrame(viewSize: screen.size) else { return false }
+        let area = PlacementBarLayout.freeArea(on: screen, showsMinimap: hud.placementShowsMinimap)
+        let bar = PlacementBarLayout.frame(on: screen, height: hud.placementBarHeight)
+        // A plot too large for the space keeps its middle there.
+        let room = min(area.maxY, bar.minY - PlacementBarLayout.gap) - area.minY
+        let (halfWidth, halfHeight) = (min(plot.width, area.width) / 2, min(plot.height, room) / 2)
+        let shift = PlacementClearance.bringIn(
+            ghost: CGPoint(x: plot.midX, y: plot.midY),
+            reach: EdgeInsets(top: halfHeight, leading: halfWidth, bottom: halfHeight, trailing: halfWidth),
+            area: area, bar: bar
+        )
+        let camera = settledCamera
+        let move = Self.cameraDelta(forScreenDelta: shift, zoom: camera.zoom)
+        let target = cameraOnMap(x: camera.centerX + move.x, y: camera.centerY + move.y)
+        guard abs(target.x - camera.centerX) > 1e-6 || abs(target.y - camera.centerY) > 1e-6 else { return false }
+        centerCamera(onX: target.x, y: target.y, animated: animated, over: 0.3)
+        return true
     }
 }

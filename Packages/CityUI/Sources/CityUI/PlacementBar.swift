@@ -76,9 +76,12 @@ extension GameSession {
         )
     }
 
-    /// The bar's check, ignored right after the bars swap.
-    func confirmFromPlacementBar(now: Date = Date()) {
+    /// The bar's check, ignored right after the bars swap. With `showsFirst`,
+    /// a building the player cannot see is shown instead of built.
+    func confirmFromPlacementBar(now: Date = Date(), showsFirst: Bool = true, animated: Bool = false) {
         guard BarSwapGuard.accepts(tapAt: now, swappedAt: hud.barsSwappedAt) else { return }
+        // At the map's limit there is nothing more to show, and the check builds.
+        if showsFirst, isPlotHidden, bringPlotIntoView(animated: animated) { return }
         confirmPendingPlacement()
         clearRefusalWithItsGhost()
     }

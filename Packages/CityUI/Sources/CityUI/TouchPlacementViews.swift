@@ -174,8 +174,12 @@ private struct PlacementHUDOverlay: View {
                 guard !Task.isCancelled else { return }
                 hold.lapse(fingerDown: fingerDown)
             }
-            // The next placement starts with its controls on its own ghost.
-            .onDisappear { hold = ArrowHold() }
+            // The next placement starts with its controls on its own ghost, and a
+            // drag whose arrow left the screen with them is over.
+            .onDisappear {
+                hold = ArrowHold()
+                session.endDrag()
+            }
         }
     }
 
@@ -208,11 +212,12 @@ private struct PlacementHUDOverlay: View {
                 hold.follow(from: before, to: session.settledCamera, viewSize: size)
             }
             ZStack {
-                arrows(hud, at: controls.arrows, center: center, camera: camera, viewSize: size)
+                arrows(hud, at: controls.arrows, center: center, camera: camera, viewSize: size, pans: true)
             }
             // Only what can bring the ghost under the bar moves the map, so a pan by hand stays.
             .onChange(of: hud.anchor, initial: true) { keepClear() }
             .onChange(of: screen) { keepClear() }
+            .onChange(of: showsMinimap) { keepClear() }
             .onChange(of: barHeight) { old, new in
                 if new > old { keepClear() }
             }
@@ -222,16 +227,20 @@ private struct PlacementHUDOverlay: View {
 
     @ViewBuilder
     private func arrows(
-        _ hud: PlacementHUDViewModel, at positions: [NudgeDirection: CGPoint], center: CGPoint, camera: Camera, viewSize: CGSize
+        _ hud: PlacementHUDViewModel, at positions: [NudgeDirection: CGPoint], center: CGPoint, camera: Camera, viewSize: CGSize,
+        pans: Bool = false
     ) -> some View {
-        let guarded = PlacementHUDLayout.guarded(Array(positions.values))
-        ForEach(guarded.indices, id: \.self) { nearMissShield(guarded[$0]) }
+        // In the arrows' order, so that a shield stays the same view while a drag holds it.
+        let guarded = PlacementHUDLayout.guarded(hud.arrows.compactMap { positions[$0] })
+        ForEach(guarded.indices, id: \.self) { nearMissShield(guarded[$0], pans: pans) }
         ForEach(hud.arrows, id: \.self) { direction in
             if let position = positions[direction] {
                 hudButton(Self.symbol(for: direction), label: direction.spokenLabel) {
-                    hold.nudge(direction, on: hud, at: center, camera: camera, viewSize: viewSize)
+                    hold.nudge(direction, on: hud, at: center, camera: camera, viewSize: viewSize, animated: !reduceMotion)
                 }
                 .disabled(!hud.isEnabled(direction))
+                // Outside `disabled`, so that a drag from a disabled arrow pans too.
+                .modifier(ArrowPan(session: session, isOn: pans))
                 .position(position)
             }
         }
@@ -278,12 +287,13 @@ private struct PlacementHUDOverlay: View {
         DragGesture(minimumDistance: 0).updating($fingerDown) { _, down, _ in down = true }
     }
 
-    private func nearMissShield(_ area: CGRect) -> some View {
+    private func nearMissShield(_ area: CGRect, pans: Bool = false) -> some View {
         Color.clear
             .frame(width: area.width, height: area.height)
             .contentShape(Rectangle())
             .onTapGesture {}
             .simultaneousGesture(trackingFinger)
+            .modifier(ArrowPan(session: session, isOn: pans))
             .accessibilityHidden(true)
             .position(x: area.midX, y: area.midY)
     }
@@ -314,6 +324,29 @@ private struct PlacementHUDOverlay: View {
         .buttonStyle(.plain)
         .simultaneousGesture(trackingFinger)
         .accessibilityLabel(label)
+    }
+}
+
+/// On the iPhone a drag from an arrow, or from the ring around it, pans the map.
+private struct ArrowPan: ViewModifier {
+    let session: GameSession
+    let isOn: Bool
+    /// SwiftUI resets it when the drag ends and when it is cancelled.
+    @GestureState private var isDragging = false
+
+    func body(content: Content) -> some View {
+        content
+            .simultaneousGesture(
+                // In screen points, for the arrow moves with the map.
+                DragGesture(minimumDistance: CityRootView.touchSlop, coordinateSpace: .global)
+                    .updating($isDragging) { _, isDragging, _ in isDragging = true }
+                    .onChanged { session.panFromArrow(by: $0.translation, slop: CityRootView.touchSlop) },
+                including: isOn ? .all : .subviews
+            )
+            .onChange(of: isDragging) { _, isDragging in
+                // A turn later: the arrow's button fires on the same release and must see the pan.
+                if !isDragging { Task { session.endDrag() } }
+            }
     }
 }
 #endif
