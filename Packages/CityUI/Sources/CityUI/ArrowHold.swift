@@ -40,9 +40,14 @@ struct ArrowHold: Equatable {
         taps += 1
     }
 
-    /// The game moved the map itself, to keep the ghost in view: hold on.
-    mutating func follow(_ camera: Camera) {
-        held?.camera = camera
+    /// The game moved the map itself, to keep the ghost in view: hold on,
+    /// unless a pan by hand or a turn of the phone had ended the hold already.
+    mutating func follow(from old: Camera, to new: Camera, viewSize: CGSize) {
+        guard held?.camera == old, held?.viewSize == viewSize else {
+            held = nil
+            return
+        }
+        held?.camera = new
     }
 
     /// The delay passed. A finger still down keeps the controls under it.

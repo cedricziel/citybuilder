@@ -533,7 +533,7 @@ CityUI on iOS SHALL render a `PlacementHUD` overlay whenever `GameSession.pendin
 
 Arrows, checkmark, cancel and reason MUST stay inside the safe area and clear of the top bar, the build rail or dock, the tool strip and a shown minimap. On iPhone the arrows MUST stay clear of the top bar, a shown portrait minimap and the placement bar, which in landscape holds them up only where it is under them. When the tile is too close to one of these, the buttons MUST move inward together, without overlapping each other. A tap within 12 points of an arrow, the checkmark or cancel button MUST NOT reach the map.
 
-After an arrow tap the buttons MUST stay where they are until 0.8 seconds after the last arrow tap, and while a finger is down on them, so that repeated taps in one spot nudge one tile each. A map tap, a pan or a zoom MUST move them to the tile at once.
+After an arrow tap the buttons MUST stay where they are until 0.8 seconds after the last arrow tap, and while a finger is down on them, so that repeated taps in one spot nudge one tile each. A map tap, a pan, a zoom or a turn of the phone MUST move them to the tile at once.
 
 The HUD anchors to the screen position of the pending tile, derived by `IsoMath` projection of `pendingPlacement.anchor` through the current `Camera`. The HUD MUST track the anchor as the player nudges and MUST reposition on camera pan / zoom.
 

@@ -105,8 +105,9 @@ func aCameraMoveTheGameMakesKeepsTheArrowsWhereTheyAre() {
     var overlay = Overlay()
     let before = overlay.arrow
     overlay.tapArrow()
+    let camera = overlay.session.world.camera
     overlay.session.world.camera.centerY += 1
-    overlay.hold.follow(overlay.session.world.camera)
+    overlay.hold.follow(from: camera, to: overlay.session.world.camera, viewSize: size)
     #expect(overlay.arrow == before)
 }
 

@@ -203,8 +203,9 @@ private struct PlacementHUDOverlay: View {
                 reasonSize: nil, showsActionRow: false
             )
             let keepClear = {
+                let before = session.settledCamera
                 session.keepGhostClearOfBar(on: screen, showsMinimap: showsMinimap, animated: !reduceMotion)
-                hold.follow(session.settledCamera)
+                hold.follow(from: before, to: session.settledCamera, viewSize: size)
             }
             ZStack {
                 arrows(hud, at: controls.arrows, center: center, camera: camera, viewSize: size)
