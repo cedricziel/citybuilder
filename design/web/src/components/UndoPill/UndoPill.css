@@ -1,0 +1,25 @@
+.cb-undo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 4px 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.cb-undo--waiting {
+  padding-right: 16px;
+}
+.cb-undo__action {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--cb-accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
