@@ -4,6 +4,8 @@ import Foundation
 /// An earlier state of a town that can be opened.
 public struct EarlierSave: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
+        /// The town as it is now, to compare with.
+        case current
         /// The save before the current one.
         case previous
         case checkpoint
@@ -15,7 +17,8 @@ public struct EarlierSave: Sendable, Equatable {
     public let writtenAt: Date?
     public let season: Season
     public let summary: TownInfo.Summary
-    let file: URL
+    /// Where it is kept, for `openAsNewTown`.
+    public let file: URL
 }
 
 extension SaveStore {
@@ -44,20 +47,31 @@ extension SaveStore {
             return kept.compactMap { file in (try? writer.read(from: file.url)).map { (file, $0) } }
         }
         // Outside the lock, so that no save waits for it.
-        return files.compactMap { file, data in
-            guard let world = try? decode(data) else { return nil }
-            return EarlierSave(
-                kind: file.kind, writtenAt: try? JSONDecoder().decode(WrittenAt.self, from: data).writtenAt,
-                season: world.date.season, summary: TownInfo.Summary(world: world), file: file.url
-            )
-        }
-        .sorted { ($0.writtenAt ?? .distantPast) > ($1.writtenAt ?? .distantPast) }
+        return files.compactMap { file, data in state(file.kind, data, file: file.url) }
+            .sorted { ($0.writtenAt ?? .distantPast) > ($1.writtenAt ?? .distantPast) }
     }
 
-    /// Makes a new town from `earlier`, leaving the town it came from alone.
-    public func openAsNewTown(_ earlier: EarlierSave, of gameID: UUID, named name: String) throws -> UUID {
+    /// The town's own save, nil when it doesn't open. Decodes it: call it off
+    /// the main actor.
+    public func currentState(gameID: UUID) -> EarlierSave? {
+        let url = url(for: gameID)
+        guard let data = try? fileLock.withLock({ try writer.read(from: url) }) else { return nil }
+        return state(.current, data, file: url)
+    }
+
+    private func state(_ kind: EarlierSave.Kind, _ data: Data, file: URL) -> EarlierSave? {
+        guard let world = try? decode(data) else { return nil }
+        return EarlierSave(
+            kind: kind, writtenAt: try? JSONDecoder().decode(WrittenAt.self, from: data).writtenAt,
+            season: world.date.season, summary: TownInfo.Summary(world: world), file: file
+        )
+    }
+
+    /// Makes a new town from the earlier save in `file`, leaving the town it
+    /// came from alone.
+    public func openAsNewTown(from file: URL, of gameID: UUID, named name: String) throws -> UUID {
         do {
-            let data = try fileLock.withLock { try writer.read(from: earlier.file) }
+            let data = try fileLock.withLock { try writer.read(from: file) }
             let world = try decode(data)
             let copy = newTownID()
             // The save doesn't hold a scenario; a chapter it does.
