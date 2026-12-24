@@ -41,11 +41,11 @@ private func placeAHouse(in session: GameSession) {
 
 @Test("scenario: a narrow ipad window takes the iphone layout")
 func narrowPadWindowTakesThePhoneLayout() {
-    for width: CGFloat in [320, 375, 439] {
+    for width: CGFloat in [320, 375, 440, 499] {
         #expect(padLayout(width: width).isPhone)
         #expect(padLayout(width: width).isNarrowPad)
     }
-    for width: CGFloat in [440, 507, 744, 1180] {
+    for width: CGFloat in [500, 507, 744, 1180] {
         #expect(padLayout(width: width).idiom == .pad)
         #expect(!padLayout(width: width).isNarrowPad)
     }
@@ -278,12 +278,12 @@ func buildKeysWaitForTheQuestion() {
 
 #if canImport(AppKit)
 @MainActor
-@Test("the HUD fits a narrow ipad window", arguments: Language.shipped)
-private func hudFitsANarrowPadWindow(language: Language) {
+@Test("the HUD fits a narrow ipad window", arguments: Language.shipped, [narrow, 499])
+private func hudFitsANarrowPadWindow(language: Language, width: CGFloat) {
     Language.$scoped.withValue(language) {
         let session = GameSession(world: World.newGame(layout: .archipelago, seed: 0))
         session.hud.apply(session.world.snapshot())
-        let window = CGSize(width: narrow, height: 834)
+        let window = CGSize(width: width, height: 834)
         let layout = HUDLayout.make(size: window, idiom: .pad)
         session.adopt(layout)
         session.withBuildRail { $0.showTray(at: .craft, in: session) }

@@ -41,7 +41,7 @@ public struct HUDLayout: Equatable, Sendable {
     public var isNarrowPad = false
 
     /// Below this width an iPad window has no room for the iPad's HUD.
-    static let narrowPadWidth: CGFloat = 440
+    static let narrowPadWidth: CGFloat = 500
 
     public static func make(size: CGSize, idiom: HUDIdiom) -> HUDLayout {
         // A view not laid out yet has no width, and is not narrow.
