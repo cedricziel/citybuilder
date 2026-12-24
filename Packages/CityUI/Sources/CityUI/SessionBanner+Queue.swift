@@ -1,0 +1,49 @@
+// Which banner has the slot, and which wait for it.
+
+extension GameSession {
+    /// A banner shows, or waits while one shows: one at a time, each once.
+    /// An urgent one ("Fire!") goes ahead of the others, and a newer urgent
+    /// one with the same title takes the place of the one waiting.
+    /// A banner that goes stale at `expiringAt` (an order offer that lapses)
+    /// is dropped if it is still waiting then.
+    func show(expiringAt expiry: UInt64? = nil, _ banner: SessionBanner, isUrgent: Bool = false) {
+        guard bannerState?.banner != banner || !isBannerShowing, !bannerQueue.contains(where: { $0.banner == banner }) else { return }
+        if isUrgent {
+            bannerQueue.removeAll { $0.isUrgent && $0.banner.title == banner.title }
+        }
+        let place = isUrgent ? bannerQueue.firstIndex { !$0.isUrgent } ?? bannerQueue.endIndex : bannerQueue.endIndex
+        bannerQueue.insert(QueuedBanner(banner: banner, isUrgent: isUrgent, expiresAtTick: expiry), at: place)
+        if bannerQueue.count > Self.bannerQueueLimit, let oldest = bannerQueue.firstIndex(where: { !$0.isUrgent }) {
+            bannerQueue.remove(at: oldest)
+        }
+        if !isQueueingTickBanners {
+            showNextBanner()
+        }
+    }
+
+    /// The next waiting banner, once the one before has hidden and the gap passed.
+    func showNextBanner() {
+        let free = bannerState.map { world.tickCount >= $0.hidesAtTick + Self.bannerGapTicks } ?? true
+        bannerQueue.removeAll { $0.expiresAtTick.map { world.tickCount >= $0 } ?? false }
+        guard free, !bannerQueue.isEmpty else { return }
+        bannerState = (bannerQueue.removeFirst().banner, world.tickCount + Self.bannerTicks)
+    }
+
+    var isBannerShowing: Bool {
+        bannerState.map { world.tickCount < $0.hidesAtTick } ?? false
+    }
+
+    /// A banner shows or waits, so a hint should hold back.
+    var isBannerBusy: Bool {
+        isBannerShowing || !bannerQueue.isEmpty
+    }
+}
+
+/// A banner waiting for the slot.
+struct QueuedBanner {
+    let banner: SessionBanner
+    /// "Fire!" goes ahead of the others.
+    let isUrgent: Bool
+    /// The tick it goes stale at, such as an order offer's end; nil for never.
+    let expiresAtTick: UInt64?
+}
