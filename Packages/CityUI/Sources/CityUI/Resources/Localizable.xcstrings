@@ -12012,6 +12012,60 @@
         }
       }
     },
+    "thumbBar.build" : {
+      "comment" : "The thumb bar's button that opens the build tray on iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build"
+          }
+        }
+      }
+    },
+    "thumbBar.speed" : {
+      "comment" : "The label under the thumb bar's game speed button on iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speed"
+          }
+        }
+      }
+    },
+    "thumbBar.stocks" : {
+      "comment" : "The thumb bar's button that shows the island's goods on iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorräte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stocks"
+          }
+        }
+      }
+    },
     "tileMenu.costs" : {
       "comment" : "Why a build option is disabled.",
       "extractionState" : "manual",
@@ -12638,6 +12692,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actions"
+          }
+        }
+      }
+    },
+    "touch.buildHint" : {
+      "comment" : "First-time hint on iPhone. Names the thumb bar's Build button (thumbBar.build).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf „Bauen“ und wähle ein Haus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Build and pick a house."
           }
         }
       }

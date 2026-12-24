@@ -129,6 +129,16 @@ extension CityRootView {
             )
     }
 
+    /// The build rail or dock, or on iPhone the thumb bar.
+    @ViewBuilder
+    private func buildBar(layout: HUDLayout) -> some View {
+        if layout.isPhone {
+            ThumbBarView(session: session, layout: layout)
+        } else {
+            BuildRailView(session: session, rail: Bindable(session).buildRail, layout: layout)
+        }
+    }
+
     /// The open drawer, or on iPhone the tray.
     @ViewBuilder
     private func buildPanel(layout: HUDLayout, screenWidth: CGFloat, availableHeight: CGFloat = .infinity) -> some View {
@@ -213,7 +223,7 @@ extension CityRootView {
             let topBand = layout.isCompactHeight ? layout.controlHeight + 8 : 0
             GeometryReader { proxy in
                 HStack(alignment: .center, spacing: 8) {
-                    BuildRailView(session: session, rail: Bindable(session).buildRail, layout: layout)
+                    buildBar(layout: layout)
                     buildPanel(layout: layout, screenWidth: worldViewSize.width, availableHeight: proxy.size.height - topBand)
                         .padding(.top, topBand)
                         .frame(maxHeight: .infinity)
@@ -240,10 +250,12 @@ extension CityRootView {
                 VStack(spacing: 8) {
                     // Above everything at the bottom, so a warning moves it up instead of covering it.
                     if layout.isPhone { UndoPillView(session: session) }
+                    // The iPhone's strip sits above the tray, so arming a tool does not move the tray.
+                    if layout.isPhone { bottomStack(layout: layout) }
                     buildPanel(layout: layout, screenWidth: worldViewSize.width)
                     VStack(spacing: 8) {
-                        bottomStack(layout: layout)
-                        BuildRailView(session: session, rail: Bindable(session).buildRail, layout: layout)
+                        if !layout.isPhone { bottomStack(layout: layout) }
+                        buildBar(layout: layout)
                             .tvFocusSection()
                     }
                     .measuringPlacementControls()

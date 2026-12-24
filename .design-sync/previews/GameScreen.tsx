@@ -76,9 +76,7 @@ export const MacRejection = () => (
   />
 );
 
-export const PortraitDock = () => (
-  <GameScreen width={430} height={H + 60} device="phone" drawer={{ category: "Gather", tiles: gatherDrawerTiles }} />
-);
+export const PortraitDock = () => <GameScreen width={430} height={H + 60} device="phone" coachmark />;
 
 export const PhoneDateChip = () => (
   <GameScreen

@@ -16,6 +16,7 @@ export * from "./components/HUDButton/HUDButton";
 export * from "./components/BuildPalette/BuildPalette";
 export * from "./components/BuildDrawer/BuildDrawer";
 export * from "./components/BuildTray/BuildTray";
+export * from "./components/ThumbBar/ThumbBar";
 export * from "./components/AreaCountCapsule/AreaCountCapsule";
 export * from "./components/FirstStepsCard/FirstStepsCard";
 export * from "./components/AppIcon/AppIcon";
