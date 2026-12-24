@@ -20,7 +20,7 @@ func scenarioGuidedHardStartWithOrdersStaysSolventAndGrows(seed: UInt64) {
             firstSteps: PlayerBot.guideSteps, orders: true, ticks: 12000
         )
         let residents = world.population(of: .player)
-        print(
+        printSweepLine(
             "GUIDE_SWEEP seed=\(seed) layout=\(layout.rawValue) orders=true bankrupt=\(world.economy.gameOver) "
                 + "residents=\(residents) fulfilled=\(world.orders.fulfilledCount) failed=\(world.orders.failedCount)"
         )
@@ -42,7 +42,7 @@ func scenarioGuidedHardStartWithOrdersStaysSolventAndGrows(seed: UInt64) {
 func scenarioTheMarketDoesNotMakeOrderTownsWorseOff() async {
     let without = await orderControlRuns(tradesAtMarket: false)
     let with = await orderControlRuns(tradesAtMarket: true)
-    print(
+    printSweepLine(
         "SOLVENCY_SWEEP control orders=true seeds=\(seedSpan(orderControlSeeds)) layout=archipelago bankrupt_without=\(without.bankrupt) "
             + "bankrupt_with=\(with.bankrupt) residents_without=\(without.residents) residents_with=\(with.residents)"
     )
@@ -85,7 +85,7 @@ func scenarioOrderKitFillsHalfOfWhatResolves() async {
                         layout: layout, seed: seed, difficulty: .normal, tradesAtMarket: true, orders: true, ticks: 36000
                     )
                     let bankrupt = world.economy.gameOver
-                    print(
+                    printSweepLine(
                         "SOLVENCY_SWEEP seed=\(seed) layout=\(layout.rawValue) market=true orders=true bankrupt=\(bankrupt) "
                             + "fulfilled=\(world.orders.fulfilledCount) failed=\(world.orders.failedCount)"
                     )
@@ -98,7 +98,7 @@ func scenarioOrderKitFillsHalfOfWhatResolves() async {
     }
     let fulfilled = worlds.reduce(0) { $0 + $1.orders.fulfilledCount }
     let failed = worlds.reduce(0) { $0 + $1.orders.failedCount }
-    print("SOLVENCY_SWEEP orders health fulfilled=\(fulfilled) failed=\(failed)")
+    printSweepLine("SOLVENCY_SWEEP orders health fulfilled=\(fulfilled) failed=\(failed)")
     #expect(fulfilled > 0)
     #expect(fulfilled * 2 >= fulfilled + failed)
 }
