@@ -112,7 +112,7 @@ private struct CoachmarkView: View {
         HStack(spacing: 12) {
             Image(systemName: "hand.tap")
             // A sentence, not a HUD label: it wraps, where German is too long for a narrow phone.
-            Text(l10n: "touch.longPressHint")
+            Text(l10n: CoachmarkLayout.hintKey(idiom: HUDMetrics.idiom))
                 .font(.callout)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)

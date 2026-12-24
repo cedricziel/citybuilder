@@ -23,7 +23,7 @@ private func makeSession() -> GameSession {
 @MainActor
 private func housePending(in session: GameSession) -> BuildRailModel {
     var rail = BuildRailModel()
-    rail.toggleTray(.town, in: session)
+    rail.showTray(at: .town, in: session)
     rail.arm(.house, in: session, keepsOpen: true)
     session.handleTap(at: site)
     return rail
@@ -77,15 +77,16 @@ func closingTheTrayKeepsTheGhost() {
 }
 
 @MainActor
-@Test("the highlighted category closes the reopened tray")
-func highlightedCategoryClosesTheReopenedTray() {
+@Test("done closes the reopened tray")
+func doneClosesTheReopenedTray() {
     let session = makeSession()
-    var rail = housePending(in: session)
+    session.buildRail = housePending(in: session)
 
-    rail.chooseAnother(in: session)
-    rail.toggleTray(.craft, in: session)
+    session.withBuildRail { $0.chooseAnother(in: session) }
+    let later = Date().addingTimeInterval(1)
+    session.tapThumbBar(.category(.craft), at: later)
     #expect(session.isChoosingBuilding)
-    rail.toggleTray(.craft, in: session)
+    session.tapThumbBar(.done, at: later)
 
     #expect(session.showsPendingBar)
     #expect(session.pendingPlacement?.anchor == site)

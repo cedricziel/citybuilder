@@ -101,6 +101,14 @@ struct PlacementBarView: View, Equatable {
                 .frame(width: 42, height: 34)
                 .frame(width: PlacementBarLayout.pictureSize.width, height: PlacementBarLayout.pictureSize.height)
                 .background(Color.gray.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                // The only sign that the picture opens the tray.
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "chevron.up")
+                        .font(.system(size: 9, weight: .heavy))
+                        .foregroundStyle(.secondary)
+                        .padding(4)
+                        .accessibilityHidden(true)
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

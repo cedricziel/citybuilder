@@ -1,0 +1,92 @@
+.cb-thumb {
+  display: flex;
+  gap: 8px;
+}
+
+.cb-thumb--dock {
+  flex-direction: row;
+  align-self: stretch;
+}
+
+.cb-thumb--rail {
+  flex-direction: column;
+  width: 56px;
+}
+
+.cb-thumb__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cb-radius-sm);
+  background: none;
+  color: var(--cb-label);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cb-thumb--dock .cb-thumb__item {
+  flex: 1;
+  height: 54px;
+}
+
+.cb-thumb--rail .cb-thumb__item {
+  height: 44px;
+}
+
+/* The accent at 18% with a 1.5pt accent outline. */
+.cb-thumb__item--on {
+  background: color-mix(in srgb, var(--cb-accent) 18%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--cb-accent);
+}
+
+.cb-thumb__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+}
+
+.cb-thumb__art > img {
+  max-width: 44px;
+  max-height: 30px;
+  object-fit: contain;
+}
+
+.cb-thumb__label {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cb-thumb__speed {
+  font-family: var(--cb-font-mono);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* The line before Pause, in the middle of the 8pt gap. It takes no room of its own. */
+.cb-thumb__separator {
+  flex: none;
+  background: var(--cb-separator);
+}
+
+.cb-thumb--dock .cb-thumb__separator {
+  width: 1px;
+  margin: 8px -4.5px;
+}
+
+.cb-thumb--rail .cb-thumb__separator {
+  height: 1px;
+  margin: -4.5px 6px;
+}

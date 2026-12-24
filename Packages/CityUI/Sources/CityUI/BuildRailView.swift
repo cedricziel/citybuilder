@@ -3,12 +3,11 @@ import SwiftUI
 
 /// Town, Gather and Craft, then Road and Demolish: a rail on the left edge
 /// in landscape, a dock along the bottom in portrait. Spec:
-/// `platform-shells` / Build categories, rail and drawers.
+/// `platform-shells` / Build categories, rail and drawers. The iPhone has its `ThumbBarView`.
 struct BuildRailView: View {
     let session: GameSession
     @Binding var rail: BuildRailModel
     let layout: HUDLayout
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isVertical: Bool {
         layout.placement == .leftRail
@@ -24,10 +23,9 @@ struct BuildRailView: View {
                     label: category.label,
                     art: .building(category.representative),
                     hotkey: category.hotkey,
-                    // An open tray keeps its highlight with the road armed.
                     isOn: rail.highlightedCategory(armed: session.selectedTool) == category
-                        && (session.selectedTool != .place(.road) || (layout.isPhone && rail.openDrawer != nil))
-                ) { pick(category) }
+                        && session.selectedTool != .place(.road)
+                ) { rail.toggle(category) }
             }
             separator
             item(
@@ -51,14 +49,6 @@ struct BuildRailView: View {
         .hudChromeTypeSize()
     }
 
-    private func pick(_ category: BuildCategory) {
-        guard layout.isPhone else { return rail.toggle(category) }
-        // Animated, so an open tray glides to the category.
-        withAnimation(PanelMotion.animation(reduceMotion: reduceMotion)) {
-            rail.toggleTray(category, in: session)
-        }
-    }
-
     @ViewBuilder
     private var separator: some View {
         if isVertical {
@@ -80,19 +70,16 @@ struct BuildRailView: View {
         isOn: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        let showsLabel = !isVertical || layout.railShowsLabels
-        return Button(action: action) {
+        Button(action: action) {
             VStack(spacing: 2) {
                 artView(art).frame(height: 30)
-                if showsLabel {
-                    Text(label)
-                        .font(.system(size: 11, weight: .medium))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
+                Text(label)
+                    .font(.system(size: 11, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: isVertical ? .infinity : nil)
-            .frame(width: isVertical ? nil : (layout.isPhone ? 64 : 76), height: layout.focusableHeight(showsLabel ? 58 : 44))
+            .frame(width: isVertical ? nil : 76, height: layout.focusableHeight(58))
             .overlay(alignment: .topTrailing) {
                 if layout.showsHotkeys {
                     Text(String(hotkey).uppercased())
