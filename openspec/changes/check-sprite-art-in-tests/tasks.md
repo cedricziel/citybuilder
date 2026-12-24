@@ -1,0 +1,2 @@
+- [x] 1 Test that every catalogued sprite has a PNG in its atlas
+- [x] 2 Remove the launch check and the comments that say it runs
