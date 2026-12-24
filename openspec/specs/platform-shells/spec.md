@@ -565,6 +565,16 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 
 The status pill SHALL show the date, money, population, the current island's name and the speed control. Tapping the island name SHALL open the island's stocks tray under the pill, and tapping it again SHALL close it. The tray MUST be closed when a session starts, and MUST stay empty on a rival's island.
 
+The HUD MUST NOT grow wider than the screen. Where the menus fold into More, More SHALL stay fully visible: the status pill gives way, the island name first, and money is never shortened. While the First steps capsule shows, the tray SHALL drop columns to fit beside it, and the capsule SHALL shorten to fit while the tray is open. Opening the tray SHALL collapse an expanded First steps card, and expanding the card SHALL close the tray.
+
+#### Scenario: Six-digit money leaves More on screen
+- **WHEN** the treasury holds $999,085 on a phone 375 points wide
+- **THEN** the status pill and More both fit on the screen
+
+#### Scenario: Tray beside the capsule
+- **WHEN** the player opens the tray on a phone while the First steps capsule shows
+- **THEN** the tray takes two columns and nothing leaves the screen
+
 #### Scenario: Island name toggles the stocks tray
 - **WHEN** the camera is on an island holding 12 wood and the player taps the island name
 - **THEN** the stocks tray lists wood 12

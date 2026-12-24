@@ -130,14 +130,13 @@ final class SavedTownsModel: Identifiable {
         return GameText.string("title.played", when, in: language)
     }
 
-    /// The building drawn beside a town of that age.
+    /// The building drawn beside a town of that age. An age a data pack adds
+    /// has none picked here and shows its signature project.
     nonisolated static func picture(for age: Age) -> BuildingKind {
-        switch age {
-        case .antiquity: .vineyard
-        case .medieval: .house
-        case .renaissance: .guildHall
-        case .industrial: .smelter
-        case .modern: .monument
-        }
+        pictures[age] ?? age.signature
     }
+
+    private nonisolated static let pictures: [Age: BuildingKind] = [
+        .antiquity: .vineyard, .medieval: .house, .renaissance: .guildHall, .industrial: .smelter, .modern: .monument
+    ]
 }
