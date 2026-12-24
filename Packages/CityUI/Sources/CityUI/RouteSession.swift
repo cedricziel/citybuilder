@@ -37,7 +37,7 @@ public extension GameSession {
         selectedTool = .inspect
         routeList.select(nil)
         let authoring = RouteAuthoringViewModel { [weak self] in self?.enqueue($0) }
-        authoring.snapshot = world.snapshot()
+        authoring.snapshot = snapshot
         if let port {
             authoring.tapHandler(target: .port(id: port))
         }
