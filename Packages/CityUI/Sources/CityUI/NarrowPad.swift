@@ -68,6 +68,18 @@ extension GameSession {
     }
 }
 
+// MARK: - Window controls
+
+extension GeometryProxy {
+    /// What an iPad window's controls take of this view's top-leading corner; zero without them.
+    var windowControlsSize: CGSize {
+        #if os(iOS)
+        if #available(iOS 26.0, *) { return containerCornerInsets.topLeading }
+        #endif
+        return .zero
+    }
+}
+
 // MARK: - Build keys
 
 extension GameSession {

@@ -65,6 +65,7 @@ public struct CityRootView: View {
                     height: proxy.size.height + insets.top + insets.bottom
                 ), insets: insets)
                     .padding(layout.margin)
+                    .padding(.top, layout.windowControlsClearance(proxy.windowControlsSize))
                     .onChange(of: layout, initial: true) {
                         session.adopt(layout)
                         session.showsUndoPill = layout.idiom.isTouch

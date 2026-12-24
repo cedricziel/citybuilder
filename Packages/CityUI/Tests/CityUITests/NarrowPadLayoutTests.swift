@@ -117,6 +117,24 @@ func wideningOverAWaitingBuildingKeepsTheDrawerClosed() {
     #expect(session.selectedTool == .place(.house))
 }
 
+/// The system reports the controls of an iPad window as the top-leading corner's inset.
+@Test("scenario: the window's controls do not cover the top row", arguments: [375.0, 499])
+private func windowControlsStayClear(width: CGFloat) {
+    let controls = CGSize(width: 72, height: 44)
+    let layout = padLayout(width: width)
+    #expect(layout.margin + layout.windowControlsClearance(controls) >= controls.height)
+    // Full screen has no controls, and leaves no gap.
+    #expect(layout.windowControlsClearance(.zero) == 0)
+}
+
+@Test("only a narrow ipad window moves for window controls")
+func onlyANarrowPadWindowMovesForWindowControls() {
+    let controls = CGSize(width: 72, height: 44)
+    let size = CGSize(width: 375, height: 812)
+    #expect(padLayout(width: wide).windowControlsClearance(controls) == 0)
+    #expect(HUDLayout.make(size: size, idiom: .phone).windowControlsClearance(controls) == 0)
+}
+
 @MainActor
 @Test("scenario: an open drawer becomes the tray", arguments: BuildCategory.allCases)
 private func openDrawerBecomesTheTray(category: BuildCategory) {
