@@ -44,63 +44,101 @@ struct SailingNote: Equatable {
     }
 }
 
+/// A moment CityCore reported. Its note is written when it shows.
+enum SailingMoment: Equatable {
+    case question
+    case thanks(house: EntityID, from: IslandID)
+    case idleShip(EntityID)
+}
+
 /// The notes still to be told. View state only: CityCore decides when each
-/// moment happens.
+/// moment happens, and whether it still holds.
 struct SailingNotes {
     /// The first of them is next.
-    var waiting: [SailingNote] = []
-    /// The time the first one has left.
+    var waiting: [SailingMoment] = []
+    /// The first one's note, once written.
+    var shown: SailingNote?
+    /// The time it has left.
     var countdown = BannerCountdown()
 }
 
 /// Spec: `platform-shells` / A house asks for the luxury, The first merchants
 /// after sailing, A ship that waits too long.
 extension GameSession {
-    /// The first note that waits, while nothing else has the player's attention.
+    /// The written note, while nothing else has the player's attention.
     var shownNote: SailingNote? {
+        isNoteCovered ? nil : notes.shown
+    }
+
+    private var isNoteCovered: Bool {
         // On a narrow screen the order board is a sheet.
-        let isCovered = homeRoutes.banner != nil || phonePanel != .none || routeAuthoring != nil || isUnderSheet
+        homeRoutes.banner != nil || phonePanel != .none || routeAuthoring != nil || isUnderSheet
             || showsPhonePanels && isOrdersPresented
-        return isCovered ? nil : notes.waiting.first
     }
 
     func noteSailingEvents(in events: [WorldEvent]) {
         for event in events {
             switch event {
             case .houseAskedForLuxury:
-                guard let wish = world.luxuryWish else { continue }
-                let island = islandName(wish.islandID)
-                notes.waiting.append(SailingNote(
-                    kind: .question(wish.islandID, name: island),
-                    title: GameText.string("sailing.question.title"),
-                    text: SailingWords.question(world.culture, island: island)
-                ))
+                notes.waiting.append(.question)
             case let .shipThankedForLuxury(house, from):
-                notes.waiting.append(SailingNote(
-                    kind: .thanks(house),
-                    title: SailingWords.thanksTitle(world.culture),
-                    text: SailingWords.thanks(world.culture, island: islandName(from))
-                ))
-            case .shipStillIdle:
-                guard let colony = world.colonyIslandID else { continue }
-                notes.waiting.append(SailingNote(
-                    kind: .idleShip,
-                    title: GameText.string("sailing.idle.title"),
-                    text: SailingWords.idle(
-                        island: islandName(colony), stock: snapshot.islandSummaries[colony]?.stockpile ?? [:]
-                    )
-                ))
+                notes.waiting.append(.thanks(house: house, from: from))
+            case let .shipStillIdle(ship):
+                notes.waiting.append(.idleShip(ship))
             default:
                 continue
             }
         }
     }
 
-    /// One timer firing: a note keeps its full time until it can be read.
+    /// Writes the next note from what the last tick left, so it says nothing
+    /// that the player has since put right.
+    func presentSailingNote(in snapshot: WorldSnapshot) {
+        guard notes.shown == nil, !isNoteCovered else { return }
+        while let moment = notes.waiting.first {
+            if let note = note(for: moment, in: snapshot) {
+                notes.shown = note
+                notes.countdown.restart()
+                return
+            }
+            notes.waiting.removeFirst()
+        }
+    }
+
+    /// Nil once the moment has passed.
+    private func note(for moment: SailingMoment, in snapshot: WorldSnapshot) -> SailingNote? {
+        switch moment {
+        case .question:
+            guard let wish = world.luxuryWish, !world.shipsLuxuryHome else { return nil }
+            let island = islandName(wish.islandID)
+            return SailingNote(
+                kind: .question(wish.islandID, name: island),
+                title: GameText.string("sailing.question.title"),
+                text: SailingWords.question(world.culture, island: island)
+            )
+        case let .thanks(house, from):
+            return SailingNote(
+                kind: .thanks(house),
+                title: SailingWords.thanksTitle(world.culture),
+                text: SailingWords.thanks(world.culture, island: islandName(from))
+            )
+        case let .idleShip(id):
+            guard let colony = world.colonyIslandID, let ship = world.ships[id], ship.routeID == nil, ship.state == .idle
+            else { return nil }
+            return SailingNote(
+                kind: .idleShip,
+                title: GameText.string("sailing.idle.title"),
+                text: SailingWords.idle(island: islandName(colony), stock: snapshot.islandSummaries[colony]?.stockpile ?? [:])
+            )
+        }
+    }
+
+    /// One timer firing: a note keeps its full time until it can be read. A
+    /// covered note is written again once it can.
     func ageSailingNote() {
-        guard !notes.waiting.isEmpty else { return }
-        if shownNote == nil {
-            notes.countdown.restart()
+        guard notes.shown != nil else { return }
+        if isNoteCovered {
+            notes.shown = nil
         } else if isBannerTimeRunning, notes.countdown.fire() {
             closeNote()
         }
@@ -134,7 +172,7 @@ extension GameSession {
     }
 
     private func closeNote() {
+        notes.shown = nil
         notes.waiting.removeFirst()
-        notes.countdown.restart()
     }
 }
