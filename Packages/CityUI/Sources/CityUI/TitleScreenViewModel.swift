@@ -179,6 +179,7 @@ public final class TitleScreenViewModel {
     var continueTown: String?
     /// Your Towns is worth a button once there are two saves.
     private(set) var offersSavedTowns = false
+    private(set) var hasOtherTowns = false
     /// The Your Towns sheet while it shows.
     var savedTowns: SavedTownsModel?
     public var presentingNewGameDialog: Bool = false
