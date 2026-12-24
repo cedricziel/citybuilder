@@ -59,7 +59,8 @@ extension CityRootView {
     @ViewBuilder
     func phoneMenus(layout: HUDLayout, barWidth: CGFloat) -> some View {
         if layout.foldsMenus {
-            moreMenu(hudMenus)
+            // The island's name in the top row opens the list instead.
+            moreMenu(hudMenus.filter { $0 != .routes || !session.islandNameOpensList })
         } else {
             let split = HUDMenuRow.split(hudMenus, width: HUDMenuRow.freeWidth(barWidth: barWidth))
             HStack(spacing: HUDMenuRow.spacing) {

@@ -29,6 +29,12 @@ public extension GameSession {
             || world.buildings.values.contains { $0.kind == .port && $0.owner == .player }
     }
 
+    /// An iPhone in portrait opens the list at the island's name in the top
+    /// row. Over the sea the row names none, so More keeps the entry.
+    var islandNameOpensList: Bool {
+        showsRoutesButton && hud.currentIslandName != nil
+    }
+
     /// Enters route mode, optionally starting at `port`.
     func beginRouteAuthoring(from port: EntityID? = nil) {
         guard !isGameOver else { return }

@@ -1,0 +1,72 @@
+import SwiftUI
+import Testing
+@testable import CityCore
+@testable import CityUI
+
+#if canImport(AppKit)
+import AppKit
+#endif
+
+// The way into "Ships & islands" on an iPhone, and the footer under its routes.
+// Spec: `platform-shells` / Ships and islands, Top row on iPhone, Assigning a
+// ship to a route.
+
+@Test("The idle ships are counted in the singular and the plural")
+func idleShipsAreCountedInBothNumbers() {
+    let tail = " Or tap a port and choose Route from here."
+    #expect(GameText.string("routes.idleShips", 1) == "1 idle ship." + tail)
+    #expect(GameText.string("routes.idleShips", 2) == "2 idle ships." + tail)
+    Language.$scoped.withValue(.de) {
+        let ende = " Oder tippe auf einen Hafen und wähle „Route von hier“."
+        #expect(GameText.string("routes.idleShips", 1) == "1 freies Schiff." + ende)
+        #expect(GameText.string("routes.idleShips", 0) == "0 freie Schiffe." + ende)
+    }
+}
+
+@MainActor
+@Test("The island's name opens the list once it is offered, and More keeps it over the sea")
+func theIslandsNameOpensTheList() {
+    let bare = PortTown(homePort: false, colonyPort: false, ship: false)
+    bare.step(1)
+    #expect(!bare.session.islandNameOpensList)
+
+    let town = PortTown.islandGame()
+    town.step(1)
+    #expect(town.session.hud.currentIslandName != nil)
+    #expect(town.session.islandNameOpensList)
+
+    town.session.hud.currentIsland = nil
+    #expect(!town.session.islandNameOpensList)
+}
+
+@MainActor
+@Test("The row's spoken label leaves the island to the button")
+func theSpokenRowLeavesTheIslandToTheButton() {
+    let town = PortTown.islandGame()
+    town.step(1)
+    let hud = town.session.hud
+    let name = hud.currentIslandName ?? "?"
+    #expect(TopRowStat.spokenLabel(for: hud).contains(name))
+    let rest = TopRowStat.spokenLabel(for: hud, namesIsland: false)
+    #expect(!rest.contains(name))
+    #expect(rest.contains(hud.formattedMoney))
+}
+
+#if canImport(AppKit)
+@MainActor
+@Test("The name's button leaves the row 44 points tall and on screen", arguments: [375.0, 440])
+func theButtonKeepsTheRowsSize(screen: Double) {
+    let town = PortTown.islandGame()
+    town.step(1)
+    town.session.hud.money = 999_085
+    let layout = HUDLayout.make(size: CGSize(width: screen, height: 800), idiom: .phone)
+    let width = screen - 2 * layout.margin
+    let bar = PhoneTopBar(
+        row: StatusPillView(hud: town.session.hud, session: town.session, layout: layout) {},
+        menus: Color.clear.frame(width: 44, height: 44)
+    )
+    let size = NSHostingController(rootView: bar).sizeThatFits(in: CGSize(width: width, height: 200))
+    #expect(size.width <= width)
+    #expect(size.height == 44)
+}
+#endif
