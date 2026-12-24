@@ -81,16 +81,19 @@ func lastCategoryFillsTheTray(culture: Culture) {
 
 @Test("scenario: tile width follows the screen")
 func tileWidthFollowsTheScreen() {
-    #expect(BuildTrayLayout.tileWidth(screenWidth: 402) == 84)
-    #expect(BuildTrayLayout.tileWidth(screenWidth: 375) == 77)
-    #expect(BuildTrayLayout.tileHeight == 80)
-    // Part of the fifth tile shows on both.
-    for screen: CGFloat in [402, 375] {
-        let width = BuildTrayLayout.tileWidth(screenWidth: screen)
-        let visible = screen - 2 * 8 - BuildTrayLayout.padding
-        let fifth = 4 * (width + BuildTrayLayout.spacing)
-        #expect(visible > fifth && visible < fifth + width)
+    let widths: [CGFloat: CGFloat] = [375: 72, 390: 75, 393: 76, 402: 78, 430: 84, 440: 84]
+    for (screen, width) in widths {
+        #expect(BuildTrayLayout.tileWidth(screenWidth: screen) == width, "screen \(screen)")
+        // After a jump to Gather or Craft the category's separator leads the row and pushes
+        // the fifth tile furthest out.
+        let separator = 1 + BuildTrayLayout.spacing
+        let fifth = BuildTrayLayout.padding + separator + 4 * (width + BuildTrayLayout.spacing)
+        let visible = screen - 2 * 8 - fifth
+        #expect(visible >= 24 && visible < width, "screen \(screen)")
     }
+    #expect(BuildTrayLayout.tileHeight == 80)
+    // A layout pass before the screen has a size must not make a negative frame.
+    #expect(BuildTrayLayout.tileWidth(screenWidth: 0) == 72)
 }
 
 // MARK: - What a tile shows

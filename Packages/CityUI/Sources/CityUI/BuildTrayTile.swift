@@ -27,8 +27,11 @@ enum BuildTrayLayout {
     /// Paper around the tiles.
     static let padding: CGFloat = 6
 
+    /// Narrow enough that at least 24 pt of a fifth tile shows in portrait, even after a jump to
+    /// a category, whose separator pushes the row along: 87 is the screen's margins, the tray's
+    /// padding, the separator, four gaps and that sliver. Never under 72, the narrowest phone's.
     static func tileWidth(screenWidth: CGFloat) -> CGFloat {
-        screenWidth < 390 ? 77 : 84
+        min(84, max(72, ((screenWidth - 87) / 4).rounded(.down)))
     }
 
     /// The room an open tray takes beside the rail; over the dock it takes none.

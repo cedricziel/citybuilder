@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { buildingSprites } from "../../generated/buildings";
 import { drawerCaption, type DrawerTile } from "../BuildDrawer/BuildDrawer";
 import { GoodIcon, type Good } from "../GoodIcon/GoodIcon";
@@ -22,11 +23,19 @@ export interface BuildTrayProps {
   armed?: string;
   /** `row`: over the dock in portrait. `column`: beside the rail in landscape. Default `row`. */
   orientation?: "row" | "column";
-  /** 84, or 77 on screens under 390pt wide. Default 84. */
-  tileWidth?: 77 | 84;
+  /** A tile's width in points: `trayTileWidth(screenWidth)`. Default 84. */
+  tileWidth?: number;
   /** Label of the tile at the leading edge: where the tray is scrolled to. Default the first. */
   leading?: string;
   onSelect?: (label: string) => void;
+}
+
+/**
+ * A phone's tile width (`BuildTrayLayout.tileWidth` in CityUI): narrow enough
+ * that at least 24pt of a fifth tile shows in portrait, 72 to 84.
+ */
+export function trayTileWidth(screenWidth: number): number {
+  return Math.min(84, Math.max(72, Math.floor((screenWidth - 87) / 4)));
 }
 
 /** The category the rail highlights: the leading tile's. */
@@ -60,7 +69,8 @@ export function BuildTray({
   return (
     <Parchment
       radius={12}
-      className={`cb-tray cb-tray--${orientation} ${tileWidth === 77 ? "cb-tray--narrow" : ""}`}
+      className={`cb-tray cb-tray--${orientation}`}
+      style={{ "--cb-tray-tile": `${tileWidth}px` } as CSSProperties}
     >
       <div className="cb-tray__list">
         {shown.map((tile, index) => {

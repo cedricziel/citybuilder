@@ -7,7 +7,7 @@ import { DateChip, seasonOf } from "../DateChip/DateChip";
 import { StocksTray } from "../StocksTray/StocksTray";
 import { BuildRail, type BuildRailItem } from "../BuildRail/BuildRail";
 import { BuildDrawer, type BuildDrawerProps } from "../BuildDrawer/BuildDrawer";
-import { BuildTray, trayCategory, type BuildTrayProps } from "../BuildTray/BuildTray";
+import { BuildTray, trayCategory, trayTileWidth, type BuildTrayProps } from "../BuildTray/BuildTray";
 import { ToolStrip, type ToolStripProps } from "../ToolStrip/ToolStrip";
 import { Minimap, type MinimapBuilding } from "../Minimap/Minimap";
 import { RejectionBanner } from "../RejectionBanner/RejectionBanner";
@@ -153,7 +153,8 @@ export function GameScreen({
         }
       : { ...world };
   // A waiting building's bar covers the tray.
-  const openTray = phone && !bar ? tray : undefined;
+  const openTray =
+    phone && !bar && tray ? { ...tray, tileWidth: tray.tileWidth ?? trayTileWidth(width) } : undefined;
   const active: BuildRailItem | undefined =
     (openTray && trayCategory(openTray.tiles, openTray.leading)) ??
     (drawer?.category as BuildRailItem | undefined) ?? (tool?.tool === "Road" || tool?.tool === "Demolish" ? (tool.tool as BuildRailItem) : undefined);
