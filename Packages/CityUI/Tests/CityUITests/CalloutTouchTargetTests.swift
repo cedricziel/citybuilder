@@ -8,9 +8,12 @@ import Testing
 // Spec `platform-shells`: "A callout button has a 44 point target". A target is the button's own frame:
 // iOS takes no tap for a content shape that reaches past it. Text on the Mac is smaller than on iOS, so
 // the labels here have more to make up than on a device.
+// Both display scales are asked for by name: a layout rounds to whole points at 1x, as on a CI machine,
+// and to halves at 2x.
 
 private let canvas = CGSize(width: 800, height: 600)
 private let plot = TileCoordinate(x: 6, y: 4)
+private let scales: [CGFloat] = [1, 2]
 
 private struct Footer: Equatable {
     var labels: [CGRect] = []
@@ -35,13 +38,14 @@ private func selection(_ kind: BuildingKind, _ state: BuildingState = .operation
 /// The callout of the selection, with an Actions button standing in for the iOS one.
 @MainActor
 private func callout(
-    _ session: GameSession, actions: String, minimum: CGFloat, record: Recorder
+    _ session: GameSession, actions: String, minimum: CGFloat, scale: CGFloat, record: Recorder
 ) -> (NSHostingView<some View>, NSWindow) {
     let view = InspectorCalloutView(
         session: session, viewModel: session.inspector, tile: plot, layout: HUDMetrics.layout(for: canvas),
         showsMinimap: false, isExpanded: .constant(false)
     ) { Button(actions) {} }
         .environment(\.calloutTouchMinimum, minimum)
+        .environment(\.displayScale, scale)
         .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
             GeometryReader { proxy in
                 let footer = Footer(
@@ -66,14 +70,27 @@ private func callout(
 }
 
 @MainActor
-private func footer(_ kind: BuildingKind, _ state: BuildingState = .operational, actions: String = "Actions") -> Footer {
+private func footer(
+    _ kind: BuildingKind, _ state: BuildingState = .operational, actions: String = "Actions", minimum: CGFloat = 44,
+    scale: CGFloat
+) -> Footer {
     let record = Recorder()
-    _ = callout(selection(kind, state), actions: actions, minimum: 44, record: record)
+    _ = callout(selection(kind, state), actions: actions, minimum: minimum, scale: scale, record: record)
     return record.footer
 }
 
+/// Labels that share a line of the footer overlap in height, though one of two lines may sit off the
+/// middle of its neighbour by the rounding.
 private func rows(_ footer: Footer) -> Int {
-    Set(footer.labels.map { $0.midY.rounded() }).count
+    var rows: [ClosedRange<CGFloat>] = []
+    for label in footer.labels.sorted(by: { $0.minY < $1.minY }) {
+        if let last = rows.last, label.minY < last.upperBound {
+            rows[rows.count - 1] = last.lowerBound ... max(last.upperBound, label.maxY)
+        } else {
+            rows.append(label.minY ... label.maxY)
+        }
+    }
+    return rows.count
 }
 
 private func expectTargets(_ footer: Footer, demolishHeight: CGFloat = 44, _ what: String = "") {
@@ -91,17 +108,17 @@ private func expectTargets(_ footer: Footer, demolishHeight: CGFloat = 44, _ wha
 }
 
 @MainActor
-@Test("scenario: the footer in one row has 44 point targets")
-func footerRowTargets() {
-    let footer = footer(.house)
+@Test("scenario: the footer in one row has 44 point targets", arguments: scales)
+func footerRowTargets(scale: CGFloat) {
+    let footer = footer(.house, scale: scale)
     #expect(rows(footer) == 1, "expected one row")
     expectTargets(footer)
 }
 
 @MainActor
-@Test("scenario: a stacked footer has 44 point targets that don't overlap")
-func stackedFooterTargets() {
-    let footer = footer(.house, actions: "Actions and many more of them")
+@Test("scenario: a stacked footer has 44 point targets that don't overlap", arguments: scales)
+func stackedFooterTargets(scale: CGFloat) {
+    let footer = footer(.house, actions: "Actions and many more of them", scale: scale)
     #expect(rows(footer) == 2, "expected two rows")
     expectTargets(footer)
 }
@@ -132,11 +149,11 @@ func demolishAsks() {
 }
 
 @MainActor
-@Test("scenario: a Demolish that does not ask takes no tap outside the card")
-func demolishAtOnceStaysInTheCard() throws {
+@Test("scenario: a Demolish that does not ask takes no tap outside the card", arguments: scales)
+func demolishAtOnceStaysInTheCard(scale: CGFloat) throws {
     var rowCounts: Set<Int> = []
     for (kind, state) in cases where goesAtOnce(kind, state) {
-        let footer = footer(kind, state, actions: "Actions")
+        let footer = footer(kind, state, scale: scale)
         rowCounts.insert(rows(footer))
         // Two rows leave it the card's padding and the gap between them.
         let height = rows(footer) == 1 ? 44 : (footer.labels.last?.height ?? 0) + 16
@@ -146,7 +163,7 @@ func demolishAtOnceStaysInTheCard() throws {
         #expect(target.maxY <= label.maxY + InspectorCalloutLayout.padding.height + 0.5, "\(kind) \(state): \(target)")
     }
     // A long title stacks the footer, so both arrangements are covered.
-    let stacked = footer(.ruins, actions: "Actions and many more of them")
+    let stacked = footer(.ruins, actions: "Actions and many more of them", scale: scale)
     rowCounts.insert(rows(stacked))
     expectTargets(stacked, demolishHeight: (stacked.labels.last?.height ?? 0) + 16, "stacked ruins:")
     let label = try #require(stacked.labels.last)
@@ -155,16 +172,37 @@ func demolishAtOnceStaysInTheCard() throws {
     #expect(rowCounts == [1, 2])
 }
 
+/// Action labels a letter at a time, from seven short of the break to seven past it: beside Details and
+/// "Clear ruins" the footer takes its second row at 15.
+private let aroundTheBreak = (8 ... 22).map { "A" + String(repeating: "i", count: $0) }
+
 @MainActor
-@Test("scenario: the larger targets leave the callout's look alone")
-func targetsDoNotChangeTheLook() throws {
-    func drawing(minimum: CGFloat) throws -> Data {
-        let (host, window) = callout(selection(.ruins), actions: "Actions and more", minimum: minimum, record: Recorder())
+@Test("scenario: the larger targets don't change where the footer wraps", arguments: scales)
+func targetsDoNotChangeTheWrap(scale: CGFloat) {
+    var rowCounts: Set<Int> = []
+    for actions in aroundTheBreak {
+        let plain = footer(.ruins, actions: actions, minimum: 0, scale: scale)
+        let large = footer(.ruins, actions: actions, scale: scale)
+        #expect(plain.labels == large.labels, "\(actions)")
+        rowCounts.insert(rows(large))
+    }
+    #expect(rowCounts == [1, 2], "the labels miss the break")
+}
+
+@MainActor
+@Test("scenario: the larger targets leave the callout's look alone", arguments: scales)
+func targetsDoNotChangeTheLook(scale: CGFloat) throws {
+    func drawing(_ actions: String, minimum: CGFloat) throws -> Data {
+        let session = selection(.ruins)
+        let (host, window) = callout(session, actions: actions, minimum: minimum, scale: scale, record: Recorder())
         defer { window.close() }
         let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
         return try #require(bitmap.tiffRepresentation)
     }
-    #expect(try drawing(minimum: 0) == drawing(minimum: 44))
+    // One row, two rows and the ones about the break between them.
+    for actions in ["Actions", "Actions and more"] + aroundTheBreak {
+        #expect(try drawing(actions, minimum: 0) == drawing(actions, minimum: 44), "\(actions)")
+    }
 }
 #endif
