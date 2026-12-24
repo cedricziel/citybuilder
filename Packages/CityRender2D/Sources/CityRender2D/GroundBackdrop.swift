@@ -142,17 +142,47 @@ extension IsoWorldScene {
     /// meets the neighbours a tile has in the world, never a transparent corner. A look that does not
     /// animate repeats its sprite in every column.
     func groundLookStrip(season: Season) -> SKTexture {
-        let looks = GroundBackdropMap.Look.allCases
-        let names = looks.map { lookSpriteName($0, season: season) }
-        let key = names.joined(separator: " ")
+        let key = lookStripKey(season: season)
         if let hit = Self.lookStripCache[key] { return hit }
-        let strip = drawLookStrip(looks: looks, names: names, bases: looks.map { lookSpriteName($0, season: season, variant: 0) })
+        guard let image = lookStripPlan(season: season).draw(read: { $0.cgImage() }) else { return SKTexture() }
+        let strip = SKTexture(cgImage: image)
+        strip.filteringMode = .linear
         Self.lookStripCache[key] = strip
         return strip
     }
 
     /// Strips already drawn, by the sprite names they show: the atlas never changes while the app runs.
-    private nonisolated(unsafe) static var lookStripCache: [String: SKTexture] = [:]
+    private static var lookStripCache: [String: SKTexture] = [:]
+
+    /// The sprite names `season`'s strip shows: seasons that look alike share a strip.
+    private func lookStripKey(season: Season) -> String {
+        GroundBackdropMap.Look.allCases.map { lookSpriteName($0, season: season) }.joined(separator: " ")
+    }
+
+    /// The sprites `season`'s strip shows, with their textures.
+    private func lookStripPlan(season: Season) -> GroundLookStripPlan {
+        var textures: [String: SKTexture] = [:]
+        // Frame `column` of a looping terrain sprite, or the sprite itself when it does not animate.
+        func frame(_ name: String, kind: TerrainType, column: Int) -> String {
+            let frames = SpriteAnimation.entry(for: .terrain(kind))?.frameCount ?? 0
+            if frames > 1 {
+                let framed = "\(name)-\(column % frames)"
+                if let texture = textures[framed] ?? SpriteAtlas.texture(named: framed) {
+                    textures[framed] = texture
+                    return framed
+                }
+            }
+            textures[name] = textures[name] ?? textureOrPlaceholder(named: name)
+            return name
+        }
+        let cells = GroundBackdropMap.Look.allCases.map { look in
+            let (name, base) = (lookSpriteName(look, season: season), lookSpriteName(look, season: season, variant: 0))
+            return (0 ..< Self.groundLookFrames).map { column in
+                (look: frame(name, kind: look.kind, column: column), base: frame(base, kind: look.kind, column: column))
+            }
+        }
+        return GroundLookStripPlan(key: lookStripKey(season: season), cells: cells, textures: textures)
+    }
 
     /// The sprite the backdrop shows on `coord`, nil where the tile keeps its own sprite.
     func groundSpriteName(at coord: TileCoordinate) -> String? {
@@ -162,54 +192,9 @@ extension IsoWorldScene {
         return lookSpriteName(look, season: appliedSeason)
     }
 
-    private func drawLookStrip(looks: [GroundBackdropMap.Look], names: [String], bases: [String]) -> SKTexture {
-        let columns = Self.groundLookFrames
-        let probe = textureOrPlaceholder(named: "terrain-grass").cgImage()
-        let scale = CGFloat(probe.width) / IsoMath.tileWidth
-        let tile = CGSize(width: IsoMath.tileWidth * scale, height: IsoMath.tileHeight * scale)
-        let cell = CGSize(width: tile.width * 2, height: tile.height * 2)
-        guard let context = CGContext(
-            data: nil, width: Int(cell.width) * columns, height: Int(cell.height) * looks.count, bitsPerComponent: 8,
-            bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        )
-        else { return SKTexture() }
-        for (row, look) in looks.enumerated() {
-            let (name, base) = (names[row], bases[row])
-            for column in 0 ..< columns {
-                let origin = CGPoint(x: CGFloat(column) * cell.width, y: CGFloat(row) * cell.height)
-                context.saveGState()
-                context.clip(to: CGRect(origin: origin, size: cell))
-                // The eight neighbours, then the look itself on top, centred in the cell.
-                for (dx, dy) in [(-2, 0), (2, 0), (0, -2), (0, 2), (-1, -1), (1, -1), (-1, 1), (1, 1), (0, 0)] {
-                    let image = frameImage(dx == 0 && dy == 0 ? name : base, kind: look.kind, frame: column)
-                    let centre = CGPoint(
-                        x: origin.x + cell.width / 2 + CGFloat(dx) * tile.width / 2,
-                        y: origin.y + cell.height / 2 + CGFloat(dy) * tile.height / 2
-                    )
-                    context.draw(
-                        image,
-                        in: CGRect(x: centre.x - tile.width / 2, y: centre.y - tile.height / 2, width: tile.width, height: tile.height)
-                    )
-                }
-                context.restoreGState()
-            }
-        }
-        guard let strip = context.makeImage() else { return SKTexture() }
-        let texture = SKTexture(cgImage: strip)
-        texture.filteringMode = .linear
-        return texture
-    }
-
     /// The sprite a tile of `look` shows in `season`, as its own sprite would (`terrainSpriteName`).
     private func lookSpriteName(_ look: GroundBackdropMap.Look, season: Season, variant: Int? = nil) -> String {
         terrainSpriteName(kind: look.kind, season: season, variant: variant ?? look.variant)
-    }
-
-    /// Frame `frame` of a looping terrain sprite, or the sprite itself when it does not animate.
-    private func frameImage(_ name: String, kind: TerrainType, frame: Int) -> CGImage {
-        let frames = SpriteAnimation.entry(for: .terrain(kind))?.frameCount ?? 0
-        let framed = frames > 1 ? SpriteAtlas.texture(named: "\(name)-\(frame % frames)") : nil
-        return (framed ?? textureOrPlaceholder(named: name)).cgImage()
     }
 
     /// Scene point → tile (the inverse of `IsoMath.screenPoint(forTile:)`) → its look and phase →

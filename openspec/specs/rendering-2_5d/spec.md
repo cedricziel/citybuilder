@@ -1290,6 +1290,8 @@ A tile whose ground is plain grass, beach or water, with no transition, SHALL ha
 
 The backdrop SHALL look the same as a sprite per tile, in every season and at night, under every overlay. Transition sprites, buildings and figures SHALL stay ordinary nodes. A tree or rock object over plain ground SHALL stand alone at the same z and column slot it has over a ground sprite. A terrain change SHALL update which tiles the backdrop draws, and a season change SHALL update its looks.
 
+Drawing a season's looks SHALL copy each sprite image back from the GPU only once.
+
 #### Scenario: Plain ground is one node
 
 - **WHEN** the scene shows grass, beach and sea with no transitions between them
