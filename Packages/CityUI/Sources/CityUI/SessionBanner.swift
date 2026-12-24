@@ -222,6 +222,8 @@ extension GameSession {
             centerCamera(onX: Double(minX + maxX + 1) / 2, y: Double(minY + maxY + 1) / 2, animated: animated)
         }
         guard let banner = seasonalChipBanner() else { return }
+        // On iPhone the details take the open card's place.
+        yieldToPhonePanel()
         // The player asked: it takes the slot at once, paused or not, and the
         // banner it interrupts comes back next.
         bannerQueue.removeAll { $0.banner == banner }
@@ -380,6 +382,11 @@ enum SessionBannerLayout {
 
     static func fitsColumn(width: CGFloat) -> Bool {
         width >= minWidth
+    }
+
+    /// On an upright iPhone there is no room beside First steps: the banner goes under it.
+    static func goesUnderGuide(layout: HUDLayout, showsFirstSteps: Bool) -> Bool {
+        showsFirstSteps && layout.placement == .bottomDock && layout.collapsesFirstSteps
     }
 
     /// Off the column, the banner sits this far above the bottom: over the
