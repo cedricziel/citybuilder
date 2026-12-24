@@ -137,6 +137,9 @@
     },
     "ChapterCard": {
       "cardMode": "column"
+    },
+    "PlacementBar": {
+      "cardMode": "column"
     }
   },
   "readmeHeader": ".design-sync/conventions.md"
