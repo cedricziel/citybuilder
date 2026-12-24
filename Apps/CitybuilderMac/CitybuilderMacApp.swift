@@ -29,7 +29,7 @@ struct CitybuilderMacApp: App {
         self.fullscreenTracker = MacFullscreenTracker()
         UISounds.sink = { [audio] sound in audio.playInterfaceSound(sound.rawValue) }
         SnapshotRendererRegistry.shared
-            .factory = { [audio] provider, tapSink, dragSink, hoverSink, longPressSink, ghost, selection, inspecting, area, route in
+            .factory = { [audio] provider, tapSink, dragSink, hoverSink, longPressSink, ghost, selection, inspect, area, route, demolish in
                 AnyView(
                     IsoWorldView(
                         snapshotProvider: provider,
@@ -49,7 +49,8 @@ struct CitybuilderMacApp: App {
                             return IsoWorldScene.GhostState(kind: state.kind, tile: state.tile, valid: state.valid)
                         },
                         selectionProvider: selection,
-                        inspectingProvider: inspecting,
+                        inspectingProvider: inspect,
+                        demolishingProvider: demolish,
                         areaOfEffectProvider: area,
                         routeOverlayProvider: {
                             route().map {
