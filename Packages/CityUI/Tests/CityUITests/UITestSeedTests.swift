@@ -270,3 +270,12 @@ func autosaveLaunch() throws {
     #expect(directory.deletingLastPathComponent().standardizedFileURL
         == FileManager.default.temporaryDirectory.standardizedFileURL)
 }
+
+@Test("The island game flag starts an island game on seed 0, in the asked culture")
+func islandGameFlagStartsAnIslandGame() throws {
+    let world = try #require(UITestSeed.world(fromArguments: ["app", "-uiTestIslandGame"]))
+    #expect(world.isIslandGame)
+    #expect(world.seed == 0)
+    let mediterranean = UITestSeed.world(fromArguments: ["app", "-uiTestIslandGame", "-uiTestCulture", "mediterranean"])
+    #expect(mediterranean?.culture == .mediterranean)
+}
