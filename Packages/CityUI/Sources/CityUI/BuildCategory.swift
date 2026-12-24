@@ -102,10 +102,11 @@ public struct BuildRailModel: Equatable, Sendable {
     }
 
     /// A category button on iPhone: it opens the tray at the category or scrolls there, and on the
-    /// category already highlighted it closes the tray.
+    /// category already highlighted and at its first tile it closes the tray.
     @MainActor
     public mutating func toggleTray(_ category: BuildCategory, in session: GameSession) {
-        if openDrawer != nil, highlightedCategory(armed: session.selectedTool) == category {
+        let atFirstTile = leadingTile == BuildCategory.kinds(in: category, isHidden: session.isHidden).first
+        if openDrawer != nil, atFirstTile, highlightedCategory(armed: session.selectedTool) == category {
             closeTray(in: session)
             UISounds.play(.close)
         } else {

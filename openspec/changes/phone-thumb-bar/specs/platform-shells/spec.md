@@ -266,7 +266,7 @@ The inspector callout and its pointer, the build drawer, the build tray, the Sta
 ## ADDED Requirements
 
 ### Requirement: Build tray on iPhone
-On iPhone the build controls SHALL open one tray that lists the visible kinds of every category, in category order with a separator between categories. In portrait it SHALL be one row above the build controls that scrolls sideways; in landscape, one column beside the rail and below the top row that scrolls up and down. A category button SHALL scroll its first tile to the leading edge, and the category of the leading tile SHALL be highlighted.
+On iPhone the build controls SHALL open one tray that lists the visible kinds of every category, in category order with a separator between categories. In portrait it SHALL be one row above the build controls that scrolls sideways; in landscape, one column beside the rail and below the top row that scrolls up and down. A category button SHALL scroll its first tile to the leading edge, and the category of the leading tile SHALL be highlighted. Tapping the highlighted category SHALL scroll back to its first tile when the tray has scrolled past it, and SHALL close the tray otherwise.
 
 #### Scenario: The tray lists every category in order
 - **WHEN** the build tray is made for a new Northern European game on a phone
@@ -279,6 +279,14 @@ On iPhone the build controls SHALL open one tray that lists the visible kinds of
 #### Scenario: Scrolling moves the highlight
 - **WHEN** the player scrolls the tray until a Gather tile is the leading tile
 - **THEN** Gather is highlighted
+
+#### Scenario: The highlighted category jumps back after scrolling
+- **WHEN** the player scrolls past the first Town tile, with Town still highlighted, and taps Town
+- **THEN** the tray stays open with the first Town tile leading
+
+#### Scenario: The highlighted category closes the tray
+- **WHEN** the first Town tile is the leading tile and the player taps Town
+- **THEN** the tray is closed
 
 ### Requirement: Build tray tile size
 A build tray tile SHALL be 80 points tall, with 8 points between tiles. Its width SHALL be a quarter of what is left of the screen's width after 87 points, rounded down, at least 72 and at most 84 points. The tray SHALL cut off the last tile it shows, so the player can see that it scrolls: in portrait, at least 24 points of a fifth tile SHALL show, also after a jump to a category.
@@ -461,7 +469,7 @@ On iPhone one bar SHALL hold six controls: Build, Road, Demolish, Stocks, Pause 
 - **THEN** the tray is closed, no tool is armed and the bar shows its resting items
 
 ### Requirement: Category buttons under Done
-While the thumb bar shows Done, a category button SHALL only scroll the tray to its tiles; tapping the highlighted category SHALL leave the tray open. Done SHALL be the button that closes the tray.
+While the thumb bar shows Done, a category button SHALL only scroll the tray to its tiles; tapping the highlighted category SHALL leave the tray open, at its first tile. Done SHALL be the button that closes the tray.
 
 #### Scenario: The highlighted category keeps the tray
 - **WHEN** the thumb bar shows Done, Town is highlighted and the player taps Town

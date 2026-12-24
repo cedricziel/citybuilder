@@ -297,6 +297,23 @@ func coachMarkLeavesTheBuildControlsFree(size: CGSize) {
 }
 
 @MainActor
+@Test("scenario: the highlighted category jumps back after scrolling")
+func highlightedCategoryJumpsBackAfterScrolling() {
+    let session = makeSession()
+    var rail = houseArmed(in: session)
+    let town = session.buildTrayTiles.filter { $0.category == .town }.map(\.kind)
+    rail.leadingTile = town[1]
+
+    rail.toggleTray(.town, in: session)
+    #expect(rail.openDrawer != nil)
+    #expect(rail.leadingTile == town[0])
+    #expect(session.selectedTool == .place(.house))
+
+    rail.toggleTray(.town, in: session)
+    #expect(rail.openDrawer == nil)
+}
+
+@MainActor
 @Test("scenario: opening the build tray dismisses the coach mark on iphone")
 func openingTheTrayDismissesTheCoachMark() {
     let flags = MemoryFlags()
