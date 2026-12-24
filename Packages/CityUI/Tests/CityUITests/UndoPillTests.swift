@@ -46,11 +46,6 @@ private func play(_ session: GameSession, firings: Int) {
     }
 }
 
-/// Lets the run loop close the undo group of this event.
-private func endEvent() {
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
-}
-
 @MainActor
 @Test("scenario: a placement offers an undo")
 func aPlacementOffersAnUndo() {
@@ -218,6 +213,8 @@ func commandZTakesThePlacementBack() {
     #expect(!manager.canRedo)
 }
 
+/// The placement is registered from the game's timer, with no user event to
+/// close AppKit's undo group, so no run loop turns here.
 @MainActor
 @Test("scenario: ⌘z ends with the offer")
 func commandZEndsWithTheOffer() {
@@ -225,11 +222,10 @@ func commandZEndsWithTheOffer() {
     let manager = UndoManager()
     session.bindUndo(manager)
     build(in: session)
-    endEvent()
     #expect(manager.canUndo)
+    #expect(manager.groupingLevel == 0)
 
     play(session, firings: 100)
-    endEvent()
 
     #expect(!manager.canUndo)
 }

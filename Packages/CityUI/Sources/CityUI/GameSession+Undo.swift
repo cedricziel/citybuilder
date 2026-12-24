@@ -134,10 +134,18 @@ extension GameSession {
         guard let manager = undoClock.manager, !manager.isUndoing else { return }
         manager.removeAllActions(withTarget: self)
         guard let pill = undoPill, !pill.isWaiting else { return }
+        // A group of its own: the offer may come from the game's timer, where
+        // AppKit's per-event group stays open until the next input, and Edit >
+        // Undo with it, even after the offer has ended.
+        let byEvent = manager.groupsByEvent
+        if manager.groupingLevel == 0 { manager.groupsByEvent = false }
+        manager.beginUndoGrouping()
         manager.registerUndo(withTarget: self) { session in
             MainActor.assumeIsolated { session.undoLastPlacement() }
         }
         manager.setActionName(pill.kind.displayName)
+        manager.endUndoGrouping()
+        manager.groupsByEvent = byEvent
     }
 
     /// Once per step, when a road swipe has ended, and once more when its
