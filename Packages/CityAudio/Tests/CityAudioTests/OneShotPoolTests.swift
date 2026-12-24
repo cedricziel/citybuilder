@@ -43,6 +43,8 @@ func boundKeysAreEventNames() throws {
         .productionCycleCompleted(producer: entity, kind: .sawmill),
         .productionStalled(producer: entity, kind: .sawmill),
         .productionResumed(producer: entity, kind: .sawmill),
+        .buildingCaughtFire(building: EntityID(raw: 1), kind: .house), .fireExtinguished(building: EntityID(raw: 1)),
+        .buildingBurntDown(building: EntityID(raw: 1), kind: .house),
         .taxesCollected(amount: 1), .upkeepPaid(amount: 1), .bankruptcyWarning(deficitTicks: 1),
         .bankruptcyResolved, .gameOver, .seasonChanged(.winter), .historyEvent(.tradeCaravan),
         .ageAdvanced(.medieval), .scenarioWon, .fuelRanOut(building: entity, kind: .smelter),
