@@ -35,6 +35,7 @@ export type IconName =
   | "arrow.up.left"
   | "chevron.down"
   | "chevron.right"
+  | "chevron.up"
   | "hammer.fill"
   | "trophy.fill"
   | "chart.xyaxis.line"
@@ -285,6 +286,7 @@ const glyphs: Record<IconName, ReactElement> = {
   ),
   "chevron.down": <path d="m6 9 6 6 6-6" {...stroke} strokeWidth={2.4} />,
   "chevron.right": <path d="m9 6 6 6-6 6" {...stroke} strokeWidth={2.4} />,
+  "chevron.up": <path d="m6 15 6-6 6 6" {...stroke} strokeWidth={2.4} />,
   "trophy.fill": (
     <g fill="currentColor">
       <path d="M7 3h10v6.5a5 5 0 0 1-10 0Z" />

@@ -14,8 +14,6 @@ export interface BuildRailProps {
   placement?: "rail" | "dock";
   /** The highlighted item: the open drawer's category, or the armed Road or Demolish. */
   active?: BuildRailItem;
-  /** Phone sizes: a 56pt rail without labels, 64pt dock items. Default false. */
-  phone?: boolean;
   /** Show the Mac hotkey letters (1, 2, 3, R, X) in each item's corner. Default false. */
   hotkeys?: boolean;
   onSelect?: (item: BuildRailItem) => void;
@@ -30,18 +28,14 @@ const items: { label: BuildRailItem; art?: BuildingArt; hotkey: string }[] = [
 ];
 
 /**
- * Town, Gather and Craft, then Road and Demolish: the build controls on a
- * 12pt glass rail at the left edge in landscape, or a dock along the bottom
- * in portrait. A category opens its `BuildDrawer`.
+ * Town, Gather and Craft, then Road and Demolish: the build controls of iPad,
+ * Mac and Apple TV, on a 12pt glass rail at the left edge in landscape, or a
+ * dock along the bottom in portrait. A category opens its `BuildDrawer`. The
+ * iPhone has the `ThumbBar`.
  */
-export function BuildRail({ placement = "rail", active, phone = false, hotkeys = false, onSelect }: BuildRailProps) {
-  const vertical = placement === "rail";
-  const labels = !vertical || !phone;
-  const classes = ["cb-rail", `cb-rail--${placement}`, phone ? "cb-rail--phone" : "", labels ? "" : "cb-rail--no-labels"]
-    .filter(Boolean)
-    .join(" ");
+export function BuildRail({ placement = "rail", active, hotkeys = false, onSelect }: BuildRailProps) {
   return (
-    <Glass radius={12} padding={4} className={classes}>
+    <Glass radius={12} padding={4} className={`cb-rail cb-rail--${placement}`}>
       {items.map((item, index) => (
         <span key={item.label} className="cb-rail__slot">
           {index === 3 ? <span className="cb-rail__separator" /> : null}
@@ -55,7 +49,7 @@ export function BuildRail({ placement = "rail", active, phone = false, hotkeys =
             <span className="cb-rail__art">
               {item.art ? <img src={buildingSprites[item.art]} alt="" /> : <Icon name="xmark" size={20} color="var(--cb-red)" />}
             </span>
-            {labels ? <span className="cb-rail__label">{item.label}</span> : null}
+            <span className="cb-rail__label">{item.label}</span>
             {hotkeys ? <span className="cb-rail__hotkey">{item.hotkey}</span> : null}
           </button>
         </span>

@@ -142,7 +142,3 @@
   color: var(--cb-label);
   background: rgba(120, 120, 128, 0.28);
 }
-
-.cb-speed__segment--cycle {
-  color: var(--cb-label);
-}

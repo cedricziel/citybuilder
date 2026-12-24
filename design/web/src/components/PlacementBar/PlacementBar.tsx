@@ -52,6 +52,10 @@ export function PlacementBar({
       <div className="cb-place-bar__row">
         <button type="button" className="cb-place-bar__art" aria-label="Change building" onClick={onChooseBuilding}>
           <img src={buildingSprites[art]} alt="" />
+          {/* The only sign that the picture opens the tray. */}
+          <span className="cb-place-bar__more">
+            <Icon name="chevron.up" size={11} />
+          </span>
         </button>
         <span className="cb-place-bar__text">
           <span className="cb-place-bar__title">
