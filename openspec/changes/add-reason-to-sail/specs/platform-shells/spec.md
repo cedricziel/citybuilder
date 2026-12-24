@@ -223,11 +223,15 @@ In an island game, when no route has existed by the end of the third year, a ban
 - **THEN** its row reads "At anchor. Kelpwall needs a port."
 
 ### Requirement: A garden names the island it grows on
-A placement rejected with `wrongClimate` SHALL say that the crop does not grow on this island, and SHALL name the nearest of the player's islands where it does, by distance between town centers. In the build tray and drawer, a garden that cannot grow on the island in view SHALL show the name of that island in place of its price, and SHALL stay selectable.
+A placement rejected with `wrongClimate` SHALL say that the crop does not grow on this island, and SHALL name an island where it does: the colony island when the player owns it and the crop grows there, and otherwise the nearest of the player's islands, by distance between town centers. In the build tray and drawer, a garden that cannot grow on the island in view SHALL show the name of that island in place of its price, and SHALL stay selectable.
 
 #### Scenario: Hops name Kelpwall
 - **WHEN** the player places a hop garden at home in an island game whose colony is Kelpwall
 - **THEN** the message reads "Hops don't grow here. They grow on Kelpwall."
+
+#### Scenario: The colony is named before a nearer island
+- **WHEN** the player places a hop garden at home, and another island of theirs that grows hops is nearer than the colony
+- **THEN** the message names the colony
 
 #### Scenario: The tile says where
 - **WHEN** the camera is on the home island and Cultivation is researched

@@ -37,6 +37,7 @@ items:
   - kind: Building
     id: coffee-grove
     <<: *garden
+    climate: tropical
     culture: middle-eastern
     recipe: { outputs: { coffee-cherries: 1 }, cycleTicks: 40 }
 

@@ -18,7 +18,7 @@ public enum ItemSchema {
                 "name", "legacyIds", "upkeep", "buildTicks", "storage", "storagePerGood", "plantTicks", "catchmentRadius", "category",
                 "materials",
                 "recipe",
-                "unlockedBy", "obsoletedBy", "culture", "placement", "effect", "crop", "accepts", "fuel", "hub"
+                "unlockedBy", "obsoletedBy", "culture", "placement", "effect", "climate", "crop", "accepts", "fuel", "hub"
             ]
         ),
         "Culture": Fields(
@@ -65,6 +65,7 @@ public enum ItemSchema {
     ]
     public static let orderIssuers: Set<String> = ["crown", "rival", "town"]
     public static let buildingCategories: Set<String> = ["town", "gather", "craft"]
+    public static let climates: Set<String> = ["temperate", "tropical"]
     public static let terrainTypes: Set<String> = ["grass", "forest", "beach", "water", "mountain"]
     /// Buildings whose hand-written behaviour harvests within their catchment, so they must declare
     /// `catchmentRadius`.

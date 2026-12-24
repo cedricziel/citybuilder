@@ -172,6 +172,7 @@ private struct ItemReader {
             culture: fields.string("culture", required: false),
             placement: placement,
             hasCodeEffect: effect == "code",
+            climate: fields.string("climate", required: false),
             isCrop: fields.bool("crop", required: false) ?? false,
             fuel: fields.mapping("fuel", required: false).flatMap(readFuel),
             hub: fields.mapping("hub", required: false).flatMap(readHub),

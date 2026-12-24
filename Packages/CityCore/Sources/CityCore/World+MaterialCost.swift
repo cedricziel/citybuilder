@@ -118,7 +118,8 @@ extension World {
     /// Withdraws as much of `cost` as `building`'s island can supply from its
     /// goods-buffer buildings, sorted by Manhattan distance (v0
     /// stand-in for true road-graph distance), tiebreak ascending
-    /// `EntityID`. Returns the per-good actually-taken map so
+    /// `EntityID`. Returns what each store gave, for an undo, and the per-good
+    /// actually-taken map so
     /// `applyPlace` can seed `Building.materialsDelivered` and decide
     /// whether the placement enters the waiting substate. Spec design
     /// D3 (`add-construction-stalls`) — when the island falls short,
@@ -126,32 +127,34 @@ extension World {
     mutating func deductMaterialsPartial(
         cost: [Good: Int],
         for building: Building
-    ) -> [Good: Int] {
+    ) -> MaterialDraw {
+        var draw = MaterialDraw()
         let tileToIsland = tileToIslandMap()
-        guard let islandID = islandFor(building: building, tileToIsland: tileToIsland) else { return [:] }
+        guard let islandID = islandFor(building: building, tileToIsland: tileToIsland) else { return draw }
         let sortedBuffers = sortedGoodsBuffers(
             islandID: islandID,
             anchor: building.anchor,
             tileToIsland: tileToIsland
         )
-        var delivered: [Good: Int] = [:]
         for good in Good.allCases {
             guard let needed = cost[good], needed > 0 else { continue }
-            delivered[good] = withdraw(good: good, amount: needed, from: sortedBuffers)
+            draw.delivered[good] = withdraw(good: good, amount: needed, from: sortedBuffers, into: &draw)
         }
-        return delivered
+        return draw
     }
 
     private mutating func withdraw(
         good: Good,
         amount: Int,
-        from sortedBuffers: [EntityID]
+        from sortedBuffers: [EntityID],
+        into draw: inout MaterialDraw
     ) -> Int {
         var remaining = amount
         for bufferID in sortedBuffers where remaining > 0 {
             guard var stockpile = stockpiles[bufferID] else { continue }
             let taken = stockpile.withdraw(good, amount: remaining)
             stockpiles[bufferID] = stockpile
+            if taken > 0 { draw.fromStores[bufferID, default: [:]][good] = taken }
             remaining -= taken
         }
         // Virtual test credits absorb any remaining shortfall — see
@@ -202,4 +205,10 @@ extension World {
     private func manhattan(_ lhs: TileCoordinate, _ rhs: TileCoordinate) -> Int {
         abs(lhs.x - rhs.x) + abs(lhs.y - rhs.y)
     }
+}
+
+/// What a placement drew for its materials.
+struct MaterialDraw {
+    var delivered: [Good: Int] = [:]
+    var fromStores: [EntityID: [Good: Int]] = [:]
 }

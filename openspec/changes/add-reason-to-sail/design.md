@@ -46,6 +46,8 @@ Changed or dropped:
 | Rivals leave the colony free: new seating rule | A test only | On today's map no rival takes the smallest island at any difficulty. The rule matters only when a map has fewer than five islands, which is #440's second milestone |
 | A scripted player that sails: M3 | In this change, section 8 | Without it no sweep shows that sailing pays |
 
+A second island can grow the home island's missing crop: on the archipelago the north-east island keeps its generated climate, and on many seeds that lets hops grow there. That is fine, and no rule changes it; players sail where they like. The refusal still names the colony, even when that island is nearer, because the starting ship, its wood and planks and the sailing steps all point at the colony.
+
 **Changes #439 needs** (proposed, not made): remove M1 and D6, D7, D8's M1 rows and D11 from it; start from the flag and the climates of this change; keep M2 (soil, ore) and M4 as they are, after this milestone has been played. Its `world-terrain` text for "Climate band metadata" and "Home and colony islands" must be rebased on this change's.
 
 **Changes #440 needs** (proposed, not made):

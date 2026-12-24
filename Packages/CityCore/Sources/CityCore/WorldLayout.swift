@@ -43,7 +43,8 @@ public struct Island: Hashable, Codable, Sendable {
     public let id: IslandID
     public let tileCount: Int
     public let bounds: TileBoundingBox
-    public let climate: Climate
+    /// An island game sets it for the home and colony islands.
+    public internal(set) var climate: Climate
     /// Deterministic generated name. Picked at world-gen from
     /// `IslandNameTable.entries` via a hash of (seed, island center,
     /// IslandID). Persists across save/load via Codable.
