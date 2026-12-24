@@ -149,7 +149,7 @@ extension CityRootView {
         case .statistics:
             Button(GameText.string("stats.title"), systemImage: "chart.xyaxis.line") { session.isStatisticsPresented = true }
         case .routes:
-            Button(GameText.string("routes.title"), systemImage: "ferry.fill") { routesPresented = true }
+            Button(GameText.string("routes.title"), systemImage: "ferry.fill") { session.isRoutesPresented = true }
         case .minimap:
             Button(showsMinimap ? GameText.string("hud.hideMinimap") : GameText.string("hud.showMinimap"), systemImage: "map") {
                 showsMinimap.toggle()
