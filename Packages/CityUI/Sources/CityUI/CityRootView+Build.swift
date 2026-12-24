@@ -45,7 +45,7 @@ extension CityRootView {
                 wideBanner.padding(.leading, trayInset > 0 ? railInset + trayInset : 0)
             }
             // A ghost keeps its bar over route mode, so it can still be cancelled.
-            if let authoring = session.routeAuthoring, !showsPlacementBar(layout: layout) {
+            if let authoring = session.routeAuthoring, !replacesBuildControls(layout: layout) {
                 VStack {
                     Spacer()
                     RouteAuthoringOverlay(session: session, authoring: authoring)
@@ -53,13 +53,16 @@ extension CityRootView {
                 }
                 .panelTransition(.slide(.bottom))
             } else {
-                bottomControls(layout: layout, railInset: railInset, worldViewSize: worldViewSize)
+                bottomControls(screen: HUDScreen(size: worldViewSize, insets: insets, layout: layout), railInset: railInset)
                     // A drawer animates on its category; the tray only as it opens and closes.
                     .panelAnimation(value: layout.isPhone ? nil : session.buildRail.openDrawer)
                     .panelAnimation(value: layout.isPhone && session.buildRail.openDrawer != nil)
             }
         }
-        .placementBarSwap(session.hud, layout: layout, isShowing: showsPlacementBar(layout: layout), controlsHeight: bottomControlsHeight)
+        .placementBarSwap(
+            session.hud, layout: layout, isShowing: replacesBuildControls(layout: layout),
+            controlsHeight: bottomControlsHeight
+        )
         .panelAnimation(value: session.routeAuthoring != nil)
         .panelAnimation(value: session.visibleUndoPill != nil)
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
@@ -111,7 +114,7 @@ extension CityRootView {
     }
 
     private func trayInset(layout: HUDLayout, screenWidth: CGFloat) -> CGFloat {
-        let isShowing = session.buildRail.openDrawer != nil && !session.isGameOver && !showsPlacementBar(layout: layout)
+        let isShowing = session.buildRail.openDrawer != nil && !session.isGameOver && !replacesBuildControls(layout: layout)
         return BuildTrayLayout.columnInset(layout: layout, isOpen: isShowing, screenWidth: screenWidth)
     }
 
@@ -225,6 +228,7 @@ extension CityRootView {
                 showsGuide: session.firstStepsGuide != nil
             ) {
                 ToolStripView(session: session, idiom: layout.idiom)
+                    .frame(minWidth: session.stripWidthBesideUndoPill)
             }
         }
         .panelAnimation(value: session.routeBanner != nil || session.shownNote != nil)
@@ -309,7 +313,16 @@ extension CityRootView {
     private func minimap(layout: HUDLayout, worldViewSize: CGSize) -> some View {
         #if !os(tvOS)
         if showsCornerMinimap {
+            // Hidden in place, not removed, so the tool strip beside it does not move under the card.
+            let isAside = MinimapLayout.stepsAside(
+                for: layout, showsFirstSteps: session.firstStepsGuide != nil,
+                isFirstStepsExpanded: session.hud.isFirstStepsExpanded
+            )
             MinimapCard(session: session, layout: layout, worldViewSize: worldViewSize)
+                .opacity(isAside ? 0 : 1)
+                .allowsHitTesting(!isAside)
+                .accessibilityHidden(isAside)
+                .panelAnimation(value: isAside)
                 .panelTransition(.fade)
         }
         #endif

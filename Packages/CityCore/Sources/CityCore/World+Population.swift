@@ -27,10 +27,13 @@ extension World {
             // Spec: `seasonal-events` / Fever holds a district back.
             let missing = held ? nil : missingToAdvance(pop, building: building, modifiers: modifiers, hub: hub)
             let tier = pop.tier
-            updateTier(
-                &pop, canAdvance: missing?.isEmpty == true, modifiers: modifiers, pastGrace: pastGrace,
-                festive: festive.contains(building.id)
-            )
+            let takesLuxury = isIslandGame && building.owner == .player && tier.next == .merchants
+            let waits = takesLuxury && !pastGrace && missing == [culture.luxury]
+            let advance: Advance = missing?.isEmpty == true ? .ready : waits ? .waiting : .no
+            updateTier(&pop, advance: advance, modifiers: modifiers, pastGrace: pastGrace, festive: festive.contains(building.id))
+            if takesLuxury, pop.tier == .merchants, let hub, pop.addStock(culture.luxury, amount: 1) == 1 {
+                stockpiles[hub]?.withdraw(culture.luxury, amount: 1)
+            }
             populations[building.id] = pop
             if isIslandGame, missing == [culture.luxury] { askForLuxury(building, events: &events) }
             if tier < pop.tier, pop.tier == .merchants { thankTheShip(building, events: &events) }
@@ -137,22 +140,30 @@ extension World {
         }
     }
 
+    /// Whether a house can move up a tier. A `waiting` one lacks only the unit
+    /// of the luxury it would take along: its time counts, and it moves up as
+    /// soon as the hub holds one. Spec: `population-and-needs` / A house moves
+    /// up with its first luxury.
+    private enum Advance {
+        case no, waiting, ready
+    }
+
     /// Spec: `population-and-needs` / Houses advance and decline
     /// between tiers.
     private func updateTier(
-        _ pop: inout HousePopulation, canAdvance: Bool, modifiers: HouseModifiers, pastGrace: Bool, festive: Bool
+        _ pop: inout HousePopulation, advance: Advance, modifiers: HouseModifiers, pastGrace: Bool, festive: Bool
     ) {
         let mustDecline = pop.tier.previous != nil && pastGrace
-        guard canAdvance || mustDecline else {
+        guard advance != .no || mustDecline else {
             pop.ticksAtTierCondition = 0
             return
         }
         pop.ticksAtTierCondition &+= 1
         // Spec: `population-and-needs` / Festivals speed advancement near the market.
-        let pace = canAdvance && festive ? max(modifiers.paceDivisor, Self.festivalPaceDivisor) : modifiers.paceDivisor
-        guard pop.ticksAtTierCondition >= HousePopulation.tierChangeTicks / pace else { return }
+        let pace = advance != .no && festive ? max(modifiers.paceDivisor, Self.festivalPaceDivisor) : modifiers.paceDivisor
+        guard advance != .waiting, pop.ticksAtTierCondition >= HousePopulation.tierChangeTicks / pace else { return }
         pop.ticksAtTierCondition = 0
-        if canAdvance, let next = pop.tier.next {
+        if advance == .ready, let next = pop.tier.next {
             pop.tier = next
         } else if let previous = pop.tier.previous {
             pop.tier = previous

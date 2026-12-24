@@ -2,16 +2,26 @@ import CityCore
 import SwiftUI
 
 /// The iPhone swaps its build controls for the placement bar while a
-/// building waits for confirmation. Every other idiom keeps its controls.
-/// Spec: `platform-shells` / Placement bar on iPhone.
+/// building waits for confirmation, and for the demolish question while one
+/// is open. Every other idiom keeps its controls.
+/// Spec: `platform-shells` / Placement bar on iPhone, Demolish asks first.
 extension CityRootView {
     func showsPlacementBar(layout: HUDLayout) -> Bool {
         layout.isPhone && session.showsPendingBar
     }
 
+    /// Whether something else stands where the iPhone's build controls are.
+    func replacesBuildControls(layout: HUDLayout) -> Bool {
+        session.asksDemolishInBar || showsPlacementBar(layout: layout)
+    }
+
     @ViewBuilder
-    func bottomControls(layout: HUDLayout, railInset: CGFloat, worldViewSize: CGSize) -> some View {
-        if showsPlacementBar(layout: layout) {
+    func bottomControls(screen: HUDScreen, railInset: CGFloat) -> some View {
+        let (layout, worldViewSize) = (screen.layout, screen.size)
+        if session.asksDemolishInBar, let request = session.demolishRequest {
+            DemolishQuestionHost(session: session, request: request, screen: screen, showsMinimap: showsCornerMinimap)
+                .panelTransition(.slide(.bottom))
+        } else if showsPlacementBar(layout: layout) {
             placementBar(layout: layout)
                 .panelTransition(.slide(.bottom))
         } else if layout.isPhone {
@@ -23,15 +33,8 @@ extension CityRootView {
     }
 
     private func placementBar(layout: HUDLayout) -> some View {
-        VStack {
-            Spacer(minLength: 0)
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                PlacementBarHost(session: session) { session.buildRail.chooseAnother(in: session) }
-                    .frame(maxWidth: layout.placement == .leftRail ? PlacementBarLayout.landscapeWidth : .infinity)
-                    .measuringBottomControls()
-            }
-        }
+        PlacementBarHost(session: session) { session.buildRail.chooseAnother(in: session) }
+            .inThumbBarPlace(of: layout)
     }
 }
 
@@ -75,6 +78,14 @@ private struct PlacementBarHost: View {
 }
 
 extension View {
+    /// Where the iPhone's thumb bar is: along the bottom, or in landscape at the trailing corner.
+    /// `PlacementBarLayout.frame` says the same to the map.
+    func inThumbBarPlace(of layout: HUDLayout) -> some View {
+        frame(maxWidth: layout.placement == .leftRail ? PlacementBarLayout.landscapeWidth : .infinity)
+            .measuringBottomControls()
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+    }
+
     /// On iPhone, animates the swap between the build controls and the
     /// placement bar, and shields the bottom edge right after it.
     func placementBarSwap(_ hud: HUDViewModel, layout: HUDLayout, isShowing: Bool, controlsHeight: CGFloat) -> some View {

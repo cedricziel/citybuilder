@@ -17,14 +17,32 @@ extension TitleScreenViewModel {
         guard let save = mostRecentSave else { return }
         let cached = saveStore.cachedDetails(gameID: save.gameID)
         let found = cached == nil ? await readTowns([save.gameID]) : [:]
-        guard mostRecentSave == save, let details = cached ?? found[save.gameID] else { return }
+        guard mostRecentSave == save, let read = cached ?? found[save.gameID] else { return }
+        let details = latest(read, gameID: save.gameID)
         continueTown = continueText(details, gameID: save.gameID)
         guard details.isNumbered else { return }
         let unknown = ((try? saveStore.listSaves()) ?? []).map(\.gameID)
             .filter { $0 != save.gameID && saveStore.storedDetails(gameID: $0) == nil }
         let others = await readTowns(unknown)
         guard mostRecentSave == save, !others.isEmpty else { return }
-        continueTown = continueText(details, gameID: save.gameID, read: others)
+        continueTown = continueText(latest(details, gameID: save.gameID), gameID: save.gameID, read: others)
+    }
+
+    /// Asked for after every read: the town may have been renamed during it.
+    /// Stored details that don't match the save, as after a failed write, give
+    /// only the name.
+    private func latest(_ read: TownDetails, gameID: UUID) -> TownDetails {
+        if let current = saveStore.cachedDetails(gameID: gameID) { return current }
+        guard let stored = saveStore.storedDetails(gameID: gameID) else { return read }
+        var latest = read
+        latest.name = stored.name
+        return latest
+    }
+
+    /// After a rename, which can change the name or the number under Continue.
+    func refreshContinueTown() {
+        guard let save = mostRecentSave, let details = saveStore.storedDetails(gameID: save.gameID) else { return }
+        continueTown = continueText(details, gameID: save.gameID)
     }
 
     private func readTowns(_ gameIDs: [UUID]) async -> [UUID: TownDetails] {
@@ -36,6 +54,15 @@ extension TitleScreenViewModel {
             }.value
         }
         return found
+    }
+
+    /// The deleted town may have been the one Continue offers, or the last.
+    func townDeleted() {
+        let offered = mostRecentSave
+        refreshMostRecentSave()
+        // With the same town still offered, nothing would read it again.
+        if continueTown == nil, mostRecentSave == offered { refreshContinueTown() }
+        if savedTowns?.towns.isEmpty == true { savedTowns = nil }
     }
 
     /// For the backup card, without reading the save again. Stored details name

@@ -93,7 +93,7 @@ The HUD SHALL offer a Minimap button among its menu buttons, and in the More men
 
 ### Requirement: Minimap layout
 
-The minimap SHALL keep the HUD's margin inside the safe area. When the build controls sit in the left rail, it SHALL sit in the bottom-right corner, and the tool strip and the placement rejection banner SHALL stay left of it. When the build controls sit in the bottom dock, it SHALL sit in the top-right corner below the menu buttons, and the stocks tray and the session banner SHALL stay left of it: the tray SHALL drop columns of goods until it fits. The inspector callout's free area SHALL leave out the minimap's band: in the rail layout, the area level with or below the minimap; in the dock layout, the area level with or above it. The map image SHALL be 144 by 72 points on a phone, 224 by 112 on an iPad and 240 by 120 on a Mac, and 144 by 72 in any view narrower than 600 points, such as Slide Over.
+The minimap SHALL keep the HUD's margin inside the safe area. When the build controls sit in the left rail, it SHALL sit in the bottom-right corner, and the tool strip and the placement rejection banner SHALL stay left of it. When the build controls sit in the bottom dock, it SHALL sit in the top-right corner below the menu buttons, and the stocks tray and the session banner SHALL stay left of it: the tray SHALL drop columns of goods until it fits. The inspector callout's free area SHALL leave out the minimap's band: in the rail layout, the area level with or below the minimap; in the dock layout, the area level with or above it. In a view shorter than 500 points with the rail layout, the area SHALL instead keep its height and end left of the minimap. The map image SHALL be 144 by 72 points on a phone, 224 by 112 on an iPad and 240 by 120 on a Mac, and 144 by 72 in any view narrower than 600 points, such as Slide Over.
 
 #### Scenario: Minimap corner per dock
 - **WHEN** the minimap is placed for a landscape view and for a portrait view
@@ -108,8 +108,12 @@ The minimap SHALL keep the HUD's margin inside the safe area. When the build con
 - **THEN** the tray's right edge never passes the minimap card's left edge
 
 #### Scenario: Callout avoids the minimap
-- **WHEN** the inspector callout's free area is computed in the rail layout with the minimap shown
+- **WHEN** the inspector callout's free area is computed in the rail layout, 500 points tall or more, with the minimap shown
 - **THEN** its bottom edge is above the minimap's top edge
+
+#### Scenario: A short screen's callout keeps its height beside the minimap
+- **WHEN** the free area is computed for an iPhone in landscape with the minimap shown
+- **THEN** it reaches as far down as without the minimap and ends left of it
 
 ### Requirement: Apple TV map overview
 

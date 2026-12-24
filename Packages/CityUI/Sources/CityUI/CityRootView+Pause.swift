@@ -49,8 +49,7 @@ extension CityRootView {
             #endif
             ForEach(menus.prefix(count), id: \.self) { menuButton($0, layout: layout) }
             if count < menus.count {
-                let folded = Array(menus.dropFirst(count))
-                moreMenu(folded, offerWaits: Self.hidesOffer(folded, chip: session.ordersChip))
+                moreMenu(Array(menus.dropFirst(count)))
             }
         }
     }
@@ -116,8 +115,9 @@ extension CityRootView {
 
     /// Menus folded into one More button. Spec: `platform-shells` / Adaptive
     /// HUD per idiom, Menus that do not fit fold into More.
-    func moreMenu(_ menus: [HUDMenu], offerWaits: Bool = false) -> some View {
-        Menu {
+    func moreMenu(_ menus: [HUDMenu]) -> some View {
+        let offerWaits = Self.hidesOffer(menus, chip: session.ordersChip)
+        return Menu {
             ForEach(menus, id: \.self) { moreEntry($0) }
         } label: {
             Image(systemName: "ellipsis.circle")

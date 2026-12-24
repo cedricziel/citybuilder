@@ -35,3 +35,33 @@ export const Loading = () => (
     ]}
   />
 );
+
+const renameTowns = [
+  { title: "Oberschwarzbach-am-Stein", detail: "Medieval · 1206 · 184 residents", played: "Played 2 hours ago", picture: "house" as const },
+  { title: "Saltmere", detail: "Antiquity · 492 BC · 61 residents", played: "Played yesterday", picture: "vineyard" as const },
+];
+
+export const LongName = () => <SavedTowns width={375} height={400} towns={renameTowns} />;
+
+export const Rename = () => <SavedTowns width={375} height={400} towns={renameTowns} rename={{ name: "Saltmere", original: "Saltmere" }} />;
+
+export const RenameEmptied = () => <SavedTowns width={375} height={400} towns={renameTowns} rename={{ name: "", original: "Saltmere" }} />;
+
+export const NarrowWithResults = () => (
+  <SavedTowns
+    width={320}
+    height={440}
+    towns={[
+      { title: "Flaxmere", detail: "Medieval · 1205 · 25 residents", played: "Played 6 days ago", picture: "house" },
+      { title: "The First Harvest", campaign: true, subtitle: "Scenario", result: "won", detail: "492 BC · 0 residents", played: "Played 6 days ago", picture: "vineyard" },
+    ]}
+  />
+);
+
+export const ConfirmDelete = () => <SavedTowns width={375} height={480} towns={renameTowns} confirmDelete={{ name: "Saltmere" }} />;
+
+export const ConfirmDeleteLongName = () => (
+  <SavedTowns width={375} height={480} towns={renameTowns} confirmDelete={{ name: "Oberschwarzbach-am-Stein" }} />
+);
+
+export const DeleteFailed = () => <SavedTowns width={375} height={480} towns={renameTowns} deleteFailed={{ name: "Saltmere" }} />;

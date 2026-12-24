@@ -477,6 +477,20 @@ On iOS, a finger that stays under 10 points from where it landed SHALL count as 
 - **WHEN** a second finger lands on a dragging finger, or the system cancels its touch
 - **THEN** one cancelled end of drag is reported
 
+### Requirement: A drag paints every tile it crosses
+
+A drag under a build or demolish tool SHALL cover every tile that the straight line from one pointer report to the next crosses, however far apart the reports are. Consecutive tiles SHALL share an edge; through a corner the step along x comes first. A new drag MUST NOT connect to the previous one. On the Mac a drag SHALL start where the mouse button went down, and SHALL report its end once when the button lifts.
+
+#### Scenario: Reports far apart
+
+- **WHEN** a drag reports the pointer on tile `(0, 0)` and next on tile `(3, 3)`
+- **THEN** it covers `(0, 0)`, `(1, 0)`, `(1, 1)`, `(2, 1)`, `(2, 2)`, `(3, 2)` and `(3, 3)` in that order
+
+#### Scenario: A lifted mouse button ends the drag
+
+- **WHEN** on the Mac the player drags and releases
+- **THEN** one completed end of drag follows the last painted tile, and no tap
+
 
 ### Requirement: Long-press begins only while inspecting
 
