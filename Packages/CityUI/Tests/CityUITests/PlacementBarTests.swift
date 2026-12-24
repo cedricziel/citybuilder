@@ -299,3 +299,123 @@ private func arrowsWithoutActionRow() throws {
     let lowest = try #require(controls.arrows.values.map(\.y).max()) + PlacementHUDLayout.buttonSize / 2
     #expect(lowest == size.height - insets.bottom - PlacementHUDLayout.edgeMargin)
 }
+
+// MARK: - Rotation
+
+private enum Edge: CaseIterable {
+    case left, right, top, bottom
+
+    /// A point well past this edge of a screen of `size`.
+    func outside(_ size: CGSize) -> CGPoint {
+        switch self {
+        case .left: CGPoint(x: -80, y: size.height / 2)
+        case .right: CGPoint(x: size.width + 80, y: size.height / 2)
+        case .top: CGPoint(x: size.width / 2, y: -80)
+        case .bottom: CGPoint(x: size.width / 2, y: size.height + 80)
+        }
+    }
+}
+
+/// Both rotations of the SE and of a current phone.
+private let rotations = [(0, 3), (3, 0), (1, 2), (2, 1)].map { (from: phones[$0.0], to: phones[$0.1]) }
+
+@MainActor
+private func ghostPoint(_ session: GameSession, on phone: Phone) throws -> CGPoint {
+    let anchor = try #require(session.pendingPlacement?.anchor)
+    return PlacementHUDLayout.viewPoint(forTile: anchor, camera: session.world.camera, viewSize: phone.size)
+}
+
+/// Pans by hand until the ghost sits at `point` on `phone`.
+@MainActor
+private func pan(_ session: GameSession, ghostTo point: CGPoint, on phone: Phone) throws {
+    let ghost = try ghostPoint(session, on: phone)
+    session.handlePanDelta(deltaX: point.x - ghost.x, deltaY: point.y - ghost.y)
+}
+
+/// The ghost and its arrows lie below the top bar, inside the safe area and clear of the bar.
+@MainActor
+private func expectVisible(
+    _ session: GameSession, on phone: Phone, barHeight: CGFloat, sourceLocation: SourceLocation = #_sourceLocation
+) throws {
+    let ghost = try ghostPoint(session, on: phone)
+    let reach = PlacementClearance.reach(footprint: BuildingCatalog.spec(for: .house).footprint, zoom: 1)
+    let group = CGRect(
+        x: ghost.x - reach.leading, y: ghost.y - reach.top,
+        width: reach.leading + reach.trailing, height: reach.top + reach.bottom
+    )
+    let top = InspectorCalloutLayout.topBarBottom(topInset: phone.insets.top, layout: phone.layout)
+    let bar = PlacementBarLayout.frame(on: phone.screen, height: barHeight)
+    #expect(phone.safeArea.contains(group), "off screen: \(group)", sourceLocation: sourceLocation)
+    #expect(group.minY >= top, "under the top bar: \(group)", sourceLocation: sourceLocation)
+    #expect(!group.intersects(bar), "under the bar: \(group)", sourceLocation: sourceLocation)
+}
+
+@MainActor
+private func placing(on phone: Phone, at tile: TileCoordinate = tile(12, 12), barHeight: CGFloat = 90) -> GameSession {
+    let session = makeSession()
+    session.beginPendingPlacement(kind: .house, at: tile)
+    session.hud.placementBarHeight = barHeight
+    session.keepGhostClearOfBar(on: phone.screen, animated: false)
+    return session
+}
+
+@Test("scenario: turning the phone brings a ghost back from any edge", arguments: 0 ..< rotations.count, Edge.allCases)
+@MainActor
+private func rotationBringsTheGhostBack(index: Int, edge: Edge) throws {
+    let (from, to) = rotations[index]
+    let session = placing(on: from)
+    try pan(session, ghostTo: edge.outside(to.size), on: to)
+    session.keepGhostClearOfBar(on: to.screen, animated: false)
+    try expectVisible(session, on: to, barHeight: 90)
+}
+
+@Test("a bar that settles taller after the turn still leaves the ghost visible", arguments: 0 ..< rotations.count)
+@MainActor
+private func rotationThenTallerBar(index: Int) throws {
+    let (from, to) = rotations[index]
+    let session = placing(on: from, barHeight: 64)
+    try pan(session, ghostTo: Edge.bottom.outside(to.size), on: to)
+    session.keepGhostClearOfBar(on: to.screen, animated: false)
+    session.hud.placementBarHeight = 110
+    session.keepGhostClearOfBar(on: to.screen, animated: false)
+    try expectVisible(session, on: to, barHeight: 110)
+}
+
+@Test("a ghost panned off screen by hand stays there until the phone turns", arguments: [Edge.left, .right, .top])
+@MainActor
+private func handPanStays(edge: Edge) throws {
+    let phone = phones[0]
+    let session = placing(on: phone)
+    try pan(session, ghostTo: edge.outside(phone.size), on: phone)
+    let camera = session.world.camera
+    session.keepGhostClearOfBar(on: phone.screen, animated: false)
+    #expect(session.world.camera == camera)
+}
+
+@Test("a placement started after a turn is not itself a turn")
+@MainActor
+private func nextPlacementDoesNotCountAsATurn() {
+    let session = placing(on: phones[0])
+    session.cancelPendingPlacement()
+    session.beginPendingPlacement(kind: .house, at: tile(5, 12))
+    let camera = session.world.camera
+    session.keepGhostClearOfBar(on: phones[3].screen, animated: false)
+    #expect(session.world.camera == camera)
+}
+
+@Test("a large plot zoomed in keeps its anchor visible after a turn on the SE")
+@MainActor
+private func zoomedPlotOnTheSE() throws {
+    let phone = phones[3]
+    let session = makeSession()
+    session.world.camera.zoom = 4
+    session.beginPendingPlacement(kind: .warehouse, at: tile(12, 12))
+    session.hud.placementBarHeight = 90
+    session.keepGhostClearOfBar(on: phones[0].screen, animated: false)
+    try pan(session, ghostTo: Edge.bottom.outside(phone.size), on: phone)
+    session.keepGhostClearOfBar(on: phone.screen, animated: false)
+    let ghost = try ghostPoint(session, on: phone)
+    #expect(ghost.y - PlacementHUDLayout.arrowReach.height >= InspectorCalloutLayout.topBarBottom(topInset: 0, layout: phone.layout))
+    #expect(ghost.y + PlacementHUDLayout.arrowReach.height <= PlacementBarLayout.frame(on: phone.screen, height: 90).minY)
+    #expect(phone.safeArea.contains(ghost))
+}

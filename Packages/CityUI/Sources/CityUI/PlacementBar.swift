@@ -94,6 +94,7 @@ extension GameSession {
     func noteBarSwap(from old: PendingPlacement?) {
         guard (old == nil) != (pendingPlacement == nil) else { return }
         hud.barsSwappedAt = Date()
+        if pendingPlacement == nil { hud.placementScreen = nil }
     }
 
     private func clearRefusalWithItsGhost() {

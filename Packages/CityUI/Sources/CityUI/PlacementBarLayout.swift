@@ -3,7 +3,7 @@ import CoreGraphics
 import SwiftUI
 
 /// The full screen the HUD lays out on.
-struct HUDScreen {
+struct HUDScreen: Equatable {
     let size: CGSize
     let insets: EdgeInsets
     let layout: HUDLayout
@@ -40,6 +40,16 @@ enum PlacementBarLayout {
     /// while the bar replaces the build controls. Unlike the old row of
     /// buttons, the bar only holds them up where it is under them.
     static func arrowInsets(on screen: HUDScreen, showsMinimap: Bool, bar: CGRect, centerX: CGFloat) -> EdgeInsets {
+        var clear = clearInsets(on: screen, showsMinimap: showsMinimap)
+        let halfWidth = PlacementHUDLayout.arrowReach.width
+        if centerX + halfWidth > bar.minX, centerX - halfWidth < bar.maxX {
+            clear.bottom = screen.size.height - bar.minY
+        }
+        return clear
+    }
+
+    /// The safe area below the top bar, and below the minimap where it sits there.
+    static func clearInsets(on screen: HUDScreen, showsMinimap: Bool) -> EdgeInsets {
         let (size, insets, layout) = (screen.size, screen.insets, screen.layout)
         // Landscape hides the minimap with the rail; portrait keeps it top trailing.
         var clear = PlacementHUDLayout.clearInsets(
@@ -47,10 +57,6 @@ enum PlacementBarLayout {
             showsMinimap: showsMinimap && MinimapLayout.corner(for: layout) == .topTrailing, bottomControlsHeight: 0
         )
         (clear.leading, clear.bottom) = (insets.leading, insets.bottom)
-        let halfWidth = PlacementHUDLayout.arrowReach.width
-        if centerX + halfWidth > bar.minX, centerX - halfWidth < bar.maxX {
-            clear.bottom = size.height - bar.minY
-        }
         return clear
     }
 }
@@ -85,24 +91,59 @@ enum PlacementClearance {
         if fitsBeside, !fitsAbove || abs(aside) < abs(up) { return CGSize(width: aside, height: 0) }
         return CGSize(width: 0, height: up)
     }
+
+    /// The screen distance that brings a ghost at `ghost`, with its `reach`,
+    /// inside `area` and clear of `bar`, from wherever it is.
+    static func bringIn(ghost: CGPoint, reach: EdgeInsets, area: CGRect, bar: CGRect) -> CGSize {
+        // A plot too large for the space overhangs; its anchor and arrows stay in.
+        let arrows = PlacementHUDLayout.arrowReach
+        var reach = reach
+        let height = min(area.maxY, bar.minY - PlacementBarLayout.gap) - area.minY
+        reach.bottom = min(reach.bottom, max(height - reach.top, arrows.height))
+        reach.leading = min(reach.leading, max(area.width / 2, arrows.width))
+        reach.trailing = min(reach.trailing, max(area.width / 2, arrows.width))
+        let inside = CGPoint(
+            x: max(min(ghost.x, area.maxX - reach.trailing), area.minX + reach.leading),
+            y: max(min(ghost.y, area.maxY - reach.bottom), area.minY + reach.top)
+        )
+        let clear = shift(ghost: inside, reach: reach, bar: bar, topLimit: area.minY, leadingLimit: area.minX)
+        return CGSize(width: inside.x - ghost.x + clear.width, height: inside.y - ghost.y + clear.height)
+    }
 }
 
 extension GameSession {
     /// Pans so the bar, `hud.placementBarHeight` tall, leaves the pending
-    /// ghost visible. A glide in progress counts as already there.
-    func keepGhostClearOfBar(on screen: HUDScreen, animated: Bool) {
+    /// ghost visible. After the screen changed, as on a turn of the phone, a
+    /// ghost that ended up past any edge comes back too. A glide in progress
+    /// counts as already there.
+    func keepGhostClearOfBar(on screen: HUDScreen, showsMinimap: Bool = false, animated: Bool) {
         guard let pending = pendingPlacement, hud.placementBarHeight > 0 else { return }
+        let turned = hud.placementScreen.map { $0 != screen } ?? false
+        hud.placementScreen = screen
         var camera = world.camera
         if let glide = cameraGlide { (camera.centerX, camera.centerY) = (glide.toX, glide.toY) }
-        let shift = PlacementClearance.shift(
-            ghost: PlacementHUDLayout.viewPoint(forTile: pending.anchor, camera: camera, viewSize: screen.size),
-            reach: PlacementClearance.reach(footprint: BuildingCatalog.spec(for: pending.kind).footprint, zoom: CGFloat(camera.zoom)),
-            bar: PlacementBarLayout.frame(on: screen, height: hud.placementBarHeight),
-            topLimit: InspectorCalloutLayout.topBarBottom(topInset: screen.insets.top, layout: screen.layout),
-            leadingLimit: screen.insets.leading
-        )
+        let ghost = PlacementHUDLayout.viewPoint(forTile: pending.anchor, camera: camera, viewSize: screen.size)
+        let footprint = BuildingCatalog.spec(for: pending.kind).footprint
+        let reach = PlacementClearance.reach(footprint: footprint, zoom: CGFloat(camera.zoom))
+        let bar = PlacementBarLayout.frame(on: screen, height: hud.placementBarHeight)
+        let clear = PlacementBarLayout.clearInsets(on: screen, showsMinimap: showsMinimap)
+        let area = CGRect(origin: .zero, size: screen.size)
+            .inset(by: clear, plus: PlacementHUDLayout.edgeMargin)
+        let shift = turned
+            ? PlacementClearance.bringIn(ghost: ghost, reach: reach, area: area, bar: bar)
+            : PlacementClearance.shift(ghost: ghost, reach: reach, bar: bar, topLimit: area.minY, leadingLimit: screen.insets.leading)
         guard shift != .zero else { return }
         let move = Self.cameraDelta(forScreenDelta: shift, zoom: camera.zoom)
         centerCamera(onX: camera.centerX + move.x, y: camera.centerY + move.y, animated: animated, over: 0.3)
+    }
+}
+
+private extension CGRect {
+    func inset(by insets: EdgeInsets, plus margin: CGFloat) -> CGRect {
+        CGRect(
+            x: minX + insets.leading + margin, y: minY + insets.top + margin,
+            width: width - insets.leading - insets.trailing - margin * 2,
+            height: height - insets.top - insets.bottom - margin * 2
+        )
     }
 }

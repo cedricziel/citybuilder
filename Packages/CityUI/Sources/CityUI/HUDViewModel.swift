@@ -37,6 +37,8 @@ public final class HUDViewModel {
     var placementControlsHeight: CGFloat = 0
     /// The iPhone's placement bar as laid out, zero until it is.
     var placementBarHeight: CGFloat = 0
+    /// The screen the pending ghost was last placed on, to tell a turn of the phone.
+    var placementScreen: HUDScreen?
     /// When the build bar and the placement bar last changed places.
     var barsSwappedAt: Date?
 

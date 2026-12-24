@@ -186,14 +186,14 @@ private struct PlacementHUDOverlay: View {
                 reasonSize: nil, showsActionRow: false
             )
             let keepClear = {
-                session.keepGhostClearOfBar(on: screen, animated: !reduceMotion)
+                session.keepGhostClearOfBar(on: screen, showsMinimap: showsMinimap, animated: !reduceMotion)
             }
             ZStack {
                 arrows(hud, at: controls.arrows)
             }
             // Only what can bring the ghost under the bar moves the map, so a pan by hand stays.
             .onChange(of: hud.anchor, initial: true) { keepClear() }
-            .onChange(of: size) { keepClear() }
+            .onChange(of: screen) { keepClear() }
             .onChange(of: barHeight) { old, new in
                 if new > old { keepClear() }
             }
