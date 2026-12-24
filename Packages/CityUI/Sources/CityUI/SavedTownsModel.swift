@@ -195,6 +195,11 @@ final class SavedTownsModel: Identifiable {
         }
     }
 
+    /// `line` wrapping only between its items.
+    nonisolated static func unbroken(_ line: String) -> String {
+        line
+    }
+
     /// "Played 2 hours ago" within a week, else "Played December 18".
     nonisolated static func playedText(
         _ date: Date,

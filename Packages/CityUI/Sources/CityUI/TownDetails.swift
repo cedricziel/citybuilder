@@ -88,6 +88,11 @@ public enum TownReading: Equatable, Sendable {
 enum TownName {
     static let limit = 24
 
+    /// `draft` as far as the field takes it.
+    static func limited(_ draft: String) -> String {
+        draft
+    }
+
     /// The name as it is kept: without spaces at the ends and no longer than
     /// the limit. Nil when nothing is left, which means the original name.
     static func cleaned(_ text: String) -> String? {

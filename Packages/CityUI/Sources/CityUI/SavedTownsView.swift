@@ -104,49 +104,20 @@ struct SavedTownsView: View {
     }
 
     private func row(_ town: SavedTownsModel.Town) -> some View {
-        HStack(spacing: 14) {
-            picture(town)
-                .frame(width: 56, height: 56)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    // A long name wraps; neither it nor the badge is cut off.
-                    Text(model.title(of: town)).font(.headline).fixedSize(horizontal: false, vertical: true)
-                    if let result = model.result(of: town) { badge(result).fixedSize() }
-                }
-                if let subtitle = model.subtitle(of: town) {
-                    Text(subtitle).font(.subheadline).foregroundStyle(Self.accent)
-                }
-                if let line = model.detailLine(of: town) { detail(line) }
-                if let warning = SavedTownsModel.warning(for: town) {
-                    Label(warning, systemImage: "exclamationmark.triangle.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(Self.accent)
-                } else {
-                    detail(SavedTownsModel.playedText(town.save.writeDate))
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        SavedTownRow(content: content(of: town)) { picture(town) }
     }
 
-    private static let accent = Color(red: 0.62, green: 0.36, blue: 0.16)
-
-    @ViewBuilder
-    private func badge(_ result: TownDetails.Outcome) -> some View {
-        if result == .won {
-            Label(GameText.string("towns.won"), systemImage: "checkmark.circle.fill")
-                .font(.subheadline.bold())
-                .foregroundStyle(.green)
-        } else {
-            Text(l10n: "towns.lost").font(.subheadline.bold()).foregroundStyle(.secondary)
-        }
-    }
-
-    private func detail(_ text: String) -> some View {
-        Text(text).font(.subheadline).foregroundStyle(.secondary)
+    private func content(of town: SavedTownsModel.Town) -> SavedTownRowContent {
+        SavedTownRowContent(
+            title: model.title(of: town),
+            subtitle: model.subtitle(of: town),
+            result: model.result(of: town).map { result in
+                (GameText.string(result == .won ? "towns.won" : "towns.lost"), result == .won)
+            },
+            detail: model.detailLine(of: town),
+            played: SavedTownsModel.playedText(town.save.writeDate),
+            warning: SavedTownsModel.warning(for: town)
+        )
     }
 
     @ViewBuilder
