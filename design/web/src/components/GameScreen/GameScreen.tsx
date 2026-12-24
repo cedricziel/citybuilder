@@ -3,6 +3,7 @@ import { WorldBackdrop, defaultIsland, defaultTown, type AreaOfEffect, type Plac
 import type { HUDFrameProps } from "../HUDFrame/HUDFrame";
 import { HUDMenuButtons, type HUDMenuButtonsProps } from "../HUDButton/HUDButton";
 import { StatusPill, type GameSpeed } from "../StatusPill/StatusPill";
+import { StocksPanel } from "../StocksPanel/StocksPanel";
 import { StocksTray } from "../StocksTray/StocksTray";
 import { BuildRail, type BuildRailItem } from "../BuildRail/BuildRail";
 import { ThumbBar, type ThumbBarItem } from "../ThumbBar/ThumbBar";
@@ -188,6 +189,12 @@ export function GameScreen({
         <PlacementBar {...bar} art={placing.art} reason={(placing.valid ?? true) ? undefined : placing.reason} />
       </div>
     ) : null;
+  const stocksPanel =
+    phone && stocksOpen && hud.island ? (
+      <div className="cb-game__stocks">
+        <StocksPanel island={hud.island} stocks={hud.stocks ?? []} />
+      </div>
+    ) : null;
   const bottomStack = (
     <div className="cb-game__bottom-stack">
       {rejection ? <RejectionBanner message={rejection} /> : null}
@@ -240,7 +247,7 @@ export function GameScreen({
         </div>
         <div className="cb-game__middle">
           <div className="cb-game__center">
-            {stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={phone ? 3 : 6} /> : null}
+            {!phone && stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={6} /> : null}
             {banner ? <SessionBanner title={banner.title} description={banner.description} onResume={banner.onResume} /> : null}
           </div>
           <div className="cb-game__right">
@@ -259,6 +266,7 @@ export function GameScreen({
               <div className="cb-game__bottom">
                 {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
                 {bottomStack}
+                {stocksPanel}
                 {map}
               </div>
             </>
@@ -268,6 +276,7 @@ export function GameScreen({
               {drawer && !openTray ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
               {/* The phone's strip sits above its tray, so arming a tool does not move the tray. */}
               {phone ? bottomStack : null}
+              {stocksPanel}
               {openTray ? <BuildTray {...openTray} orientation="row" /> : null}
               {phone ? null : bottomStack}
               {rail}

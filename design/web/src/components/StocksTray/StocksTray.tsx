@@ -6,6 +6,8 @@ import "./StocksTray.css";
 export interface StockLine {
   good: Good;
   count: number;
+  /** None left of a good someone on the island needs: the phone's panel marks it. */
+  short?: boolean;
 }
 
 export interface StocksTrayProps {
@@ -15,8 +17,8 @@ export interface StocksTrayProps {
   stocks: StockLine[];
   /**
    * Columns of 96pt chips. The game picks as many as fit the width beside
-   * the right column, up to 3 on a phone and 6 elsewhere, and never more
-   * than there are goods. Default 3.
+   * the right column, up to 6, and never more than there are goods.
+   * Default 3. The iPhone shows StocksPanel instead.
    */
   columns?: number;
 }

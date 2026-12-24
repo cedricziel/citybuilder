@@ -28,6 +28,7 @@ export * from "./components/FireEffect/FireEffect";
 export * from "./components/AnimalSprite/AnimalSprite";
 export * from "./components/ShipSprite/ShipSprite";
 export * from "./components/StatusPill/StatusPill";
+export * from "./components/StocksPanel/StocksPanel";
 export * from "./components/StocksTray/StocksTray";
 export * from "./components/BuildRail/BuildRail";
 export * from "./components/ToolStrip/ToolStrip";
