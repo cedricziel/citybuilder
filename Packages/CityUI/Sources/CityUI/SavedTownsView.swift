@@ -17,7 +17,7 @@ struct SavedTownsView: View {
                 }
             }
             .onChange(of: model.focusedTown) { _, town in focusedRow = town }
-            // Return keeps the town: nothing destructive is the default.
+            // Return and Escape both keep the town: nothing destructive is the default.
             .alert(GameText.string("towns.delete.title", model.deleteName), isPresented: $model.isConfirmingDelete) {
                 Button(GameText.string("towns.delete.action"), role: .destructive) { model.commitDelete() }
                 Button(GameText.string("towns.delete.keep"), role: .cancel) {}
@@ -25,6 +25,7 @@ struct SavedTownsView: View {
             } message: {
                 Text(l10n: "towns.delete.message")
             }
+            .escapeDismisses($model.isConfirmingDelete)
             .navigationTitle(GameText.string("title.yourTowns"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
