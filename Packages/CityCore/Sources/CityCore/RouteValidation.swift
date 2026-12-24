@@ -53,7 +53,8 @@ public extension World {
         shipTargetPosition(for: waypoint)
     }
 
-    private func segmentCrossesLand(from start: Fixed2D, to end: Fixed2D) -> Bool {
+    /// Samples every quarter tile, so a corner that a leg cuts counts.
+    internal func segmentCrossesLand(from start: Fixed2D, to end: Fixed2D) -> Bool {
         // Sample at 0.25-tile increments along the segment. Total
         // sample count = ceil(length / 0.25); length computed in
         // Fixed via Fixed2D.distance.
@@ -115,6 +116,7 @@ extension World {
         guard case .valid = validate(route: candidate) else { return }
         route.waypoints = waypoints
         route.manifest = manifest
+        route.isHomeRoute = false
         routes[id] = route
         // Recompute waypoint indices for every ship assigned to this
         // route. The spec wants the smallest-index waypoint that lies
@@ -136,6 +138,7 @@ extension World {
         }
         for (shipID, newIdx) in newIdxByShip {
             ships[shipID]?.waypointIdx = newIdx
+            ships[shipID]?.approach = []
         }
     }
 
@@ -151,6 +154,7 @@ extension World {
         guard routes[routeID] != nil, ships[shipID] != nil else { return }
         ships[shipID]?.routeID = routeID
         ships[shipID]?.waypointIdx = 0
+        ships[shipID]?.approach = []
         ships[shipID]?.state = .sailing
     }
 

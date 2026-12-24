@@ -92,6 +92,11 @@ public enum Command: Codable, Equatable, Sendable {
     /// Spec: `rival-towns` / Rival market trades.
     case rivalMarketSell(RivalID, Good, Int)
 
+    /// Bring a good from a port on another island to the home port, with a
+    /// free ship or the one that already sails home from there. Spec:
+    /// `sea-transport` / Bring a good home.
+    case bringHome(port: EntityID, good: Good)
+
     // MARK: - orders
 
     /// Take an offer on. Spec: `orders` / The player accepts, declines and

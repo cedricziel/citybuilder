@@ -66,12 +66,19 @@ public extension World {
     private mutating func tickShipSailing(_ ship: inout Ship) {
         guard let routeID = ship.routeID, let route = routes[routeID] else { return }
         guard !route.waypoints.isEmpty else { return }
+        if let stop = ship.approach.first {
+            moveShip(&ship, toward: Fixed2D(stop), speed: route.speed)
+            if ship.position == Fixed2D(stop) { ship.approach.removeFirst() }
+            return
+        }
         let idx = ((ship.waypointIdx % route.waypoints.count) + route.waypoints.count)
             % route.waypoints.count
         let waypoint = route.waypoints[idx]
         let target = shipTargetPosition(for: waypoint)
         moveShip(&ship, toward: target, speed: route.speed)
-        if ship.position.distance(to: target) <= Self.shipArrivalEpsilon {
+        // A home route hugs the coast: a turn before the stop would cut a corner.
+        let reach = route.isHomeRoute ? Fixed.zero : Self.shipArrivalEpsilon
+        if ship.position.distance(to: target) <= reach {
             // Arrived at the waypoint.
             if case .port = waypoint {
                 ship.state = .docked
@@ -95,6 +102,10 @@ public extension World {
         guard case let .port(portID) = route.waypoints[idx] else {
             // Should not happen — sailing only docks on .port waypoints.
             ship.state = .sailing
+            return
+        }
+        if route.isHomeRoute {
+            tickDockOnHomeRoute(&ship, route: route, stop: idx, portID: portID, events: &events)
             return
         }
         let actions = route.manifest[portID] ?? []
@@ -218,7 +229,7 @@ public extension World {
     /// action). Returns `false` when the port's stock/free-capacity
     /// prevents any progress (the caller stalls or times out). At a
     /// rival's port the action is a trade (spec `rival-trade`).
-    private mutating func applyManifestAction(
+    internal mutating func applyManifestAction(
         _ action: ManifestAction,
         ship: inout Ship,
         portID: EntityID,

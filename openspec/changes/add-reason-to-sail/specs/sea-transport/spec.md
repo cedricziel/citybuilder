@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Sea path between two water tiles
-The simulation SHALL find a path over water between two water tiles as a list of tiles whose straight segments all pass route validation. It SHALL be deterministic, SHALL use integer math only, and SHALL return nothing when no path exists. The query SHALL NOT change the world.
+The simulation SHALL find a path over water between two water tiles as a list of tiles whose straight segments all pass route validation in both directions. It SHALL be deterministic, SHALL use integer math only, and SHALL return nothing when no path exists. The query SHALL NOT change the world.
 
 #### Scenario: Open water needs no stop
 - **WHEN** a path is asked for between two water tiles with only water between them
@@ -20,7 +20,7 @@ The simulation SHALL find a path over water between two water tiles as a list of
 - **THEN** both lists are equal
 
 ### Requirement: What a port can bring home
-For an operational port of the player on an island other than home, the simulation SHALL say which goods it can bring home, how many units of each wait, and what stands in the way. **Home** is the player's island under the map's centre tile. The goods SHALL be those that wait, or that an operational building of the player makes on the port's island, in this order: the player's culture's raw luxury, its finished luxury, then the others by units waiting, ties by catalog order. A unit **waits** when it lies in the port, or in another goods buffer of the player whose road network reaches the port. The home port SHALL be the operational player port on home with the shortest sea path, ties by lower ID. What stands in the way SHALL be the first of: no port at home, no sea path, no free ship. A free ship is an idle player ship without a route. A port that already has a home route needs no free ship.
+For an operational port of the player on an island other than home, the simulation SHALL say which goods it can bring home, how many units of each wait, and what stands in the way. **Home** is the player's island under the map's centre tile. The goods SHALL be those that wait, or that an operational building of the player makes on the port's island, in this order: the player's culture's raw luxury, its finished luxury, then the others by units waiting, ties by catalog order. A unit **waits** when it lies in the port, or in another goods buffer of the player, ports left out, whose road network reaches the port, beyond what a hub keeps there for the houses it serves. The home port SHALL be the operational player port on home with the shortest sea path, ties by lower ID. What stands in the way SHALL be the first of: no port at home, no sea path, no free ship. A free ship is a player ship that is idle without a route, or on its way back from a route that ended, and from which a sea path leads to the port. A port that already has a home route needs no free ship.
 
 #### Scenario: A port offers what its island has
 - **WHEN** a Northern European player's colony port holds 12 hops, and the colony's town center, linked to it by road, holds 20 wood
@@ -43,9 +43,9 @@ For an operational port of the player on an island other than home, the simulati
 - **THEN** there are none
 
 ### Requirement: Bring a good home
-A `bringHome(port:good:)` command SHALL make a **home route**: a route, marked as such in the save, that carries the good from the port to the home port of "What a port can bring home", over the sea path there and back, with the free ship of the lowest ID. The ship SHALL start at the first of the route's stops that it can reach in a straight line over water, or at the first stop when there is none. When something stands in the way, or the port cannot offer the good, the command SHALL change nothing.
+A `bringHome(port:good:)` command SHALL make a **home route**: a route, marked as such in the save, that carries the good from the port to the home port of "What a port can bring home", over the sea path there and back, with the free ship of the lowest ID. The ship SHALL sail to the port over the sea path from where it lies, and then along the route. It SHALL reach each stop exactly before it turns to the next, so that no leg crosses land. The way to the port SHALL persist with the save. When something stands in the way, or the port cannot offer the good, the command SHALL change nothing.
 
-A port SHALL have at most one home route. For a port that has one, the command SHALL add the good to it, for the same ships; a good it already carries SHALL change nothing. Each good SHALL load at most the ship's capacity divided by the number of goods. `EditRoute` on a home route SHALL turn it into an ordinary route. Routes from before this change are ordinary routes and SHALL sail as they did.
+A port SHALL have at most one home route. For a port that has one, the command SHALL add the good to it, for the same ships; a good it already carries SHALL change nothing. A home route that is broken or has no ship counts as none, and the command SHALL replace it. Each good SHALL load at most the ship's capacity divided by the number of goods. `EditRoute` on a home route SHALL turn it into an ordinary route. Routes from before this change are ordinary routes and SHALL sail as they did.
 
 #### Scenario: One command brings hops home
 - **WHEN** the player owns an operational port on both islands and a free ship, the colony port holds 12 hops, and `bringHome` is applied with that port and hops
@@ -63,16 +63,28 @@ A port SHALL have at most one home route. For a port that has one, the command S
 - **WHEN** a port already brings hops home and `bringHome` is applied with that port and hops
 - **THEN** the world is unchanged
 
+#### Scenario: A ship behind an island sails around it
+- **WHEN** the free ship lies on the far side of the home island, where no stop of the route can be reached in a straight line over water, and `bringHome` is applied
+- **THEN** the ship is on a water tile at every tick until it has loaded at the port
+
+#### Scenario: A ship on a lake is not free
+- **WHEN** the player's idle ship with the lowest ID lies on water that no sea path joins to the port
+- **THEN** it does not count as free for that port, and `bringHome` takes the next free ship that can reach the port, or changes nothing when there is none
+
 #### Scenario: Nothing happens without a free ship
 - **WHEN** the player's only ship sails another route and `bringHome` is applied for a port without a home route
 - **THEN** the world is unchanged
+
+#### Scenario: A stopped ship is free at once
+- **WHEN** the player stops a home route and brings the same good home again while the ship is on its way back
+- **THEN** a new home route exists, and that ship sails it
 
 #### Scenario: Bringing home survives a save
 - **WHEN** a world with a home route is saved and loaded in mid-voyage
 - **THEN** both worlds are equal after 1,000 more ticks
 
 ### Requirement: A home route keeps moving
-On a home route a ship at a port SHALL try every action of that port in the same tick, and SHALL sail on as soon as one of them moved a unit, so a good that has run out does not hold back the others. When none moved a unit, it SHALL wait, trying again each tick, for at most the dock timeout. At the home port it SHALL unload every good on board, goods from an earlier route included. Ordinary routes SHALL keep "Dock timeout policy" as it stands.
+On a home route a ship at a port SHALL try every action of that port in the same tick, and SHALL sail on as soon as one of them moved a unit, so a good that has run out does not hold back the others. When none moved a unit, it SHALL wait, trying again each tick, for at most the dock timeout. At the home port it SHALL unload every good on board, goods from an earlier route included, and a ship with nothing on board SHALL sail on at once. Ordinary routes SHALL keep "Dock timeout policy" as it stands.
 
 #### Scenario: An empty store of wood does not hold the hops
 - **WHEN** a home route carries hops and wood, and the port holds 10 hops and no wood
@@ -86,8 +98,12 @@ On a home route a ship at a port SHALL try every action of that port in the same
 - **WHEN** a ship with 40 wood on board from a stopped route brings hops home on a new one
 - **THEN** its first call at home unloads the wood too
 
+#### Scenario: An empty ship does not wait at home
+- **WHEN** a ship on a home route reaches the home port with nothing on board
+- **THEN** it sails on in the same tick
+
 ### Requirement: A port gathers for its home route
-While a port has an active home route, carriers SHALL bring the goods it loads from the player's other goods buffers on its road network, except ports, nearest first, until the port holds as much of each good as the route loads of it, or the port's limit for that good. One load of a good SHALL be on its way at a time. A port without a home route SHALL gather nothing new.
+While a port has an active home route, carriers SHALL bring the goods it loads from the player's other goods buffers on its road network, except ports, nearest first, until the port holds as much of each good as the route loads of it, or the port's limit for that good. One load of a good SHALL be on its way at a time: a basket of up to 10 units, or the owner's cart on a long road. A hub SHALL give only what it holds above its reserve for the houses it serves; it would fetch the rest back from the port. A port without a home route SHALL gather nothing new.
 
 #### Scenario: Wood walks from the town center to the ship
 - **WHEN** a home route loads wood, the port holds none, and a town center on the same road holds 20 wood
@@ -96,3 +112,7 @@ While a port has an active home route, carriers SHALL bring the goods it loads f
 #### Scenario: Stopping the route stops the carriers
 - **WHEN** the home route is deleted
 - **THEN** no further carrier leaves for the port for that good
+
+#### Scenario: A town keeps what its houses eat
+- **WHEN** a home route loads food, and a town center on the same road holds 30 food and serves a house
+- **THEN** the port gets at most what the town center holds above its reserve

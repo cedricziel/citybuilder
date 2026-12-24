@@ -59,6 +59,8 @@ public struct Ship: Hashable, Codable, Sendable {
     public var dockedTicksWaited: Int
     /// Spec: `sea-transport` / Ships have an owner.
     public internal(set) var owner: Owner
+    /// The stops still to pass before the ship joins its home route.
+    public internal(set) var approach: [TileCoordinate] = []
 
     public init(
         id: EntityID,
@@ -93,7 +95,8 @@ public extension Ship {
         shipClass.capacity - cargo.values.reduce(0, +)
     }
 
-    /// Reads a missing `owner` (saves before rivals) as the player's.
+    /// Reads a missing `owner` (saves before rivals) as the player's, and a
+    /// missing `approach` (saves before home routes) as none.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decode(EntityID.self, forKey: .id)
@@ -107,6 +110,7 @@ public extension Ship {
         self.dockedManifestIndex = try container.decode(Int.self, forKey: .dockedManifestIndex)
         self.dockedTicksWaited = try container.decode(Int.self, forKey: .dockedTicksWaited)
         self.owner = try container.decodeIfPresent(Owner.self, forKey: .owner) ?? .player
+        self.approach = try container.decodeIfPresent([TileCoordinate].self, forKey: .approach) ?? []
     }
 }
 
@@ -125,6 +129,12 @@ public enum Waypoint: Hashable, Codable, Sendable {
 public enum ManifestAction: Hashable, Codable, Sendable {
     case loadUpTo(good: Good, qty: Int)
     case unloadUpTo(good: Good, qty: Int)
+
+    var good: Good {
+        switch self {
+        case let .loadUpTo(good, _), let .unloadUpTo(good, _): good
+        }
+    }
 }
 
 /// State machine value for a route. M3 introduces validation; routes
@@ -158,18 +168,36 @@ public struct Route: Hashable, Codable, Sendable {
     public var manifest: [PortID: [ManifestAction]]
     public var speed: Fixed
     public var state: RouteState
+    /// Made by `bringHome` and not edited since. Spec: `sea-transport` /
+    /// Bring a good home.
+    public internal(set) var isHomeRoute: Bool
 
     public init(
         id: RouteID,
         waypoints: [Waypoint],
         manifest: [PortID: [ManifestAction]],
         speed: Fixed,
-        state: RouteState
+        state: RouteState,
+        isHomeRoute: Bool = false
     ) {
         self.id = id
         self.waypoints = waypoints
         self.manifest = manifest
         self.speed = speed
         self.state = state
+        self.isHomeRoute = isHomeRoute
+    }
+}
+
+public extension Route {
+    /// Reads a missing `isHomeRoute` (saves before home routes) as false.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(RouteID.self, forKey: .id)
+        self.waypoints = try container.decode([Waypoint].self, forKey: .waypoints)
+        self.manifest = try container.decode([PortID: [ManifestAction]].self, forKey: .manifest)
+        self.speed = try container.decode(Fixed.self, forKey: .speed)
+        self.state = try container.decode(RouteState.self, forKey: .state)
+        self.isHomeRoute = try container.decodeIfPresent(Bool.self, forKey: .isHomeRoute) ?? false
     }
 }
