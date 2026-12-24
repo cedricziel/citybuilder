@@ -622,13 +622,17 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 - **WHEN** the player saves "unload 10 planks" for port B and commits a route from port A to port B
 - **THEN** the `CreateRoute` command's manifest for B is `[unloadUpTo(planks, 10)]`
 
-### Requirement: Top bar on iPad
+### Requirement: Top bar on iPad and Mac
 
-On an iPad the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge, and only then shrink: the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus, the menus SHALL take a second row. Nothing in the bar may leave the screen.
+On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge, and only then shrink: the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus, the menus SHALL take a second row. Nothing in the bar may leave the screen.
 
 #### Scenario: The orders entry stays on one line
 - **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
 - **THEN** the top bar is one row high and no wider than the screen
+
+#### Scenario: The Mac orders entry stays on one line
+- **WHEN** a Mac window 900, 1200 or 1440 points wide shows the orders entry, in German or English, with $999,800 and a long island name
+- **THEN** the top bar is one row high and no wider than the window
 
 #### Scenario: A full pill keeps the population figure
 - **WHEN** an iPad mini in portrait has no room for the population's caption
