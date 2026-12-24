@@ -53,7 +53,7 @@ private struct TouchPlacementDialogs: ViewModifier {
     @State private var hintVisible: Bool
 
     init(session: GameSession, isTrayOpen: Bool, hintInset: CGFloat) {
-        let coachmarks = CoachmarkStore()
+        let coachmarks = session.coachmarks()
         self.session = session
         self.isTrayOpen = isTrayOpen
         self.hintInset = hintInset

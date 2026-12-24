@@ -1,0 +1,65 @@
+import CityCore
+import Foundation
+
+/// The town names on the title screen.
+extension TitleScreenViewModel {
+    /// "Saltmere · 1206" for the town Continue opens, from what is known
+    /// without reading its save.
+    func cachedContinueTown() -> String? {
+        guard let save = mostRecentSave, let details = saveStore.cachedDetails(gameID: save.gameID) else { return nil }
+        return continueText(details, gameID: save.gameID)
+    }
+
+    /// Reads what the Continue line needs and nothing is known of: the town
+    /// itself, and the towns it is numbered with. Off the main actor, one save
+    /// at a time, so the title is up and usable meanwhile.
+    public func loadContinueTown() async {
+        guard let save = mostRecentSave else { return }
+        let cached = saveStore.cachedDetails(gameID: save.gameID)
+        let found = cached == nil ? await readTowns([save.gameID]) : [:]
+        guard mostRecentSave == save, let details = cached ?? found[save.gameID] else { return }
+        continueTown = continueText(details, gameID: save.gameID)
+        guard details.isNumbered else { return }
+        let unknown = ((try? saveStore.listSaves()) ?? []).map(\.gameID)
+            .filter { $0 != save.gameID && saveStore.storedDetails(gameID: $0) == nil }
+        let others = await readTowns(unknown)
+        guard mostRecentSave == save, !others.isEmpty else { return }
+        continueTown = continueText(details, gameID: save.gameID, read: others)
+    }
+
+    private func readTowns(_ gameIDs: [UUID]) async -> [UUID: TownDetails] {
+        let saveStore = saveStore
+        var found: [UUID: TownDetails] = [:]
+        for gameID in gameIDs where !Task.isCancelled {
+            found[gameID] = await Task.detached(priority: .userInitiated) {
+                saveStore.readTown(gameID: gameID).details
+            }.value
+        }
+        return found
+    }
+
+    /// For the backup card, without reading the save again. Stored details name
+    /// the town even when they describe the damaged save.
+    func townName(gameID: UUID, loaded world: World) -> String? {
+        guard let details = saveStore.storedDetails(gameID: gameID)
+            ?? saveStore.loadedDetails(gameID: gameID, world: world)
+        else { return nil }
+        return title(of: details, gameID: gameID)
+    }
+
+    private func continueText(_ details: TownDetails, gameID: UUID, read: [UUID: TownDetails] = [:]) -> String? {
+        title(of: details, gameID: gameID, read: read).map { "\($0) · \(ChapterText.year(details.year))" }
+    }
+
+    /// A scenario or chapter title needs the other towns, to number it. `read`
+    /// holds those nothing is stored about.
+    private func title(of details: TownDetails, gameID: UUID, read: [UUID: TownDetails] = [:]) -> String? {
+        var towns = [gameID: details]
+        if details.isNumbered {
+            for save in (try? saveStore.listSaves()) ?? [] where save.gameID != gameID {
+                towns[save.gameID] = saveStore.storedDetails(gameID: save.gameID) ?? read[save.gameID]
+            }
+        }
+        return TownTitles.titles(towns, progress: campaignProgress)[gameID]
+    }
+}

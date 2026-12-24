@@ -18,6 +18,28 @@ extension UserDefaults: FlagStoring {
     }
 }
 
+/// Another store's flags, with nothing written back.
+private final class ReadOnlyFlags: FlagStoring {
+    private let flags: any FlagStoring
+
+    init(_ flags: any FlagStoring) {
+        self.flags = flags
+    }
+
+    func flag(forKey key: String) -> Bool {
+        flags.flag(forKey: key)
+    }
+
+    func setFlag(_: Bool, forKey _: String) {}
+}
+
+extension GameSession {
+    /// The hints this game reads and marks; a scratch game marks none.
+    func coachmarks(keptIn flags: any FlagStoring = UserDefaults.standard) -> CoachmarkStore {
+        CoachmarkStore(flags: isScratch ? ReadOnlyFlags(flags) : flags)
+    }
+}
+
 /// Remembers which first-run hints the player has dismissed. Spec:
 /// `rendering-2_5d` / First-run coach mark for touch placement.
 public struct CoachmarkStore {

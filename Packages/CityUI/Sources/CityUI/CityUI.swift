@@ -18,9 +18,13 @@ public final class GameSession {
     @ObservationIgnored var takenSnapshot: WorldSnapshot?
     /// Snapshots taken of the world, which tests count.
     @ObservationIgnored private(set) var snapshotsTaken = 0
+    /// What the last tick cost, for the performance reading.
+    @ObservationIgnored var lastTickNanos: UInt64?
     /// `instanceID` tells views apart and is never reused. `gameID` names the save: new until a save is opened.
     public let instanceID = UUID()
     public internal(set) var gameID = UUID()
+    /// A game that is never saved, as the test town is.
+    public internal(set) var isScratch = false
 
     public let hud: HUDViewModel
     /// Optional sink for the `WorldEvent` stream. When non-nil, the events
@@ -90,14 +94,15 @@ public final class GameSession {
             showDeficitHint()
         }
         refreshFirstSteps()
-        self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                self?.timerFired()
-            }
+        self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] timer in
+            // The run loop keeps the timer, so it outlives a game that never closed.
+            guard let self else { return timer.invalidate() }
+            // Already on the main run loop. A queued firing could still tick a game that just closed.
+            MainActor.assumeIsolated { self.timerFired() }
         }
     }
 
-    private var tickTimer: Timer?
+    private(set) var tickTimer: Timer?
 
     /// The world's snapshot, taken once per change and shared by everyone who asks.
     var snapshot: WorldSnapshot {
@@ -166,52 +171,6 @@ public final class GameSession {
     public var ordersReplaceInspector = false
     /// The Statistics sheet's open tab, kept between openings.
     public var statisticsTab: StatisticsModel.Tab = .goods
-
-    /// Advance the simulation one tick, then show and sound it. Reachable
-    /// from tests. While `isPaused == true` the call is a no-op so the world,
-    /// snapshot, and audio events stay frozen.
-    public func step() {
-        advance(ticks: 1)
-    }
-
-    /// One firing of the 10 Hz timer: `speed` ticks. The undo offer counts
-    /// firings, so speed does not shorten it.
-    public func timerFired() {
-        advance(ticks: speed.rawValue)
-        advanceUndoClock()
-    }
-
-    /// Runs up to `ticks` ticks, then refreshes the HUD from one snapshot of
-    /// the last and drains their events into the `audioEventConsumer`. No
-    /// frame can draw between the ticks, so none needs a snapshot of its own.
-    private func advance(ticks: Int) {
-        var events: [WorldEvent] = []
-        var ticked = false
-        for _ in 0 ..< ticks {
-            guard !isStandingStill else { break }
-            let result = world.tick()
-            noteBannerEvents(in: result.events)
-            events += result.events
-            ticked = true
-        }
-        guard ticked else { return }
-        refreshFirstSteps()
-        noteIdleGoods()
-        let snapshot = snapshot
-        noteDistantHouses(in: snapshot)
-        noteBuildingProblems(in: snapshot)
-        hud.apply(snapshot)
-        routeList.snapshot = snapshot
-        routeAuthoring?.snapshot = snapshot
-        minimap.apply(snapshot)
-        // Push the snapshot to audio before the matching events so the
-        // coordinator's primaryEntityID → tile resolution sees these ticks'
-        // building positions, not the prior ones'.
-        audioSnapshotConsumer?(snapshot)
-        audioEventConsumer?(events)
-        refreshUndoPill()
-        notifyAutosaveHooks(after: events)
-    }
 
     /// The build tool currently armed for placement / demolition. When `.inspect`,
     /// taps select the tile for the inspector. When `.place` or `.demolish`,

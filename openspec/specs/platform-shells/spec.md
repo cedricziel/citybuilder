@@ -678,6 +678,54 @@ The speed control SHALL offer 1×, 2× and 3× game speed next to the pause butt
 - **WHEN** the game is paused and the player chooses 3×
 - **THEN** the speed is 3× and the game is no longer paused
 
+### Requirement: Performance reading
+
+On iOS, Settings SHALL offer a "Show performance" switch, off by default. While it is on, the HUD SHALL show the average and longest time between frames and the number of frames over 34 ms, all over the last 10 seconds, and the last tick's time. The reading MUST take no touches. It MUST NOT cut a number off: in a narrow column its lines wrap.
+
+#### Scenario: The reading covers the last ten seconds
+- **WHEN** a 500 ms frame was drawn more than 10 seconds ago and every frame since took 10 ms
+- **THEN** the longest frame reads 10 ms and no frame counts as over 34 ms
+
+#### Scenario: A narrow column wraps the reading
+- **WHEN** the reading stands beside an open First steps card on an iPhone SE
+- **THEN** its lines wrap and no number is cut off
+
+### Requirement: Test town
+
+In Debug and TestFlight builds on iOS, the performance tab of the title screen's Settings SHALL offer "Open test town", with a note that it opens a big town for a speed test and that nothing in it is saved. When the App Store can't say which kind of build this is, the button MUST stay hidden. It SHALL open a bundled archipelago town with at least 100 player buildings, rival towns and four years played, read through the same migration and integrity checks as a save. It SHALL open with the camera on the densest built part of the town, at a zoom that fills an iPhone screen with buildings, and without the First steps guide. The town MUST NOT be written to a save, campaign progress or cloud storage, and its pause menu MUST NOT offer Save Game. The bundled town SHALL be under 1 MB and written by a checked-in generator (`make test-town`) that writes the same file from the same code.
+
+#### Scenario: The test town is offered in Debug and TestFlight builds only
+- **WHEN** a release build's App Store environment is production, or can't be read
+- **THEN** no test town is offered, and it is offered in the sandbox environment
+
+#### Scenario: The test town is a big archipelago town
+- **WHEN** the bundled town is loaded
+- **THEN** it is an archipelago sandbox with at least 100 player buildings, rival towns and four years played, and the file is under 1 MB
+
+#### Scenario: The test town opens on its buildings
+- **WHEN** the test town is opened on an iPhone 17 or an iPhone SE
+- **THEN** at least half of the player's buildings are in view, clear of the top row and the build controls, and no First steps guide shows
+
+#### Scenario: Opening, playing and leaving the test town writes nothing
+- **WHEN** a player with two saved towns opens the test town, plays past a season change, sends the app to the background and quits to the title
+- **THEN** no save file is written or removed, and Continue and Your Towns are as they were
+
+### Requirement: A closed game stops ticking
+
+A session's tick timer SHALL stop when the game closes: when the player returns to the title, when another town replaces it, or when a game left from before ends. A closed session's world MUST NOT advance from the timer, even while something still refers to it. The timer MUST NOT keep a session alive, and SHALL stop itself when its session is released without closing. Pausing and moving to the background do not close a game.
+
+#### Scenario: A closed game's timer no longer fires
+- **WHEN** a session is ended and something still refers to it
+- **THEN** its timer is stopped and its world's tick count no longer rises
+
+#### Scenario: A replaced game is released and its timer stops
+- **WHEN** the player opens another town, then returns to the title
+- **THEN** each dropped session is released and its timer is stopped, while the town on screen keeps ticking
+
+#### Scenario: A game dropped without closing stops its timer
+- **WHEN** a session is released without being ended
+- **THEN** its timer stops at its next firing
+
 ### Requirement: Build categories, rail and drawers
 
 The build controls SHALL offer three categories, Town, Gather and Craft, followed by Road and Demolish. Every player-buildable kind except the road MUST belong to exactly one category. Tapping a category SHALL open its drawer, which lists the category's visible kinds with their sprite, name, cost and lock state; tapping the open category again SHALL close it. Picking a kind in the drawer SHALL arm that tool and close the drawer. A locked kind MUST be shown dimmed with a lock and MUST NOT arm. Arming any build or demolish tool SHALL clear the selection. Opening a sheet SHALL close the drawer. With no drawer open, the category of the armed kind SHALL be highlighted. On the Mac the keys 1, 2 and 3 SHALL open the Town, Gather and Craft drawers, R SHALL arm the road and X SHALL arm demolish.

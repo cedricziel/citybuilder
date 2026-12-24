@@ -2,7 +2,8 @@
   display: inline-flex;
   flex-direction: column;
   gap: 2px;
-  font-family: var(--cb-font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   line-height: 13px;
+  white-space: normal;
 }

@@ -147,7 +147,7 @@ The "Ships & islands" list SHALL have three sections: the open wish of "A house 
 - **THEN** the island's name in the top row is no button and no menu offers the list
 
 ### Requirement: A house asks for the luxury
-In an island game, when a full citizen house of the player lacks only its culture's luxury to move up, the game SHALL show one banner, once per game: a family wants to move up, what it needs, that its crop does not grow here but does on the colony island, by name, another island of the player's. "Show me <island>" SHALL move the camera as "Show me lands where a port can stand" says and start the sailing steps. "Not now" SHALL close the banner. The banner SHALL close by itself after 20 seconds, which counts as "Not now". It SHALL NOT pause the game or take the focus. Afterwards the wish SHALL stay at the top of the "Ships & islands" list, with the same "Show me" button, until the player has brought that good or its raw good home by ship. That the question was asked SHALL persist with the save. It SHALL NOT be asked once the player has such a route.
+In an island game, when a full citizen house of the player, on an island where the luxury's crop does not grow, lacks only its culture's luxury to move up, the game SHALL show one banner, once per game: a family wants to move up, what it needs, that its crop does not grow here but does on the colony island, by name, another island of the player's. "Show me <island>" SHALL move the camera as "Show me lands where a port can stand" says and start the sailing steps. "Not now" SHALL close the banner. The banner SHALL close by itself after 20 seconds, which counts as "Not now". It SHALL NOT pause the game or take the focus. Afterwards the wish SHALL stay at the top of the "Ships & islands" list, with the same "Show me" button, until the player has brought that good or its raw good home by ship. That the question was asked SHALL persist with the save. It SHALL NOT be asked once a ship sails a route that brings that good or its raw good home, or has brought it.
 
 #### Scenario: The house asks once
 - **WHEN** a citizen house with 6 residents has every merchant need but beer, the player taps "Not now", and a second house reaches the same state
@@ -170,7 +170,7 @@ In an island game, when a full citizen house of the player lacks only its cultur
 - **THEN** no banner is shown
 
 ### Requirement: Sailing steps
-After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it; build a port and the luxury's workshop at home; bring the raw luxury home. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names, at a free site for the port while the port is missing. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
+After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once a ship has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names, at a free site for the port while the port is missing. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
 
 #### Scenario: The steps wait for Show me
 - **WHEN** the house has asked and the player tapped "Not now"
@@ -188,12 +188,16 @@ After "Show me" a "Set sail" card SHALL take the place of the First steps guide,
 - **WHEN** a route with a ship loads hops on the colony and unloads them at home
 - **THEN** "Bring the hops home" is met
 
+#### Scenario: A loaded game shows what it had done
+- **WHEN** all four steps were done, the route was then deleted, and the game is saved and loaded
+- **THEN** all four steps are met
+
 #### Scenario: A closed card comes back
 - **WHEN** the player closes the card and taps "Show me Kelpwall" in the list
 - **THEN** the card is shown with the steps already met
 
 ### Requirement: The first merchants after sailing
-In an island game, the first time a house moves up to merchants after a ship has brought its culture's luxury or raw luxury home, a banner SHALL say that a family has moved up thanks to that ship and name the island the good came from. It SHALL show once per game.
+In an island game, the first time a house on the home island moves up to merchants after a ship has brought its culture's luxury or raw luxury home, a banner SHALL say that a family has moved up thanks to that ship and name the island the good came from. It SHALL show once per game.
 
 #### Scenario: The ship gets the credit
 - **WHEN** hops from Kelpwall have been unloaded at home and a citizen house becomes merchants
@@ -204,7 +208,7 @@ In an island game, the first time a house moves up to merchants after a ship has
 - **THEN** the banner is not shown
 
 ### Requirement: A ship that waits too long
-In an island game, when no route has existed by the end of the third year, a banner SHALL say once that the ship is still at anchor and what the colony island has to fetch, by name and amount. Its button "Ships & islands" SHALL open that list. The banner SHALL close by itself like any other, SHALL show at most once per game, and SHALL NOT count as the house's question. While the ship has no route and a port is missing, the ship's row in the list SHALL say on which islands a port is needed.
+In an island game, when the player has a ship and no route has existed by the end of the third year, a banner SHALL say once that the ship is still at anchor and what the colony island has to fetch, by name and amount. Its button "Ships & islands" SHALL open that list. The banner SHALL close by itself like any other, SHALL show at most once per game, and SHALL NOT count as the house's question. While the ship has no route and a port is missing, the ship's row in the list SHALL say on which islands a port is needed.
 
 #### Scenario: An idle ship speaks up once
 - **WHEN** an island game reaches the end of its third year, no route has ever existed and the colony holds 40 wood and 20 planks

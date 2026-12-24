@@ -97,7 +97,7 @@
       "type": "object",
       "required": ["kind", "id"],
       "properties": {
-        "kind": { "enum": ["Good", "Building", "Culture", "Tech", "Age", "Tier", "Order", "Event", "Campaign", "Chapter", "Logistics", "Vehicle"] }
+        "kind": { "enum": ["Good", "Building", "Culture", "Tech", "Age", "Tier", "Order", "Event", "Campaign", "Chapter", "Logistics", "Vehicle", "IslandStart"] }
       },
       "allOf": [
         {
@@ -371,6 +371,18 @@
               "haulMaxWait": { "description": "Ticks a producer's output waits for a vehicle load before it goes anyway.", "$ref": "#/$defs/positive" },
               "houseStockConsumptions": { "description": "Consumptions of each need a house keeps in stock.", "$ref": "#/$defs/positive" },
               "houseStockMinimum": { "description": "Units of each need a house stock holds at least.", "$ref": "#/$defs/positive" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "IslandStart" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "id", "colonyStock"],
+            "properties": {
+              "kind": true,
+              "id": { "$ref": "#/$defs/id" },
+              "colonyStock": { "description": "Goods the colony's town center of an island game holds on top of the starter stock.", "$ref": "#/$defs/amounts" }
             }
           }
         },

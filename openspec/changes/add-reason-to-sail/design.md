@@ -58,9 +58,11 @@ A second island can grow the home island's missing crop: on the archipelago the 
 
 ### D3. The coastal start
 
-`townCenterSite(on:)` gets a second search that runs first for the home island of an island game: the same candidates and the same fairness test, ordered by distance to a point 9 tiles inland on the line to the colony, and filtered to sites whose ring is at most 10 road tiles from a tile beside a port site. The set of near tiles comes from one breadth-first search outward from all port sites, so the search stays linear. The grove and the starter mine site follow the new anchor with no change.
+`townCenterSite(on:)` gets a second search that runs first for the home island of an island game: the same candidates and the same fairness test, ordered by distance to a point 9 tiles inland on the line to the colony, and filtered to sites whose ring is at most 10 road tiles from a tile beside a port site. The free port sites are listed once; each candidate that passes the cheap room test then runs the bounded road search from its own ring, the same one the mine site uses, and looks for a port site it reaches and does not stand on. The grove and the starter mine site follow the new anchor with no change.
 
 Measured on 20 seeds: 0 to 9 road tiles to a home port, against 23 to 43 today. Moving the target without the filter left some seeds at 21 to 26.
+
+**Known limit.** A town center needs a 5×5 square of grass, and scattered forest leaves the home island few of those. On seeds 0 to 49, Northern European, the town stands a median of 9 tiles from the point inland of the facing coast, more than 20 tiles away on 7 seeds and at most 52; on seed 49 it lands on the side away from the colony. Every seed still has a fair start and a port within ten road tiles, which is what the player needs, so the town does not clear forest. Look at it again if playtests complain.
 
 Cost: the town has water on one side, so there is less room. The scripted player's first merchant came at minute 15.6 to 18.2 on the coast and at 15.5 to 17.5 inland.
 
@@ -158,7 +160,7 @@ So two wishes conflict after the Renaissance. The gates ask for five and eight m
 
 ### D8. The house asks, once
 
-The house is the one that knows: a full citizen house that lacks only the luxury. `World.luxuryWish` is a pure query. Whether it was asked is stored in the save, or a reload would ask again. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
+The house is the one that knows: a full citizen house that lacks only the luxury. The simulation decides when to ask and reports it as an event, so the interface needs no rule of its own. `World.luxuryWish` is a pure query. Which island's house asked is stored in the save, or a reload would ask again. The thanks to the ship and the idle ship's banner work the same way: an event, and what it needs in the save of an island game. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
 
 The sailing steps replace the First steps card in the same place and reuse its view, so there is never a second card. They follow the world, like First steps, so a player who builds in another order is never told to undo it.
 

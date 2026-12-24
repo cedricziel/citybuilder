@@ -41,11 +41,11 @@ New: `IslandGame.swift`. Changed: `World.swift`, `World+Fixture.swift`, `World+P
 
 Changed: `World+StartSites.swift`, `World+Fixture.swift`, `packs/core.yaml`.
 
-- [ ] 2.1 Tests-first: translate every scenario of "Home town near the coast", "What an island game starts with" and "Start placement independent of difficulty" into failing tests, over seeds 0 to 49. Keep each under 10 seconds. Verify: they fail.
-- [ ] 2.2 Implement to green: the near tiles of all port sites in one search, and the coast target and filter for the home island (design D3).
-- [ ] 2.3 Implement to green: Seafaring, the ship and the colony's stock, with the amounts as content. A flood fill over water from the colony's coast finds the ship's tile.
-- [ ] 2.4 Refactor under a green bar. Verify: "Every start is fair across seeds" and the starter mine site tests pass for island games too, and 1.1 is still green.
-- [ ] 2.5 Verify with `-uiTestIslandGame`: on an iPhone in portrait the camera opens on the town. Say in the PR whether the sea and the ship are in view.
+- [x] 2.1 Tests-first: translate every scenario of "Home town near the coast", "What an island game starts with" and "Start placement independent of difficulty" into failing tests, over seeds 0 to 49. Keep each under 10 seconds. Verify: they fail.
+- [x] 2.2 Implement to green: the free port sites, and the coast target and filter for the home island (design D3).
+- [x] 2.3 Implement to green: Seafaring, the ship and the colony's stock, with the amounts as content. A flood fill over water from the colony's coast finds the ship's tile.
+- [x] 2.4 Refactor under a green bar. Verify: "Every start is fair across seeds" and the starter mine site tests pass for island games too, and 1.1 is still green.
+- [x] 2.5 Verify with `-uiTestIslandGame`: on an iPhone in portrait the camera opens on the town. Say in the PR whether the sea and the ship are in view.
 
 ## 3. PR 3 — Sea paths and home routes (about 450 lines)
 
@@ -74,12 +74,12 @@ Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `p
 
 ## 5. PR 5 — The question, the steps and the thanks (about 450 lines)
 
-Boards: `p1-ask`, `p1-steps`, `p1-order`, `p1-beer`, `l-ask`, `s-ask`. If it passes 500 lines, 5.4 becomes its own PR. The wish row of the list comes with section 6.
+Boards: `p1-ask`, `p1-steps`, `p1-order`, `p1-beer`, `l-ask`, `s-ask`. If it passes 500 lines, 5.4 becomes its own PR. The wish row of the list comes with section 6. Read `section-5-brief.md` first: what feeds which view, the words in both languages, and how to test each.
 
 - [ ] 5.1 Tests-first: translate every scenario of "A house asks for the luxury" except "Not now leaves a way back", of "Sailing steps" except "A closed card comes back", and of "The first merchants after sailing" and "A ship that waits too long" except its last, into failing tests. Verify: they fail.
-- [ ] 5.2 Implement to green: the pure query for the wish, and the record in the save of what the player was asked and told.
+- [x] 5.2 Implement to green: the pure query for the wish, and the record in the save of what the player was asked and told.
 - [ ] 5.3 Implement to green: the question's banner with its two buttons, and the idle ship's banner. Until section 6 the latter opens the Routes sheet.
-- [ ] 5.4 Implement to green: the sailing steps in the First steps card's view and place. Each step reads the world by itself, so the order does not matter.
+- [ ] 5.4 Implement to green: the sailing steps in the First steps card's view and place. Each step reads the world by itself, so the order does not matter. CityCore's part, `World.sailingSteps`, is done.
 - [ ] 5.5 Implement to green: the banner for the first merchants after sailing.
 - [ ] 5.6 Strings in both languages. `design/web`: new `SailingSteps`; change `SessionBanner` if it gains buttons. Verify: as in 4.5 and 4.6.
 - [ ] 5.7 Verify in the simulator: "Not now" is followed by a whole game year without another question.
@@ -118,6 +118,8 @@ Changed: `PlayerBot+MidGame.swift` and its sweeps. It proves the balance before 
 ## 9. PR 9 — New Game offers Islands (about 120 lines)
 
 Board: `p1-new`. From here on players can start an island game. The dialog still opens on "One island".
+
+**Saves count from here on.** Until this section, `IslandGame` may gain a field without a default, because no player has such a save. Once this section ships, every new field needs a default for saves without it, and a test that loads one.
 
 - [ ] 9.1 Tests-first: translate the scenarios of "New Game offers rival towns" except "A new game opens on Islands", and "The tile says where" and "Other games keep the price", into failing tests. Verify: they fail.
 - [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony.

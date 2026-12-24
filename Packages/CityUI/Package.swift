@@ -29,7 +29,8 @@ let package = Package(
         .target(
             name: "CityShell",
             dependencies: ["CityUI", "CityCore", "CityPersistence"],
-            path: "Sources/CityShell"
+            path: "Sources/CityShell",
+            resources: [.copy("Resources/TestTown.json.lzma")]
         ),
         .testTarget(
             name: "CityShellTests",

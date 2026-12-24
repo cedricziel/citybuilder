@@ -66,7 +66,7 @@ func damagedFileIsKept(autosaving: Bool) throws {
 }
 
 /// A disk that refuses one file, as when it fills up.
-private final class RefusingWriter: FileWriter, @unchecked Sendable {
+final class RefusingWriter: FileWriter, @unchecked Sendable {
     var refused: URL?
     private let disk = AtomicDiskWriter()
 
