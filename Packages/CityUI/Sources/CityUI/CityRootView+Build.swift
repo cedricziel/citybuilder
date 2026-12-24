@@ -223,6 +223,7 @@ extension CityRootView {
                     reservedTrailing: layout.isPhone && layout.placement == .leftRail && session.visibleUndoPill == nil
                         ? UndoPillView.reservedWidth : 0
                 )
+                .frame(minWidth: session.stripWidthBesideUndoPill)
             }
         }
         .panelAnimation(value: session.routeBanner != nil)

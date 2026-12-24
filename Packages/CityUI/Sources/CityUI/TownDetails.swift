@@ -72,6 +72,35 @@ public enum TownReading: Equatable, Sendable {
         case let .needsUpdate(details), let .unreadable(details): details
         }
     }
+
+    func named(_ name: String?) -> TownReading {
+        var details = details
+        details?.name = name
+        switch self {
+        case .ready: return details.map(TownReading.ready) ?? self
+        case .needsUpdate: return .needsUpdate(details)
+        case .unreadable: return .unreadable(details)
+        }
+    }
+}
+
+/// What a player may call a town. Spec: `saved-towns` / A town can be renamed.
+enum TownName {
+    static let limit = 24
+
+    /// `draft` as far as the field takes it: the limit in characters as the
+    /// player sees them, not counting leading spaces, which are trimmed.
+    static func limited(_ draft: String) -> String {
+        String(draft.prefix(draft.prefix(while: \.isWhitespace).count + limit))
+    }
+
+    /// The name as it is kept: without spaces at the ends and no longer than
+    /// the limit. Nil when nothing is left, which means the original name.
+    static func cleaned(_ text: String) -> String? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let limited = String(trimmed.prefix(limit)).trimmingCharacters(in: .whitespaces)
+        return limited.isEmpty ? nil : limited
+    }
 }
 
 /// The names towns go by on screen. Spec: `saved-towns` / Towns have names.

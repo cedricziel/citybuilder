@@ -624,7 +624,7 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 
 ### Requirement: Top bar on iPad and Mac
 
-On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole: the row shows as many as fit beside it, in their usual order, More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. Only then SHALL the pill shrink: the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
+On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole: the row shows as many as fit beside it, in their usual order, More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. Only then SHALL the pill shrink. On an iPad the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol; on a Mac the pill closes up, the date keeps its words, the island name shortens, then the caption gives way. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
 
 #### Scenario: The orders entry stays on one line
 - **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
@@ -633,6 +633,10 @@ On an iPad and on a Mac the menu buttons MUST keep their natural width, with the
 #### Scenario: The Mac orders entry stays on one line
 - **WHEN** a Mac window 900, 1200 or 1440 points wide shows the orders entry, in German or English, with $999,800 and a long island name
 - **THEN** the top bar is one row high and no wider than the window
+
+#### Scenario: A narrow Mac window keeps the whole date
+- **WHEN** a Mac window 900, 1200 or 1440 points wide shows $1,000,287 and the orders entry, in German or English
+- **THEN** the date's words show whole, and the island name shortens if anything must
 
 #### Scenario: An iPad in portrait keeps season and year
 - **WHEN** an iPad 744 or 834 points wide shows the date, money, population and the island name, in German or English
