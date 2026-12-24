@@ -54,6 +54,7 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 | `-uiTestSeedBlight`      | The lived town with seasonal events on, a tick before the blight warning: the marked area appears as the game starts.                                      |
 | `-uiTestSeedFever`       | The lived town with seasonal events on, a tick before the fever warning: the marked district appears as the game starts.                                   |
 | `-uiTestSeedFestival`    | The lived town with a marketplace and seasonal events on, a tick before the town asks for a festival (two orders).                                         |
+| `-uiTestSeedOrders`      | An archipelago game with two accepted orders and two offers. The offers lapse one season in (60 s at 1×), each with its own banner.                        |
 | `-uiTestSeedArchipelago` | A new archipelago game, the largest map (seed 0), for performance shots.                                                                                   |
 | `-uiTestOpenStocks`      | Opens the stocks tray under the status pill, for shots of the goods icons.                                                                                 |
 | `-uiTestShowStats`       | Shows the frame rate and the node and draw counts in the corner of the map.                                                                                |
