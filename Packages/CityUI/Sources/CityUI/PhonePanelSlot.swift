@@ -65,10 +65,10 @@ extension GameSession {
         hud.expandFirstSteps()
     }
 
-    /// The one-time touch hint waits while a building is pending or the opened First steps card
+    /// The one-time touch hint waits while a building is pending or an opened guide card
     /// could be under it. Spec: `rendering-2_5d` / First-run coach mark for touch placement.
     var hidesTouchHint: Bool {
-        pendingPlacement != nil || (firstStepsGuide != nil && hud.isFirstStepsExpanded)
+        pendingPlacement != nil || (guideCard != nil && hud.isFirstStepsExpanded)
     }
 
     /// A tile was selected: its callout takes the place.

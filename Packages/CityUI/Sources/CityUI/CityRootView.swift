@@ -78,7 +78,7 @@ public struct CityRootView: View {
                                 height: proxy.size.height + insets.top + insets.bottom
                             ),
                             insets: insets, layout: layout, showsMinimap: showsCornerMinimap,
-                            showsFirstSteps: session.firstStepsGuide != nil
+                            showsFirstSteps: session.guideCard != nil
                         )
                     )
                     #if os(tvOS)

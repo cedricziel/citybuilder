@@ -279,3 +279,14 @@ func islandGameFlagStartsAnIslandGame() throws {
     let mediterranean = UITestSeed.world(fromArguments: ["app", "-uiTestIslandGame", "-uiTestCulture", "mediterranean"])
     #expect(mediterranean?.culture == .mediterranean)
 }
+
+@Test("The wish seed starts an island game whose family asks with the next ticks")
+func wishSeed() throws {
+    var world = try #require(UITestSeed.world(fromArguments: ["app", "-uiTestSeedWish", "-uiTestCulture", "mediterranean"]))
+    #expect(world.culture == .mediterranean)
+    #expect(world.luxuryWish == nil)
+    for _ in 0 ..< 5 {
+        _ = world.tick()
+    }
+    #expect(world.luxuryWish != nil)
+}

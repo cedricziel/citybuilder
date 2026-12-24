@@ -38,6 +38,14 @@ public enum UITestSeed {
         return world
     }
 
+    /// `-uiTestSeedWish`: the island game of seed 0 with a house at home that lacks only the luxury,
+    /// so the family asks for it as the game starts.
+    public static func wishWorld(culture: Culture = .northernEuropean) -> World {
+        var world = World.newGame(layout: .archipelago, seed: 0, culture: culture, islandGame: true)
+        world.seedLuxuryWish()
+        return world
+    }
+
     /// `-uiTestSeedOrders`: a new archipelago game with four orders on the board, two accepted and
     /// two offered, and some favour. Shots of the order board start from it (`-uiTestOpenOrders`).
     public static func ordersWorld() -> World {
@@ -164,7 +172,7 @@ public enum UITestSeed {
 
     /// The seed the launch arguments ask for, if any: `-uiTestSeedLived`, `-uiTestSeedShore`,
     /// `-uiTestSeedPort`, `-uiTestSeedArchipelago` (the largest map, seed 0, for frame times),
-    /// `-uiTestIslandGame` (an island game on seed 0, with `-uiTestCulture`), `-uiTestSeedOrders`,
+    /// `-uiTestSeedWish` or `-uiTestIslandGame` (island games on seed 0, with `-uiTestCulture`), `-uiTestSeedOrders`,
     /// `-uiTestSeedFire`, `-uiTestSeedBlight`, `-uiTestSeedFever`, `-uiTestSeedFestival` or
     /// `-uiTestSeedTown` (with `-uiTestShowcase`, `-uiTestSeason`, `-uiTestCulture` and `-uiTestAge`),
     /// checked in that order. `-uiTestCamera x,y,zoom` then moves its camera.
@@ -184,6 +192,7 @@ public enum UITestSeed {
         if arguments.contains("-uiTestSeedShore") { return shoreWorld() }
         if arguments.contains("-uiTestSeedPort") { return portWorld() }
         if arguments.contains("-uiTestSeedArchipelago") { return World.newGame(layout: .archipelago, seed: 0) }
+        if arguments.contains("-uiTestSeedWish") { return wishWorld(culture: culture(fromArguments: arguments)) }
         if arguments.contains("-uiTestIslandGame") {
             return World.newGame(layout: .archipelago, seed: 0, culture: culture(fromArguments: arguments), islandGame: true)
         }

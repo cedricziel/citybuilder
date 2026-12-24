@@ -27,9 +27,9 @@ struct FirstStepsFitTests {
         hud.expandFirstSteps()
         let probe = Probe()
         let card = FirstStepsCardView(
-            guide: FirstStepsGuide(met: [], ledger: FirstStepsLedger(tax: 52, upkeep: 22)),
+            guide: .firstSteps(FirstStepsGuide(met: [], ledger: FirstStepsLedger(tax: 52, upkeep: 22))),
             layout: HUDLayout.make(size: CGSize(width: 750, height: 381), idiom: .phone),
-            hud: hud, onExpand: {}, onHide: {}
+            hud: hud, onExpand: {}, onStep: { _ in }, onHide: {}
         )
         let host = NSHostingView(rootView: VStack(spacing: 0) {
             card.background(GeometryReader(content: probe.record))
