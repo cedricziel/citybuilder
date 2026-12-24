@@ -48,6 +48,21 @@ func theCoachMarkFlagLivesUnderItsDocumentedUserDefaultsKey() throws {
     #expect(defaults.bool(forKey: CoachmarkStore.touchPlacementKey))
 }
 
+// rendering-2_5d / First-run coach mark for touch placement: it waits for a held card.
+
+@MainActor
+@Test
+func touchPlacementHintWaitsForHeldCard() {
+    let session = GameSession(world: World.newGame())
+    session.backupCard = GameSession.backupCard(writtenAt: Date())
+    #expect(session.heldCard != nil)
+    #expect(!CoachmarkStore.touchPlacementHintShows(hintVisible: true, session: session))
+    session.dismissHeldCard()
+    #expect(session.heldCard == nil)
+    #expect(CoachmarkStore.touchPlacementHintShows(hintVisible: true, session: session))
+    #expect(!CoachmarkStore.touchPlacementHintShows(hintVisible: false, session: session))
+}
+
 // platform-shells / Pinch-to-zoom hint.
 
 private final class StubSaves: SaveStoreFacade, @unchecked Sendable {
