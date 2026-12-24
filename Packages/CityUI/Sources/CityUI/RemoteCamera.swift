@@ -54,16 +54,16 @@ public extension GameSession {
 
     func stepCamera(_ direction: RemoteDirection) {
         let offset = direction.nudge.tileOffset
-        world.camera.pan(deltaX: Double(offset.dx), deltaY: Double(offset.dy))
+        updateCamera { $0.pan(deltaX: Double(offset.dx), deltaY: Double(offset.dy)) }
         cameraDidMove()
     }
 
     func zoomIn() {
-        world.camera.multiplyZoom(by: Self.zoomStep)
+        updateCamera { $0.multiplyZoom(by: Self.zoomStep) }
     }
 
     func zoomOut() {
-        world.camera.multiplyZoom(by: 1 / Self.zoomStep)
+        updateCamera { $0.multiplyZoom(by: 1 / Self.zoomStep) }
     }
 
     /// Steps the zoom through 2.0, 1.0, 0.5 and the map overview, wrapping
@@ -72,14 +72,14 @@ public extension GameSession {
     func cycleZoomLevel() {
         if overview != nil {
             closeOverview()
-            world.camera.setZoom(2.0)
+            updateCamera { $0.setZoom(2.0) }
             return
         }
         switch world.camera.zoom {
-        case 2.0: world.camera.setZoom(1.0)
-        case 1.0: world.camera.setZoom(0.5)
+        case 2.0: updateCamera { $0.setZoom(1.0) }
+        case 1.0: updateCamera { $0.setZoom(0.5) }
         case 0.5: openOverview()
-        default: world.camera.setZoom(1.0)
+        default: updateCamera { $0.setZoom(1.0) }
         }
     }
 
@@ -102,7 +102,8 @@ public extension GameSession {
     /// (design D5). Spec: `rendering-2_5d` / Camera stays near the map.
     internal func cameraDidMove() {
         guard world.mapWidth > 0, world.mapHeight > 0 else { return }
-        (world.camera.centerX, world.camera.centerY) = cameraOnMap(x: world.camera.centerX, y: world.camera.centerY)
+        let center = cameraOnMap(x: world.camera.centerX, y: world.camera.centerY)
+        updateCamera { ($0.centerX, $0.centerY) = (center.x, center.y) }
         if clampsCameraToMap { pendingPlacement?.anchor = reticleTile }
     }
 }
