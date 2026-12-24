@@ -27,12 +27,12 @@ extension InspectorViewModel {
         let rate = building.servedRate
         switch building.kind {
         case .meadHall:
-            let count = GameText.string("count.building", coverage.relievedBuildings)
+            let relieved = coverage.relievedBuildings
             return [building.isServed
-                ? GameText.string("inspector.meadHall.served", luxuryName, count)
-                : GameText.string("inspector.meadHall", count)]
+                ? GameText.string("inspector.meadHall.served", luxuryName, GameText.string("count.building", relieved))
+                : GameText.string("inspector.meadHall", GameText.string("count.building.dative", relieved))]
         case .forum:
-            let houses = GameText.string("count.house", coverage.taxedHouses)
+            let houses = GameText.string("count.house.dative", coverage.taxedHouses)
             return [building.isServed
                 ? GameText.string("inspector.forum.served", luxuryName, rate, houses)
                 : GameText.string("inspector.forum", rate, houses)]
@@ -41,7 +41,7 @@ extension InspectorViewModel {
                 .compactMap { snapshot.housePopulations[$0.target.id] }
                 .filter(\.contemplates)
                 .reduce(0) { $0 + Int($1.population) }
-            let from = GameText.string("count.resident", residents)
+            let from = GameText.string("count.resident.dative", residents)
             return [building.isServed
                 ? GameText.string("inspector.temple.served", luxuryName, rate, from)
                 : GameText.string("inspector.temple", rate, from)]
@@ -56,7 +56,7 @@ extension InspectorViewModel {
         let interval = World.caravanIntervalTicks
         var lines = [GameText.string("inspector.nextCaravan", clock(ticks: UInt32(interval - tick % interval)))]
         if let sale = building.lastCaravan {
-            let goods = Good.allCases.compactMap { good in sale.goods[good].map { "\($0) \(goodName(good))" } }
+            let goods = Good.allCases.compactMap { good in sale.goods[good].map { "\($0) \(goodName(good, counting: $0))" } }
             lines.append(GameText.string("inspector.lastCaravan", goods.joined(separator: GameText.string("list.and")), sale.revenue))
         }
         lines.append(building.isServed
@@ -73,5 +73,10 @@ extension InspectorViewModel {
 
     static func goodName(_ good: Good) -> String {
         GameText.inSentence(good.displayName)
+    }
+
+    /// `good`'s name after a count.
+    static func goodName(_ good: Good, counting count: Int) -> String {
+        GameText.inSentence(good.name(counting: count))
     }
 }

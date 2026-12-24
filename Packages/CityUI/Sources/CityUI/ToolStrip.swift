@@ -39,10 +39,9 @@ public enum ToolStripText {
     }
 
     /// "18 trees in reach" for a hut's site, "12 open grass in reach" for a forester's.
-    /// The hut's key has no singular, unlike `aoe.trees`, because the strip has always said "1 trees".
     static func inReachText(_ kind: BuildingKind, count: Int) -> String? {
         switch kind {
-        case .lumberjackHut: GameText.string("tool.inReach.trees", count)
+        case .lumberjackHut: GameText.string("aoe.trees", count)
         case .forester: GameText.string("aoe.grass", count)
         default: nil
         }

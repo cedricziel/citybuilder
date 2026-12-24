@@ -78,7 +78,7 @@ func scenarioLastCaravanLine() {
     session.world.buildings[caravanserai]?.lastCaravan = CaravanSale(goods: [.tools: 1, .bread: 3], revenue: 66)
     let served = lines(at: TileCoordinate(x: 4, y: 4), in: session)
     #expect(served.contains("Serving coffee"))
-    #expect(served.contains("Last caravan: 3 bread and 1 tools for $66"))
+    #expect(served.contains("Last caravan: 3 bread and 1 tool for $66"))
 }
 
 // MARK: - Ranged signatures
@@ -105,6 +105,26 @@ func cultureSignatureInspectorLines() {
     #expect(lines(at: TileCoordinate(x: 2, y: 2), in: session).contains("Serving beer: no upkeep for 2 buildings"))
     #expect(lines(at: TileCoordinate(x: 20, y: 20), in: session)
         .contains("Serving tea: +2 knowledge per resident from 6 residents"))
+}
+
+@MainActor
+@Test("culture signature lines count in the German dative")
+func cultureSignatureLinesCountInTheGermanDative() {
+    var world = grass()
+    inject(.meadHall, at: TileCoordinate(x: 2, y: 2), in: &world)
+    inject(.sawmill, at: TileCoordinate(x: 6, y: 2), in: &world)
+    inject(.bakery, at: TileCoordinate(x: 2, y: 6), in: &world)
+    inject(.forum, at: TileCoordinate(x: 20, y: 2), in: &world)
+    house(.peasants, residents: 2, at: TileCoordinate(x: 24, y: 2), in: &world)
+    house(.peasants, residents: 2, at: TileCoordinate(x: 24, y: 5), in: &world)
+    inject(.templeGarden, at: TileCoordinate(x: 20, y: 20), in: &world)
+    house(.citizens, residents: 6, at: TileCoordinate(x: 24, y: 20), in: &world)
+    let session = GameSession(world: world)
+    Language.$scoped.withValue(.de) {
+        #expect(lines(at: TileCoordinate(x: 2, y: 2), in: session).contains("Halbiert den Unterhalt von 2 Gebäuden"))
+        #expect(lines(at: TileCoordinate(x: 20, y: 2), in: session).contains("+1 Steuern je Einwohner in 2 Häusern"))
+        #expect(lines(at: TileCoordinate(x: 20, y: 20), in: session).contains("+1 Wissen je Einwohner aus 6 Einwohnern"))
+    }
 }
 
 // MARK: - Banner
