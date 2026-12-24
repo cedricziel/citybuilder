@@ -50,6 +50,13 @@ const sections = [
   { header: "Campaigns and scenarios", campaign: true },
 ];
 
+/** Wraps only between the items of a line, after a separator, as the game does. */
+const unbroken = (line: string) =>
+  line
+    .split(" · ")
+    .map((item) => item.split(" ").join("\u00a0"))
+    .join("\u00a0· ");
+
 type RowProps = { town: SavedTown } & Pick<SavedTownsProps, "onOpen" | "onMenu">;
 
 function Row({ town, onOpen, onMenu }: RowProps) {
@@ -71,7 +78,7 @@ function Row({ town, onOpen, onMenu }: RowProps) {
             ) : null}
           </div>
           {town.subtitle ? <div className="cb-saved-town__accent">{town.subtitle}</div> : null}
-          {town.detail ? <div className="cb-saved-town__line">{town.detail}</div> : null}
+          {town.detail ? <div className="cb-saved-town__line">{unbroken(town.detail)}</div> : null}
           {warning ? (
             <div className="cb-saved-town__accent">▲ {warning}</div>
           ) : town.played ? (

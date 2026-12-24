@@ -47,8 +47,13 @@
   min-width: 0;
 }
 
-/* A long name wraps; nothing is cut off. */
+/* A long name wraps; nothing is cut off. The result drops below a name it
+   doesn't fit beside, and is never broken. */
 .cb-saved-town__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -60,7 +65,7 @@
 }
 
 .cb-saved-town__result {
-  margin-left: 8px;
+  white-space: nowrap;
   font-size: 15px;
 }
 
@@ -84,7 +89,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  margin-right: -12px;
+  margin: 0 -12px 0 -14px;
   padding: 0;
   border: 0;
   background: none;

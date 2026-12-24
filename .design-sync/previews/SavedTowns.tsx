@@ -46,3 +46,14 @@ export const LongName = () => <SavedTowns width={375} height={400} towns={rename
 export const Rename = () => <SavedTowns width={375} height={400} towns={renameTowns} rename={{ name: "Saltmere", original: "Saltmere" }} />;
 
 export const RenameEmptied = () => <SavedTowns width={375} height={400} towns={renameTowns} rename={{ name: "", original: "Saltmere" }} />;
+
+export const NarrowWithResults = () => (
+  <SavedTowns
+    width={320}
+    height={440}
+    towns={[
+      { title: "Flaxmere", detail: "Medieval · 1205 · 25 residents", played: "Played 6 days ago", picture: "house" },
+      { title: "The First Harvest", campaign: true, subtitle: "Scenario", result: "won", detail: "492 BC · 0 residents", played: "Played 6 days ago", picture: "vineyard" },
+    ]}
+  />
+);
