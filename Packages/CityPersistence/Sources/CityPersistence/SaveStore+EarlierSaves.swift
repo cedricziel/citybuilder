@@ -157,11 +157,15 @@ extension SaveStore {
     /// The current save wins over earlier ones: on a full disk they are given
     /// up, oldest first, until it fits. Called under `fileLock`.
     func writeMakingRoom(_ data: Data, to url: URL) throws {
+        var expendable: [URL]?
         while true {
             do {
                 return try writer.write(data, to: url)
             } catch {
-                guard Self.isOutOfSpace(error), removeOldestEarlierSave() else { throw error }
+                guard Self.isOutOfSpace(error) else { throw error }
+                var files = expendable ?? expendableEarlierSaves()
+                guard removeOne(of: &files) else { throw error }
+                expendable = files
             }
         }
     }
@@ -173,14 +177,36 @@ extension SaveStore {
         return (error.userInfo[NSUnderlyingErrorKey] as? Error).map(isOutOfSpace) ?? false
     }
 
-    /// Any town's, checkpoints before session starts. False when none is left.
-    private func removeOldestEarlierSave() -> Bool {
+    /// Any town's, checkpoints before session starts, oldest first. Never the
+    /// last copy of a town that still opens.
+    private func expendableEarlierSaves() -> [URL] {
         let root = baseDirectory.appendingPathComponent("earlier", isDirectory: true)
         let towns = ((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []).compactMap(UUID.init)
-        let files = towns.flatMap(earlierFiles)
+        let files = towns.flatMap { town in
+            let last = lastReadableCopy(of: town)
+            return earlierFiles(of: town).filter { $0 != last }
+        }
         let checkpoints = files.compactMap(Checkpoint.init).sorted { $0.seconds < $1.seconds }.map(\.url)
-        for file in checkpoints + files.filter({ $0.lastPathComponent == "start.json" }) where (try? writer.remove(at: file)) != nil {
-            return true
+        return checkpoints + files.filter { $0.lastPathComponent == "start.json" }
+    }
+
+    /// When neither the save nor the backup opens, the newest earlier save that does.
+    private func lastReadableCopy(of gameID: UUID) -> URL? {
+        guard openedAt(url(for: gameID)) == nil, openedAt(backupURL(for: gameID)) == nil else { return nil }
+        return earlierFiles(of: gameID)
+            .compactMap { file in openedAt(file).map { (file: file, writtenAt: $0) } }
+            .max { $0.writtenAt < $1.writtenAt }?.file
+    }
+
+    /// When the save in `file` was written; nil when it doesn't open.
+    private func openedAt(_ file: URL) -> Date? {
+        guard let data = try? writer.read(from: file), (try? decode(data)) != nil else { return nil }
+        return (try? JSONDecoder().decode(WrittenAt.self, from: data).writtenAt) ?? .distantPast
+    }
+
+    private func removeOne(of files: inout [URL]) -> Bool {
+        while !files.isEmpty {
+            if (try? writer.remove(at: files.removeFirst())) != nil { return true }
         }
         return false
     }
