@@ -69,7 +69,7 @@ the Apple TV overview and remote focus, and birds, fish and fire effects.
 - Everything in `design/web` is a copy of SwiftUI layout constants (paddings, radii, fonts) read from
   `Packages/CityUI/Sources/CityUI/*.swift` on 2026-10-09. Re-read `HUDFrameView`, `BuildPaletteView`, `InspectorView`,
   `SessionBanner`, `PauseMenuView`, `TitleScreenView`, `NewGameDialogView`, `TouchPlacementViews` and
-  `CityUI.swift` (`rootContent`) for changes before a re-sync.
+  `CityRootView.swift` (`rootContent`) for changes before a re-sync.
 - Content strings (ages, cultures, scenarios, palette order, tech names) are inlined from CityCore and will go stale
   as the game grows: `NewGameDialog.tsx`, `defaultPaletteTools` in `BuildPalette.tsx`, and the previews.
 - Colors are Apple system values (`tokens.css`), not read from an asset catalog: the app has no custom accent.
