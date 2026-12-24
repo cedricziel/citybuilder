@@ -21,7 +21,7 @@ extension CityRootView {
         // The iPhone's tray stands beside the rail: what the left column shows moves over.
         let trayInset = trayInset(layout: layout, screenWidth: worldViewSize.width)
         let bannerGoesUnder = boardFrame == nil
-            && SessionBannerLayout.goesUnderGuide(layout: layout, showsFirstSteps: session.firstStepsGuide != nil)
+            && noticeGoesUnderGuide(layout: layout)
         let bannerFitsColumn = bannerFitsColumn(layout: layout, hudWidth: hudWidth - trayInset)
         let row = { (showsGuide: Bool, showsBanner: Bool) in
             topRow(
@@ -82,7 +82,7 @@ extension CityRootView {
         let trayInset = trayInset(layout: layout, screenWidth: worldViewSize.width)
         return HStack(alignment: .top, spacing: 8) {
             leftColumn(
-                layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: session.firstStepsGuide != nil,
+                layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: session.guideCard != nil,
                 showsBanner: shows.banner
             )
             // The event chip is the column's one control: Left and Right reach it.
@@ -120,8 +120,21 @@ extension CityRootView {
         .frame(maxWidth: .infinity)
     }
 
+    /// On an upright iPhone the banner goes under the guide card.
+    func noticeGoesUnderGuide(layout: HUDLayout) -> Bool {
+        SessionBannerLayout.goesUnderGuide(layout: layout, showsFirstSteps: session.guideCard != nil)
+    }
+
+    /// On a short screen the opened guide card reaches the minimap's corner.
+    func minimapStepsAside(layout: HUDLayout) -> Bool {
+        MinimapLayout.stepsAside(
+            for: layout, showsFirstSteps: session.guideCard != nil,
+            isFirstStepsExpanded: session.hud.isFirstStepsExpanded
+        )
+    }
+
     /// Whether the left column is wide enough for a session banner.
-    private func bannerFitsColumn(layout: HUDLayout, hudWidth: CGFloat) -> Bool {
+    func bannerFitsColumn(layout: HUDLayout, hudWidth: CGFloat) -> Bool {
         SessionBannerLayout.fitsColumn(width: MinimapLayout.trayColumnWidth(
             hudWidth: hudWidth, layout: layout, showsMinimap: showsCornerMinimap,
             showsFirstSteps: session.guideCard != nil, isFirstStepsExpanded: session.hud.isFirstStepsExpanded
@@ -335,10 +348,7 @@ extension CityRootView {
         #if !os(tvOS)
         if showsCornerMinimap {
             // Hidden in place, not removed, so the tool strip beside it does not move under the card.
-            let isAside = MinimapLayout.stepsAside(
-                for: layout, showsFirstSteps: session.firstStepsGuide != nil,
-                isFirstStepsExpanded: session.hud.isFirstStepsExpanded
-            )
+            let isAside = minimapStepsAside(layout: layout)
             MinimapCard(session: session, layout: layout, worldViewSize: worldViewSize)
                 .opacity(isAside ? 0 : 1)
                 .allowsHitTesting(!isAside)
