@@ -41,20 +41,20 @@ Boards: `o2-{p,l,s,x}-choose`, the tray only; the bar below it in those boards i
 
 No new board: nothing changes its look at rest. New: `PlacementDrag.swift`. Changed: `CityRootView+Gestures.swift`, `TouchPlacementViews.swift`, `PlacementBarLayout.swift`, `PlacementBar.swift`, `PlacementBarView.swift`, `PendingPlacement.swift`, `BuildTrayView.swift`.
 
-- [ ] 3.1 Repeat 2.1 for "Placement bar on iPhone" and "Palette-armed buildings route through pending placement on iOS". Verify: as in 2.1.
+- [x] 3.1 Repeat 2.1 for "Placement bar on iPhone" and "Palette-armed buildings route through pending placement on iOS". Verify: as in 2.1.
 - [ ] 3.2 Tests-first: translate every scenario of "Dragging a pending building", "A drag from an arrow pans", "The map follows a nudged building", "Confirming a building out of view shows it first" and "Changing the building while placing" into failing CityUI tests. Verify: they fail for the missing behaviour.
-- [ ] 3.3 Implement to green: `PlacementDrag`, a value type that decides from the start point whether the drag takes the building and turns the finger's position into a tile. The map's pan gesture asks it at its first reading (design D14). Verify: the drag tests pass at zoom 0.55, 1 and 2.
-- [ ] 3.4 Implement to green: the map holds still during the drag and clears the bar once the finger lifts. Verify: a drag into the bar's area moves the map only at its end.
-- [ ] 3.5 Implement to green: a drag from an arrow, or from the ring around it, pans in global coordinates and does not nudge. The arrow hold ends with the pan. Verify: its tests pass, and `ArrowHoldTests` and `ArrowHoldBarTests` still pass.
-- [ ] 3.6 Implement to green: after a nudge the plot is brought back into view with `PlacementClearance.bringIn`, and the first ✓ on a building out of view shows it. Verify: their tests pass on all four sizes, and VoiceOver's Place confirms at once.
+- [x] 3.3 Implement to green: `PlacementDrag`, a value type that decides from the start point whether the drag takes the building and turns the finger's position into a tile. The map's pan gesture asks it at its first reading (design D14). Verify: the drag tests pass at zoom 0.55, 1 and 2.
+- [x] 3.4 Implement to green: the map holds still during the drag and clears the bar once the finger lifts. Verify: a drag into the bar's area moves the map only at its end.
+- [x] 3.5 Implement to green: a drag from an arrow, or from the ring around it, pans in global coordinates and does not nudge. The arrow hold ends with the pan. Verify: its tests pass, and `ArrowHoldTests` and `ArrowHoldBarTests` still pass.
+- [x] 3.6 Implement to green: after a nudge the plot is brought back into view with `PlacementClearance.bringIn`, and the first ✓ on a building out of view shows it. Verify: their tests pass on all four sizes, and VoiceOver's Place confirms at once.
 - [ ] 3.7 Implement to green: the picture in the bar opens the tray, and a session function changes the kind of a pending placement in one step. The picture's target is at least 44 by 44 points. Verify: the "Changing the building while placing" tests pass and no command is enqueued.
 - [ ] 3.8 Take the arrows' VoiceOver labels from the string table, in English and German. Verify: `make l10n-check` passes.
 - [ ] 3.9 `design/web`: the picture in `PlacementBar` becomes a button. Verify: `npm run typecheck` and `npm run build` in `design/web` pass.
 - [ ] 3.10 Refactor under a green bar, and verify `make test-scenarios` is clean for this milestone's requirements.
 
 **Acceptance, in the iOS Simulator**
-- [ ] 3.11 On both phones in both orientations: drag a house five tiles, drag from each arrow, nudge past each edge of the screen, pan the house behind the bar and tap ✓ twice. Verify: a list of what happened in the PR.
-- [ ] 3.12 A pinch while a building is pending zooms and moves nothing else. Verify: say so in the PR.
+- [x] 3.11 On both phones in both orientations: drag a house five tiles, drag from each arrow, nudge past each edge of the screen, pan the house behind the bar and tap ✓ twice. Verify: a list of what happened in the PR.
+- [x] 3.12 A pinch while a building is pending zooms and moves nothing else. Verify: say so in the PR.
 - [ ] 3.13 On an iPad and the Mac, dragging, arrows and ✓ work as before. Verify: say so in the PR.
 
 ## 4. M4 — PR 3: thumb bar, top row and stocks
