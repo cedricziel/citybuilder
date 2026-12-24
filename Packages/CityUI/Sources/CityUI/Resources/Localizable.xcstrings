@@ -3079,6 +3079,48 @@
         }
       }
     },
+    "count.tile" : {
+      "comment" : "A count of map tiles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Feld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Felder"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tile"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tiles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "count.workshop" : {
       "comment" : "A count of workshops.",
       "extractionState" : "manual",
@@ -13670,6 +13712,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ (earlier %2$lld)"
+          }
+        }
+      }
+    },
+    "undo.action" : {
+      "comment" : "Button on the pill after placing: takes the placement back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgängig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        }
+      }
+    },
+    "undo.built" : {
+      "comment" : "Pill after placing: building, then the money an undo gives back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gebaut · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ built · %2$@"
+          }
+        }
+      }
+    },
+    "undo.built.many" : {
+      "comment" : "Pill after a road swipe: road, tile count, then the money an undo gives back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gebaut · %2$@ · %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ built · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "undo.waiting" : {
+      "comment" : "Pill after Undo while the game is paused; %@ is the building.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird beim Weiterspielen entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ will be removed when you resume"
           }
         }
       }
