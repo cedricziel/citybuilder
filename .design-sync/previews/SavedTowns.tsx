@@ -57,3 +57,11 @@ export const NarrowWithResults = () => (
     ]}
   />
 );
+
+export const ConfirmDelete = () => <SavedTowns width={375} height={480} towns={renameTowns} confirmDelete={{ name: "Saltmere" }} />;
+
+export const ConfirmDeleteLongName = () => (
+  <SavedTowns width={375} height={480} towns={renameTowns} confirmDelete={{ name: "Oberschwarzbach-am-Stein" }} />
+);
+
+export const DeleteFailed = () => <SavedTowns width={375} height={480} towns={renameTowns} deleteFailed={{ name: "Saltmere" }} />;
