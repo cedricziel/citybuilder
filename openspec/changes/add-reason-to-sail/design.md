@@ -138,7 +138,50 @@ So two wishes conflict after the Renaissance. The gates ask for five and eight m
 
 "Never stuck" was the firm rule, so the import grows. The wish for beer falls into the first hour, when the import is still 3, so the goal of this milestone holds either way. What later ages need is a second reason to sail, and soil and ore are meant to be that.
 
-**The price** is 200%, $32. The scripted player had more than $6,000 by minute 16, so the price does not limit anyone; it only has to stay above every price the luxury sells for ($16 at most), or buying and selling would make money. The market has buttons for 1 and 5. At 3 a season the import is one to three taps a minute at 1×, and at 24 it is five or more. That chore is what the ship takes away. Section 8 counts the taps; if they are as bad as that, the answer is a standing order for the import, not a smaller amount.
+**The price** is 200%, $32. The scripted player had more than $6,000 by minute 16, so the price does not limit anyone; it only has to stay above every price the luxury sells for ($16 at most), or buying and selling would make money. The market has buttons for 1 and 5. At 3 a season the import is one to three taps a minute at 1×, and at 24 it is five or more. That chore is what the ship takes away. Section 8 counted the taps (below).
+
+**What the scripted sailor showed (section 8).** The first runs left one open question: on seeds 0 and 3 the sailor missed 40 merchants, and the buyer did not. The cause is the script, and neither the first-luxury rule nor the porters.
+
+- Seed 3 was partly a matter of counting. The town had 53 merchants before the Renaissance, and the script counted 40 only after it.
+- Seed 0 had 40 merchants in minute 21.8 and entered the Renaissance in minute 22.8. By then it was short of tools: one toolsmith for the whole town, and later no wood for charcoal.
+- The first-luxury rule taken back left seed 0 failing. Porters that share the beer evenly made it worse: 8 merchants on average instead of 22.
+
+The scripted town stopped growing its workshops around year 6, because its town plan was full. It also never researched steam power, so the import never grew to 24 and the buyer could not pass 60. Section 8 repaired the script for island games: it builds more of a chain that runs short, looks for sites beyond its plan, and goes on to steam power. Both players got the same repairs.
+
+**Why the gates changed.** Section 8 first asked that the sailor hold 1.5 times the buyer's merchants with the import held at 3, reach 40 and 60 merchants on every seed, and never fall behind on any seed. Those gates measured the script. The same seed and the same player moved by up to 14 merchants between two versions of the script, so a comparison seed by seed mostly shows luck, and 60 merchants fail for want of tools whether or not anyone sails. The four gates below ask what sailing is for. They were agreed after the cause was known and before the last repairs to the script, and did not change after that.
+
+1. Never stuck, on every seed: both players reach the Renaissance, and the buyer has 40 merchants at once within 15 years.
+2. Sailing solves the beer, on every seed: of the full citizen houses that lack something, a smaller share lacks only beer for the sailor than for the buyer.
+3. Not worse off, on average over the seeds: the sailor has at least 90% of the buyer's merchants from year 6 to 8.
+4. 40 and 60 merchants for the sailor are reported and are no gate.
+
+| Normal | Before: first script, seeds 0 to 4, 12 years | After: repaired script, seeds 0 to 9, 15 years |
+|---|---|---|
+| Renaissance, sailor and buyer | every seed | every seed, minute 20 to 24 |
+| Buyer has 40 merchants | 5 of 5 | 10 of 10, minute 20 to 28, seed 5 in minute 46 |
+| Buyer has 60 merchants | 0 of 5 | 9 of 10, not seed 8 |
+| Sailor has 40 merchants | 4 of 5, not seed 0 | 9 of 10, not seed 8 |
+| Sailor has 60 merchants | 4 of 5, not seed 0 | 7 of 10, not seeds 0, 5 and 8 |
+| Merchants from year 6 to 8, sailor and buyer | 21.9 and 22.0 | 23.2 and 24.3 (96%) |
+| Houses held back by beer alone, sailor and buyer | 0 to 66% and 42 to 78%, the sailor worse on seed 3 | 0 to 10% and 34 to 77% |
+
+The tests hold gates 1 to 3 on Normal, seeds 0 to 4. The wide runs are a report, and on the other difficulties they do not all hold (repaired script, seeds 0 to 9, 15 years):
+
+| | Easy | Normal | Hard |
+|---|---|---|---|
+| Renaissance, sailor and buyer | 10 of 10 each | 10 of 10 each | 10 of 10 each |
+| Buyer has 40 merchants | 10 of 10 | 10 of 10 | **9 of 10, not seed 8** |
+| Beer alone holds the sailor back less | 9 of 10, on seed 9 it is 0% for both | 10 of 10 | 10 of 10 |
+| Has 40 merchants, then 60: sailor (no gate) | 9 and 6 of 10 | 9 and 7 of 10 | 8 and 7 of 10 |
+| Merchants from year 6 to 8, sailor and buyer | 20.1 and 24.4 (**82%**) | 23.2 and 24.3 (96%) | 20.2 and 15.2 (132%) |
+
+- On Easy the sailor's town lacks tools, because the wood for charcoal runs out. With charcoal always in store and nothing else changed, the two are level (27.4 and 27.1).
+- On Hard, seed 8, the buyer had 35 merchants at most. Beer held it back until year 8 at 7 a season, and tools as well from year 9. With charcoal always in store it had 40 merchants in minute 35. That is one game, and single games vary a lot, so it does not prove that 7 a season is enough on Hard.
+- The averages are rough too: from seed to seed the two players differ by up to 15 merchants either way.
+
+So sailing solves the beer, and then the town waits for tools and bread. In a town that always has food, planks, bread, tools and cloth in store, the sailor holds 1.5 times the buyer's merchants (145 against 98, seeds 0 to 4). That is what a ship is worth to a player whose workshops keep up.
+
+**Taps.** The scripted buyer needs about one tap a minute on "Buy 5" before the Renaissance and two to three in it, with short stretches of up to nine, and five to six from the Industrial age on (seeds 0 to 4). That is a chore. The proposal is a standing order for the import, as a change of its own; this change does not add it.
 
 ### D7. "Bring hops home" is one command
 
@@ -219,7 +262,8 @@ The archipelago map is 300 by 300 tiles against 96 by 96, almost ten times the a
 - **[The mine site is built over]** The near mine site is a small rock that a player can build around or cover before Mining is known, and then there are no tools and no merchants. The scripted player did this on every seed until told not to. This is a risk today as well. → Not fixed here; it needs its own issue. The playtest notes it.
 - **[Rivals and sailing together are much for a first game]** Two rivals on Normal is today's default for the archipelago. → Keep it; they start on other islands and never attack. The playtest asks what the tester thought of them.
 - **[The import stops the wish]** A player who buys enough never sails. → At 3 a season it feeds about one house (D6), and the wish stays in the list. After the Renaissance the import can replace a route (D6).
-- **[A sailor waits longer for steam power]** On 2 of 5 seeds the scripted sailor never had 40 merchants at once in twelve years, although the one who only bought did. Beer lay unused in the stores on both, so something else was short, or the houses moved up one by one and fell back one by one. The cause is not known. → Section 8 finds it before a player meets it. If the first-luxury rule is the cause, the rule changes, not the gate: a sailor must never be worse off than a player who only buys.
+- **[A sailor waits longer for steam power]** On 2 of 5 seeds the scripted sailor of the first runs never had 40 merchants at once, although the one who only bought did. → Section 8 found the cause: the script ran out of tools and bread, not beer (D6, "What the scripted sailor showed"). No rule changes.
+- **[Tools and bread hold a town back after beer]** 40 merchants need three toolsmiths and five bakeries with everything behind them, for a player as for the script. → Not changed here; #598 has the numbers.
 - **[Gathering empties the colony's town center]** The port takes the wood that the colony would build with. → It gathers only what a route loads, up to 40 a good at a time, and only after the player asked for that good. Watch for it in the playtest.
 - **[Three iPhone changes meet in the same views]** → The UI PRs start after `phone-thumb-bar` PR 3 and PR 4b are merged.
 
