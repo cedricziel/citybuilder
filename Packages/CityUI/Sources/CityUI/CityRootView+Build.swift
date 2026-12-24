@@ -236,9 +236,11 @@ extension CityRootView {
             VStack(spacing: 8) {
                 Spacer()
                 VStack(spacing: 8) {
+                    // The iPhone's strip sits above the tray, so arming a tool does not move the tray.
+                    if layout.isPhone { bottomStack(layout: layout) }
                     buildPanel(layout: layout, screenWidth: worldViewSize.width)
                     VStack(spacing: 8) {
-                        bottomStack(layout: layout)
+                        if !layout.isPhone { bottomStack(layout: layout) }
                         BuildRailView(session: session, rail: Bindable(session).buildRail, layout: layout)
                             .tvFocusSection()
                     }
