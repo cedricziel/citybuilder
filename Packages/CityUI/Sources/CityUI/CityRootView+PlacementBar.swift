@@ -66,9 +66,59 @@ extension View {
     /// placement bar, and shields the bottom edge right after it.
     func placementBarSwap(_ hud: HUDViewModel, layout: HUDLayout, isShowing: Bool, controlsHeight: CGFloat) -> some View {
         overlay {
-            if layout.isPhone { BarSwapShield(hud: hud, controlsHeight: controlsHeight) }
+            if layout.isPhone { BarShields(hud: hud, controlsHeight: controlsHeight) }
         }
         .panelAnimation(value: isShowing)
+    }
+}
+
+/// Swallows taps after the bars swap: the whole bottom edge for a moment, and
+/// longer where the bar's buttons were. VoiceOver activates a button by its
+/// element rather than by a tap, so it gets no shield.
+private struct BarShields: View {
+    let hud: HUDViewModel
+    let controlsHeight: CGFloat
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    var body: some View {
+        if !voiceOver {
+            ZStack {
+                BarSwapShield(hud: hud, controlsHeight: controlsHeight)
+                // On top, so that an early tap there starts its wait again.
+                SpotShield(hud: hud)
+            }
+        }
+    }
+}
+
+/// Swallows taps where the check and the cross were.
+private struct SpotShield: View {
+    let hud: HUDViewModel
+    @State private var isUp = false
+
+    var body: some View {
+        GeometryReader { proxy in
+            let origin = proxy.frame(in: .global).origin
+            if isUp {
+                ForEach(hud.spotShield.spots.indices, id: \.self) { index in
+                    let spot = hud.spotShield.spots[index]
+                    Color.clear
+                        .frame(width: spot.width, height: spot.height)
+                        .contentShape(Rectangle())
+                        .onTapGesture { hud.spotShield.tap(at: Date()) }
+                        .accessibilityHidden(true)
+                        .position(x: spot.midX - origin.x, y: spot.midY - origin.y)
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .task(id: hud.spotShield.until) {
+            let left = hud.spotShield.until.timeIntervalSinceNow
+            isUp = left > 0
+            guard isUp else { return }
+            try? await Task.sleep(for: .seconds(left))
+            if !Task.isCancelled { isUp = false }
+        }
     }
 }
 

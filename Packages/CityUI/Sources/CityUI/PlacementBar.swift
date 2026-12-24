@@ -93,8 +93,18 @@ extension GameSession {
     /// Records that the build bar and the placement bar changed places.
     func noteBarSwap(from old: PendingPlacement?) {
         guard (old == nil) != (pendingPlacement == nil) else { return }
-        hud.barsSwappedAt = Date()
-        if pendingPlacement == nil { hud.placementScreen = nil }
+        let now = Date()
+        hud.barsSwappedAt = now
+        guard pendingPlacement == nil else {
+            // The bar is back, and its own buttons must work.
+            hud.spotShield = BarSpotShield()
+            return
+        }
+        // Only the iPhone's bar records a screen.
+        if let screen = hud.placementScreen {
+            hud.spotShield.cover(PlacementBarLayout.buttonFrames(on: screen), at: now)
+        }
+        hud.placementScreen = nil
     }
 
     private func clearRefusalWithItsGhost() {

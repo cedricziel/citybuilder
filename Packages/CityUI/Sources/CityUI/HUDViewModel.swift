@@ -41,6 +41,8 @@ public final class HUDViewModel {
     var placementScreen: HUDScreen?
     /// When the build bar and the placement bar last changed places.
     var barsSwappedAt: Date?
+    /// Where the placement bar's buttons were, while taps there are swallowed.
+    var spotShield = BarSpotShield()
 
     /// How long a placement rejection stays on screen.
     public static let rejectionDisplaySeconds: TimeInterval = 2.5

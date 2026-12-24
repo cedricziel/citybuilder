@@ -36,6 +36,18 @@ enum PlacementBarLayout {
         )
     }
 
+    /// The check and the cross, in full-screen coordinates. The row is at the
+    /// bar's foot, so a reason above it does not move them.
+    static func buttonFrames(on screen: HUDScreen) -> [CGRect] {
+        let bar = frame(on: screen, height: rowHeight)
+        let check = CGRect(
+            x: bar.maxX - gap - confirmSize.width, y: bar.maxY - gap - confirmSize.height,
+            width: confirmSize.width, height: confirmSize.height
+        )
+        let cross = CGRect(x: check.minX - gap - cancelSize.width, y: check.minY, width: cancelSize.width, height: cancelSize.height)
+        return [check, cross]
+    }
+
     /// The insets the nudge arrows around a ghost at `centerX` keep inside
     /// while the bar replaces the build controls. Unlike the old row of
     /// buttons, the bar only holds them up where it is under them.
@@ -123,9 +135,10 @@ extension GameSession {
     /// ghost visible. After the screen changed, as on a turn of the phone, a
     /// ghost that ended up past any edge comes back too.
     func keepGhostClearOfBar(on screen: HUDScreen, showsMinimap: Bool = false, animated: Bool) {
-        guard let pending = pendingPlacement, hud.placementBarHeight > 0 else { return }
+        guard let pending = pendingPlacement else { return }
         let turned = hud.placementScreen.map { $0 != screen } ?? false
         hud.placementScreen = screen
+        guard hud.placementBarHeight > 0 else { return }
         let camera = settledCamera
         let ghost = PlacementHUDLayout.viewPoint(forTile: pending.anchor, camera: camera, viewSize: screen.size)
         let footprint = BuildingCatalog.spec(for: pending.kind).footprint

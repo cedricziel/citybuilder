@@ -151,7 +151,7 @@ While a building waits for confirmation on an iPhone, one placement bar SHALL re
 
 While the site is refused, the reason SHALL sit on top of the bar and grow upwards, so the buttons never move, and the confirm button SHALL look disabled yet stay tappable. The bar replaces the rejection banner and the buttons beside the ghost. Both buttons MUST be at least 44 × 44 points with 8 points between them.
 
-For 0.35 seconds after the bar appears or leaves, the bottom edge MUST ignore taps. When the bar would cover the ghost or its arrows, the camera SHALL move so both stay visible, over 0.3 seconds, or at once with Reduce Motion. The bars SHALL slide and fade, or only fade with Reduce Motion.
+For 0.35 seconds after the bar appears or leaves, the bottom edge MUST ignore taps. Where the confirm and cancel buttons were, and 12 points around them, taps MUST be swallowed for 1 second after the bar leaves, and a swallowed tap SHALL start that second again, so a second tap cannot arm Demolish or Road. The rest of the build controls work after 0.35 seconds, a new pending placement frees those places at once, and VoiceOver is not shielded. When the bar would cover the ghost or its arrows, the camera SHALL move so both stay visible, over 0.3 seconds, or at once with Reduce Motion. The bars SHALL slide and fade, or only fade with Reduce Motion.
 
 After the phone turns while a placement is pending, the camera MUST move so the ghost and its arrows lie below the top bar, inside the safe area and clear of the bar, wherever the ghost ended up. A pan by hand SHALL stay, even when it took the ghost off screen.
 
@@ -176,6 +176,11 @@ VoiceOver SHALL read the building with its price and materials as one element wi
 
 - **WHEN** a button on the bar is tapped 0.34 seconds after it appeared
 - **THEN** nothing is placed or cancelled, and a tap 0.36 seconds after it appeared works
+
+#### Scenario: A second tap where confirm was is swallowed
+
+- **WHEN** the player taps confirm or cancel and taps the same place 0.45 or 0.7 seconds later
+- **THEN** no build tool is armed by it, while another build button tapped 0.4 seconds after the bar left works
 
 #### Scenario: The map moves a covered ghost above the bar
 
