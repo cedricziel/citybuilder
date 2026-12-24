@@ -79,13 +79,16 @@ struct CalloutTouchArea {
     var minimum: CGFloat
     var reach: CalloutTouchReach
 
+    /// The label keeps a whole number of points from the frame's left edge: a 1x screen rounds the
+    /// frame to whole points, and a half would draw the label off its place.
     func rect(around label: CGRect) -> CGRect {
         let width = max(label.width, minimum)
         let height = max(label.height, minimum)
+        let leading = ((width - label.width) / 2).rounded(.down)
         let near = min(reach.nearGap, height - label.height)
         let far = min(height - label.height - near, reach.limit)
         let above = reach.grows == .bottom ? near : far
-        return CGRect(x: label.midX - width / 2, y: label.minY - above, width: width, height: label.height + near + far)
+        return CGRect(x: label.minX - leading, y: label.minY - above, width: width, height: label.height + near + far)
     }
 }
 
