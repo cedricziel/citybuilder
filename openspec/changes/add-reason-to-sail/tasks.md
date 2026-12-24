@@ -77,7 +77,7 @@ Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `p
 Boards: `p1-ask`, `p1-steps`, `p1-order`, `p1-beer`, `l-ask`, `s-ask`. If it passes 500 lines, 5.4 becomes its own PR. The wish row of the list comes with section 6.
 
 - [ ] 5.1 Tests-first: translate every scenario of "A house asks for the luxury" except "Not now leaves a way back", of "Sailing steps" except "A closed card comes back", and of "The first merchants after sailing" and "A ship that waits too long" except its last, into failing tests. Verify: they fail.
-- [ ] 5.2 Implement to green: the pure query for the wish, and the record in the save of what the player was asked and told.
+- [x] 5.2 Implement to green: the pure query for the wish, and the record in the save of what the player was asked and told.
 - [ ] 5.3 Implement to green: the question's banner with its two buttons, and the idle ship's banner. Until section 6 the latter opens the Routes sheet.
 - [ ] 5.4 Implement to green: the sailing steps in the First steps card's view and place. Each step reads the world by itself, so the order does not matter.
 - [ ] 5.5 Implement to green: the banner for the first merchants after sailing.
@@ -118,6 +118,8 @@ Changed: `PlayerBot+MidGame.swift` and its sweeps. It proves the balance before 
 ## 9. PR 9 — New Game offers Islands (about 120 lines)
 
 Board: `p1-new`. From here on players can start an island game. The dialog still opens on "One island".
+
+**Saves count from here on.** Until this section, `IslandGame` may gain a field without a default, because no player has such a save. Once this section ships, every new field needs a default for saves without it, and a test that loads one.
 
 - [ ] 9.1 Tests-first: translate the scenarios of "New Game offers rival towns" except "A new game opens on Islands", and "The tile says where" and "Other games keep the price", into failing tests. Verify: they fail.
 - [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony.
