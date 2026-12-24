@@ -46,20 +46,29 @@ struct PerfOverlayView: View {
         var body: some View {
             // Twice a second is enough to read, and costs next to nothing itself.
             TimelineView(.periodic(from: .now, by: 0.5)) { _ in
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(meter.times.lines(tickNanos: session.lastTickNanos), id: \.self) { line in
-                        Text(verbatim: line)
-                    }
-                }
-                .font(.caption2.monospacedDigit())
-                .hudOneLine()
-                .padding(6)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6))
+                PerfReadingText(lines: meter.times.lines(tickNanos: session.lastTickNanos))
             }
             .onAppear { meter.start() }
             .onDisappear { meter.stop() }
             .onChange(of: scenePhase) { meter.times.restart() }
         }
+    }
+}
+
+/// The reading's lines on their card. In a narrow column they wrap, so no number is ever cut.
+struct PerfReadingText: View {
+    let lines: [String]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(lines, id: \.self) { line in
+                Text(verbatim: line)
+            }
+        }
+        .font(.caption2.monospacedDigit())
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(6)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6))
     }
 }
 

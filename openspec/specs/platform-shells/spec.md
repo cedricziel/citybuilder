@@ -662,11 +662,15 @@ The speed control SHALL offer 1×, 2× and 3× game speed next to the pause butt
 
 ### Requirement: Performance reading
 
-On iOS, Settings SHALL offer a "Show performance" switch, off by default. While it is on, the HUD SHALL show the average and longest time between frames and the number of frames over 34 ms, all over the last 10 seconds, and the last tick's time. The reading MUST take no touches.
+On iOS, Settings SHALL offer a "Show performance" switch, off by default. While it is on, the HUD SHALL show the average and longest time between frames and the number of frames over 34 ms, all over the last 10 seconds, and the last tick's time. The reading MUST take no touches. It MUST NOT cut a number off: in a narrow column its lines wrap.
 
 #### Scenario: The reading covers the last ten seconds
 - **WHEN** a 500 ms frame was drawn more than 10 seconds ago and every frame since took 10 ms
 - **THEN** the longest frame reads 10 ms and no frame counts as over 34 ms
+
+#### Scenario: A narrow column wraps the reading
+- **WHEN** the reading stands beside an open First steps card on an iPhone SE
+- **THEN** its lines wrap and no number is cut off
 
 ### Requirement: Build categories, rail and drawers
 
