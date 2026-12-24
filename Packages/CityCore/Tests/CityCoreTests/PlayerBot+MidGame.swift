@@ -23,7 +23,7 @@ extension PlayerBot {
     func chooseResearch(in world: inout World, stock: [Good: Int]) {
         guard world.research.current == nil else { return }
         let wantsCloth = clothDemand(in: world, stock: stock) > 0
-        guard let tech = Self.midGameResearch.first(where: {
+        guard let tech = research.first(where: {
             world.canChooseResearch($0) && ($0 != .weaving || wantsCloth)
         })
         else { return }
@@ -79,11 +79,16 @@ extension PlayerBot {
     /// and sells raw surplus at the market when it trades there.
     func missingMidGameKinds(in world: World, town: Town) -> [BuildingKind] {
         guard let order = midGame, town.houses >= Self.midGameHouses else { return [] }
-        let chainBuilt = Self.chainKinds(world.culture).reduce(0) { $0 + town.counts[$1, default: 0] }
+        let chainBuilt = chainKinds(world.culture).reduce(0) { $0 + town.counts[$1, default: 0] }
         guard town.houses >= Self.midGameHouses + 2 * chainBuilt else { return [] }
         let sets = 1 + town.houses / 12
         let mill: BuildingKind = world.research.isAvailable(.windmill) ? .windmill : .quernHouse
-        let luxury = world.culture.luxuryChain
+        let chain = world.culture.luxuryChain
+        let absent: [BuildingKind] = switch luxury {
+        case nil: []
+        case .buys: [chain.garden, chain.producer]
+        case .sails: [chain.garden]
+        }
         // Each entry is (kinds, per set); a set is completed across every
         // chain before the next set starts.
         let perSet: [(kinds: [BuildingKind], count: Int)] = switch order {
@@ -91,18 +96,18 @@ extension PlayerBot {
                 ([.library], 0),
                 ([.grainFarm], 2), ([.quernHouse, .windmill], 1), ([.bakery], 1),
                 ([.mine], 1), ([.charcoalBurner], 1), ([.smelter], 1), ([.toolsmith], 1),
-                ([luxury.garden], 2), ([luxury.producer], 1)
+                ([chain.garden], 2), ([chain.producer], 1)
             ]
         case .careful: [
                 ([.library], 0), ([.warehouse], 0),
                 ([.quernHouse, .windmill], 1), ([.bakery], 1), ([.grainFarm], 2),
                 ([.toolsmith], 1), ([.smelter], 1), ([.mine], 1), ([.charcoalBurner], 1),
-                ([luxury.producer], 1), ([luxury.garden], 2)
+                ([chain.producer], 1), ([chain.garden], 2)
             ]
         }
         var missing: [BuildingKind] = []
         for set in 1 ... sets {
-            for (kinds, count) in perSet {
+            for (kinds, count) in perSet where !absent.contains(kinds[0]) {
                 // Library and warehouse: one in all.
                 let target = count == 0 ? 1 : count * set
                 let owned = kinds.reduce(0) { $0 + town.counts[$1, default: 0] }
@@ -145,7 +150,8 @@ extension PlayerBot {
     /// joins the footprint to the road network, found breadth-first from
     /// the footprint's sides; nil when none is that short.
     static func roadLink(
-        to anchor: TileCoordinate, footprint: Footprint, in world: World, tileToIsland: [TileCoordinate: IslandID]
+        to anchor: TileCoordinate, footprint: Footprint, in world: World, tileToIsland: [TileCoordinate: IslandID],
+        limit: Int = maxRoadLink
     ) -> [TileCoordinate]? {
         let tiles = Set(footprint.tiles(anchor: anchor))
         func neighbours(_ tile: TileCoordinate) -> [TileCoordinate] {
@@ -176,7 +182,7 @@ extension PlayerBot {
                 }
                 return path
             }
-            guard let tileDepth = depth[tile], tileDepth < maxRoadLink else { continue }
+            guard let tileDepth = depth[tile], tileDepth < limit else { continue }
             for next in neighbours(tile) where !tiles.contains(next) && depth[next] == nil && isFree(next) {
                 depth[next] = tileDepth + 1
                 parent[next] = tile
@@ -199,8 +205,10 @@ extension PlayerBot {
     }
 
     /// The buildings the throttle counts as the kit's.
-    static func chainKinds(_ culture: Culture) -> [BuildingKind] {
-        [
+    /// In an island game the luxury's buildings take no turn from the rest.
+    func chainKinds(_ culture: Culture) -> [BuildingKind] {
+        let chain = culture.luxuryChain
+        return (luxury == nil ? [chain.garden, chain.producer] : []) + [
             .library,
             .warehouse,
             .grainFarm,
@@ -210,9 +218,7 @@ extension PlayerBot {
             .mine,
             .charcoalBurner,
             .smelter,
-            .toolsmith,
-            culture.luxuryChain.garden,
-            culture.luxuryChain.producer
+            .toolsmith
         ]
     }
 
