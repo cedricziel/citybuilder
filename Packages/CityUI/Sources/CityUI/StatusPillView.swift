@@ -103,13 +103,14 @@ struct StatusPillView: View {
                     .lineLimit(1)
                     .accessibilityLabel(GameText.string("a11y.date", hud.dateText))
             }
-            // Money never shrinks; on a tight bar the island name gives way first.
+            // Money never shrinks. On a tight bar an iPad's island name gives way first, a Mac's population caption.
             stat(GameText.string("hud.money"), Text(hud.formattedMoney).monospaced())
                 .fixedSize()
             populationStat
                 .layoutPriority(1)
             if let name = hud.currentIslandName {
                 islandButton(name)
+                    .layoutPriority(layout.idiom == .mac ? 2 : 0)
             }
             SpeedControlView(session: session, layout: layout, onTogglePause: onTogglePause)
         }
@@ -188,13 +189,16 @@ struct StatusPillView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Room for a few letters of the island's name. With less, the name is left out.
+    static let islandNameFloor: CGFloat = 40
+
     /// On a full bar only the chevron is left, which still opens the tray.
     @ViewBuilder
     private func islandName(_ name: String) -> some View {
         let label = stat(GameText.string("hud.island"), Text(name))
             .foregroundStyle(.primary)
         if shrinksInOrder {
-            LegibleOrHidden(minimumWidth: 40) { label }
+            LegibleOrHidden(minimumWidth: Self.islandNameFloor) { label }
         } else {
             label
         }

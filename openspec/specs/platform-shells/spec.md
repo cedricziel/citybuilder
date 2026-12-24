@@ -687,7 +687,7 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 
 ### Requirement: Top bar on iPad and Mac
 
-On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole: the row shows as many as fit beside it, in their usual order, More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. Only then SHALL the pill shrink. On an iPad the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol; on a Mac the pill closes up, the date keeps its words, the island name shortens, then the caption gives way. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
+On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole, and only then SHALL the pill shrink. On a Mac the pill SHALL shrink first, down to a few letters of the island name, and the menus SHALL fold into More only where that pill does not fit beside them; the name is left out only where it does not fit beside More. On both, the row shows as many as fit, in their usual order (the ferry after orders and goals), More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. A folded entry's keyboard shortcut SHALL keep working. On an iPad the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol; on a Mac the pill closes up, the date keeps its words, the population's caption gives way, then the island name shortens. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
 
 #### Scenario: The orders entry stays on one line
 - **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
@@ -700,6 +700,18 @@ On an iPad and on a Mac the menu buttons MUST keep their natural width, with the
 #### Scenario: A narrow Mac window keeps the whole date
 - **WHEN** a Mac window 900, 1200 or 1440 points wide shows $1,000,287 and the orders entry, in German or English
 - **THEN** the date's words show whole, and the island name shortens if anything must
+
+#### Scenario: A narrow Mac window folds menus into More
+- **WHEN** a Mac window 900 points wide shows the ferry, the orders entry and goals, in German or English
+- **THEN** the top bar is one row high, the island name shows, orders and the ferry keep their buttons, and More lists what does not fit
+
+#### Scenario: A wider Mac window folds nothing
+- **WHEN** a Mac window 1000, 1200 or 1440 points wide shows every menu button it can have
+- **THEN** every menu has its own button and the pill gives way instead
+
+#### Scenario: A folded minimap entry keeps its key
+- **WHEN** the minimap's entry is in More and the player presses M
+- **THEN** the minimap shows or hides
 
 #### Scenario: An iPad in portrait keeps season and year
 - **WHEN** an iPad 744 or 834 points wide shows the date, money, population and the island name, in German or English
