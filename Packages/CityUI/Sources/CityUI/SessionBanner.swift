@@ -26,6 +26,7 @@ extension GameSession {
     /// events show a banner, Age changes show a banner, Game-over banner
     /// and tools.
     public var banner: SessionBanner? {
+        if let backupCard { return backupCard }
         // A chapter's lost card says it instead; one card, not two.
         if isGameOver { return chapterCard == nil ? Self.gameOverBanner : nil }
         if let deficitHint { return deficitHint }
@@ -233,7 +234,26 @@ extension GameSession {
         }
     }
 
-    /// Resume, the pause control or Esc: the simulation runs again.
+    /// A card waits for the player, so no time passes.
+    var holdsForCard: Bool {
+        backupCard != nil || deficitHint != nil
+    }
+
+    /// The card that offers Resume, if one shows.
+    var heldCard: SessionBanner? {
+        backupCard ?? (isGameOver ? nil : deficitHint)
+    }
+
+    /// Resume, the pause control or Esc: the card showing goes. The
+    /// simulation runs once none is left, unless the game is paused.
+    public func dismissHeldCard() {
+        if backupCard != nil {
+            backupCard = nil
+        } else {
+            dismissDeficitHint()
+        }
+    }
+
     public func dismissDeficitHint() {
         deficitHint = nil
     }
