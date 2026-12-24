@@ -83,7 +83,7 @@ While a port has a home route, its callout SHALL show a line that names the good
 - **THEN** the main button reads "Bring wood home too", although no ship is free
 
 ### Requirement: A port leads past what stands in the way
-When something stands in the way of a port's first home route, its callout SHALL say so in plain text on the callout's own ground, not in the colours of a problem, and SHALL offer the next step as its main button. Without a port at home: "<home island> needs a port first." and "Show me", which moves the camera home to a free port site and opens the build tray at the port. Without a free ship: a line that says what the ship is busy with, or that all ships are, and "Show me a place for a shipyard", which does the same for a shipyard. Without a way by sea: "No way by sea from here.", with no button.
+When something stands in the way of a port's first home route, its callout SHALL say so in plain text on the callout's own ground, not in the colours of a problem, and SHALL offer the next step as its main button. Without a port at home: "<home island> needs a port first." and "Show me", which moves the camera home to a free port site and opens the build tray at the port. Without a free ship: a line that says what the ship is busy with, that all ships are, or that there is no ship yet, and "Show me a place for a shipyard", which does the same for a shipyard. Without a way by sea: "No way by sea from here.", with no button.
 
 #### Scenario: A busy ship is no error
 - **WHEN** the player's only ship brings hops from Kelpwall and the player taps a port on Stillwick

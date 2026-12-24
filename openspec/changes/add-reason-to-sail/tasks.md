@@ -65,7 +65,7 @@ Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `p
 
 - [ ] 4.1 Tests-first: translate every scenario of "Bring home from a port", "A port shows and stops its home route", "A port leads past what stands in the way", "Show me lands where a port can stand" and "A new home route is announced" into failing tests. Verify: they fail.
 - [ ] 4.2 Implement to green: the callout's model from `homeOffer(from:)`: what sails, Stop, the main button, other goods, and what stands in the way in plain text.
-- [ ] 4.3 Implement to green: the site a "Show me" leads to, as a pure query in CityCore, for a port and a shipyard.
+- [x] 4.3 Implement to green: the site a "Show me" leads to, as a pure query in CityCore, for a port and a shipyard. With it, all else the callout and its banner ask CityCore: what sails already, what the only ship is busy with, the time to the first load, and a command that takes one good off again.
 - [ ] 4.4 Implement to green: the banner with the seconds to the first load, Follow ship and Undo. Following stops at the first touch, pinch or key.
 - [ ] 4.5 Strings in English and German; `make l10n-check` passes.
 - [ ] 4.6 `design/web`: `Inspector` gets the port's states, new `RouteBanner`, both with previews. Verify: `npm run typecheck` and `npm run build` pass.
