@@ -71,6 +71,17 @@ enum PlacementBarLayout {
         (clear.leading, clear.bottom) = (insets.leading, insets.bottom)
         return clear
     }
+
+    /// Where the pending plot can be seen: below the top bar and inside the safe area.
+    static func freeArea(on screen: HUDScreen, showsMinimap: Bool) -> CGRect {
+        let clear = clearInsets(on: screen, showsMinimap: showsMinimap)
+        let margin = PlacementHUDLayout.edgeMargin
+        return CGRect(
+            x: clear.leading + margin, y: clear.top + margin,
+            width: screen.size.width - clear.leading - clear.trailing - margin * 2,
+            height: screen.size.height - clear.top - clear.bottom - margin * 2
+        )
+    }
 }
 
 /// Moves the map just enough that the bar covers neither the ghost nor the
@@ -144,24 +155,12 @@ extension GameSession {
         let footprint = BuildingCatalog.spec(for: pending.kind).footprint
         let reach = PlacementClearance.reach(footprint: footprint, zoom: CGFloat(camera.zoom))
         let bar = PlacementBarLayout.frame(on: screen, height: hud.placementBarHeight)
-        let clear = PlacementBarLayout.clearInsets(on: screen, showsMinimap: showsMinimap)
-        let area = CGRect(origin: .zero, size: screen.size)
-            .inset(by: clear, plus: PlacementHUDLayout.edgeMargin)
+        let area = PlacementBarLayout.freeArea(on: screen, showsMinimap: showsMinimap)
         let shift = turned
             ? PlacementClearance.bringIn(ghost: ghost, reach: reach, area: area, bar: bar)
             : PlacementClearance.shift(ghost: ghost, reach: reach, bar: bar, topLimit: area.minY, leadingLimit: screen.insets.leading)
         guard shift != .zero else { return }
         let move = Self.cameraDelta(forScreenDelta: shift, zoom: camera.zoom)
         centerCamera(onX: camera.centerX + move.x, y: camera.centerY + move.y, animated: animated, over: 0.3)
-    }
-}
-
-private extension CGRect {
-    func inset(by insets: EdgeInsets, plus margin: CGFloat) -> CGRect {
-        CGRect(
-            x: minX + insets.leading + margin, y: minY + insets.top + margin,
-            width: width - insets.leading - insets.trailing - margin * 2,
-            height: height - insets.top - insets.bottom - margin * 2
-        )
     }
 }
