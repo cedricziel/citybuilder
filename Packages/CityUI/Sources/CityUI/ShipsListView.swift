@@ -91,9 +91,9 @@ struct ShipsListView: View {
             }
             .buttonStyle(.plain)
             if let stop = ship.stop {
+                // The port's button: its 44 points are inside what a tap hits.
                 Button(GameText.string("home.stop")) { session.stopFromList(stop.route) }
-                    .buttonStyle(.bordered)
-                    .frame(minWidth: 44, minHeight: 44)
+                    .buttonStyle(PortButtonStyle(isPrimary: false))
                     .accessibilityLabel(stop.spoken)
                     .disabled(stop.isStopping || session.isGameOver)
             }
