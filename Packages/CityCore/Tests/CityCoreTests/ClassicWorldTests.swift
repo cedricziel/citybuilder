@@ -10,6 +10,9 @@ private enum ClassicWorld: String, CaseIterable {
     case archipelago5, archipelago6, archipelago7, archipelago8, archipelago9
     case singleIsland, islandRivalry, chapter
 
+    /// Kept out of `arguments:`, where a closure crashes the Swift 6.0 compiler.
+    static let archipelagos = allCases.filter { $0.rawValue.hasPrefix("archipelago") }
+
     func make() -> World {
         switch self {
         case .singleIsland:
@@ -82,7 +85,7 @@ private let pins: [ClassicWorld: UInt64] = [
     .chapter: 15_551_925_525_439_005_950
 ]
 
-@Test("scenario: the classic archipelago is unchanged", arguments: ClassicWorld.allCases.filter { $0.rawValue.hasPrefix("archipelago") })
+@Test("scenario: the classic archipelago is unchanged", arguments: ClassicWorld.archipelagos)
 private func scenarioTheClassicArchipelagoIsUnchanged(_ classic: ClassicWorld) {
     #expect(digest(classic.make()) == pins[classic], "\(classic): \(digest(classic.make()))")
 }

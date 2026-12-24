@@ -20,7 +20,9 @@ func scenarioHopsNameKelpwall() throws {
     )
 }
 
-@Test("every crop with a climate has its own refusal", arguments: BuildingKind.allCases.filter { $0.climate != nil })
+private let gardensWithAClimate = BuildingKind.allCases.filter { $0.climate != nil }
+
+@Test("every crop with a climate has its own refusal", arguments: gardensWithAClimate)
 func everyCropWithAClimateHasItsOwnRefusal(garden: BuildingKind) throws {
     let world = try islandGame(culture: #require(garden.culture))
     let home = try #require(world.homeIslandID(in: world.tileToIslandMap()))
