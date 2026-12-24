@@ -56,6 +56,13 @@ final class SavedTownsModel: Identifiable {
     private(set) var originalName = ""
     /// The town being renamed, and the field as the dialog opened.
     private var renameTarget: (id: UUID, draft: String)?
+    /// The delete confirmation is up.
+    var isConfirmingDelete = false
+    var deleteFailed = false
+    /// The town as its row named it when Delete was chosen.
+    private(set) var deleteName = ""
+    /// The row VoiceOver goes to after a deletion.
+    private(set) var focusedTown: UUID?
     let progress: CampaignProgressModel
     private let saveStore: SaveStoreFacade
     private let openSave: (UUID) -> SaveLoadFailure?
@@ -123,6 +130,14 @@ final class SavedTownsModel: Identifiable {
     func canRename(_ town: Town) -> Bool {
         town.details != nil
     }
+
+    func canDelete(_: Town) -> Bool {
+        false
+    }
+
+    func startDelete(_: Town) {}
+
+    func commitDelete() {}
 
     func startRename(_ town: Town) {
         guard canRename(town) else { return }
