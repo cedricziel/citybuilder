@@ -6,17 +6,6 @@ import Testing
 // after sailing, A ship that waits too long.
 
 private extension TwoIslands {
-    /// An island game whose hops grow on the colony only.
-    static func islandGame() -> TwoIslands {
-        var sea = TwoIslands()
-        let colony = sea.world.tileToIslandMap()[colonyPortSpot]
-        sea.world.islandGame = IslandGame(colonyIslandID: colony)
-        for index in sea.world.islands.indices {
-            sea.world.islands[index].climate = sea.world.islands[index].id == colony ? .temperate : .tropical
-        }
-        return sea
-    }
-
     /// A town center on a road at home that holds what merchants need but `missing`.
     mutating func addHomeStore(without missing: Set<Good> = [.beer]) -> EntityID {
         let store = SignatureFixture.inject(.townCenter, at: TileCoordinate(x: 17, y: 8), in: &world)
@@ -53,10 +42,6 @@ private extension TwoIslands {
                 }
             }
         }
-    }
-
-    mutating func saveAndLoad() throws {
-        world = try JSONDecoder().decode(World.self, from: JSONEncoder().encode(world))
     }
 }
 

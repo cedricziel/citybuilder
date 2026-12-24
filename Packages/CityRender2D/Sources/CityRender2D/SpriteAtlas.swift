@@ -49,18 +49,10 @@ public enum SpriteAtlasRouting {
 /// running CityRender2D from a package context without resources).
 /// IsoWorldScene falls back to colored diamonds in that case.
 public enum SpriteAtlas {
-    private nonisolated(unsafe) static var atlasCache: [String: SKTextureAtlas] = [:]
-    private nonisolated(unsafe) static var atlasNameSetCache: [String: Set<String>] = [:]
-    private nonisolated(unsafe) static var textureCache: [String: SKTexture] = [:]
-    /// Textures that stand in for atlas art, by name: the test bundle has no atlases.
-    private nonisolated(unsafe) static var stubs: [String: SKTexture] = [:]
-
     /// Makes `texture(named:)` answer `textures` before the atlases, until `stub([:])`.
     static func stub(_ textures: [String: SKTexture]) {
-        cacheQueue.sync { stubs = textures }
+        SpriteAtlasCache.shared.stub(textures)
     }
-
-    private static let cacheQueue = DispatchQueue(label: "city.spriteatlas.cache")
 
     public enum WalkerFacing: String, CaseIterable, Hashable, Sendable {
         case ne, se, sw, nw
@@ -228,41 +220,7 @@ public enum SpriteAtlas {
     /// and return the texture, or nil if the prefix is unknown or the
     /// name is not packed into that atlas (the asset is missing).
     static func texture(named name: String) -> SKTexture? {
-        var hit: SKTexture?
-        cacheQueue.sync { hit = stubs[name] ?? textureCache[name] }
-        if let hit { return hit }
-
-        guard let atlasName = SpriteAtlasRouting.atlasName(for: name) else { return nil }
-        let atlas = atlas(forName: atlasName)
-        let names = atlasNames(for: atlasName, atlas: atlas)
-        // `SKTextureAtlas.textureNames` stores entries with their `.png`
-        // extension (the format the compiled `.atlasc` plist uses). The
-        // public-facing sprite names in this codebase are extension-less.
-        // Accept either form so a future SpriteKit version that strips
-        // the extension also resolves cleanly.
-        guard names.contains(name) || names.contains(name + ".png") else { return nil }
-        let texture = atlas.textureNamed(name)
-        texture.filteringMode = TextureFiltering.mode(for: name)
-        cacheQueue.sync { textureCache[name] = texture }
-        return texture
-    }
-
-    private static func atlas(forName name: String) -> SKTextureAtlas {
-        var hit: SKTextureAtlas?
-        cacheQueue.sync { hit = atlasCache[name] }
-        if let hit { return hit }
-        let atlas = SKTextureAtlas(named: name)
-        cacheQueue.sync { atlasCache[name] = atlas }
-        return atlas
-    }
-
-    private static func atlasNames(for atlasName: String, atlas: SKTextureAtlas) -> Set<String> {
-        var hit: Set<String>?
-        cacheQueue.sync { hit = atlasNameSetCache[atlasName] }
-        if let hit { return hit }
-        let names = Set(atlas.textureNames)
-        cacheQueue.sync { atlasNameSetCache[atlasName] = names }
-        return names
+        SpriteAtlasCache.shared.texture(named: name)
     }
 
     // MARK: - Release-mode placeholder + log-once
@@ -419,27 +377,6 @@ public enum SpriteAtlas {
     /// bundle; `SpriteCatalogArtTests` checks the committed art.
     public static func missingSprites(in names: [String]) -> [String] {
         names.filter { texture(named: $0) == nil }
-    }
-
-    // MARK: - Test-only state probes
-
-    /// Test-only: returns true once the named category atlas has been
-    /// constructed (i.e. a lookup against that category has happened).
-    static func isAtlasConstructed(named name: String) -> Bool {
-        var hit: SKTextureAtlas?
-        cacheQueue.sync { hit = atlasCache[name] }
-        return hit != nil
-    }
-
-    /// Test-only: clears the lazy atlas cache and the texture cache so
-    /// the next lookup re-triggers construction. Tests that observe
-    /// lazy-init behavior call this first to get a clean slate.
-    static func resetForTesting() {
-        cacheQueue.sync {
-            atlasCache.removeAll()
-            atlasNameSetCache.removeAll()
-            textureCache.removeAll()
-        }
     }
 }
 

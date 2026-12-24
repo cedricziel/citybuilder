@@ -138,7 +138,7 @@ func cardFollowsTheClock() {
 
 @Test("the card speaks German")
 func cardInGerman() {
-    let start = "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor"
+    let start = "Der letzte Spielstand von dieser Stadt war beschädigt. Du spielst mit dem davor"
     #expect(text(savedAt: date(24, 14, 32), in: .de) == "\(start), gespeichert heute um 14:32.")
     #expect(text(savedAt: date(23, 9, 5), in: .de) == "\(start), gespeichert gestern um 09:05.")
     #expect(text(savedAt: date(20, 14, 32), in: .de) == "\(start), gespeichert am 20. Dez. 2026.")

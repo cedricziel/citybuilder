@@ -14,7 +14,6 @@ func nameNoAtlasHoldsIsReportedMissing() {
     // A name that's prefix-routed to Buildings but never declared in
     // the catalog (no `building-not-real.png` exists). The presence
     // check returns the name in its missing-list.
-    SpriteAtlas.resetForTesting()
     let missing = SpriteAtlas.missingSprites(in: ["building-not-real"])
     #expect(missing.contains("building-not-real"))
 }
@@ -25,7 +24,6 @@ func noNamesNoneMissing() {
     // trivial case. The non-trivial case (full catalog with bundled
     // resources) is `SpriteCatalogArtTests`, on the committed PNGs,
     // and verified via the visual-smoke check in M7.
-    SpriteAtlas.resetForTesting()
     let missing = SpriteAtlas.missingSprites(in: [])
     #expect(missing.isEmpty)
 }
