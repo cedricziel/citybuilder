@@ -347,6 +347,7 @@ public final class TitleScreenViewModel {
             saveStore: saveStore,
             progress: campaignProgress,
             renamed: { [weak self] in self?.refreshContinueTown() },
+            deleted: { [weak self] in self?.townDeleted() },
             open: { [weak self] gameID in self?.open(gameID: gameID) }
         )
     }

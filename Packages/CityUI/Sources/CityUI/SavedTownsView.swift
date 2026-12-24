@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// The Your Towns sheet: a tap opens the town, its menu renames it. Spec:
+/// The Your Towns sheet: a tap opens the town, its menu renames or deletes it. Spec:
 /// `safe-town-saves` (`saved-towns`).
 struct SavedTownsView: View {
     @Bindable var model: SavedTownsModel
     let onClose: () -> Void
+    @AccessibilityFocusState private var focusedRow: UUID?
 
     var body: some View {
         NavigationStack {
@@ -14,6 +15,15 @@ struct SavedTownsView: View {
                         entry(town)
                     }
                 }
+            }
+            .onChange(of: model.focusedTown) { _, town in focusedRow = town }
+            // Return keeps the town: nothing destructive is the default.
+            .alert(GameText.string("towns.delete.title", model.deleteName), isPresented: $model.isConfirmingDelete) {
+                Button(GameText.string("towns.delete.action"), role: .destructive) { model.commitDelete() }
+                Button(GameText.string("towns.delete.keep"), role: .cancel) {}
+                    .defaultActionHotkey()
+            } message: {
+                Text(l10n: "towns.delete.message")
             }
             .navigationTitle(GameText.string("title.yourTowns"))
             .toolbar {
@@ -45,6 +55,11 @@ struct SavedTownsView: View {
         .alert(GameText.string("towns.rename.failed"), isPresented: $model.renameFailed) {
             Button(GameText.string("common.ok"), role: .cancel) {}
         }
+        .alert(GameText.string("towns.delete.failed", model.deleteName), isPresented: $model.deleteFailed) {
+            Button(GameText.string("common.ok"), role: .cancel) {}
+        } message: {
+            Text(l10n: "towns.delete.failedMessage")
+        }
         #if os(macOS)
         // A Mac sheet sizes to its content; give the list room.
         .frame(minWidth: 460, minHeight: 420)
@@ -67,7 +82,7 @@ struct SavedTownsView: View {
             openButton(town)
                 .buttonStyle(TownRowButtonStyle())
                 .disabled(!town.canOpen)
-            if model.canRename(town) {
+            if model.canDelete(town) {
                 Menu {
                     actions(town)
                 } label: {
@@ -96,6 +111,7 @@ struct SavedTownsView: View {
             row(town)
         }
         .accessibilityIdentifier("towns.row")
+        .accessibilityFocused($focusedRow, equals: town.id)
     }
 
     @ViewBuilder
@@ -107,6 +123,16 @@ struct SavedTownsView: View {
                 Label(GameText.string("towns.rename.menu"), systemImage: "pencil")
             }
         }
+        // Not on Apple TV yet: there the save would come back from iCloud.
+        #if !os(tvOS)
+        if model.canDelete(town) {
+            Button(role: .destructive) {
+                model.startDelete(town)
+            } label: {
+                Label(GameText.string("towns.delete.menu"), systemImage: "trash")
+            }
+        }
+        #endif
     }
 
     private func row(_ town: SavedTownsModel.Town) -> some View {

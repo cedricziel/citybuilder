@@ -13032,6 +13032,132 @@
         }
       }
     },
+    "towns.delete.action" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stadt löschen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Town"
+          }
+        }
+      },
+      "comment" : "Red button that deletes the town."
+    },
+    "towns.delete.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht gelöscht werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” couldn’t be deleted"
+          }
+        }
+      },
+      "comment" : "Alert title. %@ is the town name."
+    },
+    "towns.delete.failedMessage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stadt ist noch da. Versuche es noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The town is still here. Try again."
+          }
+        }
+      },
+      "comment" : "Below towns.delete.failed."
+    },
+    "towns.delete.keep" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stadt behalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Town"
+          }
+        }
+      },
+      "comment" : "Button that closes the question without deleting."
+    },
+    "towns.delete.menu" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen…"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete…"
+          }
+        }
+      },
+      "comment" : "Menu entry on a town row. It asks first."
+    },
+    "towns.delete.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stadt und ihre früheren Spielstände werden von diesem Gerät entfernt. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This removes the town and its earlier saves from this device. You can’t undo it."
+          }
+        }
+      },
+      "comment" : "Below towns.delete.title."
+    },
+    "towns.delete.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ löschen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        }
+      },
+      "comment" : "Alert title. %@ is the town name."
+    },
     "towns.freePlay" : {
       "comment" : "Backup card when the backup's date is unknown",
       "extractionState" : "manual",
