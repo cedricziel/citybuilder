@@ -176,9 +176,8 @@ public final class IsoWorldScene: SKScene {
         }
     }
 
-    /// Last tile reported by a drag movement so we don't spam dragTile
-    /// intents for the same tile while the finger / pointer moves within it.
-    var lastDragTile: TileCoordinate?
+    /// Where the drag under way last reported the pointer; nil while nothing drags.
+    var lastDragPoint: CGPoint?
     /// The finger that may still tap or drag; nil once a second finger or a cancel voids it.
     var touchStroke: TouchStroke?
 
