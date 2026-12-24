@@ -224,10 +224,13 @@ extension GameSession {
         // The player asked: it takes the slot at once, paused or not, and the
         // banner it interrupts comes back next.
         bannerQueue.removeAll { $0.banner == banner }
-        if let shown = bannerState?.banner, isBannerShowing, shown != banner {
-            bannerQueue.insert(QueuedBanner(banner: shown, isUrgent: false, expiresAtTick: nil), at: 0)
+        if bannerState?.banner != banner { requeueShownBanner() }
+        let replay = QueuedBanner(banner: banner, isUrgent: false, expiresAtTick: nil)
+        if holdsTimedBanners {
+            bannerQueue.insert(replay, at: 0)
+        } else {
+            present(replay)
         }
-        bannerState = (banner, world.tickCount + Self.bannerTicks)
     }
 
     /// Resume, the pause control or Esc: the simulation runs again.

@@ -143,3 +143,50 @@ func panelsStayIndependentOffThePhone() {
     session.toggleOrdersBoard()
     #expect(session.hud.isStocksTrayOpen)
 }
+
+// MARK: - Banners wait while a building is placed
+
+private let history = SessionBanner(title: "History", description: "Something happened.")
+private let later = SessionBanner(title: "Later", description: "Something else.")
+
+@MainActor
+@Test("scenario: a banner waits for the placement")
+func bannerWaitsForThePlacement() {
+    let session = makeSession()
+    session.beginPendingPlacement(kind: .house, at: site)
+    session.show(history)
+    #expect(session.banner == nil)
+    session.cancelPendingPlacement()
+    #expect(session.banner == history)
+}
+
+@MainActor
+@Test("a banner on screen goes back to the front when a placement starts")
+func shownBannerGoesBackToTheFront() {
+    let session = makeSession()
+    session.show(history)
+    session.show(later)
+    session.beginPendingPlacement(kind: .house, at: site)
+    #expect(session.banner == nil)
+    session.confirmPendingPlacement()
+    #expect(session.banner == history)
+    #expect(session.bannerQueue.map(\.banner) == [later])
+}
+
+@MainActor
+@Test("scenario: the deficit hint does not wait")
+func deficitHintDoesNotWait() {
+    let session = makeSession()
+    session.beginPendingPlacement(kind: .house, at: site)
+    session.deficitHint = history
+    #expect(session.banner == history)
+}
+
+@MainActor
+@Test("banners show during a placement off the phone")
+func bannersShowDuringAPlacementOffThePhone() {
+    let session = makeSession(phone: false)
+    session.show(history)
+    session.beginPendingPlacement(kind: .house, at: site)
+    #expect(session.banner == history)
+}

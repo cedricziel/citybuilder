@@ -25,8 +25,34 @@ extension GameSession {
     func showNextBanner() {
         let free = bannerState.map { world.tickCount >= $0.hidesAtTick + Self.bannerGapTicks } ?? true
         bannerQueue.removeAll { $0.expiresAtTick.map { world.tickCount >= $0 } ?? false }
-        guard free, !bannerQueue.isEmpty else { return }
-        bannerState = (bannerQueue.removeFirst().banner, world.tickCount + Self.bannerTicks)
+        guard free, !holdsTimedBanners, !bannerQueue.isEmpty else { return }
+        present(bannerQueue.removeFirst())
+    }
+
+    /// On iPhone a timed banner would cover the ground a building is being placed on. Spec:
+    /// `platform-shells` / Banners wait while a building is placed.
+    var holdsTimedBanners: Bool {
+        showsPhonePanels && pendingPlacement != nil
+    }
+
+    /// A placement began or ended.
+    func holdOrShowBanners() {
+        if holdsTimedBanners {
+            requeueShownBanner()
+        } else {
+            showNextBanner()
+        }
+    }
+
+    /// Puts the banner on screen back at the front of the queue.
+    func requeueShownBanner() {
+        guard let shown = bannerState?.queued, isBannerShowing else { return }
+        bannerQueue.insert(shown, at: 0)
+        bannerState = nil
+    }
+
+    func present(_ next: QueuedBanner) {
+        bannerState = ShownBanner(queued: next, hidesAtTick: world.tickCount + Self.bannerTicks)
     }
 
     var isBannerShowing: Bool {
@@ -46,4 +72,14 @@ struct QueuedBanner {
     let isUrgent: Bool
     /// The tick it goes stale at, such as an order offer's end; nil for never.
     let expiresAtTick: UInt64?
+}
+
+/// The banner in the slot.
+struct ShownBanner {
+    let queued: QueuedBanner
+    let hidesAtTick: UInt64
+
+    var banner: SessionBanner {
+        queued.banner
+    }
 }

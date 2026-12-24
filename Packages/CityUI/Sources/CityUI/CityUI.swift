@@ -202,7 +202,7 @@ public final class GameSession {
     private var tickTimer: Timer?
 
     /// The banner on screen and the tick it hides at.
-    var bannerState: (banner: SessionBanner, hidesAtTick: UInt64)?
+    var bannerState: ShownBanner?
     /// Banners waiting their turn, urgent ones ("Fire!") first.
     var bannerQueue: [QueuedBanner] = []
     /// True while a tick's events queue their banners, so the slot goes to
@@ -379,7 +379,9 @@ public final class GameSession {
             let wasUp = oldValue != nil && !isChoosingBuilding
             if pendingPlacement == nil { isChoosingBuilding = false }
             noteBarSwap(wasUp: wasUp)
-            if oldValue == nil, pendingPlacement != nil { yieldToPhonePanel() }
+            guard (oldValue == nil) != (pendingPlacement == nil) else { return }
+            if pendingPlacement != nil { yieldToPhonePanel() }
+            holdOrShowBanners()
         }
     }
 
