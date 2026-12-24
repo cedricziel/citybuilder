@@ -38,6 +38,34 @@ private final class HoldingWriter: FileWriter, @unchecked Sendable {
     }
 }
 
+/// The disk writer, which can fail every write to one file, as a full disk does.
+private final class FailingWriter: FileWriter, @unchecked Sendable {
+    private let lock = NSLock()
+    private let disk = AtomicDiskWriter()
+    private var failing: URL?
+
+    func failWrites(to url: URL?) {
+        lock.withLock { failing = url }
+    }
+
+    func write(_ data: Data, to url: URL) throws {
+        if lock.withLock({ failing == url }) { throw NSError(domain: "full disk", code: 28) }
+        try disk.write(data, to: url)
+    }
+
+    func read(from url: URL) throws -> Data {
+        try disk.read(from: url)
+    }
+
+    func remove(at url: URL) throws {
+        try disk.remove(at: url)
+    }
+
+    func exists(at url: URL) -> Bool {
+        disk.exists(at: url)
+    }
+}
+
 private func tempStore(writer: FileWriter = AtomicDiskWriter()) -> SaveStore {
     SaveStore(
         baseDirectory: FileManager.default.temporaryDirectory.appendingPathComponent("store-tests-\(UUID().uuidString)"),
@@ -83,7 +111,37 @@ struct SaveStoreWriterTests {
         }
         #expect(try store.load(gameID: gameID) == town)
         let left = try FileManager.default.contentsOfDirectory(atPath: store.baseDirectory.path)
-        #expect(Set(left) == ["\(gameID.uuidString).json", "\(gameID.uuidString).json.bak"])
+        // The town never changed, so there is no earlier state to keep.
+        #expect(left == ["\(gameID.uuidString).json"])
+    }
+
+    @Test("a failed autosave leaves the save and the older backup as they were")
+    func failedWriteKeepsTheBackup() throws {
+        let writer = FailingWriter()
+        let store = tempStore(writer: writer)
+        let gameID = UUID()
+        try store.autosave(world(atTick: 5), gameID: gameID)
+        try store.autosave(world(atTick: 10), gameID: gameID)
+        let save = try Data(contentsOf: store.url(for: gameID))
+        let backup = try Data(contentsOf: store.backupURL(for: gameID))
+        writer.failWrites(to: store.url(for: gameID))
+
+        #expect(throws: SaveError.self) { try store.autosave(world(atTick: 15), gameID: gameID) }
+        #expect(try Data(contentsOf: store.url(for: gameID)) == save)
+        #expect(try Data(contentsOf: store.backupURL(for: gameID)) == backup)
+    }
+
+    @Test("autosaving an unchanged tick again keeps the backup of the earlier one")
+    func duplicateWriteKeepsTheBackup() throws {
+        let store = tempStore()
+        let gameID = UUID()
+        let town = world(atTick: 10)
+        try store.autosave(world(atTick: 5), gameID: gameID)
+        try store.autosave(town, gameID: gameID)
+        try store.autosave(town, gameID: gameID)
+
+        #expect(try store.decode(Data(contentsOf: store.backupURL(for: gameID))).tickCount == 5)
+        #expect(try store.load(gameID: gameID) == town)
     }
 
     @Test("a snapshot taken earlier never replaces a later one of the same game, whichever is written first")

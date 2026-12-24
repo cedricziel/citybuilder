@@ -347,7 +347,7 @@ extension GameSession {
     /// one with the same title takes the place of the one waiting.
     /// A banner that goes stale at `expiringAt` (an order offer that lapses)
     /// is dropped if it is still waiting then.
-    private func show(expiringAt expiry: UInt64? = nil, _ banner: SessionBanner, isUrgent: Bool = false) {
+    func show(expiringAt expiry: UInt64? = nil, _ banner: SessionBanner, isUrgent: Bool = false) {
         guard bannerState?.banner != banner || !isBannerShowing, !bannerQueue.contains(where: { $0.banner == banner }) else { return }
         if isUrgent {
             bannerQueue.removeAll { $0.isUrgent && $0.banner.title == banner.title }

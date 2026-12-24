@@ -234,6 +234,11 @@ public final class TitleScreenViewModel {
         return nil
     }
 
+    /// With other towns saved, it points to them: Continue only offers the newest.
+    var loadFailureMessage: String {
+        GameText.string(offersSavedTowns ? "title.loadFailedOtherTowns" : "title.loadFailed")
+    }
+
     public func dismissLoadFailure() {
         loadFailure = nil
     }
@@ -284,18 +289,26 @@ public final class TitleScreenViewModel {
     func perform(_ action: ChapterAction, from session: GameSession) {
         switch action {
         case let .start(chapter):
+            guard saveBeforeLeaving(session) else { return }
             restart(chapter, like: session.world, culture: pickedCulture ?? session.world.culture)
         case .retry:
             if let chapter = session.currentChapter { restart(chapter, like: session.world, culture: session.world.culture) }
         case .backToChapters:
-            do {
-                if !session.world.isLost { try saveGame?(session) }
-            } catch {
-                session.noteSaveFailure(error)
-                return
-            }
+            guard saveBeforeLeaving(session) else { return }
             returnToTitle()
             campaignsRequested()
+        }
+    }
+
+    /// Saves a game a card is about to leave; a lost town keeps its last live
+    /// save. On failure the game stays open and says why.
+    private func saveBeforeLeaving(_ session: GameSession) -> Bool {
+        do {
+            if !session.world.isLost { try saveGame?(session) }
+            return true
+        } catch {
+            session.noteSaveFailure(error)
+            return false
         }
     }
 

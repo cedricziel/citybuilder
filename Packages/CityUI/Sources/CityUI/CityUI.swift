@@ -164,6 +164,7 @@ public final class GameSession {
     public var onPlayStep: (@MainActor () -> Void)?
     public var onSeasonChange: (@MainActor () -> Void)?
     public var lastAutosave: Date?
+    var autosaveFailureAnnounced: Date?
 
     /// Ticks per timer firing. Session state, never saved.
     public var speed: GameSpeed = .normal

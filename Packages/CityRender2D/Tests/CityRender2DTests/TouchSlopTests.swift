@@ -33,6 +33,8 @@ private final class Harness {
     private let first = Finger()
     private let second = Finger()
     private let start: CGPoint
+    /// The fingers on the map, so a landing finger knows whether it is alone, as UIKit reports it.
+    private var onMap: Set<ObjectIdentifier> = []
 
     static let startTile = TileCoordinate(x: 2, y: 3)
 
@@ -55,7 +57,16 @@ private final class Harness {
 
     func down(second isSecond: Bool = false, at dx: CGFloat = 0) {
         let finger = isSecond ? second : first
-        scene.touchBegan(finger.id, at: location(dx), inView: view(dx), isOnlyTouch: !isSecond)
+        scene.touchBegan(finger.id, at: location(dx), inView: view(dx), isOnlyTouch: onMap.isEmpty)
+        onMap.insert(finger.id)
+    }
+
+    /// Both fingers land in one event, so neither is alone.
+    func downTogether() {
+        for finger in [first, second] {
+            scene.touchBegan(finger.id, at: location(0), inView: view(0), isOnlyTouch: false)
+            onMap.insert(finger.id)
+        }
     }
 
     func move(second isSecond: Bool = false, to dx: CGFloat) {
@@ -63,11 +74,16 @@ private final class Harness {
     }
 
     func up(second isSecond: Bool = false, at dx: CGFloat = 0) {
-        scene.touchEnded((isSecond ? second : first).id, at: location(dx), inView: view(dx))
+        let finger = isSecond ? second : first
+        scene.touchEnded(finger.id, at: location(dx), inView: view(dx))
+        onMap.remove(finger.id)
     }
 
-    func cancel() {
-        scene.touchCancelled(first.id)
+    /// The system takes a finger, as when a pinch or pan is recognised.
+    func cancel(second isSecond: Bool = false) {
+        let finger = isSecond ? second : first
+        scene.touchCancelled(finger.id)
+        onMap.remove(finger.id)
     }
 
     var taps: [TileCoordinate] {
@@ -122,18 +138,90 @@ func releasePastSlopWithoutMovementIsNotATap() {
     #expect(harness.taps.isEmpty)
 }
 
-@Test("a second finger voids the touch, whichever finger lifts first", arguments: [true, false])
+/// What the fingers do once both are down; each ends with the map clear.
+private enum AfterTheSecondFinger: CaseIterable {
+    case secondLiftsFirst, firstLiftsFirst, firstMovesOnAlone, firstLandsAgain, secondLandsAgain, bothAreTaken
+
+    @MainActor
+    func play(on harness: Harness, from dx: CGFloat) {
+        switch self {
+        case .secondLiftsFirst:
+            harness.up(second: true, at: 60)
+            harness.up(at: dx)
+        case .firstLiftsFirst:
+            harness.up(at: dx)
+            harness.up(second: true, at: 60)
+        case .firstMovesOnAlone:
+            harness.up(second: true, at: 60)
+            harness.move(to: dx + 40)
+            harness.up(at: dx + 40)
+        case .firstLandsAgain:
+            harness.up(at: dx)
+            harness.down(at: dx)
+            harness.up(second: true, at: 60)
+            harness.up(at: dx)
+        case .secondLandsAgain:
+            harness.up(second: true, at: 60)
+            harness.down(second: true, at: 60)
+            harness.up(second: true, at: 60)
+            harness.up(at: dx)
+        case .bothAreTaken:
+            harness.cancel()
+            harness.cancel(second: true)
+        }
+    }
+}
+
+/// Distances are multiples of the slop, so the rule is tested whatever it is set to.
+@Test(
+    "a second finger rules out a tap until every finger has lifted",
+    arguments: [0, 0.3, 0.99, 3] as [CGFloat],
+    AfterTheSecondFinger.allCases
+)
 @MainActor
-func secondFingerVoidsTheTouch(secondLiftsFirst: Bool) {
+private func secondFingerRulesOutATap(slops: CGFloat, then ending: AfterTheSecondFinger) {
+    let moved = slops * IsoWorldScene.touchSlop
     let harness = Harness()
     harness.down()
-    harness.move(to: 3)
+    harness.move(to: moved)
     harness.down(second: true, at: 60)
-    harness.move(to: 60)
+    let painted = harness.painted
     harness.move(second: true, to: 90)
-    harness.up(second: secondLiftsFirst, at: 60)
-    harness.up(second: !secondLiftsFirst, at: 60)
+    ending.play(on: harness, from: moved)
+    #expect(harness.taps.isEmpty)
+    #expect(harness.painted == painted)
+
+    harness.down()
+    harness.up()
+    #expect(harness.taps == [Harness.startTile], "the next gesture taps again")
+}
+
+@Test("fingers that land together never tap", arguments: [true, false])
+@MainActor
+func fingersLandingTogetherNeverTap(secondLiftsFirst: Bool) {
+    let harness = Harness()
+    harness.downTogether()
+    harness.up(second: secondLiftsFirst)
+    harness.up(second: !secondLiftsFirst)
     #expect(harness.intents.isEmpty)
+}
+
+@Test(
+    "the end of a pan never taps",
+    arguments: [1, 1.2, 8] as [CGFloat], [true, false]
+)
+@MainActor
+func endOfAPanNeverTaps(slops: CGFloat, systemTakesTheTouch: Bool) {
+    let harness = Harness()
+    harness.down()
+    harness.move(to: slops * IsoWorldScene.touchSlop)
+    harness.move(to: 0)
+    if systemTakesTheTouch {
+        harness.cancel()
+    } else {
+        harness.up()
+    }
+    #expect(harness.taps.isEmpty)
 }
 
 @Test("a second finger stops a drag that had begun")

@@ -48,7 +48,7 @@ A save from a newer version is not damaged. It never falls back, and its row say
 
 ### D5. A failed save on the way out is shown
 
-Quit to Title ignores a failed save today. It will ask: "The town couldn't be saved. Quit anyway and lose the time since the last save?" with Stay as the default. This replaces the old rule that a failed save never blocks quitting, which made sense only while failure was harmless.
+Quit to Title ignores a failed save today. It will ask: "The town couldn't be saved. Quit anyway and lose your unsaved progress?" with Stay as the default. This replaces the old rule that a failed save never blocks quitting, which made sense only while failure was harmless.
 
 ### D6. Names and origins live beside the save
 

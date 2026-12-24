@@ -225,3 +225,34 @@ func baseAgesKeepTheirPicture() {
     let ages: [Age] = [.antiquity, .medieval, .renaissance, .industrial, .modern]
     #expect(ages.map(SavedTownsModel.picture(for:)) == [.vineyard, .house, .guildHall, .smelter, .monument])
 }
+
+@MainActor
+@Test("an unreadable newest save points Continue to Your Towns")
+func unreadableNewestSavePointsToSavedTowns() {
+    let shelf = TownShelf()
+    shelf.save(World.newGame(), gameID: UUID())
+    let newest = UUID()
+    shelf.save(World.newGame(), gameID: newest)
+    shelf.worlds[newest] = nil
+    let viewModel = title(shelf)
+
+    viewModel.continueRequested()
+
+    #expect(viewModel.loadFailure != nil && viewModel.offersSavedTowns)
+    #expect(viewModel.loadFailureMessage == GameText.string("title.loadFailedOtherTowns"))
+}
+
+@MainActor
+@Test("with no other town, a failed Continue points to a new game")
+func unreadableOnlySaveDoesNotPointToSavedTowns() {
+    let shelf = TownShelf()
+    let only = UUID()
+    shelf.save(World.newGame(), gameID: only)
+    shelf.worlds[only] = nil
+    let viewModel = title(shelf)
+
+    viewModel.continueRequested()
+
+    #expect(viewModel.loadFailure != nil && !viewModel.offersSavedTowns)
+    #expect(viewModel.loadFailureMessage == GameText.string("title.loadFailed"))
+}

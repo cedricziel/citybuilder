@@ -263,3 +263,30 @@ func backToChaptersKeepsTheGameOpenWhenSaveFails() throws {
     #expect(session.banner?.title == "Couldn't save")
     #expect(session.banner?.description.contains("disk full") == true)
 }
+
+@MainActor
+@Test("next chapter keeps the won town open when its save fails")
+func nextChapterKeepsTheGameOpenWhenSaveFails() throws {
+    let (title, session) = try chapterSession()
+    title.saveGame = { _ in throw SaveFailed() }
+    let next = try #require(title.campaignProgress.chapter("c2"))
+
+    session.perform(.start(next))
+
+    #expect(title.committedSession === session)
+    #expect(session.banner?.title == "Couldn't save")
+}
+
+@MainActor
+@Test("next chapter saves the won town before it leaves")
+func nextChapterSavesFirst() throws {
+    let (title, session) = try chapterSession()
+    var saved: [UUID] = []
+    title.saveGame = { saved.append($0.instanceID) }
+    let next = try #require(title.campaignProgress.chapter("c2"))
+
+    session.perform(.start(next))
+
+    #expect(saved == [session.instanceID])
+    #expect(title.committedSession !== session)
+}

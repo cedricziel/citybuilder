@@ -601,6 +601,24 @@
         }
       }
     },
+    "banner.autosaveFailed.unsavedText" : {
+      "comment" : "Banner text when an autosave failed and the town has no save yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Stadt ist noch nicht gespeichert. Speichere im Pausenmenü."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This town isn't saved yet. Save from the pause menu."
+          }
+        }
+      }
+    },
     "banner.bankrupt.text" : {
       "comment" : "Game-over banner text.",
       "extractionState" : "manual",
@@ -7531,6 +7549,24 @@
         }
       }
     },
+    "pause.quitAnyway" : {
+      "comment" : "Button that leaves for the title after a failed save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem verlassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Anyway"
+          }
+        }
+      }
+    },
     "pause.quitPrompt" : {
       "comment" : "Quit confirmation title.",
       "extractionState" : "manual",
@@ -7675,6 +7711,24 @@
         }
       }
     },
+    "pause.stay" : {
+      "comment" : "Button that stays in the game after a failed save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleiben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay"
+          }
+        }
+      }
+    },
     "pause.title" : {
       "comment" : "Pause menu heading.",
       "extractionState" : "manual",
@@ -7689,6 +7743,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Game Paused"
+          }
+        }
+      }
+    },
+    "pause.unsavedPrompt" : {
+      "comment" : "Question when Quit to Title could not save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem verlassen und den ungespeicherten Fortschritt verlieren?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit anyway and lose your unsaved progress?"
+          }
+        }
+      }
+    },
+    "pause.unsavedTitle" : {
+      "comment" : "Title of the question when Quit to Title could not save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stadt ließ sich nicht speichern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The town couldn't be saved"
           }
         }
       }
@@ -11372,13 +11462,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Datei ist vielleicht beschädigt oder stammt aus einer älteren Version des Spiels. Du kannst trotzdem ein neues Spiel beginnen."
+            "value" : "Die Datei ist vielleicht beschädigt oder stammt aus einer neueren Version des Spiels. Du kannst trotzdem ein neues Spiel beginnen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The file may be damaged or from an older version of the game. You can still start a new game."
+            "value" : "The file may be damaged or from a newer version of the game. You can still start a new game."
+          }
+        }
+      }
+    },
+    "title.loadFailedOtherTowns" : {
+      "comment" : "Message when Continue could not load and there are other saved towns.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei ist vielleicht beschädigt oder stammt aus einer neueren Version des Spiels. Deine anderen Städte findest du unter „Deine Städte“."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file may be damaged or from a newer version of the game. Your other towns are in Your Towns."
           }
         }
       }

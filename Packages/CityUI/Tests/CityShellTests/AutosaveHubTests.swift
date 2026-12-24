@@ -270,3 +270,73 @@ struct AutosaveHubTests {
         #expect(try app.savedTick(town.gameID) == 30)
     }
 }
+
+/// Autosaves that fail as on a full disk: the save folder refuses new files.
+@MainActor
+@Suite("App shell saves on a full disk")
+struct FailedAutosaveTests {
+    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent("full-\(UUID().uuidString)")
+
+    private func setPermissions(_ permissions: Int) throws {
+        try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: directory.path)
+    }
+
+    private func bannerAfterFailedAutosave(savedBefore: Bool) throws -> SessionBanner? {
+        let app = App(directory)
+        let town = try newGame(app.title(), seed: 0)
+        play(town, ticks: 30)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        if savedBefore {
+            try app.hub.save(town)
+            play(town, ticks: 1)
+        }
+        try setPermissions(0o500)
+        defer { try? setPermissions(0o755) }
+        app.hub.appLeftForeground()
+        town.step()
+        return town.banner
+    }
+
+    @Test("after a save that works, the next failed autosave is announced again", arguments: [true, false])
+    func announcedAgain(savedByHand: Bool) throws {
+        let app = App(directory)
+        let town = try newGame(app.title(), seed: 0)
+        play(town, ticks: 30)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let title = GameText.string("banner.autosaveFailed.title")
+        // Saved already, so both failures say the same thing.
+        try app.hub.save(town)
+        play(town, ticks: 1)
+
+        func failedAutosaveAnnounces() throws -> Bool {
+            try setPermissions(0o500)
+            defer { try? setPermissions(0o755) }
+            app.hub.appLeftForeground()
+            town.step()
+            return town.banner?.title == title
+        }
+        #expect(try failedAutosaveAnnounces())
+        play(town, ticks: 200)
+        if savedByHand {
+            try app.hub.save(town)
+        } else {
+            app.hub.appLeftForeground()
+        }
+        play(town, ticks: 1)
+        #expect(town.banner?.title != title)
+        #expect(try failedAutosaveAnnounces())
+    }
+
+    @Test("a failed first autosave doesn't claim a save that isn't there")
+    func neverSaved() throws {
+        let banner = try #require(try bannerAfterFailedAutosave(savedBefore: false))
+        #expect(banner.title == GameText.string("banner.autosaveFailed.title"))
+        #expect(banner.description == GameText.string("banner.autosaveFailed.unsavedText"))
+    }
+
+    @Test("a failed autosave of a saved town says the last save is safe")
+    func saved() throws {
+        let banner = try #require(try bannerAfterFailedAutosave(savedBefore: true))
+        #expect(banner.description == GameText.string("banner.autosaveFailed.text"))
+    }
+}

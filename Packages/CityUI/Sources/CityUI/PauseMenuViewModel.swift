@@ -88,6 +88,8 @@ public final class PauseMenuViewModel {
     public private(set) var statusMessage: String?
     /// True while the Quit row's save-or-discard prompt is showing.
     public var isConfirmingQuit = false
+    /// True while Quit to Title asks, after a failed save.
+    public var isConfirmingUnsavedQuit = false
 
     private let platform: PauseMenuPlatform
     private let onSaveGame: () throws -> Void
@@ -158,14 +160,25 @@ public final class PauseMenuViewModel {
         case .settings:
             onSettings()
         case .quitToTitle:
-            // Best-effort silent auto-save first; failures are logged
-            // but never block the title transition. Spec D7. A lost town
-            // keeps its last live save.
-            if !session.world.isLost { try? onSaveGame() }
+            // Saved silently first. A lost town keeps its last live save.
+            if !session.world.isLost {
+                do {
+                    try onSaveGame()
+                } catch {
+                    isConfirmingUnsavedQuit = true
+                    return
+                }
+            }
             onQuitToTitle?()
         case .quit:
             isConfirmingQuit = true
         }
+    }
+
+    /// "Quit Anyway" after a failed save. Ending the game tries it once more.
+    public func quitUnsaved() {
+        isConfirmingUnsavedQuit = false
+        onQuitToTitle?()
     }
 
     /// Answer the Quit prompt. A failed save keeps the game open and
