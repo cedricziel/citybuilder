@@ -1,5 +1,6 @@
 import CoreGraphics
 import SpriteKit
+import Synchronization
 
 /// One season's look strip before it is drawn: the sprite in each cell and round it, and each of
 /// those sprites' textures once.
@@ -44,5 +45,65 @@ struct GroundLookStripPlan: @unchecked Sendable {
             }
         }
         return context.makeImage()
+    }
+}
+
+/// The look strips drawn so far, and the one being drawn ahead off the main thread.
+@MainActor
+final class GroundLookStrips {
+    typealias Read = @Sendable (SKTexture) -> CGImage
+
+    /// The game's strips, by the sprite names they show: the atlas never changes while the app runs.
+    static let shared = GroundLookStrips()
+
+    private var drawn: [String: SKTexture] = [:]
+    /// The strip on its way, one at a time.
+    private(set) var preparation: Task<Void, Never>?
+    private let read: Read
+
+    init(read: @escaping Read = GroundLookStrips.copy) {
+        self.read = read
+    }
+
+    private nonisolated static let copying = Mutex(())
+
+    /// Copies a texture back from the GPU, one at a time: a season that arrives early wants the
+    /// images its preparation is still reading.
+    nonisolated static func copy(_ texture: SKTexture) -> CGImage {
+        copying.withLock { _ in texture.cgImage() }
+    }
+
+    func contains(_ key: String) -> Bool {
+        drawn[key] != nil
+    }
+
+    /// The strip cached under `key`, or else `plan`'s, drawn here and now.
+    func strip(for key: String, plan: () -> GroundLookStripPlan) -> SKTexture {
+        drawn[key] ?? keep(plan().draw(read: read), as: key)
+    }
+
+    /// Draws `plan` off the main thread, unless it is drawn or another strip is on its way.
+    func prepare(_ plan: GroundLookStripPlan) {
+        guard preparation == nil, !contains(plan.key) else { return }
+        preparation = Task.detached(priority: .utility) { [weak self, read] in
+            let image = plan.draw(read: read)
+            await self?.finishPreparation(image, as: plan.key)
+        }
+    }
+
+    private func finishPreparation(_ image: CGImage?, as key: String) {
+        preparation = nil
+        // The season may have arrived first: the strip drawn for it stays.
+        if !contains(key) {
+            _ = keep(image, as: key)
+        }
+    }
+
+    private func keep(_ image: CGImage?, as key: String) -> SKTexture {
+        guard let image else { return SKTexture() }
+        let texture = SKTexture(cgImage: image)
+        texture.filteringMode = .linear
+        drawn[key] = texture
+        return texture
     }
 }

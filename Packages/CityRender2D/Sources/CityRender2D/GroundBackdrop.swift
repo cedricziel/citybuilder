@@ -104,6 +104,7 @@ extension IsoWorldScene {
 
     /// Redraws the looks for a new season.
     func refreshGroundBackdropLooks() {
+        groundLooksSettling = nil
         groundBackdropNode?.shader?.uniformNamed("u_looks")?.textureValue = groundLookStrip(season: appliedSeason)
     }
 
@@ -142,17 +143,8 @@ extension IsoWorldScene {
     /// meets the neighbours a tile has in the world, never a transparent corner. A look that does not
     /// animate repeats its sprite in every column.
     func groundLookStrip(season: Season) -> SKTexture {
-        let key = lookStripKey(season: season)
-        if let hit = Self.lookStripCache[key] { return hit }
-        guard let image = lookStripPlan(season: season).draw(read: { $0.cgImage() }) else { return SKTexture() }
-        let strip = SKTexture(cgImage: image)
-        strip.filteringMode = .linear
-        Self.lookStripCache[key] = strip
-        return strip
+        lookStrips.strip(for: lookStripKey(season: season)) { lookStripPlan(season: season) }
     }
-
-    /// Strips already drawn, by the sprite names they show: the atlas never changes while the app runs.
-    private static var lookStripCache: [String: SKTexture] = [:]
 
     /// The sprite names `season`'s strip shows: seasons that look alike share a strip.
     private func lookStripKey(season: Season) -> String {
@@ -182,6 +174,27 @@ extension IsoWorldScene {
             }
         }
         return GroundLookStripPlan(key: lookStripKey(season: season), cells: cells, textures: textures)
+    }
+
+    /// How long a look is on screen before the next one is drawn ahead, so that drawing never
+    /// competes with a town opening.
+    static let groundLookSettleTime: TimeInterval = 3
+
+    /// Once the town has settled, has the next season whose look differs drawn off the main thread,
+    /// so its change finds the strip ready.
+    func prepareNextGroundLooks(now: TimeInterval) {
+        guard groundBackdropNode != nil, groundLooksPreparedAfter != appliedSeason, lookStrips.preparation == nil else { return }
+        let since = groundLooksSettling ?? now
+        groundLooksSettling = since
+        guard now - since >= Self.groundLookSettleTime else { return }
+        groundLooksPreparedAfter = appliedSeason
+        let shown = lookStripKey(season: appliedSeason)
+        let seasons = Season.allCases
+        let later = (1 ..< seasons.count).map { seasons[(appliedSeason.rawValue + $0) % seasons.count] }
+        guard let next = later.first(where: { lookStripKey(season: $0) != shown }),
+              !lookStrips.contains(lookStripKey(season: next))
+        else { return }
+        lookStrips.prepare(lookStripPlan(season: next))
     }
 
     /// The sprite the backdrop shows on `coord`, nil where the tile keeps its own sprite.
