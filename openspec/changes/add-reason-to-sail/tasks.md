@@ -41,11 +41,11 @@ New: `IslandGame.swift`. Changed: `World.swift`, `World+Fixture.swift`, `World+P
 
 Changed: `World+StartSites.swift`, `World+Fixture.swift`, `packs/core.yaml`.
 
-- [ ] 2.1 Tests-first: translate every scenario of "Home town near the coast", "What an island game starts with" and "Start placement independent of difficulty" into failing tests, over seeds 0 to 49. Keep each under 10 seconds. Verify: they fail.
-- [ ] 2.2 Implement to green: the near tiles of all port sites in one search, and the coast target and filter for the home island (design D3).
-- [ ] 2.3 Implement to green: Seafaring, the ship and the colony's stock, with the amounts as content. A flood fill over water from the colony's coast finds the ship's tile.
-- [ ] 2.4 Refactor under a green bar. Verify: "Every start is fair across seeds" and the starter mine site tests pass for island games too, and 1.1 is still green.
-- [ ] 2.5 Verify with `-uiTestIslandGame`: on an iPhone in portrait the camera opens on the town. Say in the PR whether the sea and the ship are in view.
+- [x] 2.1 Tests-first: translate every scenario of "Home town near the coast", "What an island game starts with" and "Start placement independent of difficulty" into failing tests, over seeds 0 to 49. Keep each under 10 seconds. Verify: they fail.
+- [x] 2.2 Implement to green: the free port sites, and the coast target and filter for the home island (design D3).
+- [x] 2.3 Implement to green: Seafaring, the ship and the colony's stock, with the amounts as content. A flood fill over water from the colony's coast finds the ship's tile.
+- [x] 2.4 Refactor under a green bar. Verify: "Every start is fair across seeds" and the starter mine site tests pass for island games too, and 1.1 is still green.
+- [x] 2.5 Verify with `-uiTestIslandGame`: on an iPhone in portrait the camera opens on the town. Say in the PR whether the sea and the ship are in view.
 
 ## 3. PR 3 — Sea paths and home routes (about 450 lines)
 
@@ -64,27 +64,29 @@ New: `SeaPath.swift`, `World+HomeRoutes.swift`. Changed: `Command.swift`, `World
 
 Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `pad-port`. Works in every archipelago game, old saves included.
 
-- [ ] 4.1 Tests-first: translate every scenario of "Bring home from a port", "A port shows and stops its home route", "A port leads past what stands in the way", "Show me lands where a port can stand" and "A new home route is announced" into failing tests. Verify: they fail.
-- [ ] 4.2 Implement to green: the callout's model from `homeOffer(from:)`: what sails, Stop, the main button, other goods, and what stands in the way in plain text.
+- [x] 4.1 Tests-first: translate every scenario of "Bring home from a port", "A port shows and stops its home route", "A port leads past what stands in the way", "Show me lands where a port can stand" and "A new home route is announced" into failing tests. Verify: they fail.
+- [x] 4.2 Implement to green: the callout's model from `homeOffer(from:)`: what sails, Stop, the main button, other goods, and what stands in the way in plain text.
 - [x] 4.3 Implement to green: the site a "Show me" leads to, as a pure query in CityCore, for a port and a shipyard. With it, all else the callout and its banner ask CityCore: what sails already, what the only ship is busy with, the time to the first load, and a command that takes one good off again.
-- [ ] 4.4 Implement to green: the banner with the seconds to the first load, Follow ship and Undo. Following stops at the first touch, pinch or key.
-- [ ] 4.5 Strings in English and German; `make l10n-check` passes.
-- [ ] 4.6 `design/web`: `Inspector` gets the port's states, new `RouteBanner`, both with previews. Verify: `npm run typecheck` and `npm run build` pass.
-- [ ] 4.7 Verify at all four sizes, on an iPad and on the Mac: it matches the boards, buttons are at least 44 points tall, and VoiceOver reads the good, the amount and the island. Count the taps in the PR: 2 to start, 2 to stop.
+- [x] 4.4 Implement to green: the banner with the seconds to the first load, Follow ship and Undo. Following stops at the first touch, pinch or key.
+- [x] 4.5 Strings in English and German; `make l10n-check` passes.
+- [x] 4.6 `design/web`: `Inspector` gets the port's states, new `RouteBanner`, both with previews. Verify: `npm run typecheck` and `npm run build` pass.
+- [x] 4.7 Verify at all four sizes, on an iPad and on the Mac: it matches the boards, buttons are at least 44 points tall, and VoiceOver reads the good, the amount and the island. Count the taps in the PR: 2 to start, 2 to stop.
 
 ## 5. PR 5 — The question, the steps and the thanks (about 450 lines)
 
-Boards: `p1-ask`, `p1-steps`, `p1-order`, `p1-beer`, `l-ask`, `s-ask`. If it passes 500 lines, 5.4 becomes its own PR. The wish row of the list comes with section 6.
+Boards: `p1-ask`, `p1-steps`, `p1-order`, `p1-beer`, `p1-idle`, `l-ask`, `s-ask`. If it passes 500 lines, 5.4 becomes its own PR. The wish row of the list comes with section 6. Read `section-5-brief.md` first: what feeds which view, the words in both languages, and how to test each.
 
 - [ ] 5.1 Tests-first: translate every scenario of "A house asks for the luxury" except "Not now leaves a way back", of "Sailing steps" except "A closed card comes back", and of "The first merchants after sailing" and "A ship that waits too long" except its last, into failing tests. Verify: they fail.
 - [x] 5.2 Implement to green: the pure query for the wish, and the record in the save of what the player was asked and told.
 - [ ] 5.3 Implement to green: the question's banner with its two buttons, and the idle ship's banner. Until section 6 the latter opens the Routes sheet.
-- [ ] 5.4 Implement to green: the sailing steps in the First steps card's view and place. Each step reads the world by itself, so the order does not matter.
+- [ ] 5.4 Implement to green: the sailing steps in the First steps card's view and place. Each step reads the world by itself, so the order does not matter. CityCore's part, `World.sailingSteps`, is done.
 - [ ] 5.5 Implement to green: the banner for the first merchants after sailing.
 - [ ] 5.6 Strings in both languages. `design/web`: new `SailingSteps`; change `SessionBanner` if it gains buttons. Verify: as in 4.5 and 4.6.
 - [ ] 5.7 Verify in the simulator: "Not now" is followed by a whole game year without another question.
 
 ## 6. PR 6 — "Ships & islands" (about 350 lines)
+
+What feeds what, the words in both languages and how to test it: `section-6-brief.md`.
 
 Boards: `p1-list`, `p1-lrun`, `l-list`, `s-list`.
 

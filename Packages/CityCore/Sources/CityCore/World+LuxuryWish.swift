@@ -12,10 +12,8 @@ public extension World {
     /// The wish from the tick a house asks until a ship lands the luxury or
     /// its crop at home; nil in every other game.
     var luxuryWish: LuxuryWish? {
-        guard let islandGame, islandGame.luxuryFrom == nil, let start = islandGame.askedFrom,
-              let island = island(toGrow: culture.luxuryChain.garden, from: start)
-        else { return nil }
-        return LuxuryWish(chain: culture.luxuryChain, islandID: island.id)
+        guard let islandGame, islandGame.luxuryFrom == nil, islandGame.askedFrom != nil, let luxuryIslandID else { return nil }
+        return LuxuryWish(chain: culture.luxuryChain, islandID: luxuryIslandID)
     }
 
     /// Whether a ship sails a route that lands the luxury or its crop at home.
@@ -24,17 +22,30 @@ public extension World {
         let home = homeIslandID(in: map)
         return ships.values.contains { ship in
             guard ship.owner == .player, let route = ship.routeID.flatMap({ routes[$0] }), !route.state.isBroken else { return false }
-            return route.manifest.contains { port, actions in
-                guard let port = buildings[port], port.owner == .player else { return false }
-                return islandFor(building: port, tileToIsland: map) == home && actions.contains { action in
-                    if case let .unloadUpTo(good, _) = action { isLuxury(good) } else { false }
+            var loaded: Set<Good> = [], landed: Set<Good> = []
+            for (id, actions) in route.manifest {
+                let port = buildings[id]
+                let isHome = port?.owner == .player && port.flatMap { islandFor(building: $0, tileToIsland: map) } == home
+                for action in actions {
+                    switch action {
+                    case let .loadUpTo(good, _): if !isHome { loaded.insert(good) }
+                    case let .unloadUpTo(good, _): if isHome { landed.insert(good) }
+                    }
                 }
             }
+            return loaded.intersection(landed).contains(where: isLuxury)
         }
     }
 }
 
 extension World {
+    /// The island where the luxury's crop grows for a house of the island
+    /// that asked, or of the home island before one asked.
+    var luxuryIslandID: IslandID? {
+        guard let islandGame, let start = islandGame.askedFrom ?? homeIslandID(in: tileToIslandMap()) else { return nil }
+        return island(toGrow: culture.luxuryChain.garden, from: start)?.id
+    }
+
     private func isLuxury(_ good: Good) -> Bool {
         good == culture.luxuryChain.raw || good == culture.luxuryChain.good
     }
@@ -63,15 +74,16 @@ extension World {
     }
 
     /// Notes the island the first luxury or crop came home from: where the
-    /// ship's route loads it, else the colony.
+    /// ship's route loads it, away from home. Other cargo may come from
+    /// anywhere, beer that left home among it, so it counts for nothing.
     mutating func noteLuxuryLanding(_ good: Good, ship: Ship, map: [TileCoordinate: IslandID]) {
         guard isIslandGame, islandGame?.luxuryFrom == nil, isLuxury(good) else { return }
         let loadedAt = (ship.routeID.flatMap { routes[$0] }?.manifest ?? [:]).filter { _, actions in
             actions.contains { if case .loadUpTo(good, _) = $0 { true } else { false } }
         }
+        let home = homeIslandID(in: map)
         let origins = loadedAt.keys.compactMap { buildings[$0] }.compactMap { islandFor(building: $0, tileToIsland: map) }
-        let from = origins.min() ?? colonyIslandID
-        islandGame?.luxuryFrom = from
+        islandGame?.luxuryFrom = origins.filter { $0 != home }.min()
     }
 
     /// Speaks up once, at the end of the third year, for a ship no route has

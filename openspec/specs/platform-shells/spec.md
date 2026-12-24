@@ -624,7 +624,7 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 
 ### Requirement: Top bar on iPad and Mac
 
-On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge, and only then shrink: the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus, the menus SHALL take a second row. Nothing in the bar may leave the screen.
+On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole: the row shows as many as fit beside it, in their usual order, More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. Only then SHALL the pill shrink. On an iPad the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol; on a Mac the pill closes up, the date keeps its words, the island name shortens, then the caption gives way. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
 
 #### Scenario: The orders entry stays on one line
 - **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
@@ -633,6 +633,18 @@ On an iPad and on a Mac the menu buttons MUST keep their natural width, with the
 #### Scenario: The Mac orders entry stays on one line
 - **WHEN** a Mac window 900, 1200 or 1440 points wide shows the orders entry, in German or English, with $999,800 and a long island name
 - **THEN** the top bar is one row high and no wider than the window
+
+#### Scenario: A narrow Mac window keeps the whole date
+- **WHEN** a Mac window 900, 1200 or 1440 points wide shows $1,000,287 and the orders entry, in German or English
+- **THEN** the date's words show whole, and the island name shortens if anything must
+
+#### Scenario: An iPad in portrait keeps season and year
+- **WHEN** an iPad 744 or 834 points wide shows the date, money, population and the island name, in German or English
+- **THEN** the pill shows all of them whole in one row, and More lists the menus that do not fit
+
+#### Scenario: Only as many menus fold as the width demands
+- **WHEN** an iPad in landscape has room for every menu beside the whole pill
+- **THEN** every menu has its own button and there is no More
 
 #### Scenario: A full pill keeps the population figure
 - **WHEN** an iPad mini in portrait has no room for the population's caption
@@ -677,6 +689,38 @@ The speed control SHALL offer 1×, 2× and 3× game speed next to the pause butt
 #### Scenario: Choosing a speed resumes
 - **WHEN** the game is paused and the player chooses 3×
 - **THEN** the speed is 3× and the game is no longer paused
+
+### Requirement: Performance reading
+
+On iOS, Settings SHALL offer a "Show performance" switch, off by default. While it is on, the HUD SHALL show the average and longest time between frames and the number of frames over 34 ms, all over the last 10 seconds, and the last tick's time. The reading MUST take no touches. It MUST NOT cut a number off: in a narrow column its lines wrap.
+
+#### Scenario: The reading covers the last ten seconds
+- **WHEN** a 500 ms frame was drawn more than 10 seconds ago and every frame since took 10 ms
+- **THEN** the longest frame reads 10 ms and no frame counts as over 34 ms
+
+#### Scenario: A narrow column wraps the reading
+- **WHEN** the reading stands beside an open First steps card on an iPhone SE
+- **THEN** its lines wrap and no number is cut off
+
+### Requirement: Test town
+
+In Debug and TestFlight builds on iOS, the performance tab of the title screen's Settings SHALL offer "Open test town", with a note that it opens a big town for a speed test and that nothing in it is saved. When the App Store can't say which kind of build this is, the button MUST stay hidden. It SHALL open a bundled archipelago town with at least 100 player buildings, rival towns and four years played, read through the same migration and integrity checks as a save. It SHALL open with the camera on the densest built part of the town, at a zoom that fills an iPhone screen with buildings, and without the First steps guide. The town MUST NOT be written to a save, campaign progress or cloud storage, and its pause menu MUST NOT offer Save Game. The bundled town SHALL be under 1 MB and written by a checked-in generator (`make test-town`) that writes the same file from the same code.
+
+#### Scenario: The test town is offered in Debug and TestFlight builds only
+- **WHEN** a release build's App Store environment is production, or can't be read
+- **THEN** no test town is offered, and it is offered in the sandbox environment
+
+#### Scenario: The test town is a big archipelago town
+- **WHEN** the bundled town is loaded
+- **THEN** it is an archipelago sandbox with at least 100 player buildings, rival towns and four years played, and the file is under 1 MB
+
+#### Scenario: The test town opens on its buildings
+- **WHEN** the test town is opened on an iPhone 17 or an iPhone SE
+- **THEN** at least half of the player's buildings are in view, clear of the top row and the build controls, and no First steps guide shows
+
+#### Scenario: Opening, playing and leaving the test town writes nothing
+- **WHEN** a player with two saved towns opens the test town, plays past a season change, sends the app to the background and quits to the title
+- **THEN** no save file is written or removed, and Continue and Your Towns are as they were
 
 ### Requirement: A closed game stops ticking
 

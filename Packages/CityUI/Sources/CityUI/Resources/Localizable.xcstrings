@@ -145,6 +145,42 @@
         }
       }
     },
+    "a11y.homeBring" : {
+      "comment" : "%1$@ is the good, %2$@ the home island, %3$@ how many wait.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ nach %2$@ heimholen, %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring %1$@ home to %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "a11y.homeStop" : {
+      "comment" : "%1$@ are the goods, %2$@ the home island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ nach %2$@ nicht mehr bringen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop bringing %1$@ to %2$@"
+          }
+        }
+      }
+    },
     "a11y.increase" : {
       "comment" : "Stepper button; %@ is the value's name.",
       "extractionState" : "manual",
@@ -3037,6 +3073,48 @@
         }
       }
     },
+    "count.second" : {
+      "comment" : "A count of seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Sekunde"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Sekunden"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seconds"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "count.ship" : {
       "comment" : "A count of ships.",
       "extractionState" : "manual",
@@ -4548,6 +4626,24 @@
         }
       }
     },
+    "good.hops.one" : {
+      "comment" : "Name of one unit of the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hop"
+          }
+        }
+      }
+    },
     "good.planks.dative" : {
       "comment" : "The good after a German dative preposition, as in \"an Brettern\".",
       "extractionState" : "manual",
@@ -4778,6 +4874,354 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Travelling scholar"
+          }
+        }
+      }
+    },
+    "home.allBusy" : {
+      "comment" : "Port callout: every ship sails.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Schiffe sind beschäftigt. Eine Werft zu Hause baut dir ein weiteres."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All ships are busy. A shipyard at home builds you another one."
+          }
+        }
+      }
+    },
+    "home.bring" : {
+      "comment" : "Button; %@ is the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ heimholen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring %@ home"
+          }
+        }
+      }
+    },
+    "home.bringToo" : {
+      "comment" : "Button when goods already sail; %@ is the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch %@ heimholen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring %@ home too"
+          }
+        }
+      }
+    },
+    "home.busy" : {
+      "comment" : "%1$@ are the goods on the way, %2$@ the island they come from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schiff holt gerade %1$@ aus %2$@. Eine Werft zu Hause baut dir ein weiteres."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ship is busy with the %1$@ from %2$@. A shipyard at home builds you another one."
+          }
+        }
+      }
+    },
+    "home.heading" : {
+      "comment" : "Above the port's button; %@ is the home island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach %@ bringen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring home to %@"
+          }
+        }
+      }
+    },
+    "home.needsPort" : {
+      "comment" : "%@ is the home island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ braucht zuerst einen Hafen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ needs a port first."
+          }
+        }
+      }
+    },
+    "home.noSeaPath" : {
+      "comment" : "Port callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von hier führt kein Seeweg nach Hause."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No way by sea from here."
+          }
+        }
+      }
+    },
+    "home.noShip" : {
+      "comment" : "Port callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast noch kein Schiff."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no ship yet."
+          }
+        }
+      }
+    },
+    "home.otherGoods" : {
+      "comment" : "Button that lists the other goods.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Waren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other goods"
+          }
+        }
+      }
+    },
+    "home.place" : {
+      "comment" : "%@ is the island of a port away from home.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, deine Insel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, your island"
+          }
+        }
+      }
+    },
+    "home.sails.many" : {
+      "comment" : "%1$@ are goods taking a plural verb, %2$@ the home island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ segeln nach %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sail to %2$@"
+          }
+        }
+      }
+    },
+    "home.sails.one" : {
+      "comment" : "%1$@ is a good taking a singular verb, %2$@ the home island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ segelt nach %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sails to %2$@"
+          }
+        }
+      }
+    },
+    "home.ship" : {
+      "comment" : "%1$lld is the ship's number, %2$@ its cargo, such as 40 hops.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff %1$lld · %2$@ an Bord"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ship %1$lld · %2$@ on board"
+          }
+        }
+      }
+    },
+    "home.shipEmpty" : {
+      "comment" : "%lld is the ship's number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff %lld · nichts an Bord"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ship %lld · nothing on board"
+          }
+        }
+      }
+    },
+    "home.showMe" : {
+      "comment" : "Button: moves the camera to a free port site.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me"
+          }
+        }
+      }
+    },
+    "home.showShipyard" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platz für eine Werft zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me a place for a shipyard"
+          }
+        }
+      }
+    },
+    "home.stop" : {
+      "comment" : "Button: ends the home route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        }
+      }
+    },
+    "home.waiting" : {
+      "comment" : "Units of a good waiting at a port.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wartet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld warten"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld waiting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld waiting"
+                }
+              }
+            }
           }
         }
       }
@@ -8346,6 +8790,42 @@
         }
       }
     },
+    "perf.frames" : {
+      "comment" : "Performance reading: average and longest frame in milliseconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø %1$@ · max. %2$@ ms"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avg %1$@ · worst %2$@ ms"
+          }
+        }
+      }
+    },
+    "perf.slow" : {
+      "comment" : "Performance reading: frames over 34 ms, then the last simulation tick in milliseconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld über 34 ms · Takt %2$@ ms"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld over 34 ms · tick %2$@ ms"
+          }
+        }
+      }
+    },
     "placement.alreadyBuilt" : {
       "comment" : "%@ is the building.",
       "extractionState" : "manual",
@@ -10434,6 +10914,168 @@
         }
       }
     },
+    "routeBanner.eta" : {
+      "comment" : "%@ is a count of seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die erste Ladung ist in etwa %@ da."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First load home in about %@."
+          }
+        }
+      }
+    },
+    "routeBanner.failed.gone" : {
+      "comment" : "%@ is the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Hafen kann %@ gerade nicht nach Hause schicken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The port can't send %@ home now."
+          }
+        }
+      }
+    },
+    "routeBanner.failed.title" : {
+      "comment" : "Banner title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch segelt nichts"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing sails yet"
+          }
+        }
+      }
+    },
+    "routeBanner.follow" : {
+      "comment" : "Button: the camera follows the ship.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff folgen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow ship"
+          }
+        }
+      }
+    },
+    "routeBanner.stopHint" : {
+      "comment" : "Banner.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Stoppen tippst du auf den Hafen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To stop it, tap the port."
+          }
+        }
+      }
+    },
+    "routeBanner.text" : {
+      "comment" : "%1$@ is the good, %2$@ the island it comes from, %3$@ home.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schiff bringt %1$@ von %2$@ nach %3$@, immer wieder."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ship carries %1$@ from %2$@ to %3$@, again and again."
+          }
+        }
+      }
+    },
+    "routeBanner.title.many" : {
+      "comment" : "%@ is a good taking a plural verb.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sind unterwegs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ are on their way"
+          }
+        }
+      }
+    },
+    "routeBanner.title.one" : {
+      "comment" : "%@ is a good taking a singular verb.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist unterwegs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is on its way"
+          }
+        }
+      }
+    },
+    "routeBanner.undo" : {
+      "comment" : "Button: takes the new route back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgängig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        }
+      }
+    },
     "routes.active" : {
       "comment" : "Route state.",
       "extractionState" : "manual",
@@ -11150,6 +11792,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Credits"
+          }
+        }
+      }
+    },
+    "settings.openTestTown" : {
+      "comment" : "Button on the Performance tab, in test builds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teststadt öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open test town"
+          }
+        }
+      }
+    },
+    "settings.openTestTown.note" : {
+      "comment" : "Under the Open test town button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet eine große Stadt für einen Geschwindigkeitstest. Nichts darin wird gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a big town for a speed test. Nothing in it is saved."
+          }
+        }
+      }
+    },
+    "settings.performance" : {
+      "comment" : "Settings tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leistung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance"
+          }
+        }
+      }
+    },
+    "settings.showPerformance" : {
+      "comment" : "Switch in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leistung anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show performance"
+          }
+        }
+      }
+    },
+    "settings.showPerformance.note" : {
+      "comment" : "Under the Show performance switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild- und Taktzeiten über der Karte, zum Testen. Die Bilder werden über die letzten 10 Sekunden gezählt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frame and tick times over the map, for testing. Frames are counted over the last 10 seconds."
           }
         }
       }
@@ -12260,6 +12992,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Speed"
+          }
+        }
+      }
+    },
+    "stocks.all" : {
+      "comment" : "The iPhone's stocks panel: button listing every good. %lld is their number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Waren (%lld)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All goods (%lld)"
+          }
+        }
+      }
+    },
+    "stocks.onlyWhatMatters" : {
+      "comment" : "The iPhone's stocks panel: button back to the short list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur wichtige"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only what matters"
+          }
+        }
+      }
+    },
+    "stocks.title" : {
+      "comment" : "Title of the iPhone's stocks panel. %@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorräte %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stocks %@"
           }
         }
       }

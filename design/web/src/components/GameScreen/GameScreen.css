@@ -82,8 +82,8 @@
   min-height: 36px;
 }
 
-/* On an iPad the menus keep their width: the pill stays centred while it fits, then moves left, then
-   shrinks. A tight bar drops the date's words before the island name shortens. */
+/* On an iPad the menus keep their width: the pill stays centred while it fits, then moves left. The
+   menus fold into More to leave it whole; only then does it shrink. */
 .cb-game--pad .cb-game__top-side--end {
   min-width: max-content;
 }
@@ -120,10 +120,6 @@
 .cb-game--pad .cb-status-pill__island .cb-status-pill__value {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.cb-game--tight .cb-status-pill__date > span:last-child {
-  display: none;
 }
 
 /* Where even the smallest pill does not fit beside the menus, they take a second row. */
@@ -302,4 +298,17 @@
 .cb-game__sheet > .cb-sheet {
   max-height: 100%;
   width: min(540px, 100%);
+}
+
+/* The phone's stocks: as wide as the dock, or 372px at the bottom right beside the rail. */
+.cb-game__stocks {
+  pointer-events: auto;
+}
+
+.cb-game--dock .cb-game__stocks {
+  align-self: stretch;
+}
+
+.cb-game--rail .cb-game__stocks {
+  width: 372px;
 }

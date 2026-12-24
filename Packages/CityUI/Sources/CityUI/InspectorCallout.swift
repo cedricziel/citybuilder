@@ -20,6 +20,15 @@ public enum InspectorCalloutLayout {
         }
     }
 
+    /// A port that brings goods home holds two buttons side by side.
+    public static func portWidth(for idiom: HUDIdiom) -> CGFloat {
+        switch idiom {
+        case .tv: width(for: .tv)
+        case .phone: 300
+        case .pad, .mac: 350
+        }
+    }
+
     /// Gap from the building's edge: beside it in the rail layout, below it
     /// in the dock layout.
     public static let sideGap: CGFloat = 14
@@ -131,7 +140,7 @@ public enum InspectorCalloutLayout {
     /// `platform-shells` / Minimap layout, First-hour guide.
     public static func freeArea(
         size: CGSize, insets: EdgeInsets, layout: HUDLayout, showsMinimap: Bool, showsFirstSteps: Bool = false,
-        showsOrdersBoard: Bool = false, leadingChipsHeight: CGFloat = 0, panels: [CGRect] = []
+        showsOrdersBoard: Bool = false, leadingChipsHeight: CGFloat = 0, panels: [CGRect] = [], calloutWidth: CGFloat? = nil
     ) -> CGRect {
         // The open board collapses the first-steps card (`Order board layout`).
         let layout = showsOrdersBoard ? layout.withFirstStepsCollapsed : layout
@@ -166,7 +175,8 @@ public enum InspectorCalloutLayout {
             top = max(top, topBarBottom(topInset: insets.top, layout: layout) + leadingChipsHeight + MinimapLayout.gap)
         }
         let area = CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
-        return panels.reduce(area) { clear($0, of: $1, calloutWidth: width(for: layout.idiom)) }
+        let calloutWidth = calloutWidth ?? width(for: layout.idiom)
+        return panels.reduce(area) { clear($0, of: $1, calloutWidth: calloutWidth) }
     }
 
     /// The tallest part of `area` below, above or beside `panel` that still
@@ -195,27 +205,6 @@ public enum InspectorCalloutLayout {
     }
 }
 
-/// Spec: `platform-shells` / Inspector callout.
-public extension GameSession {
-    /// Inspector model derived from the current snapshot + selection.
-    var inspector: InspectorViewModel {
-        guard let selectedTile else { return InspectorViewModel(bullets: []) }
-        return InspectorViewModel.make(
-            from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
-        )
-    }
-
-    /// The callout's Demolish: demolishes the selected building, asking
-    /// first for a standing one, and clears the selection once it goes.
-    func demolishSelection() {
-        guard let tile = selectedTile else { return }
-        requestDemolish(at: tile)
-        if demolishRequest == nil {
-            selectedTile = nil
-        }
-    }
-}
-
 /// The inspector as a callout pinned next to the selected building.
 struct InspectorCalloutView<Actions: View>: View {
     let session: GameSession
@@ -231,6 +220,7 @@ struct InspectorCalloutView<Actions: View>: View {
     /// The scroll view's current height; the rest of `size` is the
     /// header, footer, spacing and padding.
     @State private var scrollHeight: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         // The safe area is read before it is ignored: inside, the insets
@@ -248,6 +238,7 @@ struct InspectorCalloutView<Actions: View>: View {
     private func fullScreen(insets: EdgeInsets) -> some View {
         // Full-screen coordinates, the same space the world view projects into.
         GeometryReader { proxy in
+            let port = session.portHomeSection
             let (anchor, half) = projection(viewSize: proxy.size)
             let bounds = InspectorCalloutLayout.freeArea(
                 size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
@@ -259,7 +250,8 @@ struct InspectorCalloutView<Actions: View>: View {
                 leadingChipsHeight: leadingChipsHeight,
                 panels: session.hud.panelFrames.map {
                     $0.offsetBy(dx: -proxy.frame(in: .global).minX, dy: -proxy.frame(in: .global).minY)
-                }
+                },
+                calloutWidth: width(holding: port)
             )
             let placed = InspectorCalloutLayout.place(
                 anchor: anchor,
@@ -269,7 +261,7 @@ struct InspectorCalloutView<Actions: View>: View {
                 placement: layout.placement,
                 avoiding: neighbourRects(viewSize: proxy.size)
             )
-            card(maxHeight: bounds.height)
+            card(maxHeight: bounds.height, port: port)
                 .swapsContentAtOnce(on: tile)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("inspector.callout")
@@ -278,6 +270,10 @@ struct InspectorCalloutView<Actions: View>: View {
                 .offset(x: placed.origin.x, y: placed.origin.y)
         }
         .ignoresSafeArea()
+    }
+
+    private func width(holding port: PortHomeSection?) -> CGFloat {
+        port == nil ? InspectorCalloutLayout.width(for: layout.idiom) : InspectorCalloutLayout.portWidth(for: layout.idiom)
     }
 
     /// The building's center and half extent on screen, from its footprint.
@@ -321,12 +317,23 @@ struct InspectorCalloutView<Actions: View>: View {
     /// The details, such as the town center market, scroll when the
     /// callout would outgrow `maxHeight`, so Less and Demolish stay on
     /// screen. In a short free area the header scrolls with them.
-    private func card(maxHeight: CGFloat) -> some View {
-        let keyLines = viewModel.keyLines
+    private func card(maxHeight: CGFloat, port: PortHomeSection?) -> some View {
+        // A port that brings goods home keeps only its problem up front; the other lines go under Details.
+        let problemLines = viewModel.calloutKeyLines.filter { $0.hasPrefix(InspectorViewModel.marker("inspector.problem")) }
+        let keyLines = port == nil ? viewModel.keyLines : problemLines
         let rest = viewModel.bullets.filter { !keyLines.contains($0) && !$0.hasPrefix(InspectorViewModel.marker("inspector.kind")) }
         let room = max(0, maxHeight - (size.height - scrollHeight))
         return VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-            if maxHeight < InspectorCalloutLayout.unscrolledHeight {
+            if let port {
+                // Its buttons can outgrow a short screen, so they scroll with the header.
+                scrolling(room: room) {
+                    VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
+                        header(problemLines, place: port.place)
+                        portHome(port)
+                        if isExpanded { details(rest) }
+                    }
+                }
+            } else if maxHeight < InspectorCalloutLayout.unscrolledHeight {
                 scrolling(room: room) {
                     VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
                         header(viewModel.calloutKeyLines)
@@ -345,8 +352,19 @@ struct InspectorCalloutView<Actions: View>: View {
         }
         .padding(.horizontal, InspectorCalloutLayout.padding.width)
         .padding(.vertical, InspectorCalloutLayout.padding.height)
-        .frame(width: InspectorCalloutLayout.width(for: layout.idiom), alignment: .leading)
+        .frame(width: width(holding: port), alignment: .leading)
         .parchmentPanel()
+    }
+
+    private func portHome(_ port: PortHomeSection) -> some View {
+        PortHomeSectionView(section: port) { good in
+            session.bringHome(good)
+        } onStop: { route in
+            session.stopHomeRoute(route)
+        } onShow: { showMe in
+            session.showSite(showMe, animated: !reduceMotion)
+        }
+        .disabled(session.isGameOver)
     }
 
     /// The scroll view takes what the rest of the card leaves, and no more
@@ -363,9 +381,11 @@ struct InspectorCalloutView<Actions: View>: View {
     }
 
     /// Picture, title, tier, residents meter, need chips, recipe and key lines.
-    private func header(_ keyLines: [String]) -> some View {
+    private func header(_ keyLines: [String], place: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-            CalloutTitle(kind: selectedKind, title: viewModel.title ?? GameText.string("inspector.untitled"), tier: viewModel.tier)
+            CalloutTitle(
+                kind: selectedKind, title: viewModel.title ?? GameText.string("inspector.untitled"), tier: viewModel.tier, place: place
+            )
             if let fill = viewModel.residentsFill {
                 residentsMeter(fill)
             }
@@ -469,16 +489,5 @@ struct InspectorCalloutView<Actions: View>: View {
             .frame(width: 12, height: 12)
             .rotationEffect(.degrees(45))
             .offset(offset)
-    }
-}
-
-/// One key line of the callout. It wraps at word gaps as far as it needs, so a
-/// merchant house's stock of six goods never truncates at the callout width.
-/// Spec: `platform-shells` / Market lines in the inspector.
-struct InspectorKeyLine: View {
-    let line: String
-
-    var body: some View {
-        Text(line).font(.caption.monospaced()).fixedSize(horizontal: false, vertical: true)
     }
 }

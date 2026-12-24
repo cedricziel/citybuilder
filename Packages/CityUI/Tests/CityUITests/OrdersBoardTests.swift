@@ -243,6 +243,18 @@ func scenarioChipIsHiddenWithoutACalendar() {
 }
 
 @MainActor
+@Test("More speaks a waiting offer while orders are folded into it")
+func moreSpeaksAFoldedOffer() {
+    let waiting = boardSession([order(1)]).ordersChip
+    #expect(CityRootView.hidesOffer([.goals, .orders], chip: waiting))
+    #expect(!CityRootView.hidesOffer([.goals], chip: waiting), "orders stay in the row")
+    let none = boardSession([order(1, state: .accepted)]).ordersChip
+    #expect(!CityRootView.hidesOffer([.orders], chip: none))
+    #expect(CityRootView.moreLabel(offerWaits: true) == "More, an offer waits")
+    #expect(CityRootView.moreLabel(offerWaits: false) == "More")
+}
+
+@MainActor
 @Test("scenario: chip opens the board")
 func scenarioChipOpensTheBoard() {
     let session = boardSession([order(1)])

@@ -1,5 +1,81 @@
 # Changelog
 
+## [0.2.17](https://github.com/cedricziel/citybuilder/compare/v0.2.16...v0.2.17) (2026-12-24)
+
+
+### Features
+
+* **citycore:** a house asks for the luxury, and the ship is thanked ([714648d](https://github.com/cedricziel/citybuilder/commit/714648d870a2ea9378c18cb1fbffbac2d5924113))
+* **citycore:** a house asks for the luxury, and the ship is thanked ([3d154c2](https://github.com/cedricziel/citybuilder/commit/3d154c2a9a864cc4634763be65efaf04dd6ebef5))
+* **citycore:** answer all that the port's callout asks ([760eced](https://github.com/cedricziel/citybuilder/commit/760eced6ef5940719744bcc7e52b495fafcbff89))
+* **citycore:** answer all that the port's callout asks ([fdf5650](https://github.com/cedricziel/citybuilder/commit/fdf5650af0611b2a8ff8c343831f304805e06b50))
+* **citycore:** bring goods home from another island with one command ([cb0c1b2](https://github.com/cedricziel/citybuilder/commit/cb0c1b2f0e9108dfe774ea1f49c61ea972575087))
+* **citycore:** island games and where luxuries grow ([77eb09f](https://github.com/cedricziel/citybuilder/commit/77eb09f5968d3cf11ac14973ac2415113c0d6f35))
+* **citycore:** say which sailing steps the world meets ([3ef9071](https://github.com/cedricziel/citybuilder/commit/3ef9071f6e1aa0e1d2cef7945f56fd45f2f3d24d))
+* **citycore:** say which sailing steps the world meets ([f7c9800](https://github.com/cedricziel/citybuilder/commit/f7c980009327c44c12c6d067bda7d6fc012bfd60))
+* **citycore:** start an island game on the coast with a ship ([d1dae24](https://github.com/cedricziel/citybuilder/commit/d1dae2443df7e8d66651042242ae561e3dca14b1))
+* **citycore:** start island games on the coast with a ship ([7db77d8](https://github.com/cedricziel/citybuilder/commit/7db77d84c721a9dc3709dbe5b1f968016f55ae62))
+* **citycore:** take back the last placement ([f5cf557](https://github.com/cedricziel/citybuilder/commit/f5cf5575c663fe701a62961e15cc0278b4c8004c))
+* **cityui:** give a new town a named ID and record its scenario ([6e19a12](https://github.com/cedricziel/citybuilder/commit/6e19a12ead0b47a5a3f608535d784adf51c70532))
+* **cityui:** keep one panel open at a time on iPhone ([87b96ad](https://github.com/cedricziel/citybuilder/commit/87b96adc2b1dca7e6c669641a6d3c30247e2edac))
+* **cityui:** make the iPhone's top row 44 points without controls ([3463474](https://github.com/cedricziel/citybuilder/commit/34634747e57164ed22d8946726f7b027f503b083))
+* **cityui:** make the iPhone's top row 44 points without controls ([c6872ba](https://github.com/cedricziel/citybuilder/commit/c6872bab694179c63d2240971eb012b8748dd20c))
+* **cityui:** mark the placement bar's picture with a chevron ([a5c0a17](https://github.com/cedricziel/citybuilder/commit/a5c0a179049e75377e1795b9b5b4798ab1773abd))
+* **cityui:** name towns in Your Towns, under Continue and on the backup card ([e653242](https://github.com/cedricziel/citybuilder/commit/e653242dbf295979bf4b8191afdbc6823df2c1e3))
+* **cityui:** name towns in Your Towns, under Continue and on the backup card ([f8bed49](https://github.com/cedricziel/citybuilder/commit/f8bed49c39603bc68f55b4dc3dd2de914a7c9a61))
+* **cityui:** offer undo after placing on iPhone and Mac ([e256085](https://github.com/cedricziel/citybuilder/commit/e2560854a5e26e1f5c3904de452153e0a699f262))
+* **cityui:** offer undo after placing on iPhone and Mac ([8e78733](https://github.com/cedricziel/citybuilder/commit/8e78733f0f7b5ffcb07c65520e1eb82b7719ed9b))
+* **cityui:** point the first hint on iPhone at Build ([4d99d81](https://github.com/cedricziel/citybuilder/commit/4d99d81da75ab40fb59dec0087f3ffd9879497f3))
+* **cityui:** put the iPhone's build, pause and speed controls on a thumb bar ([0150234](https://github.com/cedricziel/citybuilder/commit/0150234ad457fce321ccd00d3514c3c61a2ac8b9))
+* **cityui:** put the iPhone's build, pause and speed controls on a thumb bar ([f9477c1](https://github.com/cedricziel/citybuilder/commit/f9477c184b5635da52ccfb37e6a4e9ebec0eecac))
+* **cityui:** tell the player when a town opens from its backup ([288e9ba](https://github.com/cedricziel/citybuilder/commit/288e9ba1564b9fa7c235d1fc5a0b6c0a28536bb2))
+* **cityui:** tell the player when a town opens from its backup ([d003a46](https://github.com/cedricziel/citybuilder/commit/d003a4614822d19481644ea98479c89d832b29ee))
+* **design-web:** add the undo pill ([c4682b0](https://github.com/cedricziel/citybuilder/commit/c4682b08d9c33870a9a6546c7d9238ff9261b908))
+* **design:** add the iPhone's thumb bar to the web recreation ([1693dc4](https://github.com/cedricziel/citybuilder/commit/1693dc49830557dc61981e39156ce2b37aca5f0e))
+* **design:** match the web recreation to the iPhone's 44-point top row ([c8c9aa2](https://github.com/cedricziel/citybuilder/commit/c8c9aa27073fb5e0aad252bd52db9c4ec5ca354f))
+* **design:** show town names, sections and results in design/web ([4149533](https://github.com/cedricziel/citybuilder/commit/4149533e06d725a0f478320e8c5e1e181ede9945))
+* **gamedata:** declare what an island game starts with ([cc08747](https://github.com/cedricziel/citybuilder/commit/cc08747fc80498af410bdebea6096eab5ef1d485))
+* **persistence:** don't take a newer version's town details for current ([39b736b](https://github.com/cedricziel/citybuilder/commit/39b736bcd21a761dbeb8b570a43327f09c9138c3))
+* **persistence:** keep a town's name and origin beside its save ([7bcb555](https://github.com/cedricziel/citybuilder/commit/7bcb55528de719627fe46dc8d9215a87e9555a4d))
+* **persistence:** keep a town's name, origin and summary beside its save ([a24da48](https://github.com/cedricziel/citybuilder/commit/a24da481eaa7ca01a697902251443d32d7016c38))
+* **persistence:** report a loaded backup and keep the damaged save ([ea1d699](https://github.com/cedricziel/citybuilder/commit/ea1d699d81f1e3c1a8a7fa138cab341c2996e5d2))
+* **ui:** add a performance reading behind a Settings switch ([213a57b](https://github.com/cedricziel/citybuilder/commit/213a57becb2f340e67a8fb1c141bd8e155984d4e))
+* **ui:** add a performance reading behind a Settings switch ([bc5cc4c](https://github.com/cedricziel/citybuilder/commit/bc5cc4c2cf3915dd2edd98900a702242e9ffc57f))
+* **ui:** open a bundled test town from Settings ([2cd6f76](https://github.com/cedricziel/citybuilder/commit/2cd6f769c667d76e2243154a113a271c481d1dce))
+* **ui:** open a bundled test town from Settings ([60261c4](https://github.com/cedricziel/citybuilder/commit/60261c44a0c22b8659c4ad7e49d6c0bd4294024d))
+
+
+### Bug Fixes
+
+* **audio:** start no loop for a building the snapshot lacks ([8e2a460](https://github.com/cedricziel/citybuilder/commit/8e2a460b26aa49ba2524fc102d0a1306de9a74b4))
+* **cityaudio:** never make a configuration change wait for the main thread ([75db293](https://github.com/cedricziel/citybuilder/commit/75db293e888ceb23a3628d740297f65e25b2d910))
+* **cityaudio:** never make a configuration change wait for the main thread ([1053e52](https://github.com/cedricziel/citybuilder/commit/1053e525bb9b63a3a14e2a3c584b618d7f58d416)), closes [#549](https://github.com/cedricziel/citybuilder/issues/549)
+* **citycore:** keep every ship on the water ([ab5fc93](https://github.com/cedricziel/citybuilder/commit/ab5fc93201b27bb3b13cd02c45fc5d24f65e00e9))
+* **citycore:** keep every ship on the water ([bde9553](https://github.com/cedricziel/citybuilder/commit/bde9553d14c24b7dd487da905afe11503d683f02))
+* **cityui:** fix the deficit hint screen and the save error ([7563051](https://github.com/cedricziel/citybuilder/commit/756305128ea607701e1fe56799ba25b0dd4dbd99))
+* **cityui:** keep Start on screen in New Game ([3a2af1e](https://github.com/cedricziel/citybuilder/commit/3a2af1ec488090cf20fcb265a863ee4421681340))
+* **cityui:** keep the build tray still when a tool is armed on iPhone ([dacfb8f](https://github.com/cedricziel/citybuilder/commit/dacfb8f46c154f95875ffcd6a64bbdd4e6d2693e))
+* **cityui:** keep the Mac's orders button on one line ([8d498ca](https://github.com/cedricziel/citybuilder/commit/8d498caea66607c8a9730d3182f51f4aca1c5950))
+* **cityui:** keep the Mac's orders button on one line ([343d11e](https://github.com/cedricziel/citybuilder/commit/343d11e964f0935b79ed3884f1ede00bf92413c9)), closes [#526](https://github.com/cedricziel/citybuilder/issues/526)
+* **cityui:** keep the placement hint whole on a small iPhone ([6aae70e](https://github.com/cedricziel/citybuilder/commit/6aae70e65be50b6cd24b30ea38947575486924d6))
+* **cityui:** let Edit &gt; Undo end with the offer on the Mac ([c7d48f9](https://github.com/cedricziel/citybuilder/commit/c7d48f9507a94f95d31f2742a4b7437db89de87d))
+* **cityui:** move the minimap's ships without redrawing the map ([045958d](https://github.com/cedricziel/citybuilder/commit/045958dda1c4f094557bbf751e3863a4d50e6c77))
+* **cityui:** move the minimap's ships without redrawing the map ([6037da2](https://github.com/cedricziel/citybuilder/commit/6037da2281004b59eb81b76383395f2b09e166be)), closes [#542](https://github.com/cedricziel/citybuilder/issues/542)
+* **cityui:** number a town the same under Continue as in the list ([b39500f](https://github.com/cedricziel/citybuilder/commit/b39500f38c7d0e67145242381d9540ace96810a4))
+* **cityui:** number Continue from the same towns as the list ([4054054](https://github.com/cedricziel/citybuilder/commit/4054054125378760847c4a44979c88478a6baf07))
+* **cityui:** open the test town on its buildings ([4dbf915](https://github.com/cedricziel/citybuilder/commit/4dbf9159673fb2f4ac59ce849773c655401c8274))
+* **cityui:** stop a game's tick timer when the game closes ([8071703](https://github.com/cedricziel/citybuilder/commit/8071703369ac160b05fac7b3eea1f5d91e5c27d5))
+* **cityui:** stop a game's tick timer when the game closes ([87a55f6](https://github.com/cedricziel/citybuilder/commit/87a55f6b53b3f1f05618ba707ef7a351ad98fa87))
+* **cityui:** wrap the performance reading instead of cutting it ([769b7f8](https://github.com/cedricziel/citybuilder/commit/769b7f87a87cf123a267180c56a7df7726eff983))
+
+
+### Performance
+
+* **render:** keep the ground when a tree falls ([2ed7e44](https://github.com/cedricziel/citybuilder/commit/2ed7e4401ba2ad761e05482d5ffda2cc6bb06da8))
+* **ui:** keep the snapshot through a camera move ([7ead611](https://github.com/cedricziel/citybuilder/commit/7ead6114072b78dc2bff13f1415dcd71d9a56132))
+* **ui:** take one snapshot per change, not per frame and tick ([a3cadd6](https://github.com/cedricziel/citybuilder/commit/a3cadd67ace34cae4ef591258610afaf8ba2aa90))
+* **ui:** take one snapshot per change, not per frame and tick ([3e22e07](https://github.com/cedricziel/citybuilder/commit/3e22e07bd37a6f755578a2445f43d02ce0cf5732))
+
 ## [0.2.16](https://github.com/cedricziel/citybuilder/compare/v0.2.15...v0.2.16) (2026-12-24)
 
 
