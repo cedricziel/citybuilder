@@ -112,16 +112,21 @@ enum PlacementClearance {
 }
 
 extension GameSession {
+    /// The camera as it will rest: a glide in progress counts as already there.
+    var settledCamera: Camera {
+        var camera = world.camera
+        if let glide = cameraGlide { (camera.centerX, camera.centerY) = (glide.toX, glide.toY) }
+        return camera
+    }
+
     /// Pans so the bar, `hud.placementBarHeight` tall, leaves the pending
     /// ghost visible. After the screen changed, as on a turn of the phone, a
-    /// ghost that ended up past any edge comes back too. A glide in progress
-    /// counts as already there.
+    /// ghost that ended up past any edge comes back too.
     func keepGhostClearOfBar(on screen: HUDScreen, showsMinimap: Bool = false, animated: Bool) {
         guard let pending = pendingPlacement, hud.placementBarHeight > 0 else { return }
         let turned = hud.placementScreen.map { $0 != screen } ?? false
         hud.placementScreen = screen
-        var camera = world.camera
-        if let glide = cameraGlide { (camera.centerX, camera.centerY) = (glide.toX, glide.toY) }
+        let camera = settledCamera
         let ghost = PlacementHUDLayout.viewPoint(forTile: pending.anchor, camera: camera, viewSize: screen.size)
         let footprint = BuildingCatalog.spec(for: pending.kind).footprint
         let reach = PlacementClearance.reach(footprint: footprint, zoom: CGFloat(camera.zoom))

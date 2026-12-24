@@ -156,7 +156,9 @@ public enum PlacementHUDLayout {
         let halfButton = buttonSize / 2
         let offsets = NudgeDirection.allCases.map { ($0, arrowOffset(for: $0)) }
         let (halfWidth, halfHeight) = (arrowReach.width, arrowReach.height)
-        let below = showsActionRow ? arrowRadius + actionGap + lowestExtent(reasonSize: reasonSize) : halfHeight
+        // Room for the reason whether or not one shows, so that a nudge onto a refused tile moves nothing.
+        let reasonRoom = CGSize(width: 0, height: max(reasonSize?.height ?? 0, reservedReasonHeight))
+        let below = showsActionRow ? arrowRadius + actionGap + lowestExtent(reasonSize: reasonRoom) : halfHeight
         let group = CGPoint(
             x: max(min(center.x, viewSize.width - insets.trailing - edgeMargin - halfWidth), insets.leading + edgeMargin + halfWidth),
             y: max(min(center.y, viewSize.height - insets.bottom - edgeMargin - below), insets.top + edgeMargin + halfHeight)
@@ -176,6 +178,9 @@ public enum PlacementHUDLayout {
 
     /// A tap this close to the checkmark or cancel is a near miss, not a tap on the map.
     static let nearMissReach: CGFloat = 12
+
+    /// A reason wrapped over two lines.
+    static let reservedReasonHeight: CGFloat = 44
 
     /// How far the reason capsule, or without one the buttons, reach below the action row's center.
     private static func lowestExtent(reasonSize: CGSize?) -> CGFloat {
