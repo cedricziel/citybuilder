@@ -116,6 +116,15 @@ Each town keeps at most five older files:
 
 Rejected: the current prompt with two choices, because either choice destroys a town and the player can't see which is better.
 
+**The second town's name** is the first one's with the next free number: "Saltmere 2". A town already called "Saltmere 2" gives "Saltmere 3". A scenario or chapter town with no name of its own takes none, because the list numbers those. Rejected: "Saltmere (this Apple TV)", which is wrong on the other Apple TV once names sync.
+
+**The banner** ([canvas](https://claude.ai/artifact/USdzSZxYsiy45SjdQRCuSf), option A) sits over the title screen with one OK button.
+
+- OK takes the focus, but a press already under way for Continue doesn't close the banner unread. Closing it focuses Continue.
+- Several towns in conflict get one banner: "3 towns are kept twice".
+- During play it takes no focus and goes after 10 seconds. A player who didn't see it for that long sees it once more on the title screen.
+- VoiceOver reads it in both places.
+
 ### D11. Names and deletions sync with the record
 
 The record gains `name`, `renamedAt`, `origin`, `summary` and `deletedAt`. The later rename wins.
