@@ -188,3 +188,19 @@ func failedTrackIsTriedAgain() {
     director.tick(dt: 0.1)
     #expect(recorder.log.last == "play music/a.caf 3.0", "the retry keeps the crossfade it was asked for")
 }
+
+@MainActor
+@Test("scenario: the music waits out the game-over bells")
+func musicWaitsOutTheGameOverBells() {
+    let recorder = Recorder()
+    recorder.durations = ["music/a.caf": 60]
+    let director = recorder.director(section(title: nil))
+    director.setContext(.game)
+    director.tick(dt: 0.1)
+    director.hold(for: 3)
+    #expect(recorder.log.last == "fade music/a.caf 0.2")
+    run(director, seconds: 2.8)
+    #expect(recorder.log.count == 2, "nothing starts under the bells")
+    run(director, seconds: 0.4)
+    #expect(recorder.log.last == "play music/a.caf 3.0")
+}

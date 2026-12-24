@@ -622,19 +622,38 @@ The menu MUST NOT present on macOS; the Mac shell continues to use the palette +
 - **WHEN** the menu's `.build(.road)` choice is applied via `GameSession.applyMenuChoice(.build(.road), at: TileCoordinate(x: 3, y: 4))`
 - **THEN** `selectedTool == .place(.road)` and `pendingPlacement == nil` (the player paints by tapping / dragging tiles)
 
-### Requirement: Tap is suppressed while a placement is pending
+### Requirement: A tap moves a pending placement
 
-While `GameSession.pendingPlacement` is non-nil, the controller's `handleTap(at:)` SHALL be a no-op. World taps MUST NOT change the pending anchor, MUST NOT commit placement, and MUST NOT change `selectedTool`. The player MUST use the PlacementHUD's arrows / checkmark / cancel to drive the pending state. This prevents the common "tap to dismiss the menu then accidentally move the ghost" failure mode.
+While `GameSession.pendingPlacement` is non-nil, `handleTap(at:)` SHALL move the pending anchor to the tapped tile and do nothing else: it MUST NOT commit the placement, change `selectedTool` or select the tile. A tap on the anchor itself changes nothing, and a tap off the map is ignored. A tap on a tile the world would reject still moves the ghost there, and the placement HUD shows why. Moving the ghost MUST NOT give placement or refusal haptics. Only the checkmark builds.
 
-#### Scenario: handleTap is suppressed while a placement is pending
+#### Scenario: Tapping another tile moves the ghost
 
 - **WHEN** `pendingPlacement?.anchor == (3, 4)` and the player taps tile `(7, 7)`
-- **THEN** `pendingPlacement?.anchor` remains `(3, 4)`, no command is enqueued, and `selectedTool` is unchanged
+- **THEN** `pendingPlacement?.anchor == (7, 7)`, no command is enqueued, and `selectedTool` is unchanged
+
+#### Scenario: Tapping the ghost builds nothing
+
+- **WHEN** `pendingPlacement?.anchor == (3, 4)` and the player taps tile `(3, 4)`
+- **THEN** the pending placement stays and no command is enqueued
+
+#### Scenario: Tapping a refused tile shows why
+
+- **WHEN** a house is pending and the player taps a road tile
+- **THEN** the ghost moves there and the placement HUD reads "Tile occupied"
 
 #### Scenario: ghostState reads from pendingPlacement when set
 
 - **WHEN** `pendingPlacement?.anchor == (3, 4)` and `pendingPlacement?.kind == .house`
 - **THEN** `ghostState()` returns a `GhostPreview` with `tile == TileCoordinate(x: 3, y: 4)` and `kind == .house` regardless of `hoveredTile`
+
+### Requirement: A tool change cancels a pending placement
+
+Changing or dropping the armed tool SHALL cancel the pending placement without enqueuing a command.
+
+#### Scenario: Changing the tool cancels the ghost
+
+- **WHEN** a house is pending and the player selects the road tool
+- **THEN** `pendingPlacement == nil`, no command is enqueued, and a drag lays road
 
 ### Requirement: First-run coach mark for touch placement
 
@@ -652,7 +671,7 @@ CityUI on iOS SHALL show a one-time coach mark "Long-press a tile to build" on f
 
 ### Requirement: Palette-armed buildings route through pending placement on iOS
 
-On iOS, when the player taps a world tile with a build tool armed via the `BuildPaletteView`, the tap SHALL enter pending-placement mode for that building kind at the tapped tile (matching the long-press → menu → pick flow), EXCEPT when the armed tool is `.place(.road)` or `.demolish`. Road and demolish MUST continue to commit immediately on tap / drag (paint behavior). A drag with a non-road building armed MUST NOT paint buildings, and a drag pans the camera in that case. On macOS, palette-armed taps MUST commit immediately on click for every kind, including non-road buildings.
+On iOS, when the player taps a world tile with a build tool armed via the `BuildPaletteView`, the tap SHALL enter pending-placement mode for that building kind at the tapped tile (matching the long-press → menu → pick flow), EXCEPT when the armed tool is `.place(.road)` or `.demolish`. Road and demolish MUST continue to commit immediately on tap / drag (paint behavior). A drag with a non-road building armed MUST NOT paint buildings, and a drag pans the camera in that case. While a placement is pending, a drag pans the camera whatever tool is armed, and pinch still zooms. On macOS, palette-armed taps MUST commit immediately on click for every kind, including non-road buildings.
 
 The rule is the session flag `GameSession.confirmsBuildingPlacement`, on by default on iOS and off on macOS, so both behaviours are testable on either platform.
 
@@ -668,9 +687,9 @@ The rule is the session flag `GameSession.confirmsBuildingPlacement`, on by defa
 
 #### Scenario: Camera pans unless a tool paints tile by tile
 
-- **WHEN** the armed tool is inspect, or a non-road building on iOS
+- **WHEN** the armed tool is inspect or a non-road building on iOS, or a placement is pending
 - **THEN** a one-finger drag pans the camera
-- **WHEN** the armed tool is road or demolish, or any place tool on macOS
+- **WHEN** no placement is pending and the armed tool is road or demolish, or any place tool on macOS
 - **THEN** the pan gesture is masked off so drag-to-paint reaches the scene
 
 #### Scenario: Palette-armed building tap commits on click on macOS

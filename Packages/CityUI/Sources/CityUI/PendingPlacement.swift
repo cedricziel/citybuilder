@@ -46,10 +46,11 @@ extension GameSession {
 
 public extension GameSession {
     /// A drag pans the camera unless the armed tool paints tile by tile.
-    /// A building that waits for confirmation does not paint, so the
-    /// player can still move the view while positioning it.
+    /// Nothing paints while a placement is pending, whatever is armed, so
+    /// the player can still move the view while positioning it.
     var allowsCameraPan: Bool {
-        switch selectedTool {
+        if pendingPlacement != nil { return true }
+        return switch selectedTool {
         case .inspect: true
         case let .place(kind): needsConfirmation(kind)
         case .demolish: false
@@ -81,12 +82,16 @@ public extension GameSession {
     /// Moves the anchor one tile along `direction`; a step off the map
     /// does nothing.
     func nudgePendingPlacement(_ direction: NudgeDirection) {
-        guard var pending = pendingPlacement else { return }
+        guard let anchor = pendingPlacement?.anchor else { return }
         let offset = direction.tileOffset
-        let next = TileCoordinate(x: pending.anchor.x + offset.dx, y: pending.anchor.y + offset.dy)
-        guard world.contains(next) else { return }
-        pending.anchor = next
-        pendingPlacement = pending
+        movePendingPlacement(to: TileCoordinate(x: anchor.x + offset.dx, y: anchor.y + offset.dy))
+    }
+
+    /// Moves the ghost to `tile` without building; a tile off the map does
+    /// nothing. A refused tile keeps the ghost, and the HUD says why.
+    internal func movePendingPlacement(to tile: TileCoordinate) {
+        guard world.contains(tile) else { return }
+        pendingPlacement?.anchor = tile
     }
 
     /// Enqueues the placement and clears the pending state. A placement

@@ -69,6 +69,7 @@ public final class AudioCoordinator: @unchecked Sendable {
             // payload. A nil filter accepts any event; a non-nil filter
             // rejects events without a `kind` payload as a non-match.
             let matching = candidates.filter { cue in
+                if let excluded = cue.excludeKind, event.buildingKind == excluded { return false }
                 guard let filter = cue.kindFilter else { return true }
                 return event.buildingKind == filter
             }
@@ -85,6 +86,7 @@ public final class AudioCoordinator: @unchecked Sendable {
                 }
                 continue
             }
+            guard !isRivals(event) else { continue }
 
             let position = resolvePosition(for: event)
             let dispatched = DispatchedCue(cue: cue, position: position, entity: event.primaryEntityID, event: key)
@@ -99,6 +101,16 @@ public final class AudioCoordinator: @unchecked Sendable {
                 dispatch(dispatched)
             }
         }
+    }
+
+    /// Whether the event is a rival town's own: from its building, or a carrier on its island.
+    private func isRivals(_ event: WorldEvent) -> Bool {
+        guard let snapshot = cachedSnapshot else { return false }
+        if case let .carrierArrived(_, tile, _, _) = event {
+            return snapshot.island(at: tile).flatMap(snapshot.rival(onIsland:)) != nil
+        }
+        guard let id = event.primaryEntityID, let owner = snapshot.buildings[id]?.owner else { return false }
+        return owner != .player
     }
 
     private func resolvePosition(for event: WorldEvent) -> TileCoordinate? {

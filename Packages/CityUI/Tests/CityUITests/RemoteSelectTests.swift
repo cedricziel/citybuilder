@@ -205,6 +205,18 @@ func choosingTheRoadArmsTheTool() {
     #expect(session.pendingPlacement == nil)
 }
 
+@Test("scenario: Choosing the road while a placement is pending cancels it")
+@MainActor
+func choosingTheRoadCancelsAPendingPlacement() {
+    let session = makeSession()
+    var mapper = RemoteInputMapper()
+    _ = mapper.chooseBuilding(.house, at: 0, session: session)
+    _ = mapper.chooseBuilding(.road, at: 1, session: session)
+    #expect(session.selectedTool == .place(.road))
+    #expect(session.pendingPlacement == nil)
+    #expect(session.world.pendingCommands.isEmpty)
+}
+
 @Test("scenario: Building placement is confirmed by default on Apple TV")
 @MainActor
 func scenarioBuildingPlacementIsConfirmedByDefaultOnAppleTV() {

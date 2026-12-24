@@ -179,16 +179,96 @@ func thePendingMethodsLeaveTheArmedToolAlone() {
     #expect(session.selectedTool == .demolish)
 }
 
-@Test("scenario: handleTap is suppressed while a placement is pending")
+@Test("scenario: tapping another tile moves the ghost, and confirm builds once there")
 @MainActor
-func scenarioHandleTapIsSuppressedWhileAPlacementIsPending() {
+func tappingAnotherTileMovesTheGhost() {
+    let session = makeSession()
+    session.selectTool(.place(.house))
+    session.handleTap(at: tile(3, 4))
+    session.handleTap(at: tile(7, 7))
+    #expect(session.pendingPlacement == PendingPlacement(kind: .house, anchor: tile(7, 7), origin: tile(3, 4)))
+    #expect(session.world.pendingCommands.isEmpty)
+    #expect(session.selectedTool == .place(.house))
+    #expect(session.selectedTile == nil)
+    session.confirmPendingPlacement()
+    #expect(session.world.pendingCommands == [.place(.house, at: tile(7, 7))])
+}
+
+@Test("scenario: tapping the ghost builds nothing")
+@MainActor
+func tappingTheGhostBuildsNothing() {
     let session = makeSession()
     session.beginPendingPlacement(kind: .house, at: tile(3, 4))
-    session.handleTap(at: tile(7, 7))
+    session.handleTap(at: tile(3, 4))
+    session.handleTap(at: tile(3, 4))
     #expect(session.pendingPlacement?.anchor == tile(3, 4))
     #expect(session.world.pendingCommands.isEmpty)
+}
+
+@Test("scenario: tapping a refused tile moves the ghost there and shows why")
+@MainActor
+func tappingARefusedTileMovesTheGhostThereAndShowsWhy() {
+    let session = makeSession()
+    session.world.enqueue(.place(.road, at: tile(7, 7)))
+    session.step()
+    session.beginPendingPlacement(kind: .house, at: tile(3, 4))
+    session.handleTap(at: tile(7, 7))
+    #expect(session.pendingPlacement?.anchor == tile(7, 7))
+    #expect(session.placementHUD?.reason == "Tile occupied")
+    #expect(session.world.pendingCommands.isEmpty)
+}
+
+@Test("scenario: a tap off the map leaves the ghost")
+@MainActor
+func aTapOffTheMapLeavesTheGhost() {
+    let session = makeSession()
+    session.beginPendingPlacement(kind: .house, at: tile(3, 4))
+    session.handleTap(at: tile(99, 99))
+    #expect(session.pendingPlacement?.anchor == tile(3, 4))
+}
+
+@Test("scenario: changing the tool cancels the ghost, and a drag then lays road")
+@MainActor
+func changingTheToolCancelsTheGhostAndADragLaysRoad() {
+    let session = makeSession()
+    let balance = session.world.economy.balance
+    session.selectTool(.place(.house))
+    session.handleTap(at: tile(3, 4))
+    session.selectTool(.place(.road))
+    #expect(session.pendingPlacement == nil)
+    #expect(session.world.pendingCommands.isEmpty)
+    #expect(session.world.economy.balance == balance)
+    session.handleDrag(at: tile(5, 5))
+    #expect(session.world.pendingCommands == [.place(.road, at: tile(5, 5))])
+}
+
+@Test("scenario: dropping the tool cancels the ghost")
+@MainActor
+func droppingTheToolCancelsTheGhost() {
+    let session = makeSession()
+    session.selectTool(.place(.house))
+    session.handleTap(at: tile(3, 4))
+    session.selectTool(.place(.house))
     #expect(session.selectedTool == .inspect)
-    #expect(session.selectedTile == nil)
+    #expect(session.pendingPlacement == nil)
+
+    session.beginPendingPlacement(kind: .house, at: tile(3, 4))
+    session.clearTool()
+    #expect(session.pendingPlacement == nil)
+    #expect(session.world.pendingCommands.isEmpty)
+}
+
+@Test("scenario: the camera pans while a ghost is pending, whatever is armed")
+@MainActor
+func theCameraPansWhileAGhostIsPending() {
+    for tool in [BuildTool.place(.road), .demolish] {
+        let session = makeSession()
+        session.selectTool(tool)
+        session.applyMenuChoice(.build(.house), at: tile(3, 4))
+        #expect(session.allowsCameraPan)
+        session.cancelPendingPlacement()
+        #expect(!session.allowsCameraPan)
+    }
 }
 
 @Test("a drag does not paint while a placement is pending")
