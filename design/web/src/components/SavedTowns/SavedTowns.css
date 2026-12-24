@@ -205,3 +205,55 @@
   background: var(--cb-red);
   color: #fff;
 }
+
+.cb-saved-town__earlier,
+.cb-earlier__back {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cb-accent);
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.cb-saved-town__earlier {
+  padding: 12px 0;
+}
+
+.cb-earlier__back {
+  padding: 0 16px 8px;
+}
+
+.cb-earlier__intro {
+  padding: 0 32px 12px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--cb-secondary-label);
+}
+
+.cb-earlier__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.cb-earlier__now {
+  opacity: 0.55;
+}
+
+.cb-earlier__now .cb-earlier__row {
+  cursor: default;
+}
+
+.cb-earlier__time {
+  text-align: right;
+}
+
+.cb-earlier__empty {
+  padding: 90px 40px;
+  text-align: center;
+}
