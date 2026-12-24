@@ -44,6 +44,10 @@ struct TitleSaveStore: SaveStoreFacade {
         store.storedInfo(gameID: gameID).map(Self.details)
     }
 
+    func loadedDetails(gameID: UUID, world: World) -> TownDetails? {
+        store.townInfo(gameID: gameID, loaded: world).map(Self.details)
+    }
+
     func readTown(gameID: UUID) -> TownReading {
         do {
             return try .ready(Self.details(store.townInfo(gameID: gameID)))

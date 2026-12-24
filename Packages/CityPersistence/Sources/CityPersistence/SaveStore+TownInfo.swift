@@ -28,12 +28,13 @@ public extension SaveStore {
         if let info = currentInfo(gameID: gameID) { return info }
         guard let stamp = stamp(gameID: gameID) else { throw SaveError.ioFailed(reason: "no save") }
         // Decoded outside the lock, so that no save waits for it.
-        let world = try worldForInfo(gameID: gameID)
-        return fileLock.withLock {
-            let info = info(of: world, gameID: gameID, save: stamp)
-            if self.stamp(gameID: gameID) == stamp { write(info, gameID: gameID) }
-            return info
-        }
+        return try rebuild(from: worldForInfo(gameID: gameID), gameID: gameID, save: stamp)
+    }
+
+    /// `townInfo` for a caller that has just loaded the town, so its save
+    /// isn't read again. Nil when there is no save.
+    func townInfo(gameID: UUID, loaded world: World) -> TownInfo? {
+        currentInfo(gameID: gameID) ?? stamp(gameID: gameID).map { rebuild(from: world, gameID: gameID, save: $0) }
     }
 
     /// An ID for a new town. Its default name is one no other town has, and
@@ -62,6 +63,15 @@ public extension SaveStore {
 }
 
 extension SaveStore {
+    /// Stores the details of `world`, unless the save changed meanwhile.
+    private func rebuild(from world: World, gameID: UUID, save: TownInfo.Stamp) -> TownInfo {
+        fileLock.withLock {
+            let info = info(of: world, gameID: gameID, save: save)
+            if stamp(gameID: gameID) == save { write(info, gameID: gameID) }
+            return info
+        }
+    }
+
     /// Called with the file lock held, after `world` was written.
     func noteSaved(_ world: World, gameID: UUID) {
         guard let stamp = stamp(gameID: gameID) else { return }

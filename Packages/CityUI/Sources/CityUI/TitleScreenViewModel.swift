@@ -78,6 +78,9 @@ public protocol SaveStoreFacade: Sendable {
     func storedDetails(gameID: UUID) -> TownDetails?
     /// The town's details, read from its save if need be: call it off the main actor.
     func readTown(gameID: UUID) -> TownReading
+    /// The details of a town just loaded, taken from `world` if none are
+    /// stored, so its save isn't read twice.
+    func loadedDetails(gameID: UUID, world: World) -> TownDetails?
     /// The title is on screen, so a game still held from before ends, which saves it.
     @MainActor func endLeftoverGame()
 }
@@ -89,6 +92,10 @@ public extension SaveStoreFacade {
     /// For a store that names no towns.
     func newTownID() -> UUID {
         UUID()
+    }
+
+    func loadedDetails(gameID _: UUID, world: World) -> TownDetails? {
+        TownDetails(world: world)
     }
 
     /// For a store that records no origins.
@@ -299,7 +306,7 @@ public final class TitleScreenViewModel {
             return failure
         }
         var backup = town.backup
-        backup?.townName = townName(gameID: gameID)
+        backup?.townName = townName(gameID: gameID, loaded: town.world)
         commit(world: town.world, gameID: gameID, backup: backup)
         return nil
     }
