@@ -1,4 +1,5 @@
 import CityCore
+import CryptoKit
 import Foundation
 import os
 
@@ -128,20 +129,38 @@ public final class SaveStore: @unchecked Sendable {
         try write(world, gameID: gameID, at: date, ticket: ticket)
     }
 
-    /// Writes an already encoded save, such as an iCloud copy, over
-    /// `gameID`'s, under the same rules as `save`.
-    func replace(gameID: UUID, with data: Data) throws {
+    /// Puts a downloaded save in `gameID`'s place, dated `date`, and keeps the
+    /// save it replaces as the backup. `expected` is the digest of the save the
+    /// caller decided to replace, nil for none. False, with nothing written,
+    /// when another save is there by now or the town was deleted.
+    func replace(gameID: UUID, with data: Data, expecting expected: String?, dated date: Date) throws -> Bool {
         let ticket = takeTicket()
-        try fileLock.withLock {
+        return try fileLock.withLock {
             let target = url(for: gameID)
-            if writer.exists(at: target) {
-                let previous = try writer.read(from: target)
+            let previous = writer.exists(at: target) ? try writer.read(from: target) : nil
+            guard !deleted.contains(gameID), previous.map(Self.digest) == expected else { return false }
+            if let previous {
                 try refuseNewerVersion(previous)
-                if (try? decode(previous)) == nil { try writer.write(previous, to: damagedURL(for: gameID)) }
+                // Before the write, so that a stop or a full disk leaves this
+                // save in place or beside it. A clone needs no room.
+                let decodes = (try? decode(previous)) != nil
+                try writer.copy(target, to: decodes ? backupURL(for: gameID) : damagedURL(for: gameID))
             }
             try writer.write(data, to: target)
             written[gameID] = ticket
+            try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: target.path)
+            return true
         }
+    }
+
+    /// Identifies a save by its contents.
+    static func digest(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Nil when there is no save that can be read.
+    func digest(gameID: UUID) -> String? {
+        fileLock.withLock { (try? writer.read(from: url(for: gameID))).map(Self.digest) }
     }
 
     private func write(_ world: World, gameID: UUID, at date: Date, ticket: SaveTicket?) throws -> Bool {

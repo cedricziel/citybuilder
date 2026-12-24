@@ -89,31 +89,6 @@ public enum SyncError: Error, Equatable, Sendable {
     case failed(String)
 }
 
-public enum SyncDecision: Equatable, Sendable {
-    case uploadLocal
-    case acceptRemote(askUser: Bool)
-    case noOp
-}
-
-public enum ConflictPolicy {
-    /// Pick a decision given local + remote modification dates. Mirrors
-    /// the LWW policy with a UI prompt when overwrite direction differs.
-    public static func decide(local: Date?, remote: Date?) -> SyncDecision {
-        switch (local, remote) {
-        case (.none, .none):
-            return .noOp
-        case (.some, .none):
-            return .uploadLocal
-        case (.none, .some):
-            return .acceptRemote(askUser: false)
-        case let (.some(localDate), .some(remoteDate)):
-            if localDate > remoteDate { return .uploadLocal }
-            if remoteDate > localDate { return .acceptRemote(askUser: true) }
-            return .noOp
-        }
-    }
-}
-
 /// In-memory fake used by unit tests.
 public actor InMemoryCloudKitClient: CloudKitClient {
     public private(set) var records: [UUID: CloudRecord] = [:]

@@ -119,7 +119,12 @@ func replaceKeepsTheDamagedFile() throws {
     let store = tempStore()
     let gameID = try damagedTown(in: store)
 
-    try store.replace(gameID: gameID, with: Data(contentsOf: store.backupURL(for: gameID)))
+    let replaced = try store.replace(
+        gameID: gameID, with: Data(contentsOf: store.backupURL(for: gameID)),
+        expecting: store.digest(gameID: gameID), dated: Date()
+    )
+
+    #expect(replaced)
 
     #expect(try Data(contentsOf: store.damagedURL(for: gameID)) == damage)
 }

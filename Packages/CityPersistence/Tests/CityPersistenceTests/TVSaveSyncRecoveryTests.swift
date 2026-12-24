@@ -26,8 +26,7 @@ func anUploadThatCommittedAfterTimingOutIsNotAConflict() async throws {
 
     #expect(result.conflicts.isEmpty)
     #expect(await relaunched.pendingUploads.isEmpty)
-    let remote = try #require(await harness.client.records[id])
-    #expect(try abs(harness.localWriteDate(of: id).timeIntervalSince(remote.modificationDate)) < 1)
+    #expect(try await harness.client.records[id]?.body == harness.bytes(of: id))
 }
 
 @Test("A save written while an identical iCloud copy downloads is still uploaded")

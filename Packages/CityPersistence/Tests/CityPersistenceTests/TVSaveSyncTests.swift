@@ -97,21 +97,21 @@ func launchKeepsAnOlderLocalSaveAndReportsTheConflict() async throws {
     #expect(try harness.store.writer.read(from: harness.store.url(for: id)) == localBytes)
 }
 
-@Test("Launch uploads a local save that is newer than its remote")
-func launchUploadsANewerLocalSave() async throws {
+@Test("Launch uploads a local save changed since the last sync")
+func launchUploadsALocalSaveChangedSinceTheLastSync() async throws {
     let harness = Harness()
     let id = UUID()
-    _ = try await harness.client.upload(gameID: id, body: saveBytes(world(seed: 2)), deviceID: "iPad")
+    try harness.store.save(world(seed: 2), gameID: id)
+    await harness.launchSync().didSave(gameID: id)
+    // Never reached the pending list, as when the app stopped right after it.
     try harness.store.save(world(seed: 1), gameID: id)
-    try await setLocalWriteDate(harness, gameID: id, offset: 60)
     let sync = harness.launchSync()
 
     let result = await sync.launch()
     await sync.settle()
 
     #expect(result.conflicts.isEmpty)
-    let uploaded = await harness.client.records[id]?.body
-    #expect(try uploaded == harness.store.writer.read(from: harness.store.url(for: id)))
+    #expect(try await harness.client.records[id]?.body == harness.bytes(of: id))
 }
 
 @Test("A synced save is not a conflict at the next launch")
@@ -215,7 +215,6 @@ func aSaveWrittenWhileItsUploadIsInFlightIsUploadedAfterIt() async throws {
     let remote = try #require(await harness.client.records[id])
     #expect(remote.body == secondBytes)
     #expect(await sync.pendingUploads.isEmpty)
-    #expect(try abs(harness.localWriteDate(of: id).timeIntervalSince(remote.modificationDate)) < 1)
     #expect(await harness.launchSync().launch() == TVLaunchSyncResult())
 }
 

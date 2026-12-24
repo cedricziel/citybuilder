@@ -33,10 +33,6 @@ struct Harness {
     func bytes(of gameID: UUID) throws -> Data {
         try store.writer.read(from: store.url(for: gameID))
     }
-
-    func localWriteDate(of gameID: UUID) throws -> Date {
-        try #require(store.writeDate(gameID: gameID))
-    }
 }
 
 /// Holds the first upload until the test releases it, so a test can act
@@ -223,4 +219,11 @@ func backdateLocalSave(_ harness: Harness, gameID: UUID, by seconds: TimeInterva
         [.modificationDate: Date(timeIntervalSinceNow: -seconds)],
         ofItemAtPath: harness.store.url(for: gameID).path
     )
+}
+
+extension SaveStore {
+    /// The date of `gameID`'s save file.
+    func writeDate(gameID: UUID) -> Date? {
+        try? url(for: gameID).resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+    }
 }
