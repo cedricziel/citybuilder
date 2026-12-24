@@ -2,9 +2,10 @@ import CityCore
 import Foundation
 
 public extension GameSession {
-    /// Ends the game: runs `onEnd` once. The title screen calls this when
-    /// it drops the session.
+    /// Ends the game: stops the tick timer and runs `onEnd` once. The title
+    /// screen calls this when it drops the session.
     func end() {
+        tickTimer?.invalidate()
         let handler = onEnd
         onEnd = nil
         handler?()
