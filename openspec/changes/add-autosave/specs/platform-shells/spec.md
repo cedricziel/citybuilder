@@ -33,6 +33,20 @@ A title screen that comes on screen SHALL save and end a game still held from be
 - **WHEN** a town was saved at one tick, played further and left without being ended, and a title screen appears
 - **THEN** Continue opens the town at the later tick
 
+### Requirement: iPhone and iPad save when the app goes away
+The iPhone and iPad app SHALL save the game when it goes to the background, and when it is told it will terminate. It SHALL NOT save on turning inactive.
+
+#### Scenario: Swiped away in the app switcher
+- **WHEN** the app terminates without having gone to the background
+- **THEN** the town is saved
+
+### Requirement: Leaving a lost town keeps its last live save
+Quit to Title and back to chapters SHALL NOT save a bankrupt town or a lost scenario.
+
+#### Scenario: Quit to Title after bankruptcy
+- **WHEN** the player chooses Quit to Title in a bankrupt town
+- **THEN** the town's save still holds its last live state
+
 ### Requirement: Apple TV does not autosave yet
 Apple TV SHALL NOT autosave until its iCloud sync handles it. Its manual saves SHALL upload as before.
 

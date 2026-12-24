@@ -87,13 +87,13 @@ public final class AutosaveCoordinator {
 
     /// Called every simulation step; asks for a save once the interval has passed.
     public func playStepped() {
-        guard !isStopped, clock.now().timeIntervalSince(lastAttempt) >= interval else { return }
+        guard !isStopped, !attempted(within: interval) else { return }
         request(.interval)
     }
 
     public func request(_ trigger: AutosaveTrigger) {
         guard !isStopped else { return }
-        if trigger == .seasonChange, clock.now().timeIntervalSince(lastAttempt) < Self.seasonGap { return }
+        if trigger == .seasonChange, attempted(within: Self.seasonGap) { return }
         if trigger == .leavingForeground {
             writeNow()
         } else if inFlight != nil {
@@ -118,9 +118,10 @@ public final class AutosaveCoordinator {
         stop()
     }
 
-    /// Later triggers do nothing.
+    /// Later triggers do nothing, and a save still waiting is dropped.
     public func stop() {
         isStopped = true
+        hasPending = false
     }
 
     /// Resolves once no write is running or waiting. For tests.
@@ -142,6 +143,13 @@ public final class AutosaveCoordinator {
         guard let game = gameProvider(), AutosavePolicy.allows(game.world) else { return nil }
         if let lastSaved, lastSaved == (game.gameID, game.world.tickCount) { return nil }
         return take(game)
+    }
+
+    /// Whether the last attempt is less than `gap` old. A clock set back makes
+    /// it look like the future, which counts as due.
+    private func attempted(within gap: TimeInterval) -> Bool {
+        let elapsed = clock.now().timeIntervalSince(lastAttempt)
+        return elapsed >= 0 && elapsed < gap
     }
 
     private func take(_ game: Game) -> Snapshot {

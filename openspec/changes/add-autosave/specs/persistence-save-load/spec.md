@@ -84,7 +84,7 @@ All writes of save files SHALL run one at a time, and the store MUST NOT replace
 - **THEN** it fails with an unknown-version error and the file is unchanged
 
 ### Requirement: Autosave backup and load fallback
-Before an autosave replaces the save, the save SHALL be kept as one backup file next to it (`<id>.json.bak`), but only when it still decodes. Loading a game whose save cannot be read or decoded SHALL load the backup instead when one exists, and otherwise report the save's own error. A save of an unknown version SHALL report that error without trying the backup, so an older town never stands in for a newer one. The backup MUST NOT appear in the list of saves.
+Before an autosave replaces the save, the save SHALL be kept as one backup file next to it (`<id>.json.bak`), but only when it still decodes. Loading a game whose save is missing or does not decode SHALL load the backup instead when one exists and log that it did, and otherwise report the save's own error. The backup MUST NOT appear in the list of saves.
 
 #### Scenario: Backup holds the previous autosave
 - **WHEN** three autosaves run
@@ -98,10 +98,17 @@ Before an autosave replaces the save, the save SHALL be kept as one backup file 
 - **WHEN** an autosave runs while the save file is corrupt
 - **THEN** the backup still holds the earlier good town
 
+#### Scenario: No backup, corrupt save
+- **WHEN** the save file is corrupt and no backup exists
+- **THEN** the load fails with the save's error
+
+### Requirement: A save that may be good is never replaced by its backup
+A save of an unknown version, or one that is there but cannot be read, SHALL fail to load without trying the backup, so an older town is never opened in its place and later written over it.
+
 #### Scenario: Newer version does not fall back
 - **WHEN** the save is from a newer app version and a backup exists
 - **THEN** the load fails with the unknown-version error
 
-#### Scenario: No backup, corrupt save
-- **WHEN** the save file is corrupt and no backup exists
-- **THEN** the load fails with the save's error
+#### Scenario: Unreadable save does not fall back
+- **WHEN** the save exists but cannot be read
+- **THEN** Continue says it couldn't open the town and no file is written

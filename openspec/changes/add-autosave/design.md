@@ -22,7 +22,7 @@
 
 **D8. Mac window and quit.** A `Window` scene, so there is one game and no New Window. The app delegate saves when that window closes and in `applicationWillTerminate`, and the app quits when its last window closes. With Settings open it keeps running and the hidden game keeps playing, so the hub holds the session and a title screen that comes on screen ends it before reading the saves. The pause menu's Quit Without Saving stops the coordinator first so it is honoured.
 
-**D9. Scene phase.** iOS and iPadOS save on `.background` (not `.inactive`, which fires for a pulled-down shade). The Mac saves on `.background` and on termination.
+**D9. Scene phase.** iOS and iPadOS save on `.background` (not `.inactive`, which fires for a pulled-down shade). The Mac saves on `.background` and on termination. iOS also saves on `willTerminateNotification`, because a swipe in the app switcher may skip `.background`; the hub observes it, and an unchanged tick writes nothing twice. A clock set back makes the last attempt look like the future, which counts as due.
 
 ## Not done
 

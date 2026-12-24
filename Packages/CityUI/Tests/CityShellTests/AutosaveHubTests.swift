@@ -1,8 +1,8 @@
-import CityCore
 import CityPersistence
 import CityShell
 import Foundation
 import Testing
+@testable import CityCore
 @testable import CityUI
 
 /// The app as a shell builds it, on a real save folder.
@@ -11,9 +11,12 @@ private struct App {
     let store: SaveStore
     let hub: AutosaveHub
 
-    init(_ directory: URL, didSave: @escaping @MainActor (UUID) -> Void = { _ in }) {
+    init(
+        _ directory: URL, terminationNotification: Notification.Name? = nil,
+        didSave: @escaping @MainActor (UUID) -> Void = { _ in }
+    ) {
         store = SaveStore(baseDirectory: directory)
-        hub = AutosaveHub(store: store, didSave: didSave)
+        hub = AutosaveHub(store: store, terminationNotification: terminationNotification, didSave: didSave)
     }
 
     /// A window's title screen, on screen.
@@ -39,6 +42,14 @@ private struct App {
 private func newGame(_ title: TitleScreenViewModel, seed: UInt64) throws -> GameSession {
     title.commit(world: World.newGame(layout: .singleIsland, seed: seed), isNewGame: true)
     return try #require(title.committedSession)
+}
+
+private func world(atTick ticks: Int) -> World {
+    var world = World.newGame()
+    for _ in 0 ..< ticks {
+        _ = world.tick()
+    }
+    return world
 }
 
 @MainActor
@@ -111,7 +122,7 @@ struct AutosaveHubTests {
     @Test("Quit to Title on the win sheet saves the town once and ends the game")
     func winSheetQuit() throws {
         var saves = 0
-        let app = App(directory) { _ in saves += 1 }
+        let app = App(directory, didSave: { _ in saves += 1 })
         let title = app.title()
         let town = try newGame(title, seed: 0)
         play(town, ticks: 3)
@@ -165,5 +176,97 @@ struct AutosaveHubTests {
         play(continued, ticks: 1)
         app.hub.appLeftForeground()
         #expect(try app.savedTick(left.gameID) == 501)
+    }
+
+    @Test("Continue on a save that can't be read says so, and nothing writes over that town")
+    func unreadableSave() throws {
+        let app = App(directory)
+        let gameID = UUID()
+        try app.store.autosave(world(atTick: 1), gameID: gameID)
+        try app.store.autosave(world(atTick: 5), gameID: gameID)
+        let target = app.store.url(for: gameID)
+        let bytes = try app.bytes(gameID)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: target.path)
+
+        let title = app.title()
+        title.continueRequested()
+        app.hub.appLeftForeground()
+
+        #expect(title.loadFailure?.gameID == gameID)
+        #expect(title.committedSession == nil)
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: target.path)
+        #expect(try app.bytes(gameID) == bytes)
+    }
+
+    @Test("the app saves on going to the background, not on turning inactive or active")
+    func scenePhases() throws {
+        let app = App(directory)
+        let town = try newGame(app.title(), seed: 0)
+        play(town, ticks: 30)
+
+        app.hub.scenePhaseChanged(.inactive)
+        app.hub.scenePhaseChanged(.active)
+        #expect(!app.store.exists(gameID: town.gameID))
+
+        app.hub.scenePhaseChanged(.background)
+        #expect(try app.savedTick(town.gameID) == 30)
+    }
+
+    @Test("an app swiped away saves as it terminates, and not twice on the same tick")
+    func termination() throws {
+        let name = Notification.Name("terminate-\(UUID().uuidString)")
+        let app = App(directory, terminationNotification: name)
+        let town = try newGame(app.title(), seed: 0)
+        play(town, ticks: 30)
+        NotificationCenter.default.post(name: name, object: nil)
+        #expect(try app.savedTick(town.gameID) == 30)
+
+        play(town, ticks: 5)
+        app.hub.scenePhaseChanged(.background)
+        NotificationCenter.default.post(name: name, object: nil)
+
+        #expect(try app.savedTick(town.gameID) == 35)
+        // A second write at tick 35 would have made it the backup too.
+        let backup = try Data(contentsOf: app.store.backupURL(for: town.gameID))
+        #expect(try app.store.decode(backup).tickCount == 30)
+    }
+
+    @Test("after a bankruptcy, Quit to Title keeps the town's last live save")
+    func quitAfterBankruptcy() throws {
+        let app = App(directory)
+        let title = app.title()
+        let town = try newGame(title, seed: 0)
+        play(town, ticks: 30)
+        app.hub.appLeftForeground()
+        play(town, ticks: 5)
+        town.world.economy.gameOver = true
+        let menu = PauseMenuViewModel(
+            session: town, platform: .iOS,
+            onSaveGame: app.hub.pauseMenu(.iOS, for: town).onSaveGame,
+            onSettings: {}, onQuitToTitle: { title.returnToTitle() }, onQuit: nil
+        )
+
+        menu.invoke(.quitToTitle)
+
+        #expect(title.committedSession == nil)
+        #expect(try !app.store.load(gameID: town.gameID).economy.gameOver)
+        #expect(try app.savedTick(town.gameID) == 30)
+    }
+
+    @Test("after a lost scenario, back to chapters keeps the town's last live save")
+    func backToChaptersAfterALoss() throws {
+        let app = App(directory)
+        let title = app.title()
+        let town = try newGame(title, seed: 0)
+        title.saveGame = { try app.hub.save($0) }
+        play(town, ticks: 30)
+        app.hub.appLeftForeground()
+        play(town, ticks: 5)
+        town.world.scenarioLoss = .deadline
+
+        title.perform(.backToChapters, from: town)
+
+        #expect(title.committedSession == nil)
+        #expect(try app.savedTick(town.gameID) == 30)
     }
 }

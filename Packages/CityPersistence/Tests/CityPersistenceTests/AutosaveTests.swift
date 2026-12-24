@@ -1,6 +1,6 @@
-import CityCore
 import Foundation
 import Testing
+@testable import CityCore
 @testable import CityPersistence
 
 private final class FakeClock: AutosaveClock, @unchecked Sendable {
@@ -335,9 +335,46 @@ struct AutosaveTests {
         #expect(broke.writer.writeCount == 0)
         #expect(!broke.store.exists(gameID: broke.gameID))
 
+        var lost = playedWorld(ticks: 5)
+        lost.scenarioLoss = .deadline
+        let beaten = AutosaveHarness(world: lost)
+        beaten.coordinator.request(.leavingForeground)
+        #expect(!AutosavePolicy.allows(lost))
+        #expect(beaten.writer.writeCount == 0)
+
         let none = AutosaveHarness(world: nil)
         none.coordinator.request(.leavingForeground)
         #expect(none.writer.writeCount == 0)
+    }
+
+    @Test("a clock set back holds off neither the interval nor the season save")
+    func clockSetBack() async {
+        let harness = AutosaveHarness()
+        harness.clock.advance(-86400)
+        harness.coordinator.playStepped()
+        await harness.coordinator.waitUntilIdle()
+        #expect(harness.results.count == 1)
+
+        harness.play(1)
+        harness.clock.advance(-86400)
+        harness.coordinator.request(.seasonChange)
+        await harness.coordinator.waitUntilIdle()
+        #expect(harness.results.count == 2)
+    }
+
+    @Test("a quit without saving drops a save still waiting to be written")
+    func stopDropsTheWaitingSave() async {
+        let harness = AutosaveHarness()
+        harness.writer.holdsFirstWrite = true
+        harness.coordinator.request(.interval)
+        harness.play(1)
+        harness.coordinator.request(.interval)
+        harness.play(1)
+
+        harness.coordinator.stop()
+        await harness.coordinator.waitUntilIdle()
+
+        #expect(harness.writer.writeCount == 1)
     }
 
     @Test("a stopped coordinator saves nothing")

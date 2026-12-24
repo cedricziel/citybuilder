@@ -112,7 +112,7 @@ struct CitybuilderiOSApp: App {
                 titleSettings: { AudioSettingsSheet(audio: audio) }
             )
             .onChange(of: scenePhase) { _, phase in
-                if phase == .background { autosave.appLeftForeground() }
+                autosave.scenePhaseChanged(phase)
             }
         }
     }

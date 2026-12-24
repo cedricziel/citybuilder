@@ -120,3 +120,40 @@ struct SaveStoreWriterTests {
         #expect(try store.listSaves().map(\.gameID) == [gameID])
     }
 }
+
+private func setPermissions(_ permissions: Int, at url: URL) throws {
+    try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: url.path)
+}
+
+@Test("a save that exists but can't be read fails to load, and nothing overwrites it")
+func unreadableSaveIsKept() throws {
+    let store = tempStore()
+    let gameID = UUID()
+    try store.autosave(world(atTick: 1), gameID: gameID)
+    try store.autosave(world(atTick: 5), gameID: gameID)
+    let target = store.url(for: gameID)
+    let bytes = try Data(contentsOf: target)
+    let backup = try Data(contentsOf: store.backupURL(for: gameID))
+    try setPermissions(0, at: target)
+
+    #expect(throws: SaveError.self) { try store.load(gameID: gameID) }
+    #expect(throws: SaveError.self) { try store.save(world(atTick: 9), gameID: gameID) }
+    #expect(throws: SaveError.self) { try store.autosave(world(atTick: 9), gameID: gameID) }
+
+    try setPermissions(0o644, at: target)
+    #expect(try Data(contentsOf: target) == bytes)
+    #expect(try Data(contentsOf: store.backupURL(for: gameID)) == backup)
+}
+
+@Test("deleting a town removes its save and its backup")
+func deleteRemovesTheBackup() throws {
+    let store = tempStore()
+    let gameID = UUID()
+    try store.autosave(world(atTick: 1), gameID: gameID)
+    try store.autosave(world(atTick: 5), gameID: gameID)
+
+    try store.delete(gameID: gameID)
+
+    #expect(!FileManager.default.fileExists(atPath: store.url(for: gameID).path))
+    #expect(!FileManager.default.fileExists(atPath: store.backupURL(for: gameID).path))
+}

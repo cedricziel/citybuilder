@@ -289,7 +289,7 @@ public final class TitleScreenViewModel {
             if let chapter = session.currentChapter { restart(chapter, like: session.world, culture: session.world.culture) }
         case .backToChapters:
             do {
-                try saveGame?(session)
+                if !session.world.isLost { try saveGame?(session) }
             } catch {
                 session.noteSaveFailure(error)
                 return

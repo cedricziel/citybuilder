@@ -23,7 +23,7 @@ struct ShellWiringTests {
             "saveStore: autosave.titleStore",
             "sessionFactory: autosave.sessionFactory",
             "autosave.pauseMenu(",
-            "autosave.appLeftForeground()"
+            "autosave.scenePhaseChanged(phase)"
         ] {
             #expect(source.contains(wiring), "\(path) lost \(wiring)")
         }
@@ -35,7 +35,8 @@ struct ShellWiringTests {
             "legacyGameID",
             "PauseMenuConfig(",
             "adoptLegacySave",
-            "recoverInterrupted"
+            "recoverInterrupted",
+            "appLeftForeground"
         ] {
             #expect(!source.contains(bypass), "\(path) has \(bypass)")
         }

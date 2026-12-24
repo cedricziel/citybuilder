@@ -43,3 +43,10 @@ extension GameSession {
         return GameText.string("pause.autosaved", ago)
     }
 }
+
+extension World {
+    /// Bankrupt or a lost scenario: saving now would replace the town's last live state.
+    var isLost: Bool {
+        isBankrupt || scenarioLoss != nil
+    }
+}

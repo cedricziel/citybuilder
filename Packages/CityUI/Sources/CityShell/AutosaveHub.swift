@@ -2,6 +2,10 @@ import CityCore
 import CityPersistence
 import CityUI
 import Foundation
+import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// The app shells' one way to their saved games: it gives the title screen its
 /// saves, attaches autosave to each game and passes on the app's lifecycle. The
@@ -19,7 +23,11 @@ public final class AutosaveHub {
     /// `isEnabled` is false on Apple TV, and for UI-test and screenshot
     /// launches, whose seeded worlds are not saved unasked. `didSave` runs
     /// after every save (Apple TV uploads it to iCloud).
-    public init(store: SaveStore, isEnabled: Bool = true, didSave: @escaping @MainActor (UUID) -> Void = { _ in }) {
+    public init(
+        store: SaveStore, isEnabled: Bool = true,
+        terminationNotification: Notification.Name? = AutosaveHub.terminationNotification,
+        didSave: @escaping @MainActor (UUID) -> Void = { _ in }
+    ) {
         // Before adoption, which would miss a legacy save left as a temporary file.
         store.recoverInterruptedSaves()
         // Not on Apple TV: iCloud holds a record with the legacy ID and would restore it.
@@ -29,6 +37,21 @@ public final class AutosaveHub {
         self.store = store
         self.isEnabled = isEnabled
         self.didSave = didSave
+        guard let terminationNotification else { return }
+        // Posted on the main thread; handled before the post returns.
+        NotificationCenter.default.addObserver(forName: terminationNotification, object: nil, queue: nil) { [weak self] _ in
+            MainActor.assumeIsolated { self?.appLeftForeground() }
+        }
+    }
+
+    /// iOS can end an app swiped away in the switcher without it reaching
+    /// `.background`. The Mac's delegate handles its own termination.
+    public nonisolated static var terminationNotification: Notification.Name? {
+        #if os(iOS)
+        UIApplication.willTerminateNotification
+        #else
+        nil
+        #endif
     }
 
     /// The saves, for the title screen.
@@ -104,6 +127,11 @@ public final class AutosaveHub {
     /// Ends the game the hub still holds, which saves it.
     func endGame() {
         session?.end()
+    }
+
+    /// Saves on `.background` only: a pulled-down shade already turns the app inactive.
+    public func scenePhaseChanged(_ phase: ScenePhase) {
+        if phase == .background { appLeftForeground() }
     }
 
     /// The app went to the background or is about to terminate.

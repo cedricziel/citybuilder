@@ -1,5 +1,6 @@
 import CityCore
 import Foundation
+import os
 
 /// Which platform's save location applies. Apple TV has no persistent
 /// local storage, so its saves live in Caches with iCloud as the durable
@@ -160,18 +161,23 @@ public final class SaveStore: @unchecked Sendable {
         throw SaveError.unknownVersion(version)
     }
 
-    /// Loads `gameID`'s save. When the save cannot be read or decoded and a
+    /// Loads `gameID`'s save. When the save is missing or does not decode and a
     /// backup exists, the backup is loaded instead; the save's own error is
-    /// thrown when the backup fails too. A save of an unknown version throws
-    /// at once: an older backup must not stand in for it.
+    /// thrown when the backup fails too. A save of an unknown version, or one
+    /// that is there but cannot be read, throws at once: it may be fine, and an
+    /// older town opened in its place would end up written over it.
     public func load(gameID: UUID) throws -> World {
         try fileLock.withLock {
+            let target = url(for: gameID)
             do {
-                return try loadFile(at: url(for: gameID))
+                return try loadFile(at: target)
             } catch let error as SaveError {
                 if case .unknownVersion = error { throw error }
+                if case .ioFailed = error, writer.exists(at: target) { throw error }
                 let backup = backupURL(for: gameID)
                 guard writer.exists(at: backup), let world = try? loadFile(at: backup) else { throw error }
+                Logger(subsystem: "com.cedricziel.citybuilder", category: "SaveStore")
+                    .error("Loaded the backup of \(gameID, privacy: .public): \(error.description, privacy: .public)")
                 return world
             }
         }

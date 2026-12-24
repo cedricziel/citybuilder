@@ -123,7 +123,7 @@ struct CitybuilderMacApp: App {
                 fullscreenTracker.applyLaunchFullscreenIfNeeded()
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .background { autosave.appLeftForeground() }
+                autosave.scenePhaseChanged(phase)
             }
         }
         .commands {

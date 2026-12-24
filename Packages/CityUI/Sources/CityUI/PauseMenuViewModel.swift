@@ -159,8 +159,9 @@ public final class PauseMenuViewModel {
             onSettings()
         case .quitToTitle:
             // Best-effort silent auto-save first; failures are logged
-            // but never block the title transition. Spec D7.
-            try? onSaveGame()
+            // but never block the title transition. Spec D7. A lost town
+            // keeps its last live save.
+            if !session.world.isLost { try? onSaveGame() }
             onQuitToTitle?()
         case .quit:
             isConfirmingQuit = true

@@ -140,7 +140,7 @@ struct CitybuilderTVApp: App {
                 titleSettings: { SettingsSheet(audio: audio) }
             )
             .onChange(of: scenePhase) { _, phase in
-                if phase == .background { autosave.appLeftForeground() }
+                autosave.scenePhaseChanged(phase)
                 guard phase == .active else { return }
                 Task { [saveSync] in await saveSync.retryPendingUploads() }
             }

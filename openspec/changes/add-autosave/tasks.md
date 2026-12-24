@@ -16,6 +16,7 @@
 - [x] 2.7 `design/web` `PauseMenu` caption
 - [x] 2.8 Save when the Mac window closes; a title screen ends a game left behind
 - [x] 2.9 The shells' wiring in `CityShell`, under test
+- [x] 2.10 Second review: unreadable saves, termination on iOS, clock set back, pending save at quit, lost towns
 
 ## 3. Verify
 - [x] 3.1 `make lint`, `make l10n-check`, `openspec validate add-autosave --strict`
