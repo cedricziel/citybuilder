@@ -37,7 +37,7 @@ extension TitleScreenViewModel {
         var towns = [gameID: details]
         if details.name == nil, details.origin != .freePlay {
             for save in (try? saveStore.listSaves()) ?? [] where save.gameID != gameID {
-                towns[save.gameID] = saveStore.cachedDetails(gameID: save.gameID)
+                towns[save.gameID] = saveStore.storedDetails(gameID: save.gameID)
             }
         }
         return TownTitles.titles(towns, progress: campaignProgress)[gameID]

@@ -190,6 +190,17 @@ func cachedTownsShowAtOnce() async {
 }
 
 @MainActor
+@Test("Continue numbers a town as the list does, beside one that needs an update")
+func continueCountsATownThatNeedsAnUpdate() {
+    let shelf = NamedShelf()
+    shelf.add(town(origin: .scenario(.guildTown), created: 20))
+    let older = shelf.add(town(origin: .scenario(.guildTown), created: 10))
+    shelf.uncached = [older]
+
+    #expect(title(shelf).continueTown == "The Guild Town 2 · 1206")
+}
+
+@MainActor
 @Test("Continue names the town and its year")
 func continueNamesTheTown() {
     let shelf = NamedShelf()
