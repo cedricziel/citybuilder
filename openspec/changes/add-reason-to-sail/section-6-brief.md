@@ -27,7 +27,7 @@ The simulation part is done. The list reads two queries, and its buttons use com
 | Case | When | Row |
 |---|---|---|
 | `atAnchor(portsMissingOn:)` | No route | "At anchor", and which islands need a port |
-| `sailing(from:to:route:)` | On the way to the next port | The cargo, `from` and `to`. Empty: only `to`, because a new route's first trip does not start at `from` |
+| `sailing(from:to:route:)` | On the way to the next port | The cargo, `from` and `to`. `from` is nil when the ship carries nothing it loads there: when it is empty, or on its way to a new route's first stop. Then only `to` |
 | `inPort(on:route:)` | Loading or unloading | The cargo and the island |
 | `turningBack` | Its route ended or broke | That it heads for the nearest port |
 

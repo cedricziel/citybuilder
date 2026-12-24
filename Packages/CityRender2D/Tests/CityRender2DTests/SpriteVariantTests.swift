@@ -103,24 +103,22 @@ func scenarioDistinctCoordsMapAcrossTheFullVariantRange() {
 
 // MARK: - Catalog presence enforcement
 
-@Test("scenario: missing variant png fails the debug catalog check")
-func scenarioMissingVariantPngFailsTheDebugCatalogCheck() {
+@Test("a variant no atlas holds is reported missing")
+func variantNoAtlasHoldsIsReportedMissing() {
     // A synthesised variant name that the catalog never declares serves
-    // as the fixture for "this variant PNG is missing". The presence
-    // check returns it in the missing-list, which is the input
-    // assertCatalogComplete fires its precondition on.
+    // as the fixture for "this variant PNG is missing": the presence
+    // check returns it in the missing-list.
     let absent = "terrain-grass-v99"
     let missing = SpriteAtlas.missingSprites(in: [absent])
     #expect(missing.contains(absent))
 }
 
-@Test("scenario: complete variant inventory passes the debug catalog check")
-func scenarioCompleteVariantInventoryPassesTheDebugCatalogCheck() {
+@Test("the catalog declares every variant")
+func catalogDeclaresEveryVariant() {
     // The catalog enumerator MUST list every variant declared in the
-    // SpriteAtlas tables. Whether each PNG resolves at runtime is
-    // covered by the per-process assertCatalogComplete check that runs
-    // at app launch; here we pin the enumeration contract that gives
-    // that check something to verify.
+    // SpriteAtlas tables. Whether each PNG exists is checked by
+    // `SpriteCatalogArtTests`; here we pin the enumeration contract
+    // that gives that check something to verify.
     let names = SpriteAtlas.catalogSpriteNames
     for (kind, count) in SpriteAtlas.terrainVariantCounts {
         for variant in 0 ..< count {

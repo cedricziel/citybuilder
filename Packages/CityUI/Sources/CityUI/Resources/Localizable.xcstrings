@@ -14573,6 +14573,24 @@
           }
         }
       }
+    },
+    "undo.waiting.short" : {
+      "comment" : "A narrow pill after Undo while the game is paused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird entfernt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Will be removed"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

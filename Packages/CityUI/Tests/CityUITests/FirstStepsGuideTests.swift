@@ -315,3 +315,21 @@ func uiTestLaunchesHideTheGuide() {
     #expect(UITestSeed.hidesFirstSteps(fromArguments: ["-uiTestSeedTown"]))
     #expect(!UITestSeed.hidesFirstSteps(fromArguments: ["-uiTestSeedTown", "-uiTestFirstSteps"]))
 }
+
+@Test("scenario: minimap steps aside for the open guide", arguments: [
+    CGSize(width: 667, height: 375), CGSize(width: 750, height: 381), CGSize(width: 832, height: 419)
+])
+func minimapStepsAsideForTheOpenGuide(size: CGSize) {
+    let phone = HUDLayout.make(size: size, idiom: .phone)
+    #expect(MinimapLayout.stepsAside(for: phone, showsFirstSteps: true, isFirstStepsExpanded: true))
+    #expect(!MinimapLayout.stepsAside(for: phone, showsFirstSteps: true, isFirstStepsExpanded: false))
+    #expect(!MinimapLayout.stepsAside(for: phone, showsFirstSteps: false, isFirstStepsExpanded: true))
+}
+
+@Test("the minimap stays where the open guide leaves it room", arguments: [
+    (CGSize(width: 402, height: 778), HUDIdiom.phone), (CGSize(width: 1180, height: 776), .pad), (CGSize(width: 820, height: 1136), .pad)
+])
+func minimapStaysWhereTheGuideLeavesRoom(size: CGSize, idiom: HUDIdiom) {
+    let layout = HUDLayout.make(size: size, idiom: idiom)
+    #expect(!MinimapLayout.stepsAside(for: layout, showsFirstSteps: true, isFirstStepsExpanded: true))
+}

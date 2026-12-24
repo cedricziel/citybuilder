@@ -8,12 +8,14 @@ protocol LoopVoice: AnyObject {
     func start()
     /// Fades out, then stops and releases the node.
     func stop()
+    /// The share of its own volume the loop plays at, gliding there if it already plays.
+    func setGain(_ gain: Float)
 }
 
 /// Keeps one voice per building loop for the loops `LoopSelection` lets
 /// play, and starts and stops voices as loops come and go, the listener
-/// moves, or the session ends. Spec: `audio-playback` / Loop players
-/// follow their buildings.
+/// moves, or the session ends. The voices share the level `LoopMix` gives.
+/// Spec: `audio-playback` / Loop players follow their buildings.
 @MainActor
 final class EntityLoopMixer {
     typealias VoiceFactory = (DispatchedCue) -> LoopVoice?
@@ -24,9 +26,12 @@ final class EntityLoopMixer {
     private var listener: TileCoordinate?
 
     private let perSound: Int?
+    /// How much of a loop that many tiles away reaches the listener, 0–1.
+    private let arrival: (Double) -> Double
 
-    init(perSound: Int? = nil, makeVoice: @escaping VoiceFactory) {
+    init(perSound: Int? = nil, arrival: @escaping (Double) -> Double = { _ in 1 }, makeVoice: @escaping VoiceFactory) {
         self.perSound = perSound
+        self.arrival = arrival
         self.makeVoice = makeVoice
     }
 
@@ -65,10 +70,25 @@ final class EntityLoopMixer {
             voices.removeValue(forKey: entity)
             voice.stop()
         }
+        var joining: [LoopVoice] = []
         for entity in audible.sorted(by: { $0.raw < $1.raw }) where voices[entity] == nil {
             guard let dispatched = wanted[entity], let voice = makeVoice(dispatched) else { continue }
             voices[entity] = voice
-            voice.start()
+            joining.append(voice)
         }
+        // Set before the new voices start, so they fade in to their share.
+        let gain = LoopMix.gain(arrivals: voices.keys.map(reaching))
+        for voice in voices.values {
+            voice.setGain(gain)
+        }
+        joining.forEach { $0.start() }
+    }
+
+    /// How much of `entity`'s loop reaches the listener; all of it when it has no place to be heard from.
+    private func reaching(_ entity: EntityID) -> Double {
+        guard let listener, let dispatched = wanted[entity], dispatched.isSpatialized,
+              let tile = dispatched.position
+        else { return 1 }
+        return arrival(LoopSelection.distance(listener, tile))
     }
 }
