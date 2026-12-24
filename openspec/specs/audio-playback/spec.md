@@ -370,6 +370,20 @@ These keys SHALL participate in `AudioSettingsSync` cross-device sync. Changing 
 - **WHEN** `consumeSnapshot(_:)` is called with a snapshot whose `buildings` map contains every currently-looping entity
 - **THEN** no `stopLoop` calls fire and no audio state changes
 
+### Requirement: No loop for a removed building
+
+`consume(events:)` MUST NOT start a loop for an entity that the last snapshot lacks. That snapshot is the state after the firing's last tick, while the events are those of all its ticks, so nothing would stop the loop until the next ticked firing. Before the first snapshot, loops start as bound. One-shot cues are not affected.
+
+#### Scenario: No loop starts for a building the snapshot lacks
+
+- **WHEN** `consume(events:)` receives a loop-start event for an entity that the last snapshot's `buildings` does not contain
+- **THEN** no cue is dispatched and no loop is registered
+
+#### Scenario: A removed building's own sound still plays
+
+- **WHEN** `consume(events:)` receives `buildingDemolished` or `buildingBurntDown` for an entity that the last snapshot's `buildings` does not contain
+- **THEN** the one-shot cue is dispatched
+
 ### Requirement: Music ducking
 
 When `AudioSettings.musicDucksUnderSFX` is true, a cue on the `sfx` bus whose event the bindings' `duckingEvents` names SHALL cause the `music` mixer's `outputVolume` to ramp down to half its current value over ~30 ms and recover to the configured level over ~300 ms. Loop and ambient cues MUST NOT trigger ducking. Overlapping SFX cues MUST extend the release window rather than stack reductions. Frequent sounds (carriers, placements, finished work, taxes, market trades and interface sounds) MUST NOT be in `duckingEvents`. Ducking SHALL be a gain on top of the set music volume, so a volume set during a duck holds. Bindings without `duckingEvents` duck for every `sfx` cue.
