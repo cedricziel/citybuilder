@@ -437,9 +437,10 @@ extension GameSession {
 
     /// A save that failed when leaving a chapter game, which stays open.
     func noteSaveFailure(_ error: any Error) {
+        let townIsSaved = (error as? SaveFailure)?.townIsSaved == true
         show(SessionBanner(
             title: GameText.string("banner.saveFailed.title"),
-            description: GameText.string("banner.saveFailed.text", "\(error)")
+            description: GameText.string(townIsSaved ? "banner.autosaveFailed.text" : "banner.autosaveFailed.unsavedText")
         ))
     }
 }

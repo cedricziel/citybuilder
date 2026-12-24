@@ -1393,24 +1393,6 @@
         }
       }
     },
-    "banner.saveFailed.text" : {
-      "comment" : "%@ is the error.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. Das Spiel bleibt offen; versuch es im Pausemenü noch einmal."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@. The game stays open; try again from the pause menu."
-          }
-        }
-      }
-    },
     "banner.saveFailed.title" : {
       "comment" : "Save failure banner.",
       "extractionState" : "manual",
@@ -7765,19 +7747,37 @@
       }
     },
     "pause.saveFailed" : {
-      "comment" : "Pause menu status; %@ is the error.",
+      "comment" : "Pause menu status after a failed save of a town saved before.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Speichern fehlgeschlagen: %@"
+            "value" : "Speichern fehlgeschlagen. Dein letzter Spielstand ist sicher."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't save: %@"
+            "value" : "Couldn't save. Your last save is safe."
+          }
+        }
+      }
+    },
+    "pause.saveFailed.unsaved" : {
+      "comment" : "Pause menu status after a failed first save.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern fehlgeschlagen. Diese Stadt ist noch nicht gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save. This town isn't saved yet."
           }
         }
       }
