@@ -32,7 +32,7 @@ The HUD SHALL adapt its layout to the shape of the screen on iPhone, iPad and Ma
 - **THEN** primary actions are exposed both in the on-screen HUD and in the macOS menu bar
 
 ### Requirement: A narrow iPad window uses the iPhone layout
-An iPad window narrower than 500 points SHALL lay out as an iPhone does: every rule that names iPhone applies to it, including the sheet heights, the first-run hint and the demolish question and road confirmation. An iPad window of 500 points or more, and an iPhone, SHALL NOT change. Resizing across that width MUST keep the armed tool, an open sheet or order board and a building waiting for confirmation, and MUST NOT place a building. An open drawer SHALL become the tray at the same category and back; an armed Road or Demolish SHALL instead stay and close the drawer, and no drawer SHALL open over a waiting building when the window widens. Choosing another kind for a waiting building ends when the window widens. Where the system reports window controls in the top-leading corner, the narrow window's HUD SHALL start below them; without them, as in full screen, it SHALL NOT move. With a hardware keyboard, 1, 2, 3, R and X SHALL keep working in the narrow window.
+An iPad window narrower than 500 points SHALL lay out as an iPhone does: every rule that names iPhone applies to it, including the sheet heights, the first-run hint and the demolish question and road confirmation. An iPad window of 500 points or more, and an iPhone, SHALL NOT change. Resizing across that width MUST keep the armed tool, an open sheet or order board and a building waiting for confirmation, and MUST NOT place a building. An open drawer SHALL become the tray at the same category and back; an armed Road or Demolish SHALL instead stay and close the drawer, and no drawer SHALL open over a waiting building when the window widens. Choosing another kind for a waiting building ends when the window widens. With a hardware keyboard, 1, 2, 3, R and X SHALL keep working in the narrow window.
 
 #### Scenario: A narrow iPad window takes the iPhone layout
 - **WHEN** the HUD layout is made for an iPad view 499 points wide and for one 500 points wide
@@ -54,10 +54,6 @@ An iPad window narrower than 500 points SHALL lay out as an iPhone does: every r
 - **WHEN** a narrow window whose tray chose a waiting building is widened
 - **THEN** the building keeps waiting and no drawer opens over it
 
-#### Scenario: The window's controls do not cover the top row
-- **WHEN** the system reports window controls in the corner of a narrow iPad window
-- **THEN** the HUD starts below them, and it does not move when none are reported
-
 #### Scenario: An open drawer becomes the tray
 - **WHEN** an iPad window with a category's drawer open is narrowed below 500 points and widened again
 - **THEN** the tray is open at that category while narrow and the drawer is open at it again afterwards
@@ -77,6 +73,17 @@ An iPad window narrower than 500 points SHALL lay out as an iPhone does: every r
 #### Scenario: The build keys work in a narrow window
 - **WHEN** 1, 2, 3, R or X is pressed on a hardware keyboard in a narrow window
 - **THEN** the category's tray opens or closes, or Road or Demolish is armed
+
+### Requirement: An iPad window's controls stay clear
+Where the system reports window controls in the top-leading corner of an iPad window of any width, the HUD SHALL start below them, and everything that keeps clear of the top bar (the order board, the minimap, the inspector callout and the placement buttons) SHALL move with it. Without reported controls, as in full screen, nothing SHALL move.
+
+#### Scenario: The window's controls do not cover the top row
+- **WHEN** the system reports window controls in the corner of an iPad window, narrow or wide
+- **THEN** the HUD starts below them, and it does not move when none are reported
+
+#### Scenario: What stands under the top bar moves with it
+- **WHEN** an iPad window with window controls shows the order board
+- **THEN** the board starts lower by the same room as the top bar
 
 ### Requirement: Mac keyboard hotkeys
 On Mac, the system SHALL provide keyboard hotkeys for primary actions including: open build menu, select road tool, demolish tool, pause/resume, save, load, and camera controls.

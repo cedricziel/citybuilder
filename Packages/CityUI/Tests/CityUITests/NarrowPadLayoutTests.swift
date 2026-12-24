@@ -117,22 +117,44 @@ func wideningOverAWaitingBuildingKeepsTheDrawerClosed() {
     #expect(session.selectedTool == .place(.house))
 }
 
-/// The system reports the controls of an iPad window as the top-leading corner's inset.
-@Test("scenario: the window's controls do not cover the top row", arguments: [375.0, 499])
+/// What an iPad window's controls take of the top-leading corner, as the system reports it.
+private let controls = CGSize(width: 72, height: 44)
+
+@Test("scenario: the window's controls do not cover the top row", arguments: [375.0, 499, 514, 572, 744, 1180])
 private func windowControlsStayClear(width: CGFloat) {
-    let controls = CGSize(width: 72, height: 44)
     let layout = padLayout(width: width)
     #expect(layout.margin + layout.windowControlsClearance(controls) >= controls.height)
     // Full screen has no controls, and leaves no gap.
     #expect(layout.windowControlsClearance(.zero) == 0)
 }
 
-@Test("only a narrow ipad window moves for window controls")
-func onlyANarrowPadWindowMovesForWindowControls() {
-    let controls = CGSize(width: 72, height: 44)
-    let size = CGSize(width: 375, height: 812)
-    #expect(padLayout(width: wide).windowControlsClearance(controls) == 0)
-    #expect(HUDLayout.make(size: size, idiom: .phone).windowControlsClearance(controls) == 0)
+@Test("only an ipad window moves for window controls")
+func onlyAnIPadWindowMovesForWindowControls() {
+    let size = CGSize(width: 1210, height: 834)
+    for idiom in [HUDIdiom.phone, .mac, .tv] {
+        #expect(HUDLayout.make(size: size, idiom: idiom).windowControlsClearance(controls) == 0)
+    }
+}
+
+@Test(
+    "scenario: what stands under the top bar moves with it",
+    arguments: [CGSize(width: 650, height: 1000), CGSize(width: 1180, height: 820)]
+)
+private func whatStandsUnderTheBarMovesWithIt(size: CGSize) throws {
+    let layout = HUDLayout.make(size: size, idiom: .pad)
+    let safeArea = EdgeInsets(top: 0, leading: 0, bottom: 20, trailing: 0)
+    let insets = layout.hudInsets(safeArea: safeArea, windowControls: controls)
+    let clearance = layout.windowControlsClearance(controls)
+    #expect(insets == EdgeInsets(top: clearance, leading: 0, bottom: 20, trailing: 0))
+    #expect(layout.hudInsets(safeArea: safeArea, windowControls: .zero) == safeArea)
+
+    func board(_ insets: EdgeInsets) -> CGRect? {
+        OrderBoardLayout.frame(in: size, insets: insets, layout: layout, showsMinimap: true, showsFirstSteps: true)
+    }
+    let moved = try #require(board(insets))
+    let still = try #require(board(safeArea))
+    #expect(moved.minY == still.minY + clearance)
+    #expect(moved.maxY <= still.maxY)
 }
 
 @MainActor

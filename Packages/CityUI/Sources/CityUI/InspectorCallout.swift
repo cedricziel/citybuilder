@@ -24,7 +24,7 @@ struct InspectorCalloutView<Actions: View>: View {
         // The safe area is read before it is ignored: inside, the insets
         // read zero, and on Apple TV the callout then ran under the top bar.
         GeometryReader { safe in
-            fullScreen(insets: safe.safeAreaInsets)
+            fullScreen(insets: safe.hudInsets(for: layout))
         }
     }
 

@@ -52,12 +52,6 @@ public struct HUDLayout: Equatable, Sendable {
         )
     }
 
-    /// How far the HUD of a narrow iPad window moves down to clear the window's controls, which the
-    /// system reports as the top-leading corner's inset. A full-screen window has none.
-    func windowControlsClearance(_ controls: CGSize) -> CGFloat {
-        isNarrowPad ? max(0, controls.height - margin) : 0
-    }
-
     /// The first-hour guide shows as its one-line capsule. Spec:
     /// `platform-shells` / First-hour guide.
     public var collapsesFirstSteps: Bool {
