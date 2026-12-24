@@ -16,6 +16,7 @@ struct CitybuilderTVApp: App {
     init() {
         Language.adoptAtLaunch()
         let saveStore = SaveStore(baseDirectory: Self.uiTestSaveDirectory)
+        saveStore.recoverInterruptedSaves()
         self.saveStore = saveStore
         saveSync = Self.makeSaveSync(store: saveStore)
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
