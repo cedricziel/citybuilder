@@ -28,6 +28,9 @@
 }
 
 .cb-tool-strip__title {
+  /* As wide as its words, so the strip measures them and not the column. */
+  align-self: flex-start;
+  max-width: 100%;
   overflow: hidden;
   font-size: 15px;
   line-height: 20px;
@@ -67,4 +70,26 @@
   background: none;
   color: var(--cb-secondary-label);
   cursor: pointer;
+}
+
+/* The materials' own row, under a hairline. */
+.cb-tool-strip--stacked {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.cb-tool-strip--stacked .cb-tool-strip__text {
+  flex: 1;
+}
+
+.cb-tool-strip--stacked .cb-tool-strip__hint {
+  white-space: normal;
+}
+
+.cb-tool-strip__materials {
+  display: flex;
+  flex-basis: 100%;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid var(--cb-separator);
 }

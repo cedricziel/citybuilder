@@ -136,3 +136,29 @@ export const PhonePlacing = () => (
     }}
   />
 );
+
+const granary = {
+  tool: "Granary",
+  art: "granary",
+  cost: 90,
+  hint: "Tap to position, then tap ✓ to place",
+  materials: [
+    { good: "wood", have: 42, need: 6 },
+    { good: "planks", have: 18, need: 4 },
+  ],
+} as const;
+
+/** The undo pill sits directly above the strip, under a rejection. */
+export const PadUndo = () => (
+  <GameScreen tool={{ ...granary, materials: [...granary.materials] }} undo={{ title: "Granary built · $90" }} rejection="Needs a road" />
+);
+
+export const PhoneUndoSideways = () => (
+  <GameScreen
+    width={667}
+    height={375}
+    device="phone"
+    tool={{ ...granary, materials: [...granary.materials] }}
+    undo={{ title: "Granary built · $90" }}
+  />
+);

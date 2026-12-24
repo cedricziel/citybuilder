@@ -10,6 +10,7 @@ import { ThumbBar, type ThumbBarItem } from "../ThumbBar/ThumbBar";
 import { BuildDrawer, type BuildDrawerProps } from "../BuildDrawer/BuildDrawer";
 import { BuildTray, trayCategory, trayTileWidth, type BuildTrayProps } from "../BuildTray/BuildTray";
 import { ToolStrip, type ToolStripProps } from "../ToolStrip/ToolStrip";
+import { UndoPill, type UndoPillProps } from "../UndoPill/UndoPill";
 import { Minimap, type MinimapBuilding } from "../Minimap/Minimap";
 import { RejectionBanner } from "../RejectionBanner/RejectionBanner";
 import { SessionBanner } from "../SessionBanner/SessionBanner";
@@ -53,6 +54,8 @@ export interface GameScreenProps {
   tray?: Omit<BuildTrayProps, "orientation">;
   /** The armed tool on the tool strip at the bottom. */
   tool?: ToolStripProps;
+  /** The undo pill of a placement, touch devices only: directly above the tool strip, under the banners. */
+  undo?: UndoPillProps;
   /** The iPhone's demolish question, in place of the tool strip and thumb bar. Phone only. */
   question?: DemolishQuestionProps;
   /** The red rejection capsule above the tool strip. */
@@ -125,6 +128,7 @@ export function GameScreen({
   drawer,
   tray,
   tool,
+  undo,
   question,
   rejection,
   banner,
@@ -204,6 +208,7 @@ export function GameScreen({
   const bottomStack = (
     <div className="cb-game__bottom-stack">
       {rejection ? <RejectionBanner message={rejection} /> : null}
+      {touch && undo ? <UndoPill {...undo} /> : null}
       {/* An open tray hides the strip, but not the first-steps guide's warning. */}
       {tool && !drawer && (!openTray || firstSteps) && !(phone && placing) ? <ToolStrip {...tool} /> : null}
     </div>

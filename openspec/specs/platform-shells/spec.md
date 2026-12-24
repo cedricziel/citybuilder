@@ -796,11 +796,37 @@ The build controls SHALL offer three categories, Town, Gather and Craft, followe
 
 ### Requirement: Tool strip
 
-While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The placement rejection banner SHALL sit directly above the tool strip. On an iPhone the placement bar takes the strip's place while a building waits for confirmation. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
+While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The undo button of the last placement SHALL sit directly above the tool strip on every device and in every orientation, and the placement rejection banner and the other banners above it. On an iPhone the placement bar takes the strip's place while a building waits for confirmation. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
 
 #### Scenario: Tool strip chips without hover
 - **WHEN** the sawmill tool is armed, no tile is hovered, and the camera is on the starting island
 - **THEN** the armed cost breakdown lists 4 wood with 6 on hand and 1 plank with 5 on hand
+
+The strip MUST show the name and the price whole. The material chips stand beside them in one row where they fit; where they do not, they take a row of their own under the name and the hint, inside the same strip. Whether they fit SHALL be judged as if each stock had six digits, so that a stock changing while the tool stays armed neither adds nor removes a row. The strip SHALL stand in the middle of its row, beside the minimap where it shows, and SHALL neither move nor change rows when the undo button appears or goes. The button's text SHALL take the longest form that fits the row.
+
+#### Scenario: Two materials on a small iPhone
+- **WHEN** the granary is armed on a 375-point iPhone in portrait, in German or English
+- **THEN** the name and the price show whole, and the wood and plank chips sit on a second row
+
+#### Scenario: One material that fits
+- **WHEN** the house is armed on the same phone
+- **THEN** its plank chip sits beside the name in one row
+
+#### Scenario: A stock gains a digit
+- **WHEN** a stock goes from 999 to 1000 while a building is armed
+- **THEN** the strip keeps its height
+
+#### Scenario: Undo appears above the strip
+- **WHEN** the player places an armed building on an iPhone or iPad
+- **THEN** the undo button shows directly above the strip, and the strip keeps its place, width and height
+
+#### Scenario: A banner while the undo button shows
+- **WHEN** a placement is rejected or a banner shows while the undo button does
+- **THEN** the banner stands above the button, which stays directly above the strip
+
+#### Scenario: One material on a small iPhone held sideways
+- **WHEN** a building that takes one material is armed on a 667-point iPhone in landscape, with the minimap hidden, its default there
+- **THEN** its chip sits beside the name in one row
 
 #### Scenario: Tool strip hint
 - **WHEN** the tool strip hint is built for the house on a touch device and for demolish on the Mac
