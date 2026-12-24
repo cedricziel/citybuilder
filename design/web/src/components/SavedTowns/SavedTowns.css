@@ -5,8 +5,12 @@
   cursor: pointer;
 }
 
-.cb-saved-town--unreadable {
+.cb-saved-town--closed {
   cursor: default;
+}
+
+.cb-saved-town--closed .cb-saved-town__picture {
+  opacity: 0.4;
 }
 
 .cb-saved-town__picture {
@@ -48,8 +52,21 @@
   color: var(--cb-secondary-label);
 }
 
+.cb-saved-town__result {
+  margin-left: 8px;
+  font-size: 15px;
+}
+
+.cb-saved-town__result--won {
+  color: #248a3d;
+}
+
+.cb-saved-town__result--lost {
+  color: var(--cb-secondary-label);
+}
+
 /* The title screen's brown, as in SavedTownsView. */
-.cb-saved-town__warning {
+.cb-saved-town__accent {
   font-size: 15px;
   line-height: 20px;
   color: #9e5c29;
