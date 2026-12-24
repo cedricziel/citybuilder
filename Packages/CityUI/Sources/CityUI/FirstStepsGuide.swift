@@ -132,7 +132,7 @@ public extension GameSession {
 }
 
 extension GameSession {
-    /// Recomputes the guide once per tick. A met step stays met for the
+    /// Recomputes the guide after a timer firing's ticks. A met step stays met for the
     /// session; once all are met, or the player hid it, or the game is
     /// over, the guide is gone (design D2).
     func refreshFirstSteps() {

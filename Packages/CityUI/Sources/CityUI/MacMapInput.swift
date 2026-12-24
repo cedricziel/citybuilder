@@ -67,7 +67,7 @@ public extension GameSession {
     /// place.
     func zoom(by factor: Double, aroundScreenOffset offset: CGSize) {
         let before = world.camera.zoom
-        world.camera.multiplyZoom(by: factor)
+        updateCamera { $0.multiplyZoom(by: factor) }
         let keep = 1 - world.camera.zoom / before
         guard keep != 0 else { return }
         handlePanDelta(deltaX: offset.width * keep, deltaY: offset.height * keep)
