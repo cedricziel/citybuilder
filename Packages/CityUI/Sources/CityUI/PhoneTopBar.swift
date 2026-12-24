@@ -81,21 +81,7 @@ extension StatusPillView {
         .frame(minWidth: width, maxWidth: width ?? .infinity)
         .frame(height: layout.controlHeight)
         .background(.thinMaterial, in: Capsule())
-        .accessibilityRepresentation { spokenRow }
-    }
-
-    /// One label for the row, and the island's name by itself where it is a button.
-    @ViewBuilder
-    private var spokenRow: some View {
-        if opensList {
-            HStack {
-                Text(TopRowStat.spokenLabel(for: hud, namesIsland: false))
-                Button(GameText.string("ships.title"), action: openList)
-                    .accessibilityValue(hud.currentIslandName ?? "")
-            }
-        } else {
-            Text(TopRowStat.spokenLabel(for: hud))
-        }
+        .modifier(SpokenTopRow(label: opensList ? nil : TopRowStat.spokenLabel(for: hud)))
     }
 
     /// Only in portrait: in landscape the list has a button of its own.
@@ -120,6 +106,24 @@ extension StatusPillView {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(GameText.string("ships.title"))
+        .accessibilityValue(hud.currentIslandName ?? "")
+    }
+
+    /// Where the name is a button, the money's element reads the other figures, so
+    /// that the button's element stays on the name.
+    @ViewBuilder
+    private func spokenStat(_ item: TopRowStat, valueSize: CGFloat) -> some View {
+        let stat = phoneStat(item, valueSize: valueSize)
+        if !opensList || item == .island {
+            stat
+        } else if item == .money {
+            stat
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(TopRowStat.spokenLabel(for: hud, namesIsland: false))
+        } else {
+            stat.accessibilityHidden(true)
+        }
     }
 
     /// The captions share a baseline, whatever a shrunk name's height.
@@ -128,7 +132,7 @@ extension StatusPillView {
         return HStack(alignment: .firstTextBaseline, spacing: 0) {
             ForEach(stats, id: \.self) { item in
                 if item != stats.first { Spacer(minLength: 8) }
-                phoneStat(item, valueSize: valueSize).layoutPriority(item == .island ? 1 : 2)
+                spokenStat(item, valueSize: valueSize).layoutPriority(item == .island ? 1 : 2)
             }
         }
         .padding(.horizontal, padding)
@@ -149,6 +153,19 @@ extension StatusPillView {
             }
         case .date:
             stat(GameText.string("hud.date"), Text(hud.dateText), valueSize: valueSize)
+        }
+    }
+}
+
+/// One label for the whole row. Without one, the row's own elements are read.
+private struct SpokenTopRow: ViewModifier {
+    let label: String?
+
+    func body(content: Content) -> some View {
+        if let label {
+            content.accessibilityRepresentation { Text(label) }
+        } else {
+            content
         }
     }
 }
