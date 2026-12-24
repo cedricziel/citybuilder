@@ -2,6 +2,13 @@ import Foundation
 
 // Spec: `sea-transport` / Sea path between two water tiles.
 
+extension Fixed2D {
+    /// Where a ship on `tile` lies.
+    init(_ tile: TileCoordinate) {
+        self.init(x: Fixed(Int32(tile.x)), y: Fixed(Int32(tile.y)))
+    }
+}
+
 extension World {
     /// The way for a ship from `start` to `goal`: both tiles and the stops
     /// between them. A ship can sail every leg in both directions. `nil`
@@ -18,8 +25,7 @@ extension World {
 
     /// Validation rounds a leg's samples differently each way, so both count.
     private func isOpenWater(_ from: TileCoordinate, _ to: TileCoordinate) -> Bool {
-        let from = Fixed2D(x: Fixed(Int32(from.x)), y: Fixed(Int32(from.y)))
-        let to = Fixed2D(x: Fixed(Int32(to.x)), y: Fixed(Int32(to.y)))
+        let from = Fixed2D(from), to = Fixed2D(to)
         return !segmentCrossesLand(from: from, to: to) && !segmentCrossesLand(from: to, to: from)
     }
 

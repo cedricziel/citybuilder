@@ -116,6 +116,7 @@ extension World {
         guard case .valid = validate(route: candidate) else { return }
         route.waypoints = waypoints
         route.manifest = manifest
+        route.isHomeRoute = false
         routes[id] = route
         // Recompute waypoint indices for every ship assigned to this
         // route. The spec wants the smallest-index waypoint that lies

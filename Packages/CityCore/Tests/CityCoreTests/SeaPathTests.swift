@@ -16,15 +16,11 @@ private func sea(land: [TileCoordinate] = []) -> World {
     return world
 }
 
-private func point(_ tile: TileCoordinate) -> Fixed2D {
-    Fixed2D(x: Fixed(Int32(tile.x)), y: Fixed(Int32(tile.y)))
-}
-
 /// True when route validation accepts every leg, there and back.
 private func isClear(_ path: [TileCoordinate], in world: World) -> Bool {
     zip(path, path.dropFirst()).allSatisfy { from, to in
-        !world.segmentCrossesLand(from: point(from), to: point(to))
-            && !world.segmentCrossesLand(from: point(to), to: point(from))
+        !world.segmentCrossesLand(from: Fixed2D(from), to: Fixed2D(to))
+            && !world.segmentCrossesLand(from: Fixed2D(to), to: Fixed2D(from))
     }
 }
 

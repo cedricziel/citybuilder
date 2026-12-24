@@ -21,6 +21,8 @@ extension World {
             applyDemolish(anchor: anchor, events: &events)
         case .createRoute, .editRoute, .deleteRoute, .assignShipToRoute, .unassignShip, .setRoutePaused:
             applyRouteCommand(command)
+        case let .bringHome(port, good):
+            applyBringHome(port: port, good: good)
         case let .commission(gallery):
             applyCommission(gallery, events: &events)
         case let .setExport(caravanserai, good):
