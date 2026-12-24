@@ -56,6 +56,13 @@ public struct PauseMenuView: View {
             Button(GameText.string("pause.quitWithoutSaving"), role: .destructive) { viewModel.confirmQuit(saving: false) }
             Button(GameText.string("common.cancel"), role: .cancel) {}
         }
+        // An alert, so that Stay shows on iPad too.
+        .alert(GameText.string("pause.unsavedTitle"), isPresented: $viewModel.isConfirmingUnsavedQuit) {
+            Button(GameText.string("pause.stay"), role: .cancel) {}
+            Button(GameText.string("pause.quitAnyway"), role: .destructive) { viewModel.quitUnsaved() }
+        } message: {
+            Text(l10n: "pause.unsavedPrompt")
+        }
     }
 
     @ViewBuilder

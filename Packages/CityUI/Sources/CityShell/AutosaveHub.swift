@@ -93,13 +93,13 @@ public final class AutosaveHub {
         let coordinator = AutosaveCoordinator(
             store: store,
             gameProvider: { [weak session] in session.map { ($0.gameID, $0.world) } },
-            onResult: { [weak session, didSave] result in
+            onResult: { [weak session, store, didSave] result in
                 switch result {
                 case let .saved(date):
                     session?.lastAutosave = date
                     if let session { didSave(session.gameID) }
                 case .failed:
-                    session?.noteAutosaveFailed()
+                    if let session { session.noteAutosaveFailed(townIsSaved: store.exists(gameID: session.gameID)) }
                 }
             }
         )

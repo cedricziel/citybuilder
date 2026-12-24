@@ -74,9 +74,12 @@ public struct TitleScreenView: View {
                 set: { if !$0 { viewModel.dismissLoadFailure() } }
             )
         ) {
+            if viewModel.offersSavedTowns {
+                Button(GameText.string("title.yourTowns")) { viewModel.savedTownsRequested() }
+            }
             Button(GameText.string("common.ok"), role: .cancel) {}
         } message: {
-            Text(l10n: "title.loadFailed")
+            Text(viewModel.loadFailureMessage)
         }
         .alert(
             GameText.string("title.conflictTitle"),
