@@ -47,10 +47,10 @@ func scenarioAHomePortOffersNothing() {
     #expect(sea.world.homeOffer(from: sea.homePort).goods.isEmpty)
 }
 
-@Test("A port says when no water leads home, and when no ship is free")
+@Test("A port says when no water leads home, and when there is no ship")
 func aPortSaysWhatElseStandsInTheWay() {
     var sea = TwoIslands()
-    #expect(sea.world.homeOffer(from: sea.colonyPort).obstacle == .noFreeShip)
+    #expect(sea.world.homeOffer(from: sea.colonyPort).obstacle == .noShip)
     for y in 0 ..< sea.world.mapHeight {
         sea.world.terrainGrid[y * sea.world.mapWidth + 12] = .grass
     }

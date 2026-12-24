@@ -72,6 +72,24 @@ struct ShipsKeepToWaterTests {
         #expect(now.position == Fixed2D(TileCoordinate(x: 18, y: 6)))
     }
 
+    @Test("a ship that no water joins to its route stays where it is")
+    func noWaterLeadsToTheRoute() throws {
+        var islands = TwoIslands()
+        islands.world.terrainGrid[6 * islands.world.mapWidth + 18] = .water
+        let ship = islands.addShip(x: 18, y: 6)
+        islands.world.applyCreateRoute(
+            waypoints: [.port(id: islands.colonyPort), water(12, 2), water(27, 2), .port(id: islands.homePort)],
+            manifest: [:], speed: .one
+        )
+        let route = try #require(islands.world.routes.keys.first)
+        islands.world.applyAssignShipToRoute(shipID: ship, routeID: route)
+        islands.run(5)
+        let now = try #require(islands.world.ships[ship])
+        #expect(now.state == .idle)
+        #expect(now.routeID == nil)
+        #expect(now.position == Fixed2D(TileCoordinate(x: 18, y: 6)))
+    }
+
     @Test("scenario: stop and bring home again over land")
     func stopAndBringHomeOverLand() throws {
         var islands = TwoIslands()
