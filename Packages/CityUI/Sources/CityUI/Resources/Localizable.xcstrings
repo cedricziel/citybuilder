@@ -12372,6 +12372,510 @@
         }
       }
     },
+    "ships.title" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiffe & Inseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ships & islands"
+          }
+        }
+      }
+    },
+    "ships.wish.title" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine %1$@ wollen %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %1$@ want %2$@"
+          }
+        }
+      }
+    },
+    "ships.wish.show" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        }
+      }
+    },
+    "ships.wish.grows.hop-garden" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfen wächst auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hops grow on %@"
+          }
+        }
+      }
+    },
+    "ships.wish.grows.vineyard" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trauben wachsen auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grapes grow on %@"
+          }
+        }
+      }
+    },
+    "ships.wish.grows.tea-garden" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tee wächst auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea grows on %@"
+          }
+        }
+      }
+    },
+    "ships.wish.grows.coffee-grove" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaffee wächst auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee grows on %@"
+          }
+        }
+      }
+    },
+    "ships.islands" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Islands"
+          }
+        }
+      }
+    },
+    "ships.island.home" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heimat · %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home · %@"
+          }
+        }
+      }
+    },
+    "ships.island.yours" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Insel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your island"
+          }
+        }
+      }
+    },
+    "ships.island.rival" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachbarstadt · kauft und verkauft im Hafen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rival · buys and sells at its port"
+          }
+        }
+      }
+    },
+    "ships.island.crop.hop-garden" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hier wächst Hopfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hops grow here"
+          }
+        }
+      }
+    },
+    "ships.island.crop.vineyard" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hier wachsen Trauben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "grapes grow here"
+          }
+        }
+      }
+    },
+    "ships.island.crop.tea-garden" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hier wächst Tee"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tea grows here"
+          }
+        }
+      }
+    },
+    "ships.island.crop.coffee-grove" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hier wächst Kaffee"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coffee grows here"
+          }
+        }
+      }
+    },
+    "ships.section" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiffe"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ships"
+          }
+        }
+      }
+    },
+    "ships.ship" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ship %lld"
+          }
+        }
+      }
+    },
+    "ships.atAnchor" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor Anker"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At anchor"
+          }
+        }
+      }
+    },
+    "ships.atAnchor.one" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor Anker. %@ braucht einen Hafen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At anchor. %@ needs a port."
+          }
+        }
+      }
+    },
+    "ships.atAnchor.two" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor Anker. %1$@ und %2$@ brauchen einen Hafen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At anchor. %1$@ and %2$@ need a port."
+          }
+        }
+      }
+    },
+    "ships.sailing" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, von %2$@ nach %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, from %2$@ to %3$@"
+          }
+        }
+      }
+    },
+    "ships.toward" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, unterwegs nach %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, on its way to %2$@"
+          }
+        }
+      }
+    },
+    "ships.toward.empty" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer, unterwegs nach %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty, on its way to %@"
+          }
+        }
+      }
+    },
+    "ships.inPort" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, im Hafen von %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, in port on %2$@"
+          }
+        }
+      }
+    },
+    "ships.inPort.empty" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer, im Hafen von %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty, in port on %@"
+          }
+        }
+      }
+    },
+    "ships.turningBack" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterwegs zum nächsten Hafen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On its way to the nearest port"
+          }
+        }
+      }
+    },
+    "ships.plan" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route selbst planen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan a route yourself"
+          }
+        }
+      }
+    },
+    "ships.plan.detail" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere Halte oder Handel mit Nachbarstädten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Several stops, or trade with rivals"
+          }
+        }
+      }
+    },
     "scenario.firstHarvest.blurb" : {
       "comment" : "A built-in scenario's goal.",
       "extractionState" : "manual",
