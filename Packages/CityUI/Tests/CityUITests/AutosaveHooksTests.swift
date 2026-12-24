@@ -32,8 +32,8 @@ struct AutosaveHooksTests {
     @Test("a failed autosave shows a banner")
     func failureBanner() {
         let session = GameSession()
-        session.noteAutosaveFailed()
-        session.noteAutosaveFailed()
+        session.noteAutosaveFailed(townIsSaved: true)
+        session.noteAutosaveFailed(townIsSaved: true)
         session.step()
         #expect(session.banner?.title == GameText.string("banner.autosaveFailed.title"))
     }

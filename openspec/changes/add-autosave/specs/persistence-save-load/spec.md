@@ -84,11 +84,15 @@ All writes of save files SHALL run one at a time, and the store MUST NOT replace
 - **THEN** it fails with an unknown-version error and the file is unchanged
 
 ### Requirement: Autosave backup and load fallback
-Before an autosave replaces the save, the save SHALL be kept as one backup file next to it (`<id>.json.bak`), but only when it still decodes. Loading a game whose save is missing or does not decode SHALL load the backup instead when one exists and log that it did, and otherwise report the save's own error. The backup MUST NOT appear in the list of saves.
+Once an autosave has replaced the save, the replaced one SHALL be kept as one backup file next to it (`<id>.json.bak`), but only when it decodes and is from another tick. Loading a game whose save is missing or does not decode SHALL load the backup instead when one exists and log that it did, and otherwise report the save's own error. The backup MUST NOT appear in the list of saves.
 
 #### Scenario: Backup holds the previous autosave
 - **WHEN** three autosaves run
 - **THEN** the save holds the third and the backup holds the second
+
+#### Scenario: One tick written twice
+- **WHEN** an autosave writes the tick the save already holds
+- **THEN** the backup still holds the earlier tick
 
 #### Scenario: Corrupt save falls back
 - **WHEN** the save file is corrupt and a backup exists
@@ -112,3 +116,10 @@ A save of an unknown version, or one that is there but cannot be read, SHALL fai
 #### Scenario: Unreadable save does not fall back
 - **WHEN** the save exists but cannot be read
 - **THEN** Continue says it couldn't open the town and no file is written
+
+### Requirement: A failed Continue points to the other towns
+When Continue cannot load the newest save and other towns are saved, the alert SHALL name Your Towns and offer to open it.
+
+#### Scenario: Unreadable newest save
+- **WHEN** the player picks Continue, the newest save does not load and a second save exists
+- **THEN** the alert offers Your Towns

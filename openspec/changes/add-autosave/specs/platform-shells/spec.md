@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Autosave triggers and feedback
-The iPhone, iPad and Mac shells SHALL request the autosaves of `persistence-save-load`. The pause menu SHALL show "Autosaved <how long ago>" ("Automatisch gespeichert: <vor wie langer Zeit>") once the game has autosaved. A failed autosave SHALL show the session banner "Autosave failed" ("Automatisches Speichern fehlgeschlagen"). No new panel or setting is added.
+The iPhone, iPad and Mac shells SHALL request the autosaves of `persistence-save-load`. The pause menu SHALL show "Autosaved <how long ago>" ("Automatisch gespeichert: <vor wie langer Zeit>") once the game has autosaved. A failed autosave SHALL show the session banner "Autosave failed" ("Automatisches Speichern fehlgeschlagen"), which SHALL NOT claim a last save for a town that has none. No new panel or setting is added.
 
 #### Scenario: Pause menu says when
 - **WHEN** the game autosaved 20 seconds ago and the pause menu opens
@@ -10,6 +10,10 @@ The iPhone, iPad and Mac shells SHALL request the autosaves of `persistence-save
 #### Scenario: Failure uses the banner
 - **WHEN** an autosave fails
 - **THEN** the session banner shows "Autosave failed"
+
+#### Scenario: Town never saved
+- **WHEN** the first autosave of a new town fails
+- **THEN** the banner says the town isn't saved yet
 
 ### Requirement: The Mac has one window that saves and quits
 The Mac app SHALL have one game window, with no New Window command. Closing it and terminating SHALL each save the game, except after Quit Without Saving. The app SHALL quit when its last window closes.
@@ -41,11 +45,22 @@ The iPhone and iPad app SHALL save the game when it goes to the background, and 
 - **THEN** the town is saved
 
 ### Requirement: Leaving a lost town keeps its last live save
-Quit to Title and back to chapters SHALL NOT save a bankrupt town or a lost scenario.
+Quit to Title, from the pause menu or the win sheet, and back to chapters SHALL NOT save a bankrupt town or a lost scenario.
 
 #### Scenario: Quit to Title after bankruptcy
 - **WHEN** the player chooses Quit to Title in a bankrupt town
 - **THEN** the town's save still holds its last live state
+
+### Requirement: A failed save on the way out keeps the game open
+When the save on the way out of a town that is not lost fails, the game SHALL stay open. Quit to Title in the pause menu SHALL then ask, offering Stay and Quit Anyway; this replaces the earlier rule that a failed save never blocks the title. The win sheet, Next chapter and back to chapters SHALL show "Couldn't save".
+
+#### Scenario: Full disk on Quit to Title
+- **WHEN** the player chooses Quit to Title and the save fails
+- **THEN** the game stays open until the player picks Quit Anyway
+
+#### Scenario: Full disk on Next chapter
+- **WHEN** the player picks the next chapter on the ending card and the save fails
+- **THEN** the won town stays open
 
 ### Requirement: Apple TV does not autosave yet
 Apple TV SHALL NOT autosave until its iCloud sync handles it. Its manual saves SHALL upload as before.

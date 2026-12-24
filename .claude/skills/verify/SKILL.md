@@ -37,6 +37,7 @@ xcodebuild -project Citybuilder.xcodeproj -scheme CitybuilderMac \
 - **Top bar (iPad):** Check an 11-inch in portrait and landscape in German: the orders entry stays one line, the gear stays on screen, and a tight bar shows the date as its symbol.
 - **Placement bar (iPhone only):** Arm a building and tap a tile: a bar with cancel and check replaces the build controls; iPad, Mac and Apple TV keep the floating buttons. Check a refused site (reason on top of the bar), a tap on the bottom edge (the map pans above the bar) and a double tap on the check (the second one does nothing). `-uiTestPlace` starts a launch with a ghost already pending.
 - **Pause:** The pause button opens the menu. Tap Save Game ("Saved" appears), then Quit to Title. The title screen should now offer Continue, which restores money, buildings, and camera.
+- **Failed saves (simulator):** Install a copy under its own bundle id (as for the Mac below), launch with no `-uiTest…` flag and `chmod 500` `Library/Application Support/Citybuilder/saves` in `simctl get_app_container <UDID> <id> data`. Background the app for the failure banner (it shows for a few seconds after you return), or Quit to Title for the Stay / Quit Anyway alert.
 - **Demolish on a roof:** With Demolish armed, a tap on a house's roof over empty ground asks to demolish that house; over a road it removes the road.
 
 ## In-game shots without input (Mac app)

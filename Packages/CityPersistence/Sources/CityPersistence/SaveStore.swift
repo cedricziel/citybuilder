@@ -91,9 +91,10 @@ public final class SaveStore: @unchecked Sendable {
     }
 
     /// Writes an autosave. The save it replaces becomes the backup, but only
-    /// when it still decodes, so a damaged file never replaces a good backup.
-    /// A failed backup does not stop the save. A failed save leaves both
-    /// files as they were. Otherwise like `save`.
+    /// when it still decodes and is from another tick, so neither a damaged
+    /// file nor a second write of one moment replaces a good backup. A failed
+    /// backup does not stop the save. A failed save leaves both files as they
+    /// were. Otherwise like `save`.
     @discardableResult
     public func autosave(_ world: World, gameID: UUID, at date: Date = Date(), ticket: SaveTicket? = nil) throws -> Bool {
         try write(world, gameID: gameID, at: date, ticket: ticket, keepingBackup: true)
@@ -122,17 +123,20 @@ public final class SaveStore: @unchecked Sendable {
             return try fileLock.withLock {
                 if let last = written[gameID], ticket < last { return false }
                 let target = url(for: gameID)
+                var backup: Data?
                 if writer.exists(at: target) {
                     // A save that cannot be read might be a newer one, so this throws.
                     let previous = try writer.read(from: target)
                     if keepingBackup {
-                        try backUp(previous, gameID: gameID)
+                        backup = try backupCandidate(previous, replacedAt: world.tickCount)
                     } else {
                         try refuseNewerVersion(previous)
                     }
                 }
                 try writer.write(data, to: target)
                 written[gameID] = ticket
+                // Only now: a failed save must leave the older backup.
+                if let backup { try? writer.write(backup, to: backupURL(for: gameID)) }
                 return true
             }
         } catch let error as SaveError {
@@ -142,16 +146,16 @@ public final class SaveStore: @unchecked Sendable {
         }
     }
 
-    /// Keeps `previous` as the backup when it decodes. Throws when it comes
-    /// from a newer app version.
-    private func backUp(_ previous: Data, gameID: UUID) throws {
+    /// `previous` when it should become the backup: it decodes and is from
+    /// another tick than the save replacing it. Throws when it comes from a
+    /// newer app version.
+    private func backupCandidate(_ previous: Data, replacedAt tick: UInt64) throws -> Data? {
         do {
-            _ = try decode(previous)
+            return try decode(previous).tickCount == tick ? nil : previous
         } catch {
             try refuseNewerVersion(previous)
-            return
+            return nil
         }
-        try? writer.write(previous, to: backupURL(for: gameID))
     }
 
     private func refuseNewerVersion(_ data: Data) throws {

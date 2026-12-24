@@ -1,4 +1,5 @@
 import CityCore
+import Foundation
 import Testing
 @testable import CityUI
 
@@ -53,4 +54,30 @@ func winSheetQuitNeedsATitleToGoTo() {
     let session = wonSession()
     #expect(ScenarioWonView.quitToTitle(from: session, pauseMenu: nil) == nil)
     #expect(ScenarioWonView.quitToTitle(from: session, pauseMenu: PauseMenuConfig(platform: .mac, onSaveGame: {})) == nil)
+}
+
+private func bankruptWorld() throws -> World {
+    let data = try JSONEncoder().encode(World.newGame())
+    var object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    var economy = try #require(object["economy"] as? [String: Any])
+    economy["gameOver"] = true
+    object["economy"] = economy
+    return try JSONDecoder().decode(World.self, from: JSONSerialization.data(withJSONObject: object))
+}
+
+@MainActor
+@Test("a town gone bankrupt under the win sheet keeps its last live save")
+func winSheetQuitLeavesALostTownsSaveAlone() throws {
+    let session = try GameSession(world: bankruptWorld())
+    var calls: [String] = []
+    let config = PauseMenuConfig(
+        platform: .iOS,
+        onSaveGame: { calls.append("save") },
+        onQuitToTitle: { calls.append("quit") }
+    )
+
+    let quit = try #require(ScenarioWonView.quitToTitle(from: session, pauseMenu: config))
+    quit()
+
+    #expect(calls == ["quit"])
 }

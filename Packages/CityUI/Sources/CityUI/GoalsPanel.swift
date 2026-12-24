@@ -171,7 +171,8 @@ struct ScenarioWonView: View {
         guard let pauseMenu, let quit = pauseMenu.onQuitToTitle else { return nil }
         return {
             do {
-                try pauseMenu.onSaveGame()
+                // A town lost under the sheet keeps its last live save.
+                if !session.world.isLost { try pauseMenu.onSaveGame() }
             } catch {
                 session.isWinSheetPresented = false
                 session.noteSaveFailure(error)

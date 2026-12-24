@@ -19,11 +19,11 @@ extension GameSession {
     }
 
     /// The autosave went wrong: say so through the session banner. The
-    /// previous save is untouched.
-    public func noteAutosaveFailed() {
+    /// previous save, when the town has one, is untouched.
+    public func noteAutosaveFailed(townIsSaved: Bool) {
         let banner = SessionBanner(
             title: GameText.string("banner.autosaveFailed.title"),
-            description: GameText.string("banner.autosaveFailed.text")
+            description: GameText.string(townIsSaved ? "banner.autosaveFailed.text" : "banner.autosaveFailed.unsavedText")
         )
         guard bannerState?.banner != banner, !bannerQueue.contains(where: { $0.banner == banner }) else { return }
         bannerQueue.append(QueuedBanner(banner: banner, isUrgent: false, expiresAtTick: nil))
