@@ -70,8 +70,8 @@ struct TVHUDCommands: ViewModifier {
         content
             .disabled(isDisabled)
             .onExitCommand {
-                if root.buildRail.openDrawer != nil {
-                    root.buildRail.close()
+                if root.session.buildRail.openDrawer != nil {
+                    root.session.buildRail.close()
                 } else {
                     root.tvRemote?.send(.back, at: CACurrentMediaTime())
                 }

@@ -176,7 +176,7 @@ struct StatusPillView: View {
     }
 
     private func islandButton(_ name: String) -> some View {
-        Button(action: hud.toggleStocksTray) {
+        Button(action: session.toggleStocks) {
             HStack(spacing: 6) {
                 islandName(name)
                 Image(systemName: "chevron.down")

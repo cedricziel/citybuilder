@@ -204,6 +204,11 @@ public extension GameSession {
     /// Opens or closes the board. Where it replaces the inspector, opening
     /// it clears the selection. Spec: `platform-shells` / Order board layout.
     func toggleOrdersBoard() {
+        if !isOrdersPresented, showsPhonePanels {
+            // Before the board opens: emptying the place must not close it again.
+            closePhonePanel()
+            hud.collapseFirstSteps()
+        }
         isOrdersPresented.toggle()
         if isOrdersPresented, ordersReplaceInspector {
             selectedTile = nil

@@ -51,9 +51,9 @@ extension CityRootView {
     /// flag to `StepBackState` and maps it here.
     var stepBackState: Binding<StepBackState> {
         Binding(
-            get: { StepBackState(rail: buildRail, inspectorExpanded: session.inspectorExpanded) },
+            get: { StepBackState(rail: session.buildRail, inspectorExpanded: session.inspectorExpanded) },
             set: {
-                buildRail = $0.rail
+                session.buildRail = $0.rail
                 session.inspectorExpanded = $0.inspectorExpanded
             }
         )
