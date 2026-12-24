@@ -58,11 +58,20 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 | `-uiTestAutosave`        | Keeps autosave on, which every other `-uiTest…` launch turns off, in a fixed save folder (`citybuilder-ui-test-autosave`) that a relaunch finds. |
 | `-uiTestCamera x,y,zoom` | Puts the seeded game's camera on tile (x, y) at that zoom (0.25 to 4).                                                                                     |
 
-1. Build `CitybuilderMac` into your own derived-data folder (above).
+1. Build `CitybuilderMac` into your own derived-data folder (above). Then run a copy under a bundle identifier of its own. `cfprefsd` ignores `HOME` and `CFFIXED_USER_HOME`, so the build as it is writes window frames and settings into the owner's `com.cedricziel.citybuilder` preferences:
+
+   ```bash
+   mkdir -p <scratch>/iso && rm -rf <scratch>/iso/Citybuilder.app
+   cp -R <scratch>/dd-mac/Build/Products/Debug/Citybuilder.app <scratch>/iso/
+   plutil -replace CFBundleIdentifier -string com.cedricziel.citybuilder.agentrun <scratch>/iso/Citybuilder.app/Contents/Info.plist
+   codesign --force --deep --sign - <scratch>/iso/Citybuilder.app
+   ```
+
+   When you are done, `defaults delete com.cedricziel.citybuilder.agentrun`.
 2. Launch your binary, never the bundle id, so you never touch an instance someone else is running:
 
    ```bash
-   open -g -n <scratch>/dd-mac/Build/Products/Debug/Citybuilder.app --args \
+   open -g -n <scratch>/iso/Citybuilder.app --args \
      -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES \
      -uiTestSeedTown -uiTestStartGame [-uiTestSeason autumn] [-uiTestCamera 40.5,61.5,0.5]
    ```
@@ -72,7 +81,7 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 
    A background launch sometimes opens no window. `open -g <app>` again sends a reopen event, and SwiftUI opens one.
 
-3. Find your window by your process: `pgrep -f '<scratch>/dd-mac/.*/Citybuilder'`, then the window whose owner PID matches in `CGWindowListCopyWindowInfo`.
+3. Find your window by your process: `pgrep -f '<scratch>/iso/.*/Citybuilder'`, then the window whose owner PID matches in `CGWindowListCopyWindowInfo`.
 4. `screencapture -x -o -l<windowid> shot.png` captures only that window, even behind others.
 5. Quit your instance (`kill <pid>`).
 
@@ -81,7 +90,7 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 ```sh
 export TMPDIR="$(getconf DARWIN_USER_TEMP_DIR)" CFFIXED_USER_HOME=<scratch>/fakehome
 mkdir -p "${TMPDIR%/}/citybuilder-ui-test-$$" && cp <scratch>/seed/*.json "${TMPDIR%/}/citybuilder-ui-test-$$/"
-exec <scratch>/dd-mac/Build/Products/Debug/Citybuilder.app/Contents/MacOS/Citybuilder \
+exec <scratch>/iso/Citybuilder.app/Contents/MacOS/Citybuilder \
   -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES -uiTestSeedTown
 ```
 

@@ -105,4 +105,3 @@ Before an autosave replaces the save, the save SHALL be kept as one backup file 
 #### Scenario: No backup, corrupt save
 - **WHEN** the save file is corrupt and no backup exists
 - **THEN** the load fails with the save's error
-

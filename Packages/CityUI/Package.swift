@@ -10,10 +10,12 @@ let package = Package(
         .tvOS(.v18)
     ],
     products: [
-        .library(name: "CityUI", targets: ["CityUI"])
+        .library(name: "CityUI", targets: ["CityUI"]),
+        .library(name: "CityShell", targets: ["CityShell"])
     ],
     dependencies: [
         .package(path: "../CityCore"),
+        .package(path: "../CityPersistence"),
         .package(path: "../CityRender2D")
     ],
     targets: [
@@ -22,6 +24,17 @@ let package = Package(
             dependencies: ["CityCore", "CityRender2D"],
             path: "Sources/CityUI",
             resources: [.copy("Resources/Localizable.xcstrings"), .copy("Resources/GameData.xcstrings")]
+        ),
+        // What the app shells share: CityUI's screens on CityPersistence's saves.
+        .target(
+            name: "CityShell",
+            dependencies: ["CityUI", "CityCore", "CityPersistence"],
+            path: "Sources/CityShell"
+        ),
+        .testTarget(
+            name: "CityShellTests",
+            dependencies: ["CityShell", "CityUI", "CityCore", "CityPersistence"],
+            path: "Tests/CityShellTests"
         ),
         .testTarget(
             name: "CityUITests",

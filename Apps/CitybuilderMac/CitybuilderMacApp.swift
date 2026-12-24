@@ -3,6 +3,7 @@ import CityAudio
 import CityCore
 import CityPersistence
 import CityRender2D
+import CityShell
 import CityUI
 import SwiftUI
 
@@ -22,7 +23,6 @@ struct CitybuilderMacApp: App {
 
     init() {
         Language.adoptAtLaunch()
-        saveStore.adoptLegacySave()
         autosave = AutosaveHub(store: saveStore, isEnabled: AutosaveHub.isEnabledForLaunch)
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
         self.audio = audio
@@ -89,8 +89,8 @@ struct CitybuilderMacApp: App {
         // One window: a second would start a second game, and only one can autosave.
         Window("Citybuilder", id: "main") {
             TitleScreenHost(
-                saveStore: SaveStoreFacadeAdapter(store: saveStore),
-                sessionFactory: { [audio, autosave] world in
+                saveStore: autosave.titleStore,
+                sessionFactory: autosave.sessionFactory { [audio] world in
                     let session = GameSession(
                         world: Self.uiTestWorld(replacing: world),
                         audioEventConsumer: { events in
@@ -108,20 +108,11 @@ struct CitybuilderMacApp: App {
                     // Leaving the game silences its workshop loops.
                     session.onEnd = { audio.endSession() }
                     audio.beginSession()
-                    autosave.attach(to: session)
                     return session
                 },
+                // TitleScreenHost adds onQuitToTitle — spec `wire-quit-to-title` D2.
                 pauseMenuFactory: { [autosave] session in
-                    // onQuitToTitle is injected by TitleScreenHost — spec
-                    // `wire-quit-to-title` D2 (centralized in the host).
-                    PauseMenuConfig(
-                        platform: .mac,
-                        onSaveGame: { [autosave, session] in try autosave.save(session) },
-                        onQuit: {
-                            autosave.stopForQuit()
-                            MacAppTerminator.terminate()
-                        }
-                    )
+                    autosave.pauseMenu(.mac, for: session) { MacAppTerminator.terminate() }
                 },
                 campaignProgress: campaignProgress,
                 titleSettings: { TitleSettingsSheet(audio: audio) }
@@ -200,27 +191,5 @@ private struct TitleSettingsSheet: View {
             .padding()
         }
         .frame(width: 480, height: 360)
-    }
-}
-
-/// Bridges `CityPersistence.SaveStore` into CityUI's `SaveStoreFacade`
-/// without leaking the persistence type into CityUI.
-private struct SaveStoreFacadeAdapter: SaveStoreFacade {
-    let store: SaveStore
-
-    func mostRecentSave() throws -> SaveSummary? {
-        try store.mostRecentSave().map(summary)
-    }
-
-    func listSaves() throws -> [SaveSummary] {
-        try store.listSaves().map(summary)
-    }
-
-    private func summary(_ meta: SaveMetadata) -> SaveSummary {
-        SaveSummary(gameID: meta.gameID, writeDate: meta.writeDate, displayName: meta.displayName)
-    }
-
-    func load(gameID: UUID) throws -> World {
-        try store.load(gameID: gameID)
     }
 }

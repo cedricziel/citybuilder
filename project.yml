@@ -108,6 +108,8 @@ targets:
       - package: CityCore
       - package: CityPersistence
       - package: CityUI
+      - package: CityUI
+        product: CityShell
       - package: CityRender2D
       - package: CityRender3D
       - package: CityAudio
@@ -169,6 +171,8 @@ targets:
       - package: CityCore
       - package: CityPersistence
       - package: CityUI
+      - package: CityUI
+        product: CityShell
       - package: CityRender2D
       - package: CityRender3D
       - package: CityAudio
@@ -228,6 +232,8 @@ targets:
       - package: CityCore
       - package: CityPersistence
       - package: CityUI
+      - package: CityUI
+        product: CityShell
       - package: CityRender2D
       - package: CityRender3D
       - package: CityAudio

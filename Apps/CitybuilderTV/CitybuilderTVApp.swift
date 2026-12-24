@@ -2,6 +2,7 @@ import CityAudio
 import CityCore
 import CityPersistence
 import CityRender2D
+import CityShell
 import CityUI
 import SwiftUI
 
@@ -101,8 +102,8 @@ struct CitybuilderTVApp: App {
     var body: some Scene {
         WindowGroup {
             TitleScreenHost(
-                saveStore: SaveStoreFacadeAdapter(store: saveStore),
-                sessionFactory: { [audio, autosave] world in
+                saveStore: autosave.titleStore,
+                sessionFactory: autosave.sessionFactory { [audio] world in
                     let session = GameSession(
                         world: Self.uiTestWorld(replacing: world),
                         audioEventConsumer: { events in
@@ -120,15 +121,9 @@ struct CitybuilderTVApp: App {
                     // Leaving the game silences its workshop loops.
                     session.onEnd = { audio.endSession() }
                     audio.beginSession()
-                    autosave.attach(to: session)
                     return session
                 },
-                pauseMenuFactory: { [autosave] session in
-                    PauseMenuConfig(
-                        platform: .tvOS,
-                        onSaveGame: { [autosave, session] in try autosave.save(session) }
-                    )
-                },
+                pauseMenuFactory: { [autosave] session in autosave.pauseMenu(.tvOS, for: session) },
                 cloudSync: TitleScreenCloudSync(
                     restoreSaves: { [saveSync] in await saveSync.launch().conflicts },
                     isAccountAvailable: { [saveSync] in await saveSync.isAccountAvailable() },
@@ -150,26 +145,6 @@ struct CitybuilderTVApp: App {
                 Task { [saveSync] in await saveSync.retryPendingUploads() }
             }
         }
-    }
-}
-
-private struct SaveStoreFacadeAdapter: SaveStoreFacade {
-    let store: SaveStore
-
-    func mostRecentSave() throws -> SaveSummary? {
-        try store.mostRecentSave().map(summary)
-    }
-
-    func listSaves() throws -> [SaveSummary] {
-        try store.listSaves().map(summary)
-    }
-
-    private func summary(_ meta: SaveMetadata) -> SaveSummary {
-        SaveSummary(gameID: meta.gameID, writeDate: meta.writeDate, displayName: meta.displayName)
-    }
-
-    func load(gameID: UUID) throws -> World {
-        try store.load(gameID: gameID)
     }
 }
 

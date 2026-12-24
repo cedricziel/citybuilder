@@ -1,6 +1,6 @@
 ## Decisions
 
-**D1. Coordinator in CityPersistence, glue in the apps.** `AutosaveCoordinator` takes a `SaveStore`, an `AutosaveClock` and a world provider, so tests inject the clock and a faulting `FileWriter`. `CityUI` does not link `CityPersistence`; `GameSession` only exposes hooks (`onPlayStep`, `onSeasonChange`, `lastAutosave`) and `Apps/Shared/AutosaveHub.swift` connects them.
+**D1. Coordinator in CityPersistence, glue in CityShell.** `AutosaveCoordinator` takes a `SaveStore`, an `AutosaveClock` and a world provider, so tests inject the clock and a faulting `FileWriter`. `CityUI` does not link `CityPersistence`; `GameSession` only exposes hooks (`onPlayStep`, `onSeasonChange`, `lastAutosave`) and `AutosaveHub` connects them. The hub lives in the `CityShell` target of the CityUI package, which all three apps link, so package tests drive the same wiring the apps run; another test reads the shells' sources to check they still go through it.
 
 **D2. Interval counts play, not idle time.** The shell calls `playStepped()` after every step that ran; a paused game does not step. The interval compares the injected clock to the last attempt. A town whose tick count equals the last saved tick is never rewritten.
 
@@ -20,7 +20,7 @@
 
 **D7. Off on Apple TV.** Autosave needs the iCloud slice of `safe-town-saves` first. Manual saves still upload. The `.bak` file is not a `.json` save: it is not listed, not uploaded.
 
-**D8. Mac window and quit.** A `Window` scene, so there is one game and no New Window. The app quits when it closes, and the app delegate saves in `applicationWillTerminate`; the hub holds the session until the game ends, so the closed window cannot free it first. The pause menu's Quit Without Saving stops the coordinator first so it is honoured.
+**D8. Mac window and quit.** A `Window` scene, so there is one game and no New Window. The app delegate saves when that window closes and in `applicationWillTerminate`, and the app quits when its last window closes. With Settings open it keeps running and the hidden game keeps playing, so the hub holds the session and a title screen that comes on screen ends it before reading the saves. The pause menu's Quit Without Saving stops the coordinator first so it is honoured.
 
 **D9. Scene phase.** iOS and iPadOS save on `.background` (not `.inactive`, which fires for a pulled-down shade). The Mac saves on `.background` and on termination.
 

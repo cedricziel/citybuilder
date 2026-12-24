@@ -22,4 +22,4 @@ Saving is manual. Only Apple TV reacts to the app leaving the foreground, so on 
 
 ## Impact
 
-`Packages/CityPersistence` (new `Autosave.swift`, `SaveStore`, `FileWriter`), `Packages/CityUI` (session hooks, banner, pause line), `Apps/Shared/AutosaveHub.swift`, the three app shells, String Catalogs.
+`Packages/CityPersistence` (new `Autosave.swift`, `SaveStore`, `FileWriter`), `Packages/CityUI` (session hooks, banner, pause line), the new `CityShell` target (`AutosaveHub`), the three app shells, `project.yml`, String Catalogs.

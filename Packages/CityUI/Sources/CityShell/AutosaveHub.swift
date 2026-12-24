@@ -1,13 +1,14 @@
+import CityCore
 import CityPersistence
 import CityUI
 import Foundation
 
-/// Ties the current game's autosave to the app: attaches a coordinator to each
-/// session and passes it the app's lifecycle. The rules live in
-/// `AutosaveCoordinator` and `SaveStore`. Spec: `persistence-save-load` /
-/// Autosave.
+/// The app shells' one way to their saved games: it gives the title screen its
+/// saves, attaches autosave to each game and passes on the app's lifecycle. The
+/// save rules live in `AutosaveCoordinator` and `SaveStore`. Spec:
+/// `persistence-save-load` / Autosave.
 @MainActor
-final class AutosaveHub {
+public final class AutosaveHub {
     private let store: SaveStore
     private let isEnabled: Bool
     private let didSave: @MainActor (UUID) -> Void
@@ -18,14 +19,47 @@ final class AutosaveHub {
     /// `isEnabled` is false on Apple TV, and for UI-test and screenshot
     /// launches, whose seeded worlds are not saved unasked. `didSave` runs
     /// after every save (Apple TV uploads it to iCloud).
-    init(store: SaveStore, isEnabled: Bool = true, didSave: @escaping @MainActor (UUID) -> Void = { _ in }) {
+    public init(store: SaveStore, isEnabled: Bool = true, didSave: @escaping @MainActor (UUID) -> Void = { _ in }) {
+        // Not on Apple TV: iCloud holds a record with the legacy ID and would restore it.
+        #if !os(tvOS)
+        store.adoptLegacySave()
+        #endif
         self.store = store
         self.isEnabled = isEnabled
         self.didSave = didSave
     }
 
-    /// Call once the session's own `onEnd` is set.
-    func attach(to session: GameSession) {
+    /// The saves, for the title screen.
+    public var titleStore: any SaveStoreFacade {
+        TitleSaveStore(store: store, hub: self)
+    }
+
+    /// `make` plus autosave. `make` sets the session's own `onEnd`.
+    public func sessionFactory(_ make: @escaping GameSessionFactory) -> GameSessionFactory {
+        { world in
+            let session = make(world)
+            self.attach(to: session)
+            return session
+        }
+    }
+
+    /// The pause menu, saving through the hub. A quit without saving stops autosave before `onQuit`.
+    public func pauseMenu(
+        _ platform: PauseMenuPlatform, for session: GameSession, onQuit: (@MainActor () -> Void)? = nil
+    ) -> PauseMenuConfig {
+        PauseMenuConfig(
+            platform: platform,
+            onSaveGame: { try self.save(session) },
+            onQuit: onQuit.map { quit in
+                {
+                    self.stopForQuit()
+                    quit()
+                }
+            }
+        )
+    }
+
+    private func attach(to session: GameSession) {
         coordinator?.end()
         coordinator = nil
         self.session = nil
@@ -56,7 +90,7 @@ final class AutosaveHub {
     }
 
     /// The player saves by hand.
-    func save(_ session: GameSession) throws {
+    public func save(_ session: GameSession) throws {
         if let coordinator {
             try coordinator.save(session.world, gameID: session.gameID)
         } else {
@@ -65,17 +99,22 @@ final class AutosaveHub {
         didSave(session.gameID)
     }
 
+    /// Ends the game the hub still holds, which saves it.
+    func endGame() {
+        session?.end()
+    }
+
     /// The app went to the background or is about to terminate.
-    func appLeftForeground() {
+    public func appLeftForeground() {
         coordinator?.request(.leavingForeground)
     }
 
     /// The player chose to quit without saving: no write at termination.
-    func stopForQuit() {
+    public func stopForQuit() {
         coordinator?.stop()
     }
 
-    static var isEnabledForLaunch: Bool {
+    public static var isEnabledForLaunch: Bool {
         #if DEBUG
         !UITestSeed.disablesAutosave(fromArguments: ProcessInfo.processInfo.arguments)
         #else

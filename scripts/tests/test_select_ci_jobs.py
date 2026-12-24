@@ -25,7 +25,7 @@ def repo(tmp_path: Path) -> Path:
     deps = {
         "CityCore": [],
         "CityPersistence": ["CityCore"],
-        "CityUI": ["CityCore"],
+        "CityUI": ["CityCore", "CityPersistence"],
         "CityRender2D": ["CityCore"],
         "CityRender3D": ["CityCore"],
         "CityAudio": ["CityCore", "CityPersistence", "CityUI"],
@@ -130,7 +130,7 @@ def test_a_rename_across_packages_runs_both_sides(repo: Path) -> None:
         "Packages/CityPersistence/Sources/CityPersistence/Camera.swift",
     ], repo)
 
-    assert jobs.packages == ["CityAudio", "CityPersistence", "CityRender3D"]
+    assert jobs.packages == ["CityAudio", "CityPersistence", "CityRender3D", "CityUI"]
 
 
 def test_no_changed_files_runs_everything(repo: Path) -> None:
@@ -181,7 +181,7 @@ def test_the_real_manifests_parse() -> None:
     root = Path(__file__).resolve().parents[2]
 
     assert select(["Packages/CityPersistence/Package.swift"], root).packages == [
-        "CityAudio", "CityPersistence",
+        "CityAudio", "CityPersistence", "CityUI",
     ]
     assert select(["Packages/CityCore/Package.swift"], root).packages == sorted(
         p.parent.name for p in (root / "Packages").glob("*/Package.swift")

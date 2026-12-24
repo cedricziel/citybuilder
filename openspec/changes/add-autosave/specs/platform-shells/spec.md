@@ -12,15 +12,26 @@ The iPhone, iPad and Mac shells SHALL request the autosaves of `persistence-save
 - **THEN** the session banner shows "Autosave failed"
 
 ### Requirement: The Mac has one window that saves and quits
-The Mac app SHALL have one window, with no New Window command. Closing it SHALL quit the app, and terminating SHALL save the game, except after Quit Without Saving.
+The Mac app SHALL have one game window, with no New Window command. Closing it and terminating SHALL each save the game, except after Quit Without Saving. The app SHALL quit when its last window closes.
 
 #### Scenario: Closing the Mac window saves and quits
-- **WHEN** the Mac player closes the game window
+- **WHEN** the Mac player closes the game window with no other window open
 - **THEN** the town is saved and the app quits
+
+#### Scenario: Closing the game window with Settings open
+- **WHEN** the Mac player closes the game window while Settings is open
+- **THEN** the town is saved
 
 #### Scenario: Quit without saving is honoured
 - **WHEN** the Mac player chooses Quit Without Saving
 - **THEN** no autosave is written at termination
+
+### Requirement: A title screen ends a game left behind
+A title screen that comes on screen SHALL save and end a game still held from before it reads the saves, so Continue never opens an older state of that town.
+
+#### Scenario: A game left by a closed window
+- **WHEN** a town was saved at one tick, played further and left without being ended, and a title screen appears
+- **THEN** Continue opens the town at the later tick
 
 ### Requirement: Apple TV does not autosave yet
 Apple TV SHALL NOT autosave until its iCloud sync handles it. Its manual saves SHALL upload as before.
