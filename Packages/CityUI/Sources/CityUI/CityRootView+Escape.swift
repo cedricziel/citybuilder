@@ -23,8 +23,8 @@ extension CityRootView {
     /// with nothing open, pauses. Sheets take their own Esc.
     @MainActor
     static func stepBack(session: GameSession, state: inout StepBackState) {
-        if session.deficitHint != nil {
-            session.dismissDeficitHint()
+        if session.holdsForCard {
+            session.dismissHeldCard()
         } else if state.overviewOpen {
             state.overviewOpen = false
         } else if session.pendingPlacement != nil {

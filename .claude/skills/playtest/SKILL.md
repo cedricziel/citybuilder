@@ -88,6 +88,7 @@ Every `-uiTestâ€¦` flag works in Debug builds only. A launch with any `-uiTestâ€
 | `-uiTestSeedPort` | A Renaissance game with a player port. |
 | `-uiTestSeedShore` | A port, a shipyard and a ship. |
 | `-uiTestSeedArchipelago` | A new archipelago game on the largest map. |
+| `-uiTestIslandGame` | An island game on seed 0, where the culture's luxury grows only away from home. A new game as it is: no extra stock or funds. With `-uiTestCulture`, and `-uiTestFirstSteps` for the guide. |
 | `-uiTestSeasons n` | Runs the seeded game `n` more seasons first, for a history. |
 | `-uiTestSeason`, `-uiTestCulture`, `-uiTestAge` | Season, culture and age of a town seed. |
 | `-uiTestCamera x,y,zoom` | Puts the camera on a tile. |

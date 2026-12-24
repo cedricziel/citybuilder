@@ -9,3 +9,5 @@ export const Autosaved = () => <PauseMenu width={390} autosaved="Autosaved 2 min
 export const Mac = () => (
   <PauseMenu width={390} actions={[...defaultPauseActions, { label: "Quit", icon: "power", destructive: true }]} />
 );
+
+export const UnsavedQuit = () => <PauseMenu width={390} unsavedQuit />;

@@ -41,8 +41,8 @@ struct GameTextTests {
 
     @Test("format arguments fill in the player's language")
     func formatArguments() {
-        #expect(GameText.string("pause.saveFailed", "disk full") == "Couldn't save: disk full")
-        #expect(GameText.string("pause.saveFailed", "disk full", in: .de) == "Speichern fehlgeschlagen: disk full")
+        #expect(GameText.string("pause.autosaved", "now") == "Autosaved now")
+        #expect(GameText.string("pause.autosaved", "jetzt", in: .de) == "Automatisch gespeichert: jetzt")
     }
 
     @Test("scenario: the pseudo-locale lengthens and marks a string")
