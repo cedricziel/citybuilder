@@ -736,7 +736,7 @@ A session's tick timer SHALL stop when the game closes: when the player returns 
 
 ### Requirement: Build categories, rail and drawers
 
-The build controls SHALL offer three categories, Town, Gather and Craft, followed by Road and Demolish. Every player-buildable kind except the road MUST belong to exactly one category. Tapping a category SHALL open its drawer, which lists the category's visible kinds with their sprite, name, cost and lock state; tapping the open category again SHALL close it. Picking a kind in the drawer SHALL arm that tool and close the drawer. A locked kind MUST be shown dimmed with a lock and MUST NOT arm. Arming any build or demolish tool SHALL clear the selection. Opening a sheet SHALL close the drawer. With no drawer open, the category of the armed kind SHALL be highlighted. On the Mac the keys 1, 2 and 3 SHALL open the Town, Gather and Craft drawers, R SHALL arm the road and X SHALL arm demolish.
+The build controls SHALL offer three categories, Town, Gather and Craft, followed by Road and Demolish. Every player-buildable kind except the road MUST belong to exactly one category. Tapping a category SHALL open its drawer, which lists the category's visible kinds with their sprite, name, cost and lock state; tapping the open category again SHALL close it. Picking a kind in the drawer SHALL arm that tool and close the drawer. A locked kind MUST be shown dimmed with a lock and MUST NOT arm. Arming any build or demolish tool SHALL clear the selection. Opening a sheet SHALL close the drawer. With no drawer open, the category of the armed kind SHALL be highlighted. On the Mac the keys 1, 2 and 3 SHALL open the Town, Gather and Craft drawers, R SHALL arm the road and X SHALL arm demolish. Where the window is narrower than the dock or the open drawer, their entries and tiles SHALL narrow to fit it; where it is wide enough they MUST keep their size.
 
 #### Scenario: Kinds sort into categories
 - **WHEN** the category of the house, the lumberjack hut, the sawmill and the road is queried
@@ -761,6 +761,14 @@ The build controls SHALL offer three categories, Town, Gather and Craft, followe
 #### Scenario: Rail hotkeys
 - **WHEN** the rail's hotkeys are queried
 - **THEN** Town is 1, Gather is 2, Craft is 3, Road is R and Demolish is X
+
+#### Scenario: A narrow window keeps the build controls inside
+- **WHEN** the dock and each category's drawer are laid out in an iPad window 375 points wide, in German or English
+- **THEN** none of them is wider than the window inside its margins
+
+#### Scenario: Build controls keep their size where they fit
+- **WHEN** the dock and each drawer are laid out on an iPad mini or 11-inch in portrait
+- **THEN** they are as wide as their full-size entries and tiles
 
 ### Requirement: Tool strip
 

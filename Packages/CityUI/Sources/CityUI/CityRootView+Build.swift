@@ -53,7 +53,7 @@ extension CityRootView {
                 }
                 .panelTransition(.slide(.bottom))
             } else {
-                bottomControls(layout: layout, railInset: railInset, worldViewSize: worldViewSize)
+                bottomControls(layout: layout, hudWidth: hudWidth, worldViewSize: worldViewSize)
                     // A drawer animates on its category; the tray only as it opens and closes.
                     .panelAnimation(value: layout.isPhone ? nil : session.buildRail.openDrawer)
                     .panelAnimation(value: layout.isPhone && session.buildRail.openDrawer != nil)
@@ -144,11 +144,14 @@ extension CityRootView {
 
     /// The open drawer, or on iPhone the tray.
     @ViewBuilder
-    private func buildPanel(layout: HUDLayout, screenWidth: CGFloat, availableHeight: CGFloat = .infinity) -> some View {
+    private func buildPanel(layout: HUDLayout, screenWidth: CGFloat, available: CGSize) -> some View {
         if layout.isPhone {
             BuildTrayView(session: session, rail: Bindable(session).buildRail, layout: layout, screenWidth: screenWidth)
         } else {
-            BuildDrawerView(session: session, rail: Bindable(session).buildRail, layout: layout, availableHeight: availableHeight)
+            BuildDrawerView(
+                session: session, rail: Bindable(session).buildRail, layout: layout,
+                availableHeight: available.height, availableWidth: available.width
+            )
         }
     }
 
@@ -224,7 +227,8 @@ extension CityRootView {
     }
 
     @ViewBuilder
-    func buildControls(layout: HUDLayout, railInset: CGFloat, worldViewSize: CGSize) -> some View {
+    func buildControls(layout: HUDLayout, hudWidth: CGFloat, worldViewSize: CGSize) -> some View {
+        let railInset = layout.railInset
         switch layout.placement {
         case .leftRail:
             // A short landscape screen has no room for a tall drawer beside the rail under the
@@ -233,9 +237,12 @@ extension CityRootView {
             GeometryReader { proxy in
                 HStack(alignment: .center, spacing: 8) {
                     buildBar(layout: layout)
-                    buildPanel(layout: layout, screenWidth: worldViewSize.width, availableHeight: proxy.size.height - topBand)
-                        .padding(.top, topBand)
-                        .frame(maxHeight: .infinity)
+                    buildPanel(
+                        layout: layout, screenWidth: worldViewSize.width,
+                        available: CGSize(width: hudWidth - railInset, height: proxy.size.height - topBand)
+                    )
+                    .padding(.top, topBand)
+                    .frame(maxHeight: .infinity)
                     Spacer(minLength: 0)
                 }
                 .frame(maxHeight: .infinity)
@@ -269,7 +276,7 @@ extension CityRootView {
                         bottomStack(layout: layout)
                         StocksPanelView(session: session, layout: layout)
                     }
-                    buildPanel(layout: layout, screenWidth: worldViewSize.width)
+                    buildPanel(layout: layout, screenWidth: worldViewSize.width, available: CGSize(width: hudWidth, height: .infinity))
                     VStack(spacing: 8) {
                         if !layout.isPhone { bottomStack(layout: layout) }
                         buildBar(layout: layout)

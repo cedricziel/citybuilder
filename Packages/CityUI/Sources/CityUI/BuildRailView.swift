@@ -78,8 +78,9 @@ struct BuildRailView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            .frame(maxWidth: isVertical ? .infinity : nil)
-            .frame(width: isVertical ? nil : 76, height: layout.focusableHeight(58))
+            // A dock entry narrows with a window too narrow for five.
+            .frame(maxWidth: isVertical ? .infinity : 76)
+            .frame(height: layout.focusableHeight(58))
             .overlay(alignment: .topTrailing) {
                 if layout.showsHotkeys {
                     Text(String(hotkey).uppercased())
@@ -130,11 +131,21 @@ struct BuildDrawerView: View {
     let layout: HUDLayout
     /// The height the drawer may take, header and padding included: the tiles scroll in what is left.
     var availableHeight: CGFloat = .infinity
+    /// The width the drawer may take, padding included.
+    var availableWidth: CGFloat = .infinity
 
     /// The header, its spacing and the card's padding around the scrolling tiles.
     private static let chromeHeight: CGFloat = 64
     private static let maxTilesHeight: CGFloat = 280
     private static let minTilesHeight: CGFloat = 96
+    private static let padding: CGFloat = 10
+    private static let tileSpacing: CGFloat = 6
+
+    /// 92 points (78 on a phone), less where `columns` of them do not fit `availableWidth`.
+    static func tileWidth(availableWidth: CGFloat, columns: Int, isPhone: Bool) -> CGFloat {
+        let fitting = (availableWidth - 2 * padding - CGFloat(columns - 1) * tileSpacing) / CGFloat(columns)
+        return min(isPhone ? 78 : 92, fitting.rounded(.down))
+    }
 
     static func tilesHeight(availableHeight: CGFloat) -> CGFloat {
         max(minTilesHeight, min(maxTilesHeight, availableHeight - chromeHeight))
@@ -143,8 +154,8 @@ struct BuildDrawerView: View {
     var body: some View {
         if let category = rail.openDrawer, !session.isGameOver {
             let kinds = BuildCategory.kinds(in: category, isHidden: session.isHidden)
-            let tileWidth: CGFloat = layout.isPhone ? 78 : 92
             let columnCount = layout.drawerColumns
+            let tileWidth = Self.tileWidth(availableWidth: availableWidth, columns: columnCount, isPhone: layout.isPhone)
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(category.label).font(Parchment.title())
@@ -162,18 +173,20 @@ struct BuildDrawerView: View {
                 .padding(.horizontal, 4)
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVGrid(
-                        columns: Array(repeating: GridItem(.fixed(tileWidth), spacing: 6), count: columnCount),
-                        spacing: 6
+                        columns: Array(repeating: GridItem(.fixed(tileWidth), spacing: Self.tileSpacing), count: columnCount),
+                        spacing: Self.tileSpacing
                     ) {
                         ForEach(kinds, id: \.self) { kind in
                             tile(kind)
                         }
                     }
+                    // A long name's ideal width must not widen a narrowed column.
+                    .frame(width: CGFloat(columnCount) * tileWidth + CGFloat(columnCount - 1) * Self.tileSpacing)
                 }
                 .frame(maxHeight: Self.tilesHeight(availableHeight: availableHeight))
                 .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(10)
+            .padding(Self.padding)
             .fixedSize(horizontal: true, vertical: false)
             .parchmentPanel(cornerRadius: HUDMetrics.cornerRadius)
             .hudChromeTypeSize()

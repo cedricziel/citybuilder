@@ -10,15 +10,15 @@ extension CityRootView {
     }
 
     @ViewBuilder
-    func bottomControls(layout: HUDLayout, railInset: CGFloat, worldViewSize: CGSize) -> some View {
+    func bottomControls(layout: HUDLayout, hudWidth: CGFloat, worldViewSize: CGSize) -> some View {
         if showsPlacementBar(layout: layout) {
             placementBar(layout: layout)
                 .panelTransition(.slide(.bottom))
         } else if layout.isPhone {
-            buildControls(layout: layout, railInset: railInset, worldViewSize: worldViewSize)
+            buildControls(layout: layout, hudWidth: hudWidth, worldViewSize: worldViewSize)
                 .panelTransition(.slide(layout.placement == .leftRail ? .leading : .bottom))
         } else {
-            buildControls(layout: layout, railInset: railInset, worldViewSize: worldViewSize)
+            buildControls(layout: layout, hudWidth: hudWidth, worldViewSize: worldViewSize)
         }
     }
 
