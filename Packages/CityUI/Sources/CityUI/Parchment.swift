@@ -63,13 +63,16 @@ extension View {
 
     /// Paper, edge and ink, in the light appearance whatever the system's,
     /// so `.secondary` text stays a lighter ink on the paper.
-    func parchmentPanel(cornerRadius: CGFloat = 10) -> some View {
+    func parchmentPanel(cornerRadius: CGFloat = 10, shadowsText: Bool = true) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let lift = Color.black.opacity(0.3)
         return foregroundStyle(Parchment.ink)
             .tint(Parchment.edge)
             .environment(\.colorScheme, .light)
-            .background(Parchment.paper, in: shape)
+            // A shadow on the whole panel falls from its text too, which blurs
+            // large type; one on the paper alone doesn't.
+            .background(shape.fill(Parchment.paper).shadow(color: shadowsText ? .clear : lift, radius: 9, y: 4))
             .overlay(shape.strokeBorder(Parchment.edge, lineWidth: Parchment.edgeWidth))
-            .shadow(color: .black.opacity(0.3), radius: 9, y: 4)
+            .shadow(color: shadowsText ? lift : .clear, radius: 9, y: 4)
     }
 }

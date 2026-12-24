@@ -1,6 +1,9 @@
 import CityCore
 import Foundation
 import Testing
+#if canImport(AppKit)
+import AppKit
+#endif
 @testable import CityUI
 
 // Task 7.3 of openspec/changes/safe-town-saves: the banner for towns sync
@@ -107,3 +110,34 @@ func nothingKeptShowsNoBanner() async {
 
     #expect(model.keptNotice == nil)
 }
+
+#if canImport(AppKit)
+/// The banner's text on Apple TV: the screen less its safe area and the
+/// banner's margins and padding.
+private let textWidth: CGFloat = 1920 - 2 * 80 - 2 * 24 - 2 * 40
+
+private func lines(_ text: String, font: NSFont) -> Int {
+    let size = CGSize(width: textWidth, height: .greatestFiniteMagnitude)
+    let height = (text as NSString).boundingRect(
+        with: size, options: .usesLineFragmentOrigin, attributes: [.font: font]
+    ).height
+    return Int((height / NSLayoutManager().defaultLineHeight(for: font)).rounded())
+}
+
+/// tvOS draws `.title3` at 48 points and `.body` at 29.
+@Test func theGermanBannerFitsTheLongestTownNames() {
+    let longest = String(repeating: "W", count: TownName.limit)
+    for title in [
+        GameText.string("title.keptTwice.title", in: .de),
+        GameText.string("title.keptTwice.manyTitle", 99, in: .de)
+    ] {
+        #expect(lines(title, font: .systemFont(ofSize: 48, weight: .bold)) == 1)
+    }
+    for message in [
+        GameText.string("title.keptTwice.message", longest, longest, in: .de),
+        GameText.string("title.keptTwice.manyMessage", in: .de)
+    ] {
+        #expect(lines(message, font: .systemFont(ofSize: 29)) <= 2)
+    }
+}
+#endif

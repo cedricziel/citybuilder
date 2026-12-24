@@ -47,8 +47,11 @@ struct SessionBannerView: View {
                 }
             }
             .padding(.horizontal, isLarge ? 40 : 14)
-            .padding(.vertical, isLarge ? 24 : 8)
-            .parchmentPanel()
+            .padding(.top, isLarge ? 24 : 8)
+            // More below than above, so that the focused button, which grows,
+            // looks as far from the edge as the title does.
+            .padding(.bottom, isLarge ? 40 : 8)
+            .parchmentPanel(shadowsText: !isLarge)
             .hudChromeTypeSize()
             .measuringHUDPanel()
             .padding(.horizontal, 24)
