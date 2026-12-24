@@ -10,10 +10,9 @@ struct UnfoldedTopBar<Pill: View, Menus: View>: View {
 
     var body: some View {
         if idiom == .pad || idiom == .mac {
-            WideTopBar {
+            WideTopBar(foldsForSmallestPill: idiom == .mac) {
                 pill
-                // The Mac's menus do not fold, so an offered width would squeeze their words.
-                menus.fixedSize(horizontal: idiom == .mac, vertical: false)
+                menus
             }
         } else {
             HStack(alignment: .top, spacing: 8) {
@@ -27,19 +26,24 @@ struct UnfoldedTopBar<Pill: View, Menus: View>: View {
 
 /// An iPad or a Mac window has no room for equal halves beside the pill, which
 /// would squeeze the orders entry's word. The pill stays centred while it fits,
-/// then moves left. An iPad's menus fold into More to leave it whole; the Mac's
-/// keep their natural width. After that the pill shrinks, and where even the
-/// smallest pill does not fit beside the menus, they take a second row.
+/// then moves left. An iPad's menus fold into More to leave it whole, then the
+/// pill shrinks. A Mac's pill shrinks first, and its menus fold only where even
+/// the smallest pill does not fit beside them. Where it does not fit beside More
+/// either, the menus take a second row.
 struct WideTopBar: Layout {
     static let spacing: CGFloat = 8
 
+    var foldsForSmallestPill = false
+
     /// `pill` and `menus` are the sizes the two take when offered a width. The
-    /// menus are offered what the whole pill leaves.
+    /// menus are offered what the whole pill leaves, or the smallest pill on a Mac.
     static func frames(
-        width: CGFloat, pill: (CGFloat?) -> CGSize, menus menuSize: (CGFloat) -> CGSize
+        width: CGFloat, foldsForSmallestPill: Bool = false,
+        pill: (CGFloat?) -> CGSize, menus menuSize: (CGFloat) -> CGSize
     ) -> (pill: CGRect, menus: CGRect) {
         let ideal = pill(nil)
-        let menus = menuSize(max(width - ideal.width - spacing, 0))
+        let kept = foldsForSmallestPill ? pill(0).width : ideal.width
+        let menus = menuSize(max(width - kept - spacing, 0))
         let beside = width - menus.width - spacing
         let fitsBeside = pill(0).width <= beside
         let room = fitsBeside ? beside : width
@@ -54,7 +58,7 @@ struct WideTopBar: Layout {
 
     private func frames(width: CGFloat?, subviews: Subviews) -> (pill: CGRect, menus: CGRect) {
         let width = width ?? subviews[0].sizeThatFits(.unspecified).width + Self.spacing + subviews[1].sizeThatFits(.unspecified).width
-        return Self.frames(width: width) {
+        return Self.frames(width: width, foldsForSmallestPill: foldsForSmallestPill) {
             subviews[0].sizeThatFits(ProposedViewSize(width: $0, height: nil))
         } menus: {
             subviews[1].sizeThatFits(ProposedViewSize(width: $0, height: nil))
