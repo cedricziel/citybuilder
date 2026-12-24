@@ -171,6 +171,7 @@ public struct TitleScreenView: View {
                             Text(l10n: "title.continue").font(.title3.bold())
                             Text(viewModel.continueTown ?? summary.displayName)
                                 .font(.caption)
+                                .multilineTextAlignment(.center)
                                 .opacity(0.8)
                         }
                         #if os(tvOS)

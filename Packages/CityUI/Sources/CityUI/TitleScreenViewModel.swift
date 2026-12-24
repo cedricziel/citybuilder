@@ -78,6 +78,9 @@ public protocol SaveStoreFacade: Sendable {
     func storedDetails(gameID: UUID) -> TownDetails?
     /// The town's details, read from its save if need be: call it off the main actor.
     func readTown(gameID: UUID) -> TownReading
+    /// The player's own name for a town, nil for its original one. The save
+    /// is left as it is.
+    func renameTown(gameID: UUID, to name: String?) throws
     /// The title is on screen, so a game still held from before ends, which saves it.
     @MainActor func endLeftoverGame()
 }
@@ -90,6 +93,9 @@ public extension SaveStoreFacade {
     func newTownID() -> UUID {
         UUID()
     }
+
+    /// For a store that names no towns.
+    func renameTown(gameID _: UUID, to _: String?) throws {}
 
     /// For a store that records no origins.
     func noteScenario(_: Scenario, for _: UUID) {}
@@ -320,10 +326,10 @@ public final class TitleScreenViewModel {
         savedTowns = SavedTownsModel(
             saves: (try? saveStore.listSaves()) ?? [],
             saveStore: saveStore,
-            progress: campaignProgress
-        ) { [weak self] gameID in
-            self?.open(gameID: gameID)
-        }
+            progress: campaignProgress,
+            renamed: { [weak self] in self?.refreshContinueTown() },
+            open: { [weak self] gameID in self?.open(gameID: gameID) }
+        )
     }
 
     public func newGameRequested() {

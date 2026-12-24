@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The Your Towns sheet: a tap opens the town. Spec: `safe-town-saves`
-/// (`saved-towns`).
+/// The Your Towns sheet: a tap opens the town, its menu renames it. Spec:
+/// `safe-town-saves` (`saved-towns`).
 struct SavedTownsView: View {
-    let model: SavedTownsModel
+    @Bindable var model: SavedTownsModel
     let onClose: () -> Void
 
     var body: some View {
@@ -11,16 +11,7 @@ struct SavedTownsView: View {
             List(model.sections) { section in
                 SwiftUI.Section(section.title) {
                     ForEach(section.towns) { town in
-                        Button {
-                            model.open(town)
-                        } label: {
-                            row(town)
-                        }
-                        #if !os(tvOS)
-                        .buttonStyle(TownRowButtonStyle())
-                        #endif
-                        .disabled(!town.canOpen)
-                        .accessibilityIdentifier("towns.row")
+                        entry(town)
                     }
                 }
             }
@@ -29,6 +20,11 @@ struct SavedTownsView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(GameText.string("common.close"), action: onClose).cancelActionHotkey()
                 }
+            }
+            .alert(GameText.string("towns.rename.title"), isPresented: $model.isRenaming) {
+                TextField(model.originalName, text: $model.draft)
+                Button(GameText.string("common.cancel"), role: .cancel) {}
+                Button(GameText.string("towns.rename.action")) { model.commitRename() }
             }
         }
         .task { await model.loadDetails() }
@@ -43,11 +39,68 @@ struct SavedTownsView: View {
         } message: {
             Text(l10n: "title.loadFailed")
         }
+        .alert(GameText.string("towns.rename.failed"), isPresented: $model.renameFailed) {
+            Button(GameText.string("common.ok"), role: .cancel) {}
+        }
         #if os(macOS)
         // A Mac sheet sizes to its content; give the list room.
         .frame(minWidth: 460, minHeight: 420)
         #endif
         .tvSheetWidth()
+    }
+
+    /// The row and, beside it, its menu. Apple TV has no room to focus a
+    /// second button in a row, so there a long press shows the menu.
+    @ViewBuilder
+    private func entry(_ town: SavedTownsModel.Town) -> some View {
+        #if os(tvOS)
+        // A disabled button can't be focused, and so could not be renamed.
+        openButton(town)
+            .disabled(!town.canOpen && !model.canRename(town))
+            .contextMenu { actions(town) }
+        #else
+        HStack(spacing: 8) {
+            openButton(town)
+                .buttonStyle(TownRowButtonStyle())
+                .disabled(!town.canOpen)
+            if model.canRename(town) {
+                Menu {
+                    actions(town)
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.title3)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.button)
+                .buttonStyle(.borderless)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .accessibilityLabel(GameText.string("towns.menu", model.title(of: town)))
+                .accessibilityIdentifier("towns.menu")
+            }
+        }
+        #endif
+    }
+
+    private func openButton(_ town: SavedTownsModel.Town) -> some View {
+        Button {
+            model.open(town)
+        } label: {
+            row(town)
+        }
+        .accessibilityIdentifier("towns.row")
+    }
+
+    @ViewBuilder
+    private func actions(_ town: SavedTownsModel.Town) -> some View {
+        if model.canRename(town) {
+            Button {
+                model.startRename(town)
+            } label: {
+                Label(GameText.string("towns.rename.menu"), systemImage: "pencil")
+            }
+        }
     }
 
     private func row(_ town: SavedTownsModel.Town) -> some View {
@@ -57,8 +110,9 @@ struct SavedTownsView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(model.title(of: town)).font(.headline)
-                    if let result = model.result(of: town) { badge(result) }
+                    // A long name wraps; neither it nor the badge is cut off.
+                    Text(model.title(of: town)).font(.headline).fixedSize(horizontal: false, vertical: true)
+                    if let result = model.result(of: town) { badge(result).fixedSize() }
                 }
                 if let subtitle = model.subtitle(of: town) {
                     Text(subtitle).font(.subheadline).foregroundStyle(Self.accent)

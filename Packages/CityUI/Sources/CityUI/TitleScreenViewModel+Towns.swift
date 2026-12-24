@@ -21,6 +21,12 @@ extension TitleScreenViewModel {
         continueTown = continueText(details, gameID: save.gameID)
     }
 
+    /// After a rename, which can change the name or the number under Continue.
+    func refreshContinueTown() {
+        guard let save = mostRecentSave, let details = saveStore.storedDetails(gameID: save.gameID) else { return }
+        continueTown = continueText(details, gameID: save.gameID)
+    }
+
     /// For the backup card. Stored details name the town even when its save is damaged.
     func townName(gameID: UUID) -> String? {
         guard let details = saveStore.storedDetails(gameID: gameID) ?? saveStore.readTown(gameID: gameID).details
