@@ -37,6 +37,13 @@ extension SaveStore {
         }
     }
 
+    /// `keepCopy(of:expecting:)` of the save as it is now, for the town being
+    /// played.
+    public func keepCopy(of gameID: UUID) throws -> UUID? {
+        guard let digest = digest(gameID: gameID) else { return nil }
+        return try keepCopy(of: gameID, expecting: digest)
+    }
+
     /// Follows from the town and the save, so an interrupted conflict reaches
     /// the same town again.
     static func copyID(of gameID: UUID, digest: String) -> UUID {

@@ -54,6 +54,7 @@ func scenarioBothChanged() async throws {
     #expect(try await harness.store.decode(#require(harness.client.records[id]).body) == world(seed: 2))
     #expect(try await harness.store.decode(#require(harness.client.records[kept.copy]).body) == world(seed: 3))
     #expect(await harness.launchSync().pendingUploads.isEmpty)
+    await harness.launchSync().keptTownsSeen(result.keptTwice)
     #expect(await harness.launched() == TVLaunchSyncResult())
 }
 

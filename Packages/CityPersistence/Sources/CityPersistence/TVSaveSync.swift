@@ -13,7 +13,7 @@ public struct KeptTown: Equatable, Sendable {
 }
 
 /// What a launch sync did: games downloaded because they had no local copy or
-/// an unchanged one, and games it kept twice.
+/// an unchanged one, and games kept twice that the player hasn't seen.
 public struct TVLaunchSyncResult: Equatable, Sendable {
     public var restored: [UUID] = []
     public var keptTwice: [KeptTown] = []
@@ -29,16 +29,19 @@ public struct TVLaunchSyncResult: Equatable, Sendable {
 /// Apple TVs on an account can write the same game (the legacy slot, or one
 /// restored from iCloud), so each copy is compared with its state at the last
 /// sync: the local save by its digest, the record by its change tag. When
-/// both changed, neither replaces the other: at launch iCloud's copy keeps
-/// the ID and this device's becomes a second town. An upload that meets such
-/// a game leaves it pending until then. Sync passes run one at a time, in
-/// call order, and every CloudKit call gives up after `callTimeout`.
+/// both changed, neither replaces the other: iCloud's copy keeps the ID and
+/// this device's becomes a second town. That happens at launch, and at once
+/// for the town being played; an upload that meets any other such game leaves
+/// it pending until the next launch. Sync passes run one at a time, in call
+/// order, and every CloudKit call gives up after `callTimeout`.
 /// Spec: `icloud-sync` / Apple TV keeps saves in iCloud.
 public actor TVSaveSync {
     static let pendingUploadsKey = "tvSaveSync.pendingUploads"
     static let syncedDatesKey = "tvSaveSync.syncedDates"
     static let syncedChangeTagsKey = "tvSaveSync.syncedChangeTags"
     static let syncedDigestsKey = "tvSaveSync.syncedDigests"
+    /// Towns kept twice that the player hasn't seen, copy to original.
+    static let unseenKeptTownsKey = "tvSaveSync.unseenKeptTowns"
 
     private let store: SaveStore
     private let client: CloudKitClient
@@ -47,6 +50,7 @@ public actor TVSaveSync {
     private let callTimeout: Duration
     private var lastPass: Task<Void, Never>?
     private var hasLaunched = false
+    private var moveTownInPlay: (@MainActor @Sendable (UUID) -> UUID?)?
     /// The iCloud copy each pending conflict was found against.
     private var conflictVersions: [UUID: CloudRecordSummary] = [:]
 
@@ -92,6 +96,22 @@ public actor TVSaveSync {
         let result = await serialized { await $0.launchPass() }
         enqueue { await $0.uploadPass() }
         return result
+    }
+
+    /// `move` takes the game being played off a town that another device
+    /// changed: it carries on in a copy of the save, whose ID it returns, and
+    /// writes the town no more. Nil when that town isn't being played.
+    public func onConflictInPlay(_ move: @escaping @MainActor @Sendable (UUID) -> UUID?) {
+        moveTownInPlay = move
+    }
+
+    /// The player saw that these towns were kept twice.
+    public func keptTownsSeen(_ towns: [KeptTown]) {
+        var unseen = unseenKeptTowns
+        for town in towns {
+            unseen[town.copy.uuidString] = nil
+        }
+        defaults.set(unseen, forKey: Self.unseenKeptTownsKey)
     }
 
     public func isAccountAvailable() async -> Bool {
@@ -154,7 +174,7 @@ public actor TVSaveSync {
                 }
             case .bothChanged:
                 switch await keepBoth(gameID: gameID) {
-                case let .twice(copy): result.keptTwice.append(KeptTown(original: gameID, copy: copy))
+                case let .twice(copy): noteKeptTwice(KeptTown(original: gameID, copy: copy))
                 case .replaced: result.restored.append(gameID)
                 case .alike: break
                 case .later: conflictVersions[gameID] = remote[gameID]
@@ -166,7 +186,29 @@ public actor TVSaveSync {
             }
         }
         addPendingUploads(newerLocal)
+        result.keptTwice = keptTownsToShow()
         return result
+    }
+
+    private var unseenKeptTowns: [String: String] {
+        defaults.dictionary(forKey: Self.unseenKeptTownsKey) as? [String: String] ?? [:]
+    }
+
+    private func noteKeptTwice(_ town: KeptTown) {
+        var unseen = unseenKeptTowns
+        unseen[town.copy.uuidString] = town.original.uuidString
+        defaults.set(unseen, forKey: Self.unseenKeptTownsKey)
+    }
+
+    /// The unseen ones whose two towns are both still here.
+    private func keptTownsToShow() -> [KeptTown] {
+        unseenKeptTowns.compactMap { copy, original in
+            guard let copy = UUID(uuidString: copy), let original = UUID(uuidString: original),
+                  store.exists(gameID: copy), store.exists(gameID: original)
+            else { return nil }
+            return KeptTown(original: original, copy: copy)
+        }
+        .sorted { $0.original.uuidString < $1.original.uuidString }
     }
 
     private func uploadPass() async {
@@ -220,7 +262,7 @@ public actor TVSaveSync {
                 }
             }
             conflictVersions[gameID] = remote
-            return .pending
+            return await movePlayAside(gameID) ? .settled : .pending
         // Only iCloud changed: the next launch downloads it.
         case .nothing, .download: return .settled
         case .upload: break
@@ -237,6 +279,17 @@ public actor TVSaveSync {
         }
         setSynced(record.modificationDate, changeTag: record.changeTag, digest: digest, for: gameID)
         return store.digest(gameID: gameID) == digest ? .settled : .pending
+    }
+
+    /// Play goes on in a copy of the town, and iCloud's save takes its place.
+    /// False unless it did: a download that fails is made up at the next
+    /// launch, which reaches the same copy.
+    private func movePlayAside(_ gameID: UUID) async -> Bool {
+        guard let copy = await moveTownInPlay?(gameID) else { return false }
+        addPendingUploads([copy])
+        noteKeptTwice(KeptTown(original: gameID, copy: copy))
+        enqueue { await $0.uploadPass() }
+        return await restore(gameID: gameID, replacing: store.digest(gameID: gameID))
     }
 
     private static func expectation(replacing remote: CloudRecordSummary?) -> UploadExpectation {
