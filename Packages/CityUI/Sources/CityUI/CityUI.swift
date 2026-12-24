@@ -95,6 +95,7 @@ public struct CityRootView: View {
             #endif
         }
         .demolishConfirmation(session: session)
+        .bindsUndo(to: session)
         .researchSheet(isPresented: $researchPresented, session: session)
         .goalsSheets(session: session, goalsPresented: $goalsPresented, pauseMenu: pauseMenuConfig)
         .standingsSheet(session: session, isPresented: $standingsPresented)
@@ -154,7 +155,14 @@ public final class GameSession {
     /// snapshot, no event forwarding. The audio engine is untouched so
     /// music keeps playing. Spec: `add-game-pause-menu` / `pause-menu`
     /// Requirement: Paused session does not tick the world.
-    public var isPaused: Bool = false
+    public var isPaused: Bool = false {
+        // On resume the next tick refreshes it, once the queued undo has run.
+        didSet { if isPaused { refreshUndoPill() } }
+    }
+
+    /// The placement that can still be taken back (`GameSession+Undo.swift`).
+    var undoPill: UndoPill?
+    @ObservationIgnored var undoClock = UndoClock()
 
     /// Autosave hooks (`GameSession+Autosave.swift`); the shell owns the clock.
     public var onPlayStep: (@MainActor () -> Void)?
@@ -255,7 +263,7 @@ public final class GameSession {
     /// While `isPaused == true` the call is a no-op so the world,
     /// snapshot, and audio events stay frozen.
     public func step() {
-        guard !isPaused, deficitHint == nil, chapterCard == nil else { return }
+        guard !isStandingStill else { return }
         let result = world.tick()
         noteBannerEvents(in: result.events)
         refreshFirstSteps()
@@ -272,6 +280,7 @@ public final class GameSession {
         // building positions, not the prior tick's.
         audioSnapshotConsumer?(snapshot)
         audioEventConsumer?(result.events)
+        refreshUndoPill()
         notifyAutosaveHooks(after: result.events)
     }
 
@@ -280,6 +289,7 @@ public final class GameSession {
         for _ in 0 ..< speed.rawValue {
             step()
         }
+        advanceUndoClock()
     }
 
     /// The build tool currently armed for placement / demolition. When `.inspect`,
@@ -308,6 +318,7 @@ public final class GameSession {
     func enqueue(_ command: Command) {
         guard !isGameOver else { return }
         world.enqueue(command)
+        refreshUndoPill()
     }
 
     /// The player pauses or resumes: the pause button, the pause hotkeys,
