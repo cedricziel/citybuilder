@@ -8,6 +8,7 @@ struct PlacementBarView: View, Equatable {
     let content: PlacementBarContent
     let confirm: () -> Void
     let cancel: () -> Void
+    let chooseAnother: () -> Void
 
     private static let cancelTint = Color(rgb: 0xC9281E)
     private static let confirmFill = Color(rgb: 0x1F7A37)
@@ -59,16 +60,11 @@ struct PlacementBarView: View, Equatable {
         .accessibilityLabel(GameText.string("a11y.cantPlace", reason))
     }
 
-    /// The picture and the text, read by VoiceOver as one element that also places and cancels.
+    /// The picture and the text, read by VoiceOver as one element that also places, cancels and
+    /// changes the building. A tap on the picture opens the tray.
     private var details: some View {
         HStack(spacing: PlacementBarLayout.gap) {
-            BuildingIconLoader.image(for: content.kind)
-                .resizable()
-                .interpolation(BuildingIconLoader.interpolation(for: content.kind))
-                .scaledToFit()
-                .frame(width: 42, height: 34)
-                .frame(width: PlacementBarLayout.pictureSize.width, height: PlacementBarLayout.pictureSize.height)
-                .background(Color.gray.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            pictureButton
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(content.name)
@@ -93,6 +89,21 @@ struct PlacementBarView: View, Equatable {
         .accessibilityLabel(content.spokenSummary)
         .accessibilityAction(named: Text(l10n: "touch.place"), confirm)
         .accessibilityAction(named: Text(l10n: "common.cancel"), cancel)
+        .accessibilityAction(named: Text(l10n: "touch.chooseBuilding"), chooseAnother)
+    }
+
+    private var pictureButton: some View {
+        Button(action: chooseAnother) {
+            BuildingIconLoader.image(for: content.kind)
+                .resizable()
+                .interpolation(BuildingIconLoader.interpolation(for: content.kind))
+                .scaledToFit()
+                .frame(width: 42, height: 34)
+                .frame(width: PlacementBarLayout.pictureSize.width, height: PlacementBarLayout.pictureSize.height)
+                .background(Color.gray.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func materials(compact: Bool) -> some View {

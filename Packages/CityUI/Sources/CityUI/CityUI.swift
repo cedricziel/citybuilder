@@ -367,8 +367,15 @@ public final class GameSession {
 
     /// The building being positioned, never saved. Spec: `rendering-2_5d` / Placement HUD.
     public var pendingPlacement: PendingPlacement? {
-        didSet { noteBarSwap(from: oldValue) }
+        didSet {
+            let wasUp = oldValue != nil && !isChoosingBuilding
+            if pendingPlacement == nil { isChoosingBuilding = false }
+            noteBarSwap(wasUp: wasUp)
+        }
     }
+
+    /// The bar's picture opened the tray over the pending building, and the bar stands aside.
+    var isChoosingBuilding = false
 
     /// Set by a long-press; the iOS shell shows the tile menu while non-nil.
     public var tileMenuRequest: TileMenuRequest?

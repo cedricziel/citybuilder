@@ -118,6 +118,9 @@ extension CityRootView {
             .onChange(of: isAnySheetPresented) { _, presented in
                 if presented { buildRail.sheetOpened(in: session, isPhone: isPhone) }
             }
+            .onChange(of: session.isChoosingBuilding) { _, choosing in
+                if !choosing { buildRail.choosingEnded(in: session) }
+            }
             .onChange(of: session.selectedTile) { _, tile in
                 // Looking at a tile leaves the iPhone's tray.
                 if tile != nil, isPhone { buildRail.closeTray(in: session) }

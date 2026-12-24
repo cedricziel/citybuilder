@@ -20,15 +20,26 @@ export interface PlacementBarProps {
   /** Still called on a refused site: the game gives the refusal again. */
   onConfirm?: () => void;
   onCancel?: () => void;
+  /** A tap on the picture: the game opens the build tray to pick another building for this site. */
+  onChooseBuilding?: () => void;
 }
 
 /**
  * The iPhone's placement bar, which replaces the build bar while a building
  * waits for confirmation: picture, name, price and materials, then cancel and
- * check. Full width along the bottom in portrait, 372px in the bottom trailing
+ * check. The picture opens the build tray and keeps the ghost. Full width along the bottom in portrait, 372px in the bottom trailing
  * corner in landscape. A refusal reason grows upwards, so the buttons stay put.
  */
-export function PlacementBar({ name, art, cost, materials = [], reason, onConfirm, onCancel }: PlacementBarProps) {
+export function PlacementBar({
+  name,
+  art,
+  cost,
+  materials = [],
+  reason,
+  onConfirm,
+  onCancel,
+  onChooseBuilding,
+}: PlacementBarProps) {
   const single = materials.length === 1;
   return (
     <Glass padding="0" style={{ borderRadius: 14 }} className="cb-place-bar">
@@ -39,9 +50,9 @@ export function PlacementBar({ name, art, cost, materials = [], reason, onConfir
         </div>
       ) : null}
       <div className="cb-place-bar__row">
-        <span className="cb-place-bar__art">
+        <button type="button" className="cb-place-bar__art" aria-label="Change building" onClick={onChooseBuilding}>
           <img src={buildingSprites[art]} alt="" />
-        </span>
+        </button>
         <span className="cb-place-bar__text">
           <span className="cb-place-bar__title">
             <b>{name}</b>

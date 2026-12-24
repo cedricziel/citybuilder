@@ -12282,6 +12282,24 @@
         }
       }
     },
+    "touch.chooseBuilding" : {
+      "comment" : "VoiceOver action on the placement bar: opens the build tray to pick another building.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebäude wechseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change building"
+          }
+        }
+      }
+    },
     "touch.gotIt" : {
       "comment" : "Dismisses the hint.",
       "extractionState" : "manual",

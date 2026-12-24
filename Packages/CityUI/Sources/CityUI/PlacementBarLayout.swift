@@ -149,7 +149,8 @@ extension GameSession {
         let turned = hud.placementScreen.map { $0 != screen } ?? false
         hud.placementScreen = screen
         hud.placementShowsMinimap = showsMinimap
-        guard hud.placementBarHeight > 0 else { return }
+        // With the tray over the building there is no bar to move out from under.
+        guard hud.placementBarHeight > 0, turned || !isChoosingBuilding else { return }
         let camera = settledCamera
         let ghost = PlacementHUDLayout.viewPoint(forTile: pending.anchor, camera: camera, viewSize: screen.size)
         let footprint = BuildingCatalog.spec(for: pending.kind).footprint
@@ -179,6 +180,13 @@ extension GameSession {
         let middle = CGPoint(x: plot.midX, y: plot.midY)
         return !PlacementBarLayout.freeArea(on: screen, showsMinimap: hud.placementShowsMinimap).contains(middle)
             || PlacementBarLayout.frame(on: screen, height: hud.placementBarHeight).contains(middle)
+    }
+
+    /// Once the bar is back from the tray, a building out of sight comes back into view: the map
+    /// stayed free to pan while the tray was up.
+    func showPendingBuildingWithBar(animated: Bool) {
+        guard showsPendingBar, isPlotHidden else { return }
+        bringPlotIntoView(animated: animated)
     }
 
     /// Pans by the shortest way that shows the whole pending plot above the

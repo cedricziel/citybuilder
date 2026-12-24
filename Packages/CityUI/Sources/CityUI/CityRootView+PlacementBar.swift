@@ -6,7 +6,7 @@ import SwiftUI
 /// Spec: `platform-shells` / Placement bar on iPhone.
 extension CityRootView {
     func showsPlacementBar(layout: HUDLayout) -> Bool {
-        layout.isPhone && session.pendingPlacement != nil
+        layout.isPhone && session.showsPendingBar
     }
 
     @ViewBuilder
@@ -27,7 +27,7 @@ extension CityRootView {
             Spacer(minLength: 0)
             HStack(spacing: 0) {
                 Spacer(minLength: 0)
-                PlacementBarHost(session: session)
+                PlacementBarHost(session: session) { buildRail.chooseAnother(in: session) }
                     .frame(maxWidth: layout.placement == .leftRail ? PlacementBarLayout.landscapeWidth : .infinity)
                     .measuringBottomControls()
             }
@@ -38,6 +38,7 @@ extension CityRootView {
 /// The bar fed from the session, saying each refusal aloud.
 private struct PlacementBarHost: View {
     let session: GameSession
+    let chooseAnother: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -48,6 +49,8 @@ private struct PlacementBarHost: View {
                 if let reason = session.placementBar?.reason { announce(reason) }
             } cancel: {
                 session.cancelFromPlacementBar()
+            } chooseAnother: {
+                chooseAnother()
             }
             .equatable()
             .onGeometryChange(for: CGFloat.self, of: \.size.height) { session.hud.placementBarHeight = $0 }
@@ -132,23 +135,24 @@ private struct SpotShield: View {
     }
 }
 
-/// Swallows taps along the bottom edge for a moment after the bars swap.
+/// Swallows taps along the bottom edge for a moment after the bars swap, or over the whole
+/// screen after the tray left a waiting building.
 private struct BarSwapShield: View {
     let hud: HUDViewModel
     let controlsHeight: CGFloat
     @State private var isUp = false
 
     var body: some View {
-        VStack {
-            Spacer(minLength: 0)
+        ZStack {
             if isUp {
                 Color.clear
-                    .frame(height: max(hud.placementBarHeight, controlsHeight))
+                    .frame(height: hud.swapShieldsScreen ? nil : max(hud.placementBarHeight, controlsHeight))
                     .contentShape(Rectangle())
                     .onTapGesture {}
                     .accessibilityHidden(true)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .task(id: hud.barsSwappedAt) {
             guard let swappedAt = hud.barsSwappedAt else { return }
             let left = BarSwapGuard.duration - Date().timeIntervalSince(swappedAt)
