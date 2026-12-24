@@ -7,6 +7,18 @@ public struct IslandGame: Codable, Hashable, Sendable {
     /// The smallest other island that held a town center when the world was
     /// made. Kept, because a town center can be demolished later.
     public let colonyIslandID: IslandID?
+    /// The island of the house that asked for the luxury; nil until one asks.
+    var askedFrom: IslandID?
+    /// The island the first luxury or crop came home from by ship.
+    var luxuryFrom: IslandID?
+    var hasThanked = false
+    var hasHadRoute = false
+}
+
+extension Island {
+    func grows(_ garden: BuildingKind) -> Bool {
+        (garden.climate ?? climate) == climate
+    }
 }
 
 extension Climate {
@@ -30,7 +42,7 @@ public extension World {
     /// between town centers; nil when the player has none.
     func island(toGrow garden: BuildingKind, from start: IslandID) -> Island? {
         func grows(_ island: Island) -> Bool {
-            owner(ofIsland: island.id) == .player && (garden.climate ?? island.climate) == island.climate
+            owner(ofIsland: island.id) == .player && island.grows(garden)
         }
         if let colony = islands.first(where: { $0.id == colonyIslandID }), grows(colony) { return colony }
         let map = tileToIslandMap()

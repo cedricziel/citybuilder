@@ -158,7 +158,7 @@ So two wishes conflict after the Renaissance. The gates ask for five and eight m
 
 ### D8. The house asks, once
 
-The house is the one that knows: a full citizen house that lacks only the luxury. `World.luxuryWish` is a pure query. Whether it was asked is stored in the save, or a reload would ask again. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
+The house is the one that knows: a full citizen house that lacks only the luxury. The simulation decides when to ask and reports it as an event, so the interface needs no rule of its own. `World.luxuryWish` is a pure query. Which island's house asked is stored in the save, or a reload would ask again. The thanks to the ship and the idle ship's banner work the same way: an event, and what it needs in the save of an island game. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
 
 The sailing steps replace the First steps card in the same place and reuse its view, so there is never a second card. They follow the world, like First steps, so a player who builds in another order is never told to undo it.
 
