@@ -442,7 +442,7 @@ The renderer's `InputTranslator` SHALL expose `longPressIntent(atScreenPoint:map
 
 ### Requirement: Touches within the slop are taps
 
-On iOS, a finger that stays under 10 points from where it landed SHALL count as a tap at the touch-down point. The distance is measured on screen, so it is the same at every zoom. Past 10 points the touch SHALL no longer tap: it pans the camera, or paints from the touch-down tile under a road or demolish tool. A pan MUST NOT jump by the 10 points. A second finger or a cancelled touch MUST end the stroke: it sends no tap and paints nothing more. The Mac and Apple TV are not affected.
+On iOS, a finger that stays under 10 points from where it landed SHALL count as a tap at the touch-down point. The distance is measured on screen, so it is the same at every zoom. Past 10 points the touch SHALL no longer tap: it pans the camera, or paints from the touch-down tile under a road or demolish tool. A pan MUST NOT jump by the 10 points. A second finger or a cancelled touch MUST end the stroke: it sends no tap and paints nothing more. A second finger rules out a tap until every finger has lifted, in whatever order. The Mac and Apple TV are not affected.
 
 #### Scenario: A wobbling finger taps
 
@@ -463,6 +463,11 @@ On iOS, a finger that stays under 10 points from where it landed SHALL count as 
 
 - **WHEN** a finger lands, moves under 10 points and a second finger lands
 - **THEN** lifting the fingers places and demolishes nothing
+
+#### Scenario: Fingers lift one after the other
+
+- **WHEN** two fingers pinch and one lifts, then moves or lands again while the other stays, before both are up
+- **THEN** no lift sends a tap, and the next one-finger tap works
 
 ### Requirement: Long-press begins only while inspecting
 
