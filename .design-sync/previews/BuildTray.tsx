@@ -1,4 +1,4 @@
-import { BuildTray, WorldBackdrop, newTownTrayTiles } from "@citybuilder/ui";
+import { BuildTray, WorldBackdrop, newTownTrayTiles, trayTileWidth } from "@citybuilder/ui";
 
 // A 402pt phone's tray over the dock.
 const OnPhone = ({ children }: { children: React.ReactNode }) => (
@@ -9,25 +9,25 @@ const OnPhone = ({ children }: { children: React.ReactNode }) => (
 
 export const AllBuildings = () => (
   <OnPhone>
-    <BuildTray tiles={newTownTrayTiles} />
+    <BuildTray tileWidth={trayTileWidth(402)} tiles={newTownTrayTiles} />
   </OnPhone>
 );
 
 export const Armed = () => (
   <OnPhone>
-    <BuildTray tiles={newTownTrayTiles} armed="House" />
+    <BuildTray tileWidth={trayTileWidth(402)} tiles={newTownTrayTiles} armed="House" />
   </OnPhone>
 );
 
 export const MissingGoodsAndMoney = () => (
   <OnPhone>
-    <BuildTray tiles={newTownTrayTiles.map((tile) => (tile.label === "Granary" ? { ...tile, unaffordable: true } : tile))} />
+    <BuildTray tileWidth={trayTileWidth(402)} tiles={newTownTrayTiles.map((tile) => (tile.label === "Granary" ? { ...tile, unaffordable: true } : tile))} />
   </OnPhone>
 );
 
 export const Locked = () => (
   <OnPhone>
-    <BuildTray tiles={newTownTrayTiles} leading="Library" />
+    <BuildTray tileWidth={trayTileWidth(402)} tiles={newTownTrayTiles} leading="Library" />
   </OnPhone>
 );
 

@@ -13,11 +13,7 @@
 
 .cb-tray--column {
   padding: 6px;
-  width: 96px;
-}
-
-.cb-tray--column.cb-tray--narrow {
-  width: 89px;
+  width: calc(var(--cb-tray-tile, 84px) + 12px);
 }
 
 .cb-tray__list {
@@ -60,7 +56,7 @@
   align-items: center;
   gap: 3px;
   box-sizing: border-box;
-  width: 84px;
+  width: var(--cb-tray-tile, 84px);
   height: 80px;
   padding: 4px 2px;
   position: relative;
@@ -71,10 +67,6 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-}
-
-.cb-tray--narrow .cb-tray__tile {
-  width: 77px;
 }
 
 .cb-tray__tile--armed {

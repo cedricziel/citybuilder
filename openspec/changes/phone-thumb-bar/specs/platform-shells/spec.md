@@ -281,11 +281,11 @@ On iPhone the build controls SHALL open one tray that lists the visible kinds of
 - **THEN** Gather is highlighted
 
 ### Requirement: Build tray tile size
-A build tray tile SHALL be 80 points tall and 84 points wide, or 77 points wide on a screen under 390 points wide, with 8 points between tiles. The tray SHALL cut off the last tile it shows, so the player can see that it scrolls.
+A build tray tile SHALL be 80 points tall, with 8 points between tiles. Its width SHALL be a quarter of what is left of the screen's width after 87 points, rounded down, at least 72 and at most 84 points. The tray SHALL cut off the last tile it shows, so the player can see that it scrolls: in portrait, at least 24 points of a fifth tile SHALL show, also after a jump to a category.
 
 #### Scenario: Tile width follows the screen
-- **WHEN** the tray is laid out on screens 402 and 375 points wide
-- **THEN** its tiles are 84 and 77 points wide, and a part of the fifth tile shows on both
+- **WHEN** the tray is laid out on screens 375, 390, 393, 402 and 430 points wide
+- **THEN** its tiles are 72, 75, 76, 78 and 84 points wide, and at least 24 points of a fifth tile show on each with a category's separator at the leading edge
 
 ### Requirement: Build tray marks what is missing
 An unlocked build tray tile SHALL show the building's picture, name and price. When the island under the camera lacks a material the building needs, the tile SHALL show the first missing good's icon on a dark red badge in place of the output badge. The price SHALL turn red only when the treasury cannot pay it. VoiceOver SHALL name the missing goods. A tile with something missing SHALL still arm its tool.
