@@ -67,11 +67,15 @@ On Mac, the simulation SHALL run in a window that can be resized and entered/exi
 - **THEN** the HUD relayouts within one frame to fit the new bounds
 
 ### Requirement: iPhone "compact play" defaults
-On iPhone, the default UX SHALL bias toward short sessions: a new game starts zoomed out to 0.55 so the town center shows a third of the screen wide with open ground and the coast around it, tap-to-inspect with bottom sheets, hidden advanced controls behind a "More" menu. Every other device SHALL start at zoom 1.0. Full functionality MUST remain reachable.
+On iPhone, the default UX SHALL bias toward short sessions: a new game starts zoomed out to 0.55 so the town center shows a third of the screen wide with open ground and the coast around it, tap-to-inspect with bottom sheets, hidden advanced controls behind a "More" menu. While a folded orders entry has an offer waiting, More MUST carry the offer mark and say to VoiceOver that an offer waits. Every other device SHALL start at zoom 1.0. Full functionality MUST remain reachable.
 
 #### Scenario: iPhone short-session defaults
 - **WHEN** the app launches on iPhone
 - **THEN** the default camera zoom is lower than the iPad default and advanced controls are collapsed
+
+#### Scenario: The phone's More marks a waiting offer
+- **WHEN** an order offer waits and the orders entry is folded into More on a phone
+- **THEN** More shows the offer mark and VoiceOver says that an offer waits
 
 #### Scenario: A phone starts zoomed out
 - **WHEN** a new game starts on a phone
