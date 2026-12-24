@@ -86,6 +86,7 @@ extension CityRootView {
             if showsBanner {
                 sessionBanner.padding(.top, 4)
             }
+            PerfOverlayView(session: session)
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)
