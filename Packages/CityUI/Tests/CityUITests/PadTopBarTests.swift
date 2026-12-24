@@ -90,6 +90,7 @@ private func menusDrop() {
     #expect(frames.menus == CGRect(x: 320, y: 58, width: 300, height: 36))
 }
 
+#if canImport(AppKit)
 @MainActor
 struct LegibleOrHiddenTests {
     private func width(of text: String, offered: CGFloat) -> CGFloat {
@@ -110,3 +111,4 @@ struct LegibleOrHiddenTests {
         #expect(width(of: "Au", offered: 30) > 0)
     }
 }
+#endif
