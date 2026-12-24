@@ -15,6 +15,8 @@ private final class TroubledWriter: FileWriter {
         var copying = false
         /// Writes outside `earlier` fail while it holds more files than this.
         var roomForEarlier: Int?
+        /// Writes of a town's details fail.
+        var detailsDoNotFit = false
     }
 
     let trouble = OSAllocatedUnfairLock(initialState: Trouble())
@@ -26,6 +28,7 @@ private final class TroubledWriter: FileWriter {
                 : url.deletingLastPathComponent()
             if earlierFiles(below: saves) > room { throw CocoaError(.fileWriteOutOfSpace) }
         }
+        if trouble.withLock({ $0.detailsDoNotFit }), url.path.contains("/info/") { throw CocoaError(.fileWriteOutOfSpace) }
         try disk.write(data, to: url)
     }
 
@@ -231,6 +234,33 @@ func fullDiskSparesTheLastReadableCopy(newestIsDamaged: Bool) throws {
     writer.trouble.withLock { $0.roomForEarlier = 0 }
     #expect(throws: SaveError.self) { try store.save(town(atTick: 51), gameID: other, at: minute(22)) }
     #expect(kept(.checkpoint, of: broken, in: store) == last)
+}
+
+@Test("scenario: opening on a full disk costs nothing", arguments: [false, true])
+func openingOnAFullDiskCostsNothing(onlyTheDetailsDoNotFit: Bool) throws {
+    let writer = TroubledWriter()
+    let store = tempStore(writer: writer)
+    let gameID = store.newTownID()
+    let other = store.newTownID()
+    try play(gameID, in: store, to: 20)
+    try play(other, in: store, to: 20)
+    let checkpoint = try #require(store.earlierSaves(gameID: gameID).first { $0.kind == .checkpoint })
+    let files = { try Set(FileManager.default.subpathsOfDirectory(atPath: store.baseDirectory.path)) }
+    let before = try files()
+    writer.trouble.withLock { trouble in
+        if onlyTheDetailsDoNotFit {
+            trouble.detailsDoNotFit = true
+        } else {
+            trouble.roomForEarlier = 0
+        }
+    }
+
+    #expect(throws: SaveError.self) {
+        try store.openAsNewTown(from: checkpoint.file, of: gameID, named: "Saltmere (earlier)")
+    }
+
+    #expect(try files() == before)
+    #expect(try Set(store.listSaves().map(\.gameID)) == [gameID, other])
 }
 
 @Test("a town's current state is reported only while its save opens")
