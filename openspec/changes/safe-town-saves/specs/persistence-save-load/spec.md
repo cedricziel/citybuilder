@@ -46,7 +46,7 @@ All writes, loads and deletions of saves, including those made by sync, SHALL go
 
 ### Requirement: Loading a backup is reported
 
-When a damaged save makes the game load a backup, the player SHALL see a card that says an earlier save was loaded and when it was made: today or yesterday with the time, otherwise the date, in the player's language and clock. Without a date it SHALL say no time. The card SHALL hold the game until the player resumes, and resuming MUST NOT unpause a paused game. A deficit hint SHALL follow it, holding the game in turn. Until towns have names, the card says "this town". The damaged file SHALL be kept until another save of that town is damaged. A save from a newer version MUST NOT be treated as damaged.
+When a damaged save makes the game load a backup, the player SHALL see a card that says an earlier save was loaded and when it was made: today or yesterday with the time, otherwise the date, in the player's language and clock. Without a date it SHALL say no time. The card SHALL hold the game until the player resumes, and resuming MUST NOT unpause a paused game. A deficit hint SHALL follow it, holding the game in turn. Until towns have names, the card says "this town".
 
 #### Scenario: The player is told about the backup
 
@@ -58,15 +58,19 @@ When a damaged save makes the game load a backup, the player SHALL see a card th
 - **WHEN** the backup's town is in debt
 - **THEN** the backup card shows first, the deficit hint after Resume, and time passes only once both are dismissed
 
-#### Scenario: The damaged file is kept
-
-- **WHEN** that town is saved again
-- **THEN** the save holds the new state and the damaged file still exists with its original bytes
-
 #### Scenario: A normal load shows no banner
 
 - **WHEN** the player opens a town whose save is good
 - **THEN** no backup card appears
+
+### Requirement: A damaged save is kept
+
+The damaged file SHALL be kept until another save of that town is damaged. A save from a newer version MUST NOT be treated as damaged.
+
+#### Scenario: The damaged file is kept
+
+- **WHEN** that town is saved again
+- **THEN** the save holds the new state and the damaged file still exists with its original bytes
 
 ### Requirement: Earlier saves are kept
 

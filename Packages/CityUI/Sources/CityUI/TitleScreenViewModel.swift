@@ -66,6 +66,10 @@ public protocol SaveStoreFacade: Sendable {
     func load(gameID: UUID) throws -> World
     /// `load`, saying whether the backup was read.
     func loadReportingBackup(gameID: UUID) throws -> LoadedTown
+    /// An ID for a town that is about to start.
+    func newTownID() -> UUID
+    /// Kept for the town's first save: the save doesn't hold a scenario.
+    func noteScenario(_ scenario: Scenario, for gameID: UUID)
     /// The title is on screen, so a game still held from before ends, which saves it.
     @MainActor func endLeftoverGame()
 }
@@ -73,6 +77,14 @@ public protocol SaveStoreFacade: Sendable {
 public extension SaveStoreFacade {
     /// For a shell that holds no game past its views.
     @MainActor func endLeftoverGame() {}
+
+    /// For a store that names no towns.
+    func newTownID() -> UUID {
+        UUID()
+    }
+
+    /// For a store that records no origins.
+    func noteScenario(_: Scenario, for _: UUID) {}
 
     /// For a store that keeps no backups.
     func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
@@ -374,11 +386,15 @@ public final class TitleScreenViewModel {
     }
 
     /// Only opening a save passes `gameID`; every other commit is a new town.
-    public func commit(world: World, isNewGame: Bool = false, gameID: UUID? = nil, backup: LoadedBackup? = nil) {
+    public func commit(
+        world: World, isNewGame: Bool = false, gameID: UUID? = nil, backup: LoadedBackup? = nil, scenario: Scenario? = nil
+    ) {
         // End the old game before the factory starts the new one's sounds.
         committedSession?.end()
         let session = sessionFactory(world)
-        if let gameID { session.gameID = gameID }
+        let townID = gameID ?? saveStore.newTownID()
+        session.gameID = townID
+        if let scenario { saveStore.noteScenario(scenario, for: townID) }
         if let backup { session.backupCard = GameSession.backupCard(writtenAt: backup.writtenAt) }
         session.offersPinchHint = isNewGame
         session.campaignProgress = campaignProgress

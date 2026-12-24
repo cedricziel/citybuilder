@@ -66,6 +66,7 @@ public extension GameSession {
         case let .place(kind) where needsConfirmation(kind):
             return
         case let .place(kind):
+            beginDragUndoStep()
             enqueue(.place(kind, at: tile))
         case .demolish:
             if confirmsRoadDemolish, isOwnRoad(at: tile) {
@@ -78,6 +79,7 @@ public extension GameSession {
 
     /// A lifted finger asks once for the marked roads; a drag taken away drops them.
     func handleDragEnd(completed: Bool) {
+        endDragUndoStep()
         let roads = markedRoads
         markedRoads = []
         if completed { requestDemolish(roads: roads) }

@@ -259,6 +259,16 @@ public struct RivalSummary: Hashable, Sendable {
 }
 
 public extension World {
+    /// Residents in the player's houses, without building a snapshot.
+    var playerPopulation: Int {
+        population(of: .player)
+    }
+
+    /// Bankrupt or a lost scenario.
+    var isLost: Bool {
+        isBankrupt || scenarioLoss != nil
+    }
+
     /// Extract a render-ready snapshot. O(N) in map size; intended to be
     /// called once per render frame, not once per draw call.
     func snapshot() -> WorldSnapshot {

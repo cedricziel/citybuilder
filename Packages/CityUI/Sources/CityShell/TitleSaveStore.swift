@@ -28,6 +28,14 @@ struct TitleSaveStore: SaveStoreFacade {
         try store.load(gameID: gameID)
     }
 
+    func newTownID() -> UUID {
+        store.newTownID()
+    }
+
+    func noteScenario(_ scenario: Scenario, for gameID: UUID) {
+        store.noteScenario(scenario.rawValue, for: gameID)
+    }
+
     func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
         let loaded = try store.loadReportingSource(gameID: gameID)
         let backup: LoadedBackup? = switch loaded.source {
