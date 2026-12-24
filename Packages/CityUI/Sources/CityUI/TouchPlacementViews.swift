@@ -162,6 +162,13 @@ private struct PlacementHUDOverlay: View {
             GeometryReader { safe in
                 overlay(hud, insets: safe.safeAreaInsets, layout: HUDMetrics.layout(for: safe.size))
             }
+            .task(id: [hold.taps, fingerDown ? 1 : 0]) {
+                try? await Task.sleep(for: ArrowHold.delay)
+                guard !Task.isCancelled else { return }
+                hold.lapse(fingerDown: fingerDown)
+            }
+            // The next placement starts with its controls on its own ghost.
+            .onDisappear { hold = ArrowHold() }
         }
     }
 
@@ -190,7 +197,7 @@ private struct PlacementHUDOverlay: View {
                 ForEach(hud.arrows, id: \.self) { direction in
                     if let position = controls.arrows[direction] {
                         hudButton(Self.symbol(for: direction), label: "Move \(direction)") {
-                            hold.nudge(direction, on: hud, camera: camera, viewSize: proxy.size)
+                            hold.nudge(direction, on: hud, at: center, camera: camera, viewSize: proxy.size)
                         }
                         .disabled(!hud.isEnabled(direction))
                         .position(position)
@@ -208,13 +215,6 @@ private struct PlacementHUDOverlay: View {
             }
         }
         .ignoresSafeArea()
-        .task(id: [hold.taps, fingerDown ? 1 : 0]) {
-            try? await Task.sleep(for: ArrowHold.delay)
-            guard !Task.isCancelled else { return }
-            hold.lapse(fingerDown: fingerDown)
-        }
-        // The next placement starts with its controls on its own ghost.
-        .onDisappear { hold = ArrowHold() }
     }
 
     private var trackingFinger: some Gesture {

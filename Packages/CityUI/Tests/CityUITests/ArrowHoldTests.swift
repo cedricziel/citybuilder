@@ -39,7 +39,8 @@ private struct Overlay {
     }
 
     mutating func tapArrow() {
-        hold.nudge(.se, on: session.placementHUD!, camera: session.world.camera, viewSize: size)
+        let center = hold.center(for: anchor!, camera: session.world.camera, viewSize: size, ghostAt: ghost)
+        hold.nudge(.se, on: session.placementHUD!, at: center, camera: session.world.camera, viewSize: size)
     }
 }
 

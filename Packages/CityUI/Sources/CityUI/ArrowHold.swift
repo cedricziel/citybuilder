@@ -29,13 +29,11 @@ struct ArrowHold: Equatable {
         return held.center
     }
 
-    /// Nudges the ghost and holds the controls where the tap found them.
+    /// Nudges the ghost and holds the controls around `center`, where they are drawn.
     @MainActor
-    mutating func nudge(_ direction: NudgeDirection, on hud: PlacementHUDViewModel, camera: Camera, viewSize: CGSize) {
-        let center = center(
-            for: hud.anchor, camera: camera, viewSize: viewSize,
-            ghostAt: PlacementHUDLayout.viewPoint(forTile: hud.anchor, camera: camera, viewSize: viewSize)
-        )
+    mutating func nudge(
+        _ direction: NudgeDirection, on hud: PlacementHUDViewModel, at center: CGPoint, camera: Camera, viewSize: CGSize
+    ) {
         hud.nudge(direction)
         guard let ghost = hud.session.pendingPlacement?.anchor else { return }
         held = Held(center: center, ghost: ghost, camera: camera, viewSize: viewSize)
