@@ -53,8 +53,35 @@ Panning with a building armed works. So do the clean road swipe, the House callo
 The brief has the coverage figures and all layout problems. One finding is a bug and needs no canvas:
 
 9. **Opening stocks pushes the HUD off the screen.** Measured on the SE size with the First steps chip showing. The More button disappeared and Demolish was off the right edge. ([22](2026-12-24-mobile-feel/22-se-resting.png) before, [24](2026-12-24-mobile-feel/24-se-stocks-pushes-hud-off.png) after)
-   _Cause:_ `MinimapLayout.swift:48-55` reserves no width for the collapsed First steps chip, so the 344 pt tray plus the chip is wider than the HUD. By the numbers it also happens on a 402 pt iPhone in portrait. I didn't play that case.
+   _Cause:_ `MinimapLayout.swift:48-55` reserves no width for the collapsed First steps chip, so the 344 pt tray plus the chip is wider than the HUD. It also happens on the iPhone 17 in v0.2.13, a regular new game with First steps showing. ([34](2026-12-24-mobile-feel/34-before-stocks-iphone17.png))
 10. **Long amounts of money push the More button to the edge.** Measured on the SE size with "$999,085". The status pill keeps its full width, `CityRootView+Build.swift:131-132`.
+
+## Retest: the release candidate
+
+I played the fixes together before release, on a local merge of `main` (`5cc32cf4`) with #441, #455, #458, #460, #462, #463 and #464, on the iPhone 17 and SE sizes. The Mac was busy again (load 11 to 700), so I repeated anything doubtful and took no timings.
+
+| Finding | Now | Screenshot |
+|---|---|---|
+| 1. Wobbly taps | Fixed. A 3 pt wobble places, inspects and demolishes. | [27](2026-12-24-mobile-feel/27-after-wobble-tap-places.png) |
+| 2. A waiting ghost blocks the map | Fixed. A tap moves the ghost, a drag pans, and Road drops the ghost and builds. | [28](2026-12-24-mobile-feel/28-after-tap-moves-ghost.png), [29](2026-12-24-mobile-feel/29-after-switch-to-road.png) |
+| 3. Hesitating on a road | Fixed. The road follows the swipe and no menu opens. | [30](2026-12-24-mobile-feel/30-after-hesitant-road.png) |
+| 4. Ghost buttons on the build bar | Fixed in the corners, portrait and landscape, on both sizes | [32](2026-12-24-mobile-feel/32-after-corner-buttons.png) |
+| 5. Pinch around the middle | Fixed. It zooms at the fingers. | |
+| 6. Demolish ignores the roof | Fixed. It asks first. | [31](2026-12-24-mobile-feel/31-after-demolish-roof.png) |
+| 9 and 10. Stocks and long amounts push the HUD | Fixed on both sizes | [33](2026-12-24-mobile-feel/33-after-stocks.png), [35](2026-12-24-mobile-feel/35-after-se-stocks.png) |
+
+A save from v0.2.13 opened unchanged, a second town didn't overwrite the first, and every title button can be reached on both sizes. On the SE size in landscape, the drawer, stocks, pause and Details all work.
+
+One medium bug turned up: tapping the same arrow twice in one place moves the ghost to the tile under your finger, because the arrows move away with the ghost. It is being fixed with the placement bar (#467).
+
+### Small problems for the next version
+
+11. **Arrows cover the date and First steps** when the ghost is near the top of the screen.
+12. **A pinch that starts on a button doesn't zoom.** With one finger on an arrow, ✓, ✗ or a callout, nothing happened, and once it pressed ✗.
+13. **One house is told to build a marketplace.** A house on a road that doesn't reach the town centre says "No market in reach: build a marketplace near it", and a banner says "Your town is outgrowing its market". It has no residents, and the real problem is the road. ([37](2026-12-24-mobile-feel/37-market-advice-one-house.png))
+14. **Continue has no way out if the newest save can't be read.** It says "You can still start a new game" and doesn't mention Your Towns, where the healthy towns are. ([36](2026-12-24-mobile-feel/36-continue-unreadable-save.png))
+15. **Towns look alike in Your Towns.** Three new towns all read "Medieval · 1200, 0 residents" with the same picture. Only the time played tells them apart. ([38](2026-12-24-mobile-feel/38-your-towns-alike.png))
+16. **Panning can hide the ghost behind the placement bar** (#467), with ✓ still active.
 
 ## Findings: performance
 
@@ -156,7 +183,5 @@ Steps 7 and 9 depend on the camera. Take positions from the screenshot if the ma
 
 - Frame rate, touch delay and any timing, because of the load.
 - A large town. The biggest I played had about ten buildings.
-- On the SE size: landscape drawer, stocks, pause and callout.
-- Finding 9 on an iPhone 17, which follows from the numbers.
 - iPhone Pro Max, large text sizes, VoiceOver, and the German HUD.
-- #451, #455 and #456 in play. The retest script covers the last two.
+- In the retest: what the sounds sound like, lifting one finger before the other in a pinch, and a campaign save (there are no chapters yet).
