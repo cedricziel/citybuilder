@@ -17,6 +17,8 @@ public final class IsoWorldScene: SKScene {
     /// Stroller nodes with the facing and walk state they show, so a node changes only on a turn or a pause.
     var strollerNodes: [StrollerKey: StrollerVisual] = [:]
     var strollerPlan = StrollerPlanCache()
+    /// The window glows made so far, by building sprite.
+    var windowGlows: [SpriteSpec: WindowGlow] = [:]
     /// Season whose terrain tint is on screen. Spec: `rendering-2_5d` /
     /// Terrain shows the season.
     var appliedSeason: Season = .spring
@@ -378,6 +380,7 @@ public final class IsoWorldScene: SKScene {
         }
         presentSprites.removeAll()
         buildingNodes.removeAll()
+        windowGlows.removeAll()
         terrainSpecs.removeAll()
         shownTiles = nil
         buildingSpecs.removeAll()
