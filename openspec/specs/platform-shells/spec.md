@@ -689,6 +689,10 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 
 On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole, and only then SHALL the pill shrink. On a Mac the pill SHALL shrink first, down to a few letters of the island name, and the menus SHALL fold into More only where that pill does not fit beside them; the name is left out only where it does not fit beside More. On both, the row shows as many as fit, in their usual order (the ferry after orders and goals), More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. A folded entry's keyboard shortcut SHALL keep working. On an iPad the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol; on a Mac the pill closes up, the date keeps its words, the population's caption gives way, then the island name shortens. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
 
+#### Scenario: More keeps its face when the bar is short of room
+- **WHEN** More is offered less room than it needs, as in an iPad window 514 points wide
+- **THEN** it keeps its size and its round background
+
 #### Scenario: The orders entry stays on one line
 - **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
 - **THEN** the top bar is one row high and no wider than the screen

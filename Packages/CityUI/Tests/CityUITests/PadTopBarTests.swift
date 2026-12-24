@@ -80,8 +80,24 @@ private func barSize(
     }
 }
 
-@Test("scenario: the orders chip stays on one line and the menus on screen", arguments: pads, towns.indices)
 @MainActor
+@Test("an ipad window just past the iphone's layout holds the whole bar", arguments: [500.0, 514, 572], Language.shipped)
+private func narrowestPadBarFits(width: CGFloat, language: Language) {
+    let bar = barSize(CGSize(width: width, height: 1000), town: towns[0], language: language)
+    #expect(bar.size.width <= bar.width)
+    #expect(bar.size.height <= HUDLayout.make(size: CGSize(width: width, height: 1000), idiom: .pad).controlHeight)
+}
+
+@MainActor
+@Test("scenario: more keeps its face when the bar is short of room")
+private func moreKeepsItsFace() {
+    let root = barRoot(padSession(island: "Markgrund"), idiom: .pad)
+    let more = root.moreMenu(HUDMenu.allCases)
+    #expect(size(more, offered: 10) == size(more, offered: 400))
+}
+
+@MainActor
+@Test("scenario: the orders chip stays on one line and the menus on screen", arguments: pads, towns.indices)
 private func topBarFits(screen: CGSize, town: Int) {
     let row = HUDLayout.make(size: screen, idiom: .pad).controlHeight
     for language in Language.shipped {
