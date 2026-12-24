@@ -41,15 +41,22 @@ public enum MinimapLayout {
         layout.placement == .leftRail ? .bottomTrailing : .topTrailing
     }
 
+    /// Whether the minimap makes way for the opened first-steps card, which
+    /// on a short screen reaches down into the bottom corner.
+    static func stepsAside(for layout: HUDLayout, showsFirstSteps: Bool, isFirstStepsExpanded: Bool) -> Bool {
+        corner(for: layout) == .bottomTrailing && layout.collapsesFirstSteps && showsFirstSteps && isFirstStepsExpanded
+    }
+
     /// The width the stocks tray and the session banner may take beside the
     /// right column (the minimap in the dock layout and the first-steps card
     /// or capsule while it shows), for a HUD `hudWidth` points wide inside
-    /// its margins.
+    /// its margins. An opened capsule is the card, at its full width.
     public static func trayColumnWidth(
-        hudWidth: CGFloat, layout: HUDLayout, showsMinimap: Bool, showsFirstSteps: Bool = false
+        hudWidth: CGFloat, layout: HUDLayout, showsMinimap: Bool, showsFirstSteps: Bool = false, isFirstStepsExpanded: Bool = false
     ) -> CGFloat {
         let minimap = showsMinimap && corner(for: layout) == .topTrailing ? cardSize(for: layout).width : 0
-        let guideWidth = layout.collapsesFirstSteps ? FirstStepsCardView.trayCapsuleWidth : FirstStepsCardView.width
+        let showsCapsule = layout.collapsesFirstSteps && !isFirstStepsExpanded
+        let guideWidth = showsCapsule ? FirstStepsCardView.trayCapsuleWidth : FirstStepsCardView.width
         let guide = showsFirstSteps ? guideWidth : 0
         let column = max(minimap, guide)
         return max(0, hudWidth - layout.railInset - (column > 0 ? column + 8 : 0))
