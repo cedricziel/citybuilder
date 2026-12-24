@@ -37,7 +37,7 @@ public extension GameSession {
     }
 
     /// An iPhone in portrait opens the list at the island's name in the top
-    /// row. Over the sea the row names none, so More keeps the entry.
+    /// row. While the row names no island, More keeps the entry.
     var islandNameOpensList: Bool {
         showsRoutesButton && hud.currentIslandName != nil
     }

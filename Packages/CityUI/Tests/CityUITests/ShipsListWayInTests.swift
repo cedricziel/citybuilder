@@ -24,7 +24,7 @@ func idleShipsAreCountedInBothNumbers() {
 }
 
 @MainActor
-@Test("The island's name opens the list once it is offered, and More keeps it over the sea")
+@Test("The island's name opens the list once it is offered, and More keeps it while the row names none")
 func theIslandsNameOpensTheList() {
     let bare = PortTown(homePort: false, colonyPort: false, ship: false)
     bare.step(1)
