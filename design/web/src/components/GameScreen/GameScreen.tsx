@@ -198,29 +198,38 @@ export function GameScreen({
   // A phone puts its row on the left. In portrait the menus fold into More; in landscape as many as fit
   // show beside the 326pt row (`HUDMenuRow` in CityUI: 44pt buttons, 8pt apart, after the 56pt rail).
   const folds = phone && layout === "dock";
-  const places = phone && !folds ? Math.floor((width - 16 - 64 - 326) / 52) : undefined;
-  // On an iPad the menus take a second row where even the smallest pill cannot sit beside them
-  // (`PadTopBar` in CityUI).
+  const phonePlaces = phone && !folds ? Math.floor((width - 16 - 64 - 326) / 52) : undefined;
+  // An iPad's menus fold into More to leave the pill whole, and take a second row only where even
+  // the smallest pill cannot sit beside them (`WideTopBar` in CityUI: 38px buttons, 6px apart).
   const topRef = useRef<HTMLDivElement>(null);
+  const [padPlaces, setPadPlaces] = useState<number>();
   const [stacked, setStacked] = useState(false);
   useLayoutEffect(() => {
     const top = topRef.current;
     const pill = top?.querySelector<HTMLElement>(".cb-status-pill");
     const menus = top?.querySelector<HTMLElement>(".cb-game__top-side--end > *");
-    if (kind !== "pad" || !top || !pill || !menus) return setStacked(false);
-    // The smallest pill has its island name left out.
-    const name = pill.querySelector<HTMLElement>(".cb-status-pill__island-name");
-    if (name) name.style.width = "0";
+    if (kind !== "pad" || !top || !pill || !menus) {
+      setPadPlaces(undefined);
+      return setStacked(false);
+    }
     pill.style.flex = "none";
     pill.style.width = "max-content";
-    const floor = pill.offsetWidth;
+    // The name's box only reports its text's width while the text does not flex.
+    const text = pill.querySelector<HTMLElement>(".cb-status-pill__island-name > .cb-status-pill__stat");
+    if (text) text.style.flex = "none";
+    const whole = pill.offsetWidth;
+    // The smallest pill has its island name left out.
+    const floor = whole - (pill.querySelector<HTMLElement>(".cb-status-pill__island-name")?.offsetWidth ?? 0);
     pill.style.flex = pill.style.width = "";
-    if (name) name.style.width = "";
-    setStacked(floor + 8 + menus.offsetWidth > top.clientWidth);
+    if (text) text.style.flex = "";
+    // Two 8px gaps: the empty start side keeps one.
+    setPadPlaces(Math.max(Math.floor((top.clientWidth - whole - 16 + 6) / 44), 0));
+    setStacked(floor + 16 + menus.offsetWidth > top.clientWidth);
   });
+  const places = phone ? phonePlaces : padPlaces;
   return (
     <WorldBackdrop width={width} height={height} {...worldProps}>
-      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""} ${stacked ? "cb-game--stacked" : ""} ${openTray ? "cb-game--tray" : ""}`}>
+      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${stacked ? "cb-game--stacked" : ""} ${openTray ? "cb-game--tray" : ""}`}>
         <div className="cb-game__top" ref={topRef}>
           {phone ? null : <span className="cb-game__top-side" />}
           <StatusPill
