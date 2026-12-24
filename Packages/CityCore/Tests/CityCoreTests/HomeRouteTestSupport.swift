@@ -1,3 +1,4 @@
+import Foundation
 @testable import CityCore
 
 /// `World.twoIslandsFixture` with a port on the colony and one at home. The
@@ -62,5 +63,22 @@ struct TwoIslands {
         for _ in 0 ..< ticks {
             _ = world.tick()
         }
+    }
+}
+
+extension TwoIslands {
+    /// An island game whose hops grow on the colony only.
+    static func islandGame(homePort: Bool = true) -> TwoIslands {
+        var sea = TwoIslands(homePort: homePort)
+        let colony = sea.world.tileToIslandMap()[colonyPortSpot]
+        sea.world.islandGame = IslandGame(colonyIslandID: colony)
+        for index in sea.world.islands.indices {
+            sea.world.islands[index].climate = sea.world.islands[index].id == colony ? .temperate : .tropical
+        }
+        return sea
+    }
+
+    mutating func saveAndLoad() throws {
+        world = try JSONDecoder().decode(World.self, from: JSONEncoder().encode(world))
     }
 }
