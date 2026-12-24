@@ -58,10 +58,10 @@ Scope and tests are in [`release-slice.md`](release-slice.md), "PR B". Never mer
 - [x] 6.1 Tests-first: "Earlier saves are kept" and "An earlier save opens as a new town", with a test clock; confirm red
 - [x] 6.2 Checkpoints and the session start in `saves/earlier/<UUID>/` (D8)
 - [x] 6.3 Deleting a town removes them; extend the M5 tests
-- [ ] 6.4 Offer earlier saves for a town whose save and backup are both damaged
-- [ ] 6.5 The earlier-saves list; English and German; `design/web` `SavedTowns`
-- [ ] 6.6 Refactor under a green bar
-- [ ] 6.7 Verify `make test-scenarios` is clean for this milestone's scenarios
+- [x] 6.4 Offer earlier saves for a town whose save and backup are both damaged
+- [x] 6.5 The earlier-saves list; English and German; `design/web` `SavedTowns`
+- [x] 6.6 Refactor under a green bar
+- [x] 6.7 Verify `make test-scenarios` is clean for this milestone's scenarios
 
 ## 7. M7 — Safe sync on Apple TV (two PRs, about 450 lines each)
 

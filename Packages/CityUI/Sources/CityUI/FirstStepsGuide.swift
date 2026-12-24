@@ -39,8 +39,11 @@ struct FirstStepsLedger: Equatable {
 
 struct FirstStep: Equatable {
     let title: String
+    /// Empty once the step needs none.
     let reason: String
     let isMet: Bool
+    /// The sailing step a tap goes to; First steps has none.
+    var sailingStep: SailingSteps.Step?
 }
 
 /// The first-hour guide: five steps and one collection's ledger. Spec:
@@ -148,6 +151,8 @@ extension GameSession {
                 guide = FirstStepsGuide(met: firstStepsMet, ledger: ledger)
             }
         }
+        // The sailing steps take the guide's place while they are up.
+        if sailing.card != nil { guide = nil }
         if guide != firstStepsGuide { firstStepsGuide = guide }
     }
 

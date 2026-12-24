@@ -44,6 +44,31 @@ struct TitleSaveStore: SaveStoreFacade {
         try store.delete(gameID: gameID)
     }
 
+    func townHistory(gameID: UUID) -> TownHistory {
+        TownHistory(
+            now: store.currentState(gameID: gameID).map(Self.save),
+            earlier: store.earlierSaves(gameID: gameID).map(Self.save)
+        )
+    }
+
+    func openEarlierSave(_ save: TownSave, of gameID: UUID, named name: String) throws -> UUID {
+        try store.openAsNewTown(from: save.file, of: gameID, named: name)
+    }
+
+    private static func save(_ state: EarlierSave) -> TownSave {
+        let kind: TownSave.Kind = switch state.kind {
+        case .current: .now
+        case .previous: .previous
+        case .checkpoint: .checkpoint
+        case .sessionStart: .sessionStart
+        }
+        return TownSave(
+            kind: kind, writtenAt: state.writtenAt ?? .distantPast,
+            date: GameDate(year: state.summary.year, season: state.season),
+            residents: state.summary.residents, file: state.file
+        )
+    }
+
     func cachedDetails(gameID: UUID) -> TownDetails? {
         store.currentInfo(gameID: gameID).map(Self.details)
     }
