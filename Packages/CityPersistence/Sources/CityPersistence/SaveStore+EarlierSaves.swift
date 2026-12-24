@@ -18,20 +18,177 @@ public struct EarlierSave: Sendable, Equatable {
     let file: URL
 }
 
-public extension SaveStore {
-    /// The town is being opened from `loaded`: that state is kept.
-    func keepSessionStart(gameID _: UUID, loaded _: LoadedSave) {}
+extension SaveStore {
+    /// Design D8: three checkpoints, at least ten minutes apart.
+    static let checkpointSpacing: TimeInterval = 600
+    static let checkpointLimit = 3
 
-    /// The earlier states of a town that can be opened, newest first.
-    func earlierSaves(gameID _: UUID) -> [EarlierSave] {
-        []
+    /// The town is being opened from `loaded`: that state is kept until the
+    /// town is opened again. A lost town keeps the start from before.
+    public func keepSessionStart(gameID: UUID, loaded: LoadedSave) {
+        guard !loaded.world.isLost else { return }
+        let source = loaded.source == .save ? url(for: gameID) : backupURL(for: gameID)
+        fileLock.withLock { startsToKeep[gameID] = source }
+        upkeep.async { [self] in
+            fileLock.withLock { copySessionStart(gameID: gameID) }
+        }
+    }
+
+    /// The earlier states of a town that can be opened, newest first. Decodes
+    /// each one: call it off the main actor.
+    public func earlierSaves(gameID: UUID) -> [EarlierSave] {
+        let files = fileLock.withLock {
+            let kept = [Kept(kind: .previous, url: backupURL(for: gameID))]
+                + checkpoints(of: gameID).map { Kept(kind: .checkpoint, url: $0.url) }
+                + [Kept(kind: .sessionStart, url: sessionStartURL(for: gameID))]
+            return kept.compactMap { file in (try? writer.read(from: file.url)).map { (file, $0) } }
+        }
+        // Outside the lock, so that no save waits for it.
+        return files.compactMap { file, data in
+            guard let world = try? decode(data) else { return nil }
+            return EarlierSave(
+                kind: file.kind, writtenAt: try? JSONDecoder().decode(WrittenAt.self, from: data).writtenAt,
+                season: world.date.season, summary: TownInfo.Summary(world: world), file: file.url
+            )
+        }
+        .sorted { ($0.writtenAt ?? .distantPast) > ($1.writtenAt ?? .distantPast) }
     }
 
     /// Makes a new town from `earlier`, leaving the town it came from alone.
-    func openAsNewTown(_: EarlierSave, of _: UUID, named _: String) throws -> UUID {
-        throw SaveError.ioFailed(reason: "not yet")
+    public func openAsNewTown(_ earlier: EarlierSave, of gameID: UUID, named name: String) throws -> UUID {
+        do {
+            let data = try fileLock.withLock { try writer.read(from: earlier.file) }
+            let world = try decode(data)
+            let copy = newTownID()
+            // The save doesn't hold a scenario; a chapter it does.
+            if case let .scenario(scenario)? = storedInfo(gameID: gameID)?.origin { noteScenario(scenario, for: copy) }
+            try fileLock.withLock {
+                // Written, not cloned: its new date makes it the newest town.
+                try writeMakingRoom(data, to: url(for: copy))
+                noteSaved(world, gameID: copy)
+            }
+            try? rename(gameID: copy, to: name)
+            return copy
+        } catch let error as SaveError {
+            throw error
+        } catch {
+            throw SaveError.ioFailed(reason: "\(error)")
+        }
     }
 
     /// Waits for checkpoints still being written. For tests.
-    internal func finishUpkeep() {}
+    func finishUpkeep() {
+        upkeep.sync {}
+    }
+
+    // MARK: - Files
+
+    func earlierFolder(for gameID: UUID) -> URL {
+        baseDirectory.appendingPathComponent("earlier", isDirectory: true)
+            .appendingPathComponent(gameID.uuidString, isDirectory: true)
+    }
+
+    private func sessionStartURL(for gameID: UUID) -> URL {
+        earlierFolder(for: gameID).appendingPathComponent("start.json")
+    }
+
+    /// Everything in a town's folder, half-made copies included.
+    func earlierFiles(of gameID: UUID) -> [URL] {
+        let folder = earlierFolder(for: gameID)
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.map { folder.appendingPathComponent($0) }
+    }
+
+    /// Named `<number>-<seconds>.json`: the number gives the order, even after
+    /// the clock was set back.
+    private struct Checkpoint {
+        let number: Int
+        let seconds: Int
+        let url: URL
+
+        init?(_ url: URL) {
+            let parts = url.deletingPathExtension().lastPathComponent.split(separator: "-").compactMap { Int($0) }
+            guard url.pathExtension == "json", parts.count == 2 else { return nil }
+            (number, seconds, self.url) = (parts[0], parts[1], url)
+        }
+    }
+
+    /// Oldest first.
+    private func checkpoints(of gameID: UUID) -> [Checkpoint] {
+        earlierFiles(of: gameID).compactMap(Checkpoint.init).sorted { $0.number < $1.number }
+    }
+
+    // MARK: - Upkeep
+
+    /// Called under `fileLock`.
+    func copySessionStart(gameID: UUID) {
+        guard let source = startsToKeep.removeValue(forKey: gameID) else { return }
+        try? writer.copy(source, to: sessionStartURL(for: gameID))
+    }
+
+    /// Copies the save just written, off the caller's thread: nothing is
+    /// encoded again, and a copy that fails is only a missing checkpoint.
+    /// Also finishes a prune that was interrupted. Called under `fileLock`.
+    func keepCheckpoint(gameID: UUID, writtenAt date: Date) {
+        let written = stamp(gameID: gameID)
+        upkeep.async { [self] in
+            fileLock.withLock {
+                // Replaced or deleted since: that write sees to itself.
+                guard stamp(gameID: gameID) == written else { return }
+                let seconds = Int(date.timeIntervalSince1970)
+                var kept = checkpoints(of: gameID)
+                // A clock set back makes the newest look like the future, which counts as due.
+                let age = kept.last.map { TimeInterval(seconds - $0.seconds) }
+                if age.map({ $0 >= Self.checkpointSpacing || $0 < 0 }) ?? true {
+                    let name = "\((kept.last?.number ?? 0) + 1)-\(seconds).json"
+                    try? writer.copy(url(for: gameID), to: earlierFolder(for: gameID).appendingPathComponent(name))
+                    kept = checkpoints(of: gameID)
+                }
+                let halfMade = earlierFiles(of: gameID).filter { $0.pathExtension == "tmp" }
+                for file in kept.dropLast(Self.checkpointLimit).map(\.url) + halfMade {
+                    try? writer.remove(at: file)
+                }
+            }
+        }
+    }
+
+    // MARK: - A full disk
+
+    /// The current save wins over earlier ones: on a full disk they are given
+    /// up, oldest first, until it fits. Called under `fileLock`.
+    func writeMakingRoom(_ data: Data, to url: URL) throws {
+        while true {
+            do {
+                return try writer.write(data, to: url)
+            } catch {
+                guard Self.isOutOfSpace(error), removeOldestEarlierSave() else { throw error }
+            }
+        }
+    }
+
+    private static func isOutOfSpace(_ error: Error) -> Bool {
+        let error = error as NSError
+        if error.domain == NSCocoaErrorDomain, error.code == NSFileWriteOutOfSpaceError { return true }
+        if error.domain == NSPOSIXErrorDomain, error.code == Int(ENOSPC) { return true }
+        return (error.userInfo[NSUnderlyingErrorKey] as? Error).map(isOutOfSpace) ?? false
+    }
+
+    /// Any town's, checkpoints before session starts. False when none is left.
+    private func removeOldestEarlierSave() -> Bool {
+        let root = baseDirectory.appendingPathComponent("earlier", isDirectory: true)
+        let towns = ((try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []).compactMap(UUID.init)
+        let files = towns.flatMap(earlierFiles)
+        let checkpoints = files.compactMap(Checkpoint.init).sorted { $0.seconds < $1.seconds }.map(\.url)
+        for file in checkpoints + files.filter({ $0.lastPathComponent == "start.json" }) where (try? writer.remove(at: file)) != nil {
+            return true
+        }
+        return false
+    }
+
+    private struct WrittenAt: Decodable { let writtenAt: Date }
+
+    private struct Kept {
+        let kind: EarlierSave.Kind
+        let url: URL
+    }
 }

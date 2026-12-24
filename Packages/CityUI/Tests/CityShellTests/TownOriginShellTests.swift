@@ -1,7 +1,7 @@
 import CityCore
-import CityPersistence
 import Foundation
 import Testing
+@testable import CityPersistence
 @testable import CityShell
 @testable import CityUI
 
@@ -59,4 +59,24 @@ func renamingGoesToTheStore() throws {
 
     #expect(titleStore.cachedDetails(gameID: gameID)?.name == "Home")
     #expect(try Data(contentsOf: store.url(for: gameID)) == save)
+}
+
+@MainActor
+@Test("opening a town from the title keeps what the session starts from")
+func openingKeepsTheSessionStart() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("town-start-\(UUID().uuidString)")
+    let store = SaveStore(baseDirectory: folder)
+    let hub = AutosaveHub(store: store, terminationNotification: nil)
+    let viewModel = TitleScreenViewModel(
+        saveStore: hub.titleStore,
+        sessionFactory: hub.sessionFactory { GameSession(world: $0) }
+    )
+    let gameID = store.newTownID()
+    try store.save(World.newGame(), gameID: gameID)
+    viewModel.refreshMostRecentSave()
+
+    viewModel.continueRequested()
+
+    store.finishUpkeep()
+    #expect(store.earlierSaves(gameID: gameID).contains { $0.kind == .sessionStart })
 }

@@ -62,7 +62,8 @@ private func fullTown(in store: SaveStore) throws -> UUID {
 /// Every file of the town, wherever it is below the saves folder.
 private func files(of gameID: UUID, in store: SaveStore) throws -> [String: Data] {
     let paths = try FileManager.default.subpathsOfDirectory(atPath: store.baseDirectory.path)
-        .filter { $0.contains(gameID.uuidString) }
+        // Files only, not the town's folder of earlier saves.
+        .filter { $0.contains(gameID.uuidString) && !$0.hasSuffix(gameID.uuidString) }
     return try Dictionary(uniqueKeysWithValues: paths.map { path in
         try (path, Data(contentsOf: store.baseDirectory.appendingPathComponent(path)))
     })
