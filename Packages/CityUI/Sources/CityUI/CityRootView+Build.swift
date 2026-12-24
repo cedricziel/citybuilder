@@ -20,7 +20,15 @@ extension CityRootView {
         let firstStepsGuide = session.firstStepsGuide
         // The iPhone's tray stands beside the rail: what the left column shows moves over.
         let trayInset = trayInset(layout: layout, screenWidth: worldViewSize.width)
+        let bannerGoesUnder = boardFrame == nil
+            && SessionBannerLayout.goesUnderGuide(layout: layout, showsFirstSteps: firstStepsGuide != nil)
         let bannerFitsColumn = bannerFitsColumn(layout: layout, hudWidth: hudWidth - trayInset)
+        let row = { (showsGuide: Bool, showsBanner: Bool) in
+            topRow(
+                layout: layout, hudWidth: hudWidth, worldViewSize: worldViewSize, boardFrame: boardFrame,
+                shows: (showsGuide, showsBanner)
+            )
+        }
         return ZStack {
             VStack(spacing: 8) {
                 // The section includes the inset, so its frame spans the
@@ -28,20 +36,16 @@ extension CityRootView {
                 topBar(layout: hudLayout, barWidth: hudWidth - railInset)
                     .padding(.leading, railInset)
                     .tvFocusSection()
-                HStack(alignment: .top, spacing: 8) {
-                    leftColumn(
-                        layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: firstStepsGuide != nil,
-                        showsBanner: bannerFitsColumn
-                    )
-                    // The event chip is the column's one control: Left and Right reach it.
-                    .tvFocusSection()
-                    .panelAnimation(presenceOf: session.banner)
-                    rightColumn(layout: layout, worldViewSize: worldViewSize, boardFrame: boardFrame)
+                if bannerGoesUnder {
+                    NoticeUnderGuide(hasNotice: session.banner != nil) { row($0, false) } notice: { sessionBanner }
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        .padding(.bottom, session.banner == nil ? 0 : SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight))
+                        .panelAnimation(presenceOf: session.banner)
+                } else {
+                    row(true, bannerFitsColumn)
                 }
-                .padding(.leading, railInset + trayInset)
-                .panelAnimation(value: trayInset)
             }
-            if !bannerFitsColumn, showsWideBanner(layout: layout) {
+            if !bannerGoesUnder, !bannerFitsColumn, showsWideBanner(layout: layout) {
                 wideBanner.padding(.leading, trayInset > 0 ? railInset + trayInset : 0)
             }
             // A ghost keeps its bar over route mode, so it can still be cancelled.
@@ -67,6 +71,27 @@ extension CityRootView {
         .panelAnimation(value: session.visibleUndoPill != nil)
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
         .recordingHUDMeasurements(in: session.hud)
+        .announcingBanners(session.banner)
+    }
+
+    /// What stands under the top bar: the left column beside the trailing one.
+    private func topRow(
+        layout: HUDLayout, hudWidth: CGFloat, worldViewSize: CGSize, boardFrame: CGRect?,
+        shows: (guide: Bool, banner: Bool)
+    ) -> some View {
+        let trayInset = trayInset(layout: layout, screenWidth: worldViewSize.width)
+        return HStack(alignment: .top, spacing: 8) {
+            leftColumn(
+                layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: session.firstStepsGuide != nil,
+                showsBanner: shows.banner
+            )
+            // The event chip is the column's one control: Left and Right reach it.
+            .tvFocusSection()
+            .panelAnimation(presenceOf: session.banner)
+            rightColumn(layout: layout, worldViewSize: worldViewSize, boardFrame: boardFrame, showsGuide: shows.guide)
+        }
+        .padding(.leading, layout.railInset + trayInset)
+        .panelAnimation(value: trayInset)
     }
 
     /// The event chip, the stocks tray and, where it fits, the session banner.
@@ -98,7 +123,8 @@ extension CityRootView {
     /// Whether the left column is wide enough for a session banner.
     private func bannerFitsColumn(layout: HUDLayout, hudWidth: CGFloat) -> Bool {
         SessionBannerLayout.fitsColumn(width: MinimapLayout.trayColumnWidth(
-            hudWidth: hudWidth, layout: layout, showsMinimap: showsCornerMinimap, showsFirstSteps: session.firstStepsGuide != nil
+            hudWidth: hudWidth, layout: layout, showsMinimap: showsCornerMinimap,
+            showsFirstSteps: session.firstStepsGuide != nil, isFirstStepsExpanded: session.hud.isFirstStepsExpanded
         ))
     }
 
@@ -173,13 +199,13 @@ extension CityRootView {
 
     /// The trailing column under the top bar: the minimap in the dock
     /// layout, the first-steps card and the order board.
-    private func rightColumn(layout: HUDLayout, worldViewSize: CGSize, boardFrame: CGRect?) -> some View {
+    private func rightColumn(layout: HUDLayout, worldViewSize: CGSize, boardFrame: CGRect?, showsGuide: Bool) -> some View {
         let guide = session.firstStepsGuide
         return VStack(alignment: .trailing, spacing: 8) {
             if MinimapLayout.corner(for: layout) == .topTrailing {
                 minimap(layout: layout, worldViewSize: worldViewSize)
             }
-            if let guide {
+            if showsGuide, let guide {
                 FirstStepsCardView(
                     guide: guide, layout: layout, hud: session.hud, onExpand: session.expandFirstSteps
                 ) { session.hideFirstSteps() }
@@ -251,8 +277,8 @@ extension CityRootView {
                 // the rejection banner stay left of it.
                 HStack(alignment: .bottom, spacing: 8) {
                     bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
+                    UndoPillView(session: session)
                     if layout.isPhone {
-                        UndoPillView(session: session)
                         StocksPanelView(session: session, layout: layout).padding(.top, topBand)
                     }
                     if !Self.minimapYields(to: session.phonePanel, layout: layout) {
@@ -267,7 +293,7 @@ extension CityRootView {
                 Spacer()
                 VStack(spacing: 8) {
                     // Above everything at the bottom, so a warning moves it up instead of covering it.
-                    if layout.isPhone { UndoPillView(session: session) }
+                    UndoPillView(session: session)
                     // The iPhone's strip sits above the tray, so arming a tool does not move the tray.
                     if layout.isPhone {
                         bottomStack(layout: layout)
