@@ -48,8 +48,9 @@ export interface HUDMenuButtonsProps {
   /** A phone in portrait folds every button into one More menu button. Default false. */
   folded?: boolean;
   /**
-   * How many buttons fit, on a phone in landscape. Where not all do, More takes
-   * the last place and lists the rest. Default: all fit.
+   * How many buttons fit, on a phone in landscape or in a narrow iPad or Mac
+   * window. Where not all do, More takes the last place and lists the rest.
+   * Default: all fit.
    */
   places?: number;
   onSelect?: (button: "goals" | "routes" | "research" | "standings" | "statistics" | "minimap" | "settings" | "more") => void;
@@ -59,7 +60,7 @@ export interface HUDMenuButtonsProps {
  * The HUD's menu buttons in one row at the top right, right of the status
  * pill: goals, Ships & islands, research, standings, statistics, the minimap toggle and settings.
  * Pause lives in the status pill, on a phone on the thumb bar. A phone in portrait
- * folds them into More; in landscape the ones that do not fit go there.
+ * folds them into More; elsewhere the ones that do not fit go there, from the end.
  */
 export function HUDMenuButtons({
   goals = true,
