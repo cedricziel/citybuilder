@@ -47,6 +47,11 @@ public extension SaveStoreFacade {
         (try? load(gameID: gameID)).map { .ready(TownDetails(world: $0)) } ?? .unreadable(nil)
     }
 
+    /// For a store that names no towns.
+    func defaultName(gameID _: UUID) -> String? {
+        nil
+    }
+
     /// For a store that keeps no backups.
     func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
         try LoadedTown(world: load(gameID: gameID))
