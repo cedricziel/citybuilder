@@ -376,6 +376,12 @@ public final class GameSession {
     /// A demolish waiting for the player's yes, shown while non-nil.
     public var demolishRequest: DemolishRequest?
 
+    /// Whether a demolish drag asks before it removes roads: on iPhone,
+    /// where a swipe meant to move the map can cross them.
+    public var confirmsRoadDemolish = HUDMetrics.idiom == .phone
+    /// The roads the running demolish drag has crossed.
+    @ObservationIgnored var markedRoads: [TileCoordinate] = []
+
     /// Whether a building other than a road waits for a confirmation
     /// instead of committing on tap. On by default on iOS and Apple TV; macOS
     /// keeps commit-on-click. A flag rather than `#if` so the touch flow
@@ -422,8 +428,11 @@ public final class GameSession {
         let tapSink: @MainActor @Sendable (TileCoordinate) -> Void = { [weak self] tile in
             self?.handleTap(at: tile)
         }
-        let dragSink: @MainActor @Sendable (TileCoordinate) -> Void = { [weak self] tile in
-            self?.handleDrag(at: tile)
+        let dragSink: @MainActor @Sendable (DragStep) -> Void = { [weak self] step in
+            switch step {
+            case let .tile(tile): self?.handleDrag(at: tile)
+            case let .ended(completed): self?.handleDragEnd(completed: completed)
+            }
         }
         let hoverSink: @MainActor @Sendable (TileCoordinate?) -> Void = { [weak self] tile in
             self?.handleHover(at: tile)

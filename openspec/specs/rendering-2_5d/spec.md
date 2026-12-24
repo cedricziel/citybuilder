@@ -442,7 +442,7 @@ The renderer's `InputTranslator` SHALL expose `longPressIntent(atScreenPoint:map
 
 ### Requirement: Touches within the slop are taps
 
-On iOS, a finger that stays under 10 points from where it landed SHALL count as a tap at the touch-down point. The distance is measured on screen, so it is the same at every zoom. Past 10 points the touch SHALL no longer tap: it pans the camera, or paints from the touch-down tile under a road or demolish tool. A pan MUST NOT jump by the 10 points. A second finger or a cancelled touch MUST end the stroke: it sends no tap and paints nothing more. A second finger rules out a tap until every finger has lifted, in whatever order. The Mac and Apple TV are not affected.
+On iOS, a finger that stays under 10 points from where it landed SHALL count as a tap at the touch-down point. The distance is measured on screen, so it is the same at every zoom. Past 10 points the touch SHALL no longer tap: it pans the camera, or paints from the touch-down tile under a road or demolish tool. A pan MUST NOT jump by the 10 points. A second finger or a cancelled touch MUST end the stroke: it sends no tap and paints nothing more. A stroke that dragged SHALL report its end once, completed when the finger lifted and cancelled when a second finger or the system took it. A second finger rules out a tap until every finger has lifted, in whatever order. The Mac and Apple TV are not affected.
 
 #### Scenario: A wobbling finger taps
 
@@ -468,6 +468,15 @@ On iOS, a finger that stays under 10 points from where it landed SHALL count as 
 
 - **WHEN** two fingers pinch and one lifts, then moves or lands again while the other stays, before both are up
 - **THEN** no lift sends a tap, and the next one-finger tap works
+
+#### Scenario: A lifted finger ends its drag once, after the last tile
+- **WHEN** a finger drags past the slop and lifts
+- **THEN** one completed end of drag follows the last painted tile
+
+#### Scenario: A drag that a second finger or the system takes away ends cancelled
+- **WHEN** a second finger lands on a dragging finger, or the system cancels its touch
+- **THEN** one cancelled end of drag is reported
+
 
 ### Requirement: Long-press begins only while inspecting
 
