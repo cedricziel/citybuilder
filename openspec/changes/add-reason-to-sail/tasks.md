@@ -119,6 +119,8 @@ Changed: `PlayerBot+MidGame.swift` and its sweeps. It proves the balance before 
 
 Board: `p1-new`. From here on players can start an island game. The dialog still opens on "One island".
 
+**Saves count from here on.** Until this section, `IslandGame` may gain a field without a default, because no player has such a save. Once this section ships, every new field needs a default for saves without it, and a test that loads one.
+
 - [ ] 9.1 Tests-first: translate the scenarios of "New Game offers rival towns" except "A new game opens on Islands", and "The tile says where" and "Other games keep the price", into failing tests. Verify: they fail.
 - [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony.
 - [ ] 9.3 Strings in both languages. `design/web`: `NewGameDialog`, `BuildTray`. Verify: as in 4.5 and 4.6.
