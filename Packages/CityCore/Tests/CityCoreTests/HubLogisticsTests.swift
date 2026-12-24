@@ -123,7 +123,7 @@ func marketplaceClearsNoMarketInReach() {
     var world = strip()
     _ = SignatureFixture.inject(.townCenter, at: TileCoordinate(x: 0, y: 0), in: &world, owner: .rival(1))
     let home = peasants(at: 6, in: &world)
-    #expect(world.buildingIssues()[home] == .noMarketInReach)
+    #expect(world.buildingIssues()[home] == .noRoadToMarket)
 }
 
 @Test func aHubRestocksFromAnotherHubsSurplus() {

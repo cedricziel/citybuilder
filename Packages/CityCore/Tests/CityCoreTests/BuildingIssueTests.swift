@@ -113,13 +113,55 @@ func scenarioAProducerShortOfInputsReportsTheMissingGoods() {
     #expect(world.buildingIssues()[sawmill] == .missingInputs([.wood]))
 }
 
-@Test("scenario: A house off every hub's road network reports no market in reach")
-func scenarioAHouseOffEveryHubsRoadNetworkReportsNoMarketInReach() {
+/// A house at x 2...3 next to a town center at x 6...8, both above row 3.
+private func houseBesideTownCenter(roadTo end: Int) -> (World, EntityID) {
+    var world = grassWorld()
+    let house = inject(.house, in: &world, at: TileCoordinate(x: 2, y: 1))
+    _ = inject(.townCenter, in: &world, at: TileCoordinate(x: 6, y: 0))
+    roads(&world, y: 3, 0 ... end)
+    return (world, house)
+}
+
+@Test("scenario: A road one tile short of the town center is named")
+func scenarioARoadOneTileShortOfTheTownCenterIsNamed() {
+    let (world, house) = houseBesideTownCenter(roadTo: 5)
+    #expect(world.buildingIssues()[house] == .noRoadToMarket)
+}
+
+@Test("scenario: The connected house has no issue")
+func scenarioTheConnectedHouseHasNoIssue() {
+    let (world, house) = houseBesideTownCenter(roadTo: 6)
+    #expect(world.buildingIssues()[house] == nil)
+}
+
+@Test("scenario: A house connected too far away reports no market in reach")
+func scenarioAHouseConnectedTooFarAwayReportsNoMarketInReach() {
+    var world = World.fixtureWithTerrain(width: 40, height: 6, fill: .grass, seed: 1)
+    world.testMaterialCredits = [:]
+    let house = inject(.house, in: &world, at: TileCoordinate(x: 1, y: 1))
+    _ = inject(.townCenter, in: &world, at: TileCoordinate(x: 34, y: 0))
+    roads(&world, y: 3, 0 ... 36)
+    #expect(world.buildingIssues()[house] == .noMarketInReach)
+}
+
+@Test("scenario: A house on a separate road network is told about its road")
+func scenarioAHouseOnASeparateRoadNetworkIsToldAboutItsRoad() {
     var world = grassWorld()
     let house = inject(.house, in: &world, at: TileCoordinate(x: 1, y: 1))
     _ = inject(.townCenter, in: &world, at: TileCoordinate(x: 11, y: 0))
     roads(&world, y: 3, 0 ... 5)
     roads(&world, y: 3, 8 ... 14)
+    #expect(world.buildingIssues()[house] == .noRoadToMarket)
+}
+
+@Test("scenario: One of the house's roads reaching a hub counts")
+func scenarioOneOfTheHousesRoadsReachingAHubCounts() {
+    var world = World.fixtureWithTerrain(width: 40, height: 6, fill: .grass, seed: 1)
+    world.testMaterialCredits = [:]
+    let house = inject(.house, in: &world, at: TileCoordinate(x: 1, y: 2))
+    _ = inject(.townCenter, in: &world, at: TileCoordinate(x: 34, y: 1))
+    roads(&world, y: 1, 0 ... 5)
+    roads(&world, y: 4, 0 ... 36)
     #expect(world.buildingIssues()[house] == .noMarketInReach)
 }
 
