@@ -127,12 +127,12 @@ public struct CityRootView: View {
 @MainActor
 @Observable
 public final class GameSession {
-    /// Every tick, command, camera move and load assigns it, which drops the snapshot taken of it.
+    /// Every assignment drops the snapshot taken of it; `updateCamera` keeps it for a camera move.
     public var world: World {
         didSet { takenSnapshot = nil }
     }
 
-    @ObservationIgnored private var takenSnapshot: WorldSnapshot?
+    @ObservationIgnored var takenSnapshot: WorldSnapshot?
     /// Snapshots taken of the world, which tests count.
     @ObservationIgnored private(set) var snapshotsTaken = 0
     /// `instanceID` tells views apart and is never reused. `gameID` names the save: new until a save is opened.

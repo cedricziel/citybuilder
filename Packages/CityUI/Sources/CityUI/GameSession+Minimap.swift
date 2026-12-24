@@ -70,7 +70,7 @@ public extension GameSession {
     }
 
     private func moveCamera(toX x: Double, y: Double) {
-        world.camera = Camera(centerX: x, centerY: y, zoom: world.camera.zoom)
+        updateCamera { $0 = Camera(centerX: x, centerY: y, zoom: $0.zoom) }
         cameraDidMove()
     }
 }

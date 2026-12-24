@@ -30,19 +30,25 @@ func framesShareASnapshot() {
 
 struct WorldChange: CustomTestStringConvertible, Sendable {
     let testDescription: String
+    /// Snapshots the change costs: none when only the camera moved.
+    let snapshots: Int
     let apply: @MainActor @Sendable (GameSession) -> Void
 
-    init(_ description: String, _ apply: @escaping @MainActor @Sendable (GameSession) -> Void) {
+    init(_ description: String, snapshots: Int = 1, _ apply: @escaping @MainActor @Sendable (GameSession) -> Void) {
         testDescription = description
+        self.snapshots = snapshots
         self.apply = apply
     }
 
     static let all = [
-        WorldChange("a pan") { $0.handlePanDelta(deltaX: 40, deltaY: 10) },
-        WorldChange("a zoom in place") { $0.world.camera.multiplyZoom(by: 1.5) },
-        WorldChange("a Mac scroll zoom") { $0.zoom(by: 1.5, aroundScreenOffset: CGSize(width: 50, height: 20)) },
-        WorldChange("a remote step") { $0.stepCamera(.right) },
-        WorldChange("a minimap jump") { $0.centerCamera(onX: 2, y: 2, animated: false) },
+        WorldChange("a pan", snapshots: 0) { $0.handlePanDelta(deltaX: 40, deltaY: 10) },
+        WorldChange("a pan past the map's edge", snapshots: 0) { $0.handlePanDelta(deltaX: 9000, deltaY: 0) },
+        WorldChange("a Mac scroll zoom", snapshots: 0) { $0.zoom(by: 1.5, aroundScreenOffset: CGSize(width: 50, height: 20)) },
+        WorldChange("a remote step", snapshots: 0) { $0.stepCamera(.right) },
+        WorldChange("a remote zoom", snapshots: 0) { $0.zoomIn() },
+        WorldChange("a zoom level step", snapshots: 0) { $0.cycleZoomLevel() },
+        WorldChange("a minimap jump", snapshots: 0) { $0.centerCamera(onX: 2, y: 2, animated: false) },
+        WorldChange("a camera written directly") { $0.world.camera.multiplyZoom(by: 1.5) },
         WorldChange("a road tap") { session in
             session.selectTool(.place(.road))
             session.handleTap(at: tile)
@@ -61,7 +67,20 @@ func changeShowsAtOnce(change: WorldChange) {
     let taken = session.snapshotsTaken
     change.apply(session)
     #expect(session.frameSnapshot(at: 1) == session.world.snapshot())
-    #expect(session.snapshotsTaken == taken + 1)
+    #expect(session.snapshotsTaken == taken + change.snapshots)
+}
+
+@MainActor
+@Test("A pan takes no snapshot, and every frame of it shows the camera where it is")
+func panKeepsTheSnapshot() {
+    let session = town()
+    _ = session.frameSnapshot(at: 0)
+    let taken = session.snapshotsTaken
+    for move in 1 ... 30 {
+        session.handlePanDelta(deltaX: -8, deltaY: 4)
+        #expect(session.frameSnapshot(at: Double(move) / 60).camera == session.world.camera)
+    }
+    #expect(session.snapshotsTaken == taken)
 }
 
 @MainActor
