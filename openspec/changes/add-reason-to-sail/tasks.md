@@ -41,11 +41,11 @@ New: `IslandGame.swift`. Changed: `World.swift`, `World+Fixture.swift`, `World+P
 
 Changed: `World+StartSites.swift`, `World+Fixture.swift`, `packs/core.yaml`.
 
-- [ ] 2.1 Tests-first: translate every scenario of "Home town near the coast", "What an island game starts with" and "Start placement independent of difficulty" into failing tests, over seeds 0 to 49. Keep each under 10 seconds. Verify: they fail.
-- [ ] 2.2 Implement to green: the near tiles of all port sites in one search, and the coast target and filter for the home island (design D3).
-- [ ] 2.3 Implement to green: Seafaring, the ship and the colony's stock, with the amounts as content. A flood fill over water from the colony's coast finds the ship's tile.
-- [ ] 2.4 Refactor under a green bar. Verify: "Every start is fair across seeds" and the starter mine site tests pass for island games too, and 1.1 is still green.
-- [ ] 2.5 Verify with `-uiTestIslandGame`: on an iPhone in portrait the camera opens on the town. Say in the PR whether the sea and the ship are in view.
+- [x] 2.1 Tests-first: translate every scenario of "Home town near the coast", "What an island game starts with" and "Start placement independent of difficulty" into failing tests, over seeds 0 to 49. Keep each under 10 seconds. Verify: they fail.
+- [x] 2.2 Implement to green: the free port sites, and the coast target and filter for the home island (design D3).
+- [x] 2.3 Implement to green: Seafaring, the ship and the colony's stock, with the amounts as content. A flood fill over water from the colony's coast finds the ship's tile.
+- [x] 2.4 Refactor under a green bar. Verify: "Every start is fair across seeds" and the starter mine site tests pass for island games too, and 1.1 is still green.
+- [x] 2.5 Verify with `-uiTestIslandGame`: on an iPhone in portrait the camera opens on the town. Say in the PR whether the sea and the ship are in view.
 
 ## 3. PR 3 — Sea paths and home routes (about 450 lines)
 

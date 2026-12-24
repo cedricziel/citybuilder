@@ -48,7 +48,8 @@ public enum ItemSchema {
             required: ["id", "haulDistance", "haulMinLoad", "haulMaxWait", "houseStockConsumptions", "houseStockMinimum"],
             optional: []
         ),
-        "Vehicle": Fields(required: ["id", "age", "capacity"], optional: [])
+        "Vehicle": Fields(required: ["id", "age", "capacity"], optional: []),
+        "IslandStart": Fields(required: ["id", "colonyStock"], optional: [])
     ]
 
     /// The mechanics a seasonal event can have, each written in Swift.

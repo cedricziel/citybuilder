@@ -183,6 +183,7 @@ enum Fixtures {
             "houseStockConsumptions": "2", "houseStockMinimum": "2"
         ],
         "Vehicle": ["id": "barrow", "age": "antiquity", "capacity": "3"],
+        "IslandStart": ["id": "kit", "colonyStock": "{ wood: 4 }"],
         "Order": [
             "id": "crown-wood", "issuer": "crown", "good": "wood", "title": "Wood", "text": "Wood for the winter.",
             "seasons": "2", "size": "80", "min": "10", "max": "50", "reward": "120"
