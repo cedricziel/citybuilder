@@ -786,6 +786,284 @@ def ship_water() -> list[float]:
     return out
 
 
+# MARK: Fire.
+
+
+def flicker(n: int, rate: float, floor: float, rng: dsp.Rng) -> list[float]:
+    """A level wandering between `floor` and 1, about `rate` times a second,
+    that ends where it began."""
+    steps = max(2, int(n / SR * rate))
+    marks = [rng.uniform(floor, 1.0) for _ in range(steps)]
+    out = []
+    for i in range(n):
+        at = i * steps / n
+        k = int(at)
+        out.append(marks[k] + (marks[(k + 1) % steps] - marks[k]) * (at - k))
+    return out
+
+
+# roar, crackles a second, pops in the loop
+FIRE_TAKES = ((1.0, 14.0, 9), (0.45, 26.0, 5))
+
+
+def house_fire(take: int) -> list[float]:
+    """A building alight: a surging roar, a busy crackle and timber popping.
+    Bigger and rougher than the oven's steady wood fire."""
+    roar_level, crackles, pops = FIRE_TAKES[take]
+    rng = dsp.Rng(3001 + take)
+    n = int(8.0 * SR)
+    total = n + SR
+    surge = flicker(total, 5, 0.35, rng)
+    low = dsp.lowpass(dsp.lowpass(dsp.white(total, rng), 750, SR), 750, SR)
+    breath = moving_band(dsp.white(total, rng), lambda i: 550 + 900 * surge[i], 0.8)
+    roar = [(a * 1.5 + b * 0.12) * g for a, b, g in zip(low, breath, surge)]
+    out = dsp.scale(dsp.loop_crossfade(dsp.highpass(roar, 110, SR), n), roar_level)
+    t = 0.0
+    while t < 8.0:
+        # Sparks come in little flurries, not at an even rate.
+        for k in range(int(rng.uniform(1, 5))):
+            crack = burst(rng.uniform(0.004, 0.014), rng.uniform(0.0006, 0.003), 900, rng.uniform(3000, 6500), rng, 0.0004)
+            dsp.mix_into(out, crack, int((t + k * rng.uniform(0.008, 0.025)) * SR), rng.uniform(0.3, 1.5) * rng.uniform(0.3, 1.0), wrap=True)
+        t += rng.uniform(0.2, 1.8) * 2.5 / crackles
+    for k in range(pops):
+        at = (k + rng.uniform(0.1, 0.9)) * 8.0 / pops
+        pop = struck(0.16, rng.uniform(420, 900), TIMBER[:5], 0.018, 0.00025, rng, 1.0, 0.06)
+        dsp.mix_into(pop, burst(0.03, 0.004, 700, 4000, rng), 0, 0.8)
+        dsp.mix_into(out, pop, int(at * SR), rng.uniform(0.45, 0.85), wrap=True)
+    dsp.mix_into(out, creak(0.8, 40, 22, rng), int(5.1 * SR), 0.18, wrap=True)
+    # No spark may jump out of the fire: peaks stay within eight times its level.
+    level = dsp.rms(out)
+    return [dsp.soft_clip(x, 8 * level, 4 * level) for x in out]
+
+
+# MARK: Animals and people. A voice is a buzzing source through the mouth's
+# resonances (formants), which move as the mouth opens and closes.
+
+Curve = Callable[[float], float]
+
+
+def curve(points: tuple[tuple[float, float], ...]) -> Curve:
+    """Straight lines through (position 0–1, value)."""
+
+    def at(t: float) -> float:
+        for (t0, v0), (t1, v1) in zip(points, points[1:]):
+            if t <= t1:
+                return v0 + (v1 - v0) * max(0.0, t - t0) / (t1 - t0)
+        return points[-1][1]
+
+    return at
+
+
+def voice(seconds: float, pitch: Curve, formants: tuple[tuple[Curve, float, float], ...], level: Curve,
+          rng: dsp.Rng, breath: float = 0.08, rough: float = 0.02) -> list[float]:
+    """`formants` are (centre, q, gain); `rough` wavers the pitch from cycle to cycle."""
+    n = int(seconds * SR)
+    source = []
+    phase, waver = 0.0, 1.0
+    for i in range(n):
+        phase += pitch(i / n) * waver / SR
+        if phase >= 1:
+            phase -= 1
+            waver = 1 + rng.uniform(-rough, rough)
+        source.append(1 - 2 * phase + breath * rng.noise())
+    source = dsp.lowpass(source, 4500, SR)
+    out = dsp.silence(n)
+    for centre, q, gain in formants:
+        dsp.mix_into(out, moving_band(source, lambda i, c=centre: c(i / n), q), 0, gain)
+    shaped = [x * level(i / n) for i, x in enumerate(out)]
+    return dsp.fade_edges(dsp.highpass(shaped, 90, SR), 0.004, 0.03, SR)
+
+
+def hold(value: float) -> Curve:
+    return lambda t: value
+
+
+# seconds, pitch, tremors a second, the open mouth's two formants
+SHEEP = ((0.85, 330.0, 8.0, 760.0, 1650.0), (0.55, 505.0, 10.0, 950.0, 2100.0))
+
+
+def sheep(take: int) -> list[float]:
+    """A bleat: a short closed "m", then "eh" shaking fast. The second take is a lamb."""
+    seconds, pitch, tremor, f1, f2 = SHEEP[take]
+    rng = dsp.Rng(3101 + take)
+    swell = curve(((0, 0), (0.06, 0.45), (0.18, 1), (0.7, 0.8), (1, 0)))
+
+    def shake(t: float) -> float:
+        return dsp.sin_turns(t * seconds * tremor)
+
+    out = voice(
+        seconds,
+        lambda t: pitch * (1.05 - 0.12 * t) * (1 + 0.035 * shake(t)),
+        ((curve(((0, 330), (0.14, f1), (1, f1 * 0.85))), 6.0, 1.0),
+         (curve(((0, 1100), (0.14, f2), (1, f2 * 0.9))), 9.0, 0.75),
+         (hold(2700), 8.0, 0.3)),
+        lambda t: swell(t) * (0.6 + 0.4 * shake(t)),
+        rng, 0.16, 0.035,
+    )
+    return yard(out, 0.12, 3111 + take, 0.12)
+
+
+def cow(take: int) -> list[float]:
+    """A low: lips closed, opening to "oo" and "oh", closing again. The second
+    take is shorter and lower."""
+    seconds, pitch = ((1.6, 140.0), (1.15, 112.0))[take]
+    rng = dsp.Rng(3201 + take)
+    bend = curve(((0, 0.9), (0.3, 1.12), (0.7, 1.08), (1, 0.82)))
+    out = voice(
+        seconds,
+        lambda t: pitch * bend(t),
+        ((curve(((0, 280), (0.3, 430), (0.55, 650), (1, 330))), 5.0, 0.7),
+         (curve(((0, 850), (0.3, 880), (0.55, 1150), (1, 800))), 7.0, 1.0),
+         (hold(2350), 6.0, 0.35)),
+        curve(((0, 0), (0.08, 0.35), (0.35, 0.85), (0.6, 1), (0.85, 0.6), (1, 0))),
+        rng, 0.1, 0.015,
+    )
+    return yard(out, 0.16, 3211 + take, 0.15)
+
+
+def cluck(length: float, start_hz: float, end_hz: float, rng: dsp.Rng) -> list[float]:
+    return voice(
+        length, curve(((0, start_hz), (1, end_hz))),
+        ((hold(1150), 4.0, 1.0), (hold(2300), 6.0, 0.7), (hold(3200), 6.0, 0.25)),
+        curve(((0, 0), (0.08, 1), (0.45, 0.6), (1, 0))),
+        rng, 0.25, 0.06,
+    )
+
+
+def hen(take: int) -> list[float]:
+    """Hens talking: a few short "bok"s. The second take ends on a rising "gawk"."""
+    rng = dsp.Rng(3301 + take)
+    out = dsp.silence(int(1.0 * SR))
+    t = 0.02
+    for k in range((4, 3)[take]):
+        dsp.mix_into(out, cluck(rng.uniform(0.055, 0.085), rng.uniform(560, 680), 430, rng), int(t * SR), rng.uniform(0.55, 1.0))
+        t += rng.uniform(0.13, 0.2)
+    if take == 1:
+        gawk = voice(
+            0.34, curve(((0, 520), (0.35, 900), (1, 620))),
+            ((curve(((0, 900), (0.35, 1400), (1, 1100))), 4.0, 1.0), (hold(2600), 6.0, 0.7)),
+            curve(((0, 0), (0.12, 1), (0.7, 0.8), (1, 0))),
+            rng, 0.25, 0.05,
+        )
+        dsp.mix_into(out, gawk, int(t * SR), 1.1)
+    return yard(out, 0.12, 3311 + take, 0.1)
+
+
+# Vowels as two formants: a, e, i, o, u.
+VOWELS = ((730.0, 1090.0), (530.0, 1840.0), (340.0, 2250.0), (570.0, 840.0), (360.0, 870.0))
+
+
+def syllable(pitch: float, rng: dsp.Rng) -> list[float]:
+    """One syllable of talk that says nothing."""
+    f1, f2 = VOWELS[rng.next_u64() % len(VOWELS)]
+    g1, g2 = VOWELS[rng.next_u64() % len(VOWELS)]
+    return voice(
+        rng.uniform(0.09, 0.23),
+        curve(((0, pitch * rng.uniform(0.92, 1.15)), (1, pitch * rng.uniform(0.85, 1.08)))),
+        ((curve(((0, f1), (1, g1))), 5.0, 1.0), (curve(((0, f2), (1, g2))), 7.0, 0.6)),
+        curve(((0, 0), (0.25, 1), (0.7, 0.7), (1, 0))),
+        rng, 0.2,
+    )
+
+
+def talk(out: list[float], seconds: float, speakers: int, pause: float, rng: dsp.Rng) -> None:
+    """`speakers` voices each saying phrase after phrase around the loop."""
+    for _ in range(speakers):
+        pitch, nearness = rng.uniform(105, 250), rng.uniform(0.3, 1.0)
+        t = rng.uniform(0, 1.0)
+        end = t + seconds
+        while t < end - 0.3:
+            for _ in range(int(rng.uniform(2, 8))):
+                said = syllable(pitch, rng)
+                if t + len(said) / SR >= end:
+                    break
+                dsp.mix_into(out, said, int(t * SR), nearness * rng.uniform(0.6, 1.0), wrap=True)
+                t += len(said) / SR * rng.uniform(0.75, 1.1)
+            t += rng.uniform(0.4, 1.6) * pause
+
+
+# speakers, seconds between a voice's phrases
+CROWD_TAKES = ((16, 1.0), (7, 1.4))
+
+
+def crowd(take: int) -> list[float]:
+    """The plaza by day: many voices talking at once, no word to be made out.
+    The second take has fewer people, standing closer."""
+    speakers, pause = CROWD_TAKES[take]
+    rng = dsp.Rng(3401 + take)
+    n = int(10.0 * SR)
+    out = dsp.silence(n)
+    talk(out, 10.0, speakers, pause, rng)
+    for at in (1.3, 4.6, 7.9):  # a cup or a tool set down on a stall
+        dsp.mix_into(out, struck(0.12, rng.uniform(900, 1500), TIMBER[:4], 0.015, 0.0004, rng), int(at * SR), 0.12, wrap=True)
+    return room(out, SR, wrap=True, wet=0.55 - 0.25 * take)
+
+
+def clap(rng: dsp.Rng) -> list[float]:
+    out = dsp.silence(int(0.09 * SR))
+    for k in range(3):  # fingers meet a hair before the palms
+        dsp.mix_into(out, burst(0.05, 0.005, 800, 3800, rng, 0.0002), int(k * rng.uniform(0.002, 0.006) * SR), 0.5 + 0.25 * k)
+    return out
+
+
+def laugh(pitch: float, rng: dsp.Rng) -> list[float]:
+    out = dsp.silence(int(0.9 * SR))
+    for k in range(int(rng.uniform(3, 6))):
+        hz = pitch * (1.25 - 0.08 * k)
+        ha = voice(0.11, curve(((0, hz), (1, hz * 0.85))), ((hold(760), 5.0, 1.0), (hold(1250), 7.0, 0.6)),
+                   curve(((0, 0), (0.3, 1), (1, 0))), rng, 0.5)
+        dsp.mix_into(out, ha, int(k * 0.15 * SR), 1 - 0.12 * k)
+    return out
+
+
+def festival(take: int) -> list[float]:
+    """A festival on the plaza: a livelier crowd, laughing and clapping. The
+    second take adds a hand drum and jingles."""
+    rng = dsp.Rng(3501 + take)
+    n = int(10.0 * SR)
+    out = dsp.silence(n)
+    talk(out, 10.0, 16, 0.7, rng)
+    for at in (1.1, 3.9, 6.2, 8.7):
+        dsp.mix_into(out, laugh(rng.uniform(190, 330), rng), int(at * SR), rng.uniform(0.7, 1.0), wrap=True)
+    # Clapping: in time among a few, ragged among the rest.
+    for beat in range(16):
+        for _ in range(4):
+            dsp.mix_into(out, clap(rng), int((beat * 0.625 + rng.uniform(-0.03, 0.03)) * SR), rng.uniform(0.08, 0.35), wrap=True)
+    if take == 1:
+        for beat in range(16):
+            drum = struck(0.3, 170 if beat % 4 == 0 else 240, (1.0, 1.59, 2.14, 2.65), 0.07, 0.0012, rng)
+            dsp.mix_into(drum, burst(0.04, 0.006, 400, 2500, rng), 0, 0.4)
+            dsp.mix_into(out, drum, int(beat * 0.625 * SR), 1.1 if beat % 4 == 0 else 0.6, wrap=True)
+            jingle = burst(0.12, 0.03, 5000, 9000, rng)
+            dsp.mix_into(out, jingle, int((beat + 0.5) * 0.625 * SR), 0.3, wrap=True)
+    return room(out, SR, wrap=True, wet=0.45)
+
+
+def cheer(take: int) -> list[float]:
+    """The festival is on: a crowd's "hey" swelling and dying into applause.
+    The second take cheers twice."""
+    rng = dsp.Rng(3601 + take)
+    n = int(2.4 * SR)
+    out = dsp.silence(n)
+    shouts = ((0.0, 1.5),) if take == 0 else ((0.0, 0.5), (0.65, 1.2))
+    for start, length in shouts:
+        for _ in range(18):
+            pitch = rng.uniform(170, 390)
+            shout = voice(
+                length * rng.uniform(0.75, 1.0),
+                curve(((0, pitch * 0.8), (0.2, pitch * 1.15), (1, pitch * 0.95))),
+                ((curve(((0, 530), (0.3, 750), (1, 600))), 5.0, 1.0), (curve(((0, 1800), (0.3, 1250), (1, 1100))), 7.0, 0.6),
+                 (hold(2700), 8.0, 0.2)),
+                curve(((0, 0), (0.12, 1), (0.6, 0.75), (1, 0))),
+                rng, 0.3, 0.04,
+            )
+            dsp.mix_into(out, shout, int((start + rng.uniform(0, 0.14)) * SR), rng.uniform(0.3, 1.0))
+    for _ in range(90):
+        at = rng.uniform(0.5, 2.2)
+        dsp.mix_into(out, clap(rng), int(at * SR), rng.uniform(0.2, 0.8) * (2.3 - at))
+    return yard(dsp.fade_edges(out, 0.005, 0.4, SR), 0.2, 3611 + take, 0.2)
+
+
 SOUNDS = [
     Sound("loop/sawmill.caf", "Sawmill: frame saw", "loop", sawmill),
     Sound("loop/lumberjack.caf", "Lumberjack: axe on timber", "loop", lumberjack),
@@ -844,7 +1122,33 @@ SOUNDS = [
     Sound("sfx/ship-sail.caf", "A sail filling, then ropes", "sfx", lambda: ship_sail(0)),
     Sound("sfx/ship-sail-2.caf", "Ropes, then a sail filling", "sfx", lambda: ship_sail(1)),
     Sound("ambient/ship-water.caf", "Water along a hull and working rigging", "ambient", ship_water),
+    Sound("ambient/fire.caf", "A building on fire: roar and popping timber", "ambient", lambda: house_fire(0)),
+    Sound("ambient/fire-2.caf", "A building on fire: a sharp crackle", "ambient", lambda: house_fire(1)),
+    Sound("sfx/sheep.caf", "A sheep bleating", "sfx", lambda: sheep(0)),
+    Sound("sfx/sheep-2.caf", "A lamb bleating", "sfx", lambda: sheep(1)),
+    Sound("sfx/cow.caf", "A cow lowing", "sfx", lambda: cow(0)),
+    Sound("sfx/cow-2.caf", "A cow lowing briefly", "sfx", lambda: cow(1)),
+    Sound("sfx/hen.caf", "Hens clucking", "sfx", lambda: hen(0)),
+    Sound("sfx/hen-2.caf", "A hen clucking and squawking", "sfx", lambda: hen(1)),
+    Sound("ambient/crowd.caf", "A crowd murmuring on a square", "ambient", lambda: crowd(0)),
+    Sound("ambient/crowd-2.caf", "A few people talking on a square", "ambient", lambda: crowd(1)),
+    Sound("ambient/festival.caf", "A festival crowd, laughing and clapping", "ambient", lambda: festival(0)),
+    Sound("ambient/festival-2.caf", "A festival crowd with a hand drum", "ambient", lambda: festival(1)),
+    Sound("sfx/cheer.caf", "A crowd cheering", "sfx", lambda: cheer(0)),
+    Sound("sfx/cheer-2.caf", "A crowd cheering twice", "sfx", lambda: cheer(1)),
 ]
+
+# How loud the game is to play each of these, set for the listening page; the
+# playback change copies them into bindings.json.
+PROPOSED_VOLUMES = {
+    "ambient/fire.caf": 1.0, "ambient/fire-2.caf": 1.0,
+    "ambient/crowd.caf": 0.85, "ambient/crowd-2.caf": 0.85,
+    "ambient/festival.caf": 0.9, "ambient/festival-2.caf": 0.9,
+    "sfx/sheep.caf": 0.3, "sfx/sheep-2.caf": 0.3,
+    "sfx/cow.caf": 0.3, "sfx/cow-2.caf": 0.3,
+    "sfx/hen.caf": 0.25, "sfx/hen-2.caf": 0.25,
+    "sfx/cheer.caf": 0.5, "sfx/cheer-2.caf": 0.5,
+}
 
 
 def render(sound: Sound) -> list[float]:
