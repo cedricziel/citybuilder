@@ -36,9 +36,11 @@ private struct Card {
     let window: NSWindow
 
     let isExpanded: Bool
+    let scale: CGFloat
 
-    init(size: CGSize, row: Int, isExpanded: Bool) {
+    init(size: CGSize, row: Int, isExpanded: Bool, scale: CGFloat) {
         self.isExpanded = isExpanded
+        self.scale = scale
         var (world, _) = marketStrip()
         placeOperational(.house, at: plot, residents: 8, in: &world)
         // Camera rows move the house up and down the screen.
@@ -67,12 +69,16 @@ private struct Card {
                     Color.clear.onChange(of: targets, initial: true) { record.targets = targets }
                 }
             }
+            .environment(\.displayScale, scale)
             .frame(width: size.width, height: size.height)
         host.rootView = AnyView(view)
-        // The callout measures itself, then places itself.
-        for _ in 0 ..< 3 {
+        // The callout measures itself, then places itself: until the buttons rest.
+        var before: [CGRect] = []
+        for turn in 0 ..< 40 {
             host.layoutSubtreeIfNeeded()
-            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+            RunLoop.current.run(until: Date().addingTimeInterval(0.03))
+            if turn > 2, record.targets == before { break }
+            before = record.targets
         }
         return record.targets
     }
@@ -94,17 +100,17 @@ private func expectButtonsStay(_ card: Card, _ issues: [BuildingIssue?], _ what:
 @Test("scenario: a warning comes and goes without moving the callout's buttons", arguments: [
     CGSize(width: 667, height: 375), CGSize(width: 375, height: 667), CGSize(width: 1180, height: 820),
     CGSize(width: 820, height: 1180)
-])
-func warningKeepsTheButtons(size: CGSize) throws {
+], [CGFloat(1), 2])
+func warningKeepsTheButtons(size: CGSize, scale: CGFloat) throws {
     // German: the longest warnings.
     try Language.$scoped.withValue(.de) {
         // Rows move the house up and down the screen, to both edges.
         for row in [-14, 0, 14] {
             for isExpanded in [false, true] {
                 let what = "row \(row), expanded \(isExpanded)"
-                let fed = Card(size: size, row: row, isExpanded: isExpanded)
+                let fed = Card(size: size, row: row, isExpanded: isExpanded, scale: scale)
                 try expectButtonsStay(fed, [nil, short, nil, short], "opened fed, \(what)")
-                let warned = Card(size: size, row: row, isExpanded: isExpanded)
+                let warned = Card(size: size, row: row, isExpanded: isExpanded, scale: scale)
                 try expectButtonsStay(warned, [short, nil, short], "opened warned, \(what)")
             }
         }
@@ -115,11 +121,11 @@ func warningKeepsTheButtons(size: CGSize) throws {
 @Test("scenario: the card still follows its building when the camera moves")
 func heldCardFollowsTheCamera() {
     let size = CGSize(width: 1180, height: 820)
-    let card = Card(size: size, row: 0, isExpanded: false)
+    let card = Card(size: size, row: 0, isExpanded: false, scale: 2)
     let before = card.buttons(issue: nil)
     card.session.updateCamera { $0.centerX += 2 }
     let moved = card.buttons(issue: nil)
-    let fresh = Card(size: size, row: 0, isExpanded: false)
+    let fresh = Card(size: size, row: 0, isExpanded: false, scale: 2)
     fresh.session.updateCamera { $0.centerX += 2 }
     #expect(moved != before)
     #expect(moved == fresh.buttons(issue: nil))
