@@ -28,59 +28,12 @@ struct LandscapePhone: CustomTestStringConvertible, Sendable {
     }
 
     static let se = LandscapePhone(name: "SE", size: CGSize(width: 667, height: 375))
-    static let iPhone17 = LandscapePhone(name: "iPhone 17", size: CGSize(width: 874, height: 402), side: 62)
 }
 
 /// The Mac's text styles are smaller, so the test names the iPhone's sizes.
 private let phoneFonts = UndoPillFonts(
     title: .system(size: 15, weight: .semibold), action: .system(size: 13, weight: .semibold)
 )
-
-/// Where each thing of the row ends up.
-private final class Frames {
-    var frames: [String: CGRect] = [:]
-
-    func record(_ name: String, _ proxy: GeometryProxy) -> Color {
-        frames[name] = proxy.frame(in: .named("row"))
-        return .clear
-    }
-}
-
-/// The bottom row as `CityRootView` lays it out: the tool strip and the
-/// pill's slot, then the minimap when shown. Gives each one's frame.
-@MainActor
-func landscapeRow(
-    _ session: GameSession, width: CGFloat, minimap: CGFloat?, strip: some View, fonts: UndoPillFonts = UndoPillFonts()
-) -> [String: CGRect] {
-    let frames = Frames()
-    let row = HStack(alignment: .bottom, spacing: 8) {
-        StripAndUndoLayout(reservesSlot: session.reservesUndoSlot) {
-            strip.background(GeometryReader { frames.record("strip", $0) })
-            UndoPillView(session: session, fonts: fonts)
-                .background(GeometryReader { frames.record("pill", $0) })
-        }
-        if let minimap {
-            Color.clear.frame(width: minimap, height: 80)
-                .background(GeometryReader { frames.record("minimap", $0) })
-        }
-    }
-    .frame(width: width)
-    .coordinateSpace(name: "row")
-    _ = ImageRenderer(content: row).cgImage
-    return frames.frames
-}
-
-struct PillCase: CustomTestStringConvertible, Sendable {
-    let language: Language
-    let phone: LandscapePhone
-    let tier: UndoPillTier
-    /// Off by default on iPhone; on, it leaves the pill its narrowest slot.
-    var minimap = false
-
-    var testDescription: String {
-        "\(language.rawValue), \(phone.name)\(minimap ? ", minimap" : ""): \(tier)"
-    }
-}
 
 @MainActor
 private func makeSession() -> GameSession {
@@ -116,12 +69,11 @@ private func placedHut() -> GameSession {
     return session
 }
 
+/// What the pill takes of a row that wide.
 @MainActor
-private func pillWidth(_ session: GameSession, on phone: LandscapePhone, minimap: Bool) -> CGFloat {
-    landscapeRow(
-        session, width: phone.rowWidth, minimap: minimap ? MinimapLayout.cardSize(for: phone.layout).width : nil,
-        strip: Color.clear.frame(height: 48), fonts: phoneFonts
-    )["pill"]?.width ?? 0
+private func pillWidth(_ session: GameSession, row: CGFloat) -> CGFloat {
+    NSHostingController(rootView: UndoPillView(session: session, fonts: phoneFonts))
+        .sizeThatFits(in: CGSize(width: row, height: 200)).width
 }
 
 @MainActor
@@ -132,41 +84,27 @@ private func width(of tier: UndoPillTier, for session: GameSession) throws -> CG
     return NSHostingController(rootView: content).sizeThatFits(in: CGSize(width: 1000, height: 200)).width
 }
 
-private let roadCases = [
-    PillCase(language: .de, phone: .iPhone17, tier: .short),
-    PillCase(language: .de, phone: .se, tier: .compact),
-    PillCase(language: .en, phone: .iPhone17, tier: .full),
-    PillCase(language: .en, phone: .se, tier: .short),
-    PillCase(language: .de, phone: .iPhone17, tier: .compact, minimap: true),
-    PillCase(language: .en, phone: .iPhone17, tier: .compact, minimap: true)
-]
-
 @MainActor
-@Test("scenario: a narrow pill shortens its text", arguments: roadCases)
-func aNarrowPillShortensItsText(_ test: PillCase) throws {
-    try Language.$scoped.withValue(test.language) {
+@Test("scenario: a narrow pill shortens its text", arguments: [Language.de, .en])
+func aNarrowPillShortensItsText(language: Language) throws {
+    try Language.$scoped.withValue(language) {
         let session = swipedRoad()
-        let expected = try width(of: test.tier, for: session)
-        #expect(abs(pillWidth(session, on: test.phone, minimap: test.minimap) - expected) < 1)
+        let full = try width(of: .full, for: session)
+        let short = try width(of: .short, for: session)
+        #expect(try abs(pillWidth(session, row: full + 1) - full) < 1)
+        #expect(try abs(pillWidth(session, row: full - 1) - short) < 1)
+        #expect(try abs(pillWidth(session, row: short - 1) - width(of: .compact, for: session)) < 1)
     }
 }
 
-private let hutCases = [
-    PillCase(language: .de, phone: .iPhone17, tier: .full),
-    PillCase(language: .de, phone: .se, tier: .compact),
-    PillCase(language: .en, phone: .iPhone17, tier: .full),
-    PillCase(language: .en, phone: .se, tier: .compact),
-    PillCase(language: .de, phone: .se, tier: .compact, minimap: true),
-    PillCase(language: .en, phone: .iPhone17, tier: .compact, minimap: true)
-]
-
 @MainActor
-@Test("a single building has no count to drop", arguments: hutCases)
-func aSingleBuildingHasNoCountToDrop(_ test: PillCase) throws {
-    try Language.$scoped.withValue(test.language) {
+@Test("a single building has no count to drop", arguments: [Language.de, .en])
+func aSingleBuildingHasNoCountToDrop(language: Language) throws {
+    try Language.$scoped.withValue(language) {
         let session = placedHut()
-        let expected = try width(of: test.tier, for: session)
-        #expect(abs(pillWidth(session, on: test.phone, minimap: test.minimap) - expected) < 1)
+        let full = try width(of: .full, for: session)
+        #expect(try width(of: .short, for: session) == full)
+        #expect(try abs(pillWidth(session, row: full - 1) - width(of: .compact, for: session)) < 1)
     }
 }
 
@@ -178,7 +116,7 @@ func aWaitingPillShortensToo(language: Language) throws {
         session.isPaused = true
         session.undoLastPlacement()
         let expected = try width(of: .compact, for: session)
-        #expect(abs(pillWidth(session, on: .se, minimap: true) - expected) < 1)
+        #expect(abs(pillWidth(session, row: 200) - expected) < 1)
         #expect(expected <= 199)
     }
 }

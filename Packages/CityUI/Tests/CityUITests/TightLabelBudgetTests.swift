@@ -164,8 +164,7 @@ struct TightLabelBudgetTests {
     func oneMaterialKeepsOneRowSideways(language: Language) {
         // The minimap is off by default on iPhone.
         let row = LandscapePhone.se.rowWidth
-        let strip = row - StripAndUndoLayout.slot(beside: row) - StripAndUndoLayout.spacing
-        let content = strip - ToolStripArrangement.leading - ToolStripArrangement.trailing
+        let content = row - ToolStripArrangement.leading - ToolStripArrangement.trailing
         for kind in BuildPalette.kinds {
             let spec = BuildingCatalog.spec(for: kind)
             guard spec.materialCost.count == 1, let count = spec.materialCost.values.first else { continue }
@@ -175,6 +174,25 @@ struct TightLabelBudgetTests {
                 + Self.width(of: "999999/\(count)", in: Font.chipCount.platformFont)
             let plan = ToolStripArrangement.plan(available: content, title: title, hint: 250, chips: chip)
             #expect(!plan.isStacked, "\(kind) in \(language): \(title) points in \(content)")
+        }
+    }
+    #endif
+
+    #if canImport(AppKit)
+    @Test("scenario: name and price fit the narrowest row of a small iPhone held sideways", arguments: [Language.de, .en])
+    @MainActor
+    func nameAndPriceFitTheNarrowestRow(language: Language) {
+        let phone = LandscapePhone.se
+        // The build tray beside the rail and the minimap on take their share.
+        let row = phone.rowWidth - 8 - MinimapLayout.cardSize(for: phone.layout).width
+            - BuildTrayLayout.columnInset(layout: phone.layout, isOpen: true, screenWidth: phone.size.width)
+        let content = row - ToolStripArrangement.leading - ToolStripArrangement.trailing
+        for kind in BuildPalette.kinds {
+            let spec = BuildingCatalog.spec(for: kind)
+            let title = Self.width(of: GameText.string(kind.nameKey, in: language), in: Font.subheadline.platformFont)
+                + Self.width(of: " · $\(spec.cost)", in: Font.price.platformFont)
+            let plan = ToolStripArrangement.plan(available: content, title: title, hint: 250, chips: 90)
+            #expect(plan.textWidth >= title, "\(kind) in \(language): \(title) points in \(content)")
         }
     }
     #endif

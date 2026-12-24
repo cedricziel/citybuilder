@@ -50,18 +50,6 @@ extension View {
     }
 }
 
-extension HorizontalAlignment {
-    private enum ToolStripEdge: AlignmentID {
-        static func defaultValue(in dimensions: ViewDimensions) -> CGFloat {
-            dimensions[.leading]
-        }
-    }
-
-    /// Where the tool strip's glass begins when a six-digit stock fills it, so
-    /// that what is placed by it stays put while the stock changes.
-    static let toolStripEdge = HorizontalAlignment(ToolStripEdge.self)
-}
-
 /// Lays the strip out as one row, or with the chips under it. It takes the
 /// whole width it is offered and draws its glass around the content, so the
 /// choice depends on that width and not on how much of it was used last time.
@@ -76,8 +64,6 @@ struct ToolStripLayout: Layout {
         var title: CGSize
         var hint: CGSize
         var chips: CGSize
-        /// What a six-digit stock would add to the glass's width.
-        var spare: CGFloat
 
         /// The glass: the content and the strip's padding.
         var size: CGSize {
@@ -109,23 +95,17 @@ struct ToolStripLayout: Layout {
         let top = ToolStripArrangement.artWidth + spacing + plan.textWidth + spacing + ToolStripArrangement.cancelWidth
         var rowHeight = max(ToolStripArrangement.cancelWidth, title.height + hint.height)
         var content = CGSize(width: top, height: rowHeight)
-        var spare: CGFloat = 0
         if chips != nil {
-            let reservedWidth = max(chipsSize.width, reserved)
             if plan.isStacked {
                 content.width = max(top, chipsSize.width)
-                spare = max(top, reservedWidth) - content.width
                 content.height = rowHeight + 2 * Self.rowGap + ToolStripArrangement.separatorWidth + chipsSize.height
             } else {
                 rowHeight = max(rowHeight, chipsSize.height)
                 content.width = top + 2 * spacing + ToolStripArrangement.separatorWidth + chipsSize.width
-                spare = reservedWidth - chipsSize.width
                 content.height = rowHeight
             }
         }
-        return Measure(
-            plan: plan, content: content, rowHeight: rowHeight, title: title, hint: hint, chips: chipsSize, spare: spare
-        )
+        return Measure(plan: plan, content: content, rowHeight: rowHeight, title: title, hint: hint, chips: chipsSize)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
@@ -133,15 +113,6 @@ struct ToolStripLayout: Layout {
         let measure = measure(width: width, subviews)
         let size = measure.size
         return CGSize(width: max(width ?? size.width, size.width), height: size.height)
-    }
-
-    func explicitAlignment(
-        of guide: HorizontalAlignment, in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews,
-        cache _: inout ()
-    ) -> CGFloat? {
-        guard guide == .toolStripEdge else { return nil }
-        let measure = measure(width: bounds.width, subviews)
-        return bounds.midX - (measure.size.width + measure.spare) / 2
     }
 
     func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {

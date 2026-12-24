@@ -148,9 +148,9 @@ const granary = {
   ],
 } as const;
 
-/** An iPad held sideways: the strip leaves the undo pill its place, whether the pill shows or not. */
+/** The undo pill sits directly above the strip, under a rejection. */
 export const PadUndo = () => (
-  <GameScreen tool={{ ...granary, materials: [...granary.materials] }} undo={{ title: "Granary built · $90" }} />
+  <GameScreen tool={{ ...granary, materials: [...granary.materials] }} undo={{ title: "Granary built · $90" }} rejection="Needs a road" />
 );
 
 export const PhoneUndoSideways = () => (
@@ -159,6 +159,6 @@ export const PhoneUndoSideways = () => (
     height={375}
     device="phone"
     tool={{ ...granary, materials: [...granary.materials] }}
-    undo={{ title: "House built · $50" }}
+    undo={{ title: "Granary built · $90" }}
   />
 );

@@ -75,8 +75,8 @@ struct UndoPillContent: View {
     }
 }
 
-/// "House built · $50 [Undo]" above the iPhone's tray, or as much of it as
-/// there is room for. Spec: `platform-shells` / Undo after placing.
+/// "House built · $50 [Undo]" above the tool strip, or as much of it as there
+/// is room for. Spec: `platform-shells` / Undo after placing.
 struct UndoPillView: View {
     let session: GameSession
     var fonts = UndoPillFonts()

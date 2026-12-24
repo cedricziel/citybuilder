@@ -208,25 +208,7 @@
   gap: 8px;
 }
 
-/* The strip and, after it, the undo pill (`StripAndUndoLayout` in CityUI). */
-.cb-game__strip-row {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-/* The pill's place is there before the pill is: 130 to 300px, leaving the strip 364. */
-.cb-game__undo-slot {
-  display: flex;
-  justify-content: flex-end;
-  flex: none;
-  width: clamp(130px, calc(100% - 372px), 300px);
-}
-
 .cb-game__bottom-stack {
-  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
