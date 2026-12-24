@@ -170,7 +170,7 @@ In an island game, when a full citizen house of the player, on an island where t
 - **THEN** no banner is shown
 
 ### Requirement: Sailing steps
-After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it; build a port and the luxury's workshop at home; bring the raw luxury home. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names, at a free site for the port while the port is missing. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
+After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once a ship has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names, at a free site for the port while the port is missing. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
 
 #### Scenario: The steps wait for Show me
 - **WHEN** the house has asked and the player tapped "Not now"
@@ -187,6 +187,10 @@ After "Show me" a "Set sail" card SHALL take the place of the First steps guide,
 #### Scenario: The route meets the last step
 - **WHEN** a route with a ship loads hops on the colony and unloads them at home
 - **THEN** "Bring the hops home" is met
+
+#### Scenario: A loaded game shows what it had done
+- **WHEN** all four steps were done, the route was then deleted, and the game is saved and loaded
+- **THEN** all four steps are met
 
 #### Scenario: A closed card comes back
 - **WHEN** the player closes the card and taps "Show me Kelpwall" in the list

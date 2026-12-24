@@ -8772,6 +8772,42 @@
         }
       }
     },
+    "perf.frames" : {
+      "comment" : "Performance reading: average and longest frame in milliseconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ø %1$@ · max. %2$@ ms"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avg %1$@ · worst %2$@ ms"
+          }
+        }
+      }
+    },
+    "perf.slow" : {
+      "comment" : "Performance reading: frames over 34 ms, then the last simulation tick in milliseconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld über 34 ms · Takt %2$@ ms"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld over 34 ms · tick %2$@ ms"
+          }
+        }
+      }
+    },
     "placement.alreadyBuilt" : {
       "comment" : "%@ is the building.",
       "extractionState" : "manual",
@@ -11738,6 +11774,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Credits"
+          }
+        }
+      }
+    },
+    "settings.performance" : {
+      "comment" : "Settings tab.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leistung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance"
+          }
+        }
+      }
+    },
+    "settings.showPerformance" : {
+      "comment" : "Switch in Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leistung anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show performance"
+          }
+        }
+      }
+    },
+    "settings.showPerformance.note" : {
+      "comment" : "Under the Show performance switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild- und Taktzeiten über der Karte, zum Testen. Die Bilder werden über die letzten 10 Sekunden gezählt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frame and tick times over the map, for testing. Frames are counted over the last 10 seconds."
           }
         }
       }

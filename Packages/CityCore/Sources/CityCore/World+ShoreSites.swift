@@ -10,7 +10,7 @@ public extension World {
     func freeShoreSite(for kind: BuildingKind, on island: IslandID) -> TileCoordinate? {
         guard let bounds = islands.first(where: { $0.id == island })?.bounds else { return nil }
         let map = tileToIslandMap()
-        let steps = roadSteps(fromRingOf: townSpot(on: island, in: map), island: island, tileToIsland: map, wholeIsland: true)
+        let steps = roadSteps(fromRingOf: townSpot(on: island, in: map), island: island, tileToIsland: map, reach: .max)
         let footprint = BuildingCatalog.spec(for: kind).footprint
         var best: (steps: Int, anchor: TileCoordinate)?
         for y in bounds.minY - footprint.height ... bounds.maxY {

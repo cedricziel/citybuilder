@@ -123,6 +123,7 @@ private struct ItemReader {
         switch kind {
         case "Logistics": logistics(id).map { data.logistics.append($0) }
         case "Vehicle": vehicle(id).map { data.vehicles.append($0) }
+        case "IslandStart": islandStart(id).map { data.islandStarts.append($0) }
         case "Order": order(id).map { data.orders.append($0) }
         case "Event": event(id).map { data.events.append($0) }
         case "Campaign": ChapterReader(fields: fields).campaign(id).map { data.campaigns.append($0) }
@@ -282,6 +283,10 @@ private struct ItemReader {
             id: id, haulDistance: distance, haulMinLoad: minLoad, haulMaxWait: maxWait,
             houseStockConsumptions: stock, houseStockMinimum: minimum, origin: fields.origin
         )
+    }
+
+    private func islandStart(_ id: String) -> IslandStart? {
+        fields.amounts("colonyStock").map { IslandStart(id: id, colonyStock: $0, origin: fields.origin) }
     }
 
     private func vehicle(_ id: String) -> Vehicle? {

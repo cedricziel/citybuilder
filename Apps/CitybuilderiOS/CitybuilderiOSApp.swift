@@ -121,7 +121,7 @@ struct CitybuilderiOSApp: App {
     }
 }
 
-/// Tab container hosting `AudioSettingsView` + `CreditsView`. Pushed onto
+/// Tab container hosting `AudioSettingsView`, the performance switch and `CreditsView`. Pushed onto
 /// the iOS HUD's settings sheet — same surface from the title screen too.
 private struct AudioSettingsSheet: View {
     let audio: AudioStack
@@ -140,6 +140,8 @@ private struct AudioSettingsSheet: View {
                     }
                 )
                 .tabItem { Label(GameText.string("settings.audio"), systemImage: "speaker.wave.2") }
+                PerformanceSettingsView()
+                    .tabItem { Label(GameText.string("settings.performance"), systemImage: "gauge.with.dots.needle.67percent") }
                 CreditsView(manifest: audio.manifest)
                     .tabItem { Label(GameText.string("settings.credits"), systemImage: "info.circle") }
             }

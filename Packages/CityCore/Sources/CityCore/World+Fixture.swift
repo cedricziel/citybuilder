@@ -86,14 +86,16 @@ public extension World {
         )
         world.difficulty = difficulty
         world.economy.balance = difficulty.startingBalance
-        let groves = world.seedTownCenters()
+        // Chosen before the town centers, because the home town looks toward it.
+        let colony = layout == .archipelago && islandGame ? world.colonyCandidate() : nil
+        let groves = world.seedTownCenters(colony: colony)
         world.applyTerrainDirectives(directives, groves: groves)
         world.research = initialResearch(for: age)
         world.calendar = CalendarState(startYear: age.startYear, isActive: true)
         world.culture = culture
         world.age = age
         if layout == .archipelago, islandGame {
-            world.startIslandGame()
+            world.startIslandGame(colony: colony)
         }
         if layout == .archipelago, rivals {
             world.seedRivals(count: rivalCount)
@@ -108,15 +110,16 @@ public extension World {
     /// beside it, with the difficulty's starter inventory. Run once at
     /// world-gen, before rivals are seated, so every island gets the
     /// same rule. Spec: `world-terrain` / Fair start sites, Starter grove.
-    /// Returns each town center's starter grove tiles.
+    /// Returns each town center's starter grove tiles. An island game
+    /// passes its `colony`.
     @discardableResult
-    internal mutating func seedTownCenters() -> [EntityID: [TileCoordinate]] {
+    internal mutating func seedTownCenters(colony: Island? = nil) -> [EntityID: [TileCoordinate]] {
         var groves: [EntityID: [TileCoordinate]] = [:]
         let footprint = BuildingCatalog.spec(for: .townCenter).footprint
         let starter = difficulty.starterStock
         let tileToIsland = tileToIslandMap()
         for island in islands {
-            guard let anchor = townCenterSite(on: island, tileToIsland: tileToIsland)?.anchor else { continue }
+            guard let anchor = townCenterSite(on: island, tileToIsland: tileToIsland, colony: colony)?.anchor else { continue }
             let id = EntityID(raw: nextEntityRaw)
             nextEntityRaw &+= 1
             let building = Building(
