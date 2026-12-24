@@ -100,7 +100,7 @@ public struct CityRootView: View {
         .touchPlacementDialogs(session: session)
         .demolishConfirmation(session: session)
         .researchSheet(isPresented: $researchPresented, session: session)
-        .goalsSheets(session: session, goalsPresented: $goalsPresented, onQuitToTitle: pauseMenuConfig?.onQuitToTitle)
+        .goalsSheets(session: session, goalsPresented: $goalsPresented, pauseMenu: pauseMenuConfig)
         .standingsSheet(session: session, isPresented: $standingsPresented)
         .statisticsSheet(session: session)
         .chapterCardSheet(session: session)
