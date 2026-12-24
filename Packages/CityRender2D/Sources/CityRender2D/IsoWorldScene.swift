@@ -372,13 +372,18 @@ public final class IsoWorldScene: SKScene {
         shownBuildingInputs = nil
     }
 
-    /// Brings the terrain caches in line with the snapshot. Returns true when the grid changed, so
-    /// any tile may look different; tiles whose object alone changed join `staleTerrain`.
+    /// Brings the terrain caches and the ground backdrop in line with the snapshot. Returns true when
+    /// the grid changed, so any tile may look different; tiles whose object alone changed join
+    /// `staleTerrain`.
     func refreshTerrainMaps(for snapshot: WorldSnapshot) -> Bool {
         let (width, height, grid) = (snapshot.mapWidth, snapshot.mapHeight, snapshot.terrainGrid)
         var gridChanged = false
-        if transitionMap?.matches(width: width, height: height, grid: grid) != true {
-            transitionMap = TerrainTransitionMap(width: width, height: height, grid: grid)
+        // Transitions and backdrop follow blend classes alone, which trees leave as they are.
+        if transitionMap?.adopt(width: width, height: height, grid: grid) != true {
+            let transitions = TerrainTransitionMap(width: width, height: height, grid: grid)
+            transitionMap = transitions
+            showGroundBackdrop(GroundBackdropMap(width: width, height: height, grid: grid, transitions: transitions))
+            spriteReconcileCounts.groundRebuilds += 1
             gridChanged = true
         }
         if objectMap?.matches(width: width, height: height, grid: grid) == true {
