@@ -16,6 +16,7 @@ import { Inspector, type InspectorProps } from "../Inspector/Inspector";
 import { Coachmark } from "../Coachmark/Coachmark";
 import { PlacementHUD } from "../PlacementHUD/PlacementHUD";
 import { PlacementBar, type PlacementBarProps } from "../PlacementBar/PlacementBar";
+import { DemolishQuestion, type DemolishQuestionProps } from "../DemolishQuestion/DemolishQuestion";
 import { Button } from "../Button/Button";
 import { FirstStepsCard, type FirstStepsCardProps } from "../FirstStepsCard/FirstStepsCard";
 import { AreaCountCapsule, type AreaCountTone } from "../AreaCountCapsule/AreaCountCapsule";
@@ -51,6 +52,8 @@ export interface GameScreenProps {
   tray?: Omit<BuildTrayProps, "orientation">;
   /** The armed tool on the tool strip at the bottom. */
   tool?: ToolStripProps;
+  /** The iPhone's demolish question, in place of the tool strip and thumb bar. Phone only. */
+  question?: DemolishQuestionProps;
   /** The red rejection capsule above the tool strip. */
   rejection?: string;
   /** The parchment announcement; `onResume` makes it hold the game (the deficit hint). */
@@ -105,7 +108,7 @@ const defaultHud: HUDFrameProps = {
  * buttons along the top, the stocks tray and banners under them, the build
  * rail on the left (or the dock along the bottom in portrait) with its
  * drawer, the tool strip and rejection banner at the bottom (on a phone,
- * the placement bar while `placing`), the minimap in a corner, and optional touch overlays or a sheet. Start here for any
+ * the placement bar while `placing`, or the demolish `question`), the minimap in a corner, and optional touch overlays or a sheet. Start here for any
  * gameplay mock.
  */
 export function GameScreen({
@@ -121,6 +124,7 @@ export function GameScreen({
   drawer,
   tray,
   tool,
+  question,
   rejection,
   banner,
   firstSteps,
@@ -136,9 +140,10 @@ export function GameScreen({
   const touch = kind !== "mac";
   const phone = kind === "phone";
   const layout = placement ?? (width > height ? "rail" : "dock");
-  // The bar replaces the rail or dock, the tool strip and a landscape minimap.
-  const bar = phone ? placing?.bar : undefined;
-  const showsMinimap = (minimap ?? !phone) && !(bar && layout === "rail");
+  // The bar and the question replace the rail or dock, the tool strip and a landscape minimap.
+  const asked = phone ? question : undefined;
+  const bar = phone && !asked ? placing?.bar : undefined;
+  const showsMinimap = (minimap ?? !phone) && !((bar || asked) && layout === "rail");
   const mapRows = world?.map ?? defaultIsland;
   const focusY = 0.62;
   const worldProps: Omit<WorldBackdropProps, "width" | "height" | "children"> =
@@ -182,12 +187,12 @@ export function GameScreen({
   ) : (
     <BuildRail placement={layout} active={active} hotkeys={kind === "mac"} />
   );
-  const placementBar =
-    bar && placing ? (
-      <div className="cb-game__place-bar">
-        <PlacementBar {...bar} art={placing.art} reason={(placing.valid ?? true) ? undefined : placing.reason} />
-      </div>
-    ) : null;
+  const replacement = asked ? (
+    <DemolishQuestion {...asked} />
+  ) : bar && placing ? (
+    <PlacementBar {...bar} art={placing.art} reason={(placing.valid ?? true) ? undefined : placing.reason} />
+  ) : null;
+  const placementBar = replacement ? <div className="cb-game__place-bar">{replacement}</div> : null;
   const bottomStack = (
     <div className="cb-game__bottom-stack">
       {rejection ? <RejectionBanner message={rejection} /> : null}
