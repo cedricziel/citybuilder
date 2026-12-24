@@ -11,6 +11,8 @@ public struct GameData: Equatable, Sendable {
     public var logistics: [Logistics] = []
     /// Vehicles in load order.
     public var vehicles: [Vehicle] = []
+    /// What an island game starts with; at most one item declares it.
+    public var islandStarts: [IslandStart] = []
     public var orders: [OrderTemplate] = []
     public var events: [SeasonalEvent] = []
     public var campaigns: [CampaignData] = []
@@ -292,6 +294,14 @@ public struct Vehicle: Equatable, Sendable {
     public var age: String
     /// Units it carries at most.
     public var capacity: Int
+    public var origin: Origin
+}
+
+/// What an island game starts with beyond any other game.
+public struct IslandStart: Equatable, Sendable {
+    public var id: String
+    /// Goods the colony's town center holds on top of the starter stock.
+    public var colonyStock: GoodAmounts
     public var origin: Origin
 }
 

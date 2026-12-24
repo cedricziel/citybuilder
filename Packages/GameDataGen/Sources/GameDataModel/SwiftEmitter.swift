@@ -35,6 +35,7 @@ public enum SwiftEmitter {
             ("OrderTemplate+Generated.swift", types.orderTemplate),
             ("SeasonalEvent+Generated.swift", types.seasonalEvent),
             ("Logistics+Generated.swift", types.logistics + types.vehicle),
+            ("IslandStart+Generated.swift", types.islandStart),
             ("Campaign+Generated.swift", ChapterEmitter(data: data, access: types.access).catalog)
         ]
         guard let namespace else {
@@ -236,6 +237,18 @@ private struct Types {
             property("declineGrace", "Int", all.map { ($0.id, "\($0.declineGrace)") }),
             property("nameKey", "String", all.map { ($0.id, literal(packKey("tier", $0.id, "name"))) })
         ])
+    }
+
+    /// What an island game starts with; empty stock when no pack declares it.
+    var islandStart: String {
+        """
+
+        \(access)enum IslandStartCatalog {
+            /// Goods the colony's town center holds on top of the starter stock.
+            \(access)static let colonyStock: [Good: Int] = \(amounts(data.islandStarts.first?.colonyStock ?? []))
+        }
+
+        """
     }
 
     /// The distribution tunables as constants.
