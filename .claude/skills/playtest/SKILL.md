@@ -117,7 +117,7 @@ Install the app first so the container exists. The title screen then offers Cont
 **Mac.** Desktop input and computer use stay forbidden, so you cannot click the Mac app. You review it from window-only captures of a process you launched:
 
 1. Build `CitybuilderMac` into your own derived-data folder (`CODE_SIGNING_ALLOWED=NO`).
-2. `open -g -n <app> --args -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES <-uiTest… flags>`, then find your PID with `pgrep -f '<scratch>/dd-mac/.*/Citybuilder'`.
+2. `.claude/skills/verify/launch-mac-behind.sh <app> <-uiTest… flags>` launches it in a window behind the owner's apps and prints your PID. It passes `-Citybuilder.macLaunchFullscreen '<false/>'`, because the game ignores `NO` and goes fullscreen, and it quits the app if it comes to the front anyway.
 3. Find your window by that PID and capture only it: `xcrun swift .claude/skills/playtest/mac-window-id.swift <pid>` prints the window number; then `screencapture -x -o -l<windowid> shot.png`.
 4. Reach each state with debug flags. Read the keyboard and pointer handling in `Packages/CityUI/Sources/CityUI` (`MacMapInput*.swift`, `View+Hotkey.swift`, `GameCommands.swift`) for shortcuts, hover and resizing.
 5. `kill <pid>` when done.
