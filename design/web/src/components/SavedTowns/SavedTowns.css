@@ -174,3 +174,34 @@
   color: #fff;
   font-weight: 600;
 }
+
+/* Centred text, stacked buttons; the title wraps a long name. */
+.cb-delete {
+  text-align: center;
+}
+
+.cb-delete .cb-rename__title {
+  padding-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.cb-delete__message {
+  padding: 0 4px;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--cb-secondary-label);
+}
+
+.cb-delete__buttons {
+  flex-direction: column;
+}
+
+.cb-delete__buttons button {
+  flex: none;
+  font-weight: 600;
+}
+
+.cb-delete__buttons .cb-delete__destructive {
+  background: var(--cb-red);
+  color: #fff;
+}

@@ -81,54 +81,14 @@ public protocol SaveStoreFacade: Sendable {
     /// The player's own name for a town, nil for its original one. The save
     /// is left as it is.
     func renameTown(gameID: UUID, to name: String?) throws
+    /// Removes the town and every file kept for it. A game still held can't
+    /// save it back.
+    func deleteTown(gameID: UUID) throws
     /// The details of a town just loaded, taken from `world` if none are
     /// stored, so its save isn't read twice.
     func loadedDetails(gameID: UUID, world: World) -> TownDetails?
     /// The title is on screen, so a game still held from before ends, which saves it.
     @MainActor func endLeftoverGame()
-}
-
-public extension SaveStoreFacade {
-    /// For a shell that holds no game past its views.
-    @MainActor func endLeftoverGame() {}
-
-    /// For a store that names no towns.
-    func newTownID() -> UUID {
-        UUID()
-    }
-
-    /// For a store that names no towns.
-    func renameTown(gameID _: UUID, to _: String?) throws {}
-
-    func loadedDetails(gameID _: UUID, world: World) -> TownDetails? {
-        TownDetails(world: world)
-    }
-
-    /// For a store that records no origins.
-    func noteScenario(_: Scenario, for _: UUID) {}
-
-    /// For a store that keeps no details.
-    func cachedDetails(gameID _: UUID) -> TownDetails? {
-        nil
-    }
-
-    func storedDetails(gameID _: UUID) -> TownDetails? {
-        nil
-    }
-
-    func readTown(gameID: UUID) -> TownReading {
-        (try? load(gameID: gameID)).map { .ready(TownDetails(world: $0)) } ?? .unreadable(nil)
-    }
-
-    /// For a store that keeps no backups.
-    func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
-        try LoadedTown(world: load(gameID: gameID))
-    }
-
-    /// For a store that holds one save.
-    func listSaves() throws -> [SaveSummary] {
-        try mostRecentSave().map { [$0] } ?? []
-    }
 }
 
 /// How settling a save conflict ended. `superseded`: the iCloud copy
@@ -343,6 +303,7 @@ public final class TitleScreenViewModel {
             saveStore: saveStore,
             progress: campaignProgress,
             renamed: { [weak self] in self?.refreshContinueTown() },
+            deleted: { [weak self] in self?.townDeleted() },
             open: { [weak self] gameID in self?.open(gameID: gameID) }
         )
     }

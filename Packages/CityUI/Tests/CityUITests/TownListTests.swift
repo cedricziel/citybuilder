@@ -309,6 +309,26 @@ func continueKeepsANameGivenDuringTheOthersRead() async {
 }
 
 @MainActor
+@Test("Continue takes what was read when the stored details are behind", arguments: [false, true])
+func continueTakesWhatWasRead(numbered: Bool) async {
+    let shelf = NamedShelf()
+    let origin: TownDetails.Origin = numbered ? .scenario(.guildTown) : .freePlay
+    let id = shelf.add(town(origin: origin, created: 20))
+    let other = shelf.add(town(origin: origin, created: 10))
+    (shelf.uncached, shelf.unstored) = ([id], [other])
+    var newer = town(origin: origin, created: 20)
+    newer.year = 1207
+    shelf.readings[id] = .ready(newer)
+    // Renamed during the last read: the other town's when a number is needed.
+    shelf.whileReading = { if $0 == (numbered ? other : id) { try? shelf.renameTown(gameID: id, to: "Home") } }
+    let viewModel = title(shelf)
+
+    await viewModel.loadContinueTown()
+
+    #expect(viewModel.continueTown == "Home · 1207")
+}
+
+@MainActor
 @Test("the backup card names the town")
 func backupCardNamesTheTown() throws {
     let shelf = NamedShelf()
