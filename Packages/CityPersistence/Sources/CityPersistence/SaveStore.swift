@@ -295,15 +295,21 @@ public final class SaveStore: @unchecked Sendable {
         writer.exists(at: url(for: gameID))
     }
 
+    /// Drops every ticket taken so far for `gameID`, so a write that was
+    /// requested before now does nothing.
+    public func retire(gameID: UUID) {
+        fileLock.withLock { written[gameID] = takeTicket() }
+    }
+
+    /// Removes every file of a town. The save goes last, so after a failure
+    /// the town is still listed and can be deleted again.
     public func delete(gameID: UUID) throws {
+        retire(gameID: gameID)
         try fileLock.withLock {
-            let target = url(for: gameID)
-            let backup = backupURL(for: gameID)
-            for extra in [backup, damagedURL(for: gameID), infoURL(for: gameID)] where writer.exists(at: extra) {
-                try? writer.remove(at: extra)
+            let files = [backupURL(for: gameID), damagedURL(for: gameID), infoURL(for: gameID), url(for: gameID)]
+            for file in files where writer.exists(at: file) {
+                try writer.remove(at: file)
             }
-            guard writer.exists(at: target) else { return }
-            try writer.remove(at: target)
         }
     }
 }
