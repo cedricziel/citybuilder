@@ -19,3 +19,8 @@
   background: #1f7a37;
   color: #fff;
 }
+
+.cb-port-button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}

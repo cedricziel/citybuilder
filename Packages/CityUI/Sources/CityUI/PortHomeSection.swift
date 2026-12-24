@@ -24,6 +24,8 @@ struct PortHomeSection: Equatable {
         let title: String
         let detail: String
         let route: RouteID
+        /// Stop was tapped and its order waits, as it does while the game is paused.
+        let isStopping: Bool
         let stopSpoken: String
     }
 
@@ -144,6 +146,7 @@ extension PortHomeSection {
                 ? GameText.string("home.shipEmpty", number)
                 : GameText.string("home.ship", number, aboard.joined(separator: ", ")),
             route: voyage.route,
+            isStopping: world.pendingCommands.contains(.deleteRoute(id: voyage.route)),
             stopSpoken: GameText.string("a11y.homeStop", list(voyage.goods), home)
         )
     }

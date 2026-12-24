@@ -5,17 +5,19 @@ import "./PortButton.css";
 export function PortButton({
   primary,
   label,
+  disabled,
   onClick,
   children,
 }: {
   primary?: boolean;
   /** What a screen reader says, when the visible title is not enough. */
   label?: string;
+  disabled?: boolean;
   onClick?: () => void;
   children: ReactNode;
 }) {
   return (
-    <button type="button" className={`cb-port-button${primary ? " cb-port-button--primary" : ""}`} aria-label={label} onClick={onClick}>
+    <button type="button" className={`cb-port-button${primary ? " cb-port-button--primary" : ""}`} aria-label={label} disabled={disabled} onClick={onClick}>
       {children}
     </button>
   );

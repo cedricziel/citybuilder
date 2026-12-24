@@ -22,7 +22,13 @@ export interface InspectorRecipe {
 
 export interface InspectorPort {
   /** What sails from this port already, with its Stop button. */
-  voyage?: { good: Good; title: string; detail: string };
+  voyage?: {
+    good: Good;
+    title: string;
+    detail: string;
+    /** Stop was tapped and waits for the game to go on: the button is disabled. */
+    stopping?: boolean;
+  };
   /** "Bring home to Ashford", above the first route's button. */
   heading?: string;
   /** What stands in the way: "Ashford needs a port first." */
@@ -165,7 +171,9 @@ export function Inspector({
             <b>{port.voyage.title}</b>
             <span>{port.voyage.detail}</span>
           </div>
-          <PortButton onClick={onStop}>Stop</PortButton>
+          <PortButton disabled={port.voyage.stopping} onClick={onStop}>
+            Stop
+          </PortButton>
         </div>
       ) : null}
       {port?.heading ? <div className="cb-inspector__heading">{port.heading}</div> : null}

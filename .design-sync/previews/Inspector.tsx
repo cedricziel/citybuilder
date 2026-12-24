@@ -115,6 +115,15 @@ export const PortSailing = () => (
   </OnMap>
 );
 
+export const PortStopping = () => (
+  <OnMap h={260}>
+    <Inspector
+      {...port}
+      port={{ voyage: { good: "hops", title: "Hops sail to Ashford", detail: "Ship 1 · 40 hops on board", stopping: true } }}
+    />
+  </OnMap>
+);
+
 export const PortNeedsHomePort = () => (
   <OnMap h={240}>
     <Inspector {...port} port={{ message: "Ashford needs a port first.", showMe: "Show me" }} />

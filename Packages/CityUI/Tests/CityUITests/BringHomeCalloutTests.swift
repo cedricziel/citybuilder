@@ -103,6 +103,19 @@ struct BringHomeCalloutTests {
         #expect(after.main?.title == "Bring hops home")
     }
 
+    @Test("stop stays pressed until its order runs, so a tap shows while paused")
+    func stopWaitsForItsOrder() throws {
+        let town = PortTown()
+        town.store(12, .hops)
+        town.bring(.hops)
+        let voyage = try #require(town.open()?.voyage)
+        #expect(!voyage.isStopping)
+        town.session.stopHomeRoute(voyage.route)
+        #expect(town.session.portHomeSection?.voyage?.isStopping == true)
+        town.session.step()
+        #expect(town.session.portHomeSection?.voyage == nil)
+    }
+
     @Test("scenario: more goods join the ship")
     func joins() throws {
         let town = PortTown()

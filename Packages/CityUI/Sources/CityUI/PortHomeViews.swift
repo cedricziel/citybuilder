@@ -50,6 +50,7 @@ struct PortHomeSectionView: View {
             Button(GameText.string("home.stop")) { onStop(voyage.route) }
                 .buttonStyle(PortButtonStyle(isPrimary: false))
                 .accessibilityLabel(voyage.stopSpoken)
+                .disabled(voyage.isStopping)
         }
         .padding(.leading, 8)
         .padding(.trailing, 6)
