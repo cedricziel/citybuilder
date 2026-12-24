@@ -67,10 +67,6 @@ public struct HUDLayout: Equatable, Sendable {
         idiom == .mac
     }
 
-    public var showsDate: Bool {
-        !isPhone
-    }
-
     /// The orders entry is a round button with the offer dot where the top
     /// bar has no room for its word: on a phone, and on Apple TV (#305).
     public var showsRoundOrdersEntry: Bool {
@@ -108,7 +104,8 @@ public struct HUDLayout: Equatable, Sendable {
     /// On Apple TV the extra height leaves room for the focus highlight.
     public var controlHeight: CGFloat {
         switch idiom {
-        case .phone, .pad: 50
+        case .phone: 44
+        case .pad: 50
         case .mac: 40
         case .tv: 66
         }

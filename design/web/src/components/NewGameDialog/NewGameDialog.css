@@ -59,7 +59,13 @@
   font-size: 17px;
 }
 
+/* Start stays on screen: on a short sheet only the form scrolls under it. */
 .cb-newgame__actions {
+  position: sticky;
+  bottom: 0;
+  margin: -12px 0;
+  padding: 12px 0;
+  background: var(--cb-bg-elevated);
   display: flex;
   justify-content: space-between;
   align-items: center;

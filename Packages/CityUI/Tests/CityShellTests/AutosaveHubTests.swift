@@ -158,7 +158,7 @@ struct AutosaveHubTests {
         #expect(try app.savedTick(town.gameID) == 3)
     }
 
-    @Test("a game left behind by a closed window is saved before Continue reads it")
+    @Test("scenario: closing the window")
     func reopenedWindow() throws {
         let app = App(directory)
         let first = app.title()
@@ -196,6 +196,25 @@ struct AutosaveHubTests {
         #expect(title.committedSession == nil)
         try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: target.path)
         #expect(try app.bytes(gameID) == bytes)
+    }
+
+    @Test("Continue on a damaged save opens the backup with its card, and the next save keeps the damaged file")
+    func damagedSaveIsReported() throws {
+        let app = App(directory)
+        let gameID = UUID()
+        try app.store.autosave(world(atTick: 1), gameID: gameID)
+        try app.store.autosave(world(atTick: 5), gameID: gameID)
+        let damage = Data("not json".utf8)
+        try damage.write(to: app.store.url(for: gameID))
+
+        let title = app.title()
+        title.continueRequested()
+        let town = try #require(title.committedSession)
+        #expect(town.banner?.title == "Loaded an earlier save")
+        app.hub.appLeftForeground()
+
+        #expect(try app.savedTick(gameID) == 1)
+        #expect(try Data(contentsOf: app.store.damagedURL(for: gameID)) == damage)
     }
 
     @Test("the app saves on going to the background, not on turning inactive or active")
@@ -295,6 +314,23 @@ struct FailedAutosaveTests {
         app.hub.appLeftForeground()
         town.step()
         return town.banner
+    }
+
+    @Test("a failed save by hand says whether the town has an earlier save", arguments: [true, false])
+    func failedSaveByHand(savedBefore: Bool) throws {
+        let app = App(directory)
+        let town = try newGame(app.title(), seed: 0)
+        play(town, ticks: 30)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        if savedBefore {
+            try app.hub.save(town)
+        }
+        try setPermissions(0o500)
+        defer { try? setPermissions(0o755) }
+
+        let failure = #expect(throws: SaveFailure.self) { try app.hub.save(town) }
+
+        #expect(failure?.townIsSaved == savedBefore)
     }
 
     @Test("after a save that works, the next failed autosave is announced again", arguments: [true, false])

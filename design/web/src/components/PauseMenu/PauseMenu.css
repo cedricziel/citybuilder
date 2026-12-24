@@ -52,3 +52,29 @@
   line-height: 16px;
   color: var(--cb-secondary-label);
 }
+
+/* The system's confirmation, over the menu. */
+.cb-pause__confirm {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  right: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 14px 14px;
+  border-radius: 26px;
+  background: var(--cb-bg-elevated);
+  box-shadow: var(--cb-shadow);
+  text-align: center;
+}
+
+.cb-pause__confirm-title {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.cb-pause__confirm .cb-pause__row {
+  justify-content: center;
+}

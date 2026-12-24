@@ -71,6 +71,6 @@ struct StringTableTests {
     @Test("the shipped catalog is in the bundle as JSON")
     func shippedCatalog() {
         #expect(GameText.string("pause.resume", in: .de) == "Weiter")
-        #expect(GameText.string("pause.saveFailed", "voll", in: .de) == "Speichern fehlgeschlagen: voll")
+        #expect(GameText.string("pause.autosaved", "jetzt", in: .de) == "Automatisch gespeichert: jetzt")
     }
 }

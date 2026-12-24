@@ -114,10 +114,31 @@ func scenarioSaveGameSurfacesSuccessOrFailureInline() {
     )
     viewModel.invoke(.saveGame)
     #expect(viewModel.statusMessage == "Saved")
+    #expect(viewModel.statusDuration == 2)
     fail = true
     viewModel.invoke(.saveGame)
     let message = viewModel.statusMessage ?? ""
     #expect(message.hasPrefix("Couldn't save"))
+}
+
+@MainActor
+@Test("a failed save by hand says so plainly, for as long as a banner")
+func failedSaveByHandSaysSoPlainly() {
+    var townIsSaved = true
+    let underlying = CocoaError(.fileWriteNoPermission, userInfo: [NSFilePathErrorKey: "/private/var/town.json"])
+    let viewModel = PauseMenuViewModel(
+        session: GameSession(), platform: .mac,
+        onSaveGame: { throw SaveFailure(townIsSaved: townIsSaved, underlying: underlying) },
+        onSettings: {}, onQuitToTitle: {}, onQuit: {}
+    )
+
+    viewModel.invoke(.saveGame)
+    #expect(viewModel.statusMessage == "Couldn't save. Your last save is safe.")
+    #expect(viewModel.statusDuration == TimeInterval(GameSession.bannerTicks) / 10)
+
+    townIsSaved = false
+    viewModel.confirmQuit(saving: true)
+    #expect(viewModel.statusMessage == "Couldn't save. This town isn't saved yet.")
 }
 
 @MainActor

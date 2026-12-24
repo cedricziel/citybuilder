@@ -160,7 +160,6 @@ public final class GameSession {
         didSet { if isPaused { refreshUndoPill() } }
     }
 
-    /// The placement that can still be taken back (`GameSession+Undo.swift`).
     var undoPill: UndoPill?
     @ObservationIgnored var undoClock = UndoClock()
 
@@ -193,7 +192,10 @@ public final class GameSession {
         self.audioEventConsumer = audioEventConsumer
         self.audioSnapshotConsumer = audioSnapshotConsumer
         routeList.commandSink = { [weak self] in self?.enqueue($0) }
-        minimap.apply(world.snapshot())
+        let snapshot = world.snapshot()
+        // The deficit hint holds the first step, so the status bar fills now.
+        hud.apply(snapshot)
+        minimap.apply(snapshot)
         minimap.camera = world.camera
         // A save in the red emits no warning on load (`deficit-hint` D2).
         if world.economy.balance < 0, !world.economy.gameOver {
@@ -221,6 +223,9 @@ public final class GameSession {
     /// The deficit hint while it shows; the simulation waits for the
     /// player to dismiss it (`deficit-hint` D1).
     public internal(set) var deficitHint: SessionBanner?
+    /// Says the town was read from its backup, while the game waits for the
+    /// player to read it. It shows before the deficit hint.
+    public internal(set) var backupCard: SessionBanner?
     /// The player hid the first-hour guide, or met every step, this
     /// session (`first-hour-guidance` D2).
     var isFirstStepsDismissed = false
@@ -326,8 +331,8 @@ public final class GameSession {
     /// a pause the game makes itself. Spec: `platform-shells` / Interface
     /// actions make a sound.
     public func togglePause() {
-        if deficitHint != nil {
-            dismissDeficitHint()
+        if holdsForCard {
+            dismissHeldCard()
         } else {
             isPaused.toggle()
         }

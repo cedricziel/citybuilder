@@ -37,6 +37,7 @@ items:
   - kind: Building
     id: tea-garden
     <<: *garden
+    climate: tropical
     culture: east-asian
     recipe: { outputs: { tea-leaves: 1 }, cycleTicks: 40 }
 

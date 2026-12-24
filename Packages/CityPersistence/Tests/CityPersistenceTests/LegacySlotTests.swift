@@ -27,7 +27,7 @@ private func backdate(_ url: URL) throws {
     try FileManager.default.setAttributes([.modificationDate: oldDate], ofItemAtPath: url.path)
 }
 
-@Test("the legacy save moves to its own ID byte for byte and keeps its date")
+@Test("scenario: the old save is moved unchanged")
 func legacySaveMovesUnchanged() throws {
     let store = tempStore()
     let legacy = store.url(for: SaveStore.legacyGameID)
@@ -88,7 +88,7 @@ func legacySaveThatCannotBeRenamedStays() throws {
     #expect(try store.load(gameID: SaveStore.legacyGameID) == world)
 }
 
-@Test("after a downgrade writes the legacy slot again, both towns survive the next update")
+@Test("scenario: returning to an older build loses nothing")
 func bothTownsSurviveADowngrade() throws {
     let store = tempStore()
     let first = town(seed: 1), second = town(seed: 2)

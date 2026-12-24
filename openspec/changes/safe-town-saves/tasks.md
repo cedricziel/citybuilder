@@ -25,13 +25,13 @@ Scope and tests are in [`release-slice.md`](release-slice.md), "PR B". Never mer
 
 ## 3. M3 — Tell the player (about 350 lines)
 
-- [ ] 3.1 Tests-first: "Loading a backup is reported" and "A failed save on quitting is shown"; add the `scenario:` names that M1 and M2 left out; confirm red
-- [ ] 3.2 Add the backup banner and the failed-save question to the canvas, and get them approved
-- [ ] 3.3 `SaveStore.load` returns the world and its source (D4); keep the damaged file
-- [ ] 3.4 Show the banner after opening from Continue or Your Towns; English and German
-- [ ] 3.5 Quit to Title asks when its save fails (D5), in all three shells
-- [ ] 3.6 `design/web`: the banner and the question in `PauseMenu`
-- [ ] 3.7 Refactor under a green bar
+- [x] 3.1 Tests-first: "Loading a backup is reported" and "A failed save on quitting is shown"; add the `scenario:` names that M1 and M2 left out; confirm red
+- [x] 3.2 Add the backup banner and the failed-save question to the canvas, and get them approved
+- [x] 3.3 `SaveStore.load` returns the world and its source (D4); keep the damaged file
+- [x] 3.4 Show the banner after opening from Continue or Your Towns; English and German
+- [x] 3.5 Quit to Title asks when its save fails (D5), in all three shells (shipped with M2)
+- [x] 3.6 `design/web`: the banner and the question in `PauseMenu`
+- [x] 3.7 Refactor under a green bar
 - [ ] 3.8 Verify `make test-scenarios` is clean for this milestone's scenarios
 
 ## 4. M4 — Names and scenarios (two PRs, about 400 lines each)

@@ -65,20 +65,16 @@ struct StandingsPanelView: View {
 }
 
 extension CityRootView {
-    @ViewBuilder
     var standingsButton: some View {
-        if StandingsPanelModel.isAvailable(in: session.world) {
-            Button {
-                standingsPresented = true
-            } label: {
-                Image(systemName: "trophy.fill")
-                    .hudIconFont()
-                    .padding(8)
-                    .background(.thinMaterial, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(GameText.string("standings.title"))
+        Button {
+            standingsPresented = true
+        } label: {
+            Image(systemName: "trophy.fill")
+                .hudIconFont()
+                .hudRoundButtonFace()
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(GameText.string("standings.title"))
     }
 }
 

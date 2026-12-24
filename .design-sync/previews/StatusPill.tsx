@@ -32,6 +32,6 @@ export const Mac = () => (
 
 export const Phone = () => (
   <OnMap>
-    <StatusPill device="phone" money="$1,250" population="84" island="Greenhold" />
+    <StatusPill device="phone" date="Spring 1203" money="$1,250" population="84" island="Greenhold" />
   </OnMap>
 );
