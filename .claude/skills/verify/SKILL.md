@@ -34,6 +34,7 @@ xcodebuild -project Citybuilder.xcodeproj -scheme CitybuilderMac \
   - Locked buildings show a lock and are rejected with "Needs <Tech> research".
 - **Camera:** Pinch with two fingers (`touch2_path`) to zoom out and read the whole island.
 - **Touch (iOS):** A tap that moves under 10 pt still places, inspects and demolishes. With road armed, rest 0.6 s and then swipe: the whole road, no tile menu. A swipe under Inspect pans without a jump. Long-press opens the menu under Inspect only.
+- **Placement bar (iPhone only):** Arm a building and tap a tile: a bar with cancel and check replaces the build controls; iPad, Mac and Apple TV keep the floating buttons. Check a refused site (reason on top of the bar), a tap on the bottom edge (the map pans above the bar) and a double tap on the check (the second one does nothing). `-uiTestPlace` starts a launch with a ghost already pending.
 - **Pause:** The pause button opens the menu. Tap Save Game ("Saved" appears), then Quit to Title. The title screen should now offer Continue, which restores money, buildings, and camera.
 
 ## In-game shots without input (Mac app)
@@ -53,7 +54,7 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 | `-uiTestSeedArchipelago` | A new archipelago game, the largest map (seed 0), for performance shots.                                                                                   |
 | `-uiTestOpenStocks`      | Opens the stocks tray under the status pill, for shots of the goods icons.                                                                                 |
 | `-uiTestShowStats`       | Shows the frame rate and the node and draw counts in the corner of the map.                                                                                |
-| `-uiTestFirstSteps`      | Keeps the first-hour guide ("First steps" card), which every other `-uiTest…` launch starts with dismissed.                                                  |
+| `-uiTestFirstSteps`      | Keeps the first-hour guide ("First steps" card), which every other `-uiTest…` launch starts with dismissed.                                                |
 | `-uiTestStartGame`       | Skips the title and starts the game at once, from the seed above (or a regular new game).                                                                  |
 | `-uiTestCamera x,y,zoom` | Puts the seeded game's camera on tile (x, y) at that zoom (0.25 to 4).                                                                                     |
 
@@ -104,6 +105,7 @@ The tvOS simulator runtime is a separate download of several GB. Check `xcrun si
    - `-uiTestSeedPort` (Debug only) starts a Renaissance game with a player port under the camera, for the Routes and manifest-editor walks.
    - The test class is `@MainActor` and has no `setUp`, because Swift 6 isolation rejects an override there.
    - With an older Xcode that still has Simulator.app, choose I/O > Show Apple TV Remote, or use the keyboard with the simulator window focused (arrow keys move, Return selects, Escape is Back, Space is Play/Pause).
+
 6. Saves live in Caches on Apple TV: `xcrun simctl get_app_container <UDID> com.cedricziel.citybuilder data` then `Library/Caches/Citybuilder/saves/`.
 
 ## Gotchas
