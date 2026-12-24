@@ -14,7 +14,6 @@ public struct CityRootView: View {
     @State var researchPresented: Bool = false
     @State var goalsPresented: Bool = false
     @State var standingsPresented: Bool = false
-    @State var routesPresented: Bool = false
     @State var pauseMenuViewModel: PauseMenuViewModel?
     @AppStorage var showsMinimap: Bool
     let settingsContent: (() -> AnyView)?
@@ -100,7 +99,7 @@ public struct CityRootView: View {
         .standingsSheet(session: session, isPresented: $standingsPresented)
         .statisticsSheet(session: session)
         .chapterCardSheet(session: session)
-        .routesSheet(session: session, isPresented: $routesPresented)
+        .routesSheet(session: session, isPresented: routesBinding)
         .settingsSheet(isPresented: settingsBinding(whilePaused: false), content: settingsContent)
         .sheet(
             isPresented: isPausedBinding,
@@ -115,7 +114,7 @@ public struct CityRootView: View {
     }
 
     var isAnySheetPresented: Bool {
-        settingsPresented || researchPresented || goalsPresented || standingsPresented || routesPresented
+        settingsPresented || researchPresented || goalsPresented || standingsPresented || session.isRoutesPresented
             || session.isStatisticsPresented || session.isPaused || session.isWinSheetPresented || session.chapterCard != nil
     }
 }
