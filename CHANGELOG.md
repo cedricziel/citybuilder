@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.19](https://github.com/cedricziel/citybuilder/compare/v0.2.18...v0.2.19) (2026-12-24)
+
+
+### Features
+
+* **cityui:** ask about the luxury and thank the ship ([cf2021c](https://github.com/cedricziel/citybuilder/commit/cf2021c9680b7bff94948de2f72655fbcd48c4a0))
+
+
+### Bug Fixes
+
+* **cityui:** fold the Mac's menus into More in a narrow window ([ffcafc2](https://github.com/cedricziel/citybuilder/commit/ffcafc27d1108718a6022e2474f143b7f21cc584))
+* **cityui:** keep name and price whole on the tool strip ([0641f58](https://github.com/cedricziel/citybuilder/commit/0641f582ec56743ba7b902fe10629d676859e9a1))
+* **cityui:** put the undo button above the tool strip everywhere ([10c5254](https://github.com/cedricziel/citybuilder/commit/10c5254422580137cb813bf960d9890afd6f69fa))
+* **saves:** give a town with no stored name its default name ([d158389](https://github.com/cedricziel/citybuilder/commit/d158389e7ea58924c3059b2fd1e865742436eb0b))
+
 ## [0.2.18](https://github.com/cedricziel/citybuilder/compare/v0.2.17...v0.2.18) (2026-12-24)
 
 
