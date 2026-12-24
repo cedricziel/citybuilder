@@ -1,30 +1,96 @@
-import CityCore
+import QuartzCore
 import SwiftUI
 
-/// Per-tick performance overlay. Reads World.TickMetrics from the most
-/// recent tick and shows wall-clock duration. Hidden unless the session
-/// flips `showsPerfOverlay`. Per spec rendering-2_5d M11 instrumentation
-/// task 11.1.
-public struct PerfOverlayView: View {
-    public let lastTickNanos: UInt64?
-    public let tickCount: UInt64
+/// Whether the player shows the performance reading, kept in user defaults. Off until switched on.
+enum PerformancePreference {
+    static let defaultsKey = "Citybuilder.showsPerformance"
+}
 
-    public init(lastTickNanos: UInt64?, tickCount: UInt64) {
-        self.lastTickNanos = lastTickNanos
-        self.tickCount = tickCount
-    }
+/// The switch for the performance reading, a testing aid, as its own Settings tab.
+public struct PerformanceSettingsView: View {
+    @AppStorage(PerformancePreference.defaultsKey) private var showsPerformance = false
+
+    public init() {}
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: "tick \(tickCount)").font(.caption2.monospaced())
-            if let nanos = lastTickNanos {
-                let ms = Double(nanos) / 1_000_000
-                Text(String(format: "%.2f ms/tick", ms))
-                    .font(.caption2.monospaced())
-                    .foregroundStyle(ms < 5.0 ? .green : .red)
+        Form {
+            Section {
+                Toggle(GameText.string("settings.showPerformance"), isOn: $showsPerformance)
+            } footer: {
+                Text(GameText.string("settings.showPerformance.note"))
             }
         }
-        .padding(6)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6))
     }
+}
+
+/// Frame and tick times over the map while the switch is on. It takes no touches, so it never
+/// covers a control.
+struct PerfOverlayView: View {
+    let session: GameSession
+    @AppStorage(PerformancePreference.defaultsKey) private var showsPerformance = false
+
+    var body: some View {
+        if showsPerformance {
+            Reading(session: session)
+                .hudChromeTypeSize()
+                .allowsHitTesting(false)
+        }
+    }
+
+    /// Counts frames only while it is on screen.
+    private struct Reading: View {
+        let session: GameSession
+        @State private var meter = FrameMeter()
+        @Environment(\.scenePhase) private var scenePhase
+
+        var body: some View {
+            // Twice a second is enough to read, and costs next to nothing itself.
+            TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(meter.times.lines(tickNanos: session.lastTickNanos), id: \.self) { line in
+                        Text(verbatim: line)
+                    }
+                }
+                .font(.caption2.monospacedDigit())
+                .hudOneLine()
+                .padding(6)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 6))
+            }
+            .onAppear { meter.start() }
+            .onDisappear { meter.stop() }
+            .onChange(of: scenePhase) { meter.times.restart() }
+        }
+    }
+}
+
+/// Feeds `FrameTimes` from the display's refresh on the main thread, where a slow frame shows as a
+/// late call. The Mac has no switch for the reading, so it counts nothing there.
+@MainActor
+private final class FrameMeter: NSObject {
+    var times = FrameTimes()
+
+    #if os(macOS)
+    func start() {}
+    func stop() {}
+    #else
+    private var link: CADisplayLink?
+
+    func start() {
+        stop()
+        times.restart()
+        let link = CADisplayLink(target: self, selector: #selector(refreshed))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    /// The link holds its target, so this also lets the meter go.
+    func stop() {
+        link?.invalidate()
+        link = nil
+    }
+
+    @objc private func refreshed(_ link: CADisplayLink) {
+        times.note(frameAt: link.timestamp)
+    }
+    #endif
 }

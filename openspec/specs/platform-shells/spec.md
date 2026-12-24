@@ -660,6 +660,14 @@ The speed control SHALL offer 1×, 2× and 3× game speed next to the pause butt
 - **WHEN** the game is paused and the player chooses 3×
 - **THEN** the speed is 3× and the game is no longer paused
 
+### Requirement: Performance reading
+
+On iOS, Settings SHALL offer a "Show performance" switch, off by default. While it is on, the HUD SHALL show the average and longest time between frames and the number of frames over 34 ms, all over the last 10 seconds, and the last tick's time. The reading MUST take no touches.
+
+#### Scenario: The reading covers the last ten seconds
+- **WHEN** a 500 ms frame was drawn more than 10 seconds ago and every frame since took 10 ms
+- **THEN** the longest frame reads 10 ms and no frame counts as over 34 ms
+
 ### Requirement: Build categories, rail and drawers
 
 The build controls SHALL offer three categories, Town, Gather and Craft, followed by Road and Demolish. Every player-buildable kind except the road MUST belong to exactly one category. Tapping a category SHALL open its drawer, which lists the category's visible kinds with their sprite, name, cost and lock state; tapping the open category again SHALL close it. Picking a kind in the drawer SHALL arm that tool and close the drawer. A locked kind MUST be shown dimmed with a lock and MUST NOT arm. Arming any build or demolish tool SHALL clear the selection. Opening a sheet SHALL close the drawer. With no drawer open, the category of the armed kind SHALL be highlighted. On the Mac the keys 1, 2 and 3 SHALL open the Town, Gather and Craft drawers, R SHALL arm the road and X SHALL arm demolish.

@@ -135,6 +135,8 @@ public final class GameSession {
     @ObservationIgnored var takenSnapshot: WorldSnapshot?
     /// Snapshots taken of the world, which tests count.
     @ObservationIgnored private(set) var snapshotsTaken = 0
+    /// What the last tick cost, for the performance reading.
+    @ObservationIgnored var lastTickNanos: UInt64?
     /// `instanceID` tells views apart and is never reused. `gameID` names the save: new until a save is opened.
     public let instanceID = UUID()
     public internal(set) var gameID = UUID()
@@ -272,49 +274,6 @@ public final class GameSession {
     public var ordersReplaceInspector = false
     /// The Statistics sheet's open tab, kept between openings.
     public var statisticsTab: StatisticsModel.Tab = .goods
-
-    /// Advance the simulation one tick, then show and sound it. Reachable
-    /// from tests. While `isPaused == true` the call is a no-op so the world,
-    /// snapshot, and audio events stay frozen.
-    public func step() {
-        advance(ticks: 1)
-    }
-
-    /// One firing of the 10 Hz timer: `speed` ticks.
-    public func timerFired() {
-        advance(ticks: speed.rawValue)
-    }
-
-    /// Runs up to `ticks` ticks, then refreshes the HUD from one snapshot of
-    /// the last and drains their events into the `audioEventConsumer`. No
-    /// frame can draw between the ticks, so none needs a snapshot of its own.
-    private func advance(ticks: Int) {
-        var events: [WorldEvent] = []
-        var ticked = false
-        for _ in 0 ..< ticks {
-            guard !isPaused, deficitHint == nil, chapterCard == nil else { break }
-            let result = world.tick()
-            noteBannerEvents(in: result.events)
-            events += result.events
-            ticked = true
-        }
-        guard ticked else { return }
-        refreshFirstSteps()
-        noteIdleGoods()
-        let snapshot = snapshot
-        noteDistantHouses(in: snapshot)
-        noteBuildingProblems(in: snapshot)
-        hud.apply(snapshot)
-        routeList.snapshot = snapshot
-        routeAuthoring?.snapshot = snapshot
-        minimap.apply(snapshot)
-        // Push the snapshot to audio before the matching events so the
-        // coordinator's primaryEntityID → tile resolution sees these ticks'
-        // building positions, not the prior ones'.
-        audioSnapshotConsumer?(snapshot)
-        audioEventConsumer?(events)
-        notifyAutosaveHooks(after: events)
-    }
 
     /// The build tool currently armed for placement / demolition. When `.inspect`,
     /// taps select the tile for the inspector. When `.place` or `.demolish`,
