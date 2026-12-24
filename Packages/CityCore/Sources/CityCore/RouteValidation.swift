@@ -53,7 +53,8 @@ public extension World {
         shipTargetPosition(for: waypoint)
     }
 
-    private func segmentCrossesLand(from start: Fixed2D, to end: Fixed2D) -> Bool {
+    /// Samples every quarter tile, so a corner that a leg cuts counts.
+    internal func segmentCrossesLand(from start: Fixed2D, to end: Fixed2D) -> Bool {
         // Sample at 0.25-tile increments along the segment. Total
         // sample count = ceil(length / 0.25); length computed in
         // Fixed via Fixed2D.distance.
