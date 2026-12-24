@@ -129,14 +129,29 @@ public extension GameSession {
         return Tech.unlocking(kind)
     }
 
-    /// A drawer tile's caption: its cost, or why it is locked. Spec:
-    /// `platform-shells` / Locked palette entries.
+    /// The island a garden grows on, when it cannot grow on the one in view.
+    /// Spec: `platform-shells` / A garden names the island it grows on.
+    func islandElsewhere(for kind: BuildingKind) -> String? {
+        guard world.isIslandGame, let climate = kind.climate, !isLocked(kind) else { return nil }
+        let map = world.tileToIslandMap()
+        guard let view = world.islandID(for: kind, at: world.camera.centerTile(), tileToIsland: map),
+              let island = world.islands.first(where: { $0.id == view }), island.climate != climate,
+              let elsewhere = world.island(toGrow: kind, from: view)
+        else { return nil }
+        return GameText.townName(elsewhere.name)
+    }
+
+    /// A drawer tile's caption: its cost, why it is locked, or where its
+    /// garden grows. Spec: `platform-shells` / Locked palette entries.
     func drawerCaption(for kind: BuildingKind) -> String {
         if world.chapterRules.closedBuildings.contains(kind) {
             return PlacementRejectionText.message(for: .closed)
         }
         if let tech = lockingTech(for: kind) {
             return GameText.string("placement.needsMore", tech.displayName)
+        }
+        if let island = islandElsewhere(for: kind) {
+            return GameText.string("placement.onIsland", island)
         }
         return "$\(BuildingCatalog.spec(for: kind).cost)"
     }

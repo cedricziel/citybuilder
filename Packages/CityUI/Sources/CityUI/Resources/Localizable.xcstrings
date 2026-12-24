@@ -7638,24 +7638,6 @@
         }
       }
     },
-    "newGame.layout" : {
-      "comment" : "Map layout picker label.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inselwelt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Layout"
-          }
-        }
-      }
-    },
     "newGame.mode" : {
       "comment" : "Sandbox or scenario picker.",
       "extractionState" : "manual",
@@ -7724,6 +7706,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sandbox"
+          }
+        }
+      }
+    },
+    "newGame.layout" : {
+      "comment" : "Map layout picker label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inselwelt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Layout"
           }
         }
       }
@@ -9056,6 +9056,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tile occupied"
+          }
+        }
+      }
+    },
+    "placement.onIsland" : {
+      "comment" : "Garden tile in place of the price; %@ is the island it grows on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On %@"
+          }
+        }
+      }
+    },
+    "placement.onIsland.spoken" : {
+      "comment" : "VoiceOver of that tile, after the name; %@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on %@"
           }
         }
       }
