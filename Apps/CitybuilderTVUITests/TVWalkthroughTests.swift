@@ -16,6 +16,21 @@ final class TVWalkthroughTests: XCTestCase {
         XCTAssertTrue(app.buttons["title.newGame"].hasFocus, "New Game should hold the initial focus")
     }
 
+    func testKeptTwiceBannerTakesFocusAndHandsItToContinue() {
+        app.launchArguments = ["-uiTestResetSaves", "-uiTestKeptTwice"]
+        app.launch()
+        let ok = app.buttons["OK"]
+        XCTAssertTrue(ok.waitForExistence(timeout: 10), "the banner should say a town is kept twice")
+        waitForFocus(ok)
+        snapshot("title-kept-twice")
+        // A press at once could have been meant for Continue, and leaves the banner up.
+        sleep(1)
+        remote.press(.select)
+        XCTAssertTrue(waitUntilGone(ok), "OK should close the banner")
+        waitForFocus(app.buttons["title.continue"])
+        snapshot("title-kept-twice-closed")
+    }
+
     func testNewGameDialogFocusesStartAndBackCancels() {
         launch()
         remote.press(.select)

@@ -11,6 +11,8 @@ struct CitybuilderTVApp: App {
     private let audio: AudioStack
     private let saveStore: SaveStore
     private let saveSync: TVSaveSync
+    /// What a Debug launch puts into its iCloud before the first sync.
+    private let seedCloud: @Sendable () async -> Void
     private let autosave: AutosaveHub
     private let campaignProgress = CampaignProgressStore.make()
     @Environment(\.scenePhase) private var scenePhase
@@ -19,8 +21,9 @@ struct CitybuilderTVApp: App {
         Language.adoptAtLaunch()
         let saveStore = SaveStore(baseDirectory: Self.uiTestSaveDirectory)
         self.saveStore = saveStore
-        let saveSync = Self.makeSaveSync(store: saveStore)
+        let (saveSync, seedCloud) = Self.makeSaveSync(store: saveStore)
         self.saveSync = saveSync
+        self.seedCloud = seedCloud
         // Autosave stays off on Apple TV until its iCloud sync is ready for it.
         autosave = AutosaveHub(
             store: saveStore, isEnabled: false,
@@ -76,19 +79,20 @@ struct CitybuilderTVApp: App {
         #endif
     }
 
-    private static func makeSaveSync(store: SaveStore) -> TVSaveSync {
+    private static func makeSaveSync(store: SaveStore) -> (TVSaveSync, seed: @Sendable () async -> Void) {
         #if DEBUG
-        if UITestSeed.isActive(fromArguments: ProcessInfo.processInfo.arguments) {
+        let arguments = ProcessInfo.processInfo.arguments
+        if UITestSeed.isActive(fromArguments: arguments) {
             let suite = "citybuilder.uiTests"
             try? FileManager.default.removeItem(at: store.baseDirectory)
             UserDefaults().removePersistentDomain(forName: suite)
-            return TVSaveSync(
-                store: store, client: InMemoryCloudKitClient(accountAvailable: false),
-                deviceID: "Apple TV", defaultsSuite: suite
-            )
+            let keptTwice = arguments.contains(KeptTwiceSeed.flag)
+            let iCloud = InMemoryCloudKitClient(accountAvailable: keptTwice)
+            let sync = TVSaveSync(store: store, client: iCloud, deviceID: "Apple TV", defaultsSuite: suite)
+            return (sync, seed: { if keptTwice { await KeptTwiceSeed.run(store: store, sync: sync, iCloud: iCloud) } })
         }
         #endif
-        return TVSaveSync(store: store, client: CloudKitDatabaseClient(), deviceID: "Apple TV")
+        return (TVSaveSync(store: store, client: CloudKitDatabaseClient(), deviceID: "Apple TV"), seed: {})
     }
 
     /// Debug builds start a new game from a `UITestSeed` world when launched with its flag
@@ -127,8 +131,9 @@ struct CitybuilderTVApp: App {
                 },
                 pauseMenuFactory: { [autosave] session in autosave.pauseMenu(.tvOS, for: session) },
                 cloudSync: TitleScreenCloudSync(
-                    restoreSaves: { [saveSync] in
-                        await saveSync.launch().keptTwice.map { TownKeptTwice(original: $0.original, copy: $0.copy) }
+                    restoreSaves: { [saveSync, seedCloud] in
+                        await seedCloud()
+                        return await saveSync.launch().keptTwice.map { TownKeptTwice(original: $0.original, copy: $0.copy) }
                     },
                     isAccountAvailable: { [saveSync] in await saveSync.isAccountAvailable() }
                 ),
