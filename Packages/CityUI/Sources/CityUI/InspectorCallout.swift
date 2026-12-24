@@ -27,6 +27,10 @@ public enum InspectorCalloutLayout {
     /// Tiles around a selected road whose buildings the callout leaves visible: it would otherwise
     /// sit on the farm the road leads to.
     static let neighbourReach = 3
+    /// The least height a callout keeps its footer and a line of text in.
+    static let minHeight: CGFloat = 96
+    /// Under this height the header scrolls with the details, so Demolish stays on screen.
+    static let unscrolledHeight: CGFloat = 260
     static let spacing: CGFloat = 6
     static let padding = CGSize(width: 12, height: 10)
 
@@ -122,11 +126,12 @@ public enum InspectorCalloutLayout {
     /// The safe area minus the pill row, rail and dock, the minimap's band
     /// while it shows, the first-steps card's column (or, collapsed, its
     /// capsule's band) while it shows, and the band of the date and event
-    /// chips under the pill, `leadingChipsHeight` tall. Spec: `platform-shells` /
-    /// Minimap layout, First-hour guide.
+    /// chips under the pill, `leadingChipsHeight` tall. It also clears
+    /// `panels`, the stocks tray and banners as the HUD measures them. Spec:
+    /// `platform-shells` / Minimap layout, First-hour guide.
     public static func freeArea(
         size: CGSize, insets: EdgeInsets, layout: HUDLayout, showsMinimap: Bool, showsFirstSteps: Bool = false,
-        showsOrdersBoard: Bool = false, leadingChipsHeight: CGFloat = 0
+        showsOrdersBoard: Bool = false, leadingChipsHeight: CGFloat = 0, panels: [CGRect] = []
     ) -> CGRect {
         // The open board collapses the first-steps card (`Order board layout`).
         let layout = showsOrdersBoard ? layout.withFirstStepsCollapsed : layout
@@ -160,7 +165,29 @@ public enum InspectorCalloutLayout {
         if leadingChipsHeight > 0 {
             top = max(top, topBarBottom(topInset: insets.top, layout: layout) + leadingChipsHeight + MinimapLayout.gap)
         }
-        return CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
+        let area = CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
+        return panels.reduce(area) { clear($0, of: $1, calloutWidth: width(for: layout.idiom)) }
+    }
+
+    /// The tallest part of `area` below, above or beside `panel` that still
+    /// holds the callout; all of `area` when none does, and the panel then
+    /// draws over the callout.
+    private static func clear(_ area: CGRect, of panel: CGRect, calloutWidth: CGFloat) -> CGRect {
+        guard area.intersects(panel) else { return area }
+        func part(_ minX: CGFloat, _ minY: CGFloat, _ maxX: CGFloat, _ maxY: CGFloat) -> CGRect {
+            CGRect(x: minX, y: minY, width: max(0, maxX - minX), height: max(0, maxY - minY))
+        }
+        let gap = MinimapLayout.gap
+        // `max` takes the last of equals: below the panel wins a tie.
+        let parts = [
+            part(area.minX, area.minY, panel.minX - gap, area.maxY),
+            part(panel.maxX + gap, area.minY, area.maxX, area.maxY),
+            part(area.minX, area.minY, area.maxX, panel.minY - gap),
+            part(area.minX, panel.maxY + gap, area.maxX, area.maxY)
+        ]
+        return parts
+            .filter { $0.width >= calloutWidth && $0.height >= minHeight }
+            .max { $0.height < $1.height } ?? area
     }
 
     private static func clamp(_ value: CGFloat, length: CGFloat, from low: CGFloat, to high: CGFloat) -> CGFloat {
@@ -199,7 +226,7 @@ struct InspectorCalloutView<Actions: View>: View {
     @Binding var isExpanded: Bool
     @ViewBuilder let actions: () -> Actions
     @State private var size = CGSize(width: InspectorCalloutLayout.width, height: 120)
-    /// The details' full height, so their scroll view is no taller.
+    /// The scrolled content's full height, so its scroll view is no taller.
     @State private var detailsHeight: CGFloat = 0
     /// The scroll view's current height; the rest of `size` is the
     /// header, footer, spacing and padding.
@@ -233,7 +260,10 @@ struct InspectorCalloutView<Actions: View>: View {
                     in: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
                     showsFirstSteps: session.firstStepsGuide != nil
                 ) == .column,
-                leadingChipsHeight: leadingChipsHeight
+                leadingChipsHeight: leadingChipsHeight,
+                panels: session.hud.panelFrames.map {
+                    $0.offsetBy(dx: -proxy.frame(in: .global).minX, dy: -proxy.frame(in: .global).minY)
+                }
             )
             let placed = InspectorCalloutLayout.place(
                 anchor: anchor,
@@ -294,26 +324,26 @@ struct InspectorCalloutView<Actions: View>: View {
 
     /// The details, such as the town center market, scroll when the
     /// callout would outgrow `maxHeight`, so Less and Demolish stay on
-    /// screen.
+    /// screen. In a short free area the header scrolls with them.
     private func card(maxHeight: CGFloat) -> some View {
         let keyLines = viewModel.keyLines
         let rest = viewModel.bullets.filter { !keyLines.contains($0) && !$0.hasPrefix(InspectorViewModel.marker("inspector.kind")) }
         let room = max(0, maxHeight - (size.height - scrollHeight))
         return VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-            header(viewModel.calloutKeyLines)
-            if isExpanded {
-                // The scroll view takes what the header and footer leave,
-                // and no more than the details need.
-                ScrollView {
-                    details(rest)
-                        .onGeometryChange(for: CGFloat.self, of: \.size.height) { detailsHeight = $0 }
+            if maxHeight < InspectorCalloutLayout.unscrolledHeight {
+                scrolling(room: room) {
+                    VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
+                        header(viewModel.calloutKeyLines)
+                        details(rest)
+                    }
                 }
-                .frame(maxHeight: min(detailsHeight, room))
-                .onGeometryChange(for: CGFloat.self, of: \.size.height) { scrollHeight = $0 }
-                // tvOS scroll views draw outside their bounds for focus effects.
-                .clipped()
             } else {
-                details(rest)
+                header(viewModel.calloutKeyLines)
+                if isExpanded {
+                    scrolling(room: room) { details(rest) }
+                } else {
+                    details(rest)
+                }
             }
             footer
         }
@@ -321,6 +351,19 @@ struct InspectorCalloutView<Actions: View>: View {
         .padding(.vertical, InspectorCalloutLayout.padding.height)
         .frame(width: InspectorCalloutLayout.width(for: layout.idiom), alignment: .leading)
         .parchmentPanel()
+    }
+
+    /// The scroll view takes what the rest of the card leaves, and no more
+    /// than its content needs.
+    private func scrolling(room: CGFloat, @ViewBuilder content: () -> some View) -> some View {
+        ScrollView {
+            content()
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { detailsHeight = $0 }
+        }
+        .frame(maxHeight: min(detailsHeight, room))
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { scrollHeight = $0 }
+        // tvOS scroll views draw outside their bounds for focus effects.
+        .clipped()
     }
 
     /// Picture, title, tier, residents meter, need chips, recipe and key lines.

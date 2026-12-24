@@ -146,37 +146,51 @@ private struct PlacementReasonCapsule: View {
 private struct PlacementHUDOverlay: View {
     let session: GameSession
     @State private var reasonSize: CGSize = .zero
+    @AppStorage private var showsMinimap: Bool
+
+    init(session: GameSession) {
+        self.session = session
+        _showsMinimap = MinimapPreference.storage(idiom: HUDMetrics.idiom)
+    }
 
     var body: some View {
         if let hud = session.placementHUD {
             // The safe area is read before it is ignored: inside, the
             // insets read zero.
             GeometryReader { safe in
-                overlay(hud, insets: safe.safeAreaInsets)
+                overlay(hud, insets: safe.safeAreaInsets, layout: HUDMetrics.layout(for: safe.size))
             }
         }
     }
 
-    private func overlay(_ hud: PlacementHUDViewModel, insets: EdgeInsets) -> some View {
+    private func overlay(_ hud: PlacementHUDViewModel, insets: EdgeInsets, layout: HUDLayout) -> some View {
         GeometryReader { proxy in
             let center = PlacementHUDLayout.viewPoint(
                 forTile: hud.anchor, camera: session.world.camera, viewSize: proxy.size
             )
             // Confirm and cancel sit side by side under the ghost so the
-            // building being placed stays visible, unless that would put
-            // them off screen.
-            let row = PlacementHUDLayout.actionRow(
-                center: center, viewSize: proxy.size, insets: insets,
+            // building being placed stays visible. All buttons move inward
+            // when the ghost nears an edge or one of the HUD's bars.
+            let controls = PlacementHUDLayout.controls(
+                center: center, viewSize: proxy.size,
+                insets: PlacementHUDLayout.clearInsets(
+                    size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
+                    bottomControlsHeight: session.hud.placementControlsHeight
+                ),
                 reasonSize: hud.reason == nil ? nil : reasonSize
             )
+            let row = controls.row
             ZStack {
+                nearMissShield(at: row.confirm)
+                nearMissShield(at: row.cancel)
                 ForEach(hud.arrows, id: \.self) { direction in
-                    let offset = PlacementHUDLayout.arrowOffset(for: direction)
-                    hudButton(Self.symbol(for: direction), label: "Move \(direction)") {
-                        hud.nudge(direction)
+                    if let position = controls.arrows[direction] {
+                        hudButton(Self.symbol(for: direction), label: "Move \(direction)") {
+                            hud.nudge(direction)
+                        }
+                        .disabled(!hud.isEnabled(direction))
+                        .position(position)
                     }
-                    .disabled(!hud.isEnabled(direction))
-                    .position(x: center.x + offset.width, y: center.y + offset.height)
                 }
                 hudButton("checkmark", label: GameText.string("touch.place"), tint: hud.isValid ? .green : .orange, action: hud.confirm)
                     .position(row.confirm)
@@ -190,6 +204,16 @@ private struct PlacementHUDOverlay: View {
             }
         }
         .ignoresSafeArea()
+    }
+
+    private func nearMissShield(at center: CGPoint) -> some View {
+        let side = PlacementHUDLayout.buttonSize + PlacementHUDLayout.nearMissReach * 2
+        return Color.clear
+            .frame(width: side, height: side)
+            .contentShape(Rectangle())
+            .onTapGesture {}
+            .accessibilityHidden(true)
+            .position(center)
     }
 
     private static func symbol(for direction: NudgeDirection) -> String {
