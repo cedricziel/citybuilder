@@ -246,11 +246,7 @@ func fireWatchesPlural() {
     #expect(ChapterText.goal(.buildings(.fireWatch, 2), culture: nil) == "Own 2 fire watches")
 }
 
-private struct SaveFailed: Error, CustomStringConvertible {
-    var description: String {
-        "disk full"
-    }
-}
+private struct SaveFailed: Error {}
 
 @MainActor
 @Test("back to chapters keeps the game open when its save fails")
@@ -261,7 +257,7 @@ func backToChaptersKeepsTheGameOpenWhenSaveFails() throws {
     #expect(title.committedSession === session)
     #expect(title.chapterSelect == nil)
     #expect(session.banner?.title == "Couldn't save")
-    #expect(session.banner?.description.contains("disk full") == true)
+    #expect(session.banner?.description == "This town isn't saved yet. Save from the pause menu.")
 }
 
 @MainActor

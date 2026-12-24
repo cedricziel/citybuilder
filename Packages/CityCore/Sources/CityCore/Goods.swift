@@ -66,6 +66,13 @@ public struct Stockpile: Hashable, Codable, Sendable {
         return accepted
     }
 
+    /// Returns units taken out before, past the limit if the store has
+    /// filled since, as `limitEachGood` leaves overflow.
+    mutating func putBack(_ good: Good, amount: Int) {
+        guard amount > 0 else { return }
+        contents[good, default: 0] += amount
+    }
+
     /// Makes `capacity` a per-good limit, keeping every unit held, as a
     /// store migrated from a pooled save does: stock above the limit
     /// stays as overflow.

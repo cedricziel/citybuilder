@@ -32,6 +32,9 @@ public struct World: Codable, Sendable, Equatable {
     /// terrain changes; serialized so `IslandID` values stay stable
     /// across save/load.
     public internal(set) var islands: [Island] = []
+    /// Set for an island game only, so no other save carries the key and a
+    /// save without it decodes to nil (see `IslandGame.swift`).
+    public internal(set) var islandGame: IslandGame?
 
     /// Coordinates currently claimed by a building footprint. Buildings are
     /// modeled as opaque entity IDs for M1; full catalog arrives in M3.
@@ -65,6 +68,9 @@ public struct World: Codable, Sendable, Equatable {
     /// Next entity ID to allocate. Auto-increments deterministically as
     /// buildings are placed.
     public internal(set) var nextEntityRaw: UInt32 = 1
+
+    /// ---- undo ------------------------------------------------------
+    var undoJournal = UndoJournal()
 
     /// ---- pending player commands ----------------------------------
     public internal(set) var pendingCommands: [Command]
@@ -270,6 +276,7 @@ public struct World: Codable, Sendable, Equatable {
         runEconomySystem(signatureSources: signatureSources, festive: taxed, events: &events)
         runScenarioRecords(events: &events)
         runStatisticsSystem(events: events)
+        expireUndoOffer(events: events)
 
         let endNanos = currentMonotonicNanoseconds()
         let elapsed = endNanos > startNanos ? endNanos - startNanos : 0
@@ -344,14 +351,8 @@ public struct World: Codable, Sendable, Equatable {
         // resolve via the building's recorded anchor.
         guard payToClear(building, events: &events) else { return }
         credit(Self.demolitionRefund(for: building), to: .player)
-        for tile in building.footprint.tiles(anchor: building.anchor) {
-            occupiedTiles.removeValue(forKey: tile)
-        }
-        buildings.removeValue(forKey: id)
-        stockpiles.removeValue(forKey: id)
-        if building.kind == .road {
-            roadGraph.removeRoad(at: building.anchor)
-        }
+        remove(building)
+        undoJournal.close()
         // Port demolition: any route whose waypoints reference this
         // port transitions to `.broken(unknownPort)`, and every ship
         // currently assigned to such a route flips to `.returning`.
@@ -369,14 +370,26 @@ public struct World: Codable, Sendable, Equatable {
             for (shipID, ship) in ships {
                 guard let routeID = ship.routeID else { continue }
                 if let state = routes[routeID]?.state, !state.isBroken { continue }
-                ships[shipID]?.state = .returning
+                ships[shipID]?.turnBack()
             }
         }
         events.append(.buildingDemolished(building: id, kind: building.kind, anchor: building.anchor))
     }
+
+    /// Takes `building` off the map: its tiles, its stock, its road.
+    mutating func remove(_ building: Building) {
+        for tile in building.footprint.tiles(anchor: building.anchor) {
+            occupiedTiles.removeValue(forKey: tile)
+        }
+        buildings.removeValue(forKey: building.id)
+        stockpiles.removeValue(forKey: building.id)
+        if building.kind == .road {
+            roadGraph.removeRoad(at: building.anchor)
+        }
+    }
 }
 
-private extension Command {
+extension Command {
     var isRivalTurn: Bool {
         switch self {
         case .rivalPlace, .rivalMarketBuy, .rivalMarketSell: true

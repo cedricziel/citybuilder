@@ -12,7 +12,8 @@ public struct SaveFile: Codable, Sendable, Equatable {
 
     public init(world: World, writtenAt: Date = Date()) {
         self.version = SaveFile.currentVersion
-        self.world = world
+        // Undo needs no new save version: nothing of it is written.
+        self.world = world.settledForSave()
         self.writtenAt = writtenAt
     }
 }

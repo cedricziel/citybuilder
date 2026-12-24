@@ -53,9 +53,9 @@ struct HUDWidthTests {
         let hud = HUDViewModel(money: 999_085, currentIsland: island)
         let layout = phone(width)
         let hudWidth = width - 2 * layout.margin
-        let bar = FoldedTopBar(
-            pill: StatusPillView(hud: hud, session: session, layout: layout) {},
-            more: Color.clear.frame(width: 44, height: 44)
+        let bar = PhoneTopBar(
+            row: StatusPillView(hud: hud, session: session, layout: layout) {},
+            menus: Color.clear.frame(width: 44, height: 44)
         )
         let size = NSHostingController(rootView: bar).sizeThatFits(in: CGSize(width: hudWidth, height: 200))
         #expect(size.width <= hudWidth)

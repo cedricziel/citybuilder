@@ -14,6 +14,12 @@ struct FirstStepsCardView: View {
 
     static let width: CGFloat = 300
     static let capsuleHeight: CGFloat = 32
+
+    /// On iPhone the capsule's target is 44 points around a 36-point face.
+    static func capsuleTargetHeight(layout: HUDLayout) -> CGFloat {
+        layout.isPhone ? EventChipLayout.minimumTapSide : layout.focusableHeight(capsuleHeight)
+    }
+
     /// The capsule beside an open stocks tray: the net, then the words, drop out to fit it.
     nonisolated static let trayCapsuleWidth: CGFloat = 104
 
@@ -53,8 +59,10 @@ struct FirstStepsCardView: View {
             .hudOneLine(minimumScale: 0.6)
             .hudChromeTypeSize()
             .padding(.horizontal, 12)
-            .frame(minHeight: layout.focusableHeight(Self.capsuleHeight))
+            .frame(minHeight: layout.isPhone ? 36 : layout.focusableHeight(Self.capsuleHeight))
             .background(.thinMaterial, in: Capsule())
+            .frame(minHeight: Self.capsuleTargetHeight(layout: layout))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .frame(maxWidth: hud.isStocksTrayOpen ? Self.trayCapsuleWidth : nil, alignment: .trailing)

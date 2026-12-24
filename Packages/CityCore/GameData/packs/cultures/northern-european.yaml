@@ -36,6 +36,7 @@ items:
   - kind: Building
     id: hop-garden
     <<: *garden
+    climate: temperate
     culture: northern-european
     recipe: { outputs: { hops: 1 }, cycleTicks: 40 }
 

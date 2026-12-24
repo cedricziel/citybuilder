@@ -42,7 +42,7 @@ public extension World {
         if let routeID = ship.routeID {
             switch routes[routeID]?.state {
             case .broken? where ship.state == .sailing:
-                ship.state = .returning
+                ship.turnBack()
             case .paused? where ship.state == .sailing || ship.state == .docked:
                 return
             default:
@@ -66,15 +66,16 @@ public extension World {
     private mutating func tickShipSailing(_ ship: inout Ship) {
         guard let routeID = ship.routeID, let route = routes[routeID] else { return }
         guard !route.waypoints.isEmpty else { return }
-        if let stop = ship.approach.first {
-            moveShip(&ship, toward: Fixed2D(stop), speed: route.speed)
-            if ship.position == Fixed2D(stop) { ship.approach.removeFirst() }
-            return
-        }
         let idx = ((ship.waypointIdx % route.waypoints.count) + route.waypoints.count)
             % route.waypoints.count
         let waypoint = route.waypoints[idx]
         let target = shipTargetPosition(for: waypoint)
+        guard keepToWater(&ship, toward: target) else {
+            ship.state = .idle
+            ship.routeID = nil
+            return
+        }
+        guard !followApproach(&ship, speed: route.speed) else { return }
         moveShip(&ship, toward: target, speed: route.speed)
         // A home route hugs the coast: a turn before the stop would cut a corner.
         let reach = route.isHomeRoute ? Fixed.zero : Self.shipArrivalEpsilon
@@ -139,27 +140,21 @@ public extension World {
     }
 
     private mutating func tickShipReturning(_ ship: inout Ship) {
-        // Find nearest port (by Fixed distance). Tie-break by EntityID
-        // for determinism. Ports are the only valid drop-off.
-        let portList = buildings.values
-            .filter { $0.kind == .port }
-            .sorted { $0.id.raw < $1.id.raw }
-        guard !portList.isEmpty else {
-            // No ports remain — idle the ship in place.
+        guard !followApproach(&ship, speed: ship.shipClass.baseSpeed) else { return }
+        // The nearest port that water leads to (by Fixed distance).
+        // Tie-break by EntityID for determinism. Ports are the only valid
+        // drop-off.
+        let ports = buildings.values.filter { $0.kind == .port }
+            .map { (id: $0.id.raw, position: portShipPosition($0)) }
+            .map { (key: (ship.position.distance(to: $0.position).raw, $0.id), position: $0.position) }
+            .sorted { $0.key < $1.key }
+        guard let target = ports.first(where: { keepToWater(&ship, toward: $0.position) })?.position else {
+            // No port remains, or no water leads to one: idle in place.
             ship.state = .idle
             ship.routeID = nil
             return
         }
-        var nearest = portList[0]
-        var nearestDist = ship.position.distance(to: portShipPosition(nearest))
-        for candidate in portList.dropFirst() {
-            let dist = ship.position.distance(to: portShipPosition(candidate))
-            if dist < nearestDist {
-                nearestDist = dist
-                nearest = candidate
-            }
-        }
-        let target = portShipPosition(nearest)
+        guard !followApproach(&ship, speed: ship.shipClass.baseSpeed) else { return }
         moveShip(&ship, toward: target, speed: ship.shipClass.baseSpeed)
         if ship.position.distance(to: target) <= Self.shipArrivalEpsilon {
             ship.state = .idle
@@ -170,6 +165,24 @@ public extension World {
     }
 
     // MARK: - Integration helpers
+
+    /// Gives a ship whose straight line to `target` crosses land the stops
+    /// of a way around it. False when no water leads there.
+    private func keepToWater(_ ship: inout Ship, toward target: Fixed2D) -> Bool {
+        guard ship.approach.isEmpty else { return true }
+        guard let course = course(from: ship.position, to: target) else { return false }
+        ship.approach = course
+        return true
+    }
+
+    /// Moves the ship toward the next stop of its approach. False when it
+    /// has none.
+    private func followApproach(_ ship: inout Ship, speed: Fixed) -> Bool {
+        guard let stop = ship.approach.first else { return false }
+        moveShip(&ship, toward: Fixed2D(stop), speed: speed)
+        if ship.position == Fixed2D(stop) { ship.approach.removeFirst() }
+        return true
+    }
 
     /// Advance `ship.position` toward `target` by at most `speed` (in
     /// Fixed tiles-per-tick). Snaps to the target if the remaining

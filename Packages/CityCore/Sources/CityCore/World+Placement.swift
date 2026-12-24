@@ -4,7 +4,7 @@ import Foundation
 /// many candidates in one go (the rival AI) look the island map up once.
 extension World {
     /// Every placement rule except materials: island owner, culture,
-    /// research, uniqueness, bounds, occupancy, terrain and shore.
+    /// research, uniqueness, bounds, occupancy, terrain, shore and climate.
     func siteRejection(
         _ kind: BuildingKind,
         at anchor: TileCoordinate,
@@ -35,7 +35,7 @@ extension World {
             if landCount < shore.minLandTiles { return .shoreRequiresLandTile }
             if waterCount < shore.minWaterTiles { return .shoreRequiresWaterTile }
         }
-        return nil
+        return climateRejection(kind, tiles: tiles, tileToIsland: tileToIsland)
     }
 
     /// Rejects a building whose island can neither supply nor produce

@@ -702,7 +702,7 @@ While a build or demolish tool is armed, the HUD SHALL show a tool strip with th
 
 ### Requirement: Quit asks whether to save
 
-On the Mac, the pause menu's Quit SHALL ask whether to save first, offering Save and Quit, Quit Without Saving and Cancel. Save and Quit SHALL save and then quit; if the save fails the game MUST stay open and show the error. Quit Without Saving SHALL quit without saving. Cancel SHALL leave the game paused.
+On the Mac, the pause menu's Quit SHALL ask whether to save first, offering Save and Quit, Quit Without Saving and Cancel. Save and Quit SHALL save and then quit; if the save fails the game MUST stay open and say in plain words that it couldn't save and whether the town has an earlier save. Quit Without Saving SHALL quit without saving. Cancel SHALL leave the game paused.
 
 #### Scenario: Quit asks before terminating
 - **WHEN** the player chooses Quit in the pause menu
@@ -852,6 +852,7 @@ While the hint shows, the simulation SHALL be paused without opening the pause m
 
 - **WHEN** a session starts on a world whose treasury is below zero and whose game is not over
 - **THEN** the session shows the deficit hint and is paused
+- **AND** the status bar behind it shows the town's money, residents and island
 
 #### Scenario: Deficit hint shows once
 
