@@ -82,7 +82,7 @@ func scenarioTheHouseAsksOnce() throws {
 }
 
 @Test("scenario: a house that lacks more does not ask")
-func scenarioAHouseThatLacksMoreDoesNotAsk() throws {
+func scenarioAHouseThatLacksMoreDoesNotAsk() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore(without: [.beer, .cloth])
     sea.addCitizens()
@@ -91,7 +91,7 @@ func scenarioAHouseThatLacksMoreDoesNotAsk() throws {
 }
 
 @Test("A house with room for more residents does not ask")
-func aHouseWithRoomDoesNotAsk() throws {
+func aHouseWithRoomDoesNotAsk() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore()
     let house = sea.addCitizens()
@@ -100,7 +100,7 @@ func aHouseWithRoomDoesNotAsk() throws {
 }
 
 @Test("scenario: sailors are not asked")
-func scenarioSailorsAreNotAsked() throws {
+func scenarioSailorsAreNotAsked() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore()
     sea.addShip()
@@ -113,7 +113,7 @@ func scenarioSailorsAreNotAsked() throws {
 }
 
 @Test("A route that brings home something else does not answer the wish")
-func aRouteForWoodDoesNotAnswerTheWish() throws {
+func aRouteForWoodDoesNotAnswerTheWish() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore()
     sea.addShip()
@@ -175,7 +175,7 @@ func scenarioTheShipGetsTheCredit() throws {
 }
 
 @Test("The wish is fulfilled once a ship lands the crop")
-func theWishEndsWhenTheCropLands() throws {
+func theWishEndsWhenTheCropLands() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore()
     sea.addCitizens()
@@ -206,7 +206,7 @@ func hopsWithoutAnOriginAreCreditedToTheColony() throws {
 }
 
 @Test("scenario: imported beer gives no credit")
-func scenarioImportedBeerGivesNoCredit() throws {
+func scenarioImportedBeerGivesNoCredit() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore(without: [])
     let house = sea.addCitizens()
@@ -246,7 +246,7 @@ func scenarioAShipInUseStaysQuiet() throws {
 }
 
 @Test("scenario: the house still asks")
-func scenarioTheHouseStillAsks() throws {
+func scenarioTheHouseStillAsks() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore()
     let ship = sea.addShip()
