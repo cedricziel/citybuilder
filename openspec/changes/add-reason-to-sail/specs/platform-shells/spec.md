@@ -124,7 +124,7 @@ When a `bringHome` command makes a route or adds a good to one, a banner SHALL s
 - **THEN** the camera stays where the player puts it
 
 ### Requirement: Ships and islands
-The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and tapping it SHALL close the list and move the camera to that island's town center. A ship's row SHALL say "At anchor", or its cargo and the two islands it sails between, and tapping it SHALL close the list and follow the ship. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
+The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. The player's islands SHALL be those with a building of the player's: home first, then the colony island, then the rest. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and in an island game that the luxury's crop grows there; tapping it SHALL close the list and move the camera to that island's town center, or to the player's oldest building there when it has none. A ship's row SHALL say "At anchor", its cargo and the two islands it sails between, its cargo and the island in whose port it lies, or that it turns back, and tapping it SHALL close the list and follow the ship. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
 
 #### Scenario: An island is two taps away
 - **WHEN** an iPhone player in portrait taps the island's name and then "Kelpwall"
@@ -133,6 +133,10 @@ The "Ships & islands" list SHALL have three sections: the open wish of "A house 
 #### Scenario: A ship says what it does
 - **WHEN** the player's only ship carries 40 hops to Ashford
 - **THEN** its row names 40 hops and Ashford
+
+#### Scenario: A ship in port does not claim to sail
+- **WHEN** the player's only ship waits in Kelpwall's port for hops
+- **THEN** its row names Kelpwall and no other island
 
 #### Scenario: The list stops a route
 - **WHEN** the only ship sails a home route and the player taps Stop in its row
