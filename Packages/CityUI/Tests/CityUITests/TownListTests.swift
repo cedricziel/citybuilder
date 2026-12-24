@@ -1,0 +1,228 @@
+import CityCore
+import Foundation
+import Testing
+@testable import CityUI
+
+// Task 4.4 of openspec/changes/safe-town-saves: names, sections and results in
+// Your Towns, under Continue and on the backup card.
+
+/// Saves whose details the test sets. The most recently saved is first.
+private final class NamedShelf: SaveStoreFacade, @unchecked Sendable {
+    var ids: [UUID] = []
+    var details: [UUID: TownDetails] = [:]
+    /// Towns whose details need a read first.
+    var uncached: Set<UUID> = []
+    var readings: [UUID: TownReading] = [:]
+    var backup: LoadedBackup?
+
+    @discardableResult
+    func add(_ town: TownDetails) -> UUID {
+        let id = UUID()
+        ids.append(id)
+        details[id] = town
+        return id
+    }
+
+    func mostRecentSave() throws -> SaveSummary? {
+        ids.first.map(summary)
+    }
+
+    func listSaves() throws -> [SaveSummary] {
+        ids.map(summary)
+    }
+
+    private func summary(_ id: UUID) -> SaveSummary {
+        let age = ids.firstIndex(of: id) ?? 0
+        return SaveSummary(gameID: id, writeDate: Date(timeIntervalSinceReferenceDate: Double(-age)), displayName: "date \(age)")
+    }
+
+    func load(gameID _: UUID) throws -> World {
+        World.newGame()
+    }
+
+    func loadReportingBackup(gameID _: UUID) throws -> LoadedTown {
+        LoadedTown(world: World.newGame(), backup: backup)
+    }
+
+    func cachedDetails(gameID: UUID) -> TownDetails? {
+        uncached.contains(gameID) ? nil : details[gameID]
+    }
+
+    func storedDetails(gameID: UUID) -> TownDetails? {
+        details[gameID]
+    }
+
+    func readTown(gameID: UUID) -> TownReading {
+        readings[gameID] ?? details[gameID].map(TownReading.ready) ?? .unreadable(nil)
+    }
+}
+
+private func town(
+    name: String? = nil,
+    defaultName: String = "Saltmere",
+    origin: TownDetails.Origin = .freePlay,
+    created: TimeInterval = 0,
+    outcome: TownDetails.Outcome = .running,
+    goals: (Int, Int) = (0, 0)
+) -> TownDetails {
+    TownDetails(
+        name: name, defaultName: defaultName, origin: origin, created: Date(timeIntervalSinceReferenceDate: created),
+        age: .medieval, year: 1206, residents: 96, outcome: outcome, goalsMet: goals.0, goalsTotal: goals.1
+    )
+}
+
+@MainActor
+private func list(_ shelf: NamedShelf) -> SavedTownsModel {
+    SavedTownsModel(
+        saves: (try? shelf.listSaves()) ?? [], saveStore: shelf, progress: testProgress(won: [])
+    ) { _ in nil }
+}
+
+@MainActor
+private func title(_ shelf: NamedShelf) -> TitleScreenViewModel {
+    TitleScreenViewModel(saveStore: shelf, sessionFactory: { GameSession(world: $0) })
+}
+
+@MainActor
+@Test("scenario: a scenario town shows its scenario")
+func scenarioTownShowsItsScenario() throws {
+    let shelf = NamedShelf()
+    shelf.add(town())
+    shelf.add(town(origin: .scenario(.guildTown)))
+    let model = list(shelf)
+
+    #expect(model.sections.map(\.id) == [.freePlay, .campaigns])
+    let row = try #require(model.sections.last?.towns.first)
+    #expect(model.title(of: row) == "The Guild Town")
+    #expect(model.subtitle(of: row) == "Scenario")
+    #expect(model.detailLine(of: row) == "1206 · 96 residents")
+}
+
+@MainActor
+@Test("a chapter town names its campaign, chapter and goals while it runs")
+func chapterTownShowsItsChapter() throws {
+    let shelf = NamedShelf()
+    let progress = testProgress(won: [])
+    let campaign = try #require(progress.campaigns.first)
+    let chapter = try #require(progress.chapter(campaign.chapters[1]))
+    shelf.add(town(origin: .chapter(chapter.id), goals: (2, 4)))
+    let model = list(shelf)
+    let row = try #require(model.sections.first?.towns.first)
+
+    #expect(model.title(of: row) == chapter.displayTitle)
+    #expect(model.subtitle(of: row) == "\(campaign.displayTitle) · Chapter 2")
+    #expect(model.detailLine(of: row) == "1206 · 96 residents · 2 of 4 goals")
+}
+
+@MainActor
+@Test("scenario: a lost chapter is marked")
+func lostChapterIsMarked() throws {
+    let shelf = NamedShelf()
+    shelf.add(town(origin: .chapter("c1"), outcome: .lost, goals: (2, 4)))
+    let model = list(shelf)
+    let row = try #require(model.sections.first?.towns.first)
+
+    #expect(model.result(of: row) == .lost)
+    #expect(row.canOpen)
+    #expect(model.detailLine(of: row) == "1206 · 96 residents")
+}
+
+@MainActor
+@Test("scenario: a town from before origins existed")
+func townWithoutAnOriginIsFreePlay() throws {
+    let shelf = NamedShelf()
+    shelf.add(town())
+    let model = list(shelf)
+    let row = try #require(model.sections.first?.towns.first)
+
+    #expect(model.sections.map(\.id) == [.freePlay])
+    #expect(model.title(of: row) == "Saltmere")
+    #expect(model.subtitle(of: row) == nil)
+    #expect(model.result(of: row) == nil)
+    #expect(model.detailLine(of: row) == "Medieval · 1206 · 96 residents")
+}
+
+@MainActor
+@Test("replayed towns are numbered by age, not counting renamed ones")
+func replayedTownsAreNumbered() {
+    let shelf = NamedShelf()
+    let third = shelf.add(town(origin: .scenario(.guildTown), created: 30))
+    let renamed = shelf.add(town(name: "Home", origin: .scenario(.guildTown), created: 20))
+    let first = shelf.add(town(origin: .scenario(.guildTown), created: 10))
+    let model = list(shelf)
+    let titles = Dictionary(uniqueKeysWithValues: model.towns.map { ($0.id, model.title(of: $0)) })
+
+    #expect(titles[first] == "The Guild Town")
+    #expect(titles[renamed] == "Home")
+    #expect(titles[third] == "The Guild Town 2")
+}
+
+@MainActor
+@Test("scenario: a newer save asks for an update")
+func newerSaveIsClosedAndKeepsItsName() async throws {
+    let shelf = NamedShelf()
+    let id = shelf.add(town())
+    shelf.uncached = [id]
+    shelf.readings[id] = .needsUpdate(town(name: "Home"))
+    let model = list(shelf)
+
+    await model.loadDetails()
+    let row = try #require(model.towns.first)
+
+    #expect(!row.canOpen)
+    #expect(model.title(of: row) == "Home")
+    #expect(SavedTownsModel.warning(for: row) == "Update the game to open this town")
+}
+
+@MainActor
+@Test("towns with details show at once, the others after they are read")
+func cachedTownsShowAtOnce() async {
+    let shelf = NamedShelf()
+    shelf.add(town())
+    let unread = shelf.add(town(defaultName: "Fennelby"))
+    shelf.uncached = [unread]
+    let model = list(shelf)
+    #expect(model.towns.map(\.details?.defaultName) == ["Saltmere", nil])
+
+    await model.loadDetails()
+
+    #expect(model.towns.map(\.details?.defaultName) == ["Saltmere", "Fennelby"])
+}
+
+@MainActor
+@Test("Continue names the town and its year")
+func continueNamesTheTown() {
+    let shelf = NamedShelf()
+    shelf.add(town(origin: .scenario(.guildTown), created: 20))
+    shelf.add(town(origin: .scenario(.guildTown), created: 10))
+
+    #expect(title(shelf).continueTown == "The Guild Town 2 · 1206")
+}
+
+@MainActor
+@Test("Continue reads a town without details after the title is up")
+func continueReadsAnUnknownTownLater() async {
+    let shelf = NamedShelf()
+    let id = shelf.add(town())
+    shelf.uncached = [id]
+    let viewModel = title(shelf)
+    #expect(viewModel.continueTown == nil)
+
+    await viewModel.loadContinueTown()
+
+    #expect(viewModel.continueTown == "Saltmere · 1206")
+}
+
+@MainActor
+@Test("the backup card names the town")
+func backupCardNamesTheTown() throws {
+    let shelf = NamedShelf()
+    shelf.add(town(name: "Home"))
+    shelf.backup = LoadedBackup(writtenAt: nil)
+    let viewModel = title(shelf)
+
+    viewModel.continueRequested()
+
+    let card = try #require(viewModel.committedSession?.backupCard)
+    #expect(card.description.contains("Home"))
+}

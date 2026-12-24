@@ -1,24 +1,28 @@
 import SwiftUI
 
 /// The Your Towns sheet: a tap opens the town. Spec: `safe-town-saves`
-/// (release slice, A6).
+/// (`saved-towns`).
 struct SavedTownsView: View {
     let model: SavedTownsModel
     let onClose: () -> Void
 
     var body: some View {
         NavigationStack {
-            List(model.towns) { town in
-                Button {
-                    model.open(town)
-                } label: {
-                    row(town)
+            List(model.sections) { section in
+                SwiftUI.Section(section.title) {
+                    ForEach(section.towns) { town in
+                        Button {
+                            model.open(town)
+                        } label: {
+                            row(town)
+                        }
+                        #if !os(tvOS)
+                        .buttonStyle(TownRowButtonStyle())
+                        #endif
+                        .disabled(!town.canOpen)
+                        .accessibilityIdentifier("towns.row")
+                    }
                 }
-                #if !os(tvOS)
-                .buttonStyle(TownRowButtonStyle())
-                #endif
-                .disabled(!town.canOpen)
-                .accessibilityIdentifier("towns.row")
             }
             .navigationTitle(GameText.string("title.yourTowns"))
             .toolbar {
@@ -48,23 +52,24 @@ struct SavedTownsView: View {
 
     private func row(_ town: SavedTownsModel.Town) -> some View {
         HStack(spacing: 14) {
-            picture(town.state)
+            picture(town)
                 .frame(width: 56, height: 56)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                switch town.state {
-                case let .ready(details):
-                    Text(model.heading(of: details)).font(.headline)
-                    detail(model.summaryLine(of: details))
-                    detail(SavedTownsModel.playedText(town.save.writeDate))
-                case .loading:
-                    Text(town.save.displayName).font(.headline)
-                    detail(SavedTownsModel.playedText(town.save.writeDate))
-                case .unreadable:
-                    Text(town.save.displayName).font(.headline)
-                    Label(GameText.string("title.townUnreadable"), systemImage: "exclamationmark.triangle.fill")
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(model.title(of: town)).font(.headline)
+                    if let result = model.result(of: town) { badge(result) }
+                }
+                if let subtitle = model.subtitle(of: town) {
+                    Text(subtitle).font(.subheadline).foregroundStyle(Self.accent)
+                }
+                if let line = model.detailLine(of: town) { detail(line) }
+                if let warning = SavedTownsModel.warning(for: town) {
+                    Label(warning, systemImage: "exclamationmark.triangle.fill")
                         .font(.subheadline)
-                        .foregroundStyle(Color(red: 0.62, green: 0.36, blue: 0.16))
+                        .foregroundStyle(Self.accent)
+                } else {
+                    detail(SavedTownsModel.playedText(town.save.writeDate))
                 }
             }
             Spacer(minLength: 0)
@@ -73,20 +78,33 @@ struct SavedTownsView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private static let accent = Color(red: 0.62, green: 0.36, blue: 0.16)
+
+    @ViewBuilder
+    private func badge(_ result: TownDetails.Outcome) -> some View {
+        if result == .won {
+            Label(GameText.string("towns.won"), systemImage: "checkmark.circle.fill")
+                .font(.subheadline.bold())
+                .foregroundStyle(.green)
+        } else {
+            Text(l10n: "towns.lost").font(.subheadline.bold()).foregroundStyle(.secondary)
+        }
+    }
+
     private func detail(_ text: String) -> some View {
         Text(text).font(.subheadline).foregroundStyle(.secondary)
     }
 
     @ViewBuilder
-    private func picture(_ state: SavedTownsModel.RowState) -> some View {
-        switch state {
-        case let .ready(details):
+    private func picture(_ town: SavedTownsModel.Town) -> some View {
+        if let details = town.details {
             BuildingIconLoader.image(for: SavedTownsModel.picture(for: details.age))
                 .resizable()
                 .scaledToFit()
-        case .loading:
+                .opacity(town.canOpen ? 1 : 0.4)
+        } else if town.reading == nil {
             ProgressView()
-        case .unreadable:
+        } else {
             Color.clear
         }
     }

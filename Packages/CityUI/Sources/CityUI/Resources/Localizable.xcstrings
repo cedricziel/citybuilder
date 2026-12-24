@@ -698,13 +698,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor, gespeichert am %@."
+            "value" : "Der letzte Spielstand von %1$@ war beschädigt. Du spielst mit dem davor, gespeichert am %2$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The latest save of this town was damaged. You are playing from the save before it, made on %@."
+            "value" : "The latest save of %1$@ was damaged. You are playing from the save before it, made on %2$@."
           }
         }
       }
@@ -716,13 +716,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor."
+            "value" : "Der letzte Spielstand von %@ war beschädigt. Du spielst mit dem davor."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The latest save of this town was damaged. You are playing from the save before it."
+            "value" : "The latest save of %@ was damaged. You are playing from the save before it."
+          }
+        }
+      }
+    },
+    "banner.backup.thisTown" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dieser Stadt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "this town"
           }
         }
       }
@@ -752,13 +770,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor, gespeichert heute um %@."
+            "value" : "Der letzte Spielstand von %1$@ war beschädigt. Du spielst mit dem davor, gespeichert heute um %2$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The latest save of this town was damaged. You are playing from the save before it, made today at %@."
+            "value" : "The latest save of %1$@ was damaged. You are playing from the save before it, made today at %2$@."
           }
         }
       }
@@ -770,13 +788,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor, gespeichert gestern um %@."
+            "value" : "Der letzte Spielstand von %1$@ war beschädigt. Du spielst mit dem davor, gespeichert gestern um %2$@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The latest save of this town was damaged. You are playing from the save before it, made yesterday at %@."
+            "value" : "The latest save of %1$@ was damaged. You are playing from the save before it, made yesterday at %2$@."
           }
         }
       }
@@ -12528,6 +12546,24 @@
         }
       }
     },
+    "title.townNeedsUpdate" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere das Spiel, um diese Stadt zu öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update the game to open this town"
+          }
+        }
+      }
+    },
     "title.townUnreadable" : {
       "comment" : "A save in Your Towns that fails to load.",
       "extractionState" : "manual",
@@ -12974,6 +13010,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tile actions"
+          }
+        }
+      }
+    },
+    "towns.campaigns" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kampagnen und Szenarien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Campaigns and scenarios"
+          }
+        }
+      }
+    },
+    "towns.freePlay" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freies Spiel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free play"
+          }
+        }
+      }
+    },
+    "towns.goals" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Zielen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld goals"
+          }
+        }
+      }
+    },
+    "towns.lost" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verloren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lost"
+          }
+        }
+      }
+    },
+    "towns.scenario" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szenario"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scenario"
+          }
+        }
+      }
+    },
+    "towns.won" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewonnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Won"
           }
         }
       }

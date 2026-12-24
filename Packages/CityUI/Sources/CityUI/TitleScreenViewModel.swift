@@ -40,6 +40,8 @@ public struct SaveLoadFailure: Sendable, Equatable {
 /// The backup a town was read from because its save was damaged.
 public struct LoadedBackup: Equatable, Sendable {
     public let writtenAt: Date?
+    /// Filled in by the title screen, for the card.
+    var townName: String?
 
     public init(writtenAt: Date?) {
         self.writtenAt = writtenAt
@@ -70,6 +72,12 @@ public protocol SaveStoreFacade: Sendable {
     func newTownID() -> UUID
     /// Kept for the town's first save: the save doesn't hold a scenario.
     func noteScenario(_ scenario: Scenario, for gameID: UUID)
+    /// The town's details when knowing them takes no read of its save.
+    func cachedDetails(gameID: UUID) -> TownDetails?
+    /// What was stored about the town, whether or not its save has changed since.
+    func storedDetails(gameID: UUID) -> TownDetails?
+    /// The town's details, read from its save if need be: call it off the main actor.
+    func readTown(gameID: UUID) -> TownReading
     /// The title is on screen, so a game still held from before ends, which saves it.
     @MainActor func endLeftoverGame()
 }
@@ -85,6 +93,19 @@ public extension SaveStoreFacade {
 
     /// For a store that records no origins.
     func noteScenario(_: Scenario, for _: UUID) {}
+
+    /// For a store that keeps no details.
+    func cachedDetails(gameID _: UUID) -> TownDetails? {
+        nil
+    }
+
+    func storedDetails(gameID _: UUID) -> TownDetails? {
+        nil
+    }
+
+    func readTown(gameID: UUID) -> TownReading {
+        (try? load(gameID: gameID)).map { .ready(TownDetails(world: $0)) } ?? .unreadable(nil)
+    }
 
     /// For a store that keeps no backups.
     func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
@@ -141,6 +162,8 @@ public typealias GameSessionFactory = @MainActor (World) -> GameSession
 @Observable
 public final class TitleScreenViewModel {
     public private(set) var mostRecentSave: SaveSummary?
+    /// "Saltmere · 1206" under Continue; nil until the town is read.
+    var continueTown: String?
     /// Your Towns is worth a button once there are two saves.
     private(set) var offersSavedTowns = false
     /// The Your Towns sheet while it shows.
@@ -194,7 +217,7 @@ public final class TitleScreenViewModel {
 
     private static let logger = Logger(subsystem: "com.cedricziel.citybuilder", category: "TitleScreen")
 
-    private let saveStore: SaveStoreFacade
+    let saveStore: SaveStoreFacade
     private let sessionFactory: GameSessionFactory
     private let cloudSync: TitleScreenCloudSync?
 
@@ -253,6 +276,7 @@ public final class TitleScreenViewModel {
     public func refreshMostRecentSave() {
         mostRecentSave = (try? saveStore.mostRecentSave()) ?? nil
         offersSavedTowns = ((try? saveStore.listSaves().count) ?? 0) >= 2
+        continueTown = cachedContinueTown()
     }
 
     public func continueRequested() {
@@ -274,7 +298,9 @@ public final class TitleScreenViewModel {
             )
             return failure
         }
-        commit(world: town.world, gameID: gameID, backup: town.backup)
+        var backup = town.backup
+        backup?.townName = townName(gameID: gameID)
+        commit(world: town.world, gameID: gameID, backup: backup)
         return nil
     }
 
@@ -395,7 +421,9 @@ public final class TitleScreenViewModel {
         let townID = gameID ?? saveStore.newTownID()
         session.gameID = townID
         if let scenario { saveStore.noteScenario(scenario, for: townID) }
-        if let backup { session.backupCard = GameSession.backupCard(writtenAt: backup.writtenAt) }
+        if let backup {
+            session.backupCard = GameSession.backupCard(writtenAt: backup.writtenAt, town: backup.townName)
+        }
         session.offersPinchHint = isNewGame
         session.campaignProgress = campaignProgress
         session.onChapterAction = { [weak self, weak session] action in
