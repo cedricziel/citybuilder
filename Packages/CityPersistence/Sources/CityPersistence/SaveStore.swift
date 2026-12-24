@@ -56,6 +56,9 @@ public final class SaveStore: @unchecked Sendable {
     let fileLock = NSLock()
     /// The ticket of each game's last write. Guarded by `fileLock`.
     private var written: [UUID: SaveTicket] = [:]
+    /// Towns deleted by this store, which take no more writes: a game still
+    /// held would otherwise save one back. Guarded by `fileLock`.
+    private var deleted: Set<UUID> = []
     /// Its own lock, so taking a ticket never waits for the disk.
     private let ticketLock = NSLock()
     private var issuedTickets: UInt64 = 0
@@ -142,6 +145,7 @@ public final class SaveStore: @unchecked Sendable {
         do {
             let data = try encoder.encode(SaveFile(world: world, writtenAt: date))
             return try fileLock.withLock {
+                if deleted.contains(gameID) { return false }
                 if let last = written[gameID], ticket < last { return false }
                 let target = url(for: gameID)
                 var backup: Data?
@@ -302,14 +306,24 @@ public final class SaveStore: @unchecked Sendable {
     }
 
     /// Removes every file of a town. The save goes last, so after a failure
-    /// the town is still listed and can be deleted again.
+    /// the town is still listed and can be deleted again, and it keeps its
+    /// details.
     public func delete(gameID: UUID) throws {
         retire(gameID: gameID)
         try fileLock.withLock {
-            let files = [backupURL(for: gameID), damagedURL(for: gameID), infoURL(for: gameID), url(for: gameID)]
-            for file in files where writer.exists(at: file) {
-                try writer.remove(at: file)
+            let info = infoURL(for: gameID)
+            let details = try? writer.read(from: info)
+            do {
+                let files = [backupURL(for: gameID), damagedURL(for: gameID), info, url(for: gameID)]
+                for file in files where writer.exists(at: file) {
+                    try writer.remove(at: file)
+                }
+            } catch {
+                // The town stays, so its name and origin do too.
+                if let details, !writer.exists(at: info) { try? writer.write(details, to: info) }
+                throw error
             }
+            deleted.insert(gameID)
         }
     }
 }
