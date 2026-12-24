@@ -3,18 +3,18 @@ import SwiftUI
 
 /// Modal dialog shown when the player taps `New Game…` on the title
 /// screen. Owns the layout + seed selection and hands the committed
-/// world back through `onStart`. Spec: `add-title-screen-and-new-game`
+/// world, and the scenario if one was picked, back through `onStart`. Spec: `add-title-screen-and-new-game`
 /// / `title-screen` Requirement: New-game dialog.
 public struct NewGameDialogView: View {
     @Bindable private var viewModel: NewGameDialogViewModel
-    private let onStart: (World) -> Void
+    private let onStart: (World, Scenario?) -> Void
     private let onCancel: () -> Void
     @State private var customSeedText: String = ""
     @FocusState private var startFocused: Bool
 
     public init(
         viewModel: NewGameDialogViewModel,
-        onStart: @escaping (World) -> Void,
+        onStart: @escaping (World, Scenario?) -> Void,
         onCancel: @escaping () -> Void
     ) {
         self.viewModel = viewModel
@@ -99,7 +99,7 @@ public struct NewGameDialogView: View {
             Spacer()
             Button(GameText.string("newGame.start")) {
                 if let world = viewModel.commit() {
-                    onStart(world)
+                    onStart(world, viewModel.startedScenario)
                 }
             }
             .buttonStyle(.borderedProminent)

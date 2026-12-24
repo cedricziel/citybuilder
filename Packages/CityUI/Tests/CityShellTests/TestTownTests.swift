@@ -35,10 +35,13 @@ private final class RecordingWriter: FileWriter, @unchecked Sendable {
     }
 }
 
+/// Every file under `directory`, by its path from there.
 private func files(in directory: URL) throws -> [String: Data] {
     var files: [String: Data] = [:]
-    for name in try FileManager.default.contentsOfDirectory(atPath: directory.path) {
-        files[name] = try Data(contentsOf: directory.appendingPathComponent(name))
+    for path in try FileManager.default.subpathsOfDirectory(atPath: directory.path) {
+        let url = directory.appendingPathComponent(path)
+        guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else { continue }
+        files[path] = try Data(contentsOf: url)
     }
     return files
 }

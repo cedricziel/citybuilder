@@ -112,7 +112,9 @@ struct SaveStoreWriterTests {
         #expect(try store.load(gameID: gameID) == town)
         let left = try FileManager.default.contentsOfDirectory(atPath: store.baseDirectory.path)
         // The town never changed, so there is no earlier state to keep.
-        #expect(left == ["\(gameID.uuidString).json"])
+        #expect(left.sorted() == ["\(gameID.uuidString).json", "info"])
+        let details = try FileManager.default.contentsOfDirectory(atPath: store.infoURL(for: gameID).deletingLastPathComponent().path)
+        #expect(details == ["\(gameID.uuidString).json"])
     }
 
     @Test("a failed autosave leaves the save and the older backup as they were")

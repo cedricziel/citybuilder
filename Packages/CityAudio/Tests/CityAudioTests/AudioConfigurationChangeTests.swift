@@ -42,11 +42,11 @@ private func waitForPosition(
 
 @MainActor
 @Test("a configuration change starts the engine again as a new run")
-func configurationChangeStartsTheEngineAgain() throws {
+func configurationChangeStartsTheEngineAgain() async throws {
     let (engine, _) = try playingEngine()
     defer { engine.stop() }
     let run = engine.runCount
-    changeConfiguration(of: engine)
+    await changeConfiguration(of: engine)
     #expect(engine.underlyingEngine.isRunning)
     #expect(engine.isRunning)
     #expect(engine.runCount == run + 1)
@@ -54,11 +54,11 @@ func configurationChangeStartsTheEngineAgain() throws {
 
 @MainActor
 @Test("a player keeps its place across a configuration change")
-func playerKeepsItsPlaceAcrossAConfigurationChange() throws {
+func playerKeepsItsPlaceAcrossAConfigurationChange() async throws {
     let (engine, node) = try playingEngine()
     defer { engine.stop() }
     let before = try #require(waitForPosition(of: node) { $0 > 0 })
-    changeConfiguration(of: engine)
+    await changeConfiguration(of: engine)
     // The restarted engine renders its first cycle some time later; on a slow
     // runner that can exceed any fixed sleep, so wait for the first position it
     // renders. A reset shows here as a first new position below `before`.
@@ -72,11 +72,73 @@ func playerKeepsItsPlaceAcrossAConfigurationChange() throws {
 
 @MainActor
 @Test("a configuration change leaves an engine the game stopped alone")
-func configurationChangeLeavesAStoppedEngineAlone() throws {
+func configurationChangeLeavesAStoppedEngineAlone() async throws {
     let (engine, _) = try playingEngine()
     engine.stop()
     let run = engine.runCount
-    changeConfiguration(of: engine)
+    await changeConfiguration(of: engine)
     #expect(!engine.underlyingEngine.isRunning)
     #expect(engine.runCount == run)
+}
+
+@MainActor
+@Test("scenario: a change posted while the main thread is busy never waits for it")
+func configurationChangeNeverMakesItsPosterWaitForMain() async throws {
+    let (engine, _) = try playingEngine()
+    defer { engine.stop() }
+    let run = engine.runCount
+    engine.underlyingEngine.stop()
+
+    #expect(postChangeWhileMainIsBusy(engine), "the engine's queue would be waiting for the main thread")
+    await mainActorTurn()
+
+    #expect(engine.underlyingEngine.isRunning)
+    #expect(engine.runCount == run + 1)
+}
+
+@MainActor
+@Test("scenario: a change handled after the game stopped the engine leaves it stopped")
+func lateConfigurationChangeLeavesAStoppedEngineAlone() async throws {
+    let (engine, _) = try playingEngine()
+    let run = engine.runCount
+    engine.underlyingEngine.stop()
+    _ = postChangeWhileMainIsBusy(engine)
+
+    engine.stop()
+    await mainActorTurn()
+
+    #expect(!engine.underlyingEngine.isRunning)
+    #expect(engine.runCount == run)
+}
+
+@MainActor
+@Test("scenario: two changes in a row start the engine once")
+func twoConfigurationChangesStartTheEngineOnce() async throws {
+    let (engine, _) = try playingEngine()
+    defer { engine.stop() }
+    let run = engine.runCount
+    engine.underlyingEngine.stop()
+
+    _ = postChangeWhileMainIsBusy(engine)
+    _ = postChangeWhileMainIsBusy(engine)
+    await mainActorTurn()
+
+    #expect(engine.runCount == run + 1)
+}
+
+@MainActor
+@Test("scenario: a change handled after the engine's release does nothing")
+func configurationChangeAfterReleaseDoesNothing() async throws {
+    var engine: AudioEngine? = AudioEngine()
+    weak var released = engine
+    try engine?.start()
+    engine?.underlyingEngine.stop()
+    if let engine {
+        _ = postChangeWhileMainIsBusy(engine)
+    }
+
+    engine = nil
+    await mainActorTurn()
+
+    #expect(released == nil)
 }

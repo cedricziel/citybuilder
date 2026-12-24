@@ -54,6 +54,10 @@ items:
     houseStockMinimum: 2
   # The vehicle each age uses from its start; earlier ages walk (#236).
   - { kind: Vehicle, id: handcart, age: medieval, capacity: 4 }
+  # What the colony of an island game holds beyond the starter stock: enough
+  # for its port and two gardens, and some to ship home.
+  # Spec: world-terrain / What an island game starts with.
+  - { kind: IslandStart, id: island-start, colonyStock: { wood: 40, planks: 20 } }
 
   # --- Buildings -----------------------------------------------------
   # Holds residents. Spec: population-and-needs
