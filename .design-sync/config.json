@@ -147,6 +147,9 @@
     "RouteBanner": {
       "cardMode": "column"
     },
+    "SailingNote": {
+      "cardMode": "column"
+    },
     "SailingSteps": {
       "cardMode": "column"
     }

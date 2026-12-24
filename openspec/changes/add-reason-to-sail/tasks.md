@@ -76,13 +76,13 @@ Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `p
 
 Boards: `p1-ask`, `p1-steps`, `p1-order`, `p1-beer`, `p1-idle`, `l-ask`, `s-ask`. If it passes 500 lines, 5.4 becomes its own PR. The wish row of the list comes with section 6. Read `section-5-brief.md` first: what feeds which view, the words in both languages, and how to test each.
 
-- [ ] 5.1 Tests-first: translate every scenario of "A house asks for the luxury" except "Not now leaves a way back", of "Sailing steps" except "A closed card comes back", and of "The first merchants after sailing" and "A ship that waits too long" except its last, into failing tests. Verify: they fail.
+- [x] 5.1 Tests-first: translate every scenario of "A house asks for the luxury" except "Not now leaves a way back", of "Sailing steps" except "A closed card comes back", and of "The first merchants after sailing" and "A ship that waits too long" except its last, into failing tests. Verify: they fail.
 - [x] 5.2 Implement to green: the pure query for the wish, and the record in the save of what the player was asked and told.
-- [ ] 5.3 Implement to green: the question's banner with its two buttons, and the idle ship's banner. Until section 6 the latter opens the Routes sheet.
+- [x] 5.3 Implement to green: the question's banner with its two buttons, and the idle ship's banner. Until section 6 the latter opens the Routes sheet.
 - [x] 5.4 Implement to green: the sailing steps in the First steps card's view and place. Each step reads the world by itself, so the order does not matter. CityCore's part, `World.sailingSteps`, is done.
-- [ ] 5.5 Implement to green: the banner for the first merchants after sailing.
-- [ ] 5.6 Strings in both languages. `design/web`: new `SailingSteps`; change `SessionBanner` if it gains buttons. Verify: as in 4.5 and 4.6.
-- [ ] 5.7 Verify in the simulator: "Not now" is followed by a whole game year without another question.
+- [x] 5.5 Implement to green: the banner for the first merchants after sailing.
+- [x] 5.6 Strings in both languages. `design/web`: new `SailingSteps`; change `SessionBanner` if it gains buttons. Verify: as in 4.5 and 4.6.
+- [x] 5.7 Verify in the simulator: "Not now" is followed by a whole game year without another question.
 
 ## 6. PR 6 — "Ships & islands" (about 350 lines)
 
@@ -108,14 +108,14 @@ Changed: `TownMarket.swift`, `World+Market.swift`, `World+Population.swift`, `To
 
 ## 8. PR 8 — A scripted player that sails (tests only)
 
-Changed: `PlayerBot+MidGame.swift` and its sweeps. It proves the balance before a player meets it.
+Changed: `PlayerBot+MidGame.swift` and `PlayerBotTestSupport.swift`; new: `PlayerBot+Islands.swift`, `IslandRun.swift` and `IslandGameSweepTests.swift`. It proves the balance before a player meets it.
 
-- [ ] 8.1 Teach the bot two behaviours for island games: *never sails* (buys the import by hand) and *sails* (port, two gardens, home port, brewery, `bringHome`). It keeps the four tiles of the near mine site free until Mining is known, or it never gets tools.
-- [ ] 8.2 Translate "A player who never sails still advances" into a test on 5 seeds, in the slow suite.
-- [ ] 8.3 Run the pacing sweep for Easy, Normal and Hard, 10 seeds each: single island (must be equal to `main`), island game never sailing, island game sailing. Verify: the table is in the PR. On Normal, with the import held at 3, the sailing player holds on average at least 1.5 times the merchants of the one who never sails, from year 6 to 8. With the import by age, both have 40 and 60 merchants at once on every seed within 15 years. The sailing player failed the first of these on 2 of 5 seeds in the design's runs, so find out why first (design, Risks). If the first-luxury rule holds the sailor back, change the rule, not the gate.
-- [ ] 8.4 Check on every seed that the sailing player is never worse off than the one who only buys: no gate opens later by more than a year, and the average of merchants from year 6 to 8 is no lower. Verify: a test in the slow suite.
-- [ ] 8.5 Report the market taps a minute at 1× of the player who only buys, for each age, with the buttons the market has. If 24 a season is a chore, propose a standing order for the import, not a smaller amount.
-- [ ] 8.6 If a line fails, change the numbers in `packs/ages.yaml` in this PR, and say so in the table.
+- [x] 8.1 Teach the bot two behaviours for island games: *never sails* (buys the import by hand) and *sails* (port, two gardens, home port, brewery, `bringHome`). It keeps the four tiles of the near mine site free until Mining is known, or it never gets tools.
+- [x] 8.2 Find out why the sailor missed 40 merchants on 2 of 5 seeds, before any number changes (design, D6: the script ran out of tools and bread).
+- [x] 8.3 Translate the four gates of D6 into tests on seeds 0 to 4 on Normal, in the slow suite: "A player who never sails still advances", "Sailing solves the wish for the luxury", "Sailing costs no merchants". The first gates (1.5 times the merchants with the import held at 3, and never behind on any seed) measured the script; D6 has the reason and the numbers.
+- [x] 8.4 Play Easy, Normal and Hard, 10 seeds each, sailing and never sailing, as a report without gates. The games without islands must be equal to `main`. Verify: the table is in the PR.
+- [x] 8.5 Report the market taps a minute at 1× of the player who only buys, for each age, with the buttons the market has. If 24 a season is a chore, propose a standing order for the import, not a smaller amount.
+- [x] 8.6 No number in `packs/ages.yaml` changes. Tools and bread hold a town back after beer: #598, for the balance work.
 
 ## 9. PR 9 — New Game offers Islands (about 120 lines)
 

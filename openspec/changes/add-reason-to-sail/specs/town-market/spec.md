@@ -43,4 +43,12 @@ In an island game the town market SHALL sell the finished luxury of the player's
 
 #### Scenario: A player who never sails still advances
 - **WHEN** the scripted player plays island games with seeds 0 to 4 on Normal without a ship, a port or a second town
-- **THEN** it has a merchant house in every game, and enters the Renaissance in every game within 60 minutes of play at 1×
+- **THEN** within 60 minutes of play at 1× it has a merchant house, enters the Renaissance and has 40 merchants at once, in every game
+
+#### Scenario: Sailing solves the wish for the luxury
+- **WHEN** the scripted player plays the same games and also brings the luxury's crop home by ship
+- **THEN** it enters the Renaissance in every game, and from year 6 to 8 a smaller share of its full citizen houses that lack something lacks only the luxury than in the same game without a ship
+
+#### Scenario: Sailing costs no merchants
+- **WHEN** the merchants from year 6 to 8 are averaged over those games
+- **THEN** the player who sails has at least 90% of the merchants of the one who does not

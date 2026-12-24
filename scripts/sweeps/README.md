@@ -44,8 +44,10 @@ Other environment variables pass through to the tests:
 
 The events sweeps (`guidedHardStartWithFireSeason`, `forcedFireFirstHour`; lines `GUIDE_SWEEP events` and `FIRE_SWEEP`) aren't in the script. Run them by hand with the same command and their `--filter`.
 
+The island games (`add-reason-to-sail`) aren't either. `--filter IslandGameSweepTests` runs their gates on seeds 0–4 on Normal. `ISLAND_WIDE=1 swift test ... --filter islandGamesReport` plays seeds 0–9 at every difficulty and prints one `ISLAND_SWEEP` line a game, with no gate.
+
 ## In CI
 
 `.github/workflows/rival-sweep.yml` runs the same tests weekly, one job per sweep. It also sets `PACING_ORDERS=1` for pacing, and runs pacing as one job per difficulty (`PACING_DIFFICULTIES`).
 
-Each job uploads an artifact named `rival-sweep-<job>` with the `.log` and `.txt` files, where `<job>` is `rivals`, `solvency`, `pacing-easy`, `pacing-normal` or `pacing-hard`. A job whose sweep fails or runs past 150 minutes still uploads the lines it printed.
+Each job uploads an artifact named `rival-sweep-<job>` with the `.log` and `.txt` files, where `<job>` is `rivals`, `solvency`, `islands`, `pacing-easy`, `pacing-normal` or `pacing-hard`. A job whose sweep fails or runs past 150 minutes still uploads the lines it printed.
