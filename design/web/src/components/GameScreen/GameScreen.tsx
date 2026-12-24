@@ -3,6 +3,7 @@ import { WorldBackdrop, defaultIsland, defaultTown, type AreaOfEffect, type Plac
 import type { HUDFrameProps } from "../HUDFrame/HUDFrame";
 import { HUDMenuButtons, type HUDMenuButtonsProps } from "../HUDButton/HUDButton";
 import { StatusPill, type GameSpeed } from "../StatusPill/StatusPill";
+import { StocksPanel } from "../StocksPanel/StocksPanel";
 import { StocksTray } from "../StocksTray/StocksTray";
 import { BuildRail, type BuildRailItem } from "../BuildRail/BuildRail";
 import { ThumbBar, type ThumbBarItem } from "../ThumbBar/ThumbBar";
@@ -136,9 +137,10 @@ export function GameScreen({
   const touch = kind !== "mac";
   const phone = kind === "phone";
   const layout = placement ?? (width > height ? "rail" : "dock");
-  // The bar replaces the rail or dock, the tool strip and a landscape minimap.
+  // The bar replaces the rail or dock, the tool strip and a landscape minimap. The stocks panel
+  // takes that minimap's corner too.
   const bar = phone ? placing?.bar : undefined;
-  const showsMinimap = (minimap ?? !phone) && !(bar && layout === "rail");
+  const showsMinimap = (minimap ?? !phone) && !(phone && (bar || stocksOpen) && layout === "rail");
   const mapRows = world?.map ?? defaultIsland;
   const focusY = 0.62;
   const worldProps: Omit<WorldBackdropProps, "width" | "height" | "children"> =
@@ -186,6 +188,12 @@ export function GameScreen({
     bar && placing ? (
       <div className="cb-game__place-bar">
         <PlacementBar {...bar} art={placing.art} reason={(placing.valid ?? true) ? undefined : placing.reason} />
+      </div>
+    ) : null;
+  const stocksPanel =
+    phone && stocksOpen && hud.island ? (
+      <div className="cb-game__stocks">
+        <StocksPanel island={hud.island} stocks={hud.stocks ?? []} />
       </div>
     ) : null;
   const bottomStack = (
@@ -240,7 +248,7 @@ export function GameScreen({
         </div>
         <div className="cb-game__middle">
           <div className="cb-game__center">
-            {stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={phone ? 3 : 6} /> : null}
+            {!phone && stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={6} /> : null}
             {banner ? <SessionBanner title={banner.title} description={banner.description} onResume={banner.onResume} /> : null}
           </div>
           <div className="cb-game__right">
@@ -259,6 +267,7 @@ export function GameScreen({
               <div className="cb-game__bottom">
                 {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
                 {bottomStack}
+                {stocksPanel}
                 {map}
               </div>
             </>
@@ -268,6 +277,7 @@ export function GameScreen({
               {drawer && !openTray ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
               {/* The phone's strip sits above its tray, so arming a tool does not move the tray. */}
               {phone ? bottomStack : null}
+              {stocksPanel}
               {openTray ? <BuildTray {...openTray} orientation="row" /> : null}
               {phone ? null : bottomStack}
               {rail}

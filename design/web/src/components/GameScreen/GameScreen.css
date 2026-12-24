@@ -303,3 +303,16 @@
   max-height: 100%;
   width: min(540px, 100%);
 }
+
+/* The phone's stocks: as wide as the dock, or 372px at the bottom right beside the rail. */
+.cb-game__stocks {
+  pointer-events: auto;
+}
+
+.cb-game--dock .cb-game__stocks {
+  align-self: stretch;
+}
+
+.cb-game--rail .cb-game__stocks {
+  width: 372px;
+}

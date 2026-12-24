@@ -12390,6 +12390,60 @@
         }
       }
     },
+    "stocks.all" : {
+      "comment" : "The iPhone's stocks panel: button listing every good. %lld is their number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Waren (%lld)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All goods (%lld)"
+          }
+        }
+      }
+    },
+    "stocks.onlyWhatMatters" : {
+      "comment" : "The iPhone's stocks panel: button back to the short list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur wichtige"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only what matters"
+          }
+        }
+      }
+    },
+    "stocks.title" : {
+      "comment" : "Title of the iPhone's stocks panel. %@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorräte %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stocks %@"
+          }
+        }
+      }
+    },
     "thumbBar.stocks" : {
       "comment" : "The thumb bar's button that shows the island's goods on iPhone.",
       "extractionState" : "manual",
