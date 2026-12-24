@@ -79,11 +79,10 @@ enum CoachmarkLayout {
         idiom == .phone ? "touch.buildHint" : "touch.longPressHint"
     }
 
-    /// Above the build controls on iPhone, so it covers none of them.
+    /// Above the build controls, so it covers none of them: as high as a wide
+    /// banner sits, above the HUD's own margin.
     static func bottomInset(idiom: HUDIdiom, controlsHeight: CGFloat) -> CGFloat {
-        // As high as a wide banner sits, above the HUD's own margin.
-        let margin = HUDLayout(placement: .bottomDock, idiom: idiom).margin
-        return idiom == .phone ? SessionBannerLayout.bottomInset(controlsHeight: controlsHeight) + margin : 24
+        SessionBannerLayout.bottomInset(controlsHeight: controlsHeight) + HUDLayout(placement: .bottomDock, idiom: idiom).margin
     }
 }
 
