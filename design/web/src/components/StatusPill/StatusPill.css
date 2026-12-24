@@ -62,6 +62,10 @@
   cursor: pointer;
 }
 
+.cb-status-pill__island-name {
+  display: contents;
+}
+
 .cb-status-pill__chevron {
   display: inline-flex;
   color: var(--cb-secondary-label);
