@@ -89,9 +89,13 @@ private struct RouteRowView: View {
 }
 
 extension CityRootView {
+    var routesBinding: Binding<Bool> {
+        Binding(get: { session.isRoutesPresented }, set: { session.isRoutesPresented = $0 })
+    }
+
     var routesButton: some View {
         Button {
-            routesPresented = true
+            session.isRoutesPresented = true
         } label: {
             Image(systemName: "ferry.fill")
                 .hudIconFont()
