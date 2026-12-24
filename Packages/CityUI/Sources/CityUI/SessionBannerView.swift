@@ -52,3 +52,37 @@ struct SessionBannerView: View {
         }
     }
 }
+
+extension View {
+    /// VoiceOver reads each banner as it shows.
+    func announcingBanners(_ banner: SessionBanner?) -> some View {
+        onChange(of: banner, initial: true) { _, banner in
+            guard let banner else { return }
+            AccessibilityNotification.Announcement("\(banner.title). \(banner.description)").post()
+        }
+    }
+}
+
+/// A banner under the First steps card or capsule, or in the card's place where
+/// there isn't room for both. `platform-shells` / Notices keep their width beside First steps.
+struct NoticeUnderGuide<Row: View, Notice: View>: View {
+    /// Without one the row is left as it is, and a tall card scrolls.
+    let hasNotice: Bool
+    /// The HUD's top row, with or without First steps.
+    @ViewBuilder let row: (_ showsGuide: Bool) -> Row
+    @ViewBuilder let notice: Notice
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            stack(showsGuide: true)
+            stack(showsGuide: !hasNotice)
+        }
+    }
+
+    private func stack(showsGuide: Bool) -> some View {
+        VStack(spacing: 8) {
+            row(showsGuide).fixedSize(horizontal: false, vertical: hasNotice)
+            notice
+        }
+    }
+}

@@ -334,6 +334,18 @@ The New Game dialog SHALL let the player pick one of the five ages, default to M
 - **WHEN** the player selects Industrial and starts
 - **THEN** the committed world's age is Industrial
 
+### Requirement: Notices keep their width beside First steps
+
+On an iPhone in portrait, a banner SHALL show at its normal width under the First steps card or capsule. Where the open card and the banner don't both fit above the thumb bar, the banner SHALL take the card's place while it shows. It MUST NOT cover the thumb bar. VoiceOver SHALL announce a banner when it shows.
+
+#### Scenario: A notice goes under the open card
+- **WHEN** an order offer lapses with the card open and room for both
+- **THEN** the banner shows under the card at its normal width
+
+#### Scenario: A notice takes the card's place
+- **WHEN** a banner shows on a screen too short for both
+- **THEN** the card is hidden until the banner has gone
+
 ### Requirement: Age changes show a banner
 
 When the age advances, the game screen SHALL show a banner titled "The <Age> age begins" for 60 ticks.
@@ -1061,7 +1073,7 @@ The game screen SHALL show a "First steps" guide while all of these hold: at lea
 
 A step SHALL count as met when the world meets it as it stands, so a loaded save shows the steps its world meets, and SHALL then stay met for the rest of the session. Buildings of other owners SHALL NOT count. Each step SHALL carry one line saying why it matters: farms feed residents, a house needs planks, residents pay tax, tax against upkeep decides the treasury, and the market turns surplus into cash; a line that names a gesture SHALL use the platform's verb: "Tap" on iPhone and iPad, "Click" on the Mac, "Select" on Apple TV.
 
-The guide SHALL show the tax, the upkeep and the net (tax minus upkeep) of one collection as they stand, and SHALL mark the net as negative when it is below zero. The guide SHALL NOT pause the simulation or take input focus, and SHALL offer a control that hides it for the rest of the session. On a screen narrower than 600 points or shorter than 500 points the guide SHALL collapse to one line with the count of met steps and the net, which expands when activated; assistive technologies SHALL hear the collapsed line as the count and the net in words, and SHALL be able to expand and collapse it.
+The guide SHALL show the tax, the upkeep and the net (tax minus upkeep) of one collection as they stand, and SHALL mark the net as negative when it is below zero. The guide SHALL NOT pause the simulation or take input focus, and SHALL offer a control that hides it for the rest of the session. On a screen narrower than 600 points or shorter than 500 points the guide SHALL collapse to one line with the count of met steps and the net, which expands when activated; assistive technologies SHALL hear the collapsed line as the count and the net in words, and SHALL be able to expand and collapse it. The expanded guide SHALL stay on screen, scrolling where it is taller than the room under the top bar, and where the minimap sits in the bottom corner the minimap SHALL step aside until the guide collapses.
 
 #### Scenario: Guide shows on a new game
 
@@ -1137,6 +1149,16 @@ The guide SHALL show the tax, the upkeep and the net (tax minus upkeep) of one c
 
 - **WHEN** the game screen is 844 by 390 points
 - **THEN** the guide shows as its one-line form
+
+#### Scenario: Open guide scrolls on a short screen
+
+- **WHEN** the player expands the guide on a screen too short to hold it
+- **THEN** the guide ends at the bottom of the screen and every step can be scrolled into view
+
+#### Scenario: Minimap steps aside for the open guide
+
+- **WHEN** the minimap shows on an iPhone in landscape and the player expands the guide
+- **THEN** the minimap is hidden until the guide collapses, and the tool strip does not move
 
 ### Requirement: Tool strip warns while the guide shows
 
