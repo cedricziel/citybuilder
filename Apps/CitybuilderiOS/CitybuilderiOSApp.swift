@@ -27,6 +27,7 @@ struct CitybuilderiOSApp: App {
                         snapshotProvider: provider,
                         intentSink: { intent in
                             switch intent {
+                            case .touchDown: dragSink(.touchDown)
                             case let .tapTile(coord): tapSink(coord)
                             case let .dragTile(coord): dragSink(.tile(coord))
                             case let .dragEnded(completed): dragSink(.ended(completed: completed))

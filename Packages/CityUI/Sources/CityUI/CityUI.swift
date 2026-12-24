@@ -454,6 +454,7 @@ public final class GameSession {
         }
         let dragSink: @MainActor @Sendable (DragStep) -> Void = { [weak self] step in
             switch step {
+            case .touchDown: self?.handleTouchDown()
             case let .tile(tile): self?.handleDrag(at: tile)
             case let .ended(completed): self?.handleDragEnd(completed: completed)
             }

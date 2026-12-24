@@ -163,6 +163,17 @@ struct RouteBannerTests {
         #expect(town.session.world.camera == left)
     }
 
+    @Test("a finger landing on the map ends following")
+    func endsWhenAFingerLands() {
+        let town = PortTown()
+        town.store(12, .hops)
+        town.bring(.hops)
+        town.session.followShip(now: 100)
+        #expect(town.session.shipFollow != nil)
+        town.session.handleTouchDown()
+        #expect(town.session.shipFollow == nil)
+    }
+
     @Test("painting a road ends following too")
     func endsWithADrag() {
         let town = PortTown()
