@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import CityCore
 @testable import CityUI
@@ -290,5 +291,33 @@ func voiceOverHearsTheHoldOnce() {
     remote.press()
     play(session, firings: 20)
 
-    #expect(heard == ["Road built · 3 tiles · \(HUDViewModel.formatMoney(15)). Hold select to undo"])
+    #expect(heard == ["Road built · 3 tiles · \(HUDViewModel.formatMoney(15)). Hold to undo"])
 }
+
+#if canImport(AppKit)
+/// Apple TV's screen is 1920 points wide, and its safe area takes 80 at each side.
+@MainActor
+@Test("scenario: the undo label stays clear of the first steps card", arguments: Language.shipped)
+private func undoLabelStaysClearOfTheCard(language: Language) {
+    Language.$scoped.withValue(language) {
+        let layout = HUDLayout.make(size: CGSize(width: 1920, height: 1080), idiom: .tv)
+        let hudWidth: CGFloat = 1920 - 2 * 80
+        // The label is centred right of the rail, and the card stands at the trailing edge.
+        let center = layout.railInset + (hudWidth - layout.railInset) / 2
+        let room = 2 * (hudWidth - FirstStepsCardView.width - 8 - center)
+        let buildings = BuildingKind.allCases.flatMap { kind in
+            [false, true].map { UndoPill(step: 1, kind: kind, tiles: 1, refund: 9999, isWaiting: $0) }
+        }
+        let longRoad = UndoPill(step: 1, kind: .road, tiles: 99, refund: 495, isWaiting: false)
+        for offer in buildings + [longRoad] {
+            // tvOS draws headline at 38 pt and subheadline at about 30.
+            let label = UndoHoldCapsule(
+                offer: offer, isHolding: false,
+                titleFont: .system(size: 38, weight: .semibold), hintFont: .system(size: 31)
+            )
+            let width = NSHostingController(rootView: label).sizeThatFits(in: CGSize(width: 1920, height: 200)).width
+            #expect(width <= room, "\(offer.title)")
+        }
+    }
+}
+#endif

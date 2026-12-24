@@ -13,7 +13,7 @@ export interface UndoHoldProps {
 }
 
 /** Apple TV's label above the tool strip after a placement: holding select undoes it. Nothing in it takes focus. */
-export function UndoHold({ title, waiting = false, hint = "Hold select to undo", progress = 0 }: UndoHoldProps) {
+export function UndoHold({ title, waiting = false, hint = "Hold to undo", progress = 0 }: UndoHoldProps) {
   return (
     <Glass shape="capsule" className={waiting ? "cb-undo-hold cb-undo-hold--waiting" : "cb-undo-hold"}>
       {!waiting && (

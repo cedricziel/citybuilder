@@ -55,6 +55,11 @@ A road painted from the select that starts painting to the select or Back that s
 - **WHEN** focus moves to the HUD and back, and ten seconds of play pass
 - **THEN** the label shows on the map only, and not after the ten seconds
 
+#### Scenario: The undo label stays clear of the First steps card
+
+- **WHEN** the label names the longest building or a long road while the card is open
+- **THEN** the label does not reach the card, in any language
+
 #### Scenario: A painted road stretch is one step
 
 - **WHEN** three road tiles are painted and painting stops, and select is held

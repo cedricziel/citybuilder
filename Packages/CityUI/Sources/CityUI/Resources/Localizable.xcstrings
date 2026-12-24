@@ -15391,13 +15391,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auswählen gedrückt halten: Rückgängig"
+            "value" : "Gedrückt halten: Rückgängig"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hold select to undo"
+            "value" : "Hold to undo"
           }
         }
       }
