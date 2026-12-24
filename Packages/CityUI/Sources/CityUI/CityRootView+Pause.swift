@@ -25,14 +25,37 @@ extension CityRootView {
         }
     }
 
-    /// The menu buttons in one row at the top right.
+    /// The menu buttons in one row at the top right. An iPad shows as many as
+    /// fit the width it is offered, then More with the rest.
+    @ViewBuilder
     func menuButtons(layout: HUDLayout) -> some View {
+        let menus = hudMenus
+        if layout.idiom == .pad {
+            ViewThatFits(in: .horizontal) {
+                ForEach((0 ... menus.count).reversed(), id: \.self) { count in
+                    menuRow(menus, showing: count, layout: layout)
+                }
+            }
+        } else {
+            menuRow(menus, showing: menus.count, layout: layout)
+        }
+    }
+
+    private func menuRow(_ menus: [HUDMenu], showing count: Int, layout: HUDLayout) -> some View {
         HStack(spacing: 6) {
             #if os(tvOS)
             TVZoomButtons(session: session)
             TVMapButton(session: session, remote: tvRemote)
             #endif
-            ForEach(hudMenus, id: \.self) { menuButton($0, layout: layout) }
+            ForEach(menus.prefix(count), id: \.self) { menuButton($0, layout: layout) }
+            if count < menus.count {
+                let folded = Array(menus.dropFirst(count))
+                moreMenu(folded)
+                    // A waiting offer keeps its dot while orders are inside.
+                    .overlay(alignment: .topTrailing) {
+                        if folded.contains(.orders), session.ordersChip?.hasOffer == true { OrdersOfferDot() }
+                    }
+            }
         }
     }
 
