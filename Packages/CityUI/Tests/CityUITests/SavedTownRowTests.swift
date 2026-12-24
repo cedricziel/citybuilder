@@ -30,7 +30,7 @@ private func chapter(won: Bool) -> SavedTownRowContent {
 /// The Mac's type is smaller than an iPhone's, so narrower widths stand in
 /// for a phone's too.
 @MainActor
-@Test("a won town's row stays a normal height at iPhone SE width", arguments: [narrowRow, 190, 150])
+@Test("scenario: a result stays whole beside the menu", arguments: [narrowRow, 190, 150])
 func wonRowKeepsANormalHeight(width: CGFloat) {
     let badgeLine: CGFloat = 24
 
@@ -55,7 +55,7 @@ func limitCountsSeenCharacters() {
 }
 
 @MainActor
-@Test("the rename field itself stops at the limit", arguments: [
+@Test("scenario: the field stops at the limit", arguments: [
     String(repeating: "a", count: 30),
     "Oberschwarzbach-am-Stein und mehr"
 ])

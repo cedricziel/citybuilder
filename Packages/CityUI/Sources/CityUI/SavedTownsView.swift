@@ -28,6 +28,9 @@ struct SavedTownsView: View {
             }
         }
         .task { await model.loadDetails() }
+        .onReceive(NotificationCenter.default.publisher(for: NameFieldLimit.changed)) { change in
+            if model.isRenaming { NameFieldLimit.apply(to: change.object) }
+        }
         .alert(
             SaveLoadFailure.title,
             isPresented: Binding(
@@ -59,7 +62,8 @@ struct SavedTownsView: View {
             .disabled(!town.canOpen && !model.canRename(town))
             .contextMenu { actions(town) }
         #else
-        HStack(spacing: 8) {
+        // The menu's own 44 points hold its distance from the words.
+        HStack(spacing: 0) {
             openButton(town)
                 .buttonStyle(TownRowButtonStyle())
                 .disabled(!town.canOpen)
@@ -76,6 +80,8 @@ struct SavedTownsView: View {
                 .buttonStyle(.borderless)
                 .menuIndicator(.hidden)
                 .fixedSize()
+                // Into the row's inset, so that the words keep the width.
+                .padding(.trailing, -12)
                 .accessibilityLabel(GameText.string("towns.menu", model.title(of: town)))
                 .accessibilityIdentifier("towns.menu")
             }
@@ -114,7 +120,7 @@ struct SavedTownsView: View {
             result: model.result(of: town).map { result in
                 (GameText.string(result == .won ? "towns.won" : "towns.lost"), result == .won)
             },
-            detail: model.detailLine(of: town),
+            detail: model.detailLine(of: town).map(SavedTownsModel.unbroken),
             played: SavedTownsModel.playedText(town.save.writeDate),
             warning: SavedTownsModel.warning(for: town)
         )

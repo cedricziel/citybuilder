@@ -88,9 +88,10 @@ public enum TownReading: Equatable, Sendable {
 enum TownName {
     static let limit = 24
 
-    /// `draft` as far as the field takes it.
+    /// `draft` as far as the field takes it: the limit in characters as the
+    /// player sees them, not counting leading spaces, which are trimmed.
     static func limited(_ draft: String) -> String {
-        draft
+        String(draft.prefix(draft.prefix(while: \.isWhitespace).count + limit))
     }
 
     /// The name as it is kept: without spaces at the ends and no longer than

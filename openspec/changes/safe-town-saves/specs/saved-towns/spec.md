@@ -8,17 +8,17 @@ Lets the player see every town they have saved, open any of them, tell them apar
 
 ### Requirement: Your Towns lists every save
 
-The title screen SHALL offer "Your Towns" when there are two or more saves. The list SHALL show every save, newest first, including a save that cannot be opened. Opening a town SHALL make later saves go to that same town. Listing MUST NOT change any save file.
+The title screen SHALL offer "Your Towns" when there is at least one save, so that a single town can be renamed or deleted there too. The list SHALL show every save, newest first, including a save that cannot be opened. Opening a town SHALL make later saves go to that same town. Listing MUST NOT change any save file.
 
 #### Scenario: All towns are listed newest first
 
 - **WHEN** the player has three saves and opens Your Towns
 - **THEN** all three are listed, the most recently played first
 
-#### Scenario: One save needs no list
+#### Scenario: A single town is listed too
 
 - **WHEN** the player has one save
-- **THEN** the title screen shows Continue without Your Towns
+- **THEN** the title screen shows Your Towns below Continue
 
 #### Scenario: A damaged save stays listed
 
@@ -41,7 +41,7 @@ Every town SHALL have a name. A new free-play town SHALL get a name from the bui
 
 ### Requirement: A town can be renamed
 
-The player SHALL be able to rename a town from its row's menu. A name MUST be trimmed of spaces and hold at most 24 characters; a long one wraps and is never cut off. An empty name SHALL bring back the town's original name, which the empty field shows. Renaming MUST NOT change the save file, the list's order or another town's name, apart from the numbers of towns that share a title. A town that can't be opened SHALL offer it when its details are stored.
+The player SHALL be able to rename a town from its row's menu. A name MUST be trimmed of spaces and hold at most 24 characters as the player sees them; a long one wraps and is never cut off. An empty name SHALL bring back the town's original name, which the empty field shows. Renaming MUST NOT change the save file, the list's order or another town's name, apart from the numbers of towns that share a title. A town that can't be opened SHALL offer it when its details are stored.
 
 #### Scenario: Renaming leaves the save alone
 
@@ -57,6 +57,16 @@ The player SHALL be able to rename a town from its row's menu. A name MUST be tr
 
 - **WHEN** the player enters a longer name with spaces at its ends
 - **THEN** the town takes its first 24 characters without those spaces
+
+#### Scenario: The field stops at the limit
+
+- **WHEN** the player types or pastes more than 24 characters
+- **THEN** the field holds the first 24, and saving keeps what it shows
+
+#### Scenario: A result stays whole beside the menu
+
+- **WHEN** a won town's row is shown at iPhone SE width
+- **THEN** "Won" shows in full on one line and the row keeps its height
 
 #### Scenario: A town that cannot be opened is renamed
 

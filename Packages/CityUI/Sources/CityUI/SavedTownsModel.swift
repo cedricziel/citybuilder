@@ -47,9 +47,8 @@ final class SavedTownsModel: Identifiable {
     /// What the rename field holds.
     var draft = "" {
         didSet {
-            // Leading spaces are trimmed later, so they don't use up the limit.
-            let longest = draft.prefix(while: \.isWhitespace).count + TownName.limit
-            if draft.count > longest { draft = String(draft.prefix(longest)) }
+            let limited = TownName.limited(draft)
+            if draft != limited { draft = limited }
         }
     }
 
@@ -195,9 +194,11 @@ final class SavedTownsModel: Identifiable {
         }
     }
 
-    /// `line` wrapping only between its items.
+    /// `line` wrapping only between its items, after a separator.
     nonisolated static func unbroken(_ line: String) -> String {
-        line
+        line.components(separatedBy: " · ")
+            .map { $0.replacingOccurrences(of: " ", with: "\u{A0}") }
+            .joined(separator: "\u{A0}· ")
     }
 
     /// "Played 2 hours ago" within a week, else "Played December 18".

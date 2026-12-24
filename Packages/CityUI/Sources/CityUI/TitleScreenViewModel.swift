@@ -177,8 +177,9 @@ public final class TitleScreenViewModel {
     public private(set) var mostRecentSave: SaveSummary?
     /// "Saltmere · 1206" under Continue; nil until the town is read.
     var continueTown: String?
-    /// Your Towns is worth a button once there are two saves.
+    /// From the first save on: a single town can be renamed there too.
     private(set) var offersSavedTowns = false
+    /// Continue offers the newest town; this says whether there are more.
     private(set) var hasOtherTowns = false
     /// The Your Towns sheet while it shows.
     var savedTowns: SavedTownsModel?
@@ -289,7 +290,9 @@ public final class TitleScreenViewModel {
     /// the title screen, so a freshly-written save shows up.
     public func refreshMostRecentSave() {
         mostRecentSave = (try? saveStore.mostRecentSave()) ?? nil
-        offersSavedTowns = ((try? saveStore.listSaves().count) ?? 0) >= 2
+        let towns = (try? saveStore.listSaves().count) ?? 0
+        offersSavedTowns = towns >= 1
+        hasOtherTowns = towns >= 2
         continueTown = cachedContinueTown()
     }
 
@@ -320,7 +323,7 @@ public final class TitleScreenViewModel {
 
     /// With other towns saved, it points to them: Continue only offers the newest.
     var loadFailureMessage: String {
-        GameText.string(offersSavedTowns ? "title.loadFailedOtherTowns" : "title.loadFailed")
+        GameText.string(hasOtherTowns ? "title.loadFailedOtherTowns" : "title.loadFailed")
     }
 
     public func dismissLoadFailure() {

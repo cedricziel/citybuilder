@@ -23,11 +23,7 @@ struct SavedTownRow<Picture: View>: View {
                 .frame(width: 56, height: 56)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    // A long name wraps; neither it nor the badge is cut off.
-                    Text(content.title).font(.headline).fixedSize(horizontal: false, vertical: true)
-                    if let result = content.result { badge(result).fixedSize() }
-                }
+                heading
                 if let subtitle = content.subtitle {
                     Text(subtitle).font(.subheadline).foregroundStyle(accent)
                 }
@@ -40,25 +36,51 @@ struct SavedTownRow<Picture: View>: View {
                     detail(played)
                 }
             }
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// The result sits beside the name while both fit on one line, else
+    /// below it. Neither is cut off, and the result is never broken.
+    @ViewBuilder
+    private var heading: some View {
+        if let result = content.result {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    name.lineLimit(1)
+                    badge(result)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    name.fixedSize(horizontal: false, vertical: true)
+                    badge(result)
+                }
+            }
+        } else {
+            name.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var name: some View {
+        Text(content.title).font(.headline)
     }
 
     private var accent: Color {
         Color(red: 0.62, green: 0.36, blue: 0.16)
     }
 
-    @ViewBuilder
+    /// Not a `Label`: in a list row that takes the list's label style, which
+    /// lost the word and made the row several times as tall.
     private func badge(_ result: (text: String, isWon: Bool)) -> some View {
-        if result.isWon {
-            Label(result.text, systemImage: "checkmark.circle.fill")
-                .font(.subheadline.bold())
-                .foregroundStyle(.green)
-        } else {
-            Text(result.text).font(.subheadline.bold()).foregroundStyle(.secondary)
+        HStack(spacing: 4) {
+            if result.isWon { Image(systemName: "checkmark.circle.fill") }
+            Text(result.text)
         }
+        .font(.subheadline.bold())
+        .foregroundStyle(result.isWon ? AnyShapeStyle(Color.green) : AnyShapeStyle(HierarchicalShapeStyle.secondary))
+        .lineLimit(1)
+        .fixedSize()
     }
 
     private func detail(_ text: String) -> some View {
