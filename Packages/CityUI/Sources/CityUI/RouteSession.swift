@@ -21,12 +21,19 @@ public struct RouteOverlay: Equatable, Sendable {
 /// Route mode on the session (design D1). Spec: `platform-shells` /
 /// Route mode.
 public extension GameSession {
-    /// The HUD offers routes once the player has a port or a ship, or a
-    /// route exists.
+    /// The HUD offers "Ships & islands" once the player has a port, a ship or
+    /// town centers on two islands, or a route exists. Asked every frame.
     var showsRoutesButton: Bool {
         !world.routes.isEmpty
             || world.ships.values.contains { $0.owner == .player }
             || world.buildings.values.contains { $0.kind == .port && $0.owner == .player }
+            || hasTownsOnTwoIslands
+    }
+
+    /// Finding each town center's island costs a map of the world, so count them first.
+    private var hasTownsOnTwoIslands: Bool {
+        world.buildings.values.lazy.filter { $0.kind == .townCenter && $0.owner == .player }.prefix(2).count == 2
+            && world.islandPlaces.filter { $0.owner == .player && $0.hasTownCenter }.count >= 2
     }
 
     /// An iPhone in portrait opens the list at the island's name in the top

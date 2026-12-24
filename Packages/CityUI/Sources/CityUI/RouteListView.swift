@@ -61,7 +61,7 @@ extension CityRootView {
                 .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(GameText.string("routes.title"))
+        .accessibilityLabel(GameText.string("ships.title"))
     }
 }
 

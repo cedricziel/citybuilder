@@ -81,6 +81,21 @@ private func topBarFits(screen: CGSize, town: Int) {
     }
 }
 
+/// In an archipelago game the player has town centers on several islands from the start, so the ferry is
+/// there before the first port. It folds after the statistics and the standings.
+@Test("scenario: a 744 pt ipad holds the ferry after orders and before research", arguments: Language.shipped)
+@MainActor
+private func ferryOnTheSmallPad(language: Language) {
+    let session = padSession(island: "Markgrund")
+    let menus = CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() }).hudMenus
+    let leading: [HUDMenu] = [.orders, .goals, .routes, .research]
+    #expect(menus.contains(.routes))
+    #expect(menus.filter(leading.contains) == leading.filter(menus.contains))
+    let bar = barSize(pads[0], town: towns[0], language: language)
+    #expect(bar.size.width <= bar.width)
+    #expect(bar.size.height <= HUDLayout.make(size: pads[0], idiom: .pad).controlHeight)
+}
+
 /// The pill and the menus where the bar puts them, and the width the whole pill asks for.
 @Test("scenario: an ipad in portrait keeps season and year", arguments: [pads[0], pads[1]], [0, 1])
 @MainActor

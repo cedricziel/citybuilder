@@ -40,6 +40,27 @@ func theIslandsNameOpensTheList() {
 }
 
 @MainActor
+@Test("scenario: town centers on two islands offer the list, on one island they don't")
+func townCentersOnTwoIslandsOfferTheList() {
+    let towns = PortTown(homePort: false, colonyPort: false, ship: false)
+    towns.inject(.townCenter, at: TileCoordinate(x: 17, y: 8))
+    towns.inject(.townCenter, at: TileCoordinate(x: 20, y: 3))
+    #expect(!towns.session.showsRoutesButton)
+    towns.inject(.townCenter, at: TileCoordinate(x: 3, y: 3))
+    #expect(towns.session.showsRoutesButton)
+}
+
+@MainActor
+@Test("scenario: a list in a one-island game")
+func aOneIslandGameHasNoWayIn() {
+    let session = GameSession(world: World.newGame(layout: .singleIsland, seed: 0))
+    session.step()
+    #expect(!session.islandNameOpensList)
+    let root = CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() })
+    #expect(!root.hudMenus.contains(.routes))
+}
+
+@MainActor
 @Test("The row's spoken label leaves the island to the button")
 func theSpokenRowLeavesTheIslandToTheButton() {
     let town = PortTown.islandGame()

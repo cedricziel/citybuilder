@@ -264,8 +264,8 @@ final class TVWalkthroughTests: XCTestCase {
 
     func testRoutesAndTheManifestEditorWithTheRemote() {
         startGame(seed: ["-uiTestSeedPort"])
-        let routes = app.buttons["Routes"]
-        XCTAssertTrue(routes.waitForExistence(timeout: 5), "a player port should show the Routes button")
+        let routes = app.buttons["Ships & islands"]
+        XCTAssertTrue(routes.waitForExistence(timeout: 5), "a player port should show the Ships & islands button")
         openAndGoBack(routes, expecting: app.buttons["ships.plan"].firstMatch, snapshot: "panel-routes")
 
         focus(routes)

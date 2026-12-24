@@ -90,9 +90,9 @@ What feeds what, the words in both languages and how to test it: `section-6-brie
 
 Boards: `p1-list`, `p1-lrun`, `l-list`, `s-list`.
 
-- [ ] 6.1 Tests-first: translate every scenario of "Ships and islands", the changed "Routes button and route list", and the three that section 5 left out into failing tests. Verify: they fail.
+- [x] 6.1 Tests-first: translate every scenario of "Ships and islands", the changed "Routes button and route list", and the three that section 5 left out into failing tests. Verify: they fail.
 - [x] 6.2 Implement to green: the list's model from the snapshot, then the view in place of the Routes sheet, with the wish, the islands, the ships with Stop, today's route rows and "Plan a route yourself".
-- [ ] 6.3 Implement to green: the island's name in the iPhone's top row opens it, and a menu button elsewhere. This changes "Top row on iPhone" of `phone-thumb-bar`: if that change is archived by then, modify the requirement here; if not, change it there.
+- [x] 6.3 Implement to green: the island's name in the iPhone's top row opens it, and a menu button elsewhere. This changes "Top row on iPhone" of `phone-thumb-bar`: if that change is archived by then, modify the requirement here; if not, change it there.
 - [x] 6.4 Strings in both languages. `design/web`: new `IslandList`; change `StatusPill`. Verify: as in 4.5 and 4.6.
 - [ ] 6.5 Verify at all four sizes, on an iPad, on the Mac and on Apple TV: the longest German names fit, and the list scrolls.
 
