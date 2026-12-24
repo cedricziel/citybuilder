@@ -64,6 +64,14 @@ final class SavedTownsModel: Identifiable {
     /// The row VoiceOver goes to after a deletion.
     private(set) var focusedTown: UUID?
     private var deleteTarget: UUID?
+    /// The page of one town's earlier saves, while it is shown.
+    var earlierPage: EarlierPage?
+    /// The save the confirmation asks about.
+    var chosenSave: TownSave?
+    var isConfirmingEarlier = false
+    var earlierFailed = false
+    /// Damaged towns that have a save which opens.
+    var damagedWithSaves: Set<UUID> = []
     let progress: CampaignProgressModel
     private let saveStore: SaveStoreFacade
     private let openSave: (UUID) -> SaveLoadFailure?

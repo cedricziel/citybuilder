@@ -84,6 +84,11 @@ public protocol SaveStoreFacade: Sendable {
     /// Removes the town and every file kept for it. A game still held can't
     /// save it back.
     func deleteTown(gameID: UUID) throws
+    /// The town's saves that open. Reads them all: call it off the main actor.
+    func townHistory(gameID: UUID) -> TownHistory
+    /// Makes a new town from `save` and leaves the town it came from as it is.
+    /// Returns the new town's ID. Call it off the main actor.
+    func openEarlierSave(_ save: TownSave, of gameID: UUID, named name: String) throws -> UUID
     /// The details of a town just loaded, taken from `world` if none are
     /// stored, so its save isn't read twice.
     func loadedDetails(gameID: UUID, world: World) -> TownDetails?
@@ -109,6 +114,15 @@ public extension SaveStoreFacade {
 
     /// For a store that deletes nothing.
     func deleteTown(gameID _: UUID) throws {
+        throw CocoaError(.featureUnsupported)
+    }
+
+    /// For a store that keeps no earlier saves.
+    func townHistory(gameID _: UUID) -> TownHistory {
+        TownHistory()
+    }
+
+    func openEarlierSave(_: TownSave, of _: UUID, named _: String) throws -> UUID {
         throw CocoaError(.featureUnsupported)
     }
 

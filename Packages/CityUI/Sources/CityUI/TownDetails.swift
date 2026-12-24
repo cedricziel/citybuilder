@@ -94,6 +94,11 @@ enum TownName {
         String(draft.prefix(draft.prefix(while: \.isWhitespace).count + limit))
     }
 
+    /// What a town made from an earlier save is called.
+    static func copy(of name: String, taken _: Set<String>, in _: Language = .current) -> String {
+        name
+    }
+
     /// The name as it is kept: without spaces at the ends and no longer than
     /// the limit. Nil when nothing is left, which means the original name.
     static func cleaned(_ text: String) -> String? {
