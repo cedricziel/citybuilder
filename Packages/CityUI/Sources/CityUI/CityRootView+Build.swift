@@ -162,7 +162,7 @@ extension CityRootView {
     private var sessionBanner: some View {
         SessionBannerView(
             banner: session.banner,
-            onResume: session.deficitHint == nil || session.isGameOver ? nil : { session.dismissDeficitHint() }
+            onResume: session.heldCard == nil ? nil : { session.dismissHeldCard() }
         )
     }
 

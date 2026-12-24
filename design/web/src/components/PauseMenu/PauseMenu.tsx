@@ -16,6 +16,8 @@ export interface PauseMenuProps {
   /** Caption under the status once the game has autosaved, e.g. "Autosaved 2 minutes ago". */
   autosaved?: string;
   width?: number;
+  /** Ask whether to leave anyway, after the save made by Quit to Title failed. */
+  unsavedQuit?: boolean;
   onAction?: (label: string) => void;
 }
 
@@ -27,7 +29,7 @@ export const defaultPauseActions: PauseAction[] = [
 ];
 
 /** The modal pause sheet: "Game Paused" over full-width tinted action rows. */
-export function PauseMenu({ actions = defaultPauseActions, status, autosaved, width, onAction }: PauseMenuProps) {
+export function PauseMenu({ actions = defaultPauseActions, status, autosaved, width, unsavedQuit, onAction }: PauseMenuProps) {
   return (
     <Sheet doneLabel={null} background="plain" width={width} style={{ minHeight: 320 }}>
       <div className="cb-pause">
@@ -49,6 +51,18 @@ export function PauseMenu({ actions = defaultPauseActions, status, autosaved, wi
         </div>
         {status ? <div className="cb-pause__status">{status}</div> : null}
         {autosaved ? <div className="cb-pause__status">{autosaved}</div> : null}
+        {unsavedQuit ? (
+          <div className="cb-pause__confirm" role="alertdialog" aria-label="The town couldn't be saved">
+            <div className="cb-pause__confirm-title">The town couldn't be saved</div>
+            <div className="cb-pause__status">Quit anyway and lose your unsaved progress?</div>
+            <button type="button" className="cb-pause__row cb-pause__row--destructive" onClick={() => onAction?.("Quit Anyway")}>
+              Quit Anyway
+            </button>
+            <button type="button" className="cb-pause__row" onClick={() => onAction?.("Stay")}>
+              Stay
+            </button>
+          </div>
+        ) : null}
       </div>
     </Sheet>
   );

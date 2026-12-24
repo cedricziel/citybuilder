@@ -299,8 +299,9 @@ extension World {
 
     /// Road tiles from the town center's road ring, by land on its island: 0 for a ring tile, n for a
     /// tile n steps beyond it, up to `starterMineRoadReach`. Roads may cross forest and mountain.
+    /// `wholeIsland` has no such limit and also follows the roads that exist.
     func roadSteps(
-        fromRingOf anchor: TileCoordinate, island: IslandID, tileToIsland: [TileCoordinate: IslandID]
+        fromRingOf anchor: TileCoordinate, island: IslandID, tileToIsland: [TileCoordinate: IslandID], wholeIsland: Bool = false
     ) -> [TileCoordinate: Int] {
         var steps: [TileCoordinate: Int] = [:]
         // The ring is free at world generation and road once the starter roads are laid.
@@ -314,9 +315,10 @@ extension World {
         while head < queue.count {
             let tile = queue[head]
             head += 1
-            guard let step = steps[tile], step < Self.starterMineRoadReach else { continue }
+            guard let step = steps[tile], wholeIsland || step < Self.starterMineRoadReach else { continue }
             let free = Self.sideNeighbours(of: Footprint(width: 1, height: 1), at: tile).filter { next in
-                steps[next] == nil && tileToIsland[next] == island && occupiedTiles[next] == nil
+                steps[next] == nil && tileToIsland[next] == island
+                    && (occupiedTiles[next] == nil || wholeIsland && roadGraph.roadTiles.contains(next))
             }
             for next in free {
                 steps[next] = step + 1

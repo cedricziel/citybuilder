@@ -27,4 +27,13 @@ struct TitleSaveStore: SaveStoreFacade {
     func load(gameID: UUID) throws -> World {
         try store.load(gameID: gameID)
     }
+
+    func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
+        let loaded = try store.loadReportingSource(gameID: gameID)
+        let backup: LoadedBackup? = switch loaded.source {
+        case .save: nil
+        case let .backup(writtenAt): LoadedBackup(writtenAt: writtenAt)
+        }
+        return LoadedTown(world: loaded.world, backup: backup)
+    }
 }
