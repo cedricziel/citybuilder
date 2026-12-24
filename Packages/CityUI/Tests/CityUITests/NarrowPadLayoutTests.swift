@@ -175,6 +175,19 @@ private func waitingBuildingKeepsTheCapsule(width: CGFloat) {
     #expect(session.hudLayout(layout, showsBoard: true) == layout.withFirstStepsCollapsed)
 }
 
+/// A click places nothing on Apple TV until a second one confirms it, and its card has its own column.
+@MainActor
+@Test("scenario: apple tv and the mac keep first steps open while a building waits", arguments: [HUDIdiom.tv, .mac])
+private func onlyTouchLayoutsFoldTheCard(idiom: HUDIdiom) {
+    let session = GameSession(world: World.fixtureWithTerrain(width: 24, height: 24, fill: .grass, seed: 1))
+    session.confirmsBuildingPlacement = true
+    session.beginPendingPlacement(kind: .house, at: site)
+    let layout = HUDLayout.make(size: CGSize(width: 1920, height: 1080), idiom: idiom)
+
+    #expect(session.pendingPlacement != nil)
+    #expect(session.hudLayout(layout, showsBoard: false) == layout)
+}
+
 @MainActor
 @Test("an expanded card closes when a building starts to wait")
 func anExpandedCardClosesForAWaitingBuilding() {
