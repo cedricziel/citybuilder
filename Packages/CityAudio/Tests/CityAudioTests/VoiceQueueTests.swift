@@ -1,4 +1,5 @@
 import AVFoundation
+import CityCore
 import Foundation
 import Testing
 @testable import CityAudio
@@ -146,4 +147,75 @@ func secondVoiceStopDoesNothing() async throws {
     #expect(rig.trace.steps.count(where: { $0 == .stop }) == 1)
     #expect(rig.trace.steps.count(where: { $0 == .detach }) == 1)
     #expect(rig.trace.steps.last == .detach)
+}
+
+@MainActor
+@Test("scenario: a playing loop glides to its new level")
+func playingLoopGlidesToItsNewLevel() async throws {
+    let rig = try Rig()
+    defer { rig.engine.stop() }
+    let (voice, node) = try loopingVoice(rig)
+    voice.start(fade: 0)
+    try await rig.settle(0.05)
+    let before = rig.trace.steps.count(where: { $0 == .volume })
+    voice.setGain(0.5)
+    try await rig.settle { abs(rig.volume(of: node) - 0.5) < 0.001 }
+    #expect(abs(rig.volume(of: node) - 0.5) < 0.001)
+    #expect(rig.trace.steps.count(where: { $0 == .volume }) - before >= 8, "a jump would be heard")
+}
+
+@MainActor
+@Test("a level set before a loop starts is where its fade in ends")
+func levelSetBeforeTheStartHolds() async throws {
+    let rig = try Rig()
+    defer { rig.engine.stop() }
+    let (voice, node) = try loopingVoice(rig)
+    voice.setGain(0.5)
+    voice.start(fade: 0.1)
+    try await rig.settle { abs(rig.volume(of: node) - 0.5) < 0.001 }
+    try await rig.settle(0.1)
+    #expect(abs(rig.volume(of: node) - 0.5) < 0.001)
+}
+
+/// The volumes of the building loops' nodes, the only players attached when no one-shot has played.
+@MainActor
+private func loopVolumes(_ rig: Rig) -> [Float] {
+    rig.engine.underlyingEngine.attachedNodes.compactMap { $0 as? AVAudioPlayerNode }.map { rig.volume(of: $0) }
+}
+
+@MainActor
+private func workshop(_ raw: UInt32, at x: Int) -> DispatchedCue {
+    DispatchedCue(
+        cue: Bindings.Cue(file: tune, bus: .loop, loop: true),
+        position: TileCoordinate(x: x, y: 0),
+        entity: EntityID(raw: raw)
+    )
+}
+
+@MainActor
+@Test("scenario: two loops beside the listener share the level")
+func twoNearLoopsShareTheLevel() async throws {
+    let rig = try Rig()
+    defer { rig.engine.stop() }
+    rig.player.setListener(TileCoordinate(x: 0, y: 0))
+    rig.player.play(workshop(1, at: 1))
+    rig.player.play(workshop(2, at: 2))
+    try #require(rig.engine.isRunning, "no audio output to test against")
+    let shared = Float(pow(2.0, -1.0 / 3))
+    try await rig.settle { loopVolumes(rig).allSatisfy { abs($0 - shared) < 0.001 } }
+    #expect(loopVolumes(rig).count == 2)
+    #expect(loopVolumes(rig).allSatisfy { abs($0 - shared) < 0.001 }, "\(loopVolumes(rig))")
+}
+
+@MainActor
+@Test("scenario: a distant loop leaves a near one as it was")
+func distantLoopLeavesANearOne() async throws {
+    let rig = try Rig()
+    defer { rig.engine.stop() }
+    rig.player.setListener(TileCoordinate(x: 0, y: 0))
+    rig.player.play(workshop(1, at: 1))
+    rig.player.play(workshop(2, at: 40))
+    try #require(rig.engine.isRunning, "no audio output to test against")
+    try await rig.settle { loopVolumes(rig).allSatisfy { $0 > 0.98 } }
+    #expect(loopVolumes(rig).allSatisfy { $0 > 0.98 }, "\(loopVolumes(rig))")
 }

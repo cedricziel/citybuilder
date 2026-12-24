@@ -89,6 +89,7 @@ private func makeSession() -> GameSession {
     world.economy.balance = 1000
     let session = GameSession(world: world)
     session.showsPhonePanels = true
+    session.showsUndoPill = true
     session.confirmsBuildingPlacement = false
     return session
 }

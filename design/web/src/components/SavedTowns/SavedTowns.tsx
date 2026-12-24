@@ -38,11 +38,15 @@ export interface SavedTownsProps {
   onClose?: () => void;
   /** A readable row was tapped. */
   onOpen?: (town: SavedTown) => void;
-  /** The ··· button of a town with details, which offers "Rename…". */
+  /** The ··· button of a town with details, which offers "Rename…" and "Delete…". */
   onMenu?: (town: SavedTown) => void;
   /** The rename dialog over the sheet. `name` is what the field holds, up to 24
    * characters; `original` shows in an emptied field, and saving brings it back. */
   rename?: { name: string; original: string };
+  /** The confirmation after "Delete…", over the sheet. `name` is the row's title. */
+  confirmDelete?: { name: string };
+  /** A deletion that failed: the town is still listed, and the player is told. */
+  deleteFailed?: { name: string };
 }
 
 const sections = [
@@ -148,9 +152,28 @@ function RenameDialog({ name, original }: { name: string; original: string }) {
   );
 }
 
+function DeleteDialog({ title, message, buttons }: { title: string; message: string; buttons: [string, boolean][] }) {
+  return (
+    <div className="cb-rename cb-delete">
+      <div className="cb-rename__alert" role="alertdialog" aria-label={title}>
+        <div className="cb-rename__title">{title}</div>
+        <div className="cb-delete__message">{message}</div>
+        <div className="cb-rename__buttons cb-delete__buttons">
+          {buttons.map(([label, destructive]) => (
+            <button key={label} type="button" className={destructive ? "cb-delete__destructive" : undefined}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** The "Your Towns" sheet: free play, then campaigns and scenarios; a tap opens
- * the town, its ··· button renames it. */
-export function SavedTowns({ towns, width, height, style, onClose, onOpen, onMenu, rename }: SavedTownsProps) {
+ * the town, its ··· button renames or deletes it. */
+export function SavedTowns(props: SavedTownsProps) {
+  const { towns, width, height, style, onClose, onOpen, onMenu, rename, confirmDelete, deleteFailed } = props;
   const sheet = (
     <Sheet title="Your Towns" doneLabel="Close" onDone={onClose} width={width} height={height} style={style}>
       {sections.map(({ header, campaign }) => {
@@ -165,11 +188,28 @@ export function SavedTowns({ towns, width, height, style, onClose, onOpen, onMen
       })}
     </Sheet>
   );
-  if (!rename) return sheet;
+  if (!rename && !confirmDelete && !deleteFailed) return sheet;
   return (
     <div className="cb-rename-host" style={{ width }}>
       {sheet}
-      <RenameDialog {...rename} />
+      {rename ? <RenameDialog {...rename} /> : null}
+      {confirmDelete ? (
+        <DeleteDialog
+          title={`Delete “${confirmDelete.name}”?`}
+          message="This removes the town and its earlier saves from this device. You can’t undo it."
+          buttons={[
+            ["Delete Town", true],
+            ["Keep Town", false],
+          ]}
+        />
+      ) : null}
+      {deleteFailed ? (
+        <DeleteDialog
+          title={`“${deleteFailed.name}” couldn’t be deleted`}
+          message="The town is still here. Try again."
+          buttons={[["OK", false]]}
+        />
+      ) : null}
     </div>
   );
 }

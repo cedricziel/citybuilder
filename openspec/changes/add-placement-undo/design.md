@@ -39,6 +39,8 @@ Alternative: save version 13. An older build would then refuse the whole town fo
 
 The pill and ⌘Z count firings of the 10 Hz timer while the game runs, so speed does not shorten them and a pause does not use them up. The core's 300 ticks only bound what a command may still take back.
 
+iPhone and iPad share the pill. On iPad the First steps card, the stocks and the callout are elsewhere on the screen, so the pill stays beside them: hiding it for the card would take undo from new players for their first hour.
+
 The Mac registers the step with the window's undo manager instead of replacing Edit > Undo, so a text field keeps its own undo.
 
 ## Risks / Trade-offs

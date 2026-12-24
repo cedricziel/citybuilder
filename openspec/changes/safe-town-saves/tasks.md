@@ -46,18 +46,18 @@ Scope and tests are in [`release-slice.md`](release-slice.md), "PR B". Never mer
 
 ## 5. M5 — Delete a town (about 300 lines)
 
-- [ ] 5.1 Tests-first: "Deleting a town is confirmed and complete", on real files, with a writer that fails at each step; confirm red
-- [ ] 5.2 `SaveStore.retire` and `delete` in the order of D7
-- [ ] 5.3 Delete in the row's menu with the confirmation; hide it on Apple TV until M8; English and German
-- [ ] 5.4 `design/web`: the confirmation in `SavedTowns`
-- [ ] 5.5 Refactor under a green bar
-- [ ] 5.6 Verify `make test-scenarios` is clean for this milestone's scenarios
+- [x] 5.1 Tests-first: "Deleting a town is confirmed and complete", on real files, with a writer that fails at each step; confirm red
+- [x] 5.2 `SaveStore.retire` and `delete` in the order of D7
+- [x] 5.3 Delete in the row's menu with the confirmation; hide it on Apple TV until M8; English and German
+- [x] 5.4 `design/web`: the confirmation in `SavedTowns`
+- [x] 5.5 Refactor under a green bar
+- [x] 5.6 Verify `make test-scenarios` is clean for this milestone's scenarios
 
 ## 6. M6 — Earlier saves (about 450 lines)
 
-- [ ] 6.1 Tests-first: "Earlier saves are kept" and "An earlier save opens as a new town", with a test clock; confirm red
-- [ ] 6.2 Checkpoints and the session start in `saves/earlier/<UUID>/` (D8)
-- [ ] 6.3 Deleting a town removes them; extend the M5 tests
+- [x] 6.1 Tests-first: "Earlier saves are kept" and "An earlier save opens as a new town", with a test clock; confirm red
+- [x] 6.2 Checkpoints and the session start in `saves/earlier/<UUID>/` (D8)
+- [x] 6.3 Deleting a town removes them; extend the M5 tests
 - [ ] 6.4 Offer earlier saves for a town whose save and backup are both damaged
 - [ ] 6.5 The earlier-saves list; English and German; `design/web` `SavedTowns`
 - [ ] 6.6 Refactor under a green bar
