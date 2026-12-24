@@ -131,3 +131,20 @@ func playingLoopHoldsItsPlace() {
     let farther: [EntityID: TileCoordinate?] = [playing: TileCoordinate(x: 14, y: 0), outsider: TileCoordinate(x: 9, y: 0)]
     #expect(LoopSelection.audible(farther, listener: listener, playing: [playing], limit: 1) == [outsider])
 }
+
+@MainActor
+@Test("scenario: workshop loops stop with the game and come back with it")
+func loopsHoldWhileTheGameStands() {
+    let recorder = Recorder()
+    let sawmill = EntityID(raw: 1)
+    recorder.mixer.want(loop(1, at: 1))
+    recorder.mixer.setHeld(true)
+    recorder.mixer.setHeld(true)
+    #expect(recorder.mixer.voices.isEmpty)
+    #expect(recorder.voices(of: sawmill).first?.stopped == 1)
+    recorder.mixer.setListener(TileCoordinate(x: 5, y: 0))
+    #expect(recorder.mixer.voices.isEmpty)
+    recorder.mixer.setHeld(false)
+    #expect(recorder.voices(of: sawmill).count == 2)
+    #expect(recorder.mixer.voices[sawmill] != nil)
+}

@@ -93,15 +93,21 @@ public final class EngineCuePlayer {
     /// Returns false when the file won't load or the engine won't start.
     @discardableResult
     public func playMusic(_ path: String, fade: Double, loops: Bool = false) -> Bool {
-        guard let file = loadFile(at: path), (try? engine.start()) != nil else { return false }
         musicVoices.removeValue(forKey: path)?.stop(fade: 0)
-        let node = AVAudioPlayerNode()
-        engine.underlyingEngine.attach(node)
-        engine.underlyingEngine.connect(node, to: engine.bus(.music), format: file.processingFormat)
-        let voice = PlayerVoice(node: node, file: file, engine: engine, volume: 1, loops: loops)
+        guard let voice = voice(for: path, on: .music, volume: 1, loops: loops) else { return false }
         musicVoices[path] = voice
         voice.start(fade: fade)
         return true
+    }
+
+    /// A voice of its own for `path` on `bus`, not yet started: for a sound that is faded by itself.
+    /// Nil when the file won't load or the engine won't start.
+    func voice(for path: String, on bus: AudioBus, volume: Float, loops: Bool) -> PlayerVoice? {
+        guard let file = loadFile(at: path), (try? engine.start()) != nil else { return nil }
+        let node = AVAudioPlayerNode()
+        engine.underlyingEngine.attach(node)
+        engine.underlyingEngine.connect(node, to: engine.bus(bus), format: file.processingFormat)
+        return PlayerVoice(node: node, file: file, engine: engine, volume: volume, loops: loops)
     }
 
     /// Fades the music track `path` out over `fade` seconds and releases it.
@@ -124,6 +130,11 @@ public final class EngineCuePlayer {
     /// Halts the building loop of `entity`; another wanted loop may take its place.
     public func stopLoop(entity: EntityID) {
         buildingLoops.stop(entity)
+    }
+
+    /// Silences the building loops while the game stands still.
+    func holdBuildingLoops(_ held: Bool) {
+        buildingLoops.setHeld(held)
     }
 
     /// Silences every building loop, for the end of a game session.
