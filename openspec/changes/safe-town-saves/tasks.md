@@ -47,7 +47,7 @@ Scope and tests are in [`release-slice.md`](release-slice.md), "PR B". Never mer
 ## 5. M5 — Delete a town (about 300 lines)
 
 - [ ] 5.1 Tests-first: "Deleting a town is confirmed and complete", on real files, with a writer that fails at each step; confirm red
-- [ ] 5.2 `SaveStore.retire` and `delete` in the order of D7
+- [x] 5.2 `SaveStore.retire` and `delete` in the order of D7
 - [ ] 5.3 Delete in the row's menu with the confirmation; hide it on Apple TV until M8; English and German
 - [ ] 5.4 `design/web`: the confirmation in `SavedTowns`
 - [ ] 5.5 Refactor under a green bar
