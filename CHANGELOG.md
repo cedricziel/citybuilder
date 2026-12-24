@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.2.15](https://github.com/cedricziel/citybuilder/compare/v0.2.14...v0.2.15) (2026-12-24)
+
+
+### Features
+
+* **cityui:** place a building by finger on iPhone ([43f03cb](https://github.com/cedricziel/citybuilder/commit/43f03cb14d2bdde529a5d142bec8a79dc3eda36e))
+* **cityui:** place a building by finger on iPhone ([bbdbe08](https://github.com/cedricziel/citybuilder/commit/bbdbe082358fc8e8e563ef1c7877b21f4bd39334))
+* **cityui:** replace the iPhone build drawers with a build tray ([b1f8038](https://github.com/cedricziel/citybuilder/commit/b1f80382225f945d0679c79bc188522f431fa48c))
+* **cityui:** replace the iPhone build drawers with a build tray ([655de98](https://github.com/cedricziel/citybuilder/commit/655de98ddbfe08797b94185bd166a4ca0ffca341))
+* **design-web:** add the iPhone build tray ([bcad5bc](https://github.com/cedricziel/citybuilder/commit/bcad5bc8ce2aa22735989c85a8aa8bad1feb3e41))
+
+
+### Bug Fixes
+
+* **cityui:** announce autosave failures again after a save or three minutes ([1334506](https://github.com/cedricziel/citybuilder/commit/1334506ab32c7b5476aa6141432d3deb08084756))
+* **cityui:** announce autosave failures again after a save or three minutes ([c254007](https://github.com/cedricziel/citybuilder/commit/c25400712e15607009a50644ce8a64df79aefae0))
+* **cityui:** German text and the iPad status pill ([97e89c2](https://github.com/cedricziel/citybuilder/commit/97e89c2082c49ccec4f516d3d58d40737009192c))
+* **cityui:** hide Campaigns until a chapter can be played ([cf53b43](https://github.com/cedricziel/citybuilder/commit/cf53b43ca5cdaec9a74c7af5f3d512dd7b6b4f84))
+* **cityui:** hide Campaigns until a chapter can be played ([0de465f](https://github.com/cedricziel/citybuilder/commit/0de465f9c650bdc2ad612a8055ece0c0ecafb76c))
+* **cityui:** keep a lost town's save when quitting from the win sheet ([e228c58](https://github.com/cedricziel/citybuilder/commit/e228c58c01bbef69013304601b4222c5b60c8f31))
+* **cityui:** keep the iPad pill's date and population whole ([1a3c076](https://github.com/cedricziel/citybuilder/commit/1a3c07619294c9c57bf971315b747c00fc6570eb))
+* **cityui:** narrow the tray tiles so a fifth one shows ([7f1316a](https://github.com/cedricziel/citybuilder/commit/7f1316a005216354e4891ac9729c0cba93d32a6a))
+* **cityui:** narrow the tray tiles so a fifth one shows ([1a11a85](https://github.com/cedricziel/citybuilder/commit/1a11a85a3508986bf1c0a6e86e89a460b1b95977))
+* **cityui:** say the remaining English words in German ([6431a1c](https://github.com/cedricziel/citybuilder/commit/6431a1c75881c6aa341da650ad8956e3ff816ca7))
+* **design-web:** mirror the iPad bar's second row and hidden name ([0fe5821](https://github.com/cedricziel/citybuilder/commit/0fe5821bb1f7364c51fdb511264ae1e707961635))
+* **persistence:** keep the older backup on a failed or repeated autosave ([47a4a53](https://github.com/cedricziel/citybuilder/commit/47a4a53be69652fce0349cd34507de1f3316741a))
+* **render:** copy each ground image back from the GPU once per look strip ([b19da8a](https://github.com/cedricziel/citybuilder/commit/b19da8a65885e249edaf991c3d961b92c6535b3c)), closes [#476](https://github.com/cedricziel/citybuilder/issues/476)
+* **render:** draw the next season's ground ahead, off the main thread ([268a2d7](https://github.com/cedricziel/citybuilder/commit/268a2d7ed41bf4963892d65bec98c816b552f1d2)), closes [#476](https://github.com/cedricziel/citybuilder/issues/476)
+* **render:** stop the season change from freezing the game ([225370a](https://github.com/cedricziel/citybuilder/commit/225370a61c407d96995fc0a924ab89da2c592fe1))
+* **saves:** keep progress and say so truthfully when a save fails ([ab05906](https://github.com/cedricziel/citybuilder/commit/ab059065c9ebcc1874189b4eed074af782fba7fc))
+* **saves:** say when a save failed and keep the game open ([c8f3cff](https://github.com/cedricziel/citybuilder/commit/c8f3cffe3de3d9e0f3b8761fc0cb00ba2ecfea04))
+
 ## [0.2.14](https://github.com/cedricziel/citybuilder/compare/v0.2.13...v0.2.14) (2026-12-24)
 
 

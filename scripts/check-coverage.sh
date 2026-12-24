@@ -38,9 +38,10 @@ if [ "${COVERAGE_REUSE:-0}" != "1" ]; then
     swift test --package-path "$PKG" --enable-code-coverage > /dev/null
 fi
 
-# Find the .profdata and the test binary llvm-cov needs.
-PROFDATA=$(find "$BUILD_DIR" -name "default.profdata" -path "*debug*" | head -1)
-XCTEST_BUNDLE=$(find "$BUILD_DIR" -name "*.xctest" -path "*debug*" | head -1)
+# Find the .profdata and the test binary llvm-cov needs. SwiftPM names the
+# folder "debug" or, from Swift 6.4 on macOS, "Products/Debug".
+PROFDATA=$(find "$BUILD_DIR" -name "default.profdata" -ipath "*debug*" | head -1)
+XCTEST_BUNDLE=$(find "$BUILD_DIR" -name "*.xctest" -ipath "*debug*" | head -1)
 BIN_PATH=""
 if [ -n "$XCTEST_BUNDLE" ]; then
     # On macOS the test binary is inside the .xctest bundle.

@@ -481,7 +481,7 @@ The CI workflow runs `pre-commit run --all-files`, `make generate`, builds all t
 
 release-please cuts releases (`.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json`). Conventional Commits on `main` keep a release PR open. Merging it tags `vX.Y.Z`, creates a GitHub release, updates `CHANGELOG.md`, and bumps `MARKETING_VERSION` in `project.yml` (the line marked `# x-release-please-version`).
 
-The `testflight` job then builds that tag on a `macos-26` runner, iOS (IPA, iPhone + iPad) and macOS (PKG) in parallel. It signs with fastlane match, using App Store profiles from the private `cedricziel/certificates` repo, and uploads to the internal TestFlight group "Internal". There is no external beta. The build number is `git rev-list --count HEAD`.
+The `testflight` job then builds that tag on an `xcode-27` runner with the Xcode version the workflow pins, iOS (IPA, iPhone + iPad) and macOS (PKG) in parallel. It signs with fastlane match, using App Store profiles from the private `cedricziel/certificates` repo, and uploads to the internal TestFlight group "Internal". There is no external beta. The build number is `git rev-list --count HEAD`.
 
 To re-upload an existing tag, run the release-please workflow manually and set the `tag` input (e.g. `v0.2.0`).
 
