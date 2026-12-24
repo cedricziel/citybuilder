@@ -65,3 +65,38 @@ export const ConfirmDeleteLongName = () => (
 );
 
 export const DeleteFailed = () => <SavedTowns width={375} height={480} towns={renameTowns} deleteFailed={{ name: "Saltmere" }} />;
+
+const earlierSaves = [
+  { kind: "previous" as const, detail: "Autumn 1206 · 182 residents", time: "20:39" },
+  { kind: "checkpoint" as const, detail: "Summer 1206 · 171 residents", time: "20:20" },
+  { kind: "checkpoint" as const, detail: "Spring 1206 · 158 residents", time: "20:08" },
+  { kind: "sessionStart" as const, detail: "Winter 1204 · 133 residents", time: "Yesterday, 21:15" },
+];
+
+const now = { detail: "Autumn 1206 · 184 residents", time: "20:41" };
+
+export const EarlierSaves = () => (
+  <SavedTowns width={375} height={560} towns={renameTowns} earlier={{ name: "Saltmere", now, saves: earlierSaves }} />
+);
+
+export const ConfirmEarlierSave = () => (
+  <SavedTowns
+    width={375}
+    height={560}
+    towns={renameTowns}
+    earlier={{ name: "Saltmere", now, saves: earlierSaves }}
+    confirmEarlier={{ copy: "Saltmere (earlier)", time: "20:20", name: "Saltmere" }}
+  />
+);
+
+export const DamagedTown = () => (
+  <SavedTowns width={375} height={320} towns={[{ title: "Greenhold", detail: "Medieval · 1206 · 184 residents", unreadable: true, earlierSaves: true, picture: "house" }]} />
+);
+
+export const DamagedTownSaves = () => (
+  <SavedTowns width={375} height={480} towns={renameTowns} earlier={{ name: "Greenhold", saves: earlierSaves.slice(1) }} />
+);
+
+export const NoEarlierSaves = () => (
+  <SavedTowns width={375} height={420} towns={renameTowns} earlier={{ name: "Saltmere", saves: [] }} />
+);
