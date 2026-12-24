@@ -156,3 +156,32 @@ func minimapFollowsTheCamera() {
     session.frameWillRender(now: 0)
     #expect(session.minimap.camera == session.world.camera)
 }
+
+/// iPhone SE, 17 and Pro Max on their side.
+private let landscapePhones = [
+    (CGSize(width: 667, height: 375), EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)),
+    (CGSize(width: 874, height: 402), EdgeInsets(top: 0, leading: 62, bottom: 21, trailing: 62)),
+    (CGSize(width: 956, height: 440), EdgeInsets(top: 0, leading: 62, bottom: 21, trailing: 62))
+]
+
+@Test("scenario: A short screen's callout keeps its height beside the minimap", arguments: landscapePhones.indices)
+func calloutKeepsItsHeightBesideTheMinimap(phone: Int) {
+    let (size, insets) = landscapePhones[phone]
+    let layout = HUDLayout.make(size: size, idiom: .phone)
+    let minimap = MinimapLayout.frame(in: size, insets: insets, layout: layout)
+    let free = InspectorCalloutLayout.freeArea(size: size, insets: insets, layout: layout, showsMinimap: true)
+    let without = InspectorCalloutLayout.freeArea(size: size, insets: insets, layout: layout, showsMinimap: false)
+    #expect(free.maxY == without.maxY, "down to the bottom margin")
+    #expect(free.maxX <= minimap.minX - MinimapLayout.gap)
+    #expect(free.width >= InspectorCalloutLayout.width(for: .phone))
+}
+
+@Test("the order board still ends above a short screen's minimap", arguments: landscapePhones.indices)
+func orderBoardEndsAboveTheMinimap(phone: Int) throws {
+    let (size, insets) = landscapePhones[phone]
+    let layout = HUDLayout.make(size: size, idiom: .phone)
+    let board = try #require(OrderBoardLayout.frame(
+        in: size, insets: insets, layout: layout, showsMinimap: true, showsFirstSteps: false
+    ))
+    #expect(board.maxY <= MinimapLayout.frame(in: size, insets: insets, layout: layout).minY - MinimapLayout.gap)
+}
