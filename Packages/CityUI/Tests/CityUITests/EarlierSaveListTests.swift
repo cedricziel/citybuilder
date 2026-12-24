@@ -16,13 +16,19 @@ private func save(_ kind: TownSave.Kind, minutesAgo: Int, residents: Int = 90) -
     )
 }
 
+private struct Opened {
+    let file: URL
+    let of: UUID
+    let name: String
+}
+
 private final class Archive: SaveStoreFacade, @unchecked Sendable {
     var ids: [UUID] = []
     var details: [UUID: TownDetails] = [:]
     var histories: [UUID: TownHistory] = [:]
     var damaged: Set<UUID> = []
     var openingFails = false
-    private(set) var opened: [(file: URL, of: UUID, name: String)] = []
+    private(set) var opened: [Opened] = []
 
     /// Newest first: each town added is older than the ones before it.
     @discardableResult
@@ -70,7 +76,7 @@ private final class Archive: SaveStoreFacade, @unchecked Sendable {
 
     func openEarlierSave(_ save: TownSave, of gameID: UUID, named name: String) throws -> UUID {
         if openingFails { throw CocoaError(.fileWriteOutOfSpace) }
-        opened.append((save.file, gameID, name))
+        opened.append(Opened(file: save.file, of: gameID, name: name))
         let id = UUID()
         ids.insert(id, at: 0)
         details[id] = TownDetails(name: name, age: .medieval, year: 1206, residents: save.residents)
@@ -203,7 +209,7 @@ func longNameKeepsTheSuffix() {
     #expect(TownName.copy(of: long, taken: [], in: .de) == "Oberschwarzbach (früher)")
     #expect(TownName.copy(of: long, taken: [], in: .en) == "Oberschwarzbac (earlier)")
     // The space before the cut goes too.
-    #expect(TownName.copy(of: "Little Green Ha Harbour", taken: [], in: .en) == "Little Green (earlier)")
+    #expect(TownName.copy(of: "Saltmere Cove Landing", taken: [], in: .en) == "Saltmere Cove (earlier)")
     // Whole characters: a flag is one.
     #expect(TownName.copy(of: String(repeating: "🇨🇭", count: 24), taken: [], in: .en).count == 24)
 }

@@ -25,6 +25,12 @@ struct SavedTownsView: View {
             } message: {
                 Text(l10n: "towns.delete.message")
             }
+            .navigationDestination(isPresented: Binding(
+                get: { model.earlierPage != nil },
+                set: { if !$0 { model.earlierPage = nil } }
+            )) {
+                EarlierSavesView(model: model, onClose: onClose)
+            }
             .navigationTitle(GameText.string("title.yourTowns"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -77,6 +83,30 @@ struct SavedTownsView: View {
             .disabled(!town.canOpen && !model.canRename(town))
             .contextMenu { actions(town) }
         #else
+        VStack(alignment: .leading, spacing: 0) {
+            titleRow(town)
+            if model.offersEarlierLink(town) {
+                Button {
+                    model.showEarlier(town)
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(l10n: "towns.earlier.link")
+                        Image(systemName: "chevron.forward").font(.caption)
+                    }
+                    .font(.subheadline)
+                    .frame(minHeight: 44)
+                }
+                .buttonStyle(.borderless)
+                // Under the words, past the picture.
+                .padding(.leading, 70)
+                .accessibilityIdentifier("towns.earlierLink")
+            }
+        }
+        #endif
+    }
+
+    #if !os(tvOS)
+    private func titleRow(_ town: SavedTownsModel.Town) -> some View {
         // The menu's own 44 points hold its distance from the words.
         HStack(spacing: 0) {
             openButton(town)
@@ -101,8 +131,8 @@ struct SavedTownsView: View {
                 .accessibilityIdentifier("towns.menu")
             }
         }
-        #endif
     }
+    #endif
 
     private func openButton(_ town: SavedTownsModel.Town) -> some View {
         Button {
@@ -116,6 +146,16 @@ struct SavedTownsView: View {
 
     @ViewBuilder
     private func actions(_ town: SavedTownsModel.Town) -> some View {
+        // Apple TV lists them from M8, when what is kept there is settled.
+        #if !os(tvOS)
+        if model.canShowEarlier(town) {
+            Button {
+                model.showEarlier(town)
+            } label: {
+                Label(GameText.string("towns.earlier.menu"), systemImage: "clock.arrow.circlepath")
+            }
+        }
+        #endif
         if model.canRename(town) {
             Button {
                 model.startRename(town)

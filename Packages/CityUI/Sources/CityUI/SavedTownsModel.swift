@@ -62,7 +62,7 @@ final class SavedTownsModel: Identifiable {
     /// The town as its row named it when Delete was chosen.
     private(set) var deleteName = ""
     /// The row VoiceOver goes to after a deletion.
-    private(set) var focusedTown: UUID?
+    var focusedTown: UUID?
     private var deleteTarget: UUID?
     /// The page of one town's earlier saves, while it is shown.
     var earlierPage: EarlierPage?
@@ -73,17 +73,18 @@ final class SavedTownsModel: Identifiable {
     /// Damaged towns that have a save which opens.
     var damagedWithSaves: Set<UUID> = []
     let progress: CampaignProgressModel
-    private let saveStore: SaveStoreFacade
+    let saveStore: SaveStoreFacade
     private let openSave: (UUID) -> SaveLoadFailure?
     private let renamed: () -> Void
-    private let deleted: () -> Void
+    /// A town was deleted or added: the title looks again.
+    let townsChanged: () -> Void
 
     init(
         saves: [SaveSummary],
         saveStore: SaveStoreFacade,
         progress: CampaignProgressModel,
         renamed: @escaping () -> Void = {},
-        deleted: @escaping () -> Void = {},
+        townsChanged: @escaping () -> Void = {},
         open: @escaping (UUID) -> SaveLoadFailure?
     ) {
         towns = saves.sorted { $0.writeDate > $1.writeDate }.map { save in
@@ -93,7 +94,7 @@ final class SavedTownsModel: Identifiable {
         self.progress = progress
         openSave = open
         self.renamed = renamed
-        self.deleted = deleted
+        self.townsChanged = townsChanged
     }
 
     /// Reads one save at a time off the main actor, until every row is filled
@@ -108,6 +109,21 @@ final class SavedTownsModel: Identifiable {
             }.value
             guard let index = towns.firstIndex(where: { $0.id == gameID }) else { continue }
             towns[index].reading = reading
+            if case .unreadable = reading, await !readHistory(gameID).earlier.isEmpty {
+                damagedWithSaves.insert(gameID)
+            }
+        }
+    }
+
+    /// Lists the saves again, keeping what has been read about each.
+    func reload() {
+        let read = Dictionary(towns.map { ($0.id, $0.reading) }) { first, _ in first }
+        let saves = (try? saveStore.listSaves()) ?? []
+        towns = saves.sorted { $0.writeDate > $1.writeDate }.map { save in
+            Town(
+                save: save,
+                reading: read[save.gameID] ?? saveStore.cachedDetails(gameID: save.gameID).map(TownReading.ready)
+            )
         }
     }
 
@@ -175,7 +191,7 @@ final class SavedTownsModel: Identifiable {
         let rows = sections.flatMap(\.towns)
         focusedTown = rows.isEmpty ? nil : rows[min(row, rows.count - 1)].id
         if openFailure?.gameID == gameID { openFailure = nil }
-        deleted()
+        townsChanged()
     }
 
     func startRename(_ town: Town) {
