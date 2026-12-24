@@ -10,6 +10,7 @@ import Testing
 /// Real files, except that removing a file whose name ends in `failing` fails.
 private final class StubbornWriter: FileWriter {
     let failing = OSAllocatedUnfairLock<String?>(initialState: nil)
+    let sparing = OSAllocatedUnfairLock<String?>(initialState: nil)
     private let disk = AtomicDiskWriter()
 
     func write(_ data: Data, to url: URL) throws {
@@ -21,7 +22,8 @@ private final class StubbornWriter: FileWriter {
     }
 
     func remove(at url: URL) throws {
-        if let suffix = failing.withLock({ $0 }), url.path.hasSuffix(suffix) {
+        let spared = sparing.withLock { $0 }.map(url.path.hasSuffix) ?? false
+        if let suffix = failing.withLock({ $0 }), url.path.hasSuffix(suffix), !spared {
             throw CocoaError(.fileWriteNoPermission)
         }
         try disk.remove(at: url)
@@ -109,6 +111,34 @@ func interruptedDeletionCanBeRepeated(step: String) throws {
     writer.failing.withLock { $0 = nil }
     try store.delete(gameID: gameID)
     #expect(try files(of: gameID, in: store).isEmpty)
+}
+
+@Test("a write made after the deletion does nothing")
+func laterWritesDoNotRestoreATown() throws {
+    let store = tempStore()
+    let gameID = try fullTown(in: store)
+
+    try store.delete(gameID: gameID)
+
+    #expect(try !store.save(playedTown(atTick: 3), gameID: gameID))
+    #expect(try !store.autosave(playedTown(atTick: 4), gameID: gameID))
+    #expect(try files(of: gameID, in: store).isEmpty)
+}
+
+@Test("a town that stays after a failed deletion keeps its name and saves on")
+func failedDeletionKeepsTheDetails() throws {
+    let writer = StubbornWriter()
+    let store = tempStore(writer: writer)
+    let gameID = try fullTown(in: store)
+    try store.rename(gameID: gameID, to: "Home")
+    writer.failing.withLock { $0 = "\(gameID.uuidString).json" }
+    // The info file ends the same way: only the save itself fails.
+    writer.sparing.withLock { $0 = "info/\(gameID.uuidString).json" }
+
+    #expect(throws: (any Error).self) { try store.delete(gameID: gameID) }
+
+    #expect(store.storedInfo(gameID: gameID)?.name == "Home")
+    #expect(try store.save(playedTown(atTick: 3), gameID: gameID))
 }
 
 @Test("details read after a deletion are not written back")
