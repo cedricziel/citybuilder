@@ -41,12 +41,15 @@ public struct RecipeSummary: Equatable, Sendable {
     }
 
     public var spokenLabel: String {
-        let list = { (goods: [GoodAmount]) in
-            goods.map { "\($0.amount) \(InspectorViewModel.goodName($0.good))" }.joined(separator: ", ")
+        let list = { (goods: [GoodAmount], name: (GoodAmount) -> String) in
+            goods.map { "\($0.amount) \(GameText.inSentence(name($0)))" }.joined(separator: ", ")
         }
+        let made = list(outputs) { $0.good.name(counting: $0.amount) }
+        // The inputs follow "aus", which takes the dative.
+        let used = list(inputs) { $0.amount == 1 ? $0.good.name(counting: 1) : $0.good.dativeName }
         return inputs.isEmpty
-            ? GameText.string("inspector.recipe.makes", list(outputs))
-            : GameText.string("inspector.recipe.makesFrom", list(outputs), list(inputs))
+            ? GameText.string("inspector.recipe.makes", made)
+            : GameText.string("inspector.recipe.makesFrom", made, used)
     }
 }
 

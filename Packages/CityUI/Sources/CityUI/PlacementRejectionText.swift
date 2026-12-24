@@ -21,7 +21,7 @@ public enum PlacementRejectionText {
         case .closed: GameText.string("placement.closed")
         case let .insufficientMaterials(shortfall):
             GameText.string("placement.needsMore", Good.allCases.compactMap { good in
-                shortfall[good].map { GameText.string("placement.more", $0, GameText.inSentence(good.displayName)) }
+                shortfall[good].map { GameText.string("placement.more", $0, GameText.inSentence(good.name(counting: $0))) }
             }.joined(separator: ", "))
         }
     }

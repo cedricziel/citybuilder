@@ -62,9 +62,10 @@ extension InspectorViewModel {
         let houses = snapshot.buildings.values.count {
             $0.kind == .house && $0.owner == building.owner && World.footprintDistance($0, building) <= World.physicianReach
         }
+        let burnt = InspectorViewModel.goodName(fuel.good, counting: fuel.amount)
         return [
             GameText.string("inspector.physician.keeps", GameText.string("count.house", houses), World.physicianReach),
-            GameText.string("inspector.physician.burns", fuel.amount, InspectorViewModel.goodName(fuel.good), fuel.intervalTicks)
+            GameText.string("inspector.physician.burns", fuel.amount, burnt, fuel.intervalTicks)
         ]
     }
 

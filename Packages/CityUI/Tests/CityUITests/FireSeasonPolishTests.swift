@@ -297,5 +297,5 @@ func physicianInspector() {
     let model = InspectorViewModel.make(from: world.snapshot(), tile: anchor, buildings: world.buildings)
     // The house at x = 6 is 3 tiles off; the one at x = 12 is 9.
     #expect(model.keyLines.contains("Keeps 1 house within 8 tiles safe from fever"))
-    #expect(model.keyLines.contains("Burns 1 herbs every 100 ticks, only while a fever is warned or under way"))
+    #expect(model.keyLines.contains("Burns 1 herb every 100 ticks, only while a fever is warned or under way"))
 }

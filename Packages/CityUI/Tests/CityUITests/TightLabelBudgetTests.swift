@@ -91,7 +91,7 @@ struct TightLabelBudgetTests {
             let short = GameText.string("tool.positionPlace.short", in: language)
             return strings("tool.demolishHint.tap", "tool.positionPlace", in: language)
                 + [GameText.string("tool.dragPlace.tap", road, in: language)]
-                + ["tool.inReach.trees", "aoe.grass"].map { "\(short) · \(GameText.string($0, 18, in: language))" }
+                + ["aoe.trees", "aoe.grass"].map { "\(short) · \(GameText.string($0, 18, in: language))" }
         },
         // The sheet is at least 320 wide; a row pads 24 outside and 12 inside, its icon takes 20 and a gap of 10.
         TightLabel(name: "pause menu action", font: .body, width: 320 - 48 - 24 - 30) { language in
