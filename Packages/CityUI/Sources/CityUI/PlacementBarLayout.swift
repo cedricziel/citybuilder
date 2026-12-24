@@ -149,7 +149,8 @@ extension GameSession {
         let turned = hud.placementScreen.map { $0 != screen } ?? false
         hud.placementScreen = screen
         hud.placementShowsMinimap = showsMinimap
-        guard hud.placementBarHeight > 0 else { return }
+        // With the tray over the building there is no bar to move out from under.
+        guard hud.placementBarHeight > 0, turned || !isChoosingBuilding else { return }
         let camera = settledCamera
         let ghost = PlacementHUDLayout.viewPoint(forTile: pending.anchor, camera: camera, viewSize: screen.size)
         let footprint = BuildingCatalog.spec(for: pending.kind).footprint

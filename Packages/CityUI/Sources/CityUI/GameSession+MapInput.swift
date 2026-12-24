@@ -12,7 +12,10 @@ public extension GameSession {
     /// - .demolish: demolish, asking first for a standing building.
     /// While a placement is pending, a tap only moves its ghost.
     func handleTap(at tile: TileCoordinate) {
-        if pendingPlacement != nil { return movePendingPlacement(to: tile) }
+        if pendingPlacement != nil {
+            keepPendingBuilding()
+            return movePendingPlacement(to: tile)
+        }
         if routeAuthoring != nil { return handleRouteTap(at: tile) }
         switch activeTool {
         case .inspect:

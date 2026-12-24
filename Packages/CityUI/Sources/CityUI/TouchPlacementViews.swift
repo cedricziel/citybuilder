@@ -223,6 +223,8 @@ private struct PlacementHUDOverlay: View {
             }
             // Only what can bring the ghost under the bar moves the map, so a pan by hand stays.
             .onChange(of: hud.anchor, initial: true) { keepClear() }
+            // Another kind from the tray may have a larger plot on the same tile.
+            .onChange(of: session.pendingPlacement?.kind) { keepClear() }
             .onChange(of: screen) { keepClear() }
             .onChange(of: showsMinimap) { keepClear() }
             .onChange(of: barHeight) { old, new in

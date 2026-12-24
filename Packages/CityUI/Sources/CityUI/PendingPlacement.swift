@@ -84,6 +84,39 @@ public extension GameSession {
         }
     }
 
+    /// Whether a building waits with its bar up, rather than the tray over it.
+    var showsPendingBar: Bool {
+        pendingPlacement != nil && !isChoosingBuilding
+    }
+
+    /// The bar's picture: the tray takes the bar's place, and the ghost stays.
+    internal func chooseBuilding() {
+        guard pendingPlacement != nil else { return }
+        isChoosingBuilding = true
+        noteBarSwap(wasUp: true)
+    }
+
+    /// Back to the bar, with the ghost as it was.
+    internal func keepPendingBuilding() {
+        guard isChoosingBuilding else { return }
+        isChoosingBuilding = false
+        noteBarSwap(wasUp: false)
+        hud.swapShieldsScreen = true
+    }
+
+    /// Arms `kind` and puts its ghost where the waiting one stood.
+    internal func changePendingBuilding(to kind: BuildingKind) {
+        guard let pending = pendingPlacement, !isGameOver else { return }
+        let screen = hud.placementScreen
+        // Arming a tool drops the ghost, so it is set first. Arming the armed one would disarm it.
+        if selectedTool != .place(kind) { selectTool(.place(kind)) }
+        pendingPlacement = PendingPlacement(kind: kind, anchor: pending.anchor, origin: pending.origin)
+        keepPendingBuilding()
+        // Still the same screen: a turn while choosing must still be noticed.
+        hud.placementScreen = screen
+        hud.swapShieldsScreen = true
+    }
+
     func beginPendingPlacement(kind: BuildingKind, at tile: TileCoordinate) {
         guard !isGameOver else { return }
         pendingPlacement = PendingPlacement(kind: kind, anchor: tile, origin: tile)

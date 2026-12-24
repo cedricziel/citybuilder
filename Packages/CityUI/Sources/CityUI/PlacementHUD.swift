@@ -19,9 +19,9 @@ public struct PlacementHUDViewModel {
         reason == nil
     }
 
-    /// Stable order: NE, SE, SW, NW.
+    /// Stable order: NE, SE, SW, NW. None while the tray stands over the building.
     public var arrows: [NudgeDirection] {
-        NudgeDirection.allCases
+        session.isChoosingBuilding ? [] : NudgeDirection.allCases
     }
 
     /// False when the nudge would leave the map.

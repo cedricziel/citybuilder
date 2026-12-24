@@ -416,7 +416,7 @@ On iPhone, when a pan has left the pending building hidden, the first tap on the
 - **THEN** the house is enqueued
 
 ### Requirement: Changing the building while placing
-On iPhone, tapping the building's picture in the placement bar SHALL open the build tray and keep the ghost on its tile. Picking another kind SHALL put that kind's ghost on the same tile and return to the placement bar. Closing the tray without a pick SHALL return to the placement bar with the ghost unchanged. None of this SHALL enqueue a command.
+On iPhone, tapping the building's picture in the placement bar SHALL open the build tray and keep the ghost on its tile. Picking another kind SHALL put that kind's ghost on the same tile and return to the placement bar. Closing the tray without a pick SHALL return to the placement bar with the ghost unchanged. A tap on the map while the tray is open SHALL move the ghost and bring the placement bar back. A tray that was closed before the picture was tapped SHALL be closed again when the player returns without a pick. While the tray is open, the nudge arrows SHALL be hidden. None of this SHALL enqueue a command.
 
 #### Scenario: Another kind takes the ghost's tile
 - **WHEN** a house is pending at (3, 4) and the player picks the farm from the reopened tray
@@ -425,6 +425,14 @@ On iPhone, tapping the building's picture in the placement bar SHALL open the bu
 #### Scenario: Closing the tray keeps the ghost
 - **WHEN** a house is pending, and the player opens the tray from the placement bar and closes it
 - **THEN** the house is still pending on its tile
+
+#### Scenario: A map tap returns to the bar
+- **WHEN** a house is pending, and the player opens the tray from the placement bar and taps another tile
+- **THEN** the house is pending on that tile and the placement bar is back
+
+#### Scenario: A placement from the tile menu leaves no tray behind
+- **WHEN** a house placed from the tile menu is pending, and the player opens the tray from the bar and closes it
+- **THEN** the house is still pending, and no tray is open
 
 ### Requirement: Swapped thumb bar items ignore early taps
 When the thumb bar changes between its resting and its building items, the items that changed SHALL ignore taps for 0.35 seconds, as the placement bar does, so a double tap on Build cannot reach the button that takes its place. VoiceOver activations SHALL NOT be held back.

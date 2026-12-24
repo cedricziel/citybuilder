@@ -73,6 +73,8 @@ public struct BuildRailModel: Equatable, Sendable {
     public private(set) var openDrawer: BuildCategory?
     /// The tray's tile at its leading edge: where it is scrolled to, and whose category it highlights.
     public var leadingTile: BuildingKind?
+    /// The tray was closed when the bar's picture opened it, so leaving without a pick closes it.
+    private var openedForChoosing = false
 
     public init() {}
 
@@ -89,8 +91,11 @@ public struct BuildRailModel: Equatable, Sendable {
     @MainActor
     public mutating func arm(_ kind: BuildingKind, in session: GameSession, keepsOpen: Bool = false) {
         guard !session.isLocked(kind) else { return }
-        // Setting the tool again would drop a pending building.
-        if session.selectedTool != .place(kind) {
+        if session.isChoosingBuilding {
+            openedForChoosing = false
+            session.changePendingBuilding(to: kind)
+        } else if session.selectedTool != .place(kind) {
+            // Setting the tool again would drop a pending building.
             session.selectTool(.place(kind))
         }
         if !keepsOpen { close() }
@@ -105,9 +110,31 @@ public struct BuildRailModel: Equatable, Sendable {
             UISounds.play(.close)
         } else {
             if openDrawer == nil { UISounds.play(.open) }
-            openDrawer = category
-            leadingTile = BuildCategory.kinds(in: category, isHidden: session.isHidden).first
+            openTray(at: category, in: session)
         }
+    }
+
+    @MainActor
+    private mutating func openTray(at category: BuildCategory, in session: GameSession) {
+        openDrawer = category
+        leadingTile = BuildCategory.kinds(in: category, isHidden: session.isHidden).first
+    }
+
+    /// The placement bar's picture: the tray opens over the waiting building, where it was left.
+    @MainActor
+    public mutating func chooseAnother(in session: GameSession) {
+        guard let pending = session.pendingPlacement, let category = BuildCategory.of(pending.kind) else { return }
+        openedForChoosing = openDrawer == nil
+        if openDrawer == nil { openTray(at: category, in: session) }
+        UISounds.play(.open)
+        session.chooseBuilding()
+    }
+
+    /// The bar is back. A tray that only the picture opened closes if nothing was picked.
+    @MainActor
+    public mutating func choosingEnded(in session: GameSession) {
+        if openedForChoosing, !session.isChoosingBuilding { close() }
+        openedForChoosing = false
     }
 
     /// Road and Demolish close the drawer and arm their tool.
@@ -118,10 +145,17 @@ public struct BuildRailModel: Equatable, Sendable {
     }
 
     /// Closes the tray and drops the building it armed. A building waiting for confirmation keeps
-    /// the tray, the tool and itself: the placement bar covers the tray meanwhile.
+    /// the tray, the tool and itself: the placement bar covers the tray meanwhile, and a tray
+    /// reopened over the building only gives the bar back.
     @MainActor
     public mutating func closeTray(in session: GameSession) {
-        guard openDrawer != nil, session.pendingPlacement == nil else { return }
+        guard openDrawer != nil else { return }
+        if session.isChoosingBuilding {
+            session.keepPendingBuilding()
+            choosingEnded(in: session)
+            return
+        }
+        guard session.pendingPlacement == nil else { return }
         if case let .place(kind) = session.selectedTool, kind != .road { session.clearTool() }
         close()
     }
