@@ -26,8 +26,9 @@ The name is "regular delivery" ("Regelmäßige Lieferung") and not "standing ord
 ## Impact
 
 - **CityCore**: one command, one field in `IslandGame`, one number on each age in `packs/ages.yaml`, a step after the season's limits reset.
-- **CityUI**: one control in the town center's market section. It needs an approved option from the [canvas](https://claude.ai/artifact/Qcx3pKf1ugcuaj1adRJUfp) first.
+- **CityUI**: one control in the town center's market section. Option A of the [canvas](https://claude.ai/artifact/Qcx3pKf1ugcuaj1adRJUfp), a switch under the beer row, is approved.
 - **Saves**: one new optional field. A save without it loads with the delivery off. No version bump.
 - **Balance**: the import's limits and price stay as they are. The scripted player already buys the full import without missing a season, so the sweeps of `add-reason-to-sail` keep their meaning.
+- **Order of work**: nothing is built before #598 is fixed. In today's towns tools and bread run short before beer does, so neither the delivery nor a ship changes much there (design, D1).
 - **Archive order**: after `add-reason-to-sail`, which adds "Luxury import".
 - **Out of scope**: a delivery of wood, planks or food, a delivery in games without islands, and selling on a schedule.

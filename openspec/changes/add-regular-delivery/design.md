@@ -64,13 +64,20 @@ It delivers to the town center of the home island, as a purchase there does. The
 
 `IslandGame` gets `hasRegularDelivery`, false when a save has no such field. An older build ignores it, and the delivery is then off. The command runs at a tick boundary like every other, so a replay gives the same world. The undo pill does not cover it; the switch itself is the way back.
 
+### D6. The control
+
+Option A of the [canvas](https://claude.ai/artifact/Qcx3pKf1ugcuaj1adRJUfp): a switch right under the beer row, with one line under its name for the amount or the reason. A fifth button in the row (B) had no room for the reason, and a card above the market (C) pushed the market down for players who never use it.
+
+- **iPhone:** name and reason on the left, the switch on the right. The whole row is the target.
+- **iPad and Mac:** the callout is 220 points wide, so the reason takes the full width under the name and the switch.
+- **Apple TV:** the whole row takes the focus, lies between the beer's buttons and Less, and grows with it. The reason is at least 27 points high, so it reads from the sofa.
+
 ## Risks / Trade-offs
 
 - **[A player thinks the delivery is all the market sells]** → The row still shows what is left to buy this season, next to the buttons.
 - **[The delivery is too small to notice]** 35 merchants are four to five houses, and 40 open steam power. → The number stands on each age in `packs/ages.yaml`; 9 or 10 can be tried without code. 12 is the upper bound (D1).
-- **[Tools and bread hide all of this]** In normal games they hold a town back before beer does (#598). When that is solved, the table in D1 is what players feel, so the gate below uses such a town.
+- **[Tools and bread hide all of this]** In normal games they hold a town back before beer does ([#598](https://github.com/cedricziel/citybuilder/issues/598)). When that is solved, the table in D1 is what players feel, so the gate below uses such a town.
 
 ## Open Questions
 
-- Which control from the [canvas](https://claude.ai/artifact/Qcx3pKf1ugcuaj1adRJUfp). Recommended: A, a switch under the beer row, because it has room for the reason in English and German.
 - Whether the amount of 7 should be tried at 9 or 10 in the same sweep before it ships.

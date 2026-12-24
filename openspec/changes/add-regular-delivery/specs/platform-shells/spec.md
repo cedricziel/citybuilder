@@ -11,6 +11,10 @@ In an island game the market section of the home town center SHALL show, at the 
 - **WHEN** the last delivery brought 2 of 7 beer because of the treasury
 - **THEN** the beer row says that the treasury stays above $500
 
+#### Scenario: The row takes the focus on Apple TV
+- **WHEN** the player moves down from the beer's buttons on Apple TV
+- **THEN** the whole row of the delivery takes the focus, and pressing it switches the delivery
+
 #### Scenario: No control outside island games
 - **WHEN** the player of a single-island game selects their town center
 - **THEN** the market section has no control for a delivery
