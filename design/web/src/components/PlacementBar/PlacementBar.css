@@ -34,8 +34,12 @@
   flex: none;
   width: 46px;
   height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: 10px;
   background: rgba(120, 120, 128, 0.16);
+  cursor: pointer;
 }
 
 .cb-place-bar__art > img {
