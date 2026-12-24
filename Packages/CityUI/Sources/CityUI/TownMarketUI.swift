@@ -106,7 +106,7 @@ struct TownMarketView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.caption.weight(.semibold))
-                .buttonStyle(.borderless)
+                .buttonStyle(CalloutButtonStyle())
                 if showsOtherGoods {
                     rowViews(market.otherRows)
                         .panelTransition(.fade)
@@ -162,7 +162,7 @@ struct TownMarketView: View {
         ForEach([1, 5], id: \.self) { quantity in
             Button(GameText.string(key, quantity)) { onTrade(direction, row.good, quantity) }
                 .font(.caption.weight(.semibold))
-                .buttonStyle(.borderless)
+                .buttonStyle(CalloutButtonStyle())
                 .disabled(!isEnabled)
         }
     }
