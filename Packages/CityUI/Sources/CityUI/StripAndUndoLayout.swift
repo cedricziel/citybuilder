@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The tool strip and, after it, the undo button of an iPhone's landscape row.
+/// The tool strip, centred, and after it the undo button of a phone's or tablet's landscape row.
 /// While a tool is armed the button's slot is there before the button is, so
 /// the strip keeps its width, and with it its rows, when the button appears.
 /// Spec: `platform-shells` / Tool strip.
@@ -47,7 +47,7 @@ struct StripAndUndoLayout: Layout {
         guard let strip = subviews.first else { return }
         let widths = widths(bounds.width, subviews)
         strip.place(
-            at: CGPoint(x: bounds.minX, y: bounds.maxY), anchor: .bottomLeading,
+            at: CGPoint(x: bounds.minX + widths.strip / 2, y: bounds.maxY), anchor: .bottom,
             proposal: ProposedViewSize(width: widths.strip, height: nil)
         )
         if subviews.count > 1 {
