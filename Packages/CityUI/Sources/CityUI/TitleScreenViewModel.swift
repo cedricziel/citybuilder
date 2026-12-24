@@ -113,6 +113,11 @@ public final class TitleScreenViewModel {
     public private(set) var chapterSelect: ChapterSelectModel?
     /// The player's campaign progress, from the app shell's store.
     public let campaignProgress: CampaignProgressModel
+    /// Campaigns is worth a button once a chapter can be played.
+    var offersCampaigns: Bool {
+        campaignProgress.hasPlayableChapter
+    }
+
     /// Saves a game before a card leaves it. A failed save keeps the game
     /// open, as the Mac's Quit does.
     public var saveGame: (@MainActor (GameSession) throws -> Void)?

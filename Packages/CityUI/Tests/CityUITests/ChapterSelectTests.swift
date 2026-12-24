@@ -82,6 +82,21 @@ func anEmptyCatalogShowsTheCampaignsAreOnTheirWay() {
 }
 
 @MainActor
+@Test("scenario: no chapter to play hides Campaigns")
+func scenarioNoChapterToPlayHidesCampaigns() {
+    func offers(_ progress: CampaignProgressModel) -> Bool {
+        TitleScreenViewModel(
+            saveStore: EmptySaves(), sessionFactory: { GameSession(world: $0) }, campaignProgress: progress
+        ).offersCampaigns
+    }
+    let bare = [Campaign(id: "chronicle", title: "The Long Chronicle", chapters: [])]
+    #expect(!offers(CampaignProgressModel(campaigns: [], chapters: [])))
+    #expect(!offers(CampaignProgressModel(campaigns: bare, chapters: [testChapter("c1")])))
+    #expect(!offers(testProgress(comingLater: ["c1", "c2", "c3", "s1", "g1"])))
+    #expect(offers(testProgress(comingLater: ["c1", "c2", "c3", "s1"])))
+}
+
+@MainActor
 @Test("choosing a chapter starts its world with the picks")
 func choosingAChapterStartsItsWorld() throws {
     let progress = testProgress(comingLater: ["c2"])

@@ -9,7 +9,7 @@ export interface TitleScreenProps {
   showTowns?: boolean;
   /** Show Quit (macOS only). Default false. */
   showQuit?: boolean;
-  /** Show "Campaigns" under "New Game…". Default false. */
+  /** Show "Campaigns" under "New Game…", which the game does once a chapter can be played. Default false. */
   showCampaigns?: boolean;
   style?: CSSProperties;
   onContinue?: () => void;
