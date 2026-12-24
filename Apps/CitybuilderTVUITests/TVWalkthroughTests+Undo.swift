@@ -13,14 +13,9 @@ extension TVWalkthroughTests {
         remote.press(.select)
         waitForFocus(map)
 
-        // The reticle's tile may not take a house: step on until a click places one.
-        let steps: [XCUIRemote.Button?] = [nil, .right, .right, .down, .down, .left, .left, .left, .left, .up]
-        for step in steps {
-            if let step { remote.press(step) }
-            remote.press(.select)
-            if undoLabel.waitForExistence(timeout: 2) { break }
-        }
-        XCTAssertTrue(undoLabel.exists, "placing a house should offer to undo it")
+        walkToOpenGrass()
+        remote.press(.select)
+        XCTAssertTrue(undoLabel.waitForExistence(timeout: 5), "placing a house should offer to undo it")
         XCTAssertNotEqual(money.label, before, "the house should cost money")
         snapshot("undo-offer")
 
@@ -35,6 +30,7 @@ extension TVWalkthroughTests {
         focus(road)
         remote.press(.select)
         waitForFocus(map)
+        walkToOpenGrass()
 
         // Select starts painting, each click paints the next tile, and select stops.
         remote.press(.select)
@@ -43,11 +39,21 @@ extension TVWalkthroughTests {
         }
         remote.press(.select)
         XCTAssertTrue(undoLabel.waitForExistence(timeout: 5), "a painted stretch should be on offer")
+        // One undo takes back the stretch, so it has to be more than a tile.
+        let tiles = undoLabel.label.firstMatch(of: /(\d+) tiles/).flatMap { Int($0.1) }
+        XCTAssertGreaterThanOrEqual(tiles ?? 1, 3, "the road should be a stretch: \(undoLabel.label)")
         XCTAssertNotEqual(money.label, before, "the road should cost money")
         snapshot("undo-road-offer")
 
         holdSelectToUndo(restoring: before)
         snapshot("undo-road-done")
+    }
+
+    /// The tiles under and around the reticle are the town hall's at the start.
+    private func walkToOpenGrass() {
+        for button in [XCUIRemote.Button](repeating: .right, count: 4) + [XCUIRemote.Button](repeating: .down, count: 3) {
+            remote.press(button)
+        }
     }
 
     /// Holds select past the second that undoing takes. All of the money coming back shows that the
@@ -71,6 +77,6 @@ extension TVWalkthroughTests {
     }
 
     private var undoLabel: XCUIElement {
-        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'hold select to undo'")).firstMatch
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'hold to undo'")).firstMatch
     }
 }
