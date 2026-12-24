@@ -33,6 +33,22 @@ func townMarketRows() throws {
     #expect(market.rows.count + market.otherRows.count == session.world.marketQuotes.count)
 }
 
+/// Spec: `town-market` / Luxury import.
+@MainActor
+@Test("An island game offers its luxury for sale, with what is left this season")
+func luxuryImportRow() throws {
+    var world = World.newGame(layout: .archipelago, seed: 0, islandGame: true)
+    world.economy.balance = 1000
+    let center = try #require(world.goodsBuffers(of: .player).first { $0.kind == .townCenter })
+    let session = GameSession(world: world)
+    session.selectedTile = center.anchor
+    let market = try #require(session.townMarket)
+    let beer = try #require(market.rows.first { $0.good == .beer })
+    #expect(beer.text == "Beer — buy $32 (3 left) · sell $8 (20 left)")
+    #expect(beer.isBuyable && beer.canBuy)
+    #expect(!market.otherRows.contains { $0.isBuyable })
+}
+
 @MainActor
 @Test func buyStaysEnabledWithRoomForFewerThanFive() throws {
     for room in 1 ... 4 {

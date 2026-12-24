@@ -7,7 +7,7 @@ import Testing
 
 /// iPad mini and 11-inch in portrait, and the 11-inch in landscape.
 private let pads = [CGSize(width: 744, height: 1133), CGSize(width: 834, height: 1210), CGSize(width: 1210, height: 834)]
-private struct Town {
+private struct Town: Sendable {
     let money: Int64
     let island: String
 }
@@ -39,11 +39,11 @@ private struct BarParts<Pill: View, Menus: View> {
 /// The real pill and menu row of a town, and the width the HUD gives them.
 @MainActor
 private func barParts(
-    _ screen: CGSize, town: Town, idiom: HUDIdiom = .pad
+    _ screen: CGSize, town: Town, idiom: HUDIdiom = .pad, date: String = "Herbst 1200"
 ) -> BarParts<some View, some View> {
     let session = padSession(island: town.island)
     session.hud.money = town.money
-    session.hud.dateText = "Herbst 1200"
+    session.hud.dateText = date
     let layout = HUDLayout.make(size: screen, idiom: idiom)
     let root = CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() })
     return BarParts(
@@ -175,6 +175,39 @@ private func macTopBarFits(windowWidth: Double, town: Int) {
 #endif
 
 #if canImport(AppKit)
+/// A long money figure, as in the report.
+private let rich = Town(money: 1_000_287, island: "Markgrund")
+
+/// The narrowest width the Mac's pill takes with `date`.
+@MainActor
+private func narrowestMacPill(date: String, town: Town) -> CGFloat {
+    let pill = barParts(CGSize(width: 900, height: 842), town: town, idiom: .mac, date: date).pill
+    return size(pill, offered: 0).width
+}
+
+@MainActor
+private func dateWordsWidth(_ words: String) -> CGFloat {
+    size(Text(verbatim: words).font(.system(size: 12, weight: .semibold)), offered: 10000).width
+}
+
+@Test("scenario: the mac's date keeps its words", arguments: [900.0, 1200, 1440], [rich, towns[2]])
+@MainActor
+private func macDateIsNeverCut(windowWidth: Double, town: Town) {
+    for language in Language.shipped {
+        Language.$scoped.withValue(language) {
+            let date = language == .de ? "Frühling 1200" : "Spring 1200"
+            // Squeezed as far as it goes, the pill still holds every letter of the date.
+            let grown = narrowestMacPill(date: date, town: town) - narrowestMacPill(date: "1", town: town)
+            #expect(grown >= dateWordsWidth(date) - dateWordsWidth("1") - 1, "\(language): \(grown)")
+            // That pill stands beside the menus, in one row.
+            let parts = barParts(CGSize(width: windowWidth, height: 842), town: town, idiom: .mac, date: date)
+            let beside = parts.width - size(parts.menus, offered: 10000).width - WideTopBar.spacing
+            let narrowest = size(parts.pill, offered: 0).width
+            #expect(narrowest <= beside, "\(language): \(narrowest) beside \(beside)")
+        }
+    }
+}
+
 /// The width the menu row takes when the bar offers it `offered` points.
 @MainActor
 private func menusWidth(_ offered: CGFloat) -> CGFloat {

@@ -2,7 +2,7 @@
 
 ### Requirement: Routes button and route list
 
-The HUD SHALL show a "Ships & islands" button when the player owns a port, a ship or town centers on two islands, or the world has a route. It SHALL open the "Ships & islands" list, whose Routes section has one row per route in ID order. A row's title SHALL read "Route <n>" by list position, its stops line SHALL join the route's port stops with " → " (a player port reads "Your port (<x>, <y>)" from its anchor, a rival port "<rival name>'s port"), and its status SHALL read "Active", "Paused" or "Broken" followed by " · <n> ship" or " · <n> ships". Each row SHALL offer Pause or Resume, Assign ship and Delete, and tapping a row SHALL select it for the map overlay (tapping the selected row clears the selection). The list SHALL offer New Route, titled "Plan a route yourself", with a line that names several stops and trade with rivals.
+The HUD SHALL show a "Ships & islands" button when the player owns a port, a ship or town centers on two islands, or the world has a route. It SHALL open the "Ships & islands" list, whose Routes section has one row per route in ID order, except a home route that sails, which its ship's row shows. A row's title SHALL read "Route <n>" by list position, its stops line SHALL join the route's port stops with " → " (a player port reads "Your port (<x>, <y>)" from its anchor, a rival port "<rival name>'s port"), and its status SHALL read "Active", "Paused" or "Broken" followed by " · <n> ship" or " · <n> ships". Each row SHALL offer Pause or Resume, Assign ship and Delete, and tapping a row SHALL select it for the map overlay (tapping the selected row clears the selection). The list SHALL offer New Route, titled "Plan a route yourself", with a line that names several stops and trade with rivals.
 
 #### Scenario: Routes button needs a port, ship or route
 
@@ -15,6 +15,10 @@ The HUD SHALL show a "Ships & islands" button when the player owns a port, a shi
 
 - **WHEN** the world has one active route from the player's port anchored at (3, 4) to rival Mosshold's port, with one ship assigned
 - **THEN** the row reads "Route 1", "Your port (3, 4) → Mosshold's port" and "Active · 1 ship"
+
+#### Scenario: A home route that sails is listed once
+- **WHEN** the world's only route is an active home route with one ship
+- **THEN** the ship's row has "Stop" and the list has no route row; once the ship is off the route, the route has a row
 
 #### Scenario: Pausing from the route list
 
@@ -124,7 +128,7 @@ When a `bringHome` command makes a route or adds a good to one, a banner SHALL s
 - **THEN** the camera stays where the player puts it
 
 ### Requirement: Ships and islands
-The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and tapping it SHALL close the list and move the camera to that island's town center. A ship's row SHALL say "At anchor", or its cargo and the two islands it sails between, and tapping it SHALL close the list and follow the ship. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
+The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. The player's islands SHALL be those with a building of the player's: home first, then the colony island, then the rest. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and in an island game that the luxury's crop grows there; tapping it SHALL close the list and move the camera to that island's town center, or to the player's oldest building there when it has none. A ship's row SHALL say "At anchor", its cargo and the two islands it sails between (only the island it sails to, when it carries nothing that its last stop loads), its cargo and the island in whose port it lies, or that it turns back, and tapping it SHALL close the list and follow the ship. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. An island with a rival's town SHALL be listed once, as the rival's, even when a building of the player's stands on it. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
 
 #### Scenario: An island is two taps away
 - **WHEN** an iPhone player in portrait taps the island's name and then "Kelpwall"
@@ -133,6 +137,10 @@ The "Ships & islands" list SHALL have three sections: the open wish of "A house 
 #### Scenario: A ship says what it does
 - **WHEN** the player's only ship carries 40 hops to Ashford
 - **THEN** its row names 40 hops and Ashford
+
+#### Scenario: A ship in port does not claim to sail
+- **WHEN** the player's only ship waits in Kelpwall's port for hops
+- **THEN** its row names Kelpwall and no other island
 
 #### Scenario: The list stops a route
 - **WHEN** the only ship sails a home route and the player taps Stop in its row
@@ -170,7 +178,7 @@ In an island game, when a full citizen house of the player, on an island where t
 - **THEN** no banner is shown
 
 ### Requirement: Sailing steps
-After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once a ship has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names, at a free site for the port while the port is missing. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
+After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once such a route has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names, at a free site for the port while the port is missing. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
 
 #### Scenario: The steps wait for Show me
 - **WHEN** the house has asked and the player tapped "Not now"
@@ -197,11 +205,15 @@ After "Show me" a "Set sail" card SHALL take the place of the First steps guide,
 - **THEN** the card is shown with the steps already met
 
 ### Requirement: The first merchants after sailing
-In an island game, the first time a house on the home island moves up to merchants after a ship has brought its culture's luxury or raw luxury home, a banner SHALL say that a family has moved up thanks to that ship and name the island the good came from. It SHALL show once per game.
+In an island game, the first time a house on the home island moves up to merchants after a ship has brought its culture's luxury or raw luxury home, a banner SHALL say that a family has moved up thanks to that ship and name the island the good came from. A landing SHALL count only when the ship's route loads that good on an island other than home, and that island SHALL be the one named; other cargo counts for nothing, and the next trip that does load it gets the credit. It SHALL show once per game.
 
 #### Scenario: The ship gets the credit
 - **WHEN** hops from Kelpwall have been unloaded at home and a citizen house becomes merchants
 - **THEN** the banner names Kelpwall, and the next house shows none
+
+#### Scenario: Cargo the route does not load gives no credit
+- **WHEN** a ship lands hops at home that its route does not load, and later hops from Kelpwall that it does
+- **THEN** the merchants after the first landing show no banner, and the first after the second name Kelpwall
 
 #### Scenario: Imported beer gives no credit
 - **WHEN** a house becomes merchants on imported beer and no ship has brought hops or beer home

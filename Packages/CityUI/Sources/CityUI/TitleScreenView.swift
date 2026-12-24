@@ -74,7 +74,7 @@ public struct TitleScreenView: View {
                 set: { if !$0 { viewModel.dismissLoadFailure() } }
             )
         ) {
-            if viewModel.offersSavedTowns {
+            if viewModel.hasOtherTowns {
                 Button(GameText.string("title.yourTowns")) { viewModel.savedTownsRequested() }
             }
             Button(GameText.string("common.ok"), role: .cancel) {}
@@ -171,6 +171,7 @@ public struct TitleScreenView: View {
                             Text(l10n: "title.continue").font(.title3.bold())
                             Text(viewModel.continueTown ?? summary.displayName)
                                 .font(.caption)
+                                .multilineTextAlignment(.center)
                                 .opacity(0.8)
                         }
                         #if os(tvOS)

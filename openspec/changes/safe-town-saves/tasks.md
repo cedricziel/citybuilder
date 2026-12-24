@@ -36,22 +36,22 @@ Scope and tests are in [`release-slice.md`](release-slice.md), "PR B". Never mer
 
 ## 4. M4 — Names and scenarios (three PRs, under 500 lines of code each)
 
-- [ ] 4.1 Tests-first: "Town details are rebuilt from the save", "Towns have names", "Towns show where they came from"; confirm red
+- [x] 4.1 Tests-first: "Town details are rebuilt from the save", "Towns have names", "Towns show where they came from"; confirm red
 - [x] 4.2 First PR: `TownInfo` and its files in `saves/info/`, the size and date check, rebuild from the save, the name list (D6)
 - [x] 4.3 First PR: pass a scenario from New Game; a chapter is read from the world
 - [x] 4.4 Second PR: names, numbering of replayed chapters, sections, Won and Lost, goals and the update message in Your Towns; the name under Continue without blocking the title; the name on the backup card; English and German; `design/web` `SavedTowns`, `TitleScreen` and `SessionBanner`
-- [ ] 4.5 Third PR: the rename dialog on the canvas first; then rename from the row's menu (long press on Apple TV), trimmed and length-limited; `design/web`
-- [ ] 4.6 Refactor under a green bar
-- [ ] 4.7 Verify `make test-scenarios` is clean for this milestone's scenarios
+- [x] 4.5 Third PR: the rename dialog on the canvas first; then rename from the row's menu (long press on Apple TV), at most 24 characters, an empty name bringing the original back; `design/web`
+- [x] 4.6 Refactor under a green bar
+- [x] 4.7 Verify `make test-scenarios` is clean for this milestone's scenarios
 
 ## 5. M5 — Delete a town (about 300 lines)
 
-- [ ] 5.1 Tests-first: "Deleting a town is confirmed and complete", on real files, with a writer that fails at each step; confirm red
-- [ ] 5.2 `SaveStore.retire` and `delete` in the order of D7
-- [ ] 5.3 Delete in the row's menu with the confirmation; hide it on Apple TV until M8; English and German
-- [ ] 5.4 `design/web`: the confirmation in `SavedTowns`
-- [ ] 5.5 Refactor under a green bar
-- [ ] 5.6 Verify `make test-scenarios` is clean for this milestone's scenarios
+- [x] 5.1 Tests-first: "Deleting a town is confirmed and complete", on real files, with a writer that fails at each step; confirm red
+- [x] 5.2 `SaveStore.retire` and `delete` in the order of D7
+- [x] 5.3 Delete in the row's menu with the confirmation; hide it on Apple TV until M8; English and German
+- [x] 5.4 `design/web`: the confirmation in `SavedTowns`
+- [x] 5.5 Refactor under a green bar
+- [x] 5.6 Verify `make test-scenarios` is clean for this milestone's scenarios
 
 ## 6. M6 — Earlier saves (about 450 lines)
 

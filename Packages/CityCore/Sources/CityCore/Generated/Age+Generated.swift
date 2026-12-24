@@ -70,6 +70,16 @@ public enum Age: String, CaseIterable, Codable, Hashable, Sendable {
         case .modern: 2
         }
     }
+
+    public var luxuryImport: LuxuryImport {
+        switch self {
+        case .antiquity: LuxuryImport(limit: 3, pricePercent: 200)
+        case .medieval: LuxuryImport(limit: 3, pricePercent: 200)
+        case .renaissance: LuxuryImport(limit: 7, pricePercent: 200)
+        case .industrial: LuxuryImport(limit: 24, pricePercent: 200)
+        case .modern: LuxuryImport(limit: 24, pricePercent: 200)
+        }
+    }
 }
 
 // swiftlint:enable superfluous_disable_command cyclomatic_complexity file_length line_length type_body_length

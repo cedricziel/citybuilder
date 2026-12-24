@@ -74,15 +74,16 @@ extension World {
     }
 
     /// Notes the island the first luxury or crop came home from: where the
-    /// ship's route loads it, else the colony.
+    /// ship's route loads it, away from home. Other cargo may come from
+    /// anywhere, beer that left home among it, so it counts for nothing.
     mutating func noteLuxuryLanding(_ good: Good, ship: Ship, map: [TileCoordinate: IslandID]) {
         guard isIslandGame, islandGame?.luxuryFrom == nil, isLuxury(good) else { return }
         let loadedAt = (ship.routeID.flatMap { routes[$0] }?.manifest ?? [:]).filter { _, actions in
             actions.contains { if case .loadUpTo(good, _) = $0 { true } else { false } }
         }
+        let home = homeIslandID(in: map)
         let origins = loadedAt.keys.compactMap { buildings[$0] }.compactMap { islandFor(building: $0, tileToIsland: map) }
-        let from = origins.min() ?? colonyIslandID
-        islandGame?.luxuryFrom = from
+        islandGame?.luxuryFrom = origins.filter { $0 != home }.min()
     }
 
     /// Speaks up once, at the end of the third year, for a ship no route has

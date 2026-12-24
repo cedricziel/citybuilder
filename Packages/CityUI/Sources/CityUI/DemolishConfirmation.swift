@@ -77,12 +77,12 @@ extension GameSession {
 }
 
 extension View {
-    /// The demolish confirmation on the game screen, on every platform.
+    /// The demolish confirmation as a dialog, everywhere but on iPhone (`DemolishQuestionView`).
     func demolishConfirmation(session: GameSession) -> some View {
         alert(
             session.demolishRequest?.title ?? "",
             isPresented: Binding(
-                get: { session.demolishRequest != nil },
+                get: { session.demolishRequest != nil && !session.showsPhonePanels },
                 set: { if !$0 { session.cancelDemolish() } }
             ),
             presenting: session.demolishRequest

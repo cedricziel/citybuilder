@@ -5,8 +5,8 @@ import Foundation
 /// A conforming sprite name MUST be lowercase, hyphen-separated, with
 /// no spaces, underscores, or non-ASCII characters, and start with one
 /// of the routing prefixes the `SpriteAtlasRouting` table knows about.
-/// The catalog runs every declared name through `validate` at startup
-/// so a non-conforming addition fails fast at compile-adjacent time.
+/// A test runs every catalogued name through `validate`, so a
+/// non-conforming addition fails in CI.
 public enum SpriteName {
     public enum ValidationError: String, Error, Sendable {
         case spriteNameNotLowercase = "sprite_name_not_lowercase"

@@ -73,7 +73,26 @@ struct FirstStepsCardView: View {
         .accessibilityHint(GameText.string("firstSteps.showHint"))
     }
 
+    /// Scrolls, looking the same, on a screen too short to hold it.
     private var card: some View {
+        let shape = RoundedRectangle(cornerRadius: HUDMetrics.cornerRadius, style: .continuous)
+        return ViewThatFits(in: .vertical) {
+            cardContent
+            ScrollView { cardContent }
+        }
+        .background(.thinMaterial, in: shape)
+        .clipShape(shape)
+        .onTapGesture { if layout.collapsesFirstSteps { hud.collapseFirstSteps() } }
+        .accessibilityElement(children: .contain)
+        .accessibilityValue(layout.collapsesFirstSteps ? GameText.string("a11y.expanded") : "")
+        .accessibilityActions {
+            if layout.collapsesFirstSteps {
+                Button(GameText.string("firstSteps.collapse")) { hud.collapseFirstSteps() }
+            }
+        }
+    }
+
+    private var cardContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(guide.title).font(.headline)
@@ -114,15 +133,6 @@ struct FirstStepsCardView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .frame(width: Self.width, alignment: .leading)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: HUDMetrics.cornerRadius, style: .continuous))
-        .onTapGesture { if layout.collapsesFirstSteps { hud.collapseFirstSteps() } }
-        .accessibilityElement(children: .contain)
-        .accessibilityValue(layout.collapsesFirstSteps ? GameText.string("a11y.expanded") : "")
-        .accessibilityActions {
-            if layout.collapsesFirstSteps {
-                Button(GameText.string("firstSteps.collapse")) { hud.collapseFirstSteps() }
-            }
-        }
     }
 
     private func row(_ step: FirstStep) -> some View {

@@ -298,11 +298,17 @@ private struct ItemReader {
     private func age(_ id: String) -> Age? {
         let year = fields.int("startYear"), blurb = fields.string("blurb")
         let signature = fields.string("signature"), rival = fields.int("rivalResidents")
+        let luxuryImport = fields.mapping("luxuryImport", required: false).flatMap { terms -> LuxuryImport? in
+            terms.finish(allowed: ["limit", "price"])
+            let limit = terms.int("limit"), price = terms.int("price")
+            guard let limit, let price else { return nil }
+            return LuxuryImport(limit: limit, price: price)
+        }
         guard let year, let blurb, let signature, let rival else { return nil }
         return Age(
             id: id, name: fields.string("name", required: false), startYear: year, blurb: blurb,
             signature: signature, rivalResidents: rival, orderEvery: fields.int("orderEvery", required: false) ?? 4,
-            origin: fields.origin
+            luxuryImport: luxuryImport ?? LuxuryImport(), origin: fields.origin
         )
     }
 

@@ -78,51 +78,17 @@ public protocol SaveStoreFacade: Sendable {
     func storedDetails(gameID: UUID) -> TownDetails?
     /// The town's details, read from its save if need be: call it off the main actor.
     func readTown(gameID: UUID) -> TownReading
+    /// The player's own name for a town, nil for its original one. The save
+    /// is left as it is.
+    func renameTown(gameID: UUID, to name: String?) throws
+    /// Removes the town and every file kept for it. A game still held can't
+    /// save it back.
+    func deleteTown(gameID: UUID) throws
     /// The details of a town just loaded, taken from `world` if none are
     /// stored, so its save isn't read twice.
     func loadedDetails(gameID: UUID, world: World) -> TownDetails?
     /// The title is on screen, so a game still held from before ends, which saves it.
     @MainActor func endLeftoverGame()
-}
-
-public extension SaveStoreFacade {
-    /// For a shell that holds no game past its views.
-    @MainActor func endLeftoverGame() {}
-
-    /// For a store that names no towns.
-    func newTownID() -> UUID {
-        UUID()
-    }
-
-    func loadedDetails(gameID _: UUID, world: World) -> TownDetails? {
-        TownDetails(world: world)
-    }
-
-    /// For a store that records no origins.
-    func noteScenario(_: Scenario, for _: UUID) {}
-
-    /// For a store that keeps no details.
-    func cachedDetails(gameID _: UUID) -> TownDetails? {
-        nil
-    }
-
-    func storedDetails(gameID _: UUID) -> TownDetails? {
-        nil
-    }
-
-    func readTown(gameID: UUID) -> TownReading {
-        (try? load(gameID: gameID)).map { .ready(TownDetails(world: $0)) } ?? .unreadable(nil)
-    }
-
-    /// For a store that keeps no backups.
-    func loadReportingBackup(gameID: UUID) throws -> LoadedTown {
-        try LoadedTown(world: load(gameID: gameID))
-    }
-
-    /// For a store that holds one save.
-    func listSaves() throws -> [SaveSummary] {
-        try mostRecentSave().map { [$0] } ?? []
-    }
 }
 
 /// How settling a save conflict ended. `superseded`: the iCloud copy
@@ -171,8 +137,10 @@ public final class TitleScreenViewModel {
     public private(set) var mostRecentSave: SaveSummary?
     /// "Saltmere · 1206" under Continue; nil until the town is read.
     var continueTown: String?
-    /// Your Towns is worth a button once there are two saves.
+    /// From the first save on: a single town can be renamed there too.
     private(set) var offersSavedTowns = false
+    /// Continue offers the newest town; this says whether there are more.
+    private(set) var hasOtherTowns = false
     /// The Your Towns sheet while it shows.
     var savedTowns: SavedTownsModel?
     public var presentingNewGameDialog: Bool = false
@@ -286,7 +254,9 @@ public final class TitleScreenViewModel {
     /// the title screen, so a freshly-written save shows up.
     public func refreshMostRecentSave() {
         mostRecentSave = (try? saveStore.mostRecentSave()) ?? nil
-        offersSavedTowns = ((try? saveStore.listSaves().count) ?? 0) >= 2
+        let towns = (try? saveStore.listSaves().count) ?? 0
+        offersSavedTowns = towns >= 1
+        hasOtherTowns = towns >= 2
         continueTown = cachedContinueTown()
     }
 
@@ -317,7 +287,7 @@ public final class TitleScreenViewModel {
 
     /// With other towns saved, it points to them: Continue only offers the newest.
     var loadFailureMessage: String {
-        GameText.string(offersSavedTowns ? "title.loadFailedOtherTowns" : "title.loadFailed")
+        GameText.string(hasOtherTowns ? "title.loadFailedOtherTowns" : "title.loadFailed")
     }
 
     public func dismissLoadFailure() {
@@ -331,10 +301,11 @@ public final class TitleScreenViewModel {
         savedTowns = SavedTownsModel(
             saves: (try? saveStore.listSaves()) ?? [],
             saveStore: saveStore,
-            progress: campaignProgress
-        ) { [weak self] gameID in
-            self?.open(gameID: gameID)
-        }
+            progress: campaignProgress,
+            renamed: { [weak self] in self?.refreshContinueTown() },
+            deleted: { [weak self] in self?.townDeleted() },
+            open: { [weak self] gameID in self?.open(gameID: gameID) }
+        )
     }
 
     public func newGameRequested() {

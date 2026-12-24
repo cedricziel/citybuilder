@@ -240,6 +240,7 @@
   justify-content: flex-end;
 }
 
+.cb-game--rail .cb-game__place-bar > .cb-demolish-question,
 .cb-game--rail .cb-game__place-bar > .cb-place-bar {
   width: 372px;
 }

@@ -56,7 +56,9 @@ Quit to Title ignores a failed save today. It will ask: "The town couldn't be sa
 
 - The save is written first, then the info. A failed info write never fails a save.
 - A missing or damaged info file is rebuilt from the save. The town is never hidden. A lost scenario origin falls back to free play. A chapter can still be read from the world.
-- Rename touches only the info file, so it doesn't change what Continue opens.
+- Rename touches only the info file, so it doesn't change what Continue opens. That also lets a town that can't be opened be renamed. It needs a stored info file, so a town without one offers no rename.
+- Rename edits the file's JSON in place, so fields written by a newer version survive.
+- Only the player's own name is stored. The original name, typed or left by an empty field, is stored as no name, so the town keeps following its title.
 - Only a scenario has to be passed in when a town starts. The store holds it until the first save.
 
 **Default names.** A stable hash of the town's ID picks one of 64 invented names, the same in every language and none of them an island's. A new town gets an ID whose name no other town has, so a lost info file gets the same name back without looking at any other town.
@@ -75,7 +77,7 @@ Rejected: fields in `SaveFile`, because a rename would rewrite the town and move
 
 ### D7. Deleting is permanent and needs a confirmation
 
-The confirmation names the town and says it can't be undone. The steps are: retire the ID, remove earlier saves and backups, remove the info, and remove the save last. If a step fails or the app is closed, the town is still listed and can be deleted again.
+The confirmation names the town and says it can't be undone. The steps are: retire the ID, remove earlier saves and backups, remove the info, and remove the save last. If a step fails or the app is closed, the town is still listed and can be deleted again; after a failed step the info is written back, so the town keeps its name. A deleted ID takes no more writes, so a game still held cannot save its town back.
 
 Rejected: a "recently deleted" folder. It adds a screen, a cleanup timer and a sync state to protect against a tap the player has already confirmed. The title screen is the only place to delete, so the town in play can't be deleted.
 
