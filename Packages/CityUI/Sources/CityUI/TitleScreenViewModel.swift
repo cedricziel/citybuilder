@@ -81,6 +81,9 @@ public protocol SaveStoreFacade: Sendable {
     /// The player's own name for a town, nil for its original one. The save
     /// is left as it is.
     func renameTown(gameID: UUID, to name: String?) throws
+    /// Removes the town and every file kept for it. A game still held can't
+    /// save it back.
+    func deleteTown(gameID: UUID) throws
     /// The details of a town just loaded, taken from `world` if none are
     /// stored, so its save isn't read twice.
     func loadedDetails(gameID: UUID, world: World) -> TownDetails?
@@ -102,6 +105,11 @@ public extension SaveStoreFacade {
 
     func loadedDetails(gameID _: UUID, world: World) -> TownDetails? {
         TownDetails(world: world)
+    }
+
+    /// For a store that deletes nothing.
+    func deleteTown(gameID _: UUID) throws {
+        throw CocoaError(.featureUnsupported)
     }
 
     /// For a store that records no origins.
