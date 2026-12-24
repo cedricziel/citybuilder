@@ -81,3 +81,17 @@ func closingTheStocksBringsTheShortListBack() {
     hud.toggleStocksTray()
     #expect(!hud.showsAllGoods)
 }
+
+// MARK: - The corner minimap yields on iPhone
+
+@MainActor
+@Test("scenario: the minimap returns")
+func theMinimapYieldsToTheStocksBesideTheRail() {
+    let landscape = HUDLayout.make(size: CGSize(width: 874, height: 402), idiom: .phone)
+    #expect(CityRootView.minimapYields(to: .stocks, layout: landscape))
+    #expect(!CityRootView.minimapYields(to: .none, layout: landscape), "it comes back")
+    let portrait = HUDLayout.make(size: CGSize(width: 402, height: 874), idiom: .phone)
+    #expect(!CityRootView.minimapYields(to: .stocks, layout: portrait), "the corner is at the top")
+    let pad = HUDLayout.make(size: CGSize(width: 1180, height: 820), idiom: .pad)
+    #expect(!CityRootView.minimapYields(to: .stocks, layout: pad))
+}

@@ -137,9 +137,10 @@ export function GameScreen({
   const touch = kind !== "mac";
   const phone = kind === "phone";
   const layout = placement ?? (width > height ? "rail" : "dock");
-  // The bar replaces the rail or dock, the tool strip and a landscape minimap.
+  // The bar replaces the rail or dock, the tool strip and a landscape minimap. The stocks panel
+  // takes that minimap's corner too.
   const bar = phone ? placing?.bar : undefined;
-  const showsMinimap = (minimap ?? !phone) && !(bar && layout === "rail");
+  const showsMinimap = (minimap ?? !phone) && !(phone && (bar || stocksOpen) && layout === "rail");
   const mapRows = world?.map ?? defaultIsland;
   const focusY = 0.62;
   const worldProps: Omit<WorldBackdropProps, "width" | "height" | "children"> =

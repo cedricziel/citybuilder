@@ -242,7 +242,9 @@ extension CityRootView {
                     if layout.isPhone {
                         StocksPanelView(session: session, layout: layout).padding(.top, topBand)
                     }
-                    minimap(layout: layout, worldViewSize: worldViewSize)
+                    if !Self.minimapYields(to: session.phonePanel, layout: layout) {
+                        minimap(layout: layout, worldViewSize: worldViewSize)
+                    }
                 }
                 .measuringBottomControls()
             }
@@ -277,6 +279,12 @@ extension CityRootView {
         #else
         showsMinimap
         #endif
+    }
+
+    /// The stocks panel takes the minimap's corner beside the iPhone's rail; the player's choice to
+    /// show the minimap stays. Spec: `platform-shells` / The corner minimap yields on iPhone.
+    static func minimapYields(to panel: PhonePanelSlot, layout: HUDLayout) -> Bool {
+        layout.isPhone && layout.placement == .leftRail && panel == .stocks
     }
 
     @ViewBuilder
