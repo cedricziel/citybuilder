@@ -44,6 +44,31 @@
   justify-content: flex-end;
 }
 
+/* On an iPad the menus keep their width: the pill stays centred while it fits, then moves left, then
+   shrinks. A tight bar drops the date's words before the island name shortens. */
+.cb-game--pad .cb-game__top-side--end {
+  min-width: max-content;
+}
+
+.cb-game--pad .cb-status-pill {
+  min-width: 0;
+  gap: 16px;
+}
+
+.cb-game--pad .cb-status-pill__island,
+.cb-game--pad .cb-status-pill__island .cb-status-pill__stat {
+  min-width: 0;
+}
+
+.cb-game--pad .cb-status-pill__island .cb-status-pill__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cb-game--tight .cb-status-pill__date > span:last-child {
+  display: none;
+}
+
 /* The rail takes the left 76pt and an 8pt gap; everything under the top bar keeps clear of it. */
 .cb-game--rail .cb-game__middle,
 .cb-game--rail .cb-game__bottom {

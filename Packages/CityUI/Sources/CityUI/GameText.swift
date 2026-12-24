@@ -15,11 +15,13 @@ public enum Language: String, Sendable {
     static let pseudoLocaleDefaultsKey = "CBPseudoLocale"
 
     private static let storage = Mutex(Language.en)
+    /// Set by tests that lay out German text, so that tests running beside them stay English.
+    @TaskLocal static var scoped: Language?
 
     /// The language every lookup uses unless it names one. English until the
     /// app sets it at launch, so tests never depend on the machine's language.
     public static var current: Language {
-        get { storage.withLock { $0 } }
+        get { scoped ?? storage.withLock { $0 } }
         set { storage.withLock { $0 = newValue } }
     }
 

@@ -136,12 +136,8 @@ extension CityRootView {
             FoldedTopBar(pill: pill, more: moreMenu)
                 .hudChromeTypeSize()
         } else {
-            HStack(alignment: .top, spacing: 8) {
-                Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
-                pill.fixedSize()
-                menuButtons(layout: layout).frame(maxWidth: .infinity, alignment: .trailing)
-            }
-            .hudChromeTypeSize()
+            UnfoldedTopBar(idiom: layout.idiom, pill: pill, menus: menuButtons(layout: layout))
+                .hudChromeTypeSize()
         }
     }
 

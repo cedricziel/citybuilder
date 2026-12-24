@@ -60,16 +60,24 @@ struct StatusPillView: View {
     private let labels = LayoutDecisions.decisions(for: .compact).labels
 
     var body: some View {
-        HStack(spacing: layout.isPhone ? 8 : 18) {
+        if layout.idiom == .pad {
+            // A tight bar keeps the island's name readable: the date gives up its words first.
+            ViewThatFits(in: .horizontal) {
+                capsule(showsDateText: true)
+                capsule(showsDateText: false)
+            }
+        } else {
+            capsule(showsDateText: true)
+        }
+    }
+
+    private func capsule(showsDateText: Bool) -> some View {
+        HStack(spacing: spacing) {
             if layout.showsDate, !hud.dateText.isEmpty {
-                Label {
-                    Text(hud.dateText).font(.system(size: 12, weight: .semibold))
-                } icon: {
-                    Image(systemName: hud.timeOfDaySymbol).font(.system(size: 14))
-                }
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .accessibilityLabel(GameText.string("a11y.date", hud.dateText))
+                date(showsText: showsDateText)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .accessibilityLabel(GameText.string("a11y.date", hud.dateText))
             }
             // Money never shrinks; on a tight bar the island name gives way first.
             stat(GameText.string("hud.money"), Text(hud.formattedMoney).monospaced())
@@ -85,6 +93,31 @@ struct StatusPillView: View {
         .padding([.trailing, .vertical], 3)
         .frame(height: layout.controlHeight)
         .background(.thinMaterial, in: Capsule())
+    }
+
+    @ViewBuilder
+    private func date(showsText: Bool) -> some View {
+        let label = Label {
+            Text(hud.dateText).font(.system(size: 12, weight: .semibold))
+        } icon: {
+            // One width on iPad, or a full bar changes rows at nightfall: sunrise and sunset are 22 pt wide.
+            Image(systemName: hud.timeOfDaySymbol).font(.system(size: 14))
+                .frame(width: layout.idiom == .pad ? 22 : nil)
+        }
+        if showsText {
+            label
+        } else {
+            label.labelStyle(.iconOnly)
+        }
+    }
+
+    /// The iPad's is a little tighter than the Mac's, so that the bar fits an iPad mini.
+    private var spacing: CGFloat {
+        switch layout.idiom {
+        case .phone: 8
+        case .pad: 16
+        case .mac, .tv: 18
+        }
     }
 
     private static func caption(_ text: String) -> some View {
@@ -104,11 +137,22 @@ struct StatusPillView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// On a full iPad mini bar only the chevron is left, which still opens the tray.
+    @ViewBuilder
+    private func islandName(_ name: String) -> some View {
+        let label = stat(GameText.string("hud.island"), Text(name))
+            .foregroundStyle(.primary)
+        if layout.idiom == .pad {
+            LegibleOrHidden(minimumWidth: 40) { label }
+        } else {
+            label
+        }
+    }
+
     private func islandButton(_ name: String) -> some View {
         Button(action: hud.toggleStocksTray) {
             HStack(spacing: 6) {
-                stat(GameText.string("hud.island"), Text(name))
-                    .foregroundStyle(.primary)
+                islandName(name)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
