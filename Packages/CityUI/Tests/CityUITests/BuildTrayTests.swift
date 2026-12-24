@@ -300,13 +300,11 @@ func phonePanelsUseThePanelMotion() {
 
 @Test(
     "scenario: the coach mark leaves the build controls free",
-    arguments: [CGSize(width: 375, height: 667), CGSize(width: 402, height: 874)]
+    arguments: [(CGSize(width: 375, height: 667), HUDIdiom.phone), (CGSize(width: 834, height: 1210), .pad)]
 )
-func coachMarkLeavesTheBuildControlsFree(size: CGSize) {
-    let margin = HUDLayout.make(size: size, idiom: .phone).margin
-    #expect(CoachmarkLayout.bottomInset(idiom: .phone, controlsHeight: 66) > margin + 66)
-    // Elsewhere it stays where it was.
-    #expect(CoachmarkLayout.bottomInset(idiom: .pad, controlsHeight: 66) == 24)
+func coachMarkLeavesTheBuildControlsFree(size: CGSize, idiom: HUDIdiom) {
+    let margin = HUDLayout.make(size: size, idiom: idiom).margin
+    #expect(CoachmarkLayout.bottomInset(idiom: idiom, controlsHeight: 66) > margin + 66)
 }
 
 @MainActor
