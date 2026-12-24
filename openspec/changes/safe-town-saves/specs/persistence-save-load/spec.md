@@ -74,7 +74,7 @@ The damaged file SHALL be kept until another save of that town is damaged. A sav
 
 ### Requirement: Earlier saves are kept
 
-For each town the game SHALL keep the save before the current one, up to three checkpoints at least ten minutes apart, and the save the current session started from. A finished town MUST NOT add or remove checkpoints. Earlier saves MUST NOT appear as towns of their own, in this build or in an older one.
+For each town the game SHALL keep the save before the current one, up to three checkpoints at least ten minutes apart, and the save the current session started from. A lost or bankrupt town MUST NOT add or remove checkpoints. Earlier saves MUST NOT appear as towns of their own, in this build or in an older one.
 
 #### Scenario: Checkpoints are spaced and limited
 
@@ -90,3 +90,17 @@ For each town the game SHALL keep the save before the current one, up to three c
 
 - **WHEN** the player opens a town and plays for two hours
 - **THEN** the save the session started from can still be opened
+
+### Requirement: Keeping earlier saves never costs the current one
+
+A save by hand SHALL keep the one before it as an autosave does. A save that cannot be decoded MUST NOT replace the backup. Keeping an earlier save MUST NOT delay or fail a save; on a full disk the current save wins.
+
+#### Scenario: A damaged save never replaces the backup
+
+- **WHEN** a town whose save is damaged is saved, by hand or by itself
+- **THEN** the backup is the one from before, and the damaged bytes are kept
+
+#### Scenario: A full disk keeps the current save
+
+- **WHEN** a save does not fit because the disk is full
+- **THEN** the oldest earlier saves are removed until it does
