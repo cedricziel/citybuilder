@@ -70,7 +70,7 @@ Boards: `p1-port`, `p1-go`, `p1-run`, `p1-none`, `l-port`, `s-port`, `s-run`, `p
 - [x] 4.4 Implement to green: the banner with the seconds to the first load, Follow ship and Undo. Following stops at the first touch, pinch or key.
 - [x] 4.5 Strings in English and German; `make l10n-check` passes.
 - [x] 4.6 `design/web`: `Inspector` gets the port's states, new `RouteBanner`, both with previews. Verify: `npm run typecheck` and `npm run build` pass.
-- [ ] 4.7 Verify at all four sizes, on an iPad and on the Mac: it matches the boards, buttons are at least 44 points tall, and VoiceOver reads the good, the amount and the island. Count the taps in the PR: 2 to start, 2 to stop.
+- [x] 4.7 Verify at all four sizes, on an iPad and on the Mac: it matches the boards, buttons are at least 44 points tall, and VoiceOver reads the good, the amount and the island. Count the taps in the PR: 2 to start, 2 to stop.
 
 ## 5. PR 5 — The question, the steps and the thanks (about 450 lines)
 
