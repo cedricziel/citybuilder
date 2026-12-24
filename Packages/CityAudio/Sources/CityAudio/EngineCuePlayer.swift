@@ -34,9 +34,11 @@ public final class EngineCuePlayer {
     /// Music tracks playing once, by path.
     private var musicVoices: [String: PlayerVoice] = [:]
     /// Building loops, one voice per entity, nearest the listener.
-    private lazy var buildingLoops = EntityLoopMixer(perSound: loopsPerSound) { [unowned self] dispatched in
-        self.makeVoice(for: dispatched)
-    }
+    private lazy var buildingLoops = EntityLoopMixer(
+        perSound: loopsPerSound,
+        arrival: { [unowned self] in arrival(fromTiles: $0) },
+        makeVoice: { [unowned self] in makeVoice(for: $0) }
+    )
 
     private let loopsPerSound: Int?
 
@@ -134,6 +136,17 @@ public final class EngineCuePlayer {
     /// Moves the listener, so the nearest building loops play.
     public func setListener(_ tile: TileCoordinate?) {
         buildingLoops.setListener(tile)
+    }
+
+    /// How much of a building loop `tiles` away the environment node lets through.
+    private func arrival(fromTiles tiles: Double) -> Double {
+        guard let attenuation = engine.environmentNode?.distanceAttenuationParameters else { return 1 }
+        return LoopMix.arrival(
+            tiles: tiles,
+            reference: Double(attenuation.referenceDistance),
+            max: Double(attenuation.maximumDistance),
+            rolloff: Double(attenuation.rolloffFactor)
+        )
     }
 
     private func makeVoice(for dispatched: DispatchedCue) -> LoopVoice? {
