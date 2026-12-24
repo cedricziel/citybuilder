@@ -179,7 +179,15 @@ The tests hold gates 1 to 3 on Normal, seeds 0 to 4. The wide runs are a report,
 - On Hard, seed 8, the buyer had 35 merchants at most. Beer held it back until year 8 at 7 a season, and tools as well from year 9. With charcoal always in store it had 40 merchants in minute 35. That is one game, and single games vary a lot, so it does not prove that 7 a season is enough on Hard.
 - The averages are rough too: from seed to seed the two players differ by up to 15 merchants either way.
 
-So sailing solves the beer, and then the town waits for tools and bread. In a town that always has food, planks, bread, tools and cloth in store, the sailor holds 1.5 times the buyer's merchants (145 against 98, seeds 0 to 4). That is what a ship is worth to a player whose workshops keep up.
+So sailing solves the beer, and then the town waits for tools and bread. In a town that always has food, planks, bread, tools and cloth in store, beer is the only limit. There the average from year 6 to 8 is (Normal, seeds 0 to 4):
+
+| How the town gets its beer | Merchants |
+|---|---|
+| The full import, no ship | 98 |
+| Ship and two hop gardens, nothing bought after the route starts | 58 |
+| Both | 145 |
+
+So a ship adds about 47 merchants to a player who buys everything the market has, and that is the sailor of the gates. A ship alone does not replace the full import. What it replaces is the buying itself: 24 beer by hand, every season.
 
 **Taps.** The scripted buyer needs about one tap a minute on "Buy 5" before the Renaissance and two to three in it, with short stretches of up to nine, and five to six from the Industrial age on (seeds 0 to 4). That is a chore. The proposal is a standing order for the import, as a change of its own; this change does not add it.
 
