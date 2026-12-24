@@ -46,12 +46,17 @@ All writes, loads and deletions of saves, including those made by sync, SHALL go
 
 ### Requirement: Loading a backup is reported
 
-When a damaged save makes the game load a backup, the player SHALL see a banner that names the town and says an earlier save was loaded. The damaged file SHALL be kept until another save of that town is damaged. A save from a newer version MUST NOT be treated as damaged.
+When a damaged save makes the game load a backup, the player SHALL see a card that says an earlier save was loaded and when it was made: today or yesterday with the time, otherwise the date, in the player's language and clock. Without a date it SHALL say no time. The card SHALL hold the game until the player resumes, and resuming MUST NOT unpause a paused game. A deficit hint SHALL follow it, holding the game in turn. Until towns have names, the card says "this town". The damaged file SHALL be kept until another save of that town is damaged. A save from a newer version MUST NOT be treated as damaged.
 
 #### Scenario: The player is told about the backup
 
 - **WHEN** the player opens a town whose save is damaged and whose backup is good
-- **THEN** the backup's town opens with a banner that says so
+- **THEN** the backup's town opens with a card that says so, and no time passes until the player resumes
+
+#### Scenario: A backup of a town in debt shows two cards in turn
+
+- **WHEN** the backup's town is in debt
+- **THEN** the backup card shows first, the deficit hint after Resume, and time passes only once both are dismissed
 
 #### Scenario: The damaged file is kept
 
@@ -61,7 +66,7 @@ When a damaged save makes the game load a backup, the player SHALL see a banner 
 #### Scenario: A normal load shows no banner
 
 - **WHEN** the player opens a town whose save is good
-- **THEN** no backup banner appears
+- **THEN** no backup card appears
 
 ### Requirement: Earlier saves are kept
 

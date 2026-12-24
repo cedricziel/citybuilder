@@ -81,9 +81,9 @@ func scenarioEveryIslandHasAClimate() {
     }
 }
 
-@Test("scenario: climate persists across save/load")
-func scenarioClimatePersistsAcrossSaveLoad() throws {
-    let world = World.newGame(layout: .archipelago, seed: 5)
+@Test("scenario: climate persists across save/load", arguments: [false, true])
+func scenarioClimatePersistsAcrossSaveLoad(islandGame: Bool) throws {
+    let world = World.newGame(layout: .archipelago, seed: 5, islandGame: islandGame)
     let data = try JSONEncoder().encode(world)
     let loaded = try JSONDecoder().decode(World.self, from: data)
     for (original, restored) in zip(world.islands, loaded.islands) {

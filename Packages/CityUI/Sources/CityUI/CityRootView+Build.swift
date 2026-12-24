@@ -25,7 +25,7 @@ extension CityRootView {
             VStack(spacing: 8) {
                 // The section includes the inset, so its frame spans the
                 // rail too and Up from the rail reaches the top bar.
-                topBar(layout: hudLayout)
+                topBar(layout: hudLayout, barWidth: hudWidth - railInset)
                     .padding(.leading, railInset)
                     .tvFocusSection()
                 HStack(alignment: .top, spacing: 8) {
@@ -66,10 +66,9 @@ extension CityRootView {
         .recordingHUDMeasurements(in: session.hud)
     }
 
-    /// The date and event chips, the stocks tray and, where it fits, the session banner.
+    /// The event chip, the stocks tray and, where it fits, the session banner.
     private func leftColumn(layout: HUDLayout, hudWidth: CGFloat, showsFirstSteps: Bool, showsBanner: Bool) -> some View {
         VStack(spacing: 8) {
-            DateChipView(hud: session.hud, layout: layout, hudWidth: hudWidth, showsFirstSteps: showsFirstSteps)
             EventChipView(chip: session.hud.eventChip, layout: layout) {
                 session.replaySeasonalWarning(animated: !reduceMotion)
             }
@@ -161,7 +160,7 @@ extension CityRootView {
     private var sessionBanner: some View {
         SessionBannerView(
             banner: session.banner,
-            onResume: session.deficitHint == nil || session.isGameOver ? nil : { session.dismissDeficitHint() }
+            onResume: session.heldCard == nil ? nil : { session.dismissHeldCard() }
         )
     }
 
@@ -190,10 +189,10 @@ extension CityRootView {
     }
 
     @ViewBuilder
-    private func topBar(layout: HUDLayout) -> some View {
+    private func topBar(layout: HUDLayout, barWidth: CGFloat) -> some View {
         let pill = StatusPillView(hud: session.hud, session: session, layout: layout) { session.togglePause() }
-        if layout.foldsMenus {
-            FoldedTopBar(pill: pill, more: moreMenu)
+        if layout.isPhone {
+            PhoneTopBar(row: pill, menus: phoneMenus(layout: layout, barWidth: barWidth))
                 .hudChromeTypeSize()
         } else {
             UnfoldedTopBar(idiom: layout.idiom, pill: pill, menus: menuButtons(layout: layout))

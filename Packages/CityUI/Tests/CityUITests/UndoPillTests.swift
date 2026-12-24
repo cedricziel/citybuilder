@@ -107,6 +107,19 @@ func thePillStaysTenSecondsOfPlay() {
 }
 
 @MainActor
+@Test("speed does not shorten the ten seconds")
+func speedDoesNotShortenTheTenSeconds() {
+    let session = makeSession()
+    build(in: session)
+    session.speed = .triple
+
+    play(session, firings: 99)
+    #expect(session.visibleUndoPill != nil)
+    play(session, firings: 1)
+    #expect(session.visibleUndoPill == nil)
+}
+
+@MainActor
 @Test("scenario: paused time does not count")
 func pausedTimeDoesNotCount() {
     let session = makeSession()

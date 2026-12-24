@@ -3,125 +3,6 @@ import Foundation
 import QuartzCore
 import SwiftUI
 
-/// The top-level view shown by every app shell. Composes a snapshot-driven
-/// world background with a HUD frame, a build palette, and an inspector.
-///
-/// State plumbing follows design D1: this view holds the only mutable World
-/// reference. Renderer and HUD receive snapshots, never the model itself.
-public struct CityRootView: View {
-    @State var session: GameSession
-    @State var settingsPresented: Bool = false
-    /// The build controls' measured height, which a full-width banner clears.
-    @State var bottomControlsHeight: CGFloat = 0
-    @State var researchPresented: Bool = false
-    @State var goalsPresented: Bool = false
-    @State var standingsPresented: Bool = false
-    @State var routesPresented: Bool = false
-    @State var pauseMenuViewModel: PauseMenuViewModel?
-    @AppStorage var showsMinimap: Bool
-    let settingsContent: (() -> AnyView)?
-    let pauseMenuConfig: PauseMenuConfig?
-    @Environment(\.accessibilityReduceMotion) var reduceMotion
-    #if os(macOS)
-    @Environment(\.openSettings) var openSettingsScene
-    #endif
-    #if os(tvOS)
-    @State var tvRemote: TVRemoteController?
-    #endif
-
-    public init(
-        session: GameSession = GameSession(),
-        pauseMenu: PauseMenuConfig? = nil,
-        @ViewBuilder settings: @escaping () -> some View
-    ) {
-        _session = State(initialValue: session)
-        _showsMinimap = MinimapPreference.storage(idiom: HUDMetrics.idiom)
-        self.settingsContent = { AnyView(settings()) }
-        self.pauseMenuConfig = pauseMenu
-    }
-
-    public init(session: GameSession = GameSession(), pauseMenu: PauseMenuConfig? = nil) {
-        _session = State(initialValue: session)
-        _showsMinimap = MinimapPreference.storage(idiom: HUDMetrics.idiom)
-        self.settingsContent = nil
-        self.pauseMenuConfig = pauseMenu
-    }
-
-    public var body: some View {
-        @Bindable var sessionBinding = session
-        return handlingBuildPanels(rootContent(isPaused: $sessionBinding.isPaused))
-    }
-
-    private func rootContent(isPaused isPausedBinding: Binding<Bool>) -> some View {
-        ZStack(alignment: .top) {
-            withMapGestures(session.worldView.ignoresSafeArea())
-            inspectorCallout
-                #if os(tvOS)
-                .modifier(TVHUDCommands(root: self, isInspector: true))
-                #endif
-            AreaCountCapsule(session: session, idiom: HUDMetrics.idiom)
-            GeometryReader { proxy in
-                let layout = HUDMetrics.layout(for: proxy.size)
-                let insets = proxy.safeAreaInsets
-                hudLayer(layout: layout, hudWidth: proxy.size.width - layout.margin * 2, worldViewSize: CGSize(
-                    width: proxy.size.width + insets.leading + insets.trailing,
-                    height: proxy.size.height + insets.top + insets.bottom
-                ), insets: insets)
-                    .padding(layout.margin)
-                    .onChange(of: layout, initial: true) {
-                        session.ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
-                        session.showsPhonePanels = layout.isPhone
-                        session.showsUndoPill = layout.idiom.isTouch
-                    }
-                    .ordersSheet(
-                        session: session,
-                        presentation: OrderBoardLayout.presentation(
-                            in: CGSize(
-                                width: proxy.size.width + insets.leading + insets.trailing,
-                                height: proxy.size.height + insets.top + insets.bottom
-                            ),
-                            insets: insets, layout: layout, showsMinimap: showsCornerMinimap,
-                            showsFirstSteps: session.firstStepsGuide != nil
-                        )
-                    )
-                    #if os(tvOS)
-                    .modifier(TVHUDCommands(root: self))
-                    #endif
-            }
-            touchPlacementHUD
-                .zIndex(1)
-            #if os(tvOS)
-            TVMapOverviewView(session: session)
-                .zIndex(2)
-            #endif
-        }
-        .demolishConfirmation(session: session)
-        .bindsUndo(to: session)
-        .researchSheet(isPresented: $researchPresented, session: session)
-        .goalsSheets(session: session, goalsPresented: $goalsPresented, pauseMenu: pauseMenuConfig)
-        .standingsSheet(session: session, isPresented: $standingsPresented)
-        .statisticsSheet(session: session)
-        .chapterCardSheet(session: session)
-        .routesSheet(session: session, isPresented: $routesPresented)
-        .settingsSheet(isPresented: settingsBinding(whilePaused: false), content: settingsContent)
-        .sheet(
-            isPresented: isPausedBinding,
-            onDismiss: dismissPause,
-            content: {
-                // Settings chosen in the pause menu opens over it, so
-                // closing Settings returns to the menu.
-                pauseMenuContent().hudSheetDetents()
-                    .settingsSheet(isPresented: settingsBinding(whilePaused: true), content: settingsContent)
-            }
-        )
-    }
-
-    var isAnySheetPresented: Bool {
-        settingsPresented || researchPresented || goalsPresented || standingsPresented || routesPresented
-            || session.isStatisticsPresented || session.isPaused || session.isWinSheetPresented || session.chapterCard != nil
-    }
-}
-
 /// Owns the live World and exposes snapshots + HUD bindings to the views.
 /// Marked @Observable so SwiftUI rebinds when the HUD numbers move.
 /// MainActor-isolated because the timer-driven `advance()` mutates state
@@ -129,21 +10,28 @@ public struct CityRootView: View {
 @MainActor
 @Observable
 public final class GameSession {
-    public var world: World
+    /// Every assignment drops the snapshot taken of it; `updateCamera` keeps it for a camera move.
+    public var world: World {
+        didSet { takenSnapshot = nil }
+    }
+
+    @ObservationIgnored var takenSnapshot: WorldSnapshot?
+    /// Snapshots taken of the world, which tests count.
+    @ObservationIgnored private(set) var snapshotsTaken = 0
     /// `instanceID` tells views apart and is never reused. `gameID` names the save: new until a save is opened.
     public let instanceID = UUID()
     public internal(set) var gameID = UUID()
 
     public let hud: HUDViewModel
-    /// Optional sink for the per-tick `WorldEvent` stream. When non-nil,
-    /// every tick's events are forwarded after the snapshot is applied.
+    /// Optional sink for the `WorldEvent` stream. When non-nil, the events
+    /// of each timer firing's ticks are forwarded after the snapshot is applied.
     /// Per spec `audio-playback` "AudioCoordinator consumes per-tick events".
     public var audioEventConsumer: AudioEventConsumer?
     /// Haptic feedback for placements, refusals and event warnings. The
     /// phone buzzes; other platforms and tests swap it.
     @ObservationIgnored public var haptics: any HapticPlaying = GameSession.platformHaptics()
-    /// Optional sink for the per-tick `WorldSnapshot`. When non-nil, the
-    /// session pushes each tick's snapshot to the audio layer before the
+    /// Optional sink for the `WorldSnapshot` after a timer firing's ticks.
+    /// When non-nil, the session pushes it to the audio layer before the
     /// matching events, so the coordinator can resolve entity positions
     /// for spatial playback. Per spec `audio-playback` "Cue dispatched
     /// with optional position".
@@ -161,7 +49,6 @@ public final class GameSession {
         didSet { if isPaused { refreshUndoPill() } }
     }
 
-    /// The placement that can still be taken back (`GameSession+Undo.swift`).
     var undoPill: UndoPill?
     @ObservationIgnored var undoClock = UndoClock()
 
@@ -194,7 +81,9 @@ public final class GameSession {
         self.audioEventConsumer = audioEventConsumer
         self.audioSnapshotConsumer = audioSnapshotConsumer
         routeList.commandSink = { [weak self] in self?.enqueue($0) }
-        minimap.apply(world.snapshot())
+        // The deficit hint holds the first step, so the status bar fills now.
+        hud.apply(snapshot)
+        minimap.apply(snapshot)
         minimap.camera = world.camera
         // A save in the red emits no warning on load (`deficit-hint` D2).
         if world.economy.balance < 0, !world.economy.gameOver {
@@ -210,6 +99,23 @@ public final class GameSession {
 
     private var tickTimer: Timer?
 
+    /// The world's snapshot, taken once per change and shared by everyone who asks.
+    var snapshot: WorldSnapshot {
+        // Read even when the snapshot is at hand, so an observing view hears of the next change.
+        let world = world
+        if let takenSnapshot { return takenSnapshot }
+        let snapshot = world.snapshot()
+        takenSnapshot = snapshot
+        snapshotsTaken += 1
+        return snapshot
+    }
+
+    /// What the renderer draws this frame, after the minimap's glide and camera follow moved on.
+    func frameSnapshot(at now: TimeInterval) -> WorldSnapshot {
+        frameWillRender(now: now)
+        return snapshot
+    }
+
     /// The banner on screen and the tick it hides at.
     var bannerState: ShownBanner?
     /// Banners waiting their turn, urgent ones ("Fire!") first.
@@ -222,6 +128,9 @@ public final class GameSession {
     /// The deficit hint while it shows; the simulation waits for the
     /// player to dismiss it (`deficit-hint` D1).
     public internal(set) var deficitHint: SessionBanner?
+    /// Says the town was read from its backup, while the game waits for the
+    /// player to read it. It shows before the deficit hint.
+    public internal(set) var backupCard: SessionBanner?
     /// The player hid the first-hour guide, or met every step, this
     /// session (`first-hour-guidance` D2).
     var isFirstStepsDismissed = false
@@ -238,7 +147,7 @@ public final class GameSession {
     var problemsSeen: [EntityID: (text: String, since: UInt64)] = [:]
     /// First steps met so far this session; a met step stays met.
     var firstStepsMet: Set<FirstStepsGuide.Step> = []
-    /// The first-hour guide while it shows, refreshed every tick.
+    /// The first-hour guide while it shows, refreshed after each timer firing's ticks.
     var firstStepsGuide: FirstStepsGuide?
     public var isWinSheetPresented = false
     /// The chapter this game plays, its card, its progress record and the
@@ -258,18 +167,37 @@ public final class GameSession {
     /// The Statistics sheet's open tab, kept between openings.
     public var statisticsTab: StatisticsModel.Tab = .goods
 
-    /// Advance the simulation one tick. Drains the per-tick event stream
-    /// into the registered `audioEventConsumer` (if any) and refreshes
-    /// the HUD. Called by the 10 Hz timer and reachable from tests.
-    /// While `isPaused == true` the call is a no-op so the world,
+    /// Advance the simulation one tick, then show and sound it. Reachable
+    /// from tests. While `isPaused == true` the call is a no-op so the world,
     /// snapshot, and audio events stay frozen.
     public func step() {
-        guard !isStandingStill else { return }
-        let result = world.tick()
-        noteBannerEvents(in: result.events)
+        advance(ticks: 1)
+    }
+
+    /// One firing of the 10 Hz timer: `speed` ticks. The undo offer counts
+    /// firings, so speed does not shorten it.
+    public func timerFired() {
+        advance(ticks: speed.rawValue)
+        advanceUndoClock()
+    }
+
+    /// Runs up to `ticks` ticks, then refreshes the HUD from one snapshot of
+    /// the last and drains their events into the `audioEventConsumer`. No
+    /// frame can draw between the ticks, so none needs a snapshot of its own.
+    private func advance(ticks: Int) {
+        var events: [WorldEvent] = []
+        var ticked = false
+        for _ in 0 ..< ticks {
+            guard !isStandingStill else { break }
+            let result = world.tick()
+            noteBannerEvents(in: result.events)
+            events += result.events
+            ticked = true
+        }
+        guard ticked else { return }
         refreshFirstSteps()
         noteIdleGoods()
-        let snapshot = world.snapshot()
+        let snapshot = snapshot
         noteDistantHouses(in: snapshot)
         noteBuildingProblems(in: snapshot)
         hud.apply(snapshot)
@@ -277,20 +205,12 @@ public final class GameSession {
         routeAuthoring?.snapshot = snapshot
         minimap.apply(snapshot)
         // Push the snapshot to audio before the matching events so the
-        // coordinator's primaryEntityID → tile resolution sees this tick's
-        // building positions, not the prior tick's.
+        // coordinator's primaryEntityID → tile resolution sees these ticks'
+        // building positions, not the prior ones'.
         audioSnapshotConsumer?(snapshot)
-        audioEventConsumer?(result.events)
+        audioEventConsumer?(events)
         refreshUndoPill()
-        notifyAutosaveHooks(after: result.events)
-    }
-
-    /// One firing of the 10 Hz timer: `speed` ticks.
-    public func timerFired() {
-        for _ in 0 ..< speed.rawValue {
-            step()
-        }
-        advanceUndoClock()
+        notifyAutosaveHooks(after: events)
     }
 
     /// The build tool currently armed for placement / demolition. When `.inspect`,
@@ -327,8 +247,8 @@ public final class GameSession {
     /// a pause the game makes itself. Spec: `platform-shells` / Interface
     /// actions make a sound.
     public func togglePause() {
-        if deficitHint != nil {
-            dismissDeficitHint()
+        if holdsForCard {
+            dismissHeldCard()
         } else {
             isPaused.toggle()
         }
@@ -456,11 +376,9 @@ public final class GameSession {
 
     @MainActor
     public var worldView: some View {
-        // The renderer pulls a snapshot every frame: the minimap's glide
-        // and camera follow on the same clock.
+        // The renderer asks every frame: the minimap's glide and camera follow on the same clock.
         let provider: @MainActor @Sendable () -> WorldSnapshot? = { [weak self] in
-            self?.frameWillRender(now: CACurrentMediaTime())
-            return self?.world.snapshot()
+            self?.frameSnapshot(at: CACurrentMediaTime())
         }
         let tapSink: @MainActor @Sendable (TileCoordinate) -> Void = { [weak self] tile in
             self?.handleTap(at: tile)

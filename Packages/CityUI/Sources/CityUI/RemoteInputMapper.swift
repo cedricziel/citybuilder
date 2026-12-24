@@ -90,7 +90,7 @@ public struct RemoteInputMapper {
         case .menu:
             session.pauseByPlayer()
         case let .zoomAxis(value) where focus == .map:
-            session.world.camera.multiplyZoom(by: 1 + Self.triggerZoomRate * value)
+            session.updateCamera { $0.multiplyZoom(by: 1 + Self.triggerZoomRate * value) }
         default:
             break
         }

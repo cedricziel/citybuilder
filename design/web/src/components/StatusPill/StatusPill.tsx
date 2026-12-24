@@ -4,7 +4,7 @@ import "./StatusPill.css";
 export type GameSpeed = 1 | 2 | 3;
 
 export interface StatusPillProps {
-  /** Season and year, "Spring 1203". Hidden on a phone (its `DateChip` shows it) and when empty. */
+  /** Season and year, "Spring 1203". On a phone it is the row's last figure. Hidden when empty. */
   date?: string;
   /** Picks the symbol next to the date. Default `day`. */
   timeOfDay?: "dawn" | "day" | "dusk" | "night";
@@ -12,7 +12,7 @@ export interface StatusPillProps {
   money: string;
   /** Residents, "84". */
   population: string;
-  /** The island under the camera; its button opens the stocks tray. */
+  /** The island under the camera; off the phone its button opens the stocks tray. */
   island?: string;
   /** The stocks tray is open: the chevron points up. */
   stocksOpen?: boolean;
@@ -21,8 +21,8 @@ export interface StatusPillProps {
   /** The running speed. Default 1. */
   speed?: GameSpeed;
   /**
-   * `pad` (50pt tall, the default), `mac` (40pt) or `phone` (50pt, no date and
-   * no controls: the `ThumbBar` has pause and speed).
+   * `pad` (50pt tall, the default), `mac` (40pt) or `phone` (a 44pt row without
+   * controls, the date included: the `ThumbBar` has stocks, pause and speed).
    */
   device?: "pad" | "mac" | "phone";
   /**
@@ -38,8 +38,9 @@ export interface StatusPillProps {
 const symbols = { dawn: "sunrise.fill", day: "sun.max.fill", dusk: "sunset.fill", night: "moon.stars.fill" } as const;
 
 /**
- * Date, money, population, island and, off the phone, game speed in one thin-material
- * capsule at the top of the game screen. The island opens the stocks tray.
+ * Date, money, population, island and game speed in one thin-material capsule at the
+ * top of the game screen; the island opens the stocks tray. On a phone it is a row of
+ * figures without controls.
  */
 export function StatusPill({
   date,
@@ -56,11 +57,24 @@ export function StatusPill({
   onSpeed,
   onToggleStocks,
 }: StatusPillProps) {
-  const phone = device === "phone";
+  if (device === "phone") {
+    return (
+      <div className="cb-status-pill cb-status-pill--phone">
+        <Stat label="Money" value={money} mono />
+        <Stat label="Pop." value={population} mono />
+        {island ? (
+          <span className="cb-status-pill__island-name">
+            <Stat label="Island" value={island} />
+          </span>
+        ) : null}
+        {date ? <Stat label="Date" value={date} /> : null}
+      </div>
+    );
+  }
   const squeezed = tight && device === "pad";
   return (
     <div className={`cb-status-pill cb-status-pill--${device}`}>
-      {!phone && date ? (
+      {date ? (
         <span className="cb-status-pill__date">
           <Icon name={symbols[timeOfDay]} size={14} />
           {squeezed ? null : <span>{date}</span>}
@@ -78,7 +92,7 @@ export function StatusPill({
           </span>
         </button>
       ) : null}
-      {phone ? null : <SpeedControl paused={paused} speed={speed} onTogglePause={onTogglePause} onSpeed={onSpeed} />}
+      <SpeedControl paused={paused} speed={speed} onTogglePause={onTogglePause} onSpeed={onSpeed} />
     </div>
   );
 }

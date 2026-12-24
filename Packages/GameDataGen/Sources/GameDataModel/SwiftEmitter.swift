@@ -125,6 +125,7 @@ private struct Types {
             property("obsoletedBy", "Tech?", all.map { ($0.id, optionalCase($0.obsoletedBy)) }),
             property("accepts", "Set<Good>?", all.map { ($0.id, $0.accepts.map { caseList($0.sorted()) } ?? "nil") }),
             property("packFuel", "FuelSpec?", all.map { ($0.id, $0.fuel.map(fuelSpec) ?? "nil") }),
+            property("climate", "Climate?", all.map { ($0.id, optionalCase($0.climate)) }),
             property("isCrop", "Bool", all.map { ($0.id, "\($0.isCrop)") }),
             property("hub", "HubSpec?", all.map { ($0.id, $0.hub.map(hubSpec) ?? "nil") })
         ])
