@@ -53,12 +53,14 @@ public final class SaveStore: @unchecked Sendable {
     public let baseDirectory: URL
     public let writer: FileWriter
 
-    private let fileLock = NSLock()
+    let fileLock = NSLock()
     /// The ticket of each game's last write. Guarded by `fileLock`.
     private var written: [UUID: SaveTicket] = [:]
     /// Its own lock, so taking a ticket never waits for the disk.
     private let ticketLock = NSLock()
     private var issuedTickets: UInt64 = 0
+    /// Scenarios of towns not saved yet; the save itself doesn't hold one.
+    let scenarios = OSAllocatedUnfairLock<[UUID: String]>(initialState: [:])
 
     public init(
         baseDirectory: URL? = nil,
@@ -158,6 +160,7 @@ public final class SaveStore: @unchecked Sendable {
                 written[gameID] = ticket
                 // Only now: a failed save must leave the older backup.
                 if let backup { try? writer.write(backup, to: backupURL(for: gameID)) }
+                noteSaved(world, gameID: gameID)
                 return true
             }
         } catch let error as SaveError {
@@ -296,7 +299,7 @@ public final class SaveStore: @unchecked Sendable {
         try fileLock.withLock {
             let target = url(for: gameID)
             let backup = backupURL(for: gameID)
-            for extra in [backup, damagedURL(for: gameID)] where writer.exists(at: extra) {
+            for extra in [backup, damagedURL(for: gameID), infoURL(for: gameID)] where writer.exists(at: extra) {
                 try? writer.remove(at: extra)
             }
             guard writer.exists(at: target) else { return }
