@@ -232,6 +232,7 @@ struct SpeedControlView: View {
         }
         .padding(3)
         .frame(height: height)
+        .fixedSize(horizontal: true, vertical: false)
         .background(.thinMaterial, in: Capsule())
     }
 
