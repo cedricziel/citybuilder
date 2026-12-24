@@ -5,6 +5,7 @@ import { GoodIcon, goodName, type Good } from "../GoodIcon/GoodIcon";
 import { Icon } from "../Icon/Icon";
 import { MenuPicker } from "../MenuPicker/MenuPicker";
 import { Parchment } from "../Parchment/Parchment";
+import { PortButton } from "./PortButton";
 import "./Inspector.css";
 
 export interface InspectorNeed {
@@ -19,11 +20,39 @@ export interface InspectorRecipe {
   outputs: { good: Good; amount: number }[];
 }
 
+export interface InspectorPort {
+  /** What sails from this port already, with its Stop button. */
+  voyage?: {
+    good: Good;
+    title: string;
+    detail: string;
+    /** Stop was tapped and waits for the game to go on: the button is disabled. */
+    stopping?: boolean;
+  };
+  /** "Bring home to Ashford", above the first route's button. */
+  heading?: string;
+  /** What stands in the way: "Ashford needs a port first." */
+  message?: string;
+  /** "Show me", when the way is a missing port or shipyard. */
+  showMe?: string;
+  /** The green button: the good, its title and how much waits. */
+  main?: { good: Good; title: string; waiting: string };
+  /** Offers the "Other goods" menu beside or under the green button. */
+  otherGoods?: boolean;
+}
+
 export interface InspectorProps {
   /** The building's name: "House", "Bakery". Omit for a bare list of lines. */
   title?: string;
   /** The building's sprite, drawn beside the title. */
   art?: BuildingArt;
+  /** Where the building stands: "Kelpwall, your island". */
+  place?: string;
+  /**
+   * A port on another island than home: what sails, and how to bring goods
+   * home. The callout widens to 300px (350px on iPad and Mac).
+   */
+  port?: InspectorPort;
   /** A house's tier, drawn as a dark tag: "Peasants". */
   tier?: string;
   /** A house's residents over its capacity, 0 to 1: the olive meter. */
@@ -46,12 +75,18 @@ export interface InspectorProps {
   exportPicker?: { options: string[]; selected: string };
   onCommission?: () => void;
   onPickExport?: (option: string) => void;
+  onBring?: (good: Good) => void;
+  onStop?: () => void;
+  onShowMe?: () => void;
+  onOtherGoods?: () => void;
 }
 
 /** The inspector callout beside the selected building, on parchment. */
 export function Inspector({
   title,
   art,
+  place,
+  port,
   tier,
   residentsFill,
   needs,
@@ -62,15 +97,20 @@ export function Inspector({
   exportPicker,
   onCommission,
   onPickExport,
+  onBring,
+  onStop,
+  onShowMe,
+  onOtherGoods,
 }: InspectorProps) {
   if (lines.length === 0 && !title) return null;
   return (
-    <Parchment radius={10} padding="10px 12px" className="cb-inspector">
+    <Parchment radius={10} padding="10px 12px" className={`cb-inspector${port ? " cb-inspector--port" : ""}`}>
       {title ? (
         <div className="cb-inspector__head">
           {art ? <img className="cb-pixel cb-inspector__art" src={buildingSprites[art]} alt="" /> : null}
           <div className="cb-inspector__titles">
             <span className="cb-parchment-title cb-inspector__title">{title}</span>
+            {place ? <span className="cb-inspector__place">{place}</span> : null}
             {tier ? <span className="cb-inspector__tier">{tier}</span> : null}
           </div>
         </div>
@@ -122,6 +162,35 @@ export function Inspector({
         <div className="cb-inspector__problem">
           <Icon name="exclamationmark.triangle.fill" size={12} />
           <span>{problem}</span>
+        </div>
+      ) : null}
+      {port?.voyage ? (
+        <div className="cb-inspector__voyage">
+          <GoodIcon good={port.voyage.good} size={28} />
+          <div className="cb-inspector__voyage-text">
+            <b>{port.voyage.title}</b>
+            <span>{port.voyage.detail}</span>
+          </div>
+          <PortButton disabled={port.voyage.stopping} onClick={onStop}>
+            Stop
+          </PortButton>
+        </div>
+      ) : null}
+      {port?.heading ? <div className="cb-inspector__heading">{port.heading}</div> : null}
+      {port?.message ? <div className="cb-inspector__message">{port.message}</div> : null}
+      {port?.showMe ? (
+        <PortButton primary onClick={onShowMe}>
+          {port.showMe}
+        </PortButton>
+      ) : null}
+      {port?.main ? (
+        <div className="cb-inspector__choices">
+          <PortButton primary onClick={() => onBring?.(port.main!.good)}>
+            <GoodIcon good={port.main.good} size={24} />
+            <span className="cb-inspector__choice">{port.main.title}</span>
+            <span className="cb-inspector__waiting">{port.main.waiting}</span>
+          </PortButton>
+          {port.otherGoods ? <PortButton onClick={onOtherGoods}>Other goods</PortButton> : null}
         </div>
       ) : null}
       {commission ? (

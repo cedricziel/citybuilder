@@ -55,6 +55,7 @@ public extension GameSession {
     /// moves rather than on every tick.
     internal func frameWillRender(now: TimeInterval) {
         stepCameraGlide(now: now)
+        stepShipFollow(now: now)
         if minimap.camera != world.camera {
             minimap.camera = world.camera
         }

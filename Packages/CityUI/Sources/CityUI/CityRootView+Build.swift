@@ -204,10 +204,15 @@ extension CityRootView {
         }
     }
 
-    /// The rejection banner sits directly above the tool strip.
+    /// The rejection banner sits directly above the tool strip. A new home
+    /// route's banner shares the stack, so nothing along the bottom overlaps it.
     private func bottomStack(layout: HUDLayout) -> some View {
         VStack(spacing: 8) {
             PlacementRejectionBanner(hud: session.hud)
+            if let banner = session.routeBanner {
+                RouteBannerView(banner: banner) { session.followShip() } onUndo: { session.undoHomeRoute() }
+                    .panelTransition(.slide(.bottom))
+            }
             if BuildTrayLayout.showsToolStrip(
                 drawerOpen: session.buildRail.openDrawer != nil, isPhone: layout.isPhone,
                 showsGuide: session.firstStepsGuide != nil
@@ -215,6 +220,7 @@ extension CityRootView {
                 ToolStripView(session: session, idiom: layout.idiom)
             }
         }
+        .panelAnimation(value: session.routeBanner != nil)
     }
 
     @ViewBuilder
