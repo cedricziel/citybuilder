@@ -36,6 +36,18 @@ export const DeficitHint = () => (
   </WorldBackdrop>
 );
 
+export const LoadedBackup = () => (
+  <WorldBackdrop width={460} height={170} zoom={2}>
+    <div style={{ padding: "16px 24px", display: "flex", justifyContent: "center" }}>
+      <SessionBanner
+        title="Loaded an earlier save"
+        description="The latest save of Saltmere was damaged. You are playing from the save before it, made today at 14:32."
+        onResume={() => {}}
+      />
+    </div>
+  </WorldBackdrop>
+);
+
 export const Monument = () => (
   <OnMap>
     <SessionBanner title="The monument is complete" description="Taxes rise by 10%." />

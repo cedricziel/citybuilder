@@ -36,6 +36,26 @@ The audio layer SHALL live entirely inside a new `CityAudio` Swift package under
 - **WHEN** the first `WorldEvent` is dispatched to the `AudioCoordinator` and the binding exists
 - **THEN** the underlying `AVAudioEngine.isRunning` becomes true and the cue plays
 
+### Requirement: Restart after a configuration change
+
+When the output hardware changes, the system stops the engine. `AudioEngine` SHALL start it again as a new run if the game had not stopped it. The notification's poster MUST NOT wait for the main thread, so an engine call on the main thread cannot deadlock with it. A change handled late MUST be harmless: after the game stopped or released the engine it does nothing, and two changes in a row start it once.
+
+#### Scenario: A change posted while the main thread is busy never waits for it
+- **WHEN** the change is posted from a background queue while the main thread is held
+- **THEN** the post returns, and the engine runs again once the main thread is free
+
+#### Scenario: A change handled after the game stopped the engine leaves it stopped
+- **WHEN** the game stops the engine after the change is posted and before it is handled
+- **THEN** the engine stays stopped
+
+#### Scenario: Two changes in a row start the engine once
+- **WHEN** two changes are posted before either is handled
+- **THEN** the engine starts once
+
+#### Scenario: A change handled after the engine's release does nothing
+- **WHEN** the engine is released before the change is handled
+- **THEN** nothing keeps it alive
+
 ### Requirement: Bindings file maps events to cues
 
 `CityAudio` SHALL load a JSON `bindings.json` at startup that maps `WorldEvent` case names to an array of candidate cues. Each cue MUST specify a relative file path under `Resources/Audio/`, the target bus (`music` | `sfx` | `loop` | `ambient`), an optional `volume` (0.0–1.0), and an optional `loop` flag. When more than one cue is bound to the same event, the engine MUST pick one at random per dispatch using a non-deterministic RNG (audio playback is presentation-only and does not need to be deterministic).
@@ -97,7 +117,7 @@ CityUI SHALL render a `CreditsView` that loads `manifest.json` and shows one sec
 
 ### Requirement: Per-bus volume control
 
-`AudioEngine` SHALL expose per-bus volume setters in the 0.0–1.0 range and a master mute toggle. Setting any volume or toggling mute MUST NOT crash the engine, MUST take effect within one audio render cycle, and MUST persist via the settings layer.
+`AudioEngine` SHALL expose per-bus volume setters in the 0.0–1.0 range and a master mute toggle. Setting any volume or toggling mute MUST NOT crash the engine, MUST take effect within one audio render cycle, and MUST persist via the settings layer. A volume or mute set in the settings SHALL apply to the running mix at once, and so SHALL values pulled from iCloud. The music volume also sets the `loop` bus, and the SFX volume the `ambient` bus. Spatial loop players connect to the environment node itself, so the `loop` volume and mute SHALL apply to that node too.
 
 #### Scenario: Volume change applies within one render cycle
 
@@ -108,6 +128,16 @@ CityUI SHALL render a `CreditsView` that loads `manifest.json` and shows one sec
 
 - **WHEN** `engine.isMuted` is set to true
 - **THEN** every bus produces no audible output regardless of its individual `outputVolume`, until mute is cleared
+
+#### Scenario: Mute and both sliders act at once
+
+- **WHEN** a volume or mute is changed in the settings while the game runs
+- **THEN** every bus and the environment node follow without a relaunch
+
+#### Scenario: Muting silences spatial loops
+
+- **WHEN** the engine is muted and a tone plays into the environment node
+- **THEN** the rendered output is silent
 
 #### Scenario: Volume settings persist
 
@@ -172,7 +202,7 @@ Three settings keys SHALL be persisted and synced via the CloudKit key-value sto
 
 ### Requirement: AudioCoordinator consumes per-tick events
 
-`CityAudio` SHALL expose an `AudioCoordinator` type that accepts a `[WorldEvent]` per tick and routes each event through the bindings table to the engine. The coordinator MUST be the only public entry point the app shells use to dispatch audio. It MUST be safe to call from the main actor.
+`CityAudio` SHALL expose an `AudioCoordinator` type that accepts the `[WorldEvent]` of the ticks one timer firing ran and routes each event through the bindings table to the engine. The coordinator MUST be the only public entry point the app shells use to dispatch audio. It MUST be safe to call from the main actor.
 
 #### Scenario: Coordinator dispatches every event
 
@@ -348,7 +378,7 @@ These keys SHALL participate in `AudioSettingsSync` cross-device sync. Changing 
 
 ### Requirement: Snapshot-driven loop teardown
 
-`AudioCoordinator` SHALL expose a `consumeSnapshot(_ snapshot: WorldSnapshot)` method intended to be called by the app shell once per tick after `consume(events:)`. The method MUST iterate `activeLoops` and call `stopLoop(for:)` for every entity ID not present in `snapshot.buildings`. The method MUST be idempotent and safe to call from `@MainActor` contexts.
+`AudioCoordinator` SHALL expose a `consumeSnapshot(_ snapshot: WorldSnapshot)` method intended to be called by the app shell once per timer firing that ran a tick, before `consume(events:)`. The method MUST iterate `activeLoops` and call `stopLoop(for:)` for every entity ID not present in `snapshot.buildings`. The method MUST be idempotent and safe to call from `@MainActor` contexts.
 
 #### Scenario: Snapshot diff stops loops for missing entities
 
@@ -360,14 +390,38 @@ These keys SHALL participate in `AudioSettingsSync` cross-device sync. Changing 
 - **WHEN** `consumeSnapshot(_:)` is called with a snapshot whose `buildings` map contains every currently-looping entity
 - **THEN** no `stopLoop` calls fire and no audio state changes
 
+### Requirement: No loop for a removed building
+
+`consume(events:)` MUST NOT start a loop for an entity that the last snapshot lacks. That snapshot is the state after the firing's last tick, while the events are those of all its ticks, so nothing would stop the loop until the next ticked firing. Before the first snapshot, loops start as bound. One-shot cues are not affected.
+
+#### Scenario: No loop starts for a building the snapshot lacks
+
+- **WHEN** `consume(events:)` receives a loop-start event for an entity that the last snapshot's `buildings` does not contain
+- **THEN** no cue is dispatched and no loop is registered
+
+#### Scenario: A removed building's own sound still plays
+
+- **WHEN** `consume(events:)` receives `buildingDemolished` or `buildingBurntDown` for an entity that the last snapshot's `buildings` does not contain
+- **THEN** the one-shot cue is dispatched
+
 ### Requirement: Music ducking
 
-When `AudioSettings.musicDucksUnderSFX` is true, every cue dispatched on the `sfx` bus SHALL cause the `music` mixer's `outputVolume` to ramp down to half its current value over ~30 ms and recover to the configured level over ~300 ms. Loop and ambient cues MUST NOT trigger ducking. Overlapping SFX cues MUST extend the release window rather than stack reductions.
+When `AudioSettings.musicDucksUnderSFX` is true, a cue on the `sfx` bus whose event the bindings' `duckingEvents` names SHALL cause the `music` mixer's `outputVolume` to ramp down to half its current value over ~30 ms and recover to the configured level over ~300 ms. Loop and ambient cues MUST NOT trigger ducking. Overlapping SFX cues MUST extend the release window rather than stack reductions. Frequent sounds (carriers, placements, finished work, taxes, market trades and interface sounds) MUST NOT be in `duckingEvents`. Ducking SHALL be a gain on top of the set music volume, so a volume set during a duck holds. Bindings without `duckingEvents` duck for every `sfx` cue.
 
 #### Scenario: SFX cue ducks the music bus
 
-- **WHEN** an SFX cue is dispatched and the music bus's `outputVolume` is V
+- **WHEN** an important SFX cue is dispatched and the music bus's `outputVolume` is V
 - **THEN** within one audio render cycle the music bus reads `V * 0.5`
+
+#### Scenario: Frequent sounds leave the music alone
+
+- **WHEN** a carrier, placement, tax or interface sound is dispatched
+- **THEN** the music bus is not lowered
+
+#### Scenario: A slider moved during a duck keeps its value
+
+- **WHEN** the music volume is set while the music is ducked
+- **THEN** the bus plays at half the new value, then at the new value
 
 #### Scenario: Music recovers after release window
 
@@ -428,7 +482,17 @@ When the bindings' `ambient` section names a bed per season (`seasons`) and a `c
 
 ### Requirement: Game events have sounds
 
-The shipped bindings SHALL bind each of these events to at least one one-shot cue on the `sfx` bus: `buildingDemolished`, `placementRejected`, `bankruptcyWarning`, `bankruptcyResolved`, `seasonChanged`, `historyEvent`, `ageAdvanced`, `rivalAgeAdvanced`, `scenarioWon`, `monumentCompleted`, `fuelRanOut`, `commissionStarted`, `marketTraded`, `tradeCompleted` and `caravanSold`. Every bound file SHALL be generated by the project's sound generator. The three trade events SHALL share a set of at least three coin sounds, one picked at random per trade. `rivalAgeAdvanced` SHALL play the age peal more quietly than `ageAdvanced`.
+The shipped bindings SHALL bind each of these events to at least one one-shot cue on the `sfx` bus: `buildingDemolished`, `placementRejected`, `bankruptcyWarning`, `bankruptcyResolved`, `seasonChanged`, `historyEvent`, `ageAdvanced`, `rivalAgeAdvanced`, `scenarioWon`, `monumentCompleted`, `fuelRanOut`, `commissionStarted`, `marketTraded`, `tradeCompleted`, `caravanSold`, `buildingCaughtFire`, `fireExtinguished` and `buildingBurntDown`. Every bound file SHALL be generated by the project's sound generator. The three trade events SHALL share a set of at least three coin sounds, one picked at random per trade. `rivalAgeAdvanced` SHALL play the age peal more quietly than `ageAdvanced`.
+
+A road tile SHALL play the placement sound only: the `constructionCompleted` cues exclude roads (`excludeKind`). A rival town's own events SHALL play nothing: those of a rival's building, and carriers arriving on a rival's island. Trades and orders that involve the player still play, as does `rivalAgeAdvanced`.
+
+#### Scenario: A road plays the placement sound only
+- **WHEN** a road tile is placed and completes
+- **THEN** one sound plays, the placement sound
+
+#### Scenario: Rival towns are silent
+- **WHEN** events come from a rival's buildings and island
+- **THEN** nothing plays, while the same events from the player's town do, and trades and orders still play
 
 #### Scenario: Every listed event has a sound
 - **WHEN** the shipped bindings are loaded
@@ -466,11 +530,16 @@ A `MusicDirector`, ticked by wall-clock time, SHALL choose the music:
 - **When the context changes** (a game starts or ends):
   - the playing track SHALL fade out over `crossfadeSeconds` (default 3);
   - the new context's track SHALL fade in over the same time, at once, with no gap.
+- **When the game is lost** (`gameOver`), the playing track SHALL fade out at once, and no track SHALL start until the game-over sound has finished.
 - **With no music bound,** nothing SHALL play.
 
 #### Scenario: The title theme plays on the menu
 - **WHEN** the app starts with a title track bound
 - **THEN** the title track starts, and starts again when it ends
+
+#### Scenario: The music waits out the game-over bells
+- **WHEN** the game is lost while a track plays
+- **THEN** the track fades out, and the next starts only after the bells have finished
 
 #### Scenario: Starting a game crossfades to game music
 - **WHEN** a game starts while the title theme plays
@@ -518,7 +587,7 @@ The shipped bindings SHALL give every building kind that has a production recipe
 
 ### Requirement: Loop players follow their buildings
 
-The cue player SHALL keep at most one loop player per entity, so two workshops of one kind play two loops, each at its own building. When the coordinator stops an entity's loop (a stop cue, or the entity leaving the snapshot), the cue player MUST stop and detach that entity's player. At most 8 loops SHALL play at once: those whose buildings are nearest the listener, nearer first, with loops that have no position after those that do. A playing loop SHALL count as 3 tiles nearer than it is, so a loop that is not playing replaces it only when clearly nearer. The choice SHALL be made again whenever a loop starts or stops and whenever the listener moves. A loop SHALL fade in when it starts and fade out before its player is released, over 0.25 seconds.
+The cue player SHALL keep at most one loop player per entity, so two workshops of one kind play two loops, each at its own building. When the coordinator stops an entity's loop (a stop cue, or the entity leaving the snapshot), the cue player MUST stop and detach that entity's player. At most `loopsPerSound` (2 in the shipped bindings) of them SHALL play the same file, the nearest. At most 8 loops SHALL play at once: those whose buildings are nearest the listener, nearer first, with loops that have no position after those that do. A playing loop SHALL count as 3 tiles nearer than it is, so a loop that is not playing replaces it only when clearly nearer. The choice SHALL be made again whenever a loop starts or stops and whenever the listener moves. A loop SHALL fade in when it starts and fade out before its player is released, over 0.25 seconds.
 
 #### Scenario: Two workshops of one kind each get a loop
 - **WHEN** loops start for sawmills E1 and E2
@@ -543,6 +612,10 @@ The cue player SHALL keep at most one loop player per entity, so two workshops o
 #### Scenario: A playing loop holds its place near the boundary
 - **WHEN** a playing loop is 10 tiles away and one that is not playing is 9 tiles away, with room for one loop
 - **THEN** the playing loop keeps playing, and only when it is 14 tiles away does the nearer one replace it
+
+#### Scenario: At most two of one workshop loop
+- **WHEN** four sawmills and one mill want to play
+- **THEN** the two nearest sawmills and the mill are chosen
 
 #### Scenario: Only the nearest loops play
 - **WHEN** ten loops want to play, at distances 1 through 10 tiles from the listener
@@ -622,7 +695,7 @@ Every key in the shipped `bindings.json` SHALL either name a `WorldEvent` case a
 
 ### Requirement: Identical one-shots are rate-limited
 
-A one-shot's cue is its file together with the binding key it was dispatched for: the event's case name, or `ui.<name>` for an interface sound. The cue player SHALL NOT start a one-shot whose cue started less than 50 ms earlier, or has already started 6 times in the last second. A one-shot held back this way SHALL be dropped, not deferred. Each cue is limited on its own, so two events bound to the same file don't hold each other back. Loops, music and ambient beds MUST NOT be limited. The coordinator still dispatches one cue per event; the limit applies where the cue player starts it.
+A one-shot's cue is the binding key it was dispatched for: the event's case name, or `ui.<name>` for an interface sound. A one-shot dispatched without a key is its file. The cue player SHALL NOT start a one-shot whose cue started less than 50 ms earlier, or has already started 6 times in the last second. The bindings' `oneShotGaps` MAY set a longer gap per event: the shipped bindings set 1.2 s for `carrierArrived`, so carriers sound under 60 times a minute, and 0.25 s for `buildingPlaced`, so a swiped road is not a machine gun. A one-shot held back this way SHALL be dropped, not deferred. Each cue is limited on its own, so the files bound to one event share a limit, and two events bound to the same file don't hold each other back. Loops, music and ambient beds MUST NOT be limited. The coordinator still dispatches one cue per event; the limit applies where the cue player starts it.
 
 #### Scenario: A burst in one frame plays once
 
@@ -639,10 +712,30 @@ A one-shot's cue is its file together with the binding key it was dispatched for
 - **WHEN** the same one-shot is dispatched every 60 ms for one second
 - **THEN** 6 of them start
 
+#### Scenario: Carriers sound under sixty times a minute
+
+- **WHEN** a carrier arrives every 100 ms for a minute
+- **THEN** fewer than 60 carrier sounds start
+
+#### Scenario: A gap longer than the counting window holds
+
+- **WHEN** a cue with a 1.5 s gap is asked for 1.2 s after it started
+- **THEN** it does not start
+
+#### Scenario: A swiped road is not a machine gun
+
+- **WHEN** a placement is dispatched every 50 ms for two seconds
+- **THEN** at most 8 placement sounds start
+
 #### Scenario: Different cues don't hold each other back
 
-- **WHEN** two different one-shot files are dispatched in the same frame, or one file for two different events (`ageAdvanced` and `rivalAgeAdvanced` share a peal)
+- **WHEN** one file is dispatched in the same frame for two different events (`ageAdvanced` and `rivalAgeAdvanced` share a peal)
 - **THEN** both start
+
+#### Scenario: Takes of one event share a limit
+
+- **WHEN** two of the files bound to one event are dispatched in the same frame
+- **THEN** one of them starts
 
 ### Requirement: One-shot starts never back up
 

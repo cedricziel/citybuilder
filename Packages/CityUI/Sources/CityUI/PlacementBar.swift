@@ -1,0 +1,116 @@
+import CityCore
+import Foundation
+
+/// What the iPhone's placement bar shows for the pending building. Spec:
+/// `platform-shells` / Placement bar on iPhone.
+struct PlacementBarContent: Equatable {
+    struct Material: Equatable, Identifiable {
+        let good: Good
+        /// "4 planks", "2", or "4 of 6" while the island holds too little.
+        let text: String
+        /// For a narrow bar: "4", "2" or "4/6".
+        let compactText: String
+        let isShort: Bool
+        /// The amounts in words, for VoiceOver.
+        let spoken: String
+
+        var id: Good {
+            good
+        }
+    }
+
+    let kind: BuildingKind
+    let name: String
+    let price: String
+    let materials: [Material]
+    /// Why the check would not build here; nil when it would.
+    let reason: String?
+
+    var spokenSummary: String {
+        ([name, price] + materials.map(\.spoken)).joined(separator: ", ")
+    }
+
+    @MainActor
+    static func materials(_ breakdown: [Good: GhostCost]) -> [Material] {
+        Good.allCases.compactMap { good in
+            guard let cost = breakdown[good] else { return nil }
+            let need = GameText.number(cost.need)
+            let text = if cost.isShort {
+                GameText.string("placement.bar.have", cost.have, cost.need)
+            } else if breakdown.count == 1 {
+                "\(need) \(GameText.inSentence(good.name(counting: cost.need)))"
+            } else {
+                need
+            }
+            return Material(
+                good: good, text: text, compactText: cost.isShort ? "\(GameText.number(cost.have))/\(need)" : need,
+                isShort: cost.isShort, spoken: ToolStripView.label(for: good, cost: cost)
+            )
+        }
+    }
+}
+
+/// The bar's two swaps, onto and off the screen, and the taps it ignores
+/// right after one: a second tap on the check would otherwise hit whatever
+/// took its place.
+enum BarSwapGuard {
+    static let duration: TimeInterval = 0.35
+
+    static func accepts(tapAt now: Date, swappedAt: Date?) -> Bool {
+        guard let swappedAt else { return true }
+        return now.timeIntervalSince(swappedAt) >= duration
+    }
+}
+
+extension GameSession {
+    /// The bar's content; nil unless a placement is pending.
+    var placementBar: PlacementBarContent? {
+        guard let pending = pendingPlacement else { return nil }
+        let spec = BuildingCatalog.spec(for: pending.kind)
+        return PlacementBarContent(
+            kind: pending.kind,
+            name: BuildTool.place(pending.kind).displayName,
+            price: HUDViewModel.formatMoney(spec.cost, locale: Language.current.locale),
+            materials: PlacementBarContent.materials(costBreakdown(for: pending.kind, anchor: pending.anchor) ?? [:]),
+            reason: placementRefusal(pending.kind, at: pending.anchor)?.message(in: world)
+        )
+    }
+
+    /// The bar's check, ignored right after the bars swap. With `showsFirst`,
+    /// a building the player cannot see is shown instead of built.
+    func confirmFromPlacementBar(now: Date = Date(), showsFirst: Bool = true, animated: Bool = false) {
+        guard BarSwapGuard.accepts(tapAt: now, swappedAt: hud.barsSwappedAt) else { return }
+        // At the map's limit there is nothing more to show, and the check builds.
+        if showsFirst, isPlotHidden, bringPlotIntoView(animated: animated) { return }
+        confirmPendingPlacement()
+        clearRefusalWithItsGhost()
+    }
+
+    /// The bar's cross, ignored right after the bars swap.
+    func cancelFromPlacementBar(now: Date = Date()) {
+        guard BarSwapGuard.accepts(tapAt: now, swappedAt: hud.barsSwappedAt) else { return }
+        cancelPendingPlacement()
+        clearRefusalWithItsGhost()
+    }
+
+    /// Records that the build bar and the placement bar changed places.
+    func noteBarSwap(wasUp: Bool) {
+        if wasUp != showsPendingBar {
+            let now = Date()
+            hud.noteSwap(at: now)
+            if showsPendingBar {
+                // The bar is back, and its own buttons must work.
+                hud.spotShield = BarSpotShield()
+            } else if pendingPlacement == nil, let screen = hud.placementScreen {
+                // Only the iPhone's bar records a screen. Its buttons are shielded once the
+                // building is gone, not while the tray stands in for them.
+                hud.spotShield.cover(PlacementBarLayout.buttonFrames(on: screen), at: now)
+            }
+        }
+        if pendingPlacement == nil { hud.placementScreen = nil }
+    }
+
+    private func clearRefusalWithItsGhost() {
+        if pendingPlacement == nil { hud.clearRejection() }
+    }
+}

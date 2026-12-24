@@ -29,20 +29,46 @@ func scenarioQuitToTitleAutoSavesSilently() {
 }
 
 @MainActor
-@Test("scenario: auto-save failure does not block the title transition")
-func scenarioAutoSaveFailureDoesNotBlockTheTitleTransition() {
-    enum SaveError: Error { case disk }
-    var titleTransitions = 0
-    let viewModel = PauseMenuViewModel(
-        session: GameSession(),
+private func viewModelThatCannotSave(
+    session: GameSession = GameSession(), onQuitToTitle: @escaping () -> Void
+) -> PauseMenuViewModel {
+    PauseMenuViewModel(
+        session: session,
         platform: .mac,
-        onSaveGame: { throw SaveError.disk },
+        onSaveGame: { throw CocoaError(.fileWriteOutOfSpace) },
         onSettings: {},
-        onQuitToTitle: { titleTransitions += 1 },
+        onQuitToTitle: onQuitToTitle,
         onQuit: {}
     )
+}
+
+@MainActor
+@Test("scenario: staying after a failed save")
+func failedSaveAsksBeforeLeaving() {
+    var titleTransitions = 0
+    let viewModel = viewModelThatCannotSave { titleTransitions += 1 }
+
     viewModel.invoke(.quitToTitle)
-    #expect(titleTransitions == 1, "title transition must still fire on save failure")
+
+    #expect(titleTransitions == 0)
+    #expect(viewModel.isConfirmingUnsavedQuit)
+
+    // Stay is the dialog's cancel button, which only closes it.
+    viewModel.isConfirmingUnsavedQuit = false
+    #expect(titleTransitions == 0)
+}
+
+@MainActor
+@Test("scenario: quitting anyway")
+func quitAnywayLeaves() {
+    var titleTransitions = 0
+    let viewModel = viewModelThatCannotSave { titleTransitions += 1 }
+    viewModel.invoke(.quitToTitle)
+
+    viewModel.quitUnsaved()
+
+    #expect(titleTransitions == 1)
+    #expect(!viewModel.isConfirmingUnsavedQuit)
 }
 
 @MainActor

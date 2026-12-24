@@ -38,6 +38,14 @@ public enum UITestSeed {
         return world
     }
 
+    /// `-uiTestSeedWish`: the island game of seed 0 with a house at home that lacks only the luxury,
+    /// so the family asks for it as the game starts.
+    public static func wishWorld(culture: Culture = .northernEuropean) -> World {
+        var world = World.newGame(layout: .archipelago, seed: 0, culture: culture, islandGame: true)
+        world.seedLuxuryWish()
+        return world
+    }
+
     /// `-uiTestSeedOrders`: a new archipelago game with four orders on the board, two accepted and
     /// two offered, and some favour. Shots of the order board start from it (`-uiTestOpenOrders`).
     public static func ordersWorld() -> World {
@@ -164,7 +172,8 @@ public enum UITestSeed {
 
     /// The seed the launch arguments ask for, if any: `-uiTestSeedLived`, `-uiTestSeedShore`,
     /// `-uiTestSeedPort`, `-uiTestSeedArchipelago` (the largest map, seed 0, for frame times),
-    /// `-uiTestSeedOrders`, `-uiTestSeedFire`, `-uiTestSeedBlight`, `-uiTestSeedFever`, `-uiTestSeedFestival` or
+    /// `-uiTestSeedWish` or `-uiTestIslandGame` (island games on seed 0, with `-uiTestCulture`), `-uiTestSeedOrders`,
+    /// `-uiTestSeedFire`, `-uiTestSeedBlight`, `-uiTestSeedFever`, `-uiTestSeedFestival` or
     /// `-uiTestSeedTown` (with `-uiTestShowcase`, `-uiTestSeason`, `-uiTestCulture` and `-uiTestAge`),
     /// checked in that order. `-uiTestCamera x,y,zoom` then moves its camera.
     public static func world(fromArguments arguments: [String]) -> World? {
@@ -183,6 +192,10 @@ public enum UITestSeed {
         if arguments.contains("-uiTestSeedShore") { return shoreWorld() }
         if arguments.contains("-uiTestSeedPort") { return portWorld() }
         if arguments.contains("-uiTestSeedArchipelago") { return World.newGame(layout: .archipelago, seed: 0) }
+        if arguments.contains("-uiTestSeedWish") { return wishWorld(culture: culture(fromArguments: arguments)) }
+        if arguments.contains("-uiTestIslandGame") {
+            return World.newGame(layout: .archipelago, seed: 0, culture: culture(fromArguments: arguments), islandGame: true)
+        }
         if arguments.contains("-uiTestSeedOrders") { return ordersWorld() }
         if arguments.contains("-uiTestSeedFire") { return fireWorld() }
         if arguments.contains("-uiTestSeedBlight") { return eventWorld(.blight) }
@@ -200,13 +213,21 @@ public enum UITestSeed {
         arguments.contains { $0.hasPrefix("-uiTest") }
     }
 
+    /// Whether a test or shot launch keeps autosave off, so its seeded town is not saved unasked.
+    /// `-uiTestAutosave` keeps it on, to test autosave itself.
+    public static func disablesAutosave(fromArguments arguments: [String]) -> Bool {
+        isActive(fromArguments: arguments) && !arguments.contains("-uiTestAutosave")
+    }
+
     /// Where such a launch keeps its saves: a folder of its own under the temporary directory, so a
-    /// test or a shot never autosaves over the player's games or fills their Continue slot. Nil for a
+    /// test or a shot never autosaves over the player's games or fills their Continue slot. With
+    /// `-uiTestAutosave` the folder's name is fixed, so a relaunch finds the saves. Nil for a
     /// regular launch, which `SaveStore(baseDirectory:)` reads as the player's folder.
     public static func saveDirectory(fromArguments arguments: [String]) -> URL? {
         guard isActive(fromArguments: arguments) else { return nil }
+        let name = arguments.contains("-uiTestAutosave") ? "autosave" : "\(ProcessInfo.processInfo.processIdentifier)"
         return FileManager.default.temporaryDirectory
-            .appendingPathComponent("citybuilder-ui-test-\(ProcessInfo.processInfo.processIdentifier)", isDirectory: true)
+            .appendingPathComponent("citybuilder-ui-test-\(name)", isDirectory: true)
     }
 
     /// Whether a test or shot launch starts with the first-hour guide

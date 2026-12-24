@@ -4,8 +4,8 @@ import SwiftUI
 extension GameSession {
     /// Iso projection constants. Kept here (rather than imported from
     /// CityRender2D) so CityUI does not depend on the renderer package.
-    static let tileWidth: Double = 64
-    static let tileHeight: Double = 32
+    nonisolated static let tileWidth: Double = 64
+    nonisolated static let tileHeight: Double = 32
 
     /// Translate a screen-space pan delta (pixels) into a tile-space
     /// camera delta and apply it.
@@ -30,17 +30,28 @@ extension GameSession {
     /// "drag up → scroll down" in scroll-bar parlance.
     public func handlePanDelta(deltaX: CGFloat, deltaY: CGFloat) {
         cameraGlide = nil
+        shipFollow = nil
         let zoom = max(world.camera.zoom, 0.0001)
-        let dxOverW = Double(deltaX) / Self.tileWidth
-        let dyOverH = Double(deltaY) / Self.tileHeight
-        let dCol = -(dxOverW + dyOverH) / zoom
-        let dRow = (dxOverW - dyOverH) / zoom
-        world.camera.pan(deltaX: dCol, deltaY: dRow)
+        let move = Self.cameraDelta(forScreenDelta: CGSize(width: deltaX, height: deltaY), zoom: zoom)
+        updateCamera { $0.pan(deltaX: move.x, deltaY: move.y) }
         cameraDidMove()
     }
 
-    /// Apply a pinch factor (relative to last reading) to the zoom.
-    public func handlePinch(factor: CGFloat) {
-        world.camera.multiplyZoom(by: Double(factor))
+    /// Changes the camera and nothing else of the world. A snapshot copies the camera and derives
+    /// nothing from it, so the one taken stays good with the new camera in it: a pan costs no
+    /// snapshot. Write the camera through this, not through `world`.
+    func updateCamera(_ change: (inout Camera) -> Void) {
+        var camera = world.camera
+        change(&camera)
+        let taken = takenSnapshot
+        world.camera = camera
+        takenSnapshot = taken
+        takenSnapshot?.camera = camera
+    }
+
+    /// The camera move, in tiles, that shifts the content by `delta` on screen.
+    nonisolated static func cameraDelta(forScreenDelta delta: CGSize, zoom: Double) -> (x: Double, y: Double) {
+        let across = Double(delta.width) / tileWidth, down = Double(delta.height) / tileHeight
+        return (-(across + down) / zoom, (across - down) / zoom)
     }
 }

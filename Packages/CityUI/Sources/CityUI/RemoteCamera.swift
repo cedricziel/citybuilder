@@ -54,16 +54,16 @@ public extension GameSession {
 
     func stepCamera(_ direction: RemoteDirection) {
         let offset = direction.nudge.tileOffset
-        world.camera.pan(deltaX: Double(offset.dx), deltaY: Double(offset.dy))
+        updateCamera { $0.pan(deltaX: Double(offset.dx), deltaY: Double(offset.dy)) }
         cameraDidMove()
     }
 
     func zoomIn() {
-        world.camera.multiplyZoom(by: Self.zoomStep)
+        updateCamera { $0.multiplyZoom(by: Self.zoomStep) }
     }
 
     func zoomOut() {
-        world.camera.multiplyZoom(by: 1 / Self.zoomStep)
+        updateCamera { $0.multiplyZoom(by: 1 / Self.zoomStep) }
     }
 
     /// Steps the zoom through 2.0, 1.0, 0.5 and the map overview, wrapping
@@ -72,19 +72,29 @@ public extension GameSession {
     func cycleZoomLevel() {
         if overview != nil {
             closeOverview()
-            world.camera.setZoom(2.0)
+            updateCamera { $0.setZoom(2.0) }
             return
         }
         switch world.camera.zoom {
-        case 2.0: world.camera.setZoom(1.0)
-        case 1.0: world.camera.setZoom(0.5)
+        case 2.0: updateCamera { $0.setZoom(1.0) }
+        case 1.0: updateCamera { $0.setZoom(0.5) }
         case 0.5: openOverview()
-        default: world.camera.setZoom(1.0)
+        default: updateCamera { $0.setZoom(1.0) }
         }
     }
 
     /// How far past the map's edge the camera center may go, in tiles.
     nonisolated static let cameraMapMargin = 8.0
+
+    /// The nearest camera center the map allows.
+    internal func cameraOnMap(x: Double, y: Double) -> (x: Double, y: Double) {
+        guard world.mapWidth > 0, world.mapHeight > 0 else { return (x, y) }
+        let (width, height) = (Double(world.mapWidth), Double(world.mapHeight))
+        let (low, highX, highY) = clampsCameraToMap
+            ? (0, width.nextDown, height.nextDown)
+            : (-Self.cameraMapMargin, width + Self.cameraMapMargin, height + Self.cameraMapMargin)
+        return (min(max(x, low), highX), min(max(y, low), highY))
+    }
 
     /// Runs after every camera move. The camera center stays within
     /// `cameraMapMargin` of the map, so the island can't be lost; on Apple
@@ -92,12 +102,8 @@ public extension GameSession {
     /// (design D5). Spec: `rendering-2_5d` / Camera stays near the map.
     internal func cameraDidMove() {
         guard world.mapWidth > 0, world.mapHeight > 0 else { return }
-        let (width, height) = (Double(world.mapWidth), Double(world.mapHeight))
-        let (low, highX, highY) = clampsCameraToMap
-            ? (0, width.nextDown, height.nextDown)
-            : (-Self.cameraMapMargin, width + Self.cameraMapMargin, height + Self.cameraMapMargin)
-        world.camera.centerX = min(max(world.camera.centerX, low), highX)
-        world.camera.centerY = min(max(world.camera.centerY, low), highY)
+        let center = cameraOnMap(x: world.camera.centerX, y: world.camera.centerY)
+        updateCamera { ($0.centerX, $0.centerY) = (center.x, center.y) }
         if clampsCameraToMap { pendingPlacement?.anchor = reticleTile }
     }
 }

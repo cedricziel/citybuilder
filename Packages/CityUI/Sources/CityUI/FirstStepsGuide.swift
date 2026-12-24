@@ -14,6 +14,18 @@ struct FirstStepsLedger: Equatable {
         net < 0
     }
 
+    static var taxTitle: String {
+        GameText.string("stats.series.tax")
+    }
+
+    static var upkeepTitle: String {
+        GameText.string("stats.series.upkeep")
+    }
+
+    static var netTitle: String {
+        GameText.string("firstSteps.ledger.net")
+    }
+
     static func money(_ amount: Int64) -> String {
         HUDViewModel.formatMoney(amount, locale: .current)
     }
@@ -27,8 +39,11 @@ struct FirstStepsLedger: Equatable {
 
 struct FirstStep: Equatable {
     let title: String
+    /// Empty once the step needs none.
     let reason: String
     let isMet: Bool
+    /// The sailing step a tap goes to; First steps has none.
+    var sailingStep: SailingSteps.Step?
 }
 
 /// The first-hour guide: five steps and one collection's ledger. Spec:
@@ -120,7 +135,7 @@ public extension GameSession {
 }
 
 extension GameSession {
-    /// Recomputes the guide once per tick. A met step stays met for the
+    /// Recomputes the guide after a timer firing's ticks. A met step stays met for the
     /// session; once all are met, or the player hid it, or the game is
     /// over, the guide is gone (design D2).
     func refreshFirstSteps() {
@@ -136,6 +151,8 @@ extension GameSession {
                 guide = FirstStepsGuide(met: firstStepsMet, ledger: ledger)
             }
         }
+        // The sailing steps take the guide's place while they are up.
+        if sailing.card != nil { guide = nil }
         if guide != firstStepsGuide { firstStepsGuide = guide }
     }
 

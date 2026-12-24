@@ -20,15 +20,43 @@ public final class HUDViewModel {
     public var dateText: String = ""
     /// SF Symbol for the time of day. Spec: `platform-shells` (city life).
     public var timeOfDaySymbol: String = "sun.max.fill"
-    /// SF Symbol for the season, next to the date on a phone.
-    public var seasonSymbol: String = "camera.macro"
     /// The seasonal event warned or under way. Spec: `platform-shells` /
     /// Seasonal events show banners and a chip.
     public var eventChip: EventChip?
 
     /// Whether the status pill's stocks tray is open. Spec:
     /// `platform-shells` / Status pill and stocks tray.
-    public private(set) var isStocksTrayOpen = false
+    public private(set) var isStocksTrayOpen = false {
+        didSet {
+            guard !isStocksTrayOpen else { return }
+            showsAllGoods = false
+            goodsInUse = []
+        }
+    }
+
+    /// Whether the iPhone's stocks panel lists every good.
+    var showsAllGoods = false
+    /// The goods someone on `currentIsland` needs or takes in, while the iPhone's panel is open.
+    private(set) var goodsInUse: Set<Good> = []
+    /// The stocks tray and banners as laid out, in full-screen coordinates:
+    /// the inspector callout stays clear of them.
+    var panelFrames: [CGRect] = []
+    /// The height of the dock and tool strip, or of the strip beside the
+    /// rail: the placement buttons stay above it.
+    var placementControlsHeight: CGFloat = 0
+    /// The iPhone's placement bar as laid out, zero until it is.
+    var placementBarHeight: CGFloat = 0
+    /// The screen the pending ghost was last placed on, to tell a turn of the phone.
+    var placementScreen: HUDScreen?
+    /// The tray just left the building: the whole screen swallows taps for a moment.
+    var swapShieldsScreen = false
+    var placementShowsMinimap = false
+    /// When the build bar and the placement bar last changed places.
+    var barsSwappedAt: Date?
+    /// When the thumb bar last changed between its resting and building items.
+    var thumbBarSwappedAt: Date?
+    /// Where the placement bar's buttons were, while taps there are swallowed.
+    var spotShield = BarSpotShield()
 
     /// How long a placement rejection stays on screen.
     public static let rejectionDisplaySeconds: TimeInterval = 2.5
@@ -51,7 +79,6 @@ public final class HUDViewModel {
         population = snapshot.totalPopulation
         dateText = GameText.date(snapshot.date)
         timeOfDaySymbol = Self.symbol(for: TimeOfDay(tick: snapshot.tickCount).phase)
-        seasonSymbol = Self.symbol(for: snapshot.date.season)
         eventChip = snapshot.seasonalEvent.map { onset in
             EventChip(onset, burning: snapshot.isSeasonalEventUnderWay ? snapshot.buildings.values.count { $0.state == .burning } : nil)
         }
@@ -62,6 +89,14 @@ public final class HUDViewModel {
             snapshot.islandSummaries[$0.id]
         }
         currentIslandRival = currentIsland.flatMap { snapshot.rival(onIsland: $0.id)?.displayName }
+    }
+
+    /// Walks every building, so only the open iPhone panel asks for it, after `apply`.
+    func noteGoodsInUse(_ snapshot: WorldSnapshot) {
+        // A rival's island shows no stocks.
+        let shown = currentIslandRival == nil ? currentIsland : nil
+        let inUse = shown.map { snapshot.goodsInUse(onIsland: $0.id) } ?? []
+        if inUse != goodsInUse { goodsInUse = inUse }
     }
 
     private func resolveIsland(in snapshot: WorldSnapshot) -> IslandSummary? {
@@ -96,6 +131,10 @@ public final class HUDViewModel {
         rejection = (message, now)
     }
 
+    func clearRejection() {
+        rejection = nil
+    }
+
     /// The rejection message to show at `date`, or nil once it expired.
     public func rejectionMessage(at date: Date) -> String? {
         guard let rejection, date.timeIntervalSince(rejection.shownAt) < Self.rejectionDisplaySeconds else {
@@ -114,8 +153,32 @@ public final class HUDViewModel {
         currentIslandRival.map { GameText.string("hud.rivalIsland", $0) } ?? currentIsland.map { GameText.townName($0.name) }
     }
 
+    /// The First steps capsule is expanded into its card, where it collapses.
+    public private(set) var isFirstStepsExpanded = false
+
+    /// The card and the stocks tray don't fit side by side on a phone: one closes the other.
+    func expandFirstSteps() {
+        isStocksTrayOpen = false
+        isFirstStepsExpanded = true
+    }
+
+    func collapseFirstSteps() {
+        isFirstStepsExpanded = false
+    }
+
+    /// Something else took the build controls' place: the bottom edge ignores taps for a moment.
+    func noteSwap(at now: Date) {
+        swapShieldsScreen = false
+        barsSwappedAt = now
+    }
+
+    func closeStocksTray() {
+        isStocksTrayOpen = false
+    }
+
     public func toggleStocksTray() {
         isStocksTrayOpen.toggle()
+        if isStocksTrayOpen { isFirstStepsExpanded = false }
     }
 
     /// The tray's chips: `stocksRow` while open, empty while closed.
@@ -128,13 +191,27 @@ public final class HUDViewModel {
     /// current island. Iteration follows `Good.allCases`, which is the
     /// stable catalog order — chips never reshuffle frame-to-frame.
     public var stocksRow: [HUDGoodChip] {
+        chips(alsoListing: [])
+    }
+
+    /// What the iPhone's panel lists: `stocksRow`, and what ran out with no store to hold it.
+    var stocksPanelRow: [HUDGoodChip] {
+        chips(alsoListing: goodsInUse)
+    }
+
+    private func chips(alsoListing extra: Set<Good>) -> [HUDGoodChip] {
         guard let island = currentIsland, currentIslandRival == nil else { return [] }
         return Good.allCases.compactMap { good in
             let stock = island.stockpile[good] ?? 0
             let capacity = island.capacity[good] ?? 0
-            guard stock > 0 || capacity > 0 else { return nil }
-            return HUDGoodChip(good: good, count: stock)
+            guard stock > 0 || capacity > 0 || extra.contains(good) else { return nil }
+            return HUDGoodChip(good: good, count: stock, isShort: stock == 0 && goodsInUse.contains(good))
         }
+    }
+
+    /// The goods the island holds, and those it has run out of.
+    public var stocksShortList: [HUDGoodChip] {
+        stocksPanelRow.filter { $0.count >= 1 || $0.isShort }
     }
 }
 
@@ -144,23 +221,17 @@ public final class HUDViewModel {
 public struct HUDGoodChip: Hashable, Sendable {
     public let good: Good
     public let count: Int
+    /// None left of a good someone on the island needs.
+    public let isShort: Bool
 
-    public init(good: Good, count: Int) {
+    public init(good: Good, count: Int, isShort: Bool = false) {
         self.good = good
         self.count = count
+        self.isShort = isShort
     }
 }
 
 extension HUDViewModel {
-    static func symbol(for season: Season) -> String {
-        switch season {
-        case .spring: "camera.macro"
-        case .summer: "sun.max.fill"
-        case .autumn: "leaf.fill"
-        case .winter: "snowflake"
-        }
-    }
-
     static func symbol(for phase: TimeOfDay.Phase) -> String {
         switch phase {
         case .night: "moon.stars.fill"

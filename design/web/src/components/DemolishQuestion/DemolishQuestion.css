@@ -1,0 +1,43 @@
+.cb-demolish-question {
+  width: 100%;
+  pointer-events: auto;
+}
+
+.cb-demolish-question__title {
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.cb-demolish-question__message {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 20px;
+  opacity: 0.65;
+}
+
+.cb-demolish-question__buttons {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: 8px 10px;
+  margin-top: 12px;
+}
+
+.cb-demolish-question__buttons button {
+  flex: 1 0 140px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--cb-fill);
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cb-demolish-question__buttons .cb-demolish-question__confirm {
+  color: var(--cb-red);
+}

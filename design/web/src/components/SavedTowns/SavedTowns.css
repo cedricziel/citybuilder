@@ -1,0 +1,259 @@
+.cb-saved-town {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+}
+
+.cb-saved-town--closed {
+  cursor: default;
+}
+
+.cb-saved-town--closed .cb-saved-town__picture {
+  opacity: 0.4;
+}
+
+.cb-saved-town__picture {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+}
+
+.cb-saved-town__picture img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.cb-saved-town__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--cb-separator);
+  border-top-color: var(--cb-secondary-label);
+  border-radius: 50%;
+  animation: cb-saved-town-spin 0.8s linear infinite;
+}
+
+@keyframes cb-saved-town-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cb-saved-town__text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A long name wraps; nothing is cut off. The result drops below a name it
+   doesn't fit beside, and is never broken. */
+.cb-saved-town__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cb-saved-town__line {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--cb-secondary-label);
+}
+
+.cb-saved-town__result {
+  white-space: nowrap;
+  font-size: 15px;
+}
+
+.cb-saved-town__result--won {
+  color: #248a3d;
+}
+
+.cb-saved-town__result--lost {
+  color: var(--cb-secondary-label);
+}
+
+/* The title screen's brown, as in SavedTownsView. */
+.cb-saved-town__accent {
+  font-size: 15px;
+  line-height: 20px;
+  color: #9e5c29;
+}
+
+/* 22px glyph in a 44px target, in the row's right inset. */
+.cb-saved-town__menu {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 -12px 0 -14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cb-accent);
+  cursor: pointer;
+}
+
+.cb-saved-town__menu span {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentcolor;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 14px;
+  box-sizing: border-box;
+}
+
+.cb-rename-host {
+  position: relative;
+}
+
+.cb-rename {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 90px;
+  background: rgb(0 0 0 / 25%);
+}
+
+.cb-rename__alert {
+  width: 302px;
+  box-sizing: border-box;
+  padding: 20px 14px 14px;
+  border-radius: 30px;
+  background: var(--cb-bg-elevated);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 35%);
+}
+
+.cb-rename__title {
+  padding: 0 8px 14px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.cb-rename__field {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 1px solid var(--cb-separator);
+  border-radius: 22px;
+  background: var(--cb-bg-elevated);
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+}
+
+.cb-rename__buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.cb-rename__buttons button {
+  flex: 1;
+  height: 46px;
+  border: 0;
+  border-radius: 23px;
+  background: rgb(120 120 128 / 18%);
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.cb-rename__buttons .cb-rename__confirm {
+  background: var(--cb-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Centred text, stacked buttons; the title wraps a long name. */
+.cb-delete {
+  text-align: center;
+}
+
+.cb-delete .cb-rename__title {
+  padding-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.cb-delete__message {
+  padding: 0 4px;
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--cb-secondary-label);
+}
+
+.cb-delete__buttons {
+  flex-direction: column;
+}
+
+.cb-delete__buttons button {
+  flex: none;
+  font-weight: 600;
+}
+
+.cb-delete__buttons .cb-delete__destructive {
+  background: var(--cb-red);
+  color: #fff;
+}
+
+.cb-saved-town__earlier,
+.cb-earlier__back {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cb-accent);
+  font: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.cb-saved-town__earlier {
+  padding: 12px 0;
+}
+
+.cb-earlier__back {
+  padding: 0 16px 8px;
+}
+
+.cb-earlier__intro {
+  padding: 0 32px 12px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--cb-secondary-label);
+}
+
+.cb-earlier__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.cb-earlier__now {
+  opacity: 0.55;
+}
+
+.cb-earlier__now .cb-earlier__row {
+  cursor: default;
+}
+
+.cb-earlier__time {
+  text-align: right;
+}
+
+.cb-earlier__empty {
+  padding: 90px 40px;
+  text-align: center;
+}

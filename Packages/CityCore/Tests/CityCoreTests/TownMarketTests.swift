@@ -10,7 +10,7 @@ import Testing
 /// Units of each good a warehouse holds.
 private let warehouseRoom = BuildingKind.warehouse.storagePerGood ?? 0
 
-private struct MarketFixture {
+struct MarketFixture {
     var world: World
     let townCenter: EntityID
     let warehouse: EntityID
@@ -57,7 +57,7 @@ private struct MarketFixture {
     }
 }
 
-private func trades(_ events: [WorldEvent]) -> [WorldEvent] {
+func trades(_ events: [WorldEvent]) -> [WorldEvent] {
     events.filter { if case .marketTraded = $0 { true } else { false } }
 }
 
@@ -361,7 +361,7 @@ func snapshotShowsWhatIsLeft() throws {
     let quotes = MarketFixture().world.snapshot().market
     #expect(quotes.map(\.good) == Good.allCases)
     let wood = try #require(quotes.first)
-    #expect(wood == MarketQuote(good: .wood, buyPrice: 6, sellPrice: 2, buyLeft: 10, sellLeft: 20))
+    #expect(wood == MarketQuote(good: .wood, buyPrice: 6, sellPrice: 2, buyLimit: 10, sellLimit: 20, buyLeft: 10, sellLeft: 20))
 }
 
 @Test("scenario: No trades after game over")

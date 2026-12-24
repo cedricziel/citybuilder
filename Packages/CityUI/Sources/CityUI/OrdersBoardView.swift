@@ -198,9 +198,8 @@ struct OrdersChipView: View {
         Button(action: action) {
             if layout.showsRoundOrdersEntry {
                 Image(systemName: "scroll.fill")
-                    .imageScale(.large)
-                    .padding(8)
-                    .background(.thinMaterial, in: Circle())
+                    .hudIconFont()
+                    .hudRoundButtonFace()
                     .overlay(alignment: .topTrailing) { badge }
             } else {
                 HStack(spacing: 6) {
@@ -222,11 +221,16 @@ struct OrdersChipView: View {
 
     @ViewBuilder
     private var badge: some View {
-        if chip.hasOffer {
-            Circle().fill(Color.red).frame(width: 10, height: 10)
-                .overlay(Circle().stroke(Color.white.opacity(0.9), lineWidth: 1.5))
-                .accessibilityHidden(true)
-        }
+        if chip.hasOffer { OrdersOfferDot() }
+    }
+}
+
+/// The mark of a waiting offer.
+struct OrdersOfferDot: View {
+    var body: some View {
+        Circle().fill(Color.red).frame(width: 10, height: 10)
+            .overlay(Circle().stroke(Color.white.opacity(0.9), lineWidth: 1.5))
+            .accessibilityHidden(true)
     }
 }
 

@@ -33,7 +33,8 @@ struct PlayerBot {
     static let houseCap = 30
 
     mutating func takeTurn(_ world: inout World) {
-        let stock = world.islandStockpile(at: center.anchor, tileToIsland: world.tileToIslandMap())
+        let map = world.tileToIslandMap()
+        let stock = world.islandStockpile(on: map[center.anchor], tileToIsland: map)
         if sellAtMarket(in: &world, stock: stock) { return }
         if midGame != nil { chooseResearch(in: &world, stock: stock) }
         let town = Town(world: world)

@@ -38,7 +38,29 @@ extension Color {
     }
 }
 
+/// The disc behind a building tile's corner badge, dark red for a missing good.
+struct TileBadgeDisc: ViewModifier {
+    var isMissing = false
+
+    func body(content: Content) -> some View {
+        content
+            .padding(3)
+            .background(isMissing ? Parchment.alert : Parchment.raised, in: Circle())
+            .overlay(Circle().strokeBorder(isMissing ? .clear : Parchment.edge, lineWidth: 1))
+            .padding(3)
+    }
+}
+
 extension View {
+    /// A building's tile on the paper: sunk, or raised with a red edge once armed.
+    func parchmentTile(isArmed: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        return background(isArmed ? Parchment.raised : Parchment.sunk, in: shape)
+            .overlay {
+                shape.strokeBorder(isArmed ? Parchment.alert : Parchment.edge.opacity(0.25), lineWidth: isArmed ? 2 : 1)
+            }
+    }
+
     /// Paper, edge and ink, in the light appearance whatever the system's,
     /// so `.secondary` text stays a lighter ink on the paper.
     func parchmentPanel(cornerRadius: CGFloat = 10) -> some View {

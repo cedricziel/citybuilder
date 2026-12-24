@@ -1,0 +1,101 @@
+import CityCore
+
+/// The "Set sail" card: four steps to the luxury's crop.
+struct SailingCard: Equatable {
+    let chain: LuxuryChain
+    let islandName: String
+    let homeName: String
+    let met: Set<SailingSteps.Step>
+
+    /// The steps in order, with the reasons in `idiom`'s words. A met step
+    /// loses its reason.
+    func rows(idiom: HUDIdiom) -> [FirstStep] {
+        SailingSteps.Step.allCases.map { step in
+            let (title, reason) = text(step, idiom: idiom)
+            let isMet = met.contains(step)
+            return FirstStep(title: title, reason: isMet ? "" : reason, isMet: isMet, sailingStep: step)
+        }
+    }
+
+    private func text(_ step: SailingSteps.Step, idiom: HUDIdiom) -> (String, String) {
+        let garden = chain.garden.rawValue
+        return switch step {
+        case .port: (GameText.string("sailing.step.port", islandName), GameText.string("sailing.step.port.why"))
+        case .gardens:
+            (GameText.string("sailing.step.gardens.\(garden)"), GameText.string("sailing.step.gardens.\(garden).why"))
+        case .homePortAndWorkshop:
+            (GameText.string("sailing.step.home.\(garden)", homeName), GameText.string("sailing.step.home.\(garden).why"))
+        case .bringHome: (GameText.string("sailing.step.bring.\(garden)"), bringReason(idiom))
+        }
+    }
+
+    private func bringReason(_ idiom: HUDIdiom) -> String {
+        switch idiom {
+        case .phone, .pad: GameText.string("sailing.step.bring.why.tap", islandName)
+        case .mac: GameText.string("sailing.step.bring.why.click", islandName)
+        case .tv: GameText.string("sailing.step.bring.why.select", islandName)
+        }
+    }
+}
+
+/// What the card under the top-right buttons shows: the first-hour guide, or
+/// the sailing steps in its place.
+enum GuideCard: Equatable {
+    case firstSteps(FirstStepsGuide)
+    case sailing(SailingCard)
+
+    var title: String {
+        switch self {
+        case .firstSteps: GameText.string("firstSteps.title")
+        case .sailing: GameText.string("sailing.card.title")
+        }
+    }
+
+    var metCount: Int {
+        switch self {
+        case let .firstSteps(guide): guide.metCount
+        case let .sailing(card): card.met.count
+        }
+    }
+
+    var stepCount: Int {
+        switch self {
+        case let .firstSteps(guide): guide.stepCount
+        case .sailing: SailingSteps.Step.allCases.count
+        }
+    }
+
+    /// The sailing steps have no money to watch.
+    var ledger: FirstStepsLedger? {
+        if case let .firstSteps(guide) = self { guide.ledger } else { nil }
+    }
+
+    func rows(idiom: HUDIdiom) -> [FirstStep] {
+        switch self {
+        case let .firstSteps(guide): guide.steps(idiom: idiom)
+        case let .sailing(card): card.rows(idiom: idiom)
+        }
+    }
+
+    var collapsedText: String {
+        switch self {
+        case .firstSteps: GameText.string("firstSteps.progress", metCount, stepCount)
+        case .sailing: GameText.string("sailing.card.progress", metCount, stepCount)
+        }
+    }
+
+    var spokenCollapsed: String {
+        switch self {
+        case let .firstSteps(guide):
+            GameText.string("firstSteps.a11y.collapsed", metCount, stepCount, FirstStepsLedger.spokenMoney(guide.ledger.net))
+        case .sailing: GameText.string("sailing.card.a11y.collapsed", metCount, stepCount)
+        }
+    }
+
+    var hideLabel: String {
+        switch self {
+        case .firstSteps: GameText.string("firstSteps.hide")
+        case .sailing: GameText.string("sailing.card.hide")
+        }
+    }
+}

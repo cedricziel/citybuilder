@@ -13,7 +13,7 @@ public struct StatisticsModel: Equatable, Sendable {
         }
 
         public var title: String {
-            rawValue.prefix(1).uppercased() + rawValue.dropFirst()
+            GameText.string("stats.tab.\(rawValue)")
         }
     }
 
@@ -55,9 +55,26 @@ public struct StatisticsModel: Equatable, Sendable {
         public var id: BuildingKind {
             kind
         }
+
+        /// "Working 50 %, waiting 25 %, …" under the bar.
+        var caption: String {
+            let percents = [working, waiting, stuck, blocked].map { "\(Int(($0 * 100).rounded())) %" }
+            return GameText.string("stats.producers.shares", percents[0], percents[1], percents[2], percents[3])
+        }
     }
 
     public struct GoodDetail: Equatable, Sendable {
+        /// The titled figures above the good's charts.
+        var figures: [(title: String, value: Int)] {
+            [
+                (GameText.string("stats.figure.made"), row.made.last?.value ?? 0),
+                (GameText.string("stats.figure.used"), row.used.last?.value ?? 0),
+                (GameText.string("stats.figure.sold"), latestSold),
+                (GameText.string("stats.figure.bought"), latestBought),
+                (GameText.string("stats.figure.stored"), latestStored)
+            ]
+        }
+
         public let row: GoodRow
         public let latestSold: Int
         public let latestBought: Int
@@ -221,6 +238,12 @@ public struct StatisticsModel: Equatable, Sendable {
         )
     }
 
+    // MARK: Words
+
+    static var flowNames: [String] {
+        [GameText.string("stats.figure.made"), GameText.string("stats.figure.used")]
+    }
+
     // MARK: Money
 
     /// Tax and trade income, which draw above the axis.
@@ -237,6 +260,11 @@ public struct StatisticsModel: Equatable, Sendable {
             Series(name: GameText.string("stats.series.upkeep"), points: points { -Int($0.money.upkeep) }),
             Series(name: GameText.string("stats.series.bought"), points: points { -Int($0.money.tradeSpending) })
         ]
+    }
+
+    /// Every series of the income chart, in the order of its legend.
+    var moneySeries: [Series] {
+        income + spending
     }
 
     public var balance: [Point] {

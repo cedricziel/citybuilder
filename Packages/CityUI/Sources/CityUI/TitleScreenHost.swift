@@ -48,20 +48,24 @@ public struct TitleScreenHost: View {
     }
 
     /// Both surfaces — the iOS and Apple TV path. Apple TV also passes
-    /// `cloudSync`, since its saves need iCloud to survive.
+    /// `cloudSync`, since its saves need iCloud to survive. With `testTown`,
+    /// the title screen's settings can open it.
     public init(
         saveStore: SaveStoreFacade,
         sessionFactory: @escaping GameSessionFactory,
         pauseMenuFactory: @escaping @MainActor (GameSession) -> PauseMenuConfig? = { _ in nil },
         cloudSync: TitleScreenCloudSync? = nil,
         campaignProgress: CampaignProgressModel = CampaignProgressModel(),
+        testTown: TestTownSource? = nil,
         @ViewBuilder inGameSettings: @escaping () -> some View,
         @ViewBuilder titleSettings: @escaping () -> some View
     ) {
-        _viewModel = State(initialValue: Self.makeViewModel(
+        let viewModel = Self.makeViewModel(
             saveStore: saveStore, sessionFactory: sessionFactory, pauseMenuFactory: pauseMenuFactory,
             cloudSync: cloudSync, campaignProgress: campaignProgress
-        ))
+        )
+        viewModel.testTown = testTown
+        _viewModel = State(initialValue: viewModel)
         self.pauseMenuFactory = pauseMenuFactory
         self.inGameSettingsContent = { AnyView(inGameSettings()) }
         self.titleSettingsContent = { AnyView(titleSettings()) }
@@ -98,17 +102,20 @@ public struct TitleScreenHost: View {
             if let titleSettings = titleSettingsContent {
                 TitleScreenView(viewModel: viewModel) {
                     titleSettings()
+                        .environment(\.titleScreen, viewModel)
                 }
             } else {
                 TitleScreenView(viewModel: viewModel)
             }
         }
+        .onAppear { viewModel.titleAppeared() }
         .task {
             #if DEBUG
             viewModel.startGameIfRequested(arguments: ProcessInfo.processInfo.arguments)
             #endif
             await viewModel.prepareCloudSaves()
         }
+        .task { await viewModel.checkTestTown() }
     }
 
     @ViewBuilder

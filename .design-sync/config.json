@@ -99,6 +99,9 @@
     "BuildDrawer": {
       "cardMode": "column"
     },
+    "BuildTray": {
+      "cardMode": "column"
+    },
     "FirstStepsCard": {
       "cardMode": "column"
     },
@@ -132,7 +135,19 @@
     "ChapterSelect": {
       "cardMode": "column"
     },
+    "SavedTowns": {
+      "cardMode": "column"
+    },
     "ChapterCard": {
+      "cardMode": "column"
+    },
+    "PlacementBar": {
+      "cardMode": "column"
+    },
+    "RouteBanner": {
+      "cardMode": "column"
+    },
+    "SailingSteps": {
       "cardMode": "column"
     }
   },

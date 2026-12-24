@@ -28,9 +28,7 @@ public enum ToolStripText {
         case (.place, .tv): GameText.string("tool.placeTV", name)
         // Touch positions a building first: a tap shows the nudge arrows, and the check places it.
         case (.place(.road), .phone), (.place(.road), .pad): GameText.string("tool.dragPlace.tap", name)
-        // With the count after it the full hint overflows a small phone's strip.
-        case (.place, .phone), (.place, .pad):
-            if count == nil { GameText.string("tool.positionPlace") } else { GameText.string("tool.positionPlace.short") }
+        case (.place, .phone), (.place, .pad): positionHint(idiom: idiom, counted: count != nil)
         case (.place, _): GameText.string("tool.dragPlace.click", name)
         }
         guard let count else { return base }
@@ -38,11 +36,16 @@ public enum ToolStripText {
         return idiom == .tv ? "\(count) · \(base)" : "\(base) · \(count)"
     }
 
+    /// With a count after it the full hint overflows a small phone's strip, and so it does beside the material costs.
+    private static func positionHint(idiom: HUDIdiom, counted: Bool) -> String {
+        if counted { return GameText.string("tool.positionPlace.short") }
+        return idiom == .phone ? GameText.string("tool.positionPlace.phone") : GameText.string("tool.positionPlace")
+    }
+
     /// "18 trees in reach" for a hut's site, "12 open grass in reach" for a forester's.
-    /// The hut's key has no singular, unlike `aoe.trees`, because the strip has always said "1 trees".
     static func inReachText(_ kind: BuildingKind, count: Int) -> String? {
         switch kind {
-        case .lumberjackHut: GameText.string("tool.inReach.trees", count)
+        case .lumberjackHut: GameText.string("aoe.trees", count)
         case .forester: GameText.string("aoe.grass", count)
         default: nil
         }
@@ -109,6 +112,8 @@ struct ToolStripView: View {
                     ))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+                    .lineLimit(Self.captionLines(idiom: idiom))
+                    .fixedSize(horizontal: false, vertical: true)
                 }
                 .lineLimit(1)
                 if let breakdown = session.armedCostBreakdown, !breakdown.isEmpty {
@@ -167,6 +172,11 @@ struct ToolStripView: View {
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    /// An iPhone's strip is too narrow for the hint and a warning after it on one line.
+    static func captionLines(idiom: HUDIdiom) -> Int {
+        idiom == .phone ? 2 : 1
     }
 
     static func color(for status: CostStatus) -> Color {

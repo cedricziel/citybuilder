@@ -155,6 +155,15 @@ public enum WorldEvent: Sendable {
     /// A resident left a house in a fever's district. Spec: `seasonal-events`
     /// / Fever holds a district back.
     case residentLeftWithFever(house: EntityID)
+
+    // MARK: Island games. Spec: `platform-shells`
+
+    /// A full citizen house lacks only the luxury, once per game; `World.luxuryWish` says what and where.
+    case houseAskedForLuxury(house: EntityID)
+    /// The first house to become merchants after a ship brought the luxury or its crop home from `from`.
+    case shipThankedForLuxury(house: EntityID, from: IslandID)
+    /// Three years have passed and no route has ever existed.
+    case shipStillIdle(ship: EntityID)
 }
 
 /// Why a demolition was refused.
@@ -253,8 +262,13 @@ extension WorldEvent: Equatable {
         case let (.fireExtinguished(lBuilding), .fireExtinguished(rBuilding)),
              let (.ruinsCleared(lBuilding), .ruinsCleared(rBuilding)):
             return lBuilding == rBuilding
-        case let (.residentLeftWithFever(lHouse), .residentLeftWithFever(rHouse)):
+        case let (.residentLeftWithFever(lHouse), .residentLeftWithFever(rHouse)),
+             let (.houseAskedForLuxury(lHouse), .houseAskedForLuxury(rHouse)):
             return lHouse == rHouse
+        case let (.shipThankedForLuxury(lHouse, lIsland), .shipThankedForLuxury(rHouse, rIsland)):
+            return lHouse == rHouse && lIsland == rIsland
+        case let (.shipStillIdle(lShip), .shipStillIdle(rShip)):
+            return lShip == rShip
         case let (.demolitionRejected(lBuilding, lReason), .demolitionRejected(rBuilding, rReason)):
             return lBuilding == rBuilding && lReason == rReason
         default:
@@ -296,7 +310,10 @@ public extension WorldEvent {
              let .buildingBurntDown(building, _),
              let .ruinsCleared(building),
              let .demolitionRejected(building, _),
-             let .residentLeftWithFever(building):
+             let .residentLeftWithFever(building),
+             let .houseAskedForLuxury(building),
+             let .shipThankedForLuxury(building, _),
+             let .shipStillIdle(building):
             return building
         case .forestHarvested,
              .placementRejected,
@@ -378,7 +395,10 @@ public extension WorldEvent {
              .fireExtinguished,
              .ruinsCleared,
              .demolitionRejected,
-             .residentLeftWithFever:
+             .residentLeftWithFever,
+             .houseAskedForLuxury,
+             .shipThankedForLuxury,
+             .shipStillIdle:
             return nil
         }
     }
@@ -435,6 +455,9 @@ public extension WorldEvent {
         case .demolitionRejected: return 43
         case .scenarioLost: return 44
         case .residentLeftWithFever: return 45
+        case .houseAskedForLuxury: return 46
+        case .shipThankedForLuxury: return 47
+        case .shipStillIdle: return 48
         }
     }
 }

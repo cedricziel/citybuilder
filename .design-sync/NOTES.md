@@ -51,7 +51,7 @@ market and rival panels, and walkers, carriers, animals and ships.
 ## Third sync (2026-10-24)
 
 The HUD now matches the game's layout: `StatusPill` (with `SpeedControl`), `HUDMenuButtons`, `StocksTray`, `BuildRail` (rail
-or dock) with `BuildDrawer`, `ToolStrip`, `Minimap`, `MarketPanel`, `RivalMarketPanel` and `StandingsPanel`, all composed by
+or dock, iPad and Mac) with `BuildDrawer`, `ThumbBar` (iPhone) with `BuildTray`, `ToolStrip`, `Minimap`, `MarketPanel`, `RivalMarketPanel` and `StandingsPanel`, all composed by
 `GameScreen`. `BuildPalette`, `HUDFrame`, `HUDButtonCluster`, `HintCapsule` and `CostBreakdown` stay in the library for older
 mocks, but `GameScreen` no longer uses them. The figures and ships are art components too (`WalkerSprite`,
 `CarrierSprite`, `AnimalSprite`, `ShipSprite`), and `WorldBackdrop` places them with `units`. `npm run ds:build`
@@ -69,7 +69,7 @@ the Apple TV overview and remote focus, and birds, fish and fire effects.
 - Everything in `design/web` is a copy of SwiftUI layout constants (paddings, radii, fonts) read from
   `Packages/CityUI/Sources/CityUI/*.swift` on 2026-10-09. Re-read `HUDFrameView`, `BuildPaletteView`, `InspectorView`,
   `SessionBanner`, `PauseMenuView`, `TitleScreenView`, `NewGameDialogView`, `TouchPlacementViews` and
-  `CityUI.swift` (`rootContent`) for changes before a re-sync.
+  `CityRootView.swift` (`rootContent`) for changes before a re-sync.
 - Content strings (ages, cultures, scenarios, palette order, tech names) are inlined from CityCore and will go stale
   as the game grows: `NewGameDialog.tsx`, `defaultPaletteTools` in `BuildPalette.tsx`, and the previews.
 - Colors are Apple system values (`tokens.css`), not read from an asset catalog: the app has no custom accent.

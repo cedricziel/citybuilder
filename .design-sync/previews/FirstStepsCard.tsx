@@ -26,3 +26,9 @@ export const CollapsedCapsule = () => (
     <FirstStepsCard collapsed ledger={{ tax: 8, upkeep: 24 }} steps={defaultFirstSteps.map((step, index) => ({ ...step, met: index < 2 }))} />
   </OnMap>
 );
+
+export const BesideOpenStocksTray = () => (
+  <OnMap h={80}>
+    <FirstStepsCard collapsed compact ledger={{ tax: 8, upkeep: 24 }} />
+  </OnMap>
+);

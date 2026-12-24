@@ -36,6 +36,8 @@ struct SpriteReconcileCounts: Equatable {
     var buildingPasses = 0
     var tilesAdded = 0
     var tilesRemoved = 0
+    /// Builds of the transition map and the backdrop, each a pass over every tile of the map.
+    var groundRebuilds = 0
 }
 
 extension IsoWorldScene {
@@ -53,14 +55,6 @@ extension IsoWorldScene {
 
     private func reconcileTerrain(in view: VisibleTiles, with snapshot: WorldSnapshot) {
         let redrawAll = refreshTerrainMaps(for: snapshot)
-        if redrawAll, let transitionMap {
-            showGroundBackdrop(GroundBackdropMap(
-                width: snapshot.mapWidth,
-                height: snapshot.mapHeight,
-                grid: snapshot.terrainGrid,
-                transitions: transitionMap
-            ))
-        }
         if redrawAll || view != shownTiles {
             fitGroundBackdrop(to: Culling.screenBounds(camera: snapshot.camera, viewSize: size))
         }
@@ -149,5 +143,12 @@ extension IsoWorldScene {
         addChild(node)
         presentSprites[spec] = node
         return node
+    }
+}
+
+extension IsoWorldScene {
+    /// The named texture, or the placeholder with the miss reported to `missLog`.
+    func textureOrPlaceholder(named name: String) -> SKTexture {
+        SpriteAtlas.textureOrPlaceholder(named: name, log: missLog)
     }
 }

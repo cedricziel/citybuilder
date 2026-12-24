@@ -88,6 +88,8 @@ Every `-uiTest…` flag works in Debug builds only. A launch with any `-uiTest�
 | `-uiTestSeedPort` | A Renaissance game with a player port. |
 | `-uiTestSeedShore` | A port, a shipyard and a ship. |
 | `-uiTestSeedArchipelago` | A new archipelago game on the largest map. |
+| `-uiTestIslandGame` | An island game on seed 0, where the culture's luxury grows only away from home. A new game as it is: no extra stock or funds. With `-uiTestCulture`, and `-uiTestFirstSteps` for the guide. |
+| `-uiTestSeedWish` | The same island game with one full citizen house at home that lacks only the luxury, so the family's question shows as the game starts. With `-uiTestCulture`. |
 | `-uiTestSeasons n` | Runs the seeded game `n` more seasons first, for a history. |
 | `-uiTestSeason`, `-uiTestCulture`, `-uiTestAge` | Season, culture and age of a town seed. |
 | `-uiTestCamera x,y,zoom` | Puts the camera on a tile. |
@@ -116,7 +118,7 @@ Install the app first so the container exists. The title screen then offers Cont
 **Mac.** Desktop input and computer use stay forbidden, so you cannot click the Mac app. You review it from window-only captures of a process you launched:
 
 1. Build `CitybuilderMac` into your own derived-data folder (`CODE_SIGNING_ALLOWED=NO`).
-2. `open -g -n <app> --args -Citybuilder.macLaunchFullscreen NO -ApplePersistenceIgnoreState YES <-uiTest… flags>`, then find your PID with `pgrep -f '<scratch>/dd-mac/.*/Citybuilder'`.
+2. `.claude/skills/verify/launch-mac-behind.sh <app> <-uiTest… flags>` launches it in a window behind the owner's apps and prints your PID. It passes `-Citybuilder.macLaunchFullscreen '<false/>'`, because the game ignores `NO` and goes fullscreen, and it quits the app if it comes to the front anyway.
 3. Find your window by that PID and capture only it: `xcrun swift .claude/skills/playtest/mac-window-id.swift <pid>` prints the window number; then `screencapture -x -o -l<windowid> shot.png`.
 4. Reach each state with debug flags. Read the keyboard and pointer handling in `Packages/CityUI/Sources/CityUI` (`MacMapInput*.swift`, `View+Hotkey.swift`, `GameCommands.swift`) for shortcuts, hover and resizing.
 5. `kill <pid>` when done.

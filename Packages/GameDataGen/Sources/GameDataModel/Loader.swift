@@ -123,6 +123,7 @@ private struct ItemReader {
         switch kind {
         case "Logistics": logistics(id).map { data.logistics.append($0) }
         case "Vehicle": vehicle(id).map { data.vehicles.append($0) }
+        case "IslandStart": islandStart(id).map { data.islandStarts.append($0) }
         case "Order": order(id).map { data.orders.append($0) }
         case "Event": event(id).map { data.events.append($0) }
         case "Campaign": ChapterReader(fields: fields).campaign(id).map { data.campaigns.append($0) }
@@ -172,6 +173,7 @@ private struct ItemReader {
             culture: fields.string("culture", required: false),
             placement: placement,
             hasCodeEffect: effect == "code",
+            climate: fields.string("climate", required: false),
             isCrop: fields.bool("crop", required: false) ?? false,
             fuel: fields.mapping("fuel", required: false).flatMap(readFuel),
             hub: fields.mapping("hub", required: false).flatMap(readHub),
@@ -283,6 +285,10 @@ private struct ItemReader {
         )
     }
 
+    private func islandStart(_ id: String) -> IslandStart? {
+        fields.amounts("colonyStock").map { IslandStart(id: id, colonyStock: $0, origin: fields.origin) }
+    }
+
     private func vehicle(_ id: String) -> Vehicle? {
         let age = fields.string("age"), capacity = fields.int("capacity")
         guard let age, let capacity else { return nil }
@@ -292,11 +298,17 @@ private struct ItemReader {
     private func age(_ id: String) -> Age? {
         let year = fields.int("startYear"), blurb = fields.string("blurb")
         let signature = fields.string("signature"), rival = fields.int("rivalResidents")
+        let luxuryImport = fields.mapping("luxuryImport", required: false).flatMap { terms -> LuxuryImport? in
+            terms.finish(allowed: ["limit", "price"])
+            let limit = terms.int("limit"), price = terms.int("price")
+            guard let limit, let price else { return nil }
+            return LuxuryImport(limit: limit, price: price)
+        }
         guard let year, let blurb, let signature, let rival else { return nil }
         return Age(
             id: id, name: fields.string("name", required: false), startYear: year, blurb: blurb,
             signature: signature, rivalResidents: rival, orderEvery: fields.int("orderEvery", required: false) ?? 4,
-            origin: fields.origin
+            luxuryImport: luxuryImport ?? LuxuryImport(), origin: fields.origin
         )
     }
 

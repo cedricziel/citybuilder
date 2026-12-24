@@ -82,3 +82,12 @@ func eventsSharingAFileBothPlay() throws {
     try rig.dispatch([burstFiles[0]], event: "ageAdvanced")
     #expect(rig.schedules == 2)
 }
+
+@MainActor
+@Test("scenario: takes of one event share a limit")
+func takesOfOneEventShareALimit() throws {
+    let rig = try Rig()
+    defer { rig.engine.stop() }
+    try rig.dispatch([burstFiles[0], burstFiles[1]], event: "buildingPlaced")
+    #expect(rig.schedules == 1)
+}

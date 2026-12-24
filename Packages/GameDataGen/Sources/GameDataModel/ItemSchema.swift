@@ -18,7 +18,7 @@ public enum ItemSchema {
                 "name", "legacyIds", "upkeep", "buildTicks", "storage", "storagePerGood", "plantTicks", "catchmentRadius", "category",
                 "materials",
                 "recipe",
-                "unlockedBy", "obsoletedBy", "culture", "placement", "effect", "crop", "accepts", "fuel", "hub"
+                "unlockedBy", "obsoletedBy", "culture", "placement", "effect", "climate", "crop", "accepts", "fuel", "hub"
             ]
         ),
         "Culture": Fields(
@@ -26,7 +26,10 @@ public enum ItemSchema {
             optional: ["tiers"]
         ),
         "Tech": Fields(required: ["id", "cost", "age"], optional: ["name", "prerequisites", "era", "eraGate"]),
-        "Age": Fields(required: ["id", "startYear", "blurb", "signature", "rivalResidents"], optional: ["name", "orderEvery"]),
+        "Age": Fields(
+            required: ["id", "startYear", "blurb", "signature", "rivalResidents"],
+            optional: ["name", "orderEvery", "luxuryImport"]
+        ),
         "Order": Fields(
             required: ["id", "issuer", "good", "title", "text", "seasons", "size", "min", "max", "reward"],
             optional: ["minAge", "favour", "penalty"]
@@ -48,7 +51,8 @@ public enum ItemSchema {
             required: ["id", "haulDistance", "haulMinLoad", "haulMaxWait", "houseStockConsumptions", "houseStockMinimum"],
             optional: []
         ),
-        "Vehicle": Fields(required: ["id", "age", "capacity"], optional: [])
+        "Vehicle": Fields(required: ["id", "age", "capacity"], optional: []),
+        "IslandStart": Fields(required: ["id", "colonyStock"], optional: [])
     ]
 
     /// The mechanics a seasonal event can have, each written in Swift.
@@ -65,6 +69,7 @@ public enum ItemSchema {
     ]
     public static let orderIssuers: Set<String> = ["crown", "rival", "town"]
     public static let buildingCategories: Set<String> = ["town", "gather", "craft"]
+    public static let climates: Set<String> = ["temperate", "tropical"]
     public static let terrainTypes: Set<String> = ["grass", "forest", "beach", "water", "mountain"]
     /// Buildings whose hand-written behaviour harvests within their catchment, so they must declare
     /// `catchmentRadius`.

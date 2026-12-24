@@ -61,7 +61,7 @@ final class TVMapInputController: GCEventViewController {
         mapView.backgroundColor = .clear
         mapView.isAccessibilityElement = true
         mapView.accessibilityIdentifier = "tv.map"
-        mapView.accessibilityLabel = "Map"
+        mapView.accessibilityLabel = GameText.string("map.title")
     }
 
     override func viewDidLoad() {

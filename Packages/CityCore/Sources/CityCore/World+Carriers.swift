@@ -14,6 +14,7 @@ extension World {
         spawnSupplyCarriers(consumers: consumers, events: &events)
         spawnRestockCarriers(service: service, events: &events)
         spawnExportCarriers(tileToIsland: tileToIsland, events: &events)
+        spawnHomeRouteCarriers(service: service, events: &events)
         runPorterSystem(service: service, events: &events)
     }
 
@@ -437,11 +438,7 @@ extension World {
         building: Building,
         tileToIsland: [TileCoordinate: IslandID]
     ) -> IslandID? {
-        let footprint = building.footprint
-        for tile in footprint.tiles(anchor: building.anchor) {
-            if let id = tileToIsland[tile] { return id }
-        }
-        return nil
+        Self.island(under: building.footprint, at: building.anchor, tileToIsland: tileToIsland)
     }
 
     /// Returns any road tile orthogonally adjacent to the footprint, or nil

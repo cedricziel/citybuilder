@@ -3,18 +3,18 @@ import SwiftUI
 
 /// Modal dialog shown when the player taps `New Game…` on the title
 /// screen. Owns the layout + seed selection and hands the committed
-/// world back through `onStart`. Spec: `add-title-screen-and-new-game`
+/// world, and the scenario if one was picked, back through `onStart`. Spec: `add-title-screen-and-new-game`
 /// / `title-screen` Requirement: New-game dialog.
 public struct NewGameDialogView: View {
     @Bindable private var viewModel: NewGameDialogViewModel
-    private let onStart: (World) -> Void
+    private let onStart: (World, Scenario?) -> Void
     private let onCancel: () -> Void
     @State private var customSeedText: String = ""
     @FocusState private var startFocused: Bool
 
     public init(
         viewModel: NewGameDialogViewModel,
-        onStart: @escaping (World) -> Void,
+        onStart: @escaping (World, Scenario?) -> Void,
         onCancel: @escaping () -> Void
     ) {
         self.viewModel = viewModel
@@ -23,43 +23,52 @@ public struct NewGameDialogView: View {
     }
 
     public var body: some View {
+        // A remote cannot reach a Start button below the long form, and a TV
+        // is wide, so Apple TV shows the buttons under the title and the form
+        // in two columns. As one focus section the button row takes Up from
+        // either column.
+        #if os(tvOS)
         ScrollView {
-            content
-        }
-        .tvDefaultFocus($startFocused, true)
-    }
-
-    private var content: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text(l10n: "newGame.title")
-                .font(.title.bold())
-            // A remote cannot reach a Start button below the long form,
-            // and a TV is wide, so Apple TV shows the buttons under the
-            // title and the form in two columns. As one focus section the
-            // button row takes Up from either column.
-            #if os(tvOS)
-            actionButtons
-                .tvFocusSection()
-            HStack(alignment: .top, spacing: 60) {
-                VStack(alignment: .leading, spacing: 20) {
-                    worldSections
-                }
-                VStack(alignment: .leading, spacing: 20) {
-                    townSections
+            VStack(alignment: .leading, spacing: 20) {
+                title
+                actionButtons
+                    .tvFocusSection()
+                HStack(alignment: .top, spacing: 60) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        worldSections
+                    }
+                    VStack(alignment: .leading, spacing: 20) {
+                        townSections
+                    }
                 }
             }
-            #else
-            worldSections
-            townSections
-            actionButtons
-            #endif
+            .padding(24)
+            .frame(width: 1400)
         }
-        .padding(24)
-        #if os(tvOS)
-        .frame(width: 1400)
+        .tvDefaultFocus($startFocused, true)
         #else
+        // Start stays on screen: on a short one only the form scrolls.
+        PinnedFooterLayout {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    title
+                    worldSections
+                    townSections
+                }
+                .padding([.horizontal, .top], 24)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            actionButtons
+                .padding(.top, 20)
+                .padding([.horizontal, .bottom], 24)
+        }
         .frame(minWidth: 360, idealWidth: 440)
         #endif
+    }
+
+    private var title: some View {
+        Text(l10n: "newGame.title")
+            .font(.title.bold())
     }
 
     @ViewBuilder
@@ -90,7 +99,7 @@ public struct NewGameDialogView: View {
             Spacer()
             Button(GameText.string("newGame.start")) {
                 if let world = viewModel.commit() {
-                    onStart(world)
+                    onStart(world, viewModel.startedScenario)
                 }
             }
             .buttonStyle(.borderedProminent)

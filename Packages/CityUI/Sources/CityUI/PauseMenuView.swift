@@ -6,11 +6,9 @@ import SwiftUI
 /// `pause-menu` Requirement: Modal pause menu over the running game.
 public struct PauseMenuView: View {
     @Bindable public var viewModel: PauseMenuViewModel
-    private let statusClearAfter: TimeInterval
 
-    public init(viewModel: PauseMenuViewModel, statusClearAfter: TimeInterval = 2.0) {
+    public init(viewModel: PauseMenuViewModel) {
         self.viewModel = viewModel
-        self.statusClearAfter = statusClearAfter
     }
 
     public var body: some View {
@@ -31,15 +29,23 @@ public struct PauseMenuView: View {
                 Text(message)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 24)
                     .padding(.bottom, 8)
                     .task(id: message) {
-                        try? await Task.sleep(nanoseconds: UInt64(statusClearAfter * 1_000_000_000))
+                        try? await Task.sleep(nanoseconds: UInt64(viewModel.statusDuration * 1_000_000_000))
                         await MainActor.run {
                             if viewModel.statusMessage == message {
                                 viewModel.clearStatus()
                             }
                         }
                     }
+            }
+            if let line = viewModel.session.autosaveLine() {
+                Text(line)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("pause.autosaved")
             }
             Spacer(minLength: 0)
         }
@@ -49,6 +55,13 @@ public struct PauseMenuView: View {
             Button(GameText.string("pause.saveAndQuit")) { viewModel.confirmQuit(saving: true) }
             Button(GameText.string("pause.quitWithoutSaving"), role: .destructive) { viewModel.confirmQuit(saving: false) }
             Button(GameText.string("common.cancel"), role: .cancel) {}
+        }
+        // An alert, so that Stay shows on iPad too.
+        .alert(GameText.string("pause.unsavedTitle"), isPresented: $viewModel.isConfirmingUnsavedQuit) {
+            Button(GameText.string("pause.stay"), role: .cancel) {}
+            Button(GameText.string("pause.quitAnyway"), role: .destructive) { viewModel.quitUnsaved() }
+        } message: {
+            Text(l10n: "pause.unsavedPrompt")
         }
     }
 

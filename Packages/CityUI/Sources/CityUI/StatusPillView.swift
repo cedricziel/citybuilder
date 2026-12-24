@@ -50,29 +50,49 @@ extension View {
     }
 }
 
-/// Date, money, population, island and speed in one capsule. Spec:
-/// `platform-shells` / Status pill and stocks tray.
+/// Date, money, population, island and speed in one capsule; on iPhone a row without
+/// controls. Spec: `platform-shells` / Status pill and stocks tray, Top row on iPhone.
 struct StatusPillView: View {
     let hud: HUDViewModel
     let session: GameSession
     let layout: HUDLayout
     let onTogglePause: () -> Void
+    @Environment(\.dynamicTypeSize) var typeSize
     private let labels = LayoutDecisions.decisions(for: .compact).labels
 
     var body: some View {
-        HStack(spacing: layout.isPhone ? 12 : 18) {
-            if layout.showsDate, !hud.dateText.isEmpty {
-                Label {
-                    Text(hud.dateText).font(.system(size: 12, weight: .semibold))
-                } icon: {
-                    Image(systemName: hud.timeOfDaySymbol).font(.system(size: 14))
-                }
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .accessibilityLabel(GameText.string("a11y.date", hud.dateText))
+        if layout.isPhone {
+            phoneRow
+        } else if layout.idiom == .pad {
+            // A tight bar keeps the island's name readable: the date gives up its words first.
+            ViewThatFits(in: .horizontal) {
+                capsule(showsDateText: true)
+                capsule(showsDateText: false)
             }
+        } else if layout.idiom == .mac {
+            // A tight bar closes up to the iPad's spacing before anything else gives way.
+            ViewThatFits(in: .horizontal) {
+                capsule(showsDateText: true)
+                capsule(showsDateText: true, spacing: 14)
+            }
+        } else {
+            capsule(showsDateText: true)
+        }
+    }
+
+    private func capsule(showsDateText: Bool, spacing tight: CGFloat? = nil) -> some View {
+        HStack(spacing: tight ?? spacing) {
+            if !hud.dateText.isEmpty {
+                date(showsText: showsDateText)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .accessibilityLabel(GameText.string("a11y.date", hud.dateText))
+            }
+            // Money never shrinks; on a tight bar the island name gives way first.
             stat(GameText.string("hud.money"), Text(hud.formattedMoney).monospaced())
-            stat(GameText.string("hud.population"), Text(verbatim: "\(hud.population)").monospaced())
+                .fixedSize()
+            populationStat
+                .layoutPriority(1)
             if let name = hud.currentIslandName {
                 islandButton(name)
             }
@@ -84,6 +104,54 @@ struct StatusPillView: View {
         .background(.thinMaterial, in: Capsule())
     }
 
+    @ViewBuilder
+    private func date(showsText: Bool) -> some View {
+        let label = Label {
+            Text(hud.dateText).font(.system(size: 12, weight: .semibold))
+        } icon: {
+            // One width on iPad, or a full bar changes rows at nightfall: sunrise and sunset are 22 pt wide.
+            Image(systemName: hud.timeOfDaySymbol).font(.system(size: 14))
+                .frame(width: layout.idiom == .pad ? 22 : nil)
+        }
+        if showsText {
+            // Offered an equal share beside a longer island name, the words would truncate with room to spare.
+            label.fixedSize(horizontal: shrinksInOrder, vertical: false)
+        } else {
+            label.labelStyle(.iconOnly)
+        }
+    }
+
+    /// An iPad's and a Mac's bar choose what gives way: never the date's words or a figure half shown.
+    private var shrinksInOrder: Bool {
+        layout.idiom == .pad || layout.idiom == .mac
+    }
+
+    /// The iPad's is a little tighter than the Mac's, so that the bar fits an iPad mini.
+    private var spacing: CGFloat {
+        layout.idiom == .pad ? 14 : 18
+    }
+
+    /// On a full iPad or Mac bar the caption gives way to a symbol; the figure never does.
+    @ViewBuilder
+    private var populationStat: some View {
+        let name = GameText.string("hud.population")
+        let value = Text(verbatim: "\(hud.population)").monospaced()
+        if shrinksInOrder {
+            stat(value.fixedSize()) {
+                ViewThatFits(in: .horizontal) {
+                    Self.caption(name).fixedSize()
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel(name)
+                }
+                .frame(height: 12)
+            }
+        } else {
+            stat(name, value)
+        }
+    }
+
     private static func caption(_ text: String) -> some View {
         Text(text.uppercased(with: Language.current.locale))
             .font(.system(size: 10))
@@ -91,21 +159,36 @@ struct StatusPillView: View {
             .foregroundStyle(.secondary)
     }
 
-    private func stat(_ label: String, _ value: Text) -> some View {
+    func stat(_ label: String, _ value: Text, valueSize: CGFloat = 15) -> some View {
+        stat(value, valueSize: valueSize) { Self.caption(label) }
+    }
+
+    private func stat(_ value: some View, valueSize: CGFloat = 15, @ViewBuilder caption: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Self.caption(label)
-            value.font(.system(size: 15, weight: .semibold))
+            caption()
+            value.font(.system(size: valueSize, weight: .semibold))
         }
         .lineLimit(labels.statValueLineLimit)
         .minimumScaleFactor(labels.minimumScaleFactor)
         .accessibilityElement(children: .combine)
     }
 
+    /// On a full bar only the chevron is left, which still opens the tray.
+    @ViewBuilder
+    private func islandName(_ name: String) -> some View {
+        let label = stat(GameText.string("hud.island"), Text(name))
+            .foregroundStyle(.primary)
+        if shrinksInOrder {
+            LegibleOrHidden(minimumWidth: 40) { label }
+        } else {
+            label
+        }
+    }
+
     private func islandButton(_ name: String) -> some View {
-        Button(action: hud.toggleStocksTray) {
+        Button(action: session.toggleStocks) {
             HStack(spacing: 6) {
-                stat(GameText.string("hud.island"), Text(name))
-                    .foregroundStyle(.primary)
+                islandName(name)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
@@ -122,8 +205,8 @@ struct StatusPillView: View {
     }
 }
 
-/// Pause plus 1×, 2× and 3×; a single cycling button on a phone. Choosing
-/// a speed resumes. Spec: `platform-shells` / Game speed.
+/// Pause plus 1×, 2× and 3×. Choosing a speed resumes. The iPhone has its own on the thumb bar.
+/// Spec: `platform-shells` / Game speed.
 struct SpeedControlView: View {
     let session: GameSession
     let layout: HUDLayout
@@ -150,21 +233,17 @@ struct SpeedControlView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(session.isPaused ? GameText.string("pause.resume") : GameText.string("commands.pause"))
             .pauseHotkeys()
-            if layout.usesSpeedCycleButton {
-                segment(session.speed.label, isOn: false, action: session.stepSpeed)
-                    .accessibilityLabel(GameText.string("a11y.speed", session.speed.label))
-            } else {
-                ForEach(GameSpeed.allCases, id: \.self) { speed in
-                    segment(speed.label, isOn: !session.isPaused && session.speed == speed) {
-                        session.choose(speed: speed)
-                    }
-                    .accessibilityLabel(GameText.string("a11y.speed", speed.label))
-                    .accessibilityAddTraits(session.speed == speed ? .isSelected : [])
+            ForEach(GameSpeed.allCases, id: \.self) { speed in
+                segment(speed.label, isOn: !session.isPaused && session.speed == speed) {
+                    session.choose(speed: speed)
                 }
+                .accessibilityLabel(GameText.string("a11y.speed", speed.label))
+                .accessibilityAddTraits(session.speed == speed ? .isSelected : [])
             }
         }
         .padding(3)
         .frame(height: height)
+        .fixedSize(horizontal: true, vertical: false)
         .background(.thinMaterial, in: Capsule())
     }
 
@@ -172,7 +251,7 @@ struct SpeedControlView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13, weight: isOn ? .bold : .semibold, design: .monospaced))
-                .foregroundStyle(isOn || layout.usesSpeedCycleButton ? Color.primary : Color.secondary)
+                .foregroundStyle(isOn ? Color.primary : Color.secondary)
                 .padding(.horizontal, 8)
                 .frame(minWidth: buttonSize, minHeight: buttonSize)
                 .background(isOn ? HUDMetrics.fill : Color.clear, in: Capsule())
@@ -243,6 +322,7 @@ struct StocksTrayView: View {
             .frame(width: StocksTrayLayout.width(columns: count), alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: HUDMetrics.cornerRadius, style: .continuous))
+            .measuringHUDPanel()
             .accessibilityElement(children: .contain)
             .accessibilityLabel(GameText.string("a11y.islandStocksTitle"))
         }

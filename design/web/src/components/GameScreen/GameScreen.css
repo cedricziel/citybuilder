@@ -44,6 +44,98 @@
   justify-content: flex-end;
 }
 
+/* The phone's top bar: the row, then the menus at their own width, 44pt targets 8pt apart. */
+.cb-game--phone .cb-game__top .cb-status-pill {
+  flex: 1 1 0;
+}
+
+.cb-game--phone .cb-game__top-side--end {
+  flex: none;
+}
+
+.cb-game--phone .cb-hud-cluster__row {
+  gap: 8px;
+}
+
+.cb-game--phone .cb-game__top .cb-hud-button__disc {
+  width: 44px;
+  height: 44px;
+}
+
+.cb-game--rail.cb-game--phone .cb-game__top {
+  justify-content: space-between;
+  margin-left: 64px;
+}
+
+.cb-game--rail.cb-game--phone .cb-game__top .cb-status-pill {
+  flex: 0 0 326px;
+}
+
+/* The capsule is 36pt in a 44pt target. */
+.cb-game--phone .cb-first-steps-capsule {
+  display: flex;
+  align-items: center;
+  height: 44px;
+}
+
+.cb-game--phone .cb-first-steps-capsule__glass {
+  min-height: 36px;
+}
+
+/* On an iPad the menus keep their width: the pill stays centred while it fits, then moves left. The
+   menus fold into More to leave it whole; only then does it shrink. */
+.cb-game--pad .cb-game__top-side--end {
+  min-width: max-content;
+}
+
+.cb-game--pad .cb-status-pill {
+  min-width: 0;
+  gap: 16px;
+}
+
+.cb-game--pad .cb-status-pill__island {
+  min-width: 0;
+}
+
+/* A name with no room to be read is left out: under 40px it wraps below the one visible line. */
+.cb-game--pad .cb-status-pill__island-name {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: 30px;
+  overflow: hidden;
+  text-align: left;
+}
+
+.cb-game--pad .cb-status-pill__island-name::before {
+  content: "";
+  height: 30px;
+}
+
+.cb-game--pad .cb-status-pill__island-name > .cb-status-pill__stat {
+  flex: 1 1 0;
+  min-width: 40px;
+}
+
+.cb-game--pad .cb-status-pill__island .cb-status-pill__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Where even the smallest pill does not fit beside the menus, they take a second row. */
+.cb-game--stacked .cb-game__top {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cb-game--stacked .cb-game__top-side:first-child {
+  display: none;
+}
+
+.cb-game--stacked .cb-game__top-side--end {
+  flex-basis: 100%;
+}
+
 /* The rail takes the left 76pt and an 8pt gap; everything under the top bar keeps clear of it. */
 .cb-game--rail .cb-game__middle,
 .cb-game--rail .cb-game__bottom {
@@ -72,11 +164,6 @@
   min-width: 0;
 }
 
-/* The phone's date chip sits at the left edge of the centre column, level with the first-steps capsule. */
-.cb-game__date {
-  align-self: flex-start;
-}
-
 .cb-game__right {
   display: flex;
   flex-direction: column;
@@ -97,6 +184,22 @@
 
 .cb-game--phone .cb-game__rail {
   left: 8px;
+}
+
+/* The phone's tray: under the top bar beside the rail, with the middle and bottom rows right of it,
+   or a row as wide as the dock. */
+.cb-game--rail .cb-game__rail > .cb-tray {
+  align-self: stretch;
+  margin: 60px 0 8px;
+}
+
+.cb-game--rail.cb-game--phone.cb-game--tray .cb-game__middle,
+.cb-game--rail.cb-game--phone.cb-game--tray .cb-game__bottom {
+  margin-left: 168px;
+}
+
+.cb-game__dock > .cb-tray {
+  align-self: stretch;
 }
 
 .cb-game__bottom {
@@ -129,6 +232,17 @@
   display: flex;
   align-items: flex-end;
   gap: 8px;
+}
+
+/* The placement bar: along the bottom in portrait, 372px in the trailing corner in landscape. */
+.cb-game__place-bar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cb-game--rail .cb-game__place-bar > .cb-demolish-question,
+.cb-game--rail .cb-game__place-bar > .cb-place-bar {
+  width: 372px;
 }
 
 .cb-game__placing {
@@ -185,4 +299,17 @@
 .cb-game__sheet > .cb-sheet {
   max-height: 100%;
   width: min(540px, 100%);
+}
+
+/* The phone's stocks: as wide as the dock, or 372px at the bottom right beside the rail. */
+.cb-game__stocks {
+  pointer-events: auto;
+}
+
+.cb-game--dock .cb-game__stocks {
+  align-self: stretch;
+}
+
+.cb-game--rail .cb-game__stocks {
+  width: 372px;
 }

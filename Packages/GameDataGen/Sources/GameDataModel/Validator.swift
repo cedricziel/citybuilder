@@ -34,6 +34,7 @@ struct Validator {
             log.error("no house tiers: declare at least one `Tier` item in a pack", at: Origin(file: "index.yaml"))
         }
         checkLogistics()
+        checkIslandStart(refs)
     }
 
     struct References {
@@ -128,6 +129,9 @@ struct Validator {
         checkNumbers(building, report)
         if let category = building.category, !ItemSchema.buildingCategories.contains(category) {
             report("unknown category `\(category)`; expected one of \(ItemSchema.buildingCategories.sorted().joined(separator: ", "))")
+        }
+        if let climate = building.climate, !ItemSchema.climates.contains(climate) {
+            report("unknown climate `\(climate)`; expected one of \(ItemSchema.climates.sorted().joined(separator: ", "))")
         }
         checkGoods(building.materials, field: "materials", refs, report)
         if let recipe = building.recipe {
@@ -304,6 +308,9 @@ struct Validator {
         if refs.buildings[age.signature] == nil { report("`signature` names unknown building `\(age.signature)`") }
         if age.rivalResidents < 0 { report("`rivalResidents` must not be negative") }
         if !(1 ... 12).contains(age.orderEvery) { report("`orderEvery` must be from 1 to 12 seasons") }
+        if age.luxuryImport.limit < 0 { report("`luxuryImport.limit` must not be negative") }
+        // A caravan pays the base price, so at 100 or less a player could buy to sell.
+        if age.luxuryImport.price <= 100 { report("`luxuryImport.price` must be more than 100 percent") }
     }
 
     private func check(_ order: OrderTemplate, _ refs: References) {
@@ -369,6 +376,15 @@ struct Validator {
 }
 
 extension Validator {
+    /// At most one `IslandStart`, whose stock names known goods.
+    func checkIslandStart(_ refs: References) {
+        for (index, start) in data.islandStarts.enumerated() {
+            let report = { (message: String) in log.error(message, at: start.origin, item: "IslandStart \(start.id)") }
+            if index > 0 { report("a second `IslandStart` item, first declared at \(data.islandStarts[0].origin)") }
+            checkGoods(start.colonyStock, field: "colonyStock", refs, report)
+        }
+    }
+
     /// Exactly one `Logistics` item with positive values, and vehicles that
     /// each start in a known age of their own and hold the minimum load.
     func checkLogistics() {

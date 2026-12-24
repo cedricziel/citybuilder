@@ -213,7 +213,7 @@ extension World {
         let rival = rivals[index]
         guard let center = buildings[rival.townCenterID] else { return }
         var plan = RivalTownPlan(world: self, owner: rival.owner, center: center.anchor)
-        let turn = rivalTurn(rival, stock: islandStockpile(at: center.anchor, tileToIsland: plan.tileToIsland))
+        let turn = rivalTurn(rival, stock: islandStockpile(on: plan.tileToIsland[center.anchor], tileToIsland: plan.tileToIsland))
         if let trades = rivalMarketCommands(turn: turn) {
             pendingCommands += trades
             return

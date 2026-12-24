@@ -8,8 +8,13 @@ import Foundation
 ///
 /// Per spec rendering-2_5d "Input mapping".
 public enum Intent: Hashable, Sendable {
+    /// A finger landed on the map (iOS only), before it is known what it will do.
+    case touchDown
     case tapTile(TileCoordinate)
     case dragTile(TileCoordinate)
+    /// A finger's drag is over (iOS). `completed` when the finger lifted, false when a second
+    /// finger or the system took the drag.
+    case dragEnded(completed: Bool)
     case panCamera(deltaCenterX: Double, deltaCenterY: Double)
     case pinchZoom(factor: Double)
     case hoverTile(TileCoordinate?)

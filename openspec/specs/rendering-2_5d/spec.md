@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-mvp-foundation. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Isometric tile renderer
 The world SHALL be rendered in 2.5D isometric projection using SpriteKit. The renderer MUST consume `WorldSnapshot` values from `CityCore` without mutating simulation state.
 
@@ -438,6 +440,81 @@ The renderer's `InputTranslator` SHALL expose `longPressIntent(atScreenPoint:map
 - **WHEN** the iOS scene's long-press recognizer fires its `.began` event inside the map bounds
 - **THEN** the scene's intent sink receives exactly one `.longPressTile(coord)` intent at the tile under the touch-down point
 
+### Requirement: Touches within the slop are taps
+
+On iOS, a finger that stays under 10 points from where it landed SHALL count as a tap at the touch-down point. The distance is measured on screen, so it is the same at every zoom. Past 10 points the touch SHALL no longer tap: it pans the camera, or paints from the touch-down tile under a road or demolish tool. A pan MUST NOT jump by the 10 points. A second finger or a cancelled touch MUST end the stroke: it sends no tap and paints nothing more. A stroke that dragged SHALL report its end once, completed when the finger lifted and cancelled when a second finger or the system took it. A second finger rules out a tap until every finger has lifted, in whatever order. The Mac and Apple TV are not affected.
+
+#### Scenario: A wobbling finger taps
+
+- **WHEN** a finger lands on tile `(2, 3)`, moves 8 points and lifts
+- **THEN** the only intent is `.tapTile` for `(2, 3)`
+
+#### Scenario: A road swipe starts where the finger landed
+
+- **WHEN** the road tool is armed and a finger rests on a tile for 0.6 s, then swipes
+- **THEN** the road starts at that tile, follows the whole swipe and no tile menu opens
+
+#### Scenario: A pan does not jump
+
+- **WHEN** a one-finger drag pans the camera and has moved 12 points
+- **THEN** the camera has moved by 2 points
+
+#### Scenario: A pinch that starts as one finger
+
+- **WHEN** a finger lands, moves under 10 points and a second finger lands
+- **THEN** lifting the fingers places and demolishes nothing
+
+#### Scenario: Fingers lift one after the other
+
+- **WHEN** two fingers pinch and one lifts, then moves or lands again while the other stays, before both are up
+- **THEN** no lift sends a tap, and the next one-finger tap works
+
+#### Scenario: A lifted finger ends its drag once, after the last tile
+- **WHEN** a finger drags past the slop and lifts
+- **THEN** one completed end of drag follows the last painted tile
+
+#### Scenario: A drag that a second finger or the system takes away ends cancelled
+- **WHEN** a second finger lands on a dragging finger, or the system cancels its touch
+- **THEN** one cancelled end of drag is reported
+
+### Requirement: A drag paints every tile it crosses
+
+A drag under a build or demolish tool SHALL cover every tile that the straight line from one pointer report to the next crosses, however far apart the reports are. Consecutive tiles SHALL share an edge; through a corner the step along x comes first. A new drag MUST NOT connect to the previous one. On the Mac a drag SHALL start where the mouse button went down, and SHALL report its end once when the button lifts.
+
+#### Scenario: Reports far apart
+
+- **WHEN** a drag reports the pointer on tile `(0, 0)` and next on tile `(3, 3)`
+- **THEN** it covers `(0, 0)`, `(1, 0)`, `(1, 1)`, `(2, 1)`, `(2, 2)`, `(3, 2)` and `(3, 3)` in that order
+
+#### Scenario: A lifted mouse button ends the drag
+
+- **WHEN** on the Mac the player drags and releases
+- **THEN** one completed end of drag follows the last painted tile, and no tap
+
+
+### Requirement: Long-press begins only while inspecting
+
+On iOS, the long-press recognizer SHALL begin only while the Inspect tool is armed. Under any other tool it MUST refuse to begin rather than ignore the press, so the touch stays with the scene.
+
+#### Scenario: Holding with a build tool armed
+
+- **WHEN** a build or demolish tool is armed and a finger rests for longer than 0.4 s
+- **THEN** no long-press begins, and the finger still taps or paints
+
+### Requirement: A pinch zooms around the fingers
+
+On iOS, a pinch SHALL zoom around the point where it started: the map point there stays put, within the zoom limits and the camera's margin around the map. While a pinch is in progress, a one-finger drag from one of its fingers MUST NOT pan.
+
+#### Scenario: Zooming in on a building site
+
+- **WHEN** a pinch starts over a tile right of the screen's centre and spreads to twice its size
+- **THEN** the zoom doubles and the tile is still under the same screen point
+
+#### Scenario: At a zoom limit
+
+- **WHEN** the camera is at the maximum zoom and the player spreads two fingers
+- **THEN** neither the zoom nor the camera moves
+
 ### Requirement: Placement-confirmation intents
 
 The `Intent` enum SHALL include `.confirmPlacement`, `.cancelPlacement`, and `.nudgePlacement(direction: IsoDirection)` cases. They name the pending-placement state machine's transitions: confirm enqueues a `.place` command at the pending anchor and clears pending state, cancel clears pending state without enqueuing, nudge moves the pending anchor one tile along the direction's `tileOffset`. The renderer never emits these three intents (the placement HUD is SwiftUI and calls `GameSession.confirmPendingPlacement()`, `cancelPendingPlacement()` and `nudgePendingPlacement(_:)` directly), so the app shells ignore them. `GameSession` mirrors `IsoDirection` as `NudgeDirection` because CityUI does not depend on CityRender2D. The transitions MUST be platform-neutral so headless tests and the CLI can drive the flow.
@@ -480,7 +557,11 @@ The pending placement's anchor SHALL be clamped to the map's tile range `(0..<ma
 
 ### Requirement: Placement HUD
 
-CityUI on iOS SHALL render a `PlacementHUD` overlay whenever `GameSession.pendingPlacement` is non-nil. The HUD MUST display four iso-aligned arrow buttons (NE, SE, SW, NW), a central checkmark button, and a cancel button. Each arrow button MUST nudge the pending anchor along the matching direction (the `.nudgePlacement` transition) and MAY be disabled when that step would leave the map. The checkmark button MUST confirm (the `.confirmPlacement` transition) and is tinted by whether the placement is currently valid; confirming an invalid one shows why instead of placing. The cancel button MUST cancel (the `.cancelPlacement` transition). All buttons MUST have hit targets of at least 44 × 44 points to satisfy iOS touch-target guidelines. The arrows sit a fixed distance from the tile, along the rendered diamond's diagonals, so they stay large at any zoom.
+CityUI on iOS SHALL render a `PlacementHUD` overlay whenever `GameSession.pendingPlacement` is non-nil. The HUD MUST display four iso-aligned arrow buttons (NE, SE, SW, NW). On iPad it MUST also display a central checkmark button and a cancel button; on iPhone those two and the reason belong to the placement bar (`platform-shells` / Placement bar on iPhone). Each arrow button MUST nudge the pending anchor along the matching direction (the `.nudgePlacement` transition) and MAY be disabled when that step would leave the map. The checkmark button MUST confirm (the `.confirmPlacement` transition) and is tinted by whether the placement is currently valid; confirming an invalid one shows why instead of placing. The cancel button MUST cancel (the `.cancelPlacement` transition). All buttons MUST have hit targets of at least 44 × 44 points to satisfy iOS touch-target guidelines. The arrows sit a fixed distance from the tile, along the rendered diamond's diagonals, so they stay large at any zoom.
+
+Arrows, checkmark, cancel and reason MUST stay inside the safe area and clear of the top bar, the build rail or dock, the tool strip and a shown minimap. On iPhone the arrows MUST stay clear of the top bar, a shown portrait minimap and the placement bar, which in landscape holds them up only where it is under them. When the tile is too close to one of these, the buttons MUST move inward together, without overlapping each other. A tap within 12 points of an arrow, the checkmark or cancel button MUST NOT reach the map.
+
+After an arrow tap the buttons MUST stay where they are until 0.8 seconds after the last arrow tap, and while a finger is down on them, so that repeated taps in one spot nudge one tile each. A map tap, a pan, a zoom or a turn of the phone MUST move them to the tile at once.
 
 The HUD anchors to the screen position of the pending tile, derived by `IsoMath` projection of `pendingPlacement.anchor` through the current `Camera`. The HUD MUST track the anchor as the player nudges and MUST reposition on camera pan / zoom.
 
@@ -506,6 +587,16 @@ The HUD MUST NOT render on macOS; the Mac shell continues to commit placement on
 - **WHEN** the player taps the NE arrow on a visible PlacementHUD
 - **THEN** the view model nudges the session along `.ne` and the pending anchor moves by `(dx: 0, dy: -1)` on the next render
 
+#### Scenario: Placement buttons stay reachable at the screen's edge
+
+- **WHEN** the pending tile is at or beyond any edge or corner of an iPhone screen, in portrait or landscape
+- **THEN** all four arrows, and on iPad the checkmark and cancel, are on screen, clear of the top bar and the build controls, and apart from each other
+
+#### Scenario: Repeated taps on one arrow
+
+- **WHEN** the player taps the same spot on an arrow five times in quick succession
+- **THEN** the pending tile moves five tiles and no tap reaches the map
+
 ### Requirement: Tile context menu on long-press
 
 CityUI on iOS SHALL present a `TileContextMenu` whenever the controller receives a `.longPressTile(coord)` intent. The menu MUST list:
@@ -516,7 +607,7 @@ CityUI on iOS SHALL present a `TileContextMenu` whenever the controller receives
 
 A long-press MUST also select the tile for the inspector, and the inspector SHALL offer an Actions button that opens the same menu for the selected tile.
 
-Selecting a non-road Build entry MUST enter pending-placement mode at the long-pressed tile via `GameSession.beginPendingPlacement(kind:at:)`. Selecting the road Build entry MUST arm the road place tool via `selectedTool = .place(.road)` WITHOUT entering pending-placement mode (roads paint via drag). Selecting Demolish MUST immediately enqueue `.demolish` at the long-pressed tile. Selecting Cancel MUST be a no-op beyond dismissing the menu.
+Selecting a non-road Build entry MUST enter pending-placement mode at the long-pressed tile via `GameSession.beginPendingPlacement(kind:at:)`. Selecting the road Build entry MUST arm the road place tool via `selectedTool = .place(.road)` WITHOUT entering pending-placement mode (roads paint via drag). Selecting Demolish MUST demolish at the long-pressed tile as the demolish tool does (`platform-shells` / Demolish asks first). Selecting Cancel MUST be a no-op beyond dismissing the menu.
 
 The menu MUST NOT present on macOS; the Mac shell continues to use the palette + click model.
 
@@ -573,19 +664,38 @@ The menu MUST NOT present on macOS; the Mac shell continues to use the palette +
 - **WHEN** the menu's `.build(.road)` choice is applied via `GameSession.applyMenuChoice(.build(.road), at: TileCoordinate(x: 3, y: 4))`
 - **THEN** `selectedTool == .place(.road)` and `pendingPlacement == nil` (the player paints by tapping / dragging tiles)
 
-### Requirement: Tap is suppressed while a placement is pending
+### Requirement: A tap moves a pending placement
 
-While `GameSession.pendingPlacement` is non-nil, the controller's `handleTap(at:)` SHALL be a no-op. World taps MUST NOT change the pending anchor, MUST NOT commit placement, and MUST NOT change `selectedTool`. The player MUST use the PlacementHUD's arrows / checkmark / cancel to drive the pending state. This prevents the common "tap to dismiss the menu then accidentally move the ghost" failure mode.
+While `GameSession.pendingPlacement` is non-nil, `handleTap(at:)` SHALL move the pending anchor to the tapped tile and do nothing else: it MUST NOT commit the placement, change `selectedTool` or select the tile. A tap on the anchor itself changes nothing, and a tap off the map is ignored. A tap on a tile the world would reject still moves the ghost there, and the placement HUD shows why. Moving the ghost MUST NOT give placement or refusal haptics. Only the checkmark builds.
 
-#### Scenario: handleTap is suppressed while a placement is pending
+#### Scenario: Tapping another tile moves the ghost
 
 - **WHEN** `pendingPlacement?.anchor == (3, 4)` and the player taps tile `(7, 7)`
-- **THEN** `pendingPlacement?.anchor` remains `(3, 4)`, no command is enqueued, and `selectedTool` is unchanged
+- **THEN** `pendingPlacement?.anchor == (7, 7)`, no command is enqueued, and `selectedTool` is unchanged
+
+#### Scenario: Tapping the ghost builds nothing
+
+- **WHEN** `pendingPlacement?.anchor == (3, 4)` and the player taps tile `(3, 4)`
+- **THEN** the pending placement stays and no command is enqueued
+
+#### Scenario: Tapping a refused tile shows why
+
+- **WHEN** a house is pending and the player taps a road tile
+- **THEN** the ghost moves there and the placement HUD reads "Tile occupied"
 
 #### Scenario: ghostState reads from pendingPlacement when set
 
 - **WHEN** `pendingPlacement?.anchor == (3, 4)` and `pendingPlacement?.kind == .house`
 - **THEN** `ghostState()` returns a `GhostPreview` with `tile == TileCoordinate(x: 3, y: 4)` and `kind == .house` regardless of `hoveredTile`
+
+### Requirement: A tool change cancels a pending placement
+
+Changing or dropping the armed tool SHALL cancel the pending placement without enqueuing a command.
+
+#### Scenario: Changing the tool cancels the ghost
+
+- **WHEN** a house is pending and the player selects the road tool
+- **THEN** `pendingPlacement == nil`, no command is enqueued, and a drag lays road
 
 ### Requirement: First-run coach mark for touch placement
 
@@ -603,7 +713,7 @@ CityUI on iOS SHALL show a one-time coach mark "Long-press a tile to build" on f
 
 ### Requirement: Palette-armed buildings route through pending placement on iOS
 
-On iOS, when the player taps a world tile with a build tool armed via the `BuildPaletteView`, the tap SHALL enter pending-placement mode for that building kind at the tapped tile (matching the long-press → menu → pick flow), EXCEPT when the armed tool is `.place(.road)` or `.demolish`. Road and demolish MUST continue to commit immediately on tap / drag (paint behavior). A drag with a non-road building armed MUST NOT paint buildings, and a drag pans the camera in that case. On macOS, palette-armed taps MUST commit immediately on click for every kind, including non-road buildings.
+On iOS, when the player taps a world tile with a build tool armed via the `BuildPaletteView`, the tap SHALL enter pending-placement mode for that building kind at the tapped tile (matching the long-press → menu → pick flow), EXCEPT when the armed tool is `.place(.road)` or `.demolish`. Road and demolish MUST continue to commit immediately on tap / drag (paint behavior). A drag with a non-road building armed MUST NOT paint buildings, and a drag pans the camera in that case. While a placement is pending, a drag pans the camera whatever tool is armed, and pinch still zooms. On macOS, palette-armed taps MUST commit immediately on click for every kind, including non-road buildings.
 
 The rule is the session flag `GameSession.confirmsBuildingPlacement`, on by default on iOS and off on macOS, so both behaviours are testable on either platform.
 
@@ -619,9 +729,9 @@ The rule is the session flag `GameSession.confirmsBuildingPlacement`, on by defa
 
 #### Scenario: Camera pans unless a tool paints tile by tile
 
-- **WHEN** the armed tool is inspect, or a non-road building on iOS
+- **WHEN** the armed tool is inspect or a non-road building on iOS, or a placement is pending
 - **THEN** a one-finger drag pans the camera
-- **WHEN** the armed tool is road or demolish, or any place tool on macOS
+- **WHEN** no placement is pending and the armed tool is road or demolish, or any place tool on macOS
 - **THEN** the pan gesture is masked off so drag-to-paint reaches the scene
 
 #### Scenario: Palette-armed building tap commits on click on macOS
@@ -1208,6 +1318,8 @@ A tile whose ground is plain grass, beach or water, with no transition, SHALL ha
 
 The backdrop SHALL look the same as a sprite per tile, in every season and at night, under every overlay. Transition sprites, buildings and figures SHALL stay ordinary nodes. A tree or rock object over plain ground SHALL stand alone at the same z and column slot it has over a ground sprite. A terrain change SHALL update which tiles the backdrop draws, and a season change SHALL update its looks.
 
+Drawing a season's looks SHALL copy each sprite image back from the GPU only once. Once a town has shown for three seconds, the scene SHALL draw the next season whose look differs off the main thread, one season at a time. A season that arrives before its looks are ready SHALL be drawn at once.
+
 #### Scenario: Plain ground is one node
 
 - **WHEN** the scene shows grass, beach and sea with no transitions between them
@@ -1237,6 +1349,11 @@ The backdrop SHALL look the same as a sprite per tile, in every season and at ni
 
 - **WHEN** the season turns from summer to winter
 - **THEN** the backdrop draws the winter looks
+
+#### Scenario: The next season's ground is drawn ahead
+
+- **WHEN** a town has shown spring for three seconds and autumn then begins
+- **THEN** the backdrop shows the autumn looks, and the main thread copied no image for them
 
 ### Requirement: The ground backdrop follows pause and Reduce Motion
 
@@ -1357,3 +1474,35 @@ Each visible ship SHALL carry a wake emitter at its stern. The stern is opposite
 #### Scenario: Reduce Motion halves the wake
 - **WHEN** Reduce Motion is on and a ship moves
 - **THEN** its wake emitter has half the birth rate and half the speed it has with Reduce Motion off
+
+### Requirement: A house running short shows the short icon before it declines
+
+A player house with residents SHALL report a `.runningShort(good, intervals:, grace:)` building issue while one of the needs that binds it has been short for one or more consumption intervals. The good is the need with the highest count, ties in the order of the tier's needs; `intervals` is that count and `grace` the house's grace, and the issue is declining once the count has reached the grace. The renderer SHALL choose that good's "short" icon for the issue, so the warning shows from the first short interval, before any resident leaves, and stays through the decline. A house with no issue keeps the rule of the first short good in `Good` order, which covers needs that do not bind it.
+
+#### Scenario: A house in its grace reports the need nearest to decline
+- **WHEN** a player merchant house with residents has been short of tools for 2 consumption intervals and of bread for 1, with a grace of 3
+- **THEN** its building issue is `.runningShort(.tools, intervals: 2, grace: 3)`, not declining
+
+#### Scenario: A house past its grace says it is declining
+- **WHEN** the same house has been short of tools for 3 consumption intervals
+- **THEN** its building issue is `.runningShort(.tools, intervals: 3, grace: 3)`, declining
+
+#### Scenario: A running-short issue shows the good's short icon
+- **WHEN** a player house's issue is `.runningShort(.tools, intervals: 1, grace: 3)`
+- **THEN** its status icon is `status-tools-short`
+
+#### Scenario: A tie goes to the first need of the tier
+- **WHEN** a player merchant house has been short of bread and of tools for 1 interval each
+- **THEN** its building issue names bread
+
+#### Scenario: An empty house raises no warning
+- **WHEN** a player merchant house with no residents has a shortage count
+- **THEN** it has no building issue
+
+#### Scenario: A road problem comes before a shortage
+- **WHEN** a player house with no road beside it is also short of food
+- **THEN** its building issue is `.noRoad`
+
+#### Scenario: A need that does not bind raises no warning
+- **WHEN** a player merchant house is short of cloth before Weaving is researched
+- **THEN** it has no building issue

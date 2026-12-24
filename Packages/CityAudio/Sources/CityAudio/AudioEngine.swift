@@ -25,6 +25,8 @@ public final class AudioEngine: @unchecked Sendable {
     }
 
     private var muted: Bool = false
+    /// Each bus's volume as set, apart from mute and ducking.
+    private var levels: [AudioBus: Float] = [:]
     private var spatialEnabled: Bool
     /// The system stops the engine when the output hardware changes (#206).
     private var configurationObserver: NSObjectProtocol?
@@ -49,10 +51,14 @@ public final class AudioEngine: @unchecked Sendable {
         self.buses = buses
         self.spatialEnabled = spatialEnabled
         wireBuses()
+        // The engine posts from a queue of its own, which an engine call on the main thread may wait
+        // for. With a `queue`, the post would wait for the main thread in turn (#549).
         configurationObserver = NotificationCenter.default.addObserver(
-            forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
+            forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil
         ) { [weak self] _ in
-            self?.restartAfterConfigurationChange()
+            Task { @MainActor in
+                self?.restartAfterConfigurationChange()
+            }
         }
     }
 
@@ -64,7 +70,8 @@ public final class AudioEngine: @unchecked Sendable {
 
     /// Starts the engine again, as a new run, after the system stopped it for a hardware change,
     /// if it was meant to be running. Player nodes pick up where they were; the one-shot pool
-    /// starts its nodes again on the next cue.
+    /// starts its nodes again on the next cue. It runs some time after the change, so the game may
+    /// have stopped the engine since, or an earlier change may have restarted it.
     func restartAfterConfigurationChange() {
         guard started, !engine.isRunning else { return }
         started = false
@@ -117,8 +124,13 @@ public final class AudioEngine: @unchecked Sendable {
         get { muted }
         set {
             muted = newValue
-            applyMute()
+            applyVolumes()
         }
+    }
+
+    /// A factor on the music bus's volume, for ducking. It leaves the set volume alone.
+    var musicGain: Float = 1 {
+        didSet { apply(.music) }
     }
 
     /// Starts the underlying `AVAudioEngine` if not already running. Safe
@@ -136,8 +148,8 @@ public final class AudioEngine: @unchecked Sendable {
     /// remembered so unmuting restores it. (Phase 1: a future Settings model
     /// will carry the per-bus values; this method just applies them.)
     public func setVolume(_ volume: Float, on bus: AudioBus) {
-        let clamped = max(0.0, min(1.0, volume))
-        buses[bus]?.outputVolume = muted ? 0.0 : clamped
+        levels[bus] = max(0.0, min(1.0, volume))
+        apply(bus)
     }
 
     /// Engine teardown — called by tests, by app shells on backgrounding,
@@ -203,11 +215,23 @@ public final class AudioEngine: @unchecked Sendable {
                 environment = nil
             }
         }
+        apply(.loop)
     }
 
-    private func applyMute() {
-        for mixer in buses.values {
-            mixer.outputVolume = muted ? 0.0 : mixer.outputVolume
+    private func applyVolumes() {
+        AudioBus.allCases.forEach(apply)
+    }
+
+    private func apply(_ bus: AudioBus) {
+        let level = muted ? 0 : (levels[bus] ?? 1) * (bus == .music ? musicGain : 1)
+        // Spatial loop players connect to the environment node itself, past the loop mixer, so
+        // the loop volume goes on the node's output. The mixer feeds it too, so it stays at 1
+        // unless muted.
+        if bus == .loop, let environment {
+            buses[bus]?.outputVolume = muted ? 0 : 1
+            environment.volume = level
+        } else {
+            buses[bus]?.outputVolume = level
         }
     }
 }

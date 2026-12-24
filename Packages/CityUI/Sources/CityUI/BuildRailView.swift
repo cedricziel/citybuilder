@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Town, Gather and Craft, then Road and Demolish: a rail on the left edge
 /// in landscape, a dock along the bottom in portrait. Spec:
-/// `platform-shells` / Build categories, rail and drawers.
+/// `platform-shells` / Build categories, rail and drawers. The iPhone has its `ThumbBarView`.
 struct BuildRailView: View {
     let session: GameSession
     @Binding var rail: BuildRailModel
@@ -33,13 +33,13 @@ struct BuildRailView: View {
                 art: .building(.road),
                 hotkey: BuildRailModel.roadHotkey,
                 isOn: session.selectedTool == .place(.road)
-            ) { arm(.place(.road)) }
+            ) { rail.armPathTool(.place(.road), in: session) }
             item(
                 label: GameText.string("tool.demolish"),
                 art: .symbol("xmark", .red),
                 hotkey: BuildRailModel.demolishHotkey,
                 isOn: session.selectedTool == .demolish
-            ) { arm(.demolish) }
+            ) { rail.armPathTool(.demolish, in: session) }
         }
         .padding(4)
         .disabled(session.isGameOver)
@@ -47,11 +47,6 @@ struct BuildRailView: View {
         .frame(width: isVertical ? layout.railWidth : nil)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: HUDMetrics.cornerRadius, style: .continuous))
         .hudChromeTypeSize()
-    }
-
-    private func arm(_ tool: BuildTool) {
-        rail.close()
-        session.selectTool(tool)
     }
 
     @ViewBuilder
@@ -75,19 +70,16 @@ struct BuildRailView: View {
         isOn: Bool,
         action: @escaping () -> Void
     ) -> some View {
-        let showsLabel = !isVertical || layout.railShowsLabels
-        return Button(action: action) {
+        Button(action: action) {
             VStack(spacing: 2) {
                 artView(art).frame(height: 30)
-                if showsLabel {
-                    Text(label)
-                        .font(.system(size: 11, weight: .medium))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
+                Text(label)
+                    .font(.system(size: 11, weight: .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: isVertical ? .infinity : nil)
-            .frame(width: isVertical ? nil : (layout.isPhone ? 64 : 76), height: layout.focusableHeight(showsLabel ? 58 : 44))
+            .frame(width: isVertical ? nil : 76, height: layout.focusableHeight(58))
             .overlay(alignment: .topTrailing) {
                 if layout.showsHotkeys {
                     Text(String(hotkey).uppercased())
@@ -224,18 +216,10 @@ struct BuildDrawerView: View {
             .padding(.vertical, 6)
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity)
-            .background(isArmed ? Parchment.raised : Parchment.sunk, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .strokeBorder(isArmed ? Parchment.alert : Parchment.edge.opacity(0.25), lineWidth: isArmed ? 2 : 1)
-            }
+            .parchmentTile(isArmed: isArmed)
             .overlay(alignment: .topTrailing) {
                 if let good = Self.badge(for: kind) {
-                    GoodIcon(good: good, size: 14)
-                        .padding(3)
-                        .background(Parchment.raised, in: Circle())
-                        .overlay(Circle().strokeBorder(Parchment.edge, lineWidth: 1))
-                        .padding(3)
+                    GoodIcon(good: good, size: 14).modifier(TileBadgeDisc())
                 }
             }
             .opacity(locked ? 0.5 : 1)

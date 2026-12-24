@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-mvp-foundation. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Universal Apple platform support
 The product SHALL ship with native support for iPhone, iPad, and Mac from a single Xcode workspace. iPhone and iPad MUST share an iOS app target with adaptive layouts; Mac MUST be a native AppKit/SwiftUI target (not Mac Catalyst).
 
@@ -65,11 +67,15 @@ On Mac, the simulation SHALL run in a window that can be resized and entered/exi
 - **THEN** the HUD relayouts within one frame to fit the new bounds
 
 ### Requirement: iPhone "compact play" defaults
-On iPhone, the default UX SHALL bias toward short sessions: a new game starts zoomed out to 0.55 so the town center shows a third of the screen wide with open ground and the coast around it, tap-to-inspect with bottom sheets, hidden advanced controls behind a "More" menu. Every other device SHALL start at zoom 1.0. Full functionality MUST remain reachable.
+On iPhone, the default UX SHALL bias toward short sessions: a new game starts zoomed out to 0.55 so the town center shows a third of the screen wide with open ground and the coast around it, tap-to-inspect with bottom sheets, hidden advanced controls behind a "More" menu. While a folded orders entry has an offer waiting, More MUST carry the offer mark and say to VoiceOver that an offer waits. Every other device SHALL start at zoom 1.0. Full functionality MUST remain reachable.
 
 #### Scenario: iPhone short-session defaults
 - **WHEN** the app launches on iPhone
 - **THEN** the default camera zoom is lower than the iPad default and advanced controls are collapsed
+
+#### Scenario: The phone's More marks a waiting offer
+- **WHEN** an order offer waits and the orders entry is folded into More on a phone
+- **THEN** More shows the offer mark and VoiceOver says that an offer waits
 
 #### Scenario: A phone starts zoomed out
 - **WHEN** a new game starts on a phone
@@ -143,9 +149,56 @@ The platform Settings surface SHALL expose a music-volume slider, an SFX-volume 
 - **WHEN** the user opens Settings on any platform
 - **THEN** a "Credits & Licenses" row is visible and tappable
 
+### Requirement: Placement bar on iPhone
+
+While a building waits for confirmation on an iPhone, one placement bar SHALL replace the build rail or dock, the tool strip and, in landscape, the minimap. It SHALL show the building's picture, name, price and materials, then a cancel button and a confirm button. A material the island holds too little of SHALL read in red as "4 of 6". The bar SHALL lie along the bottom edge in portrait and 372 points wide in the bottom trailing corner in landscape, 8 points inside the safe area.
+
+While the site is refused, the reason SHALL sit on top of the bar and grow upwards, so the buttons never move, and the confirm button SHALL look disabled yet stay tappable. The bar replaces the rejection banner and the buttons beside the ghost. Both buttons MUST be at least 44 × 44 points with 8 points between them.
+
+For 0.35 seconds after the bar appears or leaves, the bottom edge MUST ignore taps. Where the confirm and cancel buttons were, and 12 points around them, taps MUST be swallowed for 1 second after the bar leaves, and a swallowed tap SHALL start that second again, so a second tap cannot arm Demolish or Road. The rest of the build controls work after 0.35 seconds, a new pending placement frees those places at once, and VoiceOver is not shielded. When the bar would cover the ghost or its arrows, the camera SHALL move so both stay visible, over 0.3 seconds, or at once with Reduce Motion. The bars SHALL slide and fade, or only fade with Reduce Motion.
+
+After the phone turns while a placement is pending, the camera MUST move so the ghost and its arrows lie below the top bar, inside the safe area and clear of the bar, wherever the ghost ended up. A pan by hand SHALL stay, even when it took the ghost off screen.
+
+VoiceOver SHALL read the building with its price and materials as one element with Place and Cancel actions, and SHALL announce the reason a site is refused. iPad, Mac and Apple TV keep their controls.
+
+#### Scenario: The buttons stay put when the reason appears
+
+- **WHEN** the bar is laid out with and without a refusal reason on a 375 × 667, 402 × 874, 874 × 402 or 667 × 375 screen
+- **THEN** cancel and confirm have the same frames, at least 44 × 44 points and 8 points apart, inside the safe area
+
+#### Scenario: Missing materials read as have of need
+
+- **WHEN** a warehouse waits on an island that holds no planks
+- **THEN** the bar reads "0 of 6" for the planks, marked short, and names the shortfall as its reason
+
+#### Scenario: Confirm on a refused site keeps the ghost
+
+- **WHEN** the player taps confirm on a site they cannot pay for
+- **THEN** the ghost stays, no command is enqueued and the refusal is given again
+
+#### Scenario: A second tap right after the swap does nothing
+
+- **WHEN** a button on the bar is tapped 0.34 seconds after it appeared
+- **THEN** nothing is placed or cancelled, and a tap 0.36 seconds after it appeared works
+
+#### Scenario: A second tap where confirm was is swallowed
+
+- **WHEN** the player taps confirm or cancel and taps the same place 0.45 or 0.7 seconds later
+- **THEN** no build tool is armed by it, while another build button tapped 0.4 seconds after the bar left works
+
+#### Scenario: The map moves a covered ghost above the bar
+
+- **WHEN** a pending ghost lies where the bar covers it
+- **THEN** the camera moves until the ghost and its arrows are clear of the bar
+
+#### Scenario: Turning the phone brings a ghost back from any edge
+
+- **WHEN** the phone turns, either way, and the pending ghost would lie past an edge of the new screen
+- **THEN** the camera moves until the ghost and its arrows are fully in the visible area, clear of the bar
+
 ### Requirement: Placement rejection feedback
 
-When a placement attempt is rejected, the HUD SHALL show a transient message that names the rejection reason in player language. The message MUST stay visible for 2.5 seconds, and a newer rejection MUST replace an older one. Shortfall messages MUST list each missing good and its quantity.
+When a placement attempt is rejected, the HUD SHALL show a transient message that names the rejection reason in player language, except where the iPhone's placement bar already shows it. The message MUST stay visible for 2.5 seconds, and a newer rejection MUST replace an older one. Shortfall messages MUST list each missing good and its quantity.
 
 #### Scenario: Material shortfall message names the missing goods
 
@@ -281,6 +334,18 @@ The New Game dialog SHALL let the player pick one of the five ages, default to M
 - **WHEN** the player selects Industrial and starts
 - **THEN** the committed world's age is Industrial
 
+### Requirement: Notices keep their width beside First steps
+
+On an iPhone in portrait, a banner SHALL show at its normal width under the First steps card or capsule. Where the open card and the banner don't both fit above the thumb bar, the banner SHALL take the card's place while it shows. It MUST NOT cover the thumb bar. VoiceOver SHALL announce a banner when it shows.
+
+#### Scenario: A notice goes under the open card
+- **WHEN** an order offer lapses with the card open and room for both
+- **THEN** the banner shows under the card at its normal width
+
+#### Scenario: A notice takes the card's place
+- **WHEN** a banner shows on a screen too short for both
+- **THEN** the card is hidden until the banner has gone
+
 ### Requirement: Age changes show a banner
 
 When the age advances, the game screen SHALL show a banner titled "The <Age> age begins" for 60 ticks.
@@ -404,6 +469,20 @@ In Sandbox mode with the Archipelago layout, the New Game dialog SHALL show a "R
 
 - **WHEN** the player picks Scenario mode with Single Island selected and then selects Island Rivalry
 - **THEN** the layout is Archipelago and the layout picker is disabled
+
+### Requirement: New Game keeps Start on screen
+
+On iOS, iPadOS and macOS, the New Game dialog SHALL keep Cancel and Start on screen at any height. While the form and the buttons fit, the buttons SHALL follow the form; otherwise the form SHALL scroll and the buttons SHALL stay at the bottom edge.
+
+#### Scenario: Short screen keeps the buttons at the bottom
+
+- **WHEN** the form is taller than the dialog, as on an iPhone SE
+- **THEN** Cancel and Start sit at the bottom edge and the form scrolls above them
+
+#### Scenario: Tall screen keeps the buttons below the form
+
+- **WHEN** the form and the buttons fit in the dialog
+- **THEN** the buttons sit directly below the last section
 
 ### Requirement: Standings panel
 
@@ -559,9 +638,47 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 - **WHEN** the player saves "unload 10 planks" for port B and commits a route from port A to port B
 - **THEN** the `CreateRoute` command's manifest for B is `[unloadUpTo(planks, 10)]`
 
+### Requirement: Top bar on iPad and Mac
+
+On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole: the row shows as many as fit beside it, in their usual order, More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. Only then SHALL the pill shrink. On an iPad the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol; on a Mac the pill closes up, the date keeps its words, the island name shortens, then the caption gives way. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
+
+#### Scenario: The orders entry stays on one line
+- **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
+- **THEN** the top bar is one row high and no wider than the screen
+
+#### Scenario: The Mac orders entry stays on one line
+- **WHEN** a Mac window 900, 1200 or 1440 points wide shows the orders entry, in German or English, with $999,800 and a long island name
+- **THEN** the top bar is one row high and no wider than the window
+
+#### Scenario: A narrow Mac window keeps the whole date
+- **WHEN** a Mac window 900, 1200 or 1440 points wide shows $1,000,287 and the orders entry, in German or English
+- **THEN** the date's words show whole, and the island name shortens if anything must
+
+#### Scenario: An iPad in portrait keeps season and year
+- **WHEN** an iPad 744 or 834 points wide shows the date, money, population and the island name, in German or English
+- **THEN** the pill shows all of them whole in one row, and More lists the menus that do not fit
+
+#### Scenario: Only as many menus fold as the width demands
+- **WHEN** an iPad in landscape has room for every menu beside the whole pill
+- **THEN** every menu has its own button and there is no More
+
+#### Scenario: A full pill keeps the population figure
+- **WHEN** an iPad mini in portrait has no room for the population's caption
+- **THEN** a symbol stands in for it and the figure shows whole at full size
+
 ### Requirement: Status pill and stocks tray
 
 The status pill SHALL show the date, money, population, the current island's name and the speed control. Tapping the island name SHALL open the island's stocks tray under the pill, and tapping it again SHALL close it. The tray MUST be closed when a session starts, and MUST stay empty on a rival's island.
+
+The HUD MUST NOT grow wider than the screen. Where the menus fold into More, More SHALL stay fully visible: the status pill gives way, the island name first, and money is never shortened. While the First steps capsule shows, the tray SHALL drop columns to fit beside it, and the capsule SHALL shorten to fit while the tray is open. Opening the tray SHALL collapse an expanded First steps card, and expanding the card SHALL close the tray.
+
+#### Scenario: Six-digit money leaves More on screen
+- **WHEN** the treasury holds $999,085 on a phone 375 points wide
+- **THEN** the status pill and More both fit on the screen
+
+#### Scenario: Tray beside the capsule
+- **WHEN** the player opens the tray on a phone while the First steps capsule shows
+- **THEN** the tray takes two columns and nothing leaves the screen
 
 #### Scenario: Island name toggles the stocks tray
 - **WHEN** the camera is on an island holding 12 wood and the player taps the island name
@@ -571,11 +688,15 @@ The status pill SHALL show the date, money, population, the current island's nam
 
 ### Requirement: Game speed
 
-The speed control SHALL offer 1×, 2× and 3× game speed next to the pause button. At speed n each firing of the session's 10 Hz timer MUST advance the world by n ticks. On the compact idiom a single button SHALL step through 1×, 2× and 3× and back to 1×. Choosing a speed, or stepping it, SHALL also resume a paused game. Speed is session state and MUST NOT be saved.
+The speed control SHALL offer 1×, 2× and 3× game speed next to the pause button. At speed n each firing of the session's 10 Hz timer MUST advance the world by n ticks, then take one world snapshot, after the last of them, and hand the HUD and the audio layer that snapshot and all n ticks' events. On the compact idiom a single button SHALL step through 1×, 2× and 3× and back to 1×. Choosing a speed, or stepping it, SHALL also resume a paused game. Speed is session state and MUST NOT be saved.
 
 #### Scenario: Double speed runs two ticks per timer firing
 - **WHEN** the speed is 2× and the session's timer fires once
 - **THEN** the world's tick count rises by 2
+
+#### Scenario: Triple speed takes one snapshot a firing
+- **WHEN** the speed is 3× and the session's timer fires once
+- **THEN** one snapshot of the third tick reaches the audio layer, followed by the three ticks' events
 
 #### Scenario: Compact speed button cycles
 - **WHEN** the compact speed button is tapped three times starting from 1×
@@ -584,6 +705,54 @@ The speed control SHALL offer 1×, 2× and 3× game speed next to the pause butt
 #### Scenario: Choosing a speed resumes
 - **WHEN** the game is paused and the player chooses 3×
 - **THEN** the speed is 3× and the game is no longer paused
+
+### Requirement: Performance reading
+
+On iOS, Settings SHALL offer a "Show performance" switch, off by default. While it is on, the HUD SHALL show the average and longest time between frames and the number of frames over 34 ms, all over the last 10 seconds, and the last tick's time. The reading MUST take no touches. It MUST NOT cut a number off: in a narrow column its lines wrap.
+
+#### Scenario: The reading covers the last ten seconds
+- **WHEN** a 500 ms frame was drawn more than 10 seconds ago and every frame since took 10 ms
+- **THEN** the longest frame reads 10 ms and no frame counts as over 34 ms
+
+#### Scenario: A narrow column wraps the reading
+- **WHEN** the reading stands beside an open First steps card on an iPhone SE
+- **THEN** its lines wrap and no number is cut off
+
+### Requirement: Test town
+
+In Debug and TestFlight builds on iOS, the performance tab of the title screen's Settings SHALL offer "Open test town", with a note that it opens a big town for a speed test and that nothing in it is saved. When the App Store can't say which kind of build this is, the button MUST stay hidden. It SHALL open a bundled archipelago town with at least 100 player buildings, rival towns and four years played, read through the same migration and integrity checks as a save. It SHALL open with the camera on the densest built part of the town, at a zoom that fills an iPhone screen with buildings, and without the First steps guide. The town MUST NOT be written to a save, campaign progress or cloud storage, and its pause menu MUST NOT offer Save Game. The bundled town SHALL be under 1 MB and written by a checked-in generator (`make test-town`) that writes the same file from the same code.
+
+#### Scenario: The test town is offered in Debug and TestFlight builds only
+- **WHEN** a release build's App Store environment is production, or can't be read
+- **THEN** no test town is offered, and it is offered in the sandbox environment
+
+#### Scenario: The test town is a big archipelago town
+- **WHEN** the bundled town is loaded
+- **THEN** it is an archipelago sandbox with at least 100 player buildings, rival towns and four years played, and the file is under 1 MB
+
+#### Scenario: The test town opens on its buildings
+- **WHEN** the test town is opened on an iPhone 17 or an iPhone SE
+- **THEN** at least half of the player's buildings are in view, clear of the top row and the build controls, and no First steps guide shows
+
+#### Scenario: Opening, playing and leaving the test town writes nothing
+- **WHEN** a player with two saved towns opens the test town, plays past a season change, sends the app to the background and quits to the title
+- **THEN** no save file is written or removed, and Continue and Your Towns are as they were
+
+### Requirement: A closed game stops ticking
+
+A session's tick timer SHALL stop when the game closes: when the player returns to the title, when another town replaces it, or when a game left from before ends. A closed session's world MUST NOT advance from the timer, even while something still refers to it. The timer MUST NOT keep a session alive, and SHALL stop itself when its session is released without closing. Pausing and moving to the background do not close a game.
+
+#### Scenario: A closed game's timer no longer fires
+- **WHEN** a session is ended and something still refers to it
+- **THEN** its timer is stopped and its world's tick count no longer rises
+
+#### Scenario: A replaced game is released and its timer stops
+- **WHEN** the player opens another town, then returns to the title
+- **THEN** each dropped session is released and its timer is stopped, while the town on screen keeps ticking
+
+#### Scenario: A game dropped without closing stops its timer
+- **WHEN** a session is released without being ended
+- **THEN** its timer stops at its next firing
 
 ### Requirement: Build categories, rail and drawers
 
@@ -615,7 +784,7 @@ The build controls SHALL offer three categories, Town, Gather and Craft, followe
 
 ### Requirement: Tool strip
 
-While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The placement rejection banner SHALL sit directly above the tool strip. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
+While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The placement rejection banner SHALL sit directly above the tool strip. On an iPhone the placement bar takes the strip's place while a building waits for confirmation. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
 
 #### Scenario: Tool strip chips without hover
 - **WHEN** the sawmill tool is armed, no tile is hovered, and the camera is on the starting island
@@ -627,7 +796,7 @@ While a build or demolish tool is armed, the HUD SHALL show a tool strip with th
 
 ### Requirement: Quit asks whether to save
 
-On the Mac, the pause menu's Quit SHALL ask whether to save first, offering Save and Quit, Quit Without Saving and Cancel. Save and Quit SHALL save and then quit; if the save fails the game MUST stay open and show the error. Quit Without Saving SHALL quit without saving. Cancel SHALL leave the game paused.
+On the Mac, the pause menu's Quit SHALL ask whether to save first, offering Save and Quit, Quit Without Saving and Cancel. Save and Quit SHALL save and then quit; if the save fails the game MUST stay open and say in plain words that it couldn't save and whether the town has an earlier save. Quit Without Saving SHALL quit without saving. Cancel SHALL leave the game paused.
 
 #### Scenario: Quit asks before terminating
 - **WHEN** the player chooses Quit in the pause menu
@@ -777,6 +946,7 @@ While the hint shows, the simulation SHALL be paused without opening the pause m
 
 - **WHEN** a session starts on a world whose treasury is below zero and whose game is not over
 - **THEN** the session shows the deficit hint and is paused
+- **AND** the status bar behind it shows the town's money, residents and island
 
 #### Scenario: Deficit hint shows once
 
@@ -903,7 +1073,7 @@ The game screen SHALL show a "First steps" guide while all of these hold: at lea
 
 A step SHALL count as met when the world meets it as it stands, so a loaded save shows the steps its world meets, and SHALL then stay met for the rest of the session. Buildings of other owners SHALL NOT count. Each step SHALL carry one line saying why it matters: farms feed residents, a house needs planks, residents pay tax, tax against upkeep decides the treasury, and the market turns surplus into cash; a line that names a gesture SHALL use the platform's verb: "Tap" on iPhone and iPad, "Click" on the Mac, "Select" on Apple TV.
 
-The guide SHALL show the tax, the upkeep and the net (tax minus upkeep) of one collection as they stand, and SHALL mark the net as negative when it is below zero. The guide SHALL NOT pause the simulation or take input focus, and SHALL offer a control that hides it for the rest of the session. On a screen narrower than 600 points or shorter than 500 points the guide SHALL collapse to one line with the count of met steps and the net, which expands when activated; assistive technologies SHALL hear the collapsed line as the count and the net in words, and SHALL be able to expand and collapse it.
+The guide SHALL show the tax, the upkeep and the net (tax minus upkeep) of one collection as they stand, and SHALL mark the net as negative when it is below zero. The guide SHALL NOT pause the simulation or take input focus, and SHALL offer a control that hides it for the rest of the session. On a screen narrower than 600 points or shorter than 500 points the guide SHALL collapse to one line with the count of met steps and the net, which expands when activated; assistive technologies SHALL hear the collapsed line as the count and the net in words, and SHALL be able to expand and collapse it. The expanded guide SHALL stay on screen, scrolling where it is taller than the room under the top bar, and where the minimap sits in the bottom corner the minimap SHALL step aside until the guide collapses.
 
 #### Scenario: Guide shows on a new game
 
@@ -979,6 +1149,16 @@ The guide SHALL show the tax, the upkeep and the net (tax minus upkeep) of one c
 
 - **WHEN** the game screen is 844 by 390 points
 - **THEN** the guide shows as its one-line form
+
+#### Scenario: Open guide scrolls on a short screen
+
+- **WHEN** the player expands the guide on a screen too short to hold it
+- **THEN** the guide ends at the bottom of the screen and every step can be scrolled into view
+
+#### Scenario: Minimap steps aside for the open guide
+
+- **WHEN** the minimap shows on an iPhone in landscape and the player expands the guide
+- **THEN** the minimap is hidden until the guide collapses, and the tool strip does not move
 
 ### Requirement: Tool strip warns while the guide shows
 
@@ -1106,11 +1286,15 @@ The inspector callout SHALL be 220 points wide on iPhone, iPad and Mac, and 520 
 
 ### Requirement: Inspector callout beside the building
 
-Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents and needs for a house, then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. The callout SHALL offer Demolish for the player's buildings, which enqueues a demolish command for the selected tile and clears the selection.
+Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. It MUST also stay clear of the open stocks tray and a session banner wherever a part of that area below, above or beside them holds it; where none does, as with tray and banner together on a short landscape phone, they draw over it. In a free area under 260 points tall the header scrolls with the details, so the footer stays on screen. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. On iOS and iPadOS, a map tap while a town center's market shows SHALL close Details and then select as any map tap does. A button in the callout that is off SHALL be drawn clearly lighter than one that works, its text still readable on the paper. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
+
+#### Scenario: A button that is off is faded
+- **WHEN** a town center holds none of a good its market buys, or the treasury can't pay for "Clear ruins" or "Commission art"
+- **THEN** the button is drawn lighter than it is while it works
 
 #### Scenario: Callout title and key lines
 - **WHEN** the player selects a peasant house with 2 of 4 residents
-- **THEN** the inspector title is "House", its tier is "Peasants", its residents fill is one half, and its key lines start with "Residents: 2/4" followed by a "Needs:" line
+- **THEN** the inspector title is "House", its tier is "Peasants", its residents fill is one half, its key lines start with "Residents: 2/4", it shows a food need chip and it has no "Needs:" line
 
 #### Scenario: Callout key lines for other buildings
 - **WHEN** the player selects a lumberjack hut
@@ -1132,11 +1316,127 @@ Selecting a building SHALL show the inspector as a callout next to it: 14 points
 - **WHEN** a 220 by 120 point callout is placed for a building at the top of the free area in the rail layout
 - **THEN** the callout's top edge sits on the free area's top edge
 
+#### Scenario: Callout clears the open stocks tray
+- **WHEN** the stocks tray is open and the player selects a building
+- **THEN** the callout does not overlap the tray
+
+#### Scenario: A map tap closes the town market
+- **WHEN** the town center's Details are open on an iPhone and the player taps the map
+- **THEN** Details are closed, the tapped tile is selected and no command is enqueued
+
 #### Scenario: Demolish from the callout
-- **WHEN** the player selects their house and taps Demolish in the callout
+- **WHEN** the player selects their house, taps Demolish in the callout and confirms
 - **THEN** a demolish command for the house's tile is enqueued and nothing is selected
 
 #### Scenario: Callout names the next tier's needs
 
 - **WHEN** the player selects a citizens' house in a Northern European town, then a peasants' house, then a merchants' house
 - **THEN** the first two have the key lines "Next: Merchants need bread, tools, beer" and "Next: Citizens need planks", and the merchants' house has no "Next:" line
+
+### Requirement: The inspector warns of a house about to decline
+
+For a house with a `.runningShort(good, intervals:, grace:)` issue, the inspector's "Problem:" line SHALL read "Short of <good>: residents will leave" during the grace and "Short of <good>: residents are leaving" once the intervals have reached the grace. The text MUST NOT carry a count, so the building-problem banner names it once, not at every interval. Details SHALL list a "Short of <good>:" line with the intervals the need has been short out of the house's grace, never more than the grace.
+
+#### Scenario: Problem text names the coming decline
+- **WHEN** the inspector describes `.runningShort(.tools, intervals: 1, grace: 3)` and `.runningShort(.tools, intervals: 3, grace: 3)`
+- **THEN** they read "Short of tools: residents will leave" and "Short of tools: residents are leaving"
+
+#### Scenario: Details never counts past the grace
+- **WHEN** the player selects a merchant house short of tools for 5 intervals with a grace of 3
+- **THEN** its bullets contain "Short of tools: 3 of 3 intervals"
+
+#### Scenario: Details counts the intervals
+- **WHEN** the player selects a merchant house short of tools for 2 of its 3 intervals
+- **THEN** its bullets contain "Short of tools: 2 of 3 intervals"
+
+### Requirement: Demolish asks first
+
+Demolishing one of the player's standing buildings other than a road SHALL ask for a confirmation before any command is enqueued: the demolish tool's tap or click, the tile menu's Demolish, the inspector callout's Demolish and the Apple TV remote's select all go through it. The confirmation SHALL be titled "Demolish <building>?" and say "You get <refund> back.", or "You get nothing back." when the refund is $0, with a destructive Demolish button and Cancel. Confirming SHALL enqueue the demolish command for the tile; cancelling SHALL enqueue nothing. A tap on a road, ruins or a burning building SHALL demolish it at once, without a confirmation. Dragging the demolish tool SHALL demolish only what needs no confirmation, except that on iPhone a drag MUST NOT remove a road before the player confirms: the road tiles it crosses are outlined as a threatened area, and when the finger lifts one confirmation titled "Demolish <count> road tiles?" ("Demolish Road?" for one tile) names the refund for the whole stretch. Confirming SHALL enqueue a demolish command for each tile. A drag that a second finger or the system takes away SHALL drop the marks and ask nothing. Ruins and burning buildings under a drag go at once on every platform. While the confirmation is open on Apple TV, the remote SHALL belong to it, and SHALL return to the map when it closes.
+
+On iPad, Mac and Apple TV the confirmation SHALL be a system dialog. On iPhone it SHALL be a card that takes the place of the tool strip and the thumb bar, 372 points wide at the bottom right in landscape, with Cancel and Demolish side by side, or stacked where they do not fit. The map MUST NOT be dimmed, and it SHALL pan so that the card covers none of the marked tiles; a stretch taller than the free screen keeps the tile marked last in view. Until the question is answered no other control or map input SHALL act, and VoiceOver SHALL move to the question when it opens. Its text SHALL follow Dynamic Type without a cap, scrolling where it does not fit.
+
+#### Scenario: Demolishing a standing building asks first
+
+- **WHEN** the player taps their sawmill with the demolish tool
+- **THEN** no command is enqueued and the confirmation reads "Demolish Sawmill?" and "You get $60 back."
+
+#### Scenario: The iPhone asks where the thumb bar was
+
+- **WHEN** a demolish needs a confirmation on an iPhone, or on an iPad
+- **THEN** the iPhone shows the card in place of the thumb bar, and the iPad shows the dialog
+
+#### Scenario: The marked tiles stay clear of the question
+
+- **WHEN** an iPhone player drags the demolish tool over road tiles that the card would cover, in portrait or landscape
+- **THEN** the map pans until every marked tile shows outside the card
+
+#### Scenario: Confirming demolishes, cancelling keeps the building
+
+- **WHEN** the player confirms the sawmill's demolish confirmation, or cancels it
+- **THEN** confirming enqueues a demolish command for the sawmill's tile, and cancelling enqueues nothing and closes the confirmation
+
+#### Scenario: Roads, ruins and burning buildings go at once
+
+- **WHEN** the player taps a road, ruins or a burning building with the demolish tool
+- **THEN** a demolish command for the tile is enqueued without a confirmation
+
+#### Scenario: Dragging the demolish tool skips standing buildings
+
+- **WHEN** on the Mac, iPad or Apple TV the player drags the demolish tool over a road and a sawmill
+- **THEN** a demolish command is enqueued for the road only and no confirmation opens
+
+#### Scenario: Dragging over roads on iPhone asks once for the stretch
+
+- **WHEN** on iPhone the player drags the demolish tool over three road tiles and lifts
+- **THEN** no command is enqueued and one confirmation reads "Demolish 3 road tiles?" with their refund
+
+#### Scenario: Confirming the stretch demolishes it, cancelling keeps every road
+
+- **WHEN** the player confirms the stretch's confirmation, or cancels it
+- **THEN** confirming enqueues a demolish command for each of its tiles, and cancelling enqueues nothing
+
+#### Scenario: The stretch is outlined until it is answered
+
+- **WHEN** a demolish drag on iPhone has crossed road tiles
+- **THEN** they are outlined while the finger drags and while the confirmation is open, and no longer once it is answered
+
+#### Scenario: The remote moves to the demolish confirmation
+
+- **WHEN** on Apple TV the player selects their sawmill with the demolish tool armed, and then the confirmation closes
+- **THEN** the remote leaves the map while the confirmation is open and returns to the map once it closes
+
+### Requirement: Parchment panels
+
+The inspector callout and its pointer, the build drawer, the Statistics sheet and the history and age banners SHALL share one parchment surface: paper #EDDDB3, a 2-point edge #6B4A29 and ink #3D2914, with panel titles in the system serif design. Parchment panels SHALL draw in the light appearance whatever the system appearance, so their text keeps its contrast on the paper. The build rail, the status pill, the HUD buttons and the minimap SHALL stay on glass.
+
+#### Scenario: Shared parchment colours
+- **WHEN** the parchment style is read
+- **THEN** its paper is #EDDDB3, its edge #6B4A29 and its ink #3D2914
+
+#### Scenario: Parchment in dark mode
+- **WHEN** the system appearance is dark and the inspector callout shows
+- **THEN** the callout draws on the same paper with dark ink
+
+### Requirement: Callout shows goods as icons
+
+The inspector callout's header SHALL show the building's picture beside its name. A house's needs SHALL show as one chip per need of its tier, in the tier's order, each with the good's icon and name, and a need the house lacks SHALL be marked short; the chips take the place of the "Needs:" key line. A producer SHALL show its recipe as its inputs' icons, an arrow, and its outputs' icons, each with the amount per cycle. A building's problem SHALL show as an alert with a warning symbol. VoiceOver SHALL read each chip as the good's name followed by "met" or "short".
+
+#### Scenario: Need chips for a house
+- **WHEN** the player selects a citizens' house in a Northern European town that has food but no planks
+- **THEN** the inspector's need chips are food met and planks short, in that order
+
+#### Scenario: Recipe for a bakery
+- **WHEN** the player selects a bakery
+- **THEN** the inspector's recipe takes flour and makes bread, in the amounts the production catalog gives
+
+#### Scenario: No recipe for a house
+- **WHEN** the player selects a house
+- **THEN** the inspector has no recipe
+
+### Requirement: Drawer tiles show what they make
+
+A build drawer tile for a building with a production recipe SHALL show the icon of the recipe's first output in its top-trailing corner. A building with no recipe, such as a house, a road or a forester, SHALL show no badge.
+
+#### Scenario: Output badge on drawer tiles
+- **WHEN** the Gather drawer shows a lumberjack hut and a forester
+- **THEN** the lumberjack hut's tile shows wood and the forester's tile shows no badge

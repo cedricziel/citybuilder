@@ -3,10 +3,6 @@ import CoreGraphics
 import Foundation
 import SpriteKit
 
-#if canImport(SwiftUI)
-import SwiftUI
-#endif
-
 /// Snapshot-driven SpriteKit scene. Holds no simulation state — every
 /// frame it asks its `dataSource` for the current snapshot and reconciles
 /// the scene tree against it (`reconcileSprites`).
@@ -53,6 +49,11 @@ public final class IsoWorldScene: SKScene {
     /// The backdrop's animation clock: it advances only while motion runs.
     var groundClock: TimeInterval = 0
     var groundClockSeen: TimeInterval?
+    /// The backdrop's look strips; tests give a scene its own.
+    var lookStrips = GroundLookStrips.shared
+    /// Since when the looks on screen have shown, and the season whose successor was asked for.
+    var groundLooksSettling: TimeInterval?
+    var groundLooksPreparedAfter: Season?
     var shownTiles: VisibleTiles?
     /// Tiles whose terrain sprite the next reconcile works out again: their object changed, or a
     /// season change dropped their node.
@@ -89,6 +90,8 @@ public final class IsoWorldScene: SKScene {
     /// Whether the Inspect tool is the armed one. Only then does a tap on a status icon select its
     /// building; under Demolish or a place tool the tap goes to the tile underneath.
     public var inspectingProvider: (() -> Bool)?
+    /// Whether the Demolish tool is the armed one, so a tap on a roof over empty ground demolishes.
+    public var demolishingProvider: (() -> Bool)?
     /// Range rings and highlights, keyed by the source they show.
     let signatureRingLayer = SKNode()
     var signatureRingSource: SignatureRingSource?
@@ -173,9 +176,14 @@ public final class IsoWorldScene: SKScene {
         }
     }
 
-    /// Last tile reported by a drag movement so we don't spam dragTile
-    /// intents for the same tile while the finger / pointer moves within it.
-    var lastDragTile: TileCoordinate?
+    /// Where the drag under way last reported the pointer; nil while nothing drags.
+    var lastDragPoint: CGPoint?
+    #if canImport(AppKit) && !canImport(UIKit)
+    /// Where the mouse button went down, until a drag from there has started.
+    var mouseDownPoint: CGPoint?
+    #endif
+    /// The finger that may still tap or drag; nil once a second finger or a cancel voids it.
+    var touchStroke: TouchStroke?
 
     /// Camera-driven listener push for the audio layer's spatial graph.
     /// Per spec `rendering-2_5d` "Camera listener callback" — called at
@@ -200,6 +208,8 @@ public final class IsoWorldScene: SKScene {
         camera = cameraNode
         installNightOverlay()
         #if os(iOS)
+        // Without it a second finger never reaches the scene, and the first one still taps.
+        view.isMultipleTouchEnabled = true
         installLongPressRecognizer(on: view)
         #elseif canImport(AppKit)
         // mouseMoved only fires when the host window allows it; opt in here
@@ -216,26 +226,46 @@ public final class IsoWorldScene: SKScene {
     }
 
     #if os(iOS)
-    override public func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
-        guard let touch = touches.first else { return }
-        handlePointerReleased(at: touch.location(in: self))
+    override public func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let view else { return }
+        let isOnlyTouch = (event?.touches(for: view)?.count ?? touches.count) == 1
+        for touch in touches {
+            touchBegan(ObjectIdentifier(touch), at: touch.location(in: self), inView: touch.location(in: view), isOnlyTouch: isOnlyTouch)
+        }
     }
 
     override public func touchesMoved(_ touches: Set<UITouch>, with _: UIEvent?) {
-        guard let touch = touches.first else { return }
-        handlePointerMoved(to: touch.location(in: self))
+        for touch in touches {
+            touchMoved(ObjectIdentifier(touch), at: touch.location(in: self), inView: touch.location(in: view))
+        }
     }
 
-    override public func touchesCancelled(_: Set<UITouch>, with _: UIEvent?) {
-        lastDragTile = nil
+    override public func touchesEnded(_ touches: Set<UITouch>, with _: UIEvent?) {
+        for touch in touches {
+            touchEnded(ObjectIdentifier(touch), at: touch.location(in: self), inView: touch.location(in: view))
+        }
+    }
+
+    override public func touchesCancelled(_ touches: Set<UITouch>, with _: UIEvent?) {
+        for touch in touches {
+            touchCancelled(ObjectIdentifier(touch))
+        }
     }
 
     #elseif canImport(AppKit)
+    override public func mouseDown(with event: NSEvent) {
+        mouseDownPoint = event.location(in: self)
+    }
+
     override public func mouseUp(with event: NSEvent) {
+        mouseDownPoint = nil
         handlePointerReleased(at: event.location(in: self))
     }
 
     override public func mouseDragged(with event: NSEvent) {
+        // A fast drag first reports away from where the button went down.
+        if let mouseDownPoint { handlePointerMoved(to: mouseDownPoint) }
+        mouseDownPoint = nil
         handlePointerMoved(to: event.location(in: self))
     }
 
@@ -262,6 +292,7 @@ public final class IsoWorldScene: SKScene {
         updateTreeSway(zoom: snapshot.camera.zoom, now: currentTime)
         updateBuildingMotion(now: currentTime)
         updateGroundMotion(now: currentTime)
+        prepareNextGroundLooks(now: currentTime)
         reconcileCarriers(with: snapshot, now: currentTime)
         reconcileRoutes(with: snapshot)
         reconcileShips(with: snapshot)
@@ -352,13 +383,18 @@ public final class IsoWorldScene: SKScene {
         shownBuildingInputs = nil
     }
 
-    /// Brings the terrain caches in line with the snapshot. Returns true when the grid changed, so
-    /// any tile may look different; tiles whose object alone changed join `staleTerrain`.
+    /// Brings the terrain caches and the ground backdrop in line with the snapshot. Returns true when
+    /// the grid changed, so any tile may look different; tiles whose object alone changed join
+    /// `staleTerrain`.
     func refreshTerrainMaps(for snapshot: WorldSnapshot) -> Bool {
         let (width, height, grid) = (snapshot.mapWidth, snapshot.mapHeight, snapshot.terrainGrid)
         var gridChanged = false
-        if transitionMap?.matches(width: width, height: height, grid: grid) != true {
-            transitionMap = TerrainTransitionMap(width: width, height: height, grid: grid)
+        // Transitions and backdrop follow blend classes alone, which trees leave as they are.
+        if transitionMap?.adopt(width: width, height: height, grid: grid) != true {
+            let transitions = TerrainTransitionMap(width: width, height: height, grid: grid)
+            transitionMap = transitions
+            showGroundBackdrop(GroundBackdropMap(width: width, height: height, grid: grid, transitions: transitions))
+            spriteReconcileCounts.groundRebuilds += 1
             gridChanged = true
         }
         if objectMap?.matches(width: width, height: height, grid: grid) == true {
@@ -399,89 +435,4 @@ public final class IsoWorldScene: SKScene {
 @MainActor
 public protocol IsoWorldDataSource: AnyObject {
     func currentSnapshot() -> WorldSnapshot?
-}
-
-#if canImport(SwiftUI)
-/// SwiftUI host for the snapshot-driven iso scene. App shells construct
-/// this with a closure that yields the current snapshot.
-@MainActor
-public struct IsoWorldView: View {
-    @State private var scene: IsoWorldScene
-
-    public init(
-        snapshotProvider: @escaping @MainActor @Sendable () -> WorldSnapshot?,
-        intentSink: (@MainActor @Sendable (Intent) -> Void)? = nil,
-        ghostProvider: (@MainActor @Sendable () -> IsoWorldScene.GhostState?)? = nil,
-        selectionProvider: (@MainActor @Sendable () -> TileCoordinate?)? = nil,
-        inspectingProvider: (@MainActor @Sendable () -> Bool)? = nil,
-        areaOfEffectProvider: (@MainActor @Sendable () -> AreaOfEffect?)? = nil,
-        routeOverlayProvider: (@MainActor @Sendable () -> IsoWorldScene.RouteOverlay?)? = nil,
-        cameraListener: (@MainActor @Sendable (TileCoordinate) -> Void)? = nil,
-        showsStats: Bool = false
-    ) {
-        debugOptions = showsStats ? [.showsFPS, .showsNodeCount, .showsDrawCount] : []
-        let prepared = IsoWorldScene()
-        prepared.size = CGSize(width: 1024, height: 768)
-        prepared.scaleMode = .resizeFill
-        let bridge = SnapshotProviderBridge(provider: snapshotProvider)
-        prepared.dataSource = bridge
-        if let intentSink {
-            prepared.intentSink = { intent in
-                Task { @MainActor in intentSink(intent) }
-            }
-        }
-        if let ghostProvider {
-            prepared.ghostProvider = { ghostProvider() }
-        }
-        if let selectionProvider {
-            prepared.selectionProvider = { selectionProvider() }
-        }
-        if let inspectingProvider {
-            prepared.inspectingProvider = { inspectingProvider() }
-        }
-        if let areaOfEffectProvider {
-            prepared.areaOfEffectProvider = { areaOfEffectProvider() }
-        }
-        if let routeOverlayProvider {
-            prepared.routeOverlayProvider = { routeOverlayProvider() }
-        }
-        if let cameraListener {
-            prepared.cameraListener = { tile in cameraListener(tile) }
-        }
-        // Retain the bridge by parking it on the scene.
-        prepared.userData = ["__snapshotBridge": bridge]
-        _scene = State(initialValue: prepared)
-    }
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private let debugOptions: SpriteView.DebugOptions
-
-    public var body: some View {
-        SpriteView(scene: scene, debugOptions: debugOptions)
-            .ignoresSafeArea()
-            .onChange(of: reduceMotion, initial: true) { _, isOn in
-                scene.reduceMotion = isOn
-            }
-    }
-}
-
-@MainActor
-private final class SnapshotProviderBridge: NSObject, IsoWorldDataSource {
-    let provider: @MainActor @Sendable () -> WorldSnapshot?
-    init(provider: @escaping @MainActor @Sendable () -> WorldSnapshot?) {
-        self.provider = provider
-    }
-
-    func currentSnapshot() -> WorldSnapshot? {
-        provider()
-    }
-}
-#endif
-
-extension IsoWorldScene {
-    /// The named texture, or the placeholder with the miss reported to `missLog`.
-    func textureOrPlaceholder(named name: String) -> SKTexture {
-        SpriteAtlas.textureOrPlaceholder(named: name, log: missLog)
-    }
 }

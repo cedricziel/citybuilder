@@ -18,6 +18,16 @@ public enum NudgeDirection: Hashable, Sendable, CaseIterable {
         case .nw: (dx: -1, dy: 0)
         }
     }
+
+    /// What VoiceOver calls this direction's arrow.
+    var spokenLabel: String {
+        switch self {
+        case .ne: GameText.string("a11y.move.northEast")
+        case .se: GameText.string("a11y.move.southEast")
+        case .sw: GameText.string("a11y.move.southWest")
+        case .nw: GameText.string("a11y.move.northWest")
+        }
+    }
 }
 
 /// A building the player is still positioning. Session-local: it is
@@ -46,10 +56,11 @@ extension GameSession {
 
 public extension GameSession {
     /// A drag pans the camera unless the armed tool paints tile by tile.
-    /// A building that waits for confirmation does not paint, so the
-    /// player can still move the view while positioning it.
+    /// Nothing paints while a placement is pending, whatever is armed, so
+    /// the player can still move the view while positioning it.
     var allowsCameraPan: Bool {
-        switch selectedTool {
+        if pendingPlacement != nil { return true }
+        return switch selectedTool {
         case .inspect: true
         case let .place(kind): needsConfirmation(kind)
         case .demolish: false
@@ -73,6 +84,39 @@ public extension GameSession {
         }
     }
 
+    /// Whether a building waits with its bar up, rather than the tray over it.
+    var showsPendingBar: Bool {
+        pendingPlacement != nil && !isChoosingBuilding
+    }
+
+    /// The bar's picture: the tray takes the bar's place, and the ghost stays.
+    internal func chooseBuilding() {
+        guard pendingPlacement != nil else { return }
+        isChoosingBuilding = true
+        noteBarSwap(wasUp: true)
+    }
+
+    /// Back to the bar, with the ghost as it was.
+    internal func keepPendingBuilding() {
+        guard isChoosingBuilding else { return }
+        isChoosingBuilding = false
+        noteBarSwap(wasUp: false)
+        hud.swapShieldsScreen = true
+    }
+
+    /// Arms `kind` and puts its ghost where the waiting one stood.
+    internal func changePendingBuilding(to kind: BuildingKind) {
+        guard let pending = pendingPlacement, !isGameOver else { return }
+        let screen = hud.placementScreen
+        // Arming a tool drops the ghost, so it is set first. Arming the armed one would disarm it.
+        if selectedTool != .place(kind) { selectTool(.place(kind)) }
+        pendingPlacement = PendingPlacement(kind: kind, anchor: pending.anchor, origin: pending.origin)
+        keepPendingBuilding()
+        // Still the same screen: a turn while choosing must still be noticed.
+        hud.placementScreen = screen
+        hud.swapShieldsScreen = true
+    }
+
     func beginPendingPlacement(kind: BuildingKind, at tile: TileCoordinate) {
         guard !isGameOver else { return }
         pendingPlacement = PendingPlacement(kind: kind, anchor: tile, origin: tile)
@@ -81,12 +125,16 @@ public extension GameSession {
     /// Moves the anchor one tile along `direction`; a step off the map
     /// does nothing.
     func nudgePendingPlacement(_ direction: NudgeDirection) {
-        guard var pending = pendingPlacement else { return }
+        guard let anchor = pendingPlacement?.anchor else { return }
         let offset = direction.tileOffset
-        let next = TileCoordinate(x: pending.anchor.x + offset.dx, y: pending.anchor.y + offset.dy)
-        guard world.contains(next) else { return }
-        pending.anchor = next
-        pendingPlacement = pending
+        movePendingPlacement(to: TileCoordinate(x: anchor.x + offset.dx, y: anchor.y + offset.dy))
+    }
+
+    /// Moves the ghost to `tile` without building; a tile off the map does
+    /// nothing. A refused tile keeps the ghost, and the HUD says why.
+    internal func movePendingPlacement(to tile: TileCoordinate) {
+        guard world.contains(tile) else { return }
+        pendingPlacement?.anchor = tile
     }
 
     /// Enqueues the placement and clears the pending state. A placement
@@ -94,7 +142,7 @@ public extension GameSession {
     /// so the player can nudge it somewhere valid.
     func confirmPendingPlacement() {
         guard let pending = pendingPlacement, !refusesPlacement(pending.kind, at: pending.anchor) else { return }
-        enqueue(.place(pending.kind, at: pending.anchor))
+        enqueuePlacement(pending.kind, at: pending.anchor)
         pendingPlacement = nil
     }
 

@@ -23,8 +23,8 @@ extension CityRootView {
     /// with nothing open, pauses. Sheets take their own Esc.
     @MainActor
     static func stepBack(session: GameSession, state: inout StepBackState) {
-        if session.deficitHint != nil {
-            session.dismissDeficitHint()
+        if session.holdsForCard {
+            session.dismissHeldCard()
         } else if state.overviewOpen {
             state.overviewOpen = false
         } else if session.pendingPlacement != nil {
@@ -51,10 +51,10 @@ extension CityRootView {
     /// flag to `StepBackState` and maps it here.
     var stepBackState: Binding<StepBackState> {
         Binding(
-            get: { StepBackState(rail: buildRail, inspectorExpanded: inspectorExpanded) },
+            get: { StepBackState(rail: session.buildRail, inspectorExpanded: session.inspectorExpanded) },
             set: {
-                buildRail = $0.rail
-                inspectorExpanded = $0.inspectorExpanded
+                session.buildRail = $0.rail
+                session.inspectorExpanded = $0.inspectorExpanded
             }
         )
     }

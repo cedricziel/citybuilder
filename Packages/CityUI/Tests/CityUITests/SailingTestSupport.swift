@@ -1,0 +1,44 @@
+import Testing
+@testable import CityCore
+@testable import CityUI
+
+/// `PortTown` as an island game: hops grow on the colony only.
+extension PortTown {
+    static func islandGame(homePort: Bool = true, colonyPort: Bool = true) -> PortTown {
+        let town = PortTown(homePort: homePort, colonyPort: colonyPort)
+        let colony = town.session.world.tileToIslandMap()[TileCoordinate(x: 3, y: colonyPortSpot.y)]
+        town.session.world.islandGame = IslandGame(colonyIslandID: colony)
+        for index in town.session.world.islands.indices {
+            let isColony = town.session.world.islands[index].id == colony
+            town.session.world.islands[index].climate = isColony ? .temperate : .tropical
+        }
+        return town
+    }
+
+    var colonyIsland: IslandID {
+        session.world.colonyIslandID ?? 0
+    }
+
+    var homeIsland: IslandID {
+        session.world.homeIslandID(in: session.world.tileToIslandMap()) ?? 0
+    }
+
+    /// Puts an operational building straight into the world.
+    @discardableResult
+    func inject(_ kind: BuildingKind, at anchor: TileCoordinate) -> EntityID {
+        let id = EntityID(raw: session.world.nextEntityRaw)
+        session.world.nextEntityRaw &+= 1
+        session.world.buildings[id] = Building(id: id, kind: kind, anchor: anchor, state: .operational, owner: .player)
+        for tile in BuildingCatalog.spec(for: kind).footprint.tiles(anchor: anchor) {
+            session.world.occupiedTiles[tile] = id
+        }
+        session.world.stockpiles[id] = World.newStockpile(for: kind)
+        return id
+    }
+
+    func step(_ ticks: Int = 5) {
+        for _ in 0 ..< ticks {
+            session.step()
+        }
+    }
+}

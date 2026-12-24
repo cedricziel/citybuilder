@@ -183,6 +183,7 @@ enum Fixtures {
             "houseStockConsumptions": "2", "houseStockMinimum": "2"
         ],
         "Vehicle": ["id": "barrow", "age": "antiquity", "capacity": "3"],
+        "IslandStart": ["id": "kit", "colonyStock": "{ wood: 4 }"],
         "Order": [
             "id": "crown-wood", "issuer": "crown", "good": "wood", "title": "Wood", "text": "Wood for the winter.",
             "seasons": "2", "size": "80", "min": "10", "max": "50", "reward": "120"
@@ -209,7 +210,7 @@ enum Fixtures {
             "category": "gather", "materials": "{ wood: 1 }", "recipe": "{ outputs: { wood: 1 }, cycleTicks: 10 }",
             "unlockedBy": "seafaring", "obsoletedBy": "cultivation", "culture": "northern-european",
             "placement": "{ terrain: { type: beach, minTiles: 1 } }", "effect": "code",
-            "crop": "true", "accepts": "[wood]", "fuel": "{ good: wood, amount: 1, everyTicks: 50 }",
+            "climate": "temperate", "crop": "true", "accepts": "[wood]", "fuel": "{ good: wood, amount: 1, everyTicks: 50 }",
             "hub": "{ radius: 4, housesPerPorter: 2, maxPorters: 3, basketUnits: 5, reserveConsumptions: 1 }"
         ],
         "Culture": ["tiers": "{ peasants: P, citizens: C, merchants: M }"],
@@ -217,7 +218,7 @@ enum Fixtures {
             "name": "Salting", "prerequisites": "[scholarship]", "era": "medieval",
             "eraGate": "{ tier: citizens, residents: 1 }"
         ],
-        "Age": ["name": "Bronze", "orderEvery": "3"],
+        "Age": ["name": "Bronze", "orderEvery": "3", "luxuryImport": "{ limit: 3, price: 200 }"],
         "Tier": ["declineGrace": "3"],
         "Order": ["minAge": "medieval", "favour": "3", "penalty": "1"],
         "Event": ["minAge": "medieval", "enabled": "false", "firstYear": "4"],

@@ -37,6 +37,7 @@ items:
   - kind: Building
     id: vineyard
     <<: *garden
+    climate: tropical
     culture: mediterranean
     recipe: { outputs: { grapes: 1 }, cycleTicks: 40 }
 

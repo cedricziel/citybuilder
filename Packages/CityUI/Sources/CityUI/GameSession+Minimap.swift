@@ -10,6 +10,7 @@ public struct CameraGlide: Equatable, Sendable {
 
     let fromX, fromY, toX, toY: Double
     let start: TimeInterval
+    var length = CameraGlide.duration
 
     /// The camera center at `now`.
     func position(at now: TimeInterval) -> (x: Double, y: Double) {
@@ -18,7 +19,7 @@ public struct CameraGlide: Equatable, Sendable {
     }
 
     func progress(at now: TimeInterval) -> Double {
-        min(max((now - start) / Self.duration, 0), 1)
+        min(max((now - start) / length, 0), 1)
     }
 }
 
@@ -33,20 +34,20 @@ public extension GameSession {
         centerCamera(onX: x, y: y, animated: animated)
     }
 
-    func centerCamera(onX x: Double, y: Double, animated: Bool) {
+    func centerCamera(onX x: Double, y: Double, animated: Bool, over length: TimeInterval = CameraGlide.duration) {
         guard animated else {
             cameraGlide = nil
             moveCamera(toX: x, y: y)
             return
         }
-        beginCameraGlide(toX: x, y: y, now: CACurrentMediaTime())
+        beginCameraGlide(toX: x, y: y, now: CACurrentMediaTime(), over: length)
     }
 
     /// Starts a glide from the current camera center; `stepCameraGlide`
     /// moves the camera.
-    internal func beginCameraGlide(toX x: Double, y: Double, now: TimeInterval) {
+    internal func beginCameraGlide(toX x: Double, y: Double, now: TimeInterval, over length: TimeInterval = CameraGlide.duration) {
         let camera = world.camera
-        cameraGlide = CameraGlide(fromX: camera.centerX, fromY: camera.centerY, toX: x, toY: y, start: now)
+        cameraGlide = CameraGlide(fromX: camera.centerX, fromY: camera.centerY, toX: x, toY: y, start: now, length: length)
     }
 
     /// Runs once per rendered frame: steps a glide and hands the camera to
@@ -54,6 +55,7 @@ public extension GameSession {
     /// moves rather than on every tick.
     internal func frameWillRender(now: TimeInterval) {
         stepCameraGlide(now: now)
+        stepShipFollow(now: now)
         if minimap.camera != world.camera {
             minimap.camera = world.camera
         }
@@ -69,7 +71,7 @@ public extension GameSession {
     }
 
     private func moveCamera(toX x: Double, y: Double) {
-        world.camera = Camera(centerX: x, centerY: y, zoom: world.camera.zoom)
+        updateCamera { $0 = Camera(centerX: x, centerY: y, zoom: $0.zoom) }
         cameraDidMove()
     }
 }

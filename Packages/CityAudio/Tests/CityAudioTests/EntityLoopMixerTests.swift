@@ -22,6 +22,8 @@ private final class RecordingVoice: LoopVoice {
     func stop() {
         stopped += 1
     }
+
+    func setGain(_: Float) {}
 }
 
 @MainActor

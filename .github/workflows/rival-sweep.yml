@@ -10,8 +10,8 @@ name: rival-sweep
 #   the Renaissance for the scripted town's mid-game kit; a measurement
 #   with no pass bar. With the order kit on as well (add-orders D11).
 # Each sweep is its own job with its own artifact, so one that fails or
-# runs out of time doesn't lose the others'. Pacing is one job per
-# difficulty: all three together take about four hours on these runners.
+# runs out of time doesn't lose the others'. Pacing, the longest, is one
+# job per difficulty.
 # To run the same sweeps locally, one at a time, use
 # scripts/sweeps/run-release-sweeps.sh (see scripts/sweeps/README.md).
 on:
@@ -23,10 +23,15 @@ on:
 permissions:
   contents: read
 
+env:
+  # A released Xcode, the same in ci.yml, release-please.yml and
+  # rival-sweep.yml, so CI tests what the release ships.
+  XCODE_VERSION: "27.2"
+
 jobs:
   sweep:
     name: ${{ matrix.sweep }} sweep
-    runs-on: macos-26
+    runs-on: xcode-27
     # Above the sweep step's own limit, so the upload still has time.
     timeout-minutes: 170
     env:
@@ -62,7 +67,7 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: ${{ env.XCODE_VERSION }}
 
       # A step limit, not the job's: running out of job time would skip the
       # steps that save the results.

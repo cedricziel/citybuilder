@@ -44,8 +44,9 @@ public final class AudioCoordinator: @unchecked Sendable {
     /// Caches the latest `WorldSnapshot` so `consume(events:)` can look up
     /// the position of each event's primary entity, and tears down loops
     /// for entities that have left the world (demolished, deserialized,
-    /// etc.). The game loop calls this once per tick before forwarding
-    /// the same tick's events. Idempotent for unchanged worlds.
+    /// etc.). The game loop calls this once per timer firing that ran a
+    /// tick, with the state after its last tick, before forwarding the
+    /// events of all its ticks. Idempotent for unchanged worlds.
     /// Spec: `audio-playback` — Snapshot-driven loop teardown.
     @MainActor
     public func consumeSnapshot(_ snapshot: WorldSnapshot) {
@@ -69,6 +70,7 @@ public final class AudioCoordinator: @unchecked Sendable {
             // payload. A nil filter accepts any event; a non-nil filter
             // rejects events without a `kind` payload as a non-match.
             let matching = candidates.filter { cue in
+                if let excluded = cue.excludeKind, event.buildingKind == excluded { return false }
                 guard let filter = cue.kindFilter else { return true }
                 return event.buildingKind == filter
             }
@@ -85,6 +87,7 @@ public final class AudioCoordinator: @unchecked Sendable {
                 }
                 continue
             }
+            guard !isRivals(event) else { continue }
 
             let position = resolvePosition(for: event)
             let dispatched = DispatchedCue(cue: cue, position: position, entity: event.primaryEntityID, event: key)
@@ -92,13 +95,29 @@ public final class AudioCoordinator: @unchecked Sendable {
             if cue.loop == true, let entityId = event.primaryEntityID {
                 // Idempotent loop start — second dispatch for the same
                 // entity is a no-op until the matching stopLoop arrives.
-                guard activeLoops[entityId] == nil else { continue }
+                guard activeLoops[entityId] == nil, !isGone(entityId) else { continue }
                 activeLoops[entityId] = cue
                 dispatch(dispatched)
             } else {
                 dispatch(dispatched)
             }
         }
+    }
+
+    /// Whether the last snapshot lacks the building, which a loop would
+    /// then outlast. Unknown before the first snapshot.
+    private func isGone(_ entity: EntityID) -> Bool {
+        cachedSnapshot.map { $0.buildings[entity] == nil } ?? false
+    }
+
+    /// Whether the event is a rival town's own: from its building, or a carrier on its island.
+    private func isRivals(_ event: WorldEvent) -> Bool {
+        guard let snapshot = cachedSnapshot else { return false }
+        if case let .carrierArrived(_, tile, _, _) = event {
+            return snapshot.island(at: tile).flatMap(snapshot.rival(onIsland:)) != nil
+        }
+        guard let id = event.primaryEntityID, let owner = snapshot.buildings[id]?.owner else { return false }
+        return owner != .player
     }
 
     private func resolvePosition(for event: WorldEvent) -> TileCoordinate? {
@@ -178,6 +197,9 @@ public final class AudioCoordinator: @unchecked Sendable {
         case .ruinsCleared: return "ruinsCleared"
         case .demolitionRejected: return "demolitionRejected"
         case .residentLeftWithFever: return "residentLeftWithFever"
+        case .houseAskedForLuxury: return "houseAskedForLuxury"
+        case .shipThankedForLuxury: return "shipThankedForLuxury"
+        case .shipStillIdle: return "shipStillIdle"
         }
     }
 }

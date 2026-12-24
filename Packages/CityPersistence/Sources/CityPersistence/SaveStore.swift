@@ -1,5 +1,6 @@
 import CityCore
 import Foundation
+import os
 
 /// Which platform's save location applies. Apple TV has no persistent
 /// local storage, so its saves live in Caches with iCloud as the durable
@@ -24,12 +25,50 @@ public enum SavePlatform: Sendable {
     }
 }
 
+/// The age of a snapshot: the store never replaces a save with one taken before it.
+public struct SaveTicket: Sendable, Comparable {
+    fileprivate let number: UInt64
+
+    public static func < (lhs: SaveTicket, rhs: SaveTicket) -> Bool {
+        lhs.number < rhs.number
+    }
+}
+
+/// A town and the file it was read from.
+public struct LoadedSave: Sendable {
+    public enum Source: Sendable, Equatable {
+        case save
+        /// The save was damaged; this is the one before it, written at `writtenAt`.
+        case backup(writtenAt: Date?)
+    }
+
+    public let world: World
+    public let source: Source
+}
+
 /// Save/load store. Resolves paths under the platform's save directory,
 /// writes atomically, validates integrity on load, and applies forward
-/// migrations.
+/// migrations. Reads and writes of the save files run one at a time.
 public final class SaveStore: @unchecked Sendable {
     public let baseDirectory: URL
     public let writer: FileWriter
+
+    let fileLock = NSLock()
+    /// The ticket of each game's last write. Guarded by `fileLock`.
+    private var written: [UUID: SaveTicket] = [:]
+    /// Towns deleted by this store, which take no more writes: a game still
+    /// held would otherwise save one back. Guarded by `fileLock`.
+    private var deleted: Set<UUID> = []
+    /// Towns just opened, and the file each was read from, until it is kept as
+    /// the start of the session. Guarded by `fileLock`.
+    var startsToKeep: [UUID: URL] = [:]
+    /// Copies earlier saves, so that no save waits or fails for one.
+    let upkeep = DispatchQueue(label: "citybuilder.earlier-saves", qos: .utility)
+    /// Its own lock, so taking a ticket never waits for the disk.
+    private let ticketLock = NSLock()
+    private var issuedTickets: UInt64 = 0
+    /// Scenarios of towns not saved yet; the save itself doesn't hold one.
+    let scenarios = OSAllocatedUnfairLock<[UUID: String]>(initialState: [:])
 
     public init(
         baseDirectory: URL? = nil,
@@ -52,13 +91,92 @@ public final class SaveStore: @unchecked Sendable {
         baseDirectory.appendingPathComponent("\(gameID.uuidString).json")
     }
 
-    public func save(_ world: World, gameID: UUID, at date: Date = Date()) throws {
-        let file = SaveFile(world: world, writtenAt: date)
+    /// Take one with each snapshot that will be written.
+    public func takeTicket() -> SaveTicket {
+        ticketLock.withLock {
+            issuedTickets += 1
+            return SaveTicket(number: issuedTickets)
+        }
+    }
+
+    /// Writes `gameID`'s save. Throws `unknownVersion` rather than replace a
+    /// save from a newer app version. False when a snapshot taken after
+    /// `ticket` is already on disk, and nothing was written.
+    ///
+    /// The save it replaces becomes the backup, but only when it still decodes
+    /// and is from another tick, so neither a damaged file nor a second write
+    /// of one moment replaces a good backup. A failed backup does not stop the
+    /// save. A failed save leaves both files as they were.
+    @discardableResult
+    public func save(_ world: World, gameID: UUID, at date: Date = Date(), ticket: SaveTicket? = nil) throws -> Bool {
+        try write(world, gameID: gameID, at: date, ticket: ticket)
+    }
+
+    /// The single backup of `gameID`'s save: the save before the latest one.
+    public func backupURL(for gameID: UUID) -> URL {
+        url(for: gameID).appendingPathExtension("bak")
+    }
+
+    /// The last damaged save of `gameID` that a later write replaced.
+    public func damagedURL(for gameID: UUID) -> URL {
+        url(for: gameID).appendingPathExtension("damaged")
+    }
+
+    /// An autosave is written like any other save.
+    @discardableResult
+    public func autosave(_ world: World, gameID: UUID, at date: Date = Date(), ticket: SaveTicket? = nil) throws -> Bool {
+        try write(world, gameID: gameID, at: date, ticket: ticket)
+    }
+
+    /// Writes an already encoded save, such as an iCloud copy, over
+    /// `gameID`'s, under the same rules as `save`.
+    func replace(gameID: UUID, with data: Data) throws {
+        let ticket = takeTicket()
+        try fileLock.withLock {
+            let target = url(for: gameID)
+            if writer.exists(at: target) {
+                let previous = try writer.read(from: target)
+                try refuseNewerVersion(previous)
+                if (try? decode(previous)) == nil { try writer.write(previous, to: damagedURL(for: gameID)) }
+            }
+            try writer.write(data, to: target)
+            written[gameID] = ticket
+        }
+    }
+
+    private func write(_ world: World, gameID: UUID, at date: Date, ticket: SaveTicket?) throws -> Bool {
+        let ticket = ticket ?? takeTicket()
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         do {
-            let data = try encoder.encode(file)
-            try writer.write(data, to: url(for: gameID))
+            let data = try encoder.encode(SaveFile(world: world, writtenAt: date))
+            return try fileLock.withLock {
+                if deleted.contains(gameID) { return false }
+                if let last = written[gameID], ticket < last { return false }
+                let target = url(for: gameID)
+                // Before the file it is read from is replaced.
+                copySessionStart(gameID: gameID)
+                var backup: Data?
+                if writer.exists(at: target) {
+                    // A save that cannot be read might be a newer one, so this throws.
+                    let previous = try writer.read(from: target)
+                    let previousTick = try tick(of: previous)
+                    if previousTick == nil {
+                        // Kept before the write replaces it.
+                        try writeMakingRoom(previous, to: damagedURL(for: gameID))
+                    } else if previousTick != world.tickCount {
+                        backup = previous
+                    }
+                }
+                try writeMakingRoom(data, to: target)
+                written[gameID] = ticket
+                // Only now: a failed save must leave the older backup.
+                if let backup { try? writer.write(backup, to: backupURL(for: gameID)) }
+                noteSaved(world, gameID: gameID)
+                // A lost town neither adds a checkpoint nor drops one.
+                if !world.isLost { keepCheckpoint(gameID: gameID, writtenAt: date) }
+                return true
+            }
         } catch let error as SaveError {
             throw error
         } catch {
@@ -66,22 +184,70 @@ public final class SaveStore: @unchecked Sendable {
         }
     }
 
-    public func load(gameID: UUID) throws -> World {
-        let data: Data
+    /// The tick of a save that decodes, nil for a damaged one. Throws when it
+    /// comes from a newer app version.
+    private func tick(of data: Data) throws -> UInt64? {
         do {
-            data = try writer.read(from: url(for: gameID))
+            return try decode(data).tickCount
+        } catch {
+            try refuseNewerVersion(data)
+            return nil
+        }
+    }
+
+    private func refuseNewerVersion(_ data: Data) throws {
+        guard let version = try? JSONDecoder().decode(VersionPeek.self, from: data).version,
+              version > SaveFile.currentVersion
+        else { return }
+        throw SaveError.unknownVersion(version)
+    }
+
+    public func load(gameID: UUID) throws -> World {
+        try loadReportingSource(gameID: gameID).world
+    }
+
+    /// Loads `gameID`'s save. When the save is missing or does not decode and a
+    /// backup exists, the backup is loaded instead; the save's own error is
+    /// thrown when the backup fails too. A save of an unknown version, or one
+    /// that is there but cannot be read, throws at once: it may be fine, and an
+    /// older town opened in its place would end up written over it.
+    public func loadReportingSource(gameID: UUID) throws -> LoadedSave {
+        try fileLock.withLock {
+            let target = url(for: gameID)
+            do {
+                return try LoadedSave(world: decode(contents(of: target)), source: .save)
+            } catch let error as SaveError {
+                if case .unknownVersion = error { throw error }
+                if case .ioFailed = error, writer.exists(at: target) { throw error }
+                let backup = backupURL(for: gameID)
+                guard writer.exists(at: backup),
+                      let data = try? contents(of: backup),
+                      let world = try? decode(data)
+                else { throw error }
+                Logger(subsystem: "com.cedricziel.citybuilder", category: "SaveStore")
+                    .error("Loaded the backup of \(gameID, privacy: .public): \(error.description, privacy: .public)")
+                let date = try? JSONDecoder().decode(DatePeek.self, from: data).writtenAt
+                return LoadedSave(world: world, source: .backup(writtenAt: date))
+            }
+        }
+    }
+
+    private func contents(of url: URL) throws -> Data {
+        do {
+            return try writer.read(from: url)
         } catch {
             throw SaveError.ioFailed(reason: "\(error)")
         }
-        return try decode(data)
     }
+
+    private struct VersionPeek: Decodable { let version: Int }
+    private struct DatePeek: Decodable { let writtenAt: Date }
 
     /// Decode + validate + migrate. Public so CloudKit syncs can feed a
     /// remote-fetched payload through the same gate.
     public func decode(_ data: Data) throws -> World {
         // Peek at the version field without decoding the whole file so
         // unknown future versions fail fast.
-        struct VersionPeek: Decodable { let version: Int }
         let peek: VersionPeek
         do {
             peek = try JSONDecoder().decode(VersionPeek.self, from: data)
@@ -143,9 +309,34 @@ public final class SaveStore: @unchecked Sendable {
         writer.exists(at: url(for: gameID))
     }
 
+    /// Drops every ticket taken so far for `gameID`, so a write that was
+    /// requested before now does nothing.
+    public func retire(gameID: UUID) {
+        fileLock.withLock { written[gameID] = takeTicket() }
+    }
+
+    /// Removes every file of a town. The save goes last, so after a failure
+    /// the town is still listed and can be deleted again, and it keeps its
+    /// details.
     public func delete(gameID: UUID) throws {
-        let target = url(for: gameID)
-        guard writer.exists(at: target) else { return }
-        try writer.remove(at: target)
+        retire(gameID: gameID)
+        try fileLock.withLock {
+            startsToKeep[gameID] = nil
+            let info = infoURL(for: gameID)
+            let details = try? writer.read(from: info)
+            do {
+                let files = earlierFiles(of: gameID)
+                    + [backupURL(for: gameID), damagedURL(for: gameID), info, url(for: gameID)]
+                for file in files where writer.exists(at: file) {
+                    try writer.remove(at: file)
+                }
+            } catch {
+                // The town stays, so its name and origin do too.
+                if let details, !writer.exists(at: info) { try? writer.write(details, to: info) }
+                throw error
+            }
+            deleted.insert(gameID)
+            try? writer.remove(at: earlierFolder(for: gameID))
+        }
     }
 }

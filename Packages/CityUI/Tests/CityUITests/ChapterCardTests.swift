@@ -15,7 +15,7 @@ private func chapterSession(_ id: String = "c2", progress: CampaignProgressModel
     return try (title, #require(title.committedSession))
 }
 
-private struct EmptySaves: SaveStoreFacade {
+struct EmptySaves: SaveStoreFacade {
     func mostRecentSave() throws -> SaveSummary? {
         nil
     }
@@ -246,11 +246,7 @@ func fireWatchesPlural() {
     #expect(ChapterText.goal(.buildings(.fireWatch, 2), culture: nil) == "Own 2 fire watches")
 }
 
-private struct SaveFailed: Error, CustomStringConvertible {
-    var description: String {
-        "disk full"
-    }
-}
+private struct SaveFailed: Error {}
 
 @MainActor
 @Test("back to chapters keeps the game open when its save fails")
@@ -261,5 +257,32 @@ func backToChaptersKeepsTheGameOpenWhenSaveFails() throws {
     #expect(title.committedSession === session)
     #expect(title.chapterSelect == nil)
     #expect(session.banner?.title == "Couldn't save")
-    #expect(session.banner?.description.contains("disk full") == true)
+    #expect(session.banner?.description == "This town isn't saved yet. Save from the pause menu.")
+}
+
+@MainActor
+@Test("next chapter keeps the won town open when its save fails")
+func nextChapterKeepsTheGameOpenWhenSaveFails() throws {
+    let (title, session) = try chapterSession()
+    title.saveGame = { _ in throw SaveFailed() }
+    let next = try #require(title.campaignProgress.chapter("c2"))
+
+    session.perform(.start(next))
+
+    #expect(title.committedSession === session)
+    #expect(session.banner?.title == "Couldn't save")
+}
+
+@MainActor
+@Test("next chapter saves the won town before it leaves")
+func nextChapterSavesFirst() throws {
+    let (title, session) = try chapterSession()
+    var saved: [UUID] = []
+    title.saveGame = { saved.append($0.instanceID) }
+    let next = try #require(title.campaignProgress.chapter("c2"))
+
+    session.perform(.start(next))
+
+    #expect(saved == [session.instanceID])
+    #expect(title.committedSession !== session)
 }

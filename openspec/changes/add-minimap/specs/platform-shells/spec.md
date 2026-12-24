@@ -39,6 +39,26 @@ The terrain SHALL be drawn into an image once and redrawn only when the snapshot
 - **WHEN** the camera is centered on (20, 20) at zoom 1.0 in a view 640 by 320 points
 - **THEN** the camera rectangle spans `x − y` from −10 to 10 across and `x + y` from 30 to 50 down
 
+### Requirement: Minimap redraws by layer
+
+The minimap SHALL draw the terrain, the buildings, the ships and the camera rectangle as separate layers, and a change to one SHALL NOT redraw another. A ship or camera move SHALL only move views, without drawing a canvas.
+
+#### Scenario: A sailing ship redraws only the ships
+- **WHEN** a ship moves and the markers are rebuilt
+- **THEN** only the ship layer is redrawn
+
+#### Scenario: A camera move redraws only the camera frame
+- **WHEN** the camera moves
+- **THEN** only the camera rectangle is redrawn
+
+#### Scenario: A new building redraws the buildings
+- **WHEN** a building is placed and the markers are rebuilt
+- **THEN** only the building layer is redrawn
+
+#### Scenario: A felled forest redraws only the terrain
+- **WHEN** a forest tile becomes grass and the terrain image is made again
+- **THEN** only the terrain layer is redrawn
+
 ### Requirement: Minimap moves the camera
 
 A tap or click on the minimap SHALL center the camera on the map point under it. A drag SHALL keep the camera centered under the finger or pointer while it moves. A point outside the map SHALL move the camera to the nearest point on the map. A tap or click SHALL glide the camera there over 0.25 seconds, and when Reduce Motion is on it SHALL move the camera at once. A drag SHALL always move the camera at once. Touches on the minimap SHALL NOT reach the map's own gestures, so they neither pan the map nor select, place or demolish.
@@ -73,7 +93,7 @@ The HUD SHALL offer a Minimap button among its menu buttons, and in the More men
 
 ### Requirement: Minimap layout
 
-The minimap SHALL keep the HUD's margin inside the safe area. When the build controls sit in the left rail, it SHALL sit in the bottom-right corner, and the tool strip and the placement rejection banner SHALL stay left of it. When the build controls sit in the bottom dock, it SHALL sit in the top-right corner below the menu buttons, and the stocks tray and the session banner SHALL stay left of it: the tray SHALL drop columns of goods until it fits. The inspector callout's free area SHALL leave out the minimap's band: in the rail layout, the area level with or below the minimap; in the dock layout, the area level with or above it. The map image SHALL be 144 by 72 points on a phone, 224 by 112 on an iPad and 240 by 120 on a Mac, and 144 by 72 in any view narrower than 600 points, such as Slide Over.
+The minimap SHALL keep the HUD's margin inside the safe area. When the build controls sit in the left rail, it SHALL sit in the bottom-right corner, and the tool strip and the placement rejection banner SHALL stay left of it. When the build controls sit in the bottom dock, it SHALL sit in the top-right corner below the menu buttons, and the stocks tray and the session banner SHALL stay left of it: the tray SHALL drop columns of goods until it fits. The inspector callout's free area SHALL leave out the minimap's band: in the rail layout, the area level with or below the minimap; in the dock layout, the area level with or above it. In a view shorter than 500 points with the rail layout, the area SHALL instead keep its height and end left of the minimap. The map image SHALL be 144 by 72 points on a phone, 224 by 112 on an iPad and 240 by 120 on a Mac, and 144 by 72 in any view narrower than 600 points, such as Slide Over.
 
 #### Scenario: Minimap corner per dock
 - **WHEN** the minimap is placed for a landscape view and for a portrait view
@@ -88,8 +108,12 @@ The minimap SHALL keep the HUD's margin inside the safe area. When the build con
 - **THEN** the tray's right edge never passes the minimap card's left edge
 
 #### Scenario: Callout avoids the minimap
-- **WHEN** the inspector callout's free area is computed in the rail layout with the minimap shown
+- **WHEN** the inspector callout's free area is computed in the rail layout, 500 points tall or more, with the minimap shown
 - **THEN** its bottom edge is above the minimap's top edge
+
+#### Scenario: A short screen's callout keeps its height beside the minimap
+- **WHEN** the free area is computed for an iPhone in landscape with the minimap shown
+- **THEN** it reaches as far down as without the minimap and ends left of it
 
 ### Requirement: Apple TV map overview
 

@@ -21,6 +21,8 @@ export interface NewGameDialogProps {
   /** Disable Start (e.g. a custom seed that isn't a number). */
   startDisabled?: boolean;
   width?: number;
+  /** Height in px, for a short screen: the form scrolls and Start stays put. Default auto. */
+  height?: number;
   onStart?: () => void;
   onCancel?: () => void;
 }
@@ -71,7 +73,7 @@ export function NewGameDialog(props: NewGameDialogProps) {
   const seed = props.seed ?? (seedMode === "Random" ? "8817263540129" : "");
 
   return (
-    <Sheet doneLabel={null} background="plain" width={props.width}>
+    <Sheet doneLabel={null} background="plain" width={props.width} height={props.height}>
       <div className="cb-newgame">
         <div className="cb-newgame__title">New Game</div>
         <SegmentedPicker label="Mode" options={["Sandbox", "Scenario"]} selected={mode} onChange={setMode} />

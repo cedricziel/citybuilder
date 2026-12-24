@@ -25,7 +25,7 @@ def repo(tmp_path: Path) -> Path:
     deps = {
         "CityCore": [],
         "CityPersistence": ["CityCore"],
-        "CityUI": ["CityCore"],
+        "CityUI": ["CityCore", "CityPersistence"],
         "CityRender2D": ["CityCore"],
         "CityRender3D": ["CityCore"],
         "CityAudio": ["CityCore", "CityPersistence", "CityUI"],
@@ -94,11 +94,18 @@ def test_a_game_data_catalog_change_runs_the_gamedata_check(repo: Path) -> None:
 
 
 def test_a_docs_only_change_runs_no_code_jobs(repo: Path) -> None:
-    jobs = select(["CHANGELOG.md", "openspec/specs/x/spec.md", ".claude/notes.md"], repo)
+    jobs = select([
+        "CHANGELOG.md",
+        "openspec/specs/x/spec.md",
+        ".claude/notes.md",
+        "playtests/2026-12-24-release.md",
+        "playtests/2026-12-24-release/01-first-hint.png",
+    ], repo)
 
     assert jobs.packages == []
     assert not (jobs.apps or jobs.sprites or jobs.gamedata_fixture)
     assert not (jobs.determinism_linux or jobs.determinism_compare)
+    assert not (jobs.audio or jobs.web)
 
 
 @pytest.mark.parametrize("path", [
@@ -130,7 +137,7 @@ def test_a_rename_across_packages_runs_both_sides(repo: Path) -> None:
         "Packages/CityPersistence/Sources/CityPersistence/Camera.swift",
     ], repo)
 
-    assert jobs.packages == ["CityAudio", "CityPersistence", "CityRender3D"]
+    assert jobs.packages == ["CityAudio", "CityPersistence", "CityRender3D", "CityUI"]
 
 
 def test_no_changed_files_runs_everything(repo: Path) -> None:
@@ -181,7 +188,7 @@ def test_the_real_manifests_parse() -> None:
     root = Path(__file__).resolve().parents[2]
 
     assert select(["Packages/CityPersistence/Package.swift"], root).packages == [
-        "CityAudio", "CityPersistence",
+        "CityAudio", "CityPersistence", "CityUI",
     ]
     assert select(["Packages/CityCore/Package.swift"], root).packages == sorted(
         p.parent.name for p in (root / "Packages").glob("*/Package.swift")

@@ -4,13 +4,16 @@ import SwiftUI
 /// A demolish waiting for the player's yes. Spec: `platform-shells` /
 /// Demolish asks first.
 public struct DemolishRequest: Equatable, Sendable {
-    public let tile: TileCoordinate
+    /// The building's tile, or every road tile of a dragged stretch.
+    public let tiles: [TileCoordinate]
     public let kind: BuildingKind
     public let refund: Int64
 
-    /// "Demolish Sawmill?"
+    /// "Demolish Sawmill?", or "Demolish 3 road tiles?".
     public var title: String {
-        GameText.string("demolish.confirm.title", kind.displayName)
+        tiles.count > 1
+            ? GameText.string("demolish.confirm.roads", tiles.count)
+            : GameText.string("demolish.confirm.title", kind.displayName)
     }
 
     /// "You get $60 back.", or "You get nothing back."
@@ -29,7 +32,20 @@ extension GameSession {
         guard let id = world.occupiedTiles[tile], let building = world.buildings[id], building.owner == .player,
               building.kind != .road, building.kind != .ruins, building.state != .burning
         else { return nil }
-        return DemolishRequest(tile: tile, kind: building.kind, refund: World.demolitionRefund(for: building))
+        return DemolishRequest(tiles: [tile], kind: building.kind, refund: World.demolitionRefund(for: building))
+    }
+
+    func isOwnRoad(at tile: TileCoordinate) -> Bool {
+        guard let id = world.occupiedTiles[tile], let building = world.buildings[id] else { return false }
+        return building.kind == .road && building.owner == .player
+    }
+
+    /// Asks before demolishing the roads a drag crossed.
+    func requestDemolish(roads: [TileCoordinate]) {
+        guard !isGameOver, !roads.isEmpty else { return }
+        let refund = roads.compactMap { world.occupiedTiles[$0].flatMap { world.buildings[$0] } }
+            .reduce(0) { $0 + World.demolitionRefund(for: $1) }
+        demolishRequest = DemolishRequest(tiles: roads, kind: .road, refund: refund)
     }
 
     /// Demolishes at `tile`, asking first where a standing building would go.
@@ -47,9 +63,11 @@ extension GameSession {
     public func confirmDemolish() {
         guard let request = demolishRequest else { return }
         demolishRequest = nil
-        enqueue(.demolish(at: request.tile))
-        if let selectedTile, world.occupiedTiles[selectedTile] == world.occupiedTiles[request.tile] {
-            self.selectedTile = nil
+        for tile in request.tiles {
+            enqueue(.demolish(at: tile))
+            if let selectedTile, world.occupiedTiles[selectedTile] == world.occupiedTiles[tile] {
+                self.selectedTile = nil
+            }
         }
     }
 
@@ -59,12 +77,12 @@ extension GameSession {
 }
 
 extension View {
-    /// The demolish confirmation on the game screen, on every platform.
+    /// The demolish confirmation as a dialog, everywhere but on iPhone (`DemolishQuestionView`).
     func demolishConfirmation(session: GameSession) -> some View {
         alert(
             session.demolishRequest?.title ?? "",
             isPresented: Binding(
-                get: { session.demolishRequest != nil },
+                get: { session.demolishRequest != nil && !session.showsPhonePanels },
                 set: { if !$0 { session.cancelDemolish() } }
             ),
             presenting: session.demolishRequest

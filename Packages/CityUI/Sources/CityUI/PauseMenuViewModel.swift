@@ -86,8 +86,12 @@ public enum ButtonRole: Sendable {
 public final class PauseMenuViewModel {
     public let session: GameSession
     public private(set) var statusMessage: String?
+    /// How long `statusMessage` stays: a failure as long as a banner.
+    public private(set) var statusDuration: TimeInterval = 2
     /// True while the Quit row's save-or-discard prompt is showing.
     public var isConfirmingQuit = false
+    /// True while Quit to Title asks, after a failed save.
+    public var isConfirmingUnsavedQuit = false
 
     private let platform: PauseMenuPlatform
     private let onSaveGame: () throws -> Void
@@ -111,15 +115,20 @@ public final class PauseMenuViewModel {
         self.onQuit = onQuit
     }
 
-    /// Ordered list of actions to render. Resume / Save Game /
-    /// Settings always present; Quit to Title only when its callback
-    /// is wired; Quit only on Mac.
+    /// Ordered list of actions to render. Resume and Settings always
+    /// present; Save Game unless the game is never saved; Quit to Title
+    /// only when its callback is wired; Quit only on Mac.
     public var actions: [PauseMenuAction] {
         var result: [PauseMenuAction] = [
             PauseMenuAction(kind: .resume, label: GameText.string("pause.resume"), systemImage: "play.fill"),
-            PauseMenuAction(kind: .saveGame, label: GameText.string("pause.saveGame"), systemImage: "tray.and.arrow.down"),
             PauseMenuAction(kind: .settings, label: GameText.string("common.settings"), systemImage: "gear")
         ]
+        if !session.isScratch {
+            let save = PauseMenuAction(
+                kind: .saveGame, label: GameText.string("pause.saveGame"), systemImage: "tray.and.arrow.down"
+            )
+            result.insert(save, at: 1)
+        }
         if onQuitToTitle != nil {
             result.append(
                 PauseMenuAction(kind: .quitToTitle, label: GameText.string("pause.quitToTitle"), systemImage: "house")
@@ -151,20 +160,33 @@ public final class PauseMenuViewModel {
         case .saveGame:
             do {
                 try onSaveGame()
+                statusDuration = 2
                 statusMessage = GameText.string("pause.saved")
             } catch {
-                statusMessage = GameText.string("pause.saveFailed", "\(error)")
+                reportSaveFailure(error)
             }
         case .settings:
             onSettings()
         case .quitToTitle:
-            // Best-effort silent auto-save first; failures are logged
-            // but never block the title transition. Spec D7.
-            try? onSaveGame()
+            // Saved silently first. A lost town keeps its last live save.
+            if !session.world.isLost {
+                do {
+                    try onSaveGame()
+                } catch {
+                    isConfirmingUnsavedQuit = true
+                    return
+                }
+            }
             onQuitToTitle?()
         case .quit:
             isConfirmingQuit = true
         }
+    }
+
+    /// "Quit Anyway" after a failed save. Ending the game tries it once more.
+    public func quitUnsaved() {
+        isConfirmingUnsavedQuit = false
+        onQuitToTitle?()
     }
 
     /// Answer the Quit prompt. A failed save keeps the game open and
@@ -175,10 +197,16 @@ public final class PauseMenuViewModel {
             do {
                 try onSaveGame()
             } catch {
-                statusMessage = GameText.string("pause.saveFailed", "\(error)")
+                reportSaveFailure(error)
                 return
             }
         }
         onQuit?()
+    }
+
+    private func reportSaveFailure(_ error: any Error) {
+        let townIsSaved = (error as? SaveFailure)?.townIsSaved == true
+        statusDuration = TimeInterval(GameSession.bannerTicks) / 10
+        statusMessage = GameText.string(townIsSaved ? "pause.saveFailed" : "pause.saveFailed.unsaved")
     }
 }

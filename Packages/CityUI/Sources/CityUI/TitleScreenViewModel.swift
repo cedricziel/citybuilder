@@ -37,11 +37,63 @@ public struct SaveLoadFailure: Sendable, Equatable {
     }
 }
 
+/// The backup a town was read from because its save was damaged.
+public struct LoadedBackup: Equatable, Sendable {
+    public let writtenAt: Date?
+    /// Filled in by the title screen, for the card.
+    var townName: String?
+
+    public init(writtenAt: Date?) {
+        self.writtenAt = writtenAt
+    }
+}
+
+/// A town as opened from its save, or from `backup`.
+public struct LoadedTown: Sendable {
+    public let world: World
+    public let backup: LoadedBackup?
+
+    public init(world: World, backup: LoadedBackup? = nil) {
+        self.world = world
+        self.backup = backup
+    }
+}
+
 /// Injection seam for the title-screen view-model: the app shell wires
 /// a real `CityPersistence.SaveStore` adapter; tests use a fake.
 public protocol SaveStoreFacade: Sendable {
     func mostRecentSave() throws -> SaveSummary?
+    /// Every save, readable or not.
+    func listSaves() throws -> [SaveSummary]
     func load(gameID: UUID) throws -> World
+    /// `load`, saying whether the backup was read.
+    func loadReportingBackup(gameID: UUID) throws -> LoadedTown
+    /// An ID for a town that is about to start.
+    func newTownID() -> UUID
+    /// Kept for the town's first save: the save doesn't hold a scenario.
+    func noteScenario(_ scenario: Scenario, for gameID: UUID)
+    /// The town's details when knowing them takes no read of its save.
+    func cachedDetails(gameID: UUID) -> TownDetails?
+    /// What was stored about the town, whether or not its save has changed since.
+    func storedDetails(gameID: UUID) -> TownDetails?
+    /// The town's details, read from its save if need be: call it off the main actor.
+    func readTown(gameID: UUID) -> TownReading
+    /// The player's own name for a town, nil for its original one. The save
+    /// is left as it is.
+    func renameTown(gameID: UUID, to name: String?) throws
+    /// Removes the town and every file kept for it. A game still held can't
+    /// save it back.
+    func deleteTown(gameID: UUID) throws
+    /// The town's saves that open. Reads them all: call it off the main actor.
+    func townHistory(gameID: UUID) -> TownHistory
+    /// Makes a new town from `save` and leaves the town it came from as it is.
+    /// Returns the new town's ID. Call it off the main actor.
+    func openEarlierSave(_ save: TownSave, of gameID: UUID, named name: String) throws -> UUID
+    /// The details of a town just loaded, taken from `world` if none are
+    /// stored, so its save isn't read twice.
+    func loadedDetails(gameID: UUID, world: World) -> TownDetails?
+    /// The title is on screen, so a game still held from before ends, which saves it.
+    @MainActor func endLeftoverGame()
 }
 
 /// How settling a save conflict ended. `superseded`: the iCloud copy
@@ -88,13 +140,30 @@ public typealias GameSessionFactory = @MainActor (World) -> GameSession
 @Observable
 public final class TitleScreenViewModel {
     public private(set) var mostRecentSave: SaveSummary?
+    /// "Saltmere · 1206" under Continue; nil until the town is read.
+    var continueTown: String?
+    /// From the first save on: a single town can be renamed there too.
+    private(set) var offersSavedTowns = false
+    /// Continue offers the newest town; this says whether there are more.
+    private(set) var hasOtherTowns = false
+    /// The Your Towns sheet while it shows.
+    var savedTowns: SavedTownsModel?
     public var presentingNewGameDialog: Bool = false
     public var presentingSettings: Bool = false
     /// Chapter select while it shows. Spec: `platform-shells` / Campaigns
     /// on the title screen.
     public private(set) var chapterSelect: ChapterSelectModel?
+    /// The test town, when the app shell has one.
+    public var testTown: TestTownSource?
+    /// True once this build is known to offer the test town.
+    private(set) var offersTestTown = false
     /// The player's campaign progress, from the app shell's store.
     public let campaignProgress: CampaignProgressModel
+    /// Campaigns is worth a button once a chapter can be played.
+    var offersCampaigns: Bool {
+        campaignProgress.hasPlayableChapter
+    }
+
     /// Saves a game before a card leaves it. A failed save keeps the game
     /// open, as the Mac's Quit does.
     public var saveGame: (@MainActor (GameSession) throws -> Void)?
@@ -132,7 +201,7 @@ public final class TitleScreenViewModel {
 
     private static let logger = Logger(subsystem: "com.cedricziel.citybuilder", category: "TitleScreen")
 
-    private let saveStore: SaveStoreFacade
+    let saveStore: SaveStoreFacade
     private let sessionFactory: GameSessionFactory
     private let cloudSync: TitleScreenCloudSync?
 
@@ -147,7 +216,7 @@ public final class TitleScreenViewModel {
         self.sessionFactory = sessionFactory
         self.cloudSync = cloudSync
         self.isPreparingCloudSaves = cloudSync != nil
-        self.mostRecentSave = (try? saveStore.mostRecentSave()) ?? nil
+        refreshMostRecentSave()
     }
 
     /// Restores saves from iCloud, then re-reads the Continue row and the
@@ -178,31 +247,70 @@ public final class TitleScreenViewModel {
         refreshMostRecentSave()
     }
 
+    /// The title screen came on screen. A game left behind, as by the Mac's
+    /// closed window, is saved before the saves are read.
+    public func titleAppeared() {
+        guard committedSession == nil else { return }
+        saveStore.endLeftoverGame()
+        refreshMostRecentSave()
+    }
+
     /// Re-query the facade — useful after returning from the game to
     /// the title screen, so a freshly-written save shows up.
     public func refreshMostRecentSave() {
         mostRecentSave = (try? saveStore.mostRecentSave()) ?? nil
+        let towns = (try? saveStore.listSaves().count) ?? 0
+        offersSavedTowns = towns >= 1
+        hasOtherTowns = towns >= 2
+        continueTown = cachedContinueTown()
     }
 
     public func continueRequested() {
         UISounds.play(.tap)
         guard !isPreparingCloudSaves, let summary = mostRecentSave else { return }
-        let world: World
+        loadFailure = open(gameID: summary.gameID)
+    }
+
+    /// Opens a save as the town it is, so saving writes back to it. Returns
+    /// why it could not be loaded.
+    func open(gameID: UUID) -> SaveLoadFailure? {
+        let town: LoadedTown
         do {
-            world = try saveStore.load(gameID: summary.gameID)
+            town = try saveStore.loadReportingBackup(gameID: gameID)
         } catch {
-            let failure = SaveLoadFailure(gameID: summary.gameID, reason: String(describing: error))
+            let failure = SaveLoadFailure(gameID: gameID, reason: String(describing: error))
             Self.logger.error(
-                "Continue failed to load save \(failure.gameID, privacy: .public): \(failure.reason, privacy: .public)"
+                "Failed to load save \(failure.gameID, privacy: .public): \(failure.reason, privacy: .public)"
             )
-            loadFailure = failure
-            return
+            return failure
         }
-        commit(world: world)
+        var backup = town.backup
+        backup?.townName = townName(gameID: gameID, loaded: town.world)
+        commit(world: town.world, gameID: gameID, backup: backup)
+        return nil
+    }
+
+    /// With other towns saved, it points to them: Continue only offers the newest.
+    var loadFailureMessage: String {
+        GameText.string(hasOtherTowns ? "title.loadFailedOtherTowns" : "title.loadFailed")
     }
 
     public func dismissLoadFailure() {
         loadFailure = nil
+    }
+
+    func savedTownsRequested() {
+        UISounds.play(.tap)
+        guard !isPreparingCloudSaves else { return }
+        loadFailure = nil
+        savedTowns = SavedTownsModel(
+            saves: (try? saveStore.listSaves()) ?? [],
+            saveStore: saveStore,
+            progress: campaignProgress,
+            renamed: { [weak self] in self?.refreshContinueTown() },
+            townsChanged: { [weak self] in self?.townsChanged() },
+            open: { [weak self] gameID in self?.open(gameID: gameID) }
+        )
     }
 
     public func newGameRequested() {
@@ -238,18 +346,26 @@ public final class TitleScreenViewModel {
     func perform(_ action: ChapterAction, from session: GameSession) {
         switch action {
         case let .start(chapter):
+            guard saveBeforeLeaving(session) else { return }
             restart(chapter, like: session.world, culture: pickedCulture ?? session.world.culture)
         case .retry:
             if let chapter = session.currentChapter { restart(chapter, like: session.world, culture: session.world.culture) }
         case .backToChapters:
-            do {
-                try saveGame?(session)
-            } catch {
-                session.noteSaveFailure(error)
-                return
-            }
+            guard saveBeforeLeaving(session) else { return }
             returnToTitle()
             campaignsRequested()
+        }
+    }
+
+    /// Saves a game a card is about to leave; a lost town keeps its last live
+    /// save. On failure the game stays open and says why.
+    private func saveBeforeLeaving(_ session: GameSession) -> Bool {
+        do {
+            if !session.world.isLost { try saveGame?(session) }
+            return true
+        } catch {
+            session.noteSaveFailure(error)
+            return false
         }
     }
 
@@ -257,6 +373,25 @@ public final class TitleScreenViewModel {
     private func restart(_ chapter: Chapter, like world: World, culture: Culture) {
         let difficulty = chapter.difficulty(preferring: world.difficulty)
         startChapter(chapter, world: World.newGame(chapter: chapter, difficulty: difficulty, culture: culture))
+    }
+
+    /// Asks whether this build offers the test town.
+    func checkTestTown() async {
+        offersTestTown = await testTown?.isOffered() ?? false
+    }
+
+    func openTestTown() {
+        guard offersTestTown, !isPreparingCloudSaves, let testTown else { return }
+        do {
+            var world = try testTown.load()
+            world.camera = Camera.overTown(of: world) ?? world.camera
+            presentingSettings = false
+            commit(world: world, isScratch: true)
+            // Nobody needs a guide in a test town, and its card would squeeze the reading.
+            committedSession?.hideFirstSteps()
+        } catch {
+            Self.logger.error("Failed to load the test town: \(String(describing: error), privacy: .public)")
+        }
     }
 
     public func settingsRequested() {
@@ -282,21 +417,36 @@ public final class TitleScreenViewModel {
         committedSession?.applyTestTool(fromArguments: arguments)
     }
 
-    public func commit(world: World, isNewGame: Bool = false) {
+    /// Only opening a save passes `gameID`; every other commit is a new town.
+    /// A scratch game is never saved and takes no part in campaign progress.
+    public func commit(
+        world: World, isNewGame: Bool = false, gameID: UUID? = nil, isScratch: Bool = false, backup: LoadedBackup? = nil,
+        scenario: Scenario? = nil
+    ) {
         // End the old game before the factory starts the new one's sounds.
         committedSession?.end()
         let session = sessionFactory(world)
+        let townID = gameID ?? saveStore.newTownID()
+        session.gameID = townID
+        if let scenario { saveStore.noteScenario(scenario, for: townID) }
+        if let backup {
+            session.backupCard = GameSession.backupCard(writtenAt: backup.writtenAt, town: backup.townName)
+        }
         session.offersPinchHint = isNewGame
-        session.campaignProgress = campaignProgress
-        session.onChapterAction = { [weak self, weak session] action in
-            guard let self, let session else { return }
-            perform(action, from: session)
+        session.isScratch = isScratch
+        if !isScratch {
+            session.campaignProgress = campaignProgress
+            session.onChapterAction = { [weak self, weak session] action in
+                guard let self, let session else { return }
+                perform(action, from: session)
+            }
         }
         // A chapter save from before its first tick still owes the intro.
         if world.chapterRules.chapterID != nil, world.tickCount == 0 {
             session.showChapterIntro()
         }
         presentingNewGameDialog = false
+        savedTowns = nil
         committedSession = session
     }
 

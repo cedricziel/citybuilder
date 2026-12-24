@@ -258,3 +258,35 @@ func showcaseTownsHaveNoBuildingWithoutARoad() {
         #expect(unconnected.isEmpty, "no road at \(unconnected)")
     }
 }
+
+@Test("-uiTestAutosave keeps autosave on, in a save folder a relaunch finds again")
+func autosaveLaunch() throws {
+    #expect(!UITestSeed.disablesAutosave(fromArguments: ["Citybuilder"]))
+    #expect(UITestSeed.disablesAutosave(fromArguments: ["Citybuilder", "-uiTestSeedTown"]))
+    let arguments = ["Citybuilder", "-uiTestAutosave"]
+    #expect(!UITestSeed.disablesAutosave(fromArguments: arguments))
+    let directory = try #require(UITestSeed.saveDirectory(fromArguments: arguments))
+    #expect(directory.lastPathComponent == "citybuilder-ui-test-autosave")
+    #expect(directory.deletingLastPathComponent().standardizedFileURL
+        == FileManager.default.temporaryDirectory.standardizedFileURL)
+}
+
+@Test("The island game flag starts an island game on seed 0, in the asked culture")
+func islandGameFlagStartsAnIslandGame() throws {
+    let world = try #require(UITestSeed.world(fromArguments: ["app", "-uiTestIslandGame"]))
+    #expect(world.isIslandGame)
+    #expect(world.seed == 0)
+    let mediterranean = UITestSeed.world(fromArguments: ["app", "-uiTestIslandGame", "-uiTestCulture", "mediterranean"])
+    #expect(mediterranean?.culture == .mediterranean)
+}
+
+@Test("The wish seed starts an island game whose family asks with the next ticks")
+func wishSeed() throws {
+    var world = try #require(UITestSeed.world(fromArguments: ["app", "-uiTestSeedWish", "-uiTestCulture", "mediterranean"]))
+    #expect(world.culture == .mediterranean)
+    #expect(world.luxuryWish == nil)
+    for _ in 0 ..< 5 {
+        _ = world.tick()
+    }
+    #expect(world.luxuryWish != nil)
+}

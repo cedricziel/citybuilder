@@ -47,13 +47,19 @@ export interface HUDMenuButtonsProps {
   settings?: boolean;
   /** A phone in portrait folds every button into one More menu button. Default false. */
   folded?: boolean;
+  /**
+   * How many buttons fit, on a phone in landscape. Where not all do, More takes
+   * the last place and lists the rest. Default: all fit.
+   */
+  places?: number;
   onSelect?: (button: "goals" | "research" | "standings" | "statistics" | "routes" | "minimap" | "settings" | "more") => void;
 }
 
 /**
  * The HUD's menu buttons in one row at the top right, right of the status
  * pill: goals, research, standings, statistics, routes, the minimap toggle and settings.
- * Pause lives in the status pill. A phone in portrait folds them into More.
+ * Pause lives in the status pill, on a phone on the thumb bar. A phone in portrait
+ * folds them into More; in landscape the ones that do not fit go there.
  */
 export function HUDMenuButtons({
   goals = true,
@@ -63,31 +69,32 @@ export function HUDMenuButtons({
   minimap = "shown",
   settings = true,
   folded = false,
+  places,
   onSelect,
 }: HUDMenuButtonsProps) {
+  const more = <HUDButton key="more" icon="ellipsis.circle" label="More" onClick={() => onSelect?.("more")} />;
   if (folded) {
-    return (
-      <div className="cb-hud-cluster__row">
-        <HUDButton icon="ellipsis.circle" label="More" onClick={() => onSelect?.("more")} />
-      </div>
-    );
+    return <div className="cb-hud-cluster__row">{more}</div>;
   }
+  const buttons = [
+    goals ? <HUDButton key="goals" icon="flag.checkered" label="Goals" onClick={() => onSelect?.("goals")} /> : null,
+    <HUDButton key="research" icon="book.fill" label="Research" onClick={() => onSelect?.("research")} />,
+    standings ? <HUDButton key="standings" icon="trophy.fill" label="Standings" onClick={() => onSelect?.("standings")} /> : null,
+    statistics ? <HUDButton key="statistics" icon="chart.xyaxis.line" label="Statistics" onClick={() => onSelect?.("statistics")} /> : null,
+    routes ? <HUDButton key="routes" icon="ferry.fill" label="Routes" onClick={() => onSelect?.("routes")} /> : null,
+    minimap !== "none" ? (
+      <HUDButton
+        key="minimap"
+        icon={minimap === "shown" ? "map.fill" : "map"}
+        label={minimap === "shown" ? "Hide Minimap" : "Show Minimap"}
+        onClick={() => onSelect?.("minimap")}
+      />
+    ) : null,
+    settings ? <HUDButton key="settings" icon="gearshape.fill" label="Settings" onClick={() => onSelect?.("settings")} /> : null,
+  ].filter(Boolean);
+  const overflows = places !== undefined && buttons.length > places;
   return (
-    <div className="cb-hud-cluster__row">
-      {goals ? <HUDButton icon="flag.checkered" label="Goals" onClick={() => onSelect?.("goals")} /> : null}
-      <HUDButton icon="book.fill" label="Research" onClick={() => onSelect?.("research")} />
-      {standings ? <HUDButton icon="trophy.fill" label="Standings" onClick={() => onSelect?.("standings")} /> : null}
-      {statistics ? <HUDButton icon="chart.xyaxis.line" label="Statistics" onClick={() => onSelect?.("statistics")} /> : null}
-      {routes ? <HUDButton icon="ferry.fill" label="Routes" onClick={() => onSelect?.("routes")} /> : null}
-      {minimap !== "none" ? (
-        <HUDButton
-          icon={minimap === "shown" ? "map.fill" : "map"}
-          label={minimap === "shown" ? "Hide Minimap" : "Show Minimap"}
-          onClick={() => onSelect?.("minimap")}
-        />
-      ) : null}
-      {settings ? <HUDButton icon="gearshape.fill" label="Settings" onClick={() => onSelect?.("settings")} /> : null}
-    </div>
+    <div className="cb-hud-cluster__row">{overflows ? [...buttons.slice(0, Math.max(places - 1, 0)), more] : buttons}</div>
   );
 }
 

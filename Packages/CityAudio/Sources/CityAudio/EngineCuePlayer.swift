@@ -28,17 +28,26 @@ public final class EngineCuePlayer {
     /// One-shots read whole, so a busy pool node can take the next one without a restart (#264).
     private var bufferCache: [String: AVAudioPCMBuffer] = [:]
     /// Holds back repeats of one one-shot (#264).
-    private var limiter = OneShotLimiter()
+    private var limiter: OneShotLimiter
     /// Loops without an entity (music, the ambient bed), keyed by path.
     private var loopPlayers: [String: AVAudioPlayerNode] = [:]
     /// Music tracks playing once, by path.
     private var musicVoices: [String: PlayerVoice] = [:]
     /// Building loops, one voice per entity, nearest the listener.
-    private lazy var buildingLoops = EntityLoopMixer { [unowned self] dispatched in
-        self.makeVoice(for: dispatched)
-    }
+    private lazy var buildingLoops = EntityLoopMixer(
+        perSound: loopsPerSound,
+        arrival: { [unowned self] in arrival(fromTiles: $0) },
+        makeVoice: { [unowned self] in makeVoice(for: $0) }
+    )
 
-    public init(engine: AudioEngine, bundle: Bundle = .main, oneShotPoolSize: Int = 4) {
+    private let loopsPerSound: Int?
+
+    public init(
+        engine: AudioEngine, bundle: Bundle = .main, oneShotPoolSize: Int = 4,
+        oneShotGaps: [String: TimeInterval] = [:], loopsPerSound: Int? = nil
+    ) {
+        limiter = OneShotLimiter(gaps: oneShotGaps)
+        self.loopsPerSound = loopsPerSound
         self.engine = engine
         self.bundle = bundle
         oneShots = OneShotDriver(nodes: engine.nodes)
@@ -129,6 +138,17 @@ public final class EngineCuePlayer {
         buildingLoops.setListener(tile)
     }
 
+    /// How much of a building loop `tiles` away the environment node lets through.
+    private func arrival(fromTiles tiles: Double) -> Double {
+        guard let attenuation = engine.environmentNode?.distanceAttenuationParameters else { return 1 }
+        return LoopMix.arrival(
+            tiles: tiles,
+            reference: Double(attenuation.referenceDistance),
+            max: Double(attenuation.maximumDistance),
+            rolloff: Double(attenuation.rolloffFactor)
+        )
+    }
+
     private func makeVoice(for dispatched: DispatchedCue) -> LoopVoice? {
         guard let file = loadFile(at: dispatched.cue.file) else { return nil }
         let node = startLoopPlayer(dispatched: dispatched, file: file)
@@ -145,7 +165,7 @@ public final class EngineCuePlayer {
     /// driven on `oneShots`' queue.
     private func playOneShot(_ dispatched: DispatchedCue, file: AVAudioFile) {
         let cue = dispatched.cue
-        let key = "\(dispatched.event ?? "") \(cue.file)"
+        let key = dispatched.event ?? cue.file
         let now = ProcessInfo.processInfo.systemUptime
         guard !oneShots.isWaiting(key),
               limiter.admits(key, at: now),
@@ -296,10 +316,10 @@ public final class EngineCuePlayer {
 
     private func loadFile(at path: String) -> AVAudioFile? {
         if let cached = fileCache[path] { return cached }
-        // `path` is a relative manifest path like "music/bards-tale.m4a".
+        // `path` is a relative manifest path like "music/lanterns-on-the-quay.caf".
         // `Bundle.url(forResource:...)` expects the *basename* without the
         // extension, plus an optional subdirectory — passing the full
-        // "music/bards-tale" silently fails to find anything.
+        // "music/lanterns-on-the-quay" silently fails to find anything.
         //
         // Xcode's resource-bundling flattens the subdirectory structure by
         // default (every file lands at the .app root), so we try multiple

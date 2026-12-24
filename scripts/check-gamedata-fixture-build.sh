@@ -19,7 +19,7 @@ else
     trap 'rm -rf "$scratch"' EXIT
 fi
 
-for package in CityCore CityUI CityRender2D; do
+for package in CityCore CityPersistence CityUI CityRender2D; do
     rsync -a --exclude .build --exclude .swiftpm "$root/Packages/$package" "$scratch/"
 done
 data="$scratch/CityCore/GameData"

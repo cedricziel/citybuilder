@@ -1,4 +1,4 @@
-.PHONY: help l10n-check audio audio-check music music-check generate build gamedata gamedata-check test test-coverage test-scenarios test-citycore-framework-free test-cli-no-audio test-audio-manifest lint format hooks clean sprites-venv sprites-test sprites sprites-verify sprites-content sprites-art-verify sprites-svg-verify sprites-check app-icon
+.PHONY: help l10n-check test-town audio audio-check music music-check generate build gamedata gamedata-check test test-coverage test-scenarios test-citycore-framework-free test-cli-no-audio test-audio-manifest lint format hooks clean sprites-venv sprites-test sprites sprites-verify sprites-content sprites-art-verify sprites-svg-verify sprites-check app-icon
 
 WORKSPACE := Citybuilder.xcworkspace
 PROJECT := Citybuilder.xcodeproj
@@ -33,6 +33,7 @@ help:
 	@echo "  test-coverage    Enforce CityCore coverage floors + diff-cover"
 	@echo "  test-scenarios   Verify every spec scenario maps to a test"
 	@echo "  l10n-check       Fail when a catalog key lacks reviewed German or breaks a glossary rule"
+	@echo "  test-town        Rebuild the big town Settings offers for speed tests"
 	@echo "  audio            Render the procedural sounds into Resources/Audio"
 	@echo "  audio-check      Fail when a committed sound differs from its recipe"
 	@echo "  music            Render the original music into Resources/Audio/music"
@@ -83,6 +84,11 @@ test-citycore-framework-free:
 
 test-cli-no-audio:
 	./scripts/check-cli-no-audio.sh
+
+# The town behind Settings' "Open test town", written by the generator in CityShellTests.
+# Deterministic hashing keeps the file the same from one run to the next.
+test-town:
+	WRITE_TEST_TOWN=1 SWIFT_DETERMINISTIC_HASHING=1 $(SWIFT) test --package-path Packages/CityUI --filter TestTownGenerator
 
 audio:
 	cd scripts && $(PYTHON) -m audio.generate

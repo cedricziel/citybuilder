@@ -33,6 +33,22 @@ func townMarketRows() throws {
     #expect(market.rows.count + market.otherRows.count == session.world.marketQuotes.count)
 }
 
+/// Spec: `town-market` / Luxury import.
+@MainActor
+@Test("An island game offers its luxury for sale, with what is left this season")
+func luxuryImportRow() throws {
+    var world = World.newGame(layout: .archipelago, seed: 0, islandGame: true)
+    world.economy.balance = 1000
+    let center = try #require(world.goodsBuffers(of: .player).first { $0.kind == .townCenter })
+    let session = GameSession(world: world)
+    session.selectedTile = center.anchor
+    let market = try #require(session.townMarket)
+    let beer = try #require(market.rows.first { $0.good == .beer })
+    #expect(beer.text == "Beer — buy $32 (3 left) · sell $8 (20 left)")
+    #expect(beer.isBuyable && beer.canBuy)
+    #expect(!market.otherRows.contains { $0.isBuyable })
+}
+
 @MainActor
 @Test func buyStaysEnabledWithRoomForFewerThanFive() throws {
     for room in 1 ... 4 {
@@ -218,4 +234,60 @@ func goodsTheIslandProducesAreShown() throws {
     let market = TownMarketSection(quotes: quotes, reach: reach, balance: 1000, isGameOver: false, produced: [.tools])
     #expect(market.rows.contains { $0.good == .tools })
     #expect(!market.otherRows.contains { $0.good == .tools })
+}
+
+/// The town center's market open, as after "Details", on a phone.
+@MainActor
+private func openMarketSession() throws -> GameSession {
+    let (session, _) = try marketSession()
+    session.collapsesMarketOnMapTap = true
+    session.inspectorExpanded = true
+    return session
+}
+
+@MainActor
+@Test("scenario: A map tap closes the town market")
+func mapTapClosesTheTownMarket() throws {
+    let session = try openMarketSession()
+    let center = try #require(session.selectedTile)
+    let road = TileCoordinate(x: center.x - 1, y: center.y)
+    let grass = TileCoordinate(x: 0, y: 0)
+    #expect(session.world.occupiedTiles[road] != nil)
+    #expect(session.world.occupiedTiles[grass] == nil)
+    for tile in [grass, road, center] {
+        session.selectedTile = center
+        session.inspectorExpanded = true
+        session.handleTap(at: tile)
+        #expect(!session.inspectorExpanded, "tap on \(tile)")
+        #expect(session.selectedTile == tile)
+    }
+    #expect(session.world.pendingCommands.isEmpty)
+}
+
+@MainActor
+@Test func mapTapKeepsOtherDetailsOpen() throws {
+    let session = try openMarketSession()
+    session.selectedTile = TileCoordinate(x: 0, y: 0)
+    session.handleTap(at: TileCoordinate(x: 1, y: 0))
+    #expect(session.inspectorExpanded)
+}
+
+@MainActor
+@Test("scenario: A tap that moves a ghost leaves the town market open")
+func mapTapMovingAGhostKeepsTheMarketOpen() throws {
+    let session = try openMarketSession()
+    session.confirmsBuildingPlacement = true
+    session.beginPendingPlacement(kind: .house, at: TileCoordinate(x: 0, y: 0))
+    session.handleTap(at: TileCoordinate(x: 1, y: 0))
+    #expect(session.pendingPlacement?.anchor == TileCoordinate(x: 1, y: 0))
+    #expect(session.inspectorExpanded)
+}
+
+/// Mac and Apple TV keep Details open across selections.
+@MainActor
+@Test func mapTapKeepsTheMarketOpenOffTouch() throws {
+    let session = try openMarketSession()
+    session.collapsesMarketOnMapTap = false
+    session.handleTap(at: TileCoordinate(x: 0, y: 0))
+    #expect(session.inspectorExpanded)
 }

@@ -34,7 +34,7 @@ one there, update this table too.
 
 Two limits:
 
-- The Homebrew pins (libimagequant, jpeg-turbo, XcodeGen) check a
+- The Homebrew pins (libimagequant, jpeg-turbo) check a
   digest; they can't install an older version. When a runner image's
   Homebrew moves a formula on, CI fails at the install step instead of
   quietly using the new version. Bump the version and digests in the
@@ -183,20 +183,24 @@ changes.
 ## Adding a new audio cue
 
 The audio layer plays cues in response to `WorldEvent` cases emitted by
-`World.tick()`. To bind a new sound:
+`World.tick()`. All sounds and music are synthesised from code in
+`scripts/audio/`; `Resources/Audio` holds no recordings or downloads from
+third parties. To add a sound and bind it:
 
-1. Drop the audio file under `Resources/Audio/<bus>/<name>.<ext>` where
-   `<bus>` is one of `music`, `sfx`, `loop`, or `ambient`. Preferred
-   formats: `.caf` (IMA4) for SFX, `.m4a` (AAC ~96 kbps) for music loops.
-   Use `afconvert` (ships with macOS) — no Homebrew dependency needed.
-2. Add an entry to `Resources/Audio/manifest.json` with the file path,
-   title, author, source URL, and license. For non-CC0 licenses, also
-   include the `attribution` string the credits screen will display.
+1. Add a recipe to `scripts/audio/sounds.py` and list it in `SOUNDS` with
+   its path (`<folder>/<name>.caf`), title and bus. For music, add a score
+   to `scripts/audio/music/pieces.py` and list it in `PIECES`.
+2. Run `make audio` for sounds or `make music` for music. Each writes the
+   `.caf` files and their entries in `Resources/Audio/manifest.json`.
+   `make music` needs numpy (see [scripts/audio](scripts/audio/README.md),
+   which also covers how to keep music renders small).
 3. Add a binding in `Resources/Audio/bindings.json`: map the `WorldEvent`
    case name to a `Cue` (file, bus, optional `volume`, optional `loop`,
-   optional `kindFilter`, optional `action`).
-4. Run `make test-audio-manifest` to verify the file is tracked and any
-   CC-BY attribution is present. Pre-commit and CI run the same check.
+   optional `kindFilter`, optional `action`). Music goes in the top-level
+   `music` section.
+4. Run `make audio-check music-check` to confirm the committed files match
+   the code, and `make test-audio-manifest` to confirm every file is in the
+   manifest. CI runs both.
 
 #### Per-building loops
 
@@ -247,13 +251,15 @@ the headless path stays Foundation-only. Use `--events-out events.json`
 to dump the full `[WorldEvent]` log from a run for scenario assertions
 or replay validation.
 
-Audio audition workflow:
+To audition a sound, render only that file and play it:
 
-- Free CC0 / CC-BY assets can be staged under `Resources/Audio/_candidates/`
-  for local listening; the folder is gitignored and never ships.
-- Pick winners, transcode with `afconvert`, drop into the appropriate
-  bus subfolder, add the manifest + binding entries, and the engine
-  picks them up on next launch.
+```sh
+cd scripts && python3 -m audio.generate --only loop/sawmill.caf
+afplay ../Resources/Audio/loop/sawmill.caf
+```
+
+For a piece of music, use `python3 -m audio.music.render --only
+music/<piece>.caf`.
 
 ### Spatial audio
 
@@ -442,9 +448,10 @@ keeps playing; you can sit in the menu without dead air.
 The pause menu appears as a modal sheet over the frozen world:
 
 - **Resume** — un-pauses (same as ESC).
-- **Save Game** — writes the current world to the save slot via
-  `SaveStore.save(_:gameID:)`. Status row shows "Saved" or
-  "Couldn't save: …" for ~2 seconds.
+- **Save Game** — writes the current world to this game's own save via
+  `SaveStore.save(_:gameID:)`. Every new town has its own ID; **Your
+  Towns** on the title screen lists them once there are two. Status row
+  shows "Saved" or "Couldn't save: …" for ~2 seconds.
 - **Settings** — opens the existing settings sheet.
 - **Quit to Title** — auto-saves silently and returns to the title
   screen. Hidden until `add-title-screen-and-new-game` lands.
@@ -474,7 +481,7 @@ The CI workflow runs `pre-commit run --all-files`, `make generate`, builds all t
 
 release-please cuts releases (`.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json`). Conventional Commits on `main` keep a release PR open. Merging it tags `vX.Y.Z`, creates a GitHub release, updates `CHANGELOG.md`, and bumps `MARKETING_VERSION` in `project.yml` (the line marked `# x-release-please-version`).
 
-The `testflight` job then builds that tag on a `macos-26` runner, iOS (IPA, iPhone + iPad) and macOS (PKG) in parallel. It signs with fastlane match, using App Store profiles from the private `cedricziel/certificates` repo, and uploads to the internal TestFlight group "Internal". There is no external beta. The build number is `git rev-list --count HEAD`.
+The `testflight` job then builds that tag on an `xcode-27` runner with the Xcode version the workflow pins, iOS (IPA, iPhone + iPad) and macOS (PKG) in parallel. It signs with fastlane match, using App Store profiles from the private `cedricziel/certificates` repo, and uploads to the internal TestFlight group "Internal". There is no external beta. The build number is `git rev-list --count HEAD`.
 
 To re-upload an existing tag, run the release-please workflow manually and set the `tag` input (e.g. `v0.2.0`).
 

@@ -18,14 +18,26 @@ export const PausedAtNight = () => (
   </OnMap>
 );
 
+export const PadFull = () => (
+  <OnMap>
+    <StatusPill tight date="Autumn 1203" money="$999,800" population="84" island="Greenhold" speed={1} />
+  </OnMap>
+);
+
 export const Mac = () => (
   <OnMap>
     <StatusPill device="mac" date="Autumn 498 BC" timeOfDay="dusk" money="$3,410" population="156" island="Kallisto" speed={3} />
   </OnMap>
 );
 
+export const MacFull = () => (
+  <OnMap>
+    <StatusPill tight device="mac" date="Spring 1200" money="$1,000,287" population="0" island="Ashford" />
+  </OnMap>
+);
+
 export const Phone = () => (
   <OnMap>
-    <StatusPill device="phone" money="$1,250" population="84" island="Greenhold" speed={2} />
+    <StatusPill device="phone" date="Spring 1203" money="$1,250" population="84" island="Greenhold" />
   </OnMap>
 );
