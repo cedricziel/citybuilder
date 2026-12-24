@@ -94,11 +94,18 @@ def test_a_game_data_catalog_change_runs_the_gamedata_check(repo: Path) -> None:
 
 
 def test_a_docs_only_change_runs_no_code_jobs(repo: Path) -> None:
-    jobs = select(["CHANGELOG.md", "openspec/specs/x/spec.md", ".claude/notes.md"], repo)
+    jobs = select([
+        "CHANGELOG.md",
+        "openspec/specs/x/spec.md",
+        ".claude/notes.md",
+        "playtests/2026-12-24-release.md",
+        "playtests/2026-12-24-release/01-first-hint.png",
+    ], repo)
 
     assert jobs.packages == []
     assert not (jobs.apps or jobs.sprites or jobs.gamedata_fixture)
     assert not (jobs.determinism_linux or jobs.determinism_compare)
+    assert not (jobs.audio or jobs.web)
 
 
 @pytest.mark.parametrize("path", [
