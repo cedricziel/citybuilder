@@ -1,9 +1,9 @@
 import CityCore
 import CityPersistence
 import CityShell
-@testable import CityUI
 import Foundation
 import Testing
+@testable import CityUI
 
 /// The app as a shell builds it, on a real save folder.
 @MainActor
