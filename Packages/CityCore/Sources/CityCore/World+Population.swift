@@ -32,7 +32,7 @@ extension World {
                 festive: festive.contains(building.id)
             )
             populations[building.id] = pop
-            askForLuxury(building, missing: missing, events: &events)
+            if isIslandGame, missing == [culture.luxury] { askForLuxury(building, events: &events) }
             if tier < pop.tier, pop.tier == .merchants { thankTheShip(building, events: &events) }
         }
     }

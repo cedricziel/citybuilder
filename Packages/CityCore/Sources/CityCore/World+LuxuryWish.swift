@@ -39,11 +39,9 @@ extension World {
         good == culture.luxuryChain.raw || good == culture.luxuryChain.good
     }
 
-    /// Asks once per game, when a full citizen house lacks only the luxury.
-    mutating func askForLuxury(_ house: Building, missing: [Good]?, events: inout [WorldEvent]) {
-        guard let islandGame, islandGame.askedFrom == nil, islandGame.luxuryFrom == nil,
-              missing == [culture.luxury], house.owner == .player
-        else { return }
+    /// Asks once per game, for a full citizen house that lacks only the luxury.
+    mutating func askForLuxury(_ house: Building, events: inout [WorldEvent]) {
+        guard let islandGame, islandGame.askedFrom == nil, islandGame.luxuryFrom == nil, house.owner == .player else { return }
         let garden = culture.luxuryChain.garden
         guard let here = islandFor(building: house, tileToIsland: tileToIslandMap()),
               islands.contains(where: { $0.id == here && !$0.grows(garden) }),
