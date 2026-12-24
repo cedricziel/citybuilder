@@ -44,9 +44,14 @@ public protocol SaveStoreFacade: Sendable {
     /// Every save, readable or not.
     func listSaves() throws -> [SaveSummary]
     func load(gameID: UUID) throws -> World
+    /// The title is on screen, so a game still held from before ends, which saves it.
+    @MainActor func endLeftoverGame()
 }
 
 public extension SaveStoreFacade {
+    /// For a shell that holds no game past its views.
+    @MainActor func endLeftoverGame() {}
+
     /// For a store that holds one save.
     func listSaves() throws -> [SaveSummary] {
         try mostRecentSave().map { [$0] } ?? []
@@ -191,6 +196,14 @@ public final class TitleScreenViewModel {
         refreshMostRecentSave()
     }
 
+    /// The title screen came on screen. A game left behind, as by the Mac's
+    /// closed window, is saved before the saves are read.
+    public func titleAppeared() {
+        guard committedSession == nil else { return }
+        saveStore.endLeftoverGame()
+        refreshMostRecentSave()
+    }
+
     /// Re-query the facade — useful after returning from the game to
     /// the title screen, so a freshly-written save shows up.
     public func refreshMostRecentSave() {
@@ -276,7 +289,7 @@ public final class TitleScreenViewModel {
             if let chapter = session.currentChapter { restart(chapter, like: session.world, culture: session.world.culture) }
         case .backToChapters:
             do {
-                try saveGame?(session)
+                if !session.world.isLost { try saveGame?(session) }
             } catch {
                 session.noteSaveFailure(error)
                 return

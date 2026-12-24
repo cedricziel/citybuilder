@@ -2,6 +2,7 @@ import CityAudio
 import CityCore
 import CityPersistence
 import CityRender2D
+import CityShell
 import CityUI
 import SwiftUI
 
@@ -10,11 +11,12 @@ struct CitybuilderiOSApp: App {
     private let audio: AudioStack
     private let saveStore = SaveStore(baseDirectory: Self.uiTestSaveDirectory)
     private let campaignProgress = CampaignProgressStore.make()
+    @Environment(\.scenePhase) private var scenePhase
+    private let autosave: AutosaveHub
 
     init() {
         Language.adoptAtLaunch()
-        saveStore.recoverInterruptedSaves()
-        saveStore.adoptLegacySave()
+        autosave = AutosaveHub(store: saveStore, isEnabled: AutosaveHub.isEnabledForLaunch)
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
         self.audio = audio
         UISounds.sink = { [audio] sound in audio.playInterfaceSound(sound.rawValue) }
@@ -83,8 +85,8 @@ struct CitybuilderiOSApp: App {
     var body: some Scene {
         WindowGroup {
             TitleScreenHost(
-                saveStore: SaveStoreFacadeAdapter(store: saveStore),
-                sessionFactory: { [audio] world in
+                saveStore: autosave.titleStore,
+                sessionFactory: autosave.sessionFactory { [audio] world in
                     let session = GameSession(
                         world: Self.uiTestWorld(replacing: world),
                         audioEventConsumer: { events in
@@ -104,43 +106,16 @@ struct CitybuilderiOSApp: App {
                     audio.beginSession()
                     return session
                 },
-                pauseMenuFactory: { [saveStore] session in
-                    // onQuitToTitle is injected by TitleScreenHost — spec
-                    // `wire-quit-to-title` D2 (centralized in the host).
-                    PauseMenuConfig(
-                        platform: .iOS,
-                        onSaveGame: { [saveStore, session] in
-                            try saveStore.save(session.world, gameID: session.gameID)
-                        }
-                    )
-                },
+                // TitleScreenHost adds onQuitToTitle — spec `wire-quit-to-title` D2.
+                pauseMenuFactory: { [autosave] session in autosave.pauseMenu(.iOS, for: session) },
                 campaignProgress: campaignProgress,
                 inGameSettings: { AudioSettingsSheet(audio: audio) },
                 titleSettings: { AudioSettingsSheet(audio: audio) }
             )
+            .onChange(of: scenePhase) { _, phase in
+                autosave.scenePhaseChanged(phase)
+            }
         }
-    }
-}
-
-/// Bridges `CityPersistence.SaveStore` into CityUI's `SaveStoreFacade`
-/// without leaking the persistence type into CityUI.
-private struct SaveStoreFacadeAdapter: SaveStoreFacade {
-    let store: SaveStore
-
-    func mostRecentSave() throws -> SaveSummary? {
-        try store.mostRecentSave().map(summary)
-    }
-
-    func listSaves() throws -> [SaveSummary] {
-        try store.listSaves().map(summary)
-    }
-
-    private func summary(_ meta: SaveMetadata) -> SaveSummary {
-        SaveSummary(gameID: meta.gameID, writeDate: meta.writeDate, displayName: meta.displayName)
-    }
-
-    func load(gameID: UUID) throws -> World {
-        try store.load(gameID: gameID)
     }
 }
 

@@ -2,6 +2,7 @@ import CityAudio
 import CityCore
 import CityPersistence
 import CityRender2D
+import CityShell
 import CityUI
 import SwiftUI
 
@@ -10,15 +11,21 @@ struct CitybuilderTVApp: App {
     private let audio: AudioStack
     private let saveStore: SaveStore
     private let saveSync: TVSaveSync
+    private let autosave: AutosaveHub
     private let campaignProgress = CampaignProgressStore.make()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         Language.adoptAtLaunch()
         let saveStore = SaveStore(baseDirectory: Self.uiTestSaveDirectory)
-        saveStore.recoverInterruptedSaves()
         self.saveStore = saveStore
-        saveSync = Self.makeSaveSync(store: saveStore)
+        let saveSync = Self.makeSaveSync(store: saveStore)
+        self.saveSync = saveSync
+        // Autosave stays off on Apple TV until its iCloud sync is ready for it.
+        autosave = AutosaveHub(
+            store: saveStore, isEnabled: false,
+            didSave: { gameID in Task { await saveSync.didSave(gameID: gameID) } }
+        )
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
         self.audio = audio
         UISounds.sink = { [audio] sound in audio.playInterfaceSound(sound.rawValue) }
@@ -96,8 +103,8 @@ struct CitybuilderTVApp: App {
     var body: some Scene {
         WindowGroup {
             TitleScreenHost(
-                saveStore: SaveStoreFacadeAdapter(store: saveStore),
-                sessionFactory: { [audio] world in
+                saveStore: autosave.titleStore,
+                sessionFactory: autosave.sessionFactory { [audio] world in
                     let session = GameSession(
                         world: Self.uiTestWorld(replacing: world),
                         audioEventConsumer: { events in
@@ -117,16 +124,7 @@ struct CitybuilderTVApp: App {
                     audio.beginSession()
                     return session
                 },
-                pauseMenuFactory: { [saveStore, saveSync] session in
-                    PauseMenuConfig(
-                        platform: .tvOS,
-                        onSaveGame: { [saveStore, saveSync, session] in
-                            let gameID = session.gameID
-                            try saveStore.save(session.world, gameID: gameID)
-                            Task { await saveSync.didSave(gameID: gameID) }
-                        }
-                    )
-                },
+                pauseMenuFactory: { [autosave] session in autosave.pauseMenu(.tvOS, for: session) },
                 cloudSync: TitleScreenCloudSync(
                     restoreSaves: { [saveSync] in await saveSync.launch().conflicts },
                     isAccountAvailable: { [saveSync] in await saveSync.isAccountAvailable() },
@@ -143,30 +141,11 @@ struct CitybuilderTVApp: App {
                 titleSettings: { SettingsSheet(audio: audio) }
             )
             .onChange(of: scenePhase) { _, phase in
+                autosave.scenePhaseChanged(phase)
                 guard phase == .active else { return }
                 Task { [saveSync] in await saveSync.retryPendingUploads() }
             }
         }
-    }
-}
-
-private struct SaveStoreFacadeAdapter: SaveStoreFacade {
-    let store: SaveStore
-
-    func mostRecentSave() throws -> SaveSummary? {
-        try store.mostRecentSave().map(summary)
-    }
-
-    func listSaves() throws -> [SaveSummary] {
-        try store.listSaves().map(summary)
-    }
-
-    private func summary(_ meta: SaveMetadata) -> SaveSummary {
-        SaveSummary(gameID: meta.gameID, writeDate: meta.writeDate, displayName: meta.displayName)
-    }
-
-    func load(gameID: UUID) throws -> World {
-        try store.load(gameID: gameID)
     }
 }
 

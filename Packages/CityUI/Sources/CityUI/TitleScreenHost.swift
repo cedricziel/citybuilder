@@ -103,6 +103,7 @@ public struct TitleScreenHost: View {
                 TitleScreenView(viewModel: viewModel)
             }
         }
+        .onAppear { viewModel.titleAppeared() }
         .task {
             #if DEBUG
             viewModel.startGameIfRequested(arguments: ProcessInfo.processInfo.arguments)

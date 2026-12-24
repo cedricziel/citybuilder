@@ -3,6 +3,7 @@ import CityAudio
 import CityCore
 import CityPersistence
 import CityRender2D
+import CityShell
 import CityUI
 import SwiftUI
 
@@ -16,11 +17,13 @@ struct CitybuilderMacApp: App {
     private let fullscreenTracker: MacFullscreenTracker
     private let saveStore = SaveStore(baseDirectory: Self.uiTestSaveDirectory)
     private let campaignProgress = CampaignProgressStore.make()
+    @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
+    private let autosave: AutosaveHub
 
     init() {
         Language.adoptAtLaunch()
-        saveStore.recoverInterruptedSaves()
-        saveStore.adoptLegacySave()
+        autosave = AutosaveHub(store: saveStore, isEnabled: AutosaveHub.isEnabledForLaunch)
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
         self.audio = audio
         self.fullscreenTracker = MacFullscreenTracker()
@@ -84,10 +87,11 @@ struct CitybuilderMacApp: App {
     }
 
     var body: some Scene {
-        WindowGroup {
+        // One window: a second would start a second game, and only one can autosave.
+        Window("Citybuilder", id: "main") {
             TitleScreenHost(
-                saveStore: SaveStoreFacadeAdapter(store: saveStore),
-                sessionFactory: { [audio] world in
+                saveStore: autosave.titleStore,
+                sessionFactory: autosave.sessionFactory { [audio] world in
                     let session = GameSession(
                         world: Self.uiTestWorld(replacing: world),
                         audioEventConsumer: { events in
@@ -107,23 +111,20 @@ struct CitybuilderMacApp: App {
                     audio.beginSession()
                     return session
                 },
-                pauseMenuFactory: { [saveStore] session in
-                    // onQuitToTitle is injected by TitleScreenHost — spec
-                    // `wire-quit-to-title` D2 (centralized in the host).
-                    PauseMenuConfig(
-                        platform: .mac,
-                        onSaveGame: { [saveStore, session] in
-                            try saveStore.save(session.world, gameID: session.gameID)
-                        },
-                        onQuit: { MacAppTerminator.terminate() }
-                    )
+                // TitleScreenHost adds onQuitToTitle — spec `wire-quit-to-title` D2.
+                pauseMenuFactory: { [autosave] session in
+                    autosave.pauseMenu(.mac, for: session) { MacAppTerminator.terminate() }
                 },
                 campaignProgress: campaignProgress,
                 titleSettings: { TitleSettingsSheet(audio: audio) }
             )
             .frame(minWidth: 900, minHeight: 600)
             .onAppear {
+                appDelegate.autosave = autosave
                 fullscreenTracker.applyLaunchFullscreenIfNeeded()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                autosave.scenePhaseChanged(phase)
             }
         }
         .commands {
@@ -191,27 +192,5 @@ private struct TitleSettingsSheet: View {
             .padding()
         }
         .frame(width: 480, height: 360)
-    }
-}
-
-/// Bridges `CityPersistence.SaveStore` into CityUI's `SaveStoreFacade`
-/// without leaking the persistence type into CityUI.
-private struct SaveStoreFacadeAdapter: SaveStoreFacade {
-    let store: SaveStore
-
-    func mostRecentSave() throws -> SaveSummary? {
-        try store.mostRecentSave().map(summary)
-    }
-
-    func listSaves() throws -> [SaveSummary] {
-        try store.listSaves().map(summary)
-    }
-
-    private func summary(_ meta: SaveMetadata) -> SaveSummary {
-        SaveSummary(gameID: meta.gameID, writeDate: meta.writeDate, displayName: meta.displayName)
-    }
-
-    func load(gameID: UUID) throws -> World {
-        try store.load(gameID: gameID)
     }
 }
