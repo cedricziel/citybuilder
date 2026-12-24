@@ -233,6 +233,20 @@ func fullDiskSparesTheLastReadableCopy(newestIsDamaged: Bool) throws {
     #expect(kept(.checkpoint, of: broken, in: store) == last)
 }
 
+@Test("a town's current state is reported only while its save opens")
+func currentStateNeedsAReadableSave() throws {
+    let store = tempStore()
+    let gameID = store.newTownID()
+    try store.save(town(atTick: 3), gameID: gameID, at: minute(4))
+
+    let now = try #require(store.currentState(gameID: gameID))
+    #expect(now.kind == .current)
+    #expect(now.writtenAt == minute(4))
+
+    try Data("damaged".utf8).write(to: store.url(for: gameID))
+    #expect(store.currentState(gameID: gameID) == nil)
+}
+
 @Test("scenario: going back keeps the current town")
 func goingBackKeepsTheCurrentTown() throws {
     let store = tempStore()
@@ -244,7 +258,7 @@ func goingBackKeepsTheCurrentTown() throws {
     let checkpoint = try #require(store.earlierSaves(gameID: gameID).first { $0.kind == .checkpoint })
     let save = try Data(contentsOf: store.url(for: gameID))
 
-    let copy = try store.openAsNewTown(checkpoint, of: gameID, named: "Saltmere (earlier)")
+    let copy = try store.openAsNewTown(from: checkpoint.file, of: gameID, named: "Saltmere (earlier)")
 
     #expect(try Data(contentsOf: store.url(for: gameID)) == save)
     #expect(try store.load(gameID: copy).tickCount == 5)
