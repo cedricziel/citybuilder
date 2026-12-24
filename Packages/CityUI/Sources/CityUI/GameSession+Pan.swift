@@ -31,11 +31,14 @@ extension GameSession {
     public func handlePanDelta(deltaX: CGFloat, deltaY: CGFloat) {
         cameraGlide = nil
         let zoom = max(world.camera.zoom, 0.0001)
-        let dxOverW = Double(deltaX) / Self.tileWidth
-        let dyOverH = Double(deltaY) / Self.tileHeight
-        let dCol = -(dxOverW + dyOverH) / zoom
-        let dRow = (dxOverW - dyOverH) / zoom
-        world.camera.pan(deltaX: dCol, deltaY: dRow)
+        let move = Self.cameraDelta(forScreenDelta: CGSize(width: deltaX, height: deltaY), zoom: zoom)
+        world.camera.pan(deltaX: move.x, deltaY: move.y)
         cameraDidMove()
+    }
+
+    /// The camera move, in tiles, that shifts the content by `delta` on screen.
+    static func cameraDelta(forScreenDelta delta: CGSize, zoom: Double) -> (x: Double, y: Double) {
+        let across = Double(delta.width) / tileWidth, down = Double(delta.height) / tileHeight
+        return (-(across + down) / zoom, (across - down) / zoom)
     }
 }

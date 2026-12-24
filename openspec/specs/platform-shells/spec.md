@@ -145,9 +145,56 @@ The platform Settings surface SHALL expose a music-volume slider, an SFX-volume 
 - **WHEN** the user opens Settings on any platform
 - **THEN** a "Credits & Licenses" row is visible and tappable
 
+### Requirement: Placement bar on iPhone
+
+While a building waits for confirmation on an iPhone, one placement bar SHALL replace the build rail or dock, the tool strip and, in landscape, the minimap. It SHALL show the building's picture, name, price and materials, then a cancel button and a confirm button. A material the island holds too little of SHALL read in red as "4 of 6". The bar SHALL lie along the bottom edge in portrait and 372 points wide in the bottom trailing corner in landscape, 8 points inside the safe area.
+
+While the site is refused, the reason SHALL sit on top of the bar and grow upwards, so the buttons never move, and the confirm button SHALL look disabled yet stay tappable. The bar replaces the rejection banner and the buttons beside the ghost. Both buttons MUST be at least 44 × 44 points with 8 points between them.
+
+For 0.35 seconds after the bar appears or leaves, the bottom edge MUST ignore taps. Where the confirm and cancel buttons were, and 12 points around them, taps MUST be swallowed for 1 second after the bar leaves, and a swallowed tap SHALL start that second again, so a second tap cannot arm Demolish or Road. The rest of the build controls work after 0.35 seconds, a new pending placement frees those places at once, and VoiceOver is not shielded. When the bar would cover the ghost or its arrows, the camera SHALL move so both stay visible, over 0.3 seconds, or at once with Reduce Motion. The bars SHALL slide and fade, or only fade with Reduce Motion.
+
+After the phone turns while a placement is pending, the camera MUST move so the ghost and its arrows lie below the top bar, inside the safe area and clear of the bar, wherever the ghost ended up. A pan by hand SHALL stay, even when it took the ghost off screen.
+
+VoiceOver SHALL read the building with its price and materials as one element with Place and Cancel actions, and SHALL announce the reason a site is refused. iPad, Mac and Apple TV keep their controls.
+
+#### Scenario: The buttons stay put when the reason appears
+
+- **WHEN** the bar is laid out with and without a refusal reason on a 375 × 667, 402 × 874, 874 × 402 or 667 × 375 screen
+- **THEN** cancel and confirm have the same frames, at least 44 × 44 points and 8 points apart, inside the safe area
+
+#### Scenario: Missing materials read as have of need
+
+- **WHEN** a warehouse waits on an island that holds no planks
+- **THEN** the bar reads "0 of 6" for the planks, marked short, and names the shortfall as its reason
+
+#### Scenario: Confirm on a refused site keeps the ghost
+
+- **WHEN** the player taps confirm on a site they cannot pay for
+- **THEN** the ghost stays, no command is enqueued and the refusal is given again
+
+#### Scenario: A second tap right after the swap does nothing
+
+- **WHEN** a button on the bar is tapped 0.34 seconds after it appeared
+- **THEN** nothing is placed or cancelled, and a tap 0.36 seconds after it appeared works
+
+#### Scenario: A second tap where confirm was is swallowed
+
+- **WHEN** the player taps confirm or cancel and taps the same place 0.45 or 0.7 seconds later
+- **THEN** no build tool is armed by it, while another build button tapped 0.4 seconds after the bar left works
+
+#### Scenario: The map moves a covered ghost above the bar
+
+- **WHEN** a pending ghost lies where the bar covers it
+- **THEN** the camera moves until the ghost and its arrows are clear of the bar
+
+#### Scenario: Turning the phone brings a ghost back from any edge
+
+- **WHEN** the phone turns, either way, and the pending ghost would lie past an edge of the new screen
+- **THEN** the camera moves until the ghost and its arrows are fully in the visible area, clear of the bar
+
 ### Requirement: Placement rejection feedback
 
-When a placement attempt is rejected, the HUD SHALL show a transient message that names the rejection reason in player language. The message MUST stay visible for 2.5 seconds, and a newer rejection MUST replace an older one. Shortfall messages MUST list each missing good and its quantity.
+When a placement attempt is rejected, the HUD SHALL show a transient message that names the rejection reason in player language, except where the iPhone's placement bar already shows it. The message MUST stay visible for 2.5 seconds, and a newer rejection MUST replace an older one. Shortfall messages MUST list each missing good and its quantity.
 
 #### Scenario: Material shortfall message names the missing goods
 
@@ -635,7 +682,7 @@ The build controls SHALL offer three categories, Town, Gather and Craft, followe
 
 ### Requirement: Tool strip
 
-While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The placement rejection banner SHALL sit directly above the tool strip. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
+While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The placement rejection banner SHALL sit directly above the tool strip. On an iPhone the placement bar takes the strip's place while a building waits for confirmation. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
 
 #### Scenario: Tool strip chips without hover
 - **WHEN** the sawmill tool is armed, no tile is hovered, and the camera is on the starting island
