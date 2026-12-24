@@ -38,6 +38,8 @@ private final class ProbeWriter: FileWriter, @unchecked Sendable {
     }
 
     func write(_ data: Data, to url: URL) throws {
+        // The probe watches saves, not the towns' details.
+        if url.deletingLastPathComponent().lastPathComponent == "info" { return try disk.write(data, to: url) }
         let shouldFail: Bool = lock.withLock {
             writes += 1
             running += 1

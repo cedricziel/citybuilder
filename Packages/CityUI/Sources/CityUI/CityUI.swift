@@ -44,7 +44,13 @@ public final class GameSession {
     /// snapshot, no event forwarding. The audio engine is untouched so
     /// music keeps playing. Spec: `add-game-pause-menu` / `pause-menu`
     /// Requirement: Paused session does not tick the world.
-    public var isPaused: Bool = false
+    public var isPaused: Bool = false {
+        // On resume the next tick refreshes it, once the queued undo has run.
+        didSet { if isPaused { refreshUndoPill() } }
+    }
+
+    var undoPill: UndoPill?
+    @ObservationIgnored var undoClock = UndoClock()
 
     /// Autosave hooks (`GameSession+Autosave.swift`); the shell owns the clock.
     public var onPlayStep: (@MainActor () -> Void)?
@@ -84,14 +90,15 @@ public final class GameSession {
             showDeficitHint()
         }
         refreshFirstSteps()
-        self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-            Task { @MainActor in
-                self?.timerFired()
-            }
+        self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] timer in
+            // The run loop keeps the timer, so it outlives a game that never closed.
+            guard let self else { return timer.invalidate() }
+            // Already on the main run loop. A queued firing could still tick a game that just closed.
+            MainActor.assumeIsolated { self.timerFired() }
         }
     }
 
-    private var tickTimer: Timer?
+    private(set) var tickTimer: Timer?
 
     /// The world's snapshot, taken once per change and shared by everyone who asks.
     var snapshot: WorldSnapshot {
@@ -168,9 +175,11 @@ public final class GameSession {
         advance(ticks: 1)
     }
 
-    /// One firing of the 10 Hz timer: `speed` ticks.
+    /// One firing of the 10 Hz timer: `speed` ticks. The undo offer counts
+    /// firings, so speed does not shorten it.
     public func timerFired() {
         advance(ticks: speed.rawValue)
+        advanceUndoClock()
     }
 
     /// Runs up to `ticks` ticks, then refreshes the HUD from one snapshot of
@@ -180,7 +189,7 @@ public final class GameSession {
         var events: [WorldEvent] = []
         var ticked = false
         for _ in 0 ..< ticks {
-            guard !isPaused, !holdsForCard, chapterCard == nil else { break }
+            guard !isStandingStill else { break }
             let result = world.tick()
             noteBannerEvents(in: result.events)
             events += result.events
@@ -203,6 +212,7 @@ public final class GameSession {
         // building positions, not the prior ones'.
         audioSnapshotConsumer?(snapshot)
         audioEventConsumer?(events)
+        refreshUndoPill()
         notifyAutosaveHooks(after: events)
     }
 
@@ -232,6 +242,7 @@ public final class GameSession {
     func enqueue(_ command: Command) {
         guard !isGameOver else { return }
         world.enqueue(command)
+        refreshUndoPill()
     }
 
     /// The player pauses or resumes: the pause button, the pause hotkeys,

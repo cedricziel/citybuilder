@@ -93,6 +93,7 @@ public struct CityRootView: View {
             #endif
         }
         .demolishConfirmation(session: session)
+        .bindsUndo(to: session)
         .researchSheet(isPresented: $researchPresented, session: session)
         .goalsSheets(session: session, goalsPresented: $goalsPresented, pauseMenu: pauseMenuConfig)
         .standingsSheet(session: session, isPresented: $standingsPresented)
