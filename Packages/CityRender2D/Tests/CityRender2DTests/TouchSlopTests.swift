@@ -93,6 +93,11 @@ private final class Harness {
     var painted: [TileCoordinate] {
         intents.compactMap { if case let .dragTile(tile) = $0 { tile } else { nil } }
     }
+
+    /// One entry per drag that ended: whether the finger lifted.
+    var dragEnds: [Bool] {
+        intents.compactMap { if case let .dragEnded(completed) = $0 { completed } else { nil } }
+    }
 }
 
 @Test("a wobble under the slop is a tap at the touch-down point", arguments: [CGFloat(1), 3, 8, 9.9])
@@ -250,6 +255,39 @@ func cancelledTouchSendsNothing() {
     harness.down()
     harness.up()
     #expect(harness.intents == [.tapTile(Harness.startTile)])
+}
+
+@Test("scenario: a lifted finger ends its drag once, after the last tile")
+@MainActor
+func aLiftedFingerEndsItsDragOnce() {
+    let harness = Harness()
+    harness.down()
+    harness.move(to: 80)
+    harness.up(at: 120)
+    #expect(harness.dragEnds == [true])
+    #expect(harness.intents.last == .dragEnded(completed: true))
+}
+
+@Test("scenario: a drag that a second finger or the system takes away ends cancelled", arguments: [true, false])
+@MainActor
+func aDragTakenAwayEndsCancelled(bySecondFinger: Bool) {
+    let harness = Harness()
+    harness.down()
+    harness.move(to: 80)
+    if bySecondFinger { harness.down(second: true) } else { harness.cancel() }
+    harness.up(at: 120)
+    #expect(harness.dragEnds == [false])
+}
+
+@Test("a tap ends no drag")
+@MainActor
+func aTapEndsNoDrag() {
+    let harness = Harness()
+    harness.down()
+    harness.up()
+    harness.down()
+    harness.cancel()
+    #expect(harness.dragEnds.isEmpty)
 }
 
 @Test("long-press begins only while inspecting")

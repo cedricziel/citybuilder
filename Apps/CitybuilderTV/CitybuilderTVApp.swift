@@ -39,7 +39,7 @@ struct CitybuilderTVApp: App {
                             case let .tapTile(coord): tapSink(coord)
                             case let .hoverTile(coord): hoverSink(coord)
                             case let .longPressTile(coord): longPressSink(coord)
-                            case .dragTile, .panCamera, .pinchZoom, .confirmPlacement, .cancelPlacement, .nudgePlacement: break
+                            case .dragTile, .dragEnded, .panCamera, .pinchZoom, .confirmPlacement, .cancelPlacement, .nudgePlacement: break
                             }
                         },
                         ghostProvider: {

@@ -33,7 +33,7 @@ struct CitybuilderiOSApp: App {
                             case let .longPressTile(coord): longPressSink(coord)
                             // The scene never emits these; the placement HUD drives
                             // the session directly.
-                            case .panCamera, .pinchZoom, .confirmPlacement, .cancelPlacement, .nudgePlacement: break
+                            case .dragEnded, .panCamera, .pinchZoom, .confirmPlacement, .cancelPlacement, .nudgePlacement: break
                             }
                         },
                         ghostProvider: {

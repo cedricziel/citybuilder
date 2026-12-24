@@ -19,7 +19,7 @@ extension IsoWorldScene {
 
     /// A finger landed. A second one voids the first: two fingers never tap or paint.
     func touchBegan(_ touch: ObjectIdentifier, at sceneLocation: CGPoint, inView viewLocation: CGPoint, isOnlyTouch: Bool) {
-        lastDragTile = nil
+        endStroke(completed: false)
         touchStroke = isOnlyTouch ? TouchStroke(touch: touch, sceneStart: sceneLocation, viewStart: viewLocation) : nil
     }
 
@@ -45,14 +45,20 @@ extension IsoWorldScene {
         if !stroke.isDrag {
             handlePointerReleased(at: stroke.sceneStart)
         }
-        touchCancelled(touch)
+        endStroke(completed: true)
     }
 
     /// Ends the stroke without a tap.
     func touchCancelled(_ touch: ObjectIdentifier) {
         guard touchStroke?.touch == touch else { return }
+        endStroke(completed: false)
+    }
+
+    private func endStroke(completed: Bool) {
+        let wasDrag = touchStroke?.isDrag == true
         touchStroke = nil
         lastDragTile = nil
+        if wasDrag { intentSink?(.dragEnded(completed: completed)) }
     }
 
     /// Finger / mouse moved while down: paint the tile under it.
