@@ -147,6 +147,8 @@ private struct PlacementHUDOverlay: View {
     let session: GameSession
     @State private var reasonSize: CGSize = .zero
     @AppStorage private var showsMinimap: Bool
+    @State private var hold = ArrowHold()
+    @GestureState private var fingerDown = false
 
     init(session: GameSession) {
         self.session = session
@@ -165,8 +167,10 @@ private struct PlacementHUDOverlay: View {
 
     private func overlay(_ hud: PlacementHUDViewModel, insets: EdgeInsets, layout: HUDLayout) -> some View {
         GeometryReader { proxy in
-            let center = PlacementHUDLayout.viewPoint(
-                forTile: hud.anchor, camera: session.world.camera, viewSize: proxy.size
+            let camera = session.world.camera
+            let center = hold.center(
+                for: hud.anchor, camera: camera, viewSize: proxy.size,
+                ghostAt: PlacementHUDLayout.viewPoint(forTile: hud.anchor, camera: camera, viewSize: proxy.size)
             )
             // Confirm and cancel sit side by side under the ghost so the
             // building being placed stays visible. All buttons move inward
@@ -181,12 +185,12 @@ private struct PlacementHUDOverlay: View {
             )
             let row = controls.row
             ZStack {
-                nearMissShield(at: row.confirm)
-                nearMissShield(at: row.cancel)
+                let guarded = PlacementHUDLayout.guarded(Array(controls.arrows.values) + [row.confirm, row.cancel])
+                ForEach(guarded.indices, id: \.self) { nearMissShield(guarded[$0]) }
                 ForEach(hud.arrows, id: \.self) { direction in
                     if let position = controls.arrows[direction] {
                         hudButton(Self.symbol(for: direction), label: "Move \(direction)") {
-                            hud.nudge(direction)
+                            hold.nudge(direction, on: hud, camera: camera, viewSize: proxy.size)
                         }
                         .disabled(!hud.isEnabled(direction))
                         .position(position)
@@ -204,16 +208,27 @@ private struct PlacementHUDOverlay: View {
             }
         }
         .ignoresSafeArea()
+        .task(id: [hold.taps, fingerDown ? 1 : 0]) {
+            try? await Task.sleep(for: ArrowHold.delay)
+            guard !Task.isCancelled else { return }
+            hold.lapse(fingerDown: fingerDown)
+        }
+        // The next placement starts with its controls on its own ghost.
+        .onDisappear { hold = ArrowHold() }
     }
 
-    private func nearMissShield(at center: CGPoint) -> some View {
-        let side = PlacementHUDLayout.buttonSize + PlacementHUDLayout.nearMissReach * 2
-        return Color.clear
-            .frame(width: side, height: side)
+    private var trackingFinger: some Gesture {
+        DragGesture(minimumDistance: 0).updating($fingerDown) { _, down, _ in down = true }
+    }
+
+    private func nearMissShield(_ area: CGRect) -> some View {
+        Color.clear
+            .frame(width: area.width, height: area.height)
             .contentShape(Rectangle())
             .onTapGesture {}
+            .simultaneousGesture(trackingFinger)
             .accessibilityHidden(true)
-            .position(center)
+            .position(x: area.midX, y: area.midY)
     }
 
     private static func symbol(for direction: NudgeDirection) -> String {
@@ -240,6 +255,7 @@ private struct PlacementHUDOverlay: View {
                 .foregroundStyle(tint)
         }
         .buttonStyle(.plain)
+        .simultaneousGesture(trackingFinger)
         .accessibilityLabel(label)
     }
 }
