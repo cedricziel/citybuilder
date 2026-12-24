@@ -17,14 +17,25 @@ public extension World {
         placementBufferKinds.contains(building.kind) && building.state != .burning
     }
 
-    /// Sum of goods across every goods-buffer building (warehouse,
-    /// port, shipyard, town center) anchored on the island that
-    /// contains the given tile, plus any virtual `testMaterialCredits`.
-    func islandStockpile(
+    /// The island a `kind` placed at `anchor` belongs to, the one that pays
+    /// for it: that of its footprint's first land tile, by `y`, then by `x`.
+    /// The anchor of a port or shipyard may lie over water.
+    func islandID(
+        for kind: BuildingKind,
         at anchor: TileCoordinate,
         tileToIsland: [TileCoordinate: IslandID]
+    ) -> IslandID? {
+        Self.island(under: BuildingCatalog.spec(for: kind).footprint, at: anchor, tileToIsland: tileToIsland)
+    }
+
+    /// Sum of goods across every goods-buffer building (warehouse,
+    /// port, shipyard, town center) on the island, plus any virtual
+    /// `testMaterialCredits`. Empty without an island.
+    func islandStockpile(
+        on islandID: IslandID?,
+        tileToIsland: [TileCoordinate: IslandID]
     ) -> [Good: Int] {
-        guard let islandID = tileToIsland[anchor] else { return [:] }
+        guard let islandID else { return [:] }
         var totals: [Good: Int] = [:]
         for (id, building) in buildings where Self.givesMaterials(building) {
             guard buildingIsOnIsland(building, islandID: islandID, tileToIsland: tileToIsland),
@@ -49,22 +60,29 @@ public extension World {
 }
 
 extension World {
+    static func island(
+        under footprint: Footprint,
+        at anchor: TileCoordinate,
+        tileToIsland: [TileCoordinate: IslandID]
+    ) -> IslandID? {
+        footprint.tiles(anchor: anchor).lazy.compactMap { tileToIsland[$0] }.first
+    }
+
     /// Returns per-good shortfall (need − have) for the given recipe
-    /// against the island that contains `anchor`. A good is considered
-    /// satisfiable when either (a) the island's goods buffers hold
-    /// enough or (b) at least one operational producer on the island
-    /// outputs it (`add-construction-stalls`: queueable). Empty result
-    /// means the placement can proceed — possibly entering the
+    /// against the island. A good is considered satisfiable when either
+    /// (a) the island's goods buffers hold enough or (b) at least one
+    /// operational producer on the island outputs it
+    /// (`add-construction-stalls`: queueable). Empty result means the
+    /// placement can proceed — possibly entering the
     /// waiting-for-materials substate. Per spec
     /// `buildings-and-construction` / "canPlace allowed when production
     /// exists".
     func materialShortfall(
         cost: [Good: Int],
-        anchor: TileCoordinate,
+        island islandID: IslandID?,
         tileToIsland map: [TileCoordinate: IslandID]
     ) -> [Good: Int] {
-        let availability = islandStockpile(at: anchor, tileToIsland: map)
-        let islandID = map[anchor]
+        let availability = islandStockpile(on: islandID, tileToIsland: map)
         var shortfall: [Good: Int] = [:]
         for (good, need) in cost {
             let have = availability[good] ?? 0
@@ -97,7 +115,7 @@ extension World {
         return false
     }
 
-    /// Withdraws as much of `cost` as the island can supply from its
+    /// Withdraws as much of `cost` as `building`'s island can supply from its
     /// goods-buffer buildings, sorted by Manhattan distance (v0
     /// stand-in for true road-graph distance), tiebreak ascending
     /// `EntityID`. Returns the per-good actually-taken map so
@@ -105,16 +123,15 @@ extension World {
     /// whether the placement enters the waiting substate. Spec design
     /// D3 (`add-construction-stalls`) — when the island falls short,
     /// the caller proceeds with a partial deduction.
-    @discardableResult
     mutating func deductMaterialsPartial(
         cost: [Good: Int],
-        anchor: TileCoordinate
+        for building: Building
     ) -> [Good: Int] {
         let tileToIsland = tileToIslandMap()
-        guard let islandID = tileToIsland[anchor] else { return [:] }
+        guard let islandID = islandFor(building: building, tileToIsland: tileToIsland) else { return [:] }
         let sortedBuffers = sortedGoodsBuffers(
             islandID: islandID,
-            anchor: anchor,
+            anchor: building.anchor,
             tileToIsland: tileToIsland
         )
         var delivered: [Good: Int] = [:]
@@ -123,18 +140,6 @@ extension World {
             delivered[good] = withdraw(good: good, amount: needed, from: sortedBuffers)
         }
         return delivered
-    }
-
-    /// Back-compat wrapper for callers that want the eager full-cost
-    /// deduction behavior (pre-`add-construction-stalls`). Returns
-    /// whether the deduction was complete.
-    @discardableResult
-    mutating func deductMaterials(
-        cost: [Good: Int],
-        anchor: TileCoordinate
-    ) -> Bool {
-        let delivered = deductMaterialsPartial(cost: cost, anchor: anchor)
-        return cost.allSatisfy { (delivered[$0.key] ?? 0) >= $0.value }
     }
 
     private mutating func withdraw(

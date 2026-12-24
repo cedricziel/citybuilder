@@ -45,7 +45,7 @@ func scenarioWithdrawalFromSufficientWarehouseTakesExactlyTheRequestedAmount() {
 @Test("scenario: query returns goods buffers on the named island only")
 func scenarioQueryReturnsGoodsBuffersOnTheNamedIslandOnly() {
     // Archipelago seeds one town center per island. The placement
-    // material lookup MUST scope to one island — `islandStockpile(at:)`
+    // material lookup MUST scope to one island — `islandStockpile(on:)`
     // for a tile on Island #1 sees only Island #1's buffers.
     let world = World.newGame(layout: .archipelago, seed: 5)
     let map = world.tileToIslandMap()
@@ -54,7 +54,7 @@ func scenarioQueryReturnsGoodsBuffersOnTheNamedIslandOnly() {
         x: (firstIsland.bounds.minX + firstIsland.bounds.maxX) / 2,
         y: (firstIsland.bounds.minY + firstIsland.bounds.maxY) / 2
     )
-    let stockpile1 = world.islandStockpile(at: center1, tileToIsland: map)
+    let stockpile1 = world.islandStockpile(on: map[center1], tileToIsland: map)
     // Town center starter = 6 wood + 5 planks. If the scope leaked
     // to other islands, totals would be 6 * islands wood.
     #expect(stockpile1[.wood] == 6)

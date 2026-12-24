@@ -334,7 +334,7 @@ public extension World {
         var capacityByIsland: [IslandID: [Good: Int]] = [:]
         for (id, building) in buildings {
             guard Self.placementBufferKinds.contains(building.kind),
-                  let islandID = islandID(forBuilding: building, tileToIsland: tileToIsland)
+                  let islandID = islandFor(building: building, tileToIsland: tileToIsland)
             else { continue }
             if let stockpile = stockpiles[id] {
                 for (good, amount) in stockpile.contents where amount > 0 {
@@ -361,20 +361,5 @@ public extension World {
             )
         }
         return summaries
-    }
-
-    /// Resolve a building's island via its first footprint tile that
-    /// resolves in the tile-to-island map. Shore-placement buildings
-    /// straddle land+water; their land-face tiles map to an island,
-    /// their sea-face tiles do not.
-    private func islandID(
-        forBuilding building: Building,
-        tileToIsland: [TileCoordinate: IslandID]
-    ) -> IslandID? {
-        let spec = BuildingCatalog.spec(for: building.kind)
-        for tile in spec.footprint.tiles(anchor: building.anchor) {
-            if let id = tileToIsland[tile] { return id }
-        }
-        return nil
     }
 }
