@@ -149,6 +149,7 @@ public struct InspectorViewModel: Sendable {
         case .noRoad: GameText.string("problem.noRoad")
         case .noRouteToStorage: GameText.string("problem.noRouteToStorage")
         case .noMarketInReach: GameText.string("problem.noMarketInReach")
+        case .noRoadToMarket: GameText.string("problem.noRoadToMarket")
         case .noTreesInReach: GameText.string("problem.noTreesInReach", BuildingKind.lumberjackHut.catchmentRadius ?? 0)
         case .noRoomToPlant: GameText.string("problem.noRoomToPlant", BuildingKind.forester.catchmentRadius ?? 0)
         case let .missingInputs(goods):

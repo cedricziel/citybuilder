@@ -118,7 +118,7 @@ extension World {
         var service = HubService(hubs: operationalHubs())
         for hub in service.hubs {
             let roads = adjacentRoads(anchor: hub.anchor, footprint: hub.footprint)
-            service.reach[hub.id] = roadGraph.distances(from: roads, upTo: hub.kind.hub?.radius ?? 0)
+            service.reach[hub.id] = roadGraph.reach(from: roads, upTo: hub.kind.hub?.radius ?? 0)
         }
         let houses = buildings.values
             .filter { $0.kind == .house && $0.state == .operational }

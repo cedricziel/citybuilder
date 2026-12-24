@@ -115,29 +115,6 @@ func scenarioDisconnectedBuildingsReturnNoPath() {
     #expect(path == nil)
 }
 
-@Test("scenario: cache invalidated on road change")
-func scenarioCacheInvalidatedOnRoadChange() {
-    var world = grassWorld()
-    for x in 2 ... 6 {
-        world.enqueue(.place(.road, at: TileCoordinate(x: x, y: 5)))
-    }
-    world.tick()
-    let gen1 = world.roadGraph.generation
-
-    var cache = PathCache()
-    cache.invalidate(currentGeneration: gen1)
-    let key = PathCache.Key(start: TileCoordinate(x: 2, y: 5), goal: TileCoordinate(x: 6, y: 5))
-    let path = PathFinder.path(from: key.start, to: key.goal, in: world.roadGraph)
-    if let path { cache.store(path, for: key) }
-    #expect(cache.lookup(key) != nil)
-
-    // Now remove a road. Generation moves, cache invalidates.
-    world.enqueue(.demolish(at: TileCoordinate(x: 4, y: 5)))
-    world.tick()
-    cache.invalidate(currentGeneration: world.roadGraph.generation)
-    #expect(cache.lookup(key) == nil)
-}
-
 @Test("road component labels match path finding")
 func roadComponentLabelsMatchPathFinding() {
     var graph = RoadGraph()

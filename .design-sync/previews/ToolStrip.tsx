@@ -36,6 +36,24 @@ export const MissingMaterials = () => (
   </OnMap>
 );
 
+/** A small iPhone: the materials take their own row. */
+export const Phone = () => (
+  <WorldBackdrop width={375} height={130} zoom={2}>
+    <div style={{ position: "absolute", left: 8, right: 8, bottom: 16, display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <ToolStrip
+        tool="Granary"
+        art="granary"
+        cost={120}
+        hint="Tap, then ✓ · Upkeep $1 per collection"
+        materials={[
+          { good: "wood", have: 999_000, need: 4 },
+          { good: "planks", have: 999_000, need: 4 },
+        ]}
+      />
+    </div>
+  </WorldBackdrop>
+);
+
 export const Demolish = () => (
   <OnMap>
     <ToolStrip tool="Demolish" hint="Tap a building to demolish" />
