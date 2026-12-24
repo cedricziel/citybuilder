@@ -149,6 +149,18 @@ func currentDetailsSkipTheSave() throws {
     #expect(store.currentInfo(gameID: gameID) == nil)
 }
 
+@Test("details a newer version wrote don't count as current")
+func newerDetailsAreNotCurrent() throws {
+    let store = tempStore()
+    let gameID = store.newTownID()
+    try store.save(savedTown(), gameID: gameID)
+    var info = try #require(store.storedInfo(gameID: gameID))
+    info.saveVersion = SaveFile.currentVersion + 1
+    try JSONEncoder().encode(info).write(to: store.infoURL(for: gameID))
+
+    #expect(store.currentInfo(gameID: gameID) == nil)
+}
+
 @Test("a save from a newer version keeps the stored name")
 func newerSaveKeepsTheName() throws {
     let store = tempStore()
@@ -260,4 +272,19 @@ func namesRunOut() {
 
     #expect(Set(names.values).count == ids.count)
     #expect(names.values.filter { $0.hasSuffix(" 2") }.count == 1)
+}
+
+@Test("details of a loaded town are kept without reading its save")
+func loadedTownNeedsNoRead() throws {
+    let store = tempStore()
+    let gameID = store.newTownID()
+    try store.save(savedTown(), gameID: gameID)
+    let name = try #require(store.storedInfo(gameID: gameID)).defaultName
+    try loseInfo(of: gameID, in: store)
+    try Data("not a save".utf8).write(to: store.url(for: gameID))
+
+    let info = try #require(store.townInfo(gameID: gameID, loaded: savedTown()))
+
+    #expect(info.defaultName == name)
+    #expect(store.storedInfo(gameID: gameID) == info)
 }

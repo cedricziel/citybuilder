@@ -169,12 +169,12 @@ public struct TitleScreenView: View {
                     } label: {
                         VStack(spacing: 2) {
                             Text(l10n: "title.continue").font(.title3.bold())
-                            Text(summary.displayName)
+                            Text(viewModel.continueTown ?? summary.displayName)
                                 .font(.caption)
                                 .opacity(0.8)
                         }
                         #if os(tvOS)
-                        // The system style hugs the label; keep the date on one line.
+                        // The system style hugs the label; keep the second line whole.
                         .frame(minWidth: 280)
                         .padding(.vertical, 10)
                         #endif
@@ -183,6 +183,7 @@ public struct TitleScreenView: View {
                     .disabled(viewModel.isPreparingCloudSaves)
                     .focused($focusedButton, equals: .continueGame)
                     .accessibilityIdentifier("title.continue")
+                    .task(id: summary) { await viewModel.loadContinueTown() }
                     .menuEntrance(1, entered: entered)
                 }
                 if viewModel.offersSavedTowns {
