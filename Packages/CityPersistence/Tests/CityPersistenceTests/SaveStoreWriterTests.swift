@@ -110,9 +110,10 @@ struct SaveStoreWriterTests {
             try await group.waitForAll()
         }
         #expect(try store.load(gameID: gameID) == town)
+        store.finishUpkeep()
         let left = try FileManager.default.contentsOfDirectory(atPath: store.baseDirectory.path)
-        // The town never changed, so there is no earlier state to keep.
-        #expect(left.sorted() == ["\(gameID.uuidString).json", "info"])
+        // The town never changed, so there is no backup.
+        #expect(left.sorted() == ["\(gameID.uuidString).json", "earlier", "info"])
         let details = try FileManager.default.contentsOfDirectory(atPath: store.infoURL(for: gameID).deletingLastPathComponent().path)
         #expect(details == ["\(gameID.uuidString).json"])
     }

@@ -132,9 +132,33 @@ The player SHALL be able to delete a town from Your Towns after confirming a mes
 
 ### Requirement: An earlier save opens as a new town
 
-Your Towns SHALL list the earlier saves of a town with their dates. Opening one SHALL create a new town from it and MUST NOT change the current one.
+Your Towns SHALL list the earlier saves of a town that can be opened, newest first, with their times; a time that isn't today SHALL name the day. A save kept under two names SHALL be listed once. Opening one SHALL be confirmed, SHALL create a new town from it and MUST NOT change the current one. Apple TV offers no list yet.
 
 #### Scenario: Going back keeps the current town
 
 - **WHEN** the player opens a checkpoint of town A and saves
 - **THEN** the list holds A with its latest save, and a new town made from the checkpoint
+
+#### Scenario: Each save is listed once
+
+- **WHEN** the previous save and a checkpoint hold the same moment
+- **THEN** the list shows that moment once, and not at all when the town is still in it
+
+#### Scenario: A damaged town offers its earlier saves
+
+- **WHEN** a town's save and backup are damaged and an earlier save opens
+- **THEN** its row offers the earlier saves, and a town with none offers nothing
+
+### Requirement: A town made from an earlier save tells itself apart
+
+The new town SHALL be named after the one it came from with "(earlier)" added, and a number from the second on. The name SHALL be shortened by whole characters, without a space left at its end, so that the suffix fits within the name limit.
+
+#### Scenario: A second copy is numbered
+
+- **WHEN** the player opens another earlier save of a town that has a copy
+- **THEN** the second copy is named with the next number
+
+#### Scenario: A long name keeps the suffix
+
+- **WHEN** the town's name fills the limit
+- **THEN** the copy's name is cut before the suffix and stays within the limit

@@ -28,8 +28,8 @@ private func interruptSave(_ world: World, gameID: UUID, in store: SaveStore) th
 }
 
 private func fileNames(in store: SaveStore) throws -> Set<String> {
-    // `info` holds the towns' details, not saves.
-    try Set(FileManager.default.contentsOfDirectory(atPath: store.baseDirectory.path)).subtracting(["info"])
+    // `info` holds the towns' details and `earlier` their past, not saves.
+    try Set(FileManager.default.contentsOfDirectory(atPath: store.baseDirectory.path)).subtracting(["info", "earlier"])
 }
 
 @Test("a save left only as its temporary file is restored with its date")

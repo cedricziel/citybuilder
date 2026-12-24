@@ -334,6 +334,18 @@ The New Game dialog SHALL let the player pick one of the five ages, default to M
 - **WHEN** the player selects Industrial and starts
 - **THEN** the committed world's age is Industrial
 
+### Requirement: Notices keep their width beside First steps
+
+On an iPhone in portrait, a banner SHALL show at its normal width under the First steps card or capsule. Where the open card and the banner don't both fit above the thumb bar, the banner SHALL take the card's place while it shows. It MUST NOT cover the thumb bar. VoiceOver SHALL announce a banner when it shows.
+
+#### Scenario: A notice goes under the open card
+- **WHEN** an order offer lapses with the card open and room for both
+- **THEN** the banner shows under the card at its normal width
+
+#### Scenario: A notice takes the card's place
+- **WHEN** a banner shows on a screen too short for both
+- **THEN** the card is hidden until the banner has gone
+
 ### Requirement: Age changes show a banner
 
 When the age advances, the game screen SHALL show a banner titled "The <Age> age begins" for 60 ticks.

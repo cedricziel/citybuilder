@@ -298,6 +298,60 @@ public extension World {
         dispatchWatchmen()
     }
 
+    /// Test helper: a full citizen house at home that lacks only the culture's luxury, so a family
+    /// asks for it with the next ticks. For island games; nothing in the game calls it.
+    mutating func seedLuxuryWish() {
+        let map = tileToIslandMap()
+        guard isIslandGame, let home = homeIslandID(in: map), let center = townCenter(onIsland: home, tileToIsland: map),
+              let site = houseSite(beside: center, tileToIsland: map)
+        else { return }
+        if occupiedTiles[site.road] == nil {
+            injectTestBuilding(.road, at: site.road)
+        }
+        let house = injectTestBuilding(.house, at: site.house)
+        var population = HousePopulation()
+        population.tier = .citizens
+        population.population = population.capacity
+        for good in HouseTier.citizens.needs(in: culture) {
+            population.addStock(good, amount: 60)
+        }
+        populations[house] = population
+        for good in HouseTier.merchants.needs(in: culture) where good != culture.luxury {
+            _ = stockpiles[center.id]?.deposit(good, amount: 40)
+        }
+    }
+
+    /// The first road tile beside `center`, or free tile for one, with room for a house behind it.
+    private func houseSite(
+        beside center: Building, tileToIsland map: [TileCoordinate: IslandID]
+    ) -> (road: TileCoordinate, house: TileCoordinate)? {
+        func free(_ kind: BuildingKind, at anchor: TileCoordinate) -> Bool {
+            siteRejection(kind, at: anchor, for: .player, tileToIsland: map) == nil
+        }
+        let footprint = BuildingCatalog.spec(for: .house).footprint
+        return Self.sideNeighbours(of: center.footprint, at: center.anchor).lazy
+            .filter { road in occupiedTiles[road].map { buildings[$0]?.kind == .road } ?? free(.road, at: road) }
+            .compactMap { road in
+                Self.sideNeighbours(of: footprint, at: road)
+                    .map { TileCoordinate(x: $0.x - footprint.width + 1, y: $0.y - footprint.height + 1) }
+                    .first { !footprint.tiles(anchor: $0).contains(road) && free(.house, at: $0) }
+                    .map { (road: road, house: $0) }
+            }
+            .first
+    }
+
+    @discardableResult
+    private mutating func injectTestBuilding(_ kind: BuildingKind, at anchor: TileCoordinate) -> EntityID {
+        let id = EntityID(raw: nextEntityRaw)
+        nextEntityRaw &+= 1
+        buildings[id] = Building(id: id, kind: kind, anchor: anchor, state: .operational, owner: .player)
+        for tile in BuildingCatalog.spec(for: kind).footprint.tiles(anchor: anchor) {
+            occupiedTiles[tile] = id
+        }
+        stockpiles[id] = World.newStockpile(for: kind)
+        return id
+    }
+
     /// Test helper: seasonal events on, and `event` planned for the first season change that announces
     /// it, whose tick it returns: a hazard warned a season ahead, a festival asked for in its own season.
     /// A festival's orders are sized from closed seasons' output, so the open season gets bread and the

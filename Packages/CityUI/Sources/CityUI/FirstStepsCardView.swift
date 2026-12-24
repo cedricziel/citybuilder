@@ -1,15 +1,18 @@
+import CityCore
 import SwiftUI
 
-/// The first-hour guide under the top-right HUD buttons: a card with the
-/// ledger and the five steps, or on a narrow or short screen a one-line
-/// capsule that expands when activated. Spec: `platform-shells` /
-/// First-hour guide.
+/// The guide under the top-right HUD buttons: a card with its steps, or on a
+/// narrow or short screen a one-line capsule that expands when activated. The
+/// first-hour guide adds its ledger. Spec: `platform-shells` / First-hour
+/// guide, Sailing steps.
 struct FirstStepsCardView: View {
-    let guide: FirstStepsGuide
+    let guide: GuideCard
     let layout: HUDLayout
     /// Holds whether the capsule is expanded and whether the stocks tray is open beside it.
     let hud: HUDViewModel
     let onExpand: () -> Void
+    /// An open sailing step was tapped.
+    let onStep: (SailingSteps.Step) -> Void
     let onHide: () -> Void
 
     static let width: CGFloat = 300
@@ -31,23 +34,21 @@ struct FirstStepsCardView: View {
         }
     }
 
-    private var netColor: Color {
-        guide.ledger.isNegative ? .red : .primary
-    }
-
     private var countText: some View {
-        Text(l10n: "firstSteps.progress", guide.metCount, guide.stepCount).font(.caption.weight(.semibold))
+        Text(guide.collapsedText).font(.caption.weight(.semibold))
     }
 
     private var capsule: some View {
         Button(action: onExpand) {
             // One line that never breaks "First / step / s": the net drops out before the count does.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    countText
-                    Text(l10n: "firstSteps.net", FirstStepsLedger.money(guide.ledger.net))
-                        .font(.system(.caption, design: .monospaced))
-                        .foregroundStyle(guide.ledger.isNegative ? .red : .secondary)
+                if let ledger = guide.ledger {
+                    HStack(spacing: 6) {
+                        countText
+                        Text(l10n: "firstSteps.net", FirstStepsLedger.money(ledger.net))
+                            .font(.system(.caption, design: .monospaced))
+                            .foregroundStyle(ledger.isNegative ? .red : .secondary)
+                    }
                 }
                 countText
                 Label {
@@ -67,12 +68,7 @@ struct FirstStepsCardView: View {
         .buttonStyle(.plain)
         // The iPhone's stocks stand at the bottom, so its capsule keeps its width.
         .frame(maxWidth: hud.isStocksTrayOpen && !layout.isPhone ? Self.trayCapsuleWidth : nil, alignment: .trailing)
-        .accessibilityLabel(GameText.string(
-            "firstSteps.a11y.collapsed",
-            guide.metCount,
-            guide.stepCount,
-            FirstStepsLedger.spokenMoney(guide.ledger.net)
-        ))
+        .accessibilityLabel(guide.spokenCollapsed)
         .accessibilityValue(GameText.string("a11y.collapsed"))
         .accessibilityHint(GameText.string("firstSteps.showHint"))
     }
@@ -99,7 +95,7 @@ struct FirstStepsCardView: View {
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(l10n: "firstSteps.title").font(.headline)
+                Text(guide.title).font(.headline)
                 Text(verbatim: "\(guide.metCount)/\(guide.stepCount)")
                     .font(.system(.subheadline, design: .monospaced))
                     .foregroundStyle(.secondary)
@@ -112,26 +108,26 @@ struct FirstStepsCardView: View {
                         .frame(minHeight: layout.focusableHeight(36))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(GameText.string("firstSteps.hide"))
+                .accessibilityLabel(guide.hideLabel)
             }
-            ledger
-            Text(l10n: "firstSteps.perCollection")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            ForEach(guide.steps(idiom: layout.idiom), id: \.title) { step in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: step.isMet ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(step.isMet ? .green : .secondary)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(step.title)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(step.isMet ? .secondary : .primary)
-                        Text(step.reason).font(.caption).foregroundStyle(.secondary)
+            if let amounts = guide.ledger {
+                ledger(amounts)
+                Text(l10n: "firstSteps.perCollection")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(guide.rows(idiom: layout.idiom), id: \.title) { step in
+                if let sailingStep = step.sailingStep, !step.isMet {
+                    Button {
+                        if layout.collapsesFirstSteps { hud.collapseFirstSteps() }
+                        onStep(sailingStep)
+                    } label: {
+                        row(step).contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                } else {
+                    row(step)
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityValue(step.isMet ? GameText.string("a11y.done") : GameText.string("a11y.open"))
             }
         }
         .padding(.horizontal, 14)
@@ -139,11 +135,30 @@ struct FirstStepsCardView: View {
         .frame(width: Self.width, alignment: .leading)
     }
 
-    private var ledger: some View {
+    private func row(_ step: FirstStep) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: step.isMet ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(step.isMet ? .green : .secondary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(step.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(step.isMet ? .secondary : .primary)
+                if !step.reason.isEmpty {
+                    Text(step.reason).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: step.sailingStep == nil ? nil : 44, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(step.isMet ? GameText.string("a11y.done") : GameText.string("a11y.open"))
+    }
+
+    private func ledger(_ amounts: FirstStepsLedger) -> some View {
         HStack(spacing: 6) {
-            figure(FirstStepsLedger.taxTitle, guide.ledger.tax)
-            figure(FirstStepsLedger.upkeepTitle, guide.ledger.upkeep)
-            figure(FirstStepsLedger.netTitle, guide.ledger.net, color: netColor)
+            figure(FirstStepsLedger.taxTitle, amounts.tax)
+            figure(FirstStepsLedger.upkeepTitle, amounts.upkeep)
+            figure(FirstStepsLedger.netTitle, amounts.net, color: amounts.isNegative ? .red : .primary)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)

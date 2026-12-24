@@ -151,7 +151,7 @@ extension SaveStore {
         ((try? listSaves()) ?? []).map(\.gameID)
     }
 
-    private func stamp(gameID: UUID) -> TownInfo.Stamp? {
+    func stamp(gameID: UUID) -> TownInfo.Stamp? {
         // Not `resourceValues`: a URL keeps what it read the first time.
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url(for: gameID).path),
               let size = attributes[.size] as? Int,
