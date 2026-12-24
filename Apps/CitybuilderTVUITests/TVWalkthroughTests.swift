@@ -60,7 +60,7 @@ final class TVWalkthroughTests: XCTestCase {
     }
 
     func testRivalTownsShowStandingsPanel() {
-        startGame { self.choose(self.app.buttons["Archipelago"]) }
+        startGame { self.choose(self.app.buttons["Islands"]) }
         openAndGoBack(app.buttons["Standings"], expecting: app.buttons["Done"].firstMatch, snapshot: "panel-standings")
     }
 

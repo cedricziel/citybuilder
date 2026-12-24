@@ -7573,13 +7573,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inselgruppe"
+            "value" : "Inseln"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archipelago"
+            "value" : "Islands"
           }
         }
       }
@@ -7638,6 +7638,24 @@
         }
       }
     },
+    "newGame.islandsLine" : {
+      "comment" : "Line under the World picker on Islands.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Stadt an der Küste, ein Schiff vor Anker und eine zweite Insel, auf der anderes wächst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your town by the coast, a ship at anchor, and a second island of yours where other crops grow."
+          }
+        }
+      }
+    },
     "newGame.mode" : {
       "comment" : "Sandbox or scenario picker.",
       "extractionState" : "manual",
@@ -7652,6 +7670,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode"
+          }
+        }
+      }
+    },
+    "newGame.oneIslandLine" : {
+      "comment" : "Line under the World picker on One island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine große Insel für deine Stadt, ganz ohne Schiffe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One large island for your town, no ships needed."
           }
         }
       }
@@ -7706,24 +7742,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sandbox"
-          }
-        }
-      }
-    },
-    "newGame.layout" : {
-      "comment" : "Map layout picker label.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inselwelt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Layout"
           }
         }
       }
@@ -7921,7 +7939,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Single Island"
+            "value" : "One island"
           }
         }
       }
@@ -7987,13 +8005,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inselwelt"
+            "value" : "Welt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World layout"
+            "value" : "World"
           }
         }
       }

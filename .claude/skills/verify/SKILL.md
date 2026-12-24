@@ -26,7 +26,7 @@ xcodebuild -project Citybuilder.xcodeproj -scheme CitybuilderMac \
 
 ## Flows worth driving
 
-- **Title:** New Game… → Single Island / Default seed → Start.
+- **Title:** New Game… → One island / Default seed → Start.
 - **Town for art shots:** launch with `-uiTestSeedTown` (Debug only); New Game then starts on the seed-0 island with four finished houses beside the town center. Add `-uiTestStartGame` to skip the title (see "In-game shots without input"). The `iso-sprite-authoring` skill covers before/after shots.
 - **Build:** Arm a palette button, then tap a grass tile.
   - Starting stock is wood 6 / planks 5 / food 2.
