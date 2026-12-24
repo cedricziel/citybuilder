@@ -53,30 +53,63 @@ The New Game dialog SHALL name the layouts "Islands" and "One island" under the 
 ## ADDED Requirements
 
 ### Requirement: Bring home from a port
-The callout of an operational player port on an island other than home SHALL show, above its other actions, "Bring home to <home island>" and one main button "Bring <good> home" for the first good of `sea-transport` / "What a port can bring home", with the units waiting in that port. When the port offers more goods, an "Other goods" button beside it SHALL list them. Tapping a good SHALL enqueue `bringHome` and close the callout. A good the port's route already brings home SHALL read "On its way home" and SHALL not be a button. The callout SHALL say what stands in the way in place of the main button: "<home island> needs a port first." with "Show me", which moves the camera home and opens the build tray at the port, or "Your ships are all busy. Build a shipyard for another one.", or "No way by sea from here."
+The callout of an operational player port on an island other than home SHALL show, above its other actions, "Bring home to <home island>" and one main button "Bring <good> home" for the first good of `sea-transport` / "What a port can bring home" that is not on its way yet, with the units waiting. When there are more such goods, an "Other goods" button beside it SHALL list them. Tapping a good SHALL enqueue `bringHome` and close the callout.
 
 #### Scenario: Two taps bring hops home
-- **WHEN** the player taps the colony's port, which holds 12 hops, and then "Bring hops home"
+- **WHEN** the player taps the colony's port, where 12 hops wait, and then "Bring hops home"
 - **THEN** exactly one `bringHome` command with that port and hops is enqueued, after two taps
 
 #### Scenario: The button names what is there
 - **WHEN** the colony has wood and no hops, and no garden stands there
 - **THEN** the main button reads "Bring wood home"
 
-#### Scenario: A busy fleet is named
-- **WHEN** the player's only ship sails a route to another port
-- **THEN** the callout reads "Your ships are all busy. Build a shipyard for another one." and offers no main button
-
-#### Scenario: A missing home port is one tap away
-- **WHEN** home has no port and the player taps "Show me"
-- **THEN** the camera moves to the home town center and the build tray shows the port
-
 #### Scenario: A port at home keeps its callout
 - **WHEN** the player selects a port on the home island
 - **THEN** no "Bring home" line is shown
 
+### Requirement: A port shows and stops its home route
+While a port has a home route, its callout SHALL show a line that names the goods, the home island, the ship and what it has on board, with a "Stop" button. Stop SHALL delete the route at once and SHALL NOT ask first, because one tap starts it again. The main button SHALL then offer the next good that is not on its way, as "Bring <good> home too", and SHALL be absent when there is none. The port SHALL NOT offer a good twice.
+
+#### Scenario: The port says what sails
+- **WHEN** a home route carries hops to Ashford, its ship has 40 on board, and the player taps the colony's port
+- **THEN** the callout reads "Hops sail to Ashford" and "Ship 1 · 40 hops on board", offers Stop, and does not offer hops again
+
+#### Scenario: Stop ends the route
+- **WHEN** the player taps Stop
+- **THEN** one `deleteRoute` command for that route is enqueued, and the callout offers "Bring hops home" again
+
+#### Scenario: More goods join the ship
+- **WHEN** hops already sail home and 28 wood wait at the port
+- **THEN** the main button reads "Bring wood home too", although no ship is free
+
+### Requirement: A port leads past what stands in the way
+When something stands in the way of a port's first home route, its callout SHALL say so in plain text on the callout's own ground, not in the colours of a problem, and SHALL offer the next step as its main button. Without a port at home: "<home island> needs a port first." and "Show me", which moves the camera home to a free port site and opens the build tray at the port. Without a free ship: a line that says what the ship is busy with, or that all ships are, and "Show me a place for a shipyard", which does the same for a shipyard. Without a way by sea: "No way by sea from here.", with no button.
+
+#### Scenario: A busy ship is no error
+- **WHEN** the player's only ship brings hops from Kelpwall and the player taps a port on Stillwick
+- **THEN** the callout says that the ship is busy with the hops from Kelpwall and offers "Show me a place for a shipyard", with no problem styling
+
+#### Scenario: A missing home port is one tap away
+- **WHEN** home has no port and the player taps "Show me"
+- **THEN** the camera is centred on a free port site of the home island and the build tray shows the port
+
+#### Scenario: No shipyard before the ship is full
+- **WHEN** the player's only ship sails this port's own home route
+- **THEN** the callout never mentions a shipyard
+
+### Requirement: Show me lands where a port can stand
+Every "Show me" that leads to a missing port or shipyard, and "Show me <colony island>", SHALL centre the camera on the free site for that building with the shortest road to that island's town center, ties by `y`, then by `x`. When a port of the player already stands on the colony island, "Show me <colony island>" SHALL centre on that port.
+
+#### Scenario: Kelpwall opens at the shore
+- **WHEN** the player taps "Show me Kelpwall" and has no port there
+- **THEN** the camera's centre tile lies on a site where a port can be placed
+
+#### Scenario: An existing port is shown
+- **WHEN** the player has a port on Kelpwall and taps "Show me Kelpwall"
+- **THEN** the camera's centre tile lies on that port
+
 ### Requirement: A new home route is announced
-When a `bringHome` command makes a route or adds a good to one, a banner SHALL say that the good is on its way, between which islands, and in about how many seconds at 1× the first load is home. It SHALL offer "Follow ship", which moves the camera to the ship and keeps it there until the player moves the map or 20 seconds pass, and "Undo", which deletes the new route or takes the added good off it. When the command changed nothing, a banner SHALL say what stands in the way.
+When a `bringHome` command makes a route or adds a good to one, a banner SHALL say that the good is on its way, between which islands, and in about how many seconds at 1× the first load is home. It SHALL say that a tap on the port stops it. It SHALL offer "Follow ship", which moves the camera to the ship and keeps it there until the player moves the map or 20 seconds pass, and "Undo", which deletes the new route or takes the added good off it. When the command changed nothing because something came in the way meanwhile, a banner SHALL say what.
 
 #### Scenario: The banner says when the hops arrive
 - **WHEN** a new home route's ship needs 200 ticks to its first stop and back home
@@ -91,7 +124,7 @@ When a `bringHome` command makes a route or adds a good to one, a banner SHALL s
 - **THEN** the camera stays where the player puts it
 
 ### Requirement: Ships and islands
-The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and tapping it SHALL close the list and move the camera to that island's town center. A ship's row SHALL say "At anchor", or its cargo and the island it sails to, and tapping it SHALL close the list and follow the ship. Rivals' islands SHALL be listed last, under their town's name. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
+The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and tapping it SHALL close the list and move the camera to that island's town center. A ship's row SHALL say "At anchor", or its cargo and the two islands it sails between, and tapping it SHALL close the list and follow the ship. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
 
 #### Scenario: An island is two taps away
 - **WHEN** an iPhone player in portrait taps the island's name and then "Kelpwall"
@@ -100,6 +133,10 @@ The "Ships & islands" list SHALL have three sections: the open wish of "A house 
 #### Scenario: A ship says what it does
 - **WHEN** the player's only ship carries 40 hops to Ashford
 - **THEN** its row names 40 hops and Ashford
+
+#### Scenario: The list stops a route
+- **WHEN** the only ship sails a home route and the player taps Stop in its row
+- **THEN** one `deleteRoute` command for that route is enqueued and the list stays open
 
 #### Scenario: A free ship is easy to spot
 - **WHEN** a ship is idle without a route
@@ -110,7 +147,7 @@ The "Ships & islands" list SHALL have three sections: the open wish of "A house 
 - **THEN** the island's name in the top row is no button and no menu offers the list
 
 ### Requirement: A house asks for the luxury
-In an island game, when a full citizen house of the player lacks only its culture's luxury to move up, the game SHALL show one banner, once per game: a family wants to move up, what it needs, that its garden does not grow at home, and that it grows on the colony island, by name. "Show me <island>" SHALL move the camera to the colony's town center and start the sailing steps. "Not now" SHALL close the banner. The banner SHALL close by itself after 20 seconds, which counts as "Not now". It SHALL NOT pause the game or take the focus. Afterwards the wish SHALL stay at the top of the "Ships & islands" list, with the same "Show me" button, until the player has brought that good or its raw good home by ship. That the question was asked SHALL persist with the save. It SHALL NOT be asked once the player has such a route.
+In an island game, when a full citizen house of the player lacks only its culture's luxury to move up, the game SHALL show one banner, once per game: a family wants to move up, what it needs, that its crop does not grow here but does on the colony island, by name, another island of the player's. "Show me <island>" SHALL move the camera as "Show me lands where a port can stand" says and start the sailing steps. "Not now" SHALL close the banner. The banner SHALL close by itself after 20 seconds, which counts as "Not now". It SHALL NOT pause the game or take the focus. Afterwards the wish SHALL stay at the top of the "Ships & islands" list, with the same "Show me" button, until the player has brought that good or its raw good home by ship. That the question was asked SHALL persist with the save. It SHALL NOT be asked once the player has such a route.
 
 #### Scenario: The house asks once
 - **WHEN** a citizen house with 6 residents has every merchant need but beer, the player taps "Not now", and a second house reaches the same state
@@ -133,11 +170,15 @@ In an island game, when a full citizen house of the player lacks only its cultur
 - **THEN** no banner is shown
 
 ### Requirement: Sailing steps
-After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it; build a port and the luxury's workshop at home; bring the raw luxury home. A step SHALL be met as the world meets it as it stands, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
+After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it; build a port and the luxury's workshop at home; bring the raw luxury home. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. Tapping an open step SHALL move the camera to the island it names, at a free site for the port while the port is missing. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
 
 #### Scenario: The steps wait for Show me
 - **WHEN** the house has asked and the player tapped "Not now"
 - **THEN** no "Set sail" card is shown
+
+#### Scenario: Built at home first
+- **WHEN** the player owns an operational port and brewery at home and nothing on the colony, and then taps "Show me Kelpwall"
+- **THEN** the card shows 1 of 4, with the third step met and the others open
 
 #### Scenario: Ports count on their island
 - **WHEN** the player owns an operational port at home and none on the colony

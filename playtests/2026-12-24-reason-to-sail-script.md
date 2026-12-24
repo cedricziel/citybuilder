@@ -2,7 +2,7 @@
 
 This script checks one goal: **within an hour, a new player has a working sea route and can say why they built it.** It passes when four of five fresh testers do.
 
-It is for playtester agents in the simulator and for the owner on a real iPhone. It needs the build of `add-reason-to-sail` section 10 or later. Before that, use it on today's game to get the "before".
+It is for playtester agents in the simulator and for the owner on a real iPhone. It needs the build of `add-reason-to-sail` section 9 or later. Before that, use it on today's game to get the "before".
 
 ## Before you start
 
@@ -39,13 +39,14 @@ Note the time on the clock and the date in the game when each of these happens f
 | 9 | They tap "Bring … home". Which good? | | |
 | 10 | The first load is unloaded at home | | |
 | 11 | First merchants | | |
-| 12 | They stop, and why | | |
+| 12 | They stop playing, and why | | |
 
 Also write down:
 - every time they are stuck for more than two minutes, with the exact text on the screen
 - every tap that did nothing or did the wrong thing
 - how many taps moment 9 took, counted from the tap on the port
 - whether they opened "Plan a route yourself", and what for
+- whether they stopped a route, and how long it took them to find Stop
 
 Do not help. If a tester is stuck for 15 minutes, stop, and count the run as not passed.
 

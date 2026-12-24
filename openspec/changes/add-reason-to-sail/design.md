@@ -6,6 +6,8 @@ On the archipelago map the player already owns more than one town center. On Nor
 
 The canvas [Citybuilder: a reason to sail](https://claude.ai/artifact/3QRYCMAC36bYP4JNG254e4) holds the boards this design refers to by name.
 
+The orchestrator approved all five points of the canvas on 2026-12-24, with option A for the route, and asked for six changes. They are in the boards and in this change: a running route shows where to stop it; a busy ship is no error; the wording of the question; steps that do not care about the order; "Show me" that lands at the shore; option B only as a later shortcut.
+
 ## Goals / Non-Goals
 
 **Goals**
@@ -37,12 +39,12 @@ Changed or dropped:
 | #439 | Here | Why |
 |---|---|---|
 | All archipelago games, scenarios included | New sandbox island games only | Decided: only new island games change |
-| Import of 12 a season | @CAP@ a season, and D6 | 12 would carry a merchant quarter; see "What was measured" |
+| Import of 12 a season | A few, by age, and a house takes its first luxury as it moves up (D6) | With today's rule even 6 a season put 68 to 138 residents into merchant houses at once, who then fell back |
 | `IslandProfile` per island | One flag (D1) | Nothing else in the profile is used yet |
 | Climate in the status pill and a line in the stocks tray | Dropped | "Tropical island" gives the player nothing to do. The refusal, the tile and the house name the island instead |
 | "Hop garden needs a temperate island." | "Hops don't grow here. They grow on Kelpwall." | Says where to go |
 | Rivals leave the colony free: new seating rule | A test only | On today's map no rival takes the smallest island at any difficulty. The rule matters only when a map has fewer than five islands, which is #440's second milestone |
-| A scripted player that sails: M3 | In this change, section 6 | Without it no sweep shows that sailing pays |
+| A scripted player that sails: M3 | In this change, section 8 | Without it no sweep shows that sailing pays |
 
 **Changes #439 needs** (proposed, not made): remove M1 and D6, D7, D8's M1 rows and D11 from it; start from the flag and the climates of this change; keep M2 (soil, ore) and M4 as they are, after this milestone has been played. Its `world-terrain` text for "Climate band metadata" and "Home and colony islands" must be rebased on this change's.
 
@@ -58,7 +60,7 @@ Changed or dropped:
 
 Measured on 20 seeds: 0 to 9 road tiles to a home port, against 23 to 43 today. Moving the target without the filter left some seeds at 21 to 26.
 
-Cost: the town has water on one side, so there is less room. The scripted player's first merchant came at minute 16.0 to 18.5 on the coast and at 15.5 to 17.5 inland.
+Cost: the town has water on one side, so there is less room. The scripted player's first merchant came at minute 15.6 to 18.2 on the coast and at 15.5 to 17.5 inland.
 
 ### D4. What the game starts with
 
@@ -66,33 +68,91 @@ Seafaring known, one ship at anchor, and at least 40 wood and 20 planks on the c
 
 - **Seafaring** costs 60 research, which is a wait without a decision, on a tree the new player has not opened yet.
 - **The ship** saves $350, 12 wood, 8 planks and then 20 wood and 10 planks for the hull. A shipyard also keeps building hulls and empties the town's stores, which a first-hour player should not meet.
-- **The colony's wood and planks** make the ship useful at once, not only when beer is wanted. They pay for the colony's port (8 wood, 6 planks) and two gardens (4 wood), and about 28 wood and 14 planks are left. The home market sells only 10 of each a season, so the first trip is worth making as soon as both ports stand. The one-tap route offers wood and planks because it offers what the island has.
+- **The colony's wood and planks** pay for the colony's port (8 wood, 6 planks) and two gardens (4 wood), and about 28 wood and 14 planks are left. The one-tap route offers them because it offers what the island has, so the ship has something to carry from the first port on.
 
-That early use is an estimate. The scripted player had its colony stock from the start but was only told to sail once Cultivation was known. Task 6.4 measures it.
+**The early trip does not help the town.** The scripted player played five seeds twice for five years: once sailing for wood and planks from minute 8 to 10, once sailing only when hops were wanted, from minute 14 to 16.
+
+| | Sails early for wood | Sails for hops |
+|---|---|---|
+| Residents at minute 12 | 42, 49, 52, 55, 52 | 42, 50, 50, 52, 54 |
+| First merchant, minute | none by 20, 16.0, 15.5, 15.9, 15.8 | 19.6, 15.9, 15.4, 15.8, 15.8 |
+
+The home town has enough wood by then, and the two ports and the ship's trip cost money six minutes sooner. On seed 0 the first merchant came later for it, or the seed was unlucky; one run cannot tell. What the early trip gives is practice: the player has used a ship once before the town needs one. So the ship can be used at once, but nobody has to, and the game does not claim otherwise. A real use in the first ten minutes would need a shortage at home that the colony fills, and that is soil or ore, which is out of scope.
 
 If no route exists by the end of year 3 (minute 12), one banner says that the ship is still at anchor and what the colony has to fetch. It does not count as the house's question, which comes later and gives the stronger reason. So a player who does not care for the sea sees two banners in a whole game.
 
 ### D5. Hops, brewed at home
 
-The colony grows the raw crop, and home brews it. Hops go from the garden to the nearest store, which is the port beside it, so they wait where the ship loads. Beer made on the colony goes to the colony's town center first and reaches the port only when that is full. @GOODPULL@
+The colony grows the raw crop, and home brews it. Hops go from the garden to the nearest store, which is the port beside it, so they wait where the ship loads. Goods that lie in the town center never reach a port today. So a port with a home route also gathers what the route loads, from every store on its road. Without it "Bring wood home" would sail empty, and so would a route for beer from a brewery that stands nearer to the town center than to the port. For a brewery beside the port it changes nothing: five seeds gave the same results with and without it. It is the one rule here that could be cut, if the button then offers only what the port itself holds or a building beside it makes.
 
-The one-tap route offers whatever the island has, so a player who builds the brewery there can still ship beer.
+The one-tap route offers whatever the island has, so a player who builds the brewery there can still ship beer. The scripted player did that on four of five seeds and did about as well as with hops (19.3 to 23.7 merchants on average from year 6 to 8). On the fifth it found no site for the brewery beside the port and never sailed. Whether the script or that coast is at fault was not checked.
 
 ### D6. The import, and a house's first luxury
 
-@IMPORT@
+**The problem is not the amount.** Today a house moves up when the town center holds one unit of the luxury, whoever takes it. So the first beer lifts every ready house at once. With an import of 6 a season, up to 138 residents were merchants for a moment, and most fell back when the beer was gone. The same happens in today's games with a brewery at home (peaks of 64 to 183). No import amount gives "one house or two" under that rule.
+
+**The rule.** In an island game a house takes its first unit as it moves up. Two beers lift two houses. It is one line of the tier change, it reads naturally, and it makes the import amount mean something. Other games keep today's rule, because they must play as they do. Whether to change it everywhere is a separate question worth its own issue.
+
+**The amount.** The smallest that never leaves a player stuck. The next age opens only at a moment when enough merchants live in the town: 20 for the Renaissance, 40 for steam power, 60 for electricity. That is 3, 5 and 8 full houses at once, and houses also fall back, so the import must be larger than the number of houses.
+
+Before the Renaissance (eight years, seeds 0 to 4):
+
+| Import a season | Merchants, average from year 6 to 8 | Most at once | Renaissance |
+|---|---|---|---|
+| 2 | 6.7 | 16 | never, on 0 of 5 seeds |
+| **3** | **7.6 to 7.8** | **20 to 24** | **5 of 5, minute 21 to 25** |
+| 4 | not recorded | 32 to 38 | 5 of 5, minute 21 to 25 |
+| 3, and a route with hops | 14.7 to 24.6 | 38 to 107 | 5 of 5, minute 21 to 24 |
+| Today's rules, hops at home, on the coast | 12.7 to 29.8 | 62 to 138 | 5 of 5, minute 21 to 25 |
+
+After it (3 a season before the Renaissance, then the number shown; seeds 0 to 4, twelve years):
+
+| Import in the Renaissance | 40 merchants at once |
+|---|---|
+| 6 | 4 of 5, minute 27 to 33 |
+| **7** | **5 of 5, minute 21 to 26** |
+| 8 | 5 of 5, minute 21 to 26 |
+
+| Import from then on | 60 merchants at once |
+|---|---|
+| 9, 10 | never, on 0 of 5 seeds each |
+| 12 | 1 of 5 |
+| 16 | 2 of 5 |
+| 20 | 3 of 5 |
+| **24** | **5 of 5, minute 22 to 30** |
+
+So the import is 3 a season before the Renaissance, 7 in it and 24 from the Industrial age on. The runs raised it to the third number as soon as 40 merchants lived in the town, not after the research, so the minutes in the last table are too early. Whether the gate opens is what they show.
+
+**Is the player who stays at home clearly slower?** Only while the import is 3. Held at 3, the scripted sailor had two to three times the merchants from year 6 to 8 (14.7 to 24.6 against 7.6 to 7.8). With the import that grows by age the difference goes away: 12.2 to 22.5 on average without a ship and 12.7 to 23.3 with one, both under 3, 7 and 10 a season. The first merchant and the Renaissance come at the same time for both in every run.
+
+So two wishes conflict after the Renaissance. The gates ask for five and eight merchant houses at once, and an import that opens them has to carry a small quarter.
+
+| | Import grows: 3, 7, 24 (chosen) | Import stays at 3 |
+|---|---|---|
+| A player who never sails | reaches every gate | never gets steam power: at most 24 merchants, the gate asks for 40 |
+| What sailing brings after the Renaissance | no more merchants than buying, in these runs | two to three times the merchants |
+
+"Never stuck" was the firm rule, so the import grows. The wish for beer falls into the first hour, when the import is still 3, so the goal of this milestone holds either way. What later ages need is a second reason to sail, and soil and ore are meant to be that.
+
+**The price** is 200%, $32. The scripted player had more than $6,000 by minute 16, so the price does not limit anyone; it only has to stay above every price the luxury sells for ($16 at most), or buying and selling would make money. The market has buttons for 1 and 5. At 3 a season the import is one to three taps a minute at 1×, and at 24 it is five or more. That chore is what the ship takes away.
 
 ### D7. "Bring hops home" is one command
 
 `bringHome(port:good:)` runs at a tick boundary like every command, so a replay and a save give the same route. It finds the home port, the sea path and the free ship itself. The UI asks a pure query, `World.homeOffer(from:)`, for the goods and for what stands in the way, so the button and the command cannot disagree: both use the same function.
 
-**Sea path.** A* over water tiles with integer costs, then the path is pulled straight: a stop stays only where the straight line would cross land by the validator's own sampling. On today's map it took 0.1 to 0.2 ms and needed no stop in between (scripted route, 5 seeds). The route runs there and back over the same stops, because `validate(route:)` does not check the line from the last stop to the first, and a ship would cut across land.
+**Sea path.** A* over water tiles with integer costs, then the path is pulled straight: a stop stays only where the straight line would cross land by the validator's own sampling. With the colony's port on the side that faces home it took 0.1 to 0.2 ms and needed no stop in between; with the port near the colony's town center it took up to 1 ms and up to 10 stops (scripted route, 5 seeds each). The route runs there and back over the same stops, because `validate(route:)` does not check the line from the last stop to the first, and a ship would cut across land.
 
-**One ship, several goods.** A second good from the same port joins the same route and shares the hold. Otherwise the second tap would end in "Your ships are all busy".
+**One ship, several goods.** A ship can already carry more than one good; a route's list at a port may hold several loads. So a second good from the same port joins the same route and shares the hold, and only a port on a third island ever needs another ship. One thing in today's ships would break this: a load that finds nothing makes the ship wait up to 3,000 ticks, five minutes, before it tries the next. On a home route the ship tries everything and leaves as soon as something moved. Ordinary routes keep the wait, because players may rely on it.
+
+**Stopping.** The port's callout and the ship's row show what runs, and one Stop button. Stop asks nothing, because one tap starts the route again. The ship keeps its cargo and lands it on its next trip home.
+
+**What stands in the way is not an error.** It is said in plain text, with the next step as the button: a place for a port at home, or a place for a shipyard.
 
 **Options on the canvas:** A, from the other island's port (2 taps, recommended); B, from the brewery that waits (2 taps; needs a brewery first, sends the same command, can follow later); C, from a map of the islands (4 taps, a new screen). With A the player stands where the hops lie, and the button names them.
 
-**What stays of the detailed editor:** all of it, behind "Plan a route yourself". Once a player edits a one-tap route there, it counts as theirs, and a later one-tap order does not touch it.
+**What stays of the detailed editor:** all of it, behind "Plan a route yourself". A home route carries a mark in the save. Once a player edits it there, the mark goes, and it is an ordinary route that no one-tap order touches.
+
+**Where "Show me" lands.** On a free port site near the island's town center, not on the island's middle, or a player on a phone sees grass and no shore.
 
 ### D8. The house asks, once
 
@@ -102,7 +162,7 @@ The sailing steps replace the First steps card in the same place and reuse its v
 
 ### D9. "Ships & islands"
 
-It takes the place of the Routes sheet: islands, then ships with their routes, then "Plan a route yourself". On an iPhone in portrait the island's name in the top row opens it. The approved phone HUD says that the top row holds no controls, so this needs the owner's yes, which the canvas asks for. If the answer is no, the list opens from More, one tap further away; nothing else changes.
+It takes the place of the Routes sheet: islands, then ships with their routes, then "Plan a route yourself". On an iPhone in portrait the island's name in the top row opens it. The approved phone HUD says that the top row holds no controls, so this was a decision of its own on the canvas. It is approved. If the owner overrules it, the list opens from More, one tap further away; nothing else changes.
 
 ### D10. The default comes last
 
@@ -112,7 +172,18 @@ Making Islands the default is a two-line PR after everything else. It waits for 
 
 A throwaway scripted player in CityCore on Linux, never committed: Normal, a careful build order, one bot turn every 5 seconds of game time. The minutes are game minutes at 1×.
 
-@MEASURED@
+| What | Result | Seeds |
+|---|---|---|
+| Road tiles to a home port, today / coastal start | 23 to 43 / 0 to 9 | 20 |
+| Distance to the colony by sea, coastal start | about 40 to 63 tiles | 20 |
+| Sea path, colony port facing home / near its town center | 0.1 to 0.2 ms, no stop / 0.1 to 1 ms, 0 to 10 stops | 5 / 5 |
+| Both ports, two gardens, ship and route: cost | $655 to $775 | 5 |
+| From the first port to the first hops at home | 0.6 to 0.8 minutes | 5 |
+| First hops at home | minute 14.4 to 16.1 | 5 |
+| First merchant: today inland / today's rules on the coast | minute 15.5 to 17.5 / 15.6 to 18.2 | 6 / 5 |
+| First merchant with this change: never sailing / sailing | minute 15.6 to 17.7 / 15.4 to 19.6 | 5 / 5 |
+
+The import table is in D6. Its runs last eight years, 32 minutes at 1×. All runs had the port fix in place, and the four tiles of the near mine site kept free.
 
 **Estimates**
 - A new player is slower than the script. The script had its first merchant at minute 16 to 18, so the house's question should reach a newcomer between minute 25 and 40. The playtest decides this, not the script.
@@ -135,17 +206,19 @@ The archipelago map is 300 by 300 tiles against 96 by 96, almost ten times the a
 
 ## Risks / Trade-offs
 
-- **[A newcomer never gets to a ready citizen house]** Merchants also need bread, tools and cloth. → The question must not be the only way: the idle ship speaks up at the end of year 3, and wood and planks give the first trip a use. If testers still arrive too late, ask when the first house becomes citizens.
+- **[A newcomer never gets to a ready citizen house]** Merchants also need bread, tools and cloth. → The question must not be the only way: the idle ship speaks up at the end of year 3, and wood and planks give the ship a first load, though the town does not need them (D4). If testers still arrive too late, ask when the first house becomes citizens.
 - **[The mine site is built over]** The near mine site is a small rock that a player can build around or cover before Mining is known, and then there are no tools and no merchants. The scripted player did this on every seed until told not to. This is a risk today as well. → Not fixed here; it needs its own issue. The playtest notes it.
 - **[Rivals and sailing together are much for a first game]** Two rivals on Normal is today's default for the archipelago. → Keep it; they start on other islands and never attack. The playtest asks what the tester thought of them.
-- **[The import stops the wish]** A player who buys enough never sails. → D6.
+- **[The import stops the wish]** A player who buys enough never sails. → At 3 a season it feeds about one house (D6), and the wish stays in the list. After the Renaissance the import can replace a route (D6).
+- **[A sailor waits longer for steam power]** On 2 of 5 seeds the scripted sailor never had 40 merchants at once in twelve years, although the one who only bought did. Beer lay unused in the stores on both, so something else was short, or the houses moved up one by one and fell back one by one. The cause is not known. → Section 8 finds it before a player meets it. If the first-luxury rule is the cause, the rule changes, not the gate.
+- **[Gathering empties the colony's town center]** The port takes the wood that the colony would build with. → It gathers only what a route loads, up to 40 a good at a time, and only after the player asked for that good. Watch for it in the playtest.
 - **[Three iPhone changes meet in the same views]** → The UI PRs start after `phone-thumb-bar` PR 3 and PR 4b are merged.
 
 ## Migration Plan
 
-Additive. Two optional keys in the save, no version bump. A build from before this change that opens an island game plays it as a normal archipelago. To roll back, New Game stops asking for island games; games already started keep their flag and their rules.
+Additive. Three optional keys in the save, no version bump. A build from before this change that opens an island game plays it as a normal archipelago. To roll back, New Game stops asking for island games; games already started keep their flag and their rules.
 
 ## Open Questions
 
-- The owner's decision on the five points of the canvas.
+- The owner may still overrule the approval with a comment on the canvas.
 - Whether the frame rate allows the default (D10).
