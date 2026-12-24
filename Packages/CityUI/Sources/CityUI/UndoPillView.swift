@@ -3,6 +3,9 @@ import SwiftUI
 /// "House built · $50 [Undo]" above the iPhone's tray. Spec: `platform-shells` /
 /// Undo after placing.
 struct UndoPillView: View {
+    /// The room the tool strip leaves for the pill in an iPhone's landscape row.
+    static let reservedWidth: CGFloat = 150
+
     let session: GameSession
 
     var body: some View {

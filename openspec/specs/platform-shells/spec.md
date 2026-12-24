@@ -770,6 +770,20 @@ While a build or demolish tool is armed, the HUD SHALL show a tool strip with th
 - **WHEN** the sawmill tool is armed, no tile is hovered, and the camera is on the starting island
 - **THEN** the armed cost breakdown lists 4 wood with 6 on hand and 1 plank with 5 on hand
 
+The strip MUST show the name and the price whole. The material chips stand beside them in one row where they fit; where they do not, they take a row of their own under the name and the hint, inside the same strip. Whether they fit SHALL be judged as if each stock had six digits, so that a stock changing while the tool stays armed neither adds nor removes a row. On an iPhone in landscape the strip SHALL also leave the undo button's room out of its judgement before that button shows.
+
+#### Scenario: Two materials on a small iPhone
+- **WHEN** the granary is armed on a 375-point iPhone in portrait, in German or English
+- **THEN** the name and the price show whole, and the wood and plank chips sit on a second row
+
+#### Scenario: One material that fits
+- **WHEN** the house is armed on the same phone
+- **THEN** its plank chip sits beside the name in one row
+
+#### Scenario: A stock gains a digit
+- **WHEN** a stock goes from 999 to 1000 while a building is armed
+- **THEN** the strip keeps its height
+
 #### Scenario: Tool strip hint
 - **WHEN** the tool strip hint is built for the house on a touch device and for demolish on the Mac
 - **THEN** it reads "Tap or drag to place house" and "Click a building to demolish"

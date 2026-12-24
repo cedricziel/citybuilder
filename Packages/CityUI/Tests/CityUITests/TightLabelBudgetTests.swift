@@ -30,6 +30,9 @@ struct TightLabelBudgetTests {
         static let caption2 = Font(size: 11)
         static let subheadline = Font(size: 15, weight: .semibold)
         static let body = Font(size: 17)
+        /// The tool strip's price and its chips' counts, both monospaced.
+        static let price = Font(size: 15, weight: .medium, isMonospaced: true)
+        static let chipCount = Font(size: 12, weight: .semibold, isMonospaced: true)
         static let title2 = Font(size: 22, weight: .semibold)
 
         fileprivate var platformFont: PlatformFont {
@@ -59,16 +62,17 @@ struct TightLabelBudgetTests {
     /// The phone the HUD is narrowest on, less the HUD's margins of 8.
     static let phoneHUDWidth: CGFloat = 375 - 2 * 8
 
-    /// The strip's sprite (32), cancel button (36), two gaps of 10 and its padding (10 and 6).
-    static let toolStripWidth = phoneHUDWidth - 104
+    /// The strip's room for its content on a 375-point phone: less the HUD's margins and its own padding.
+    static let toolStripContent = phoneHUDWidth - ToolStripArrangement.leading - ToolStripArrangement.trailing
 
-    /// A cost chip's icon, gap and "99/99".
-    static let costChipWidth = 20 + width(of: "99/99", in: Font(size: 12, weight: .semibold, isMonospaced: true).platformFont)
+    /// The name's room without chips: less the sprite, the cancel button and two gaps.
+    static let toolStripWidth = toolStripContent
+        - ToolStripArrangement.artWidth - ToolStripArrangement.cancelWidth - 2 * ToolStripArrangement.spacing
 
     /// The tool strip title's " · $cost", drawn monospaced after the name.
     static let costSuffixWidth = width(
         of: " · $\(BuildPalette.kinds.map { BuildingCatalog.spec(for: $0).cost }.max() ?? 0)",
-        in: Font(size: 15, weight: .medium, isMonospaced: true).platformFont
+        in: Font.price.platformFont
     )
 
     static func strings(_ keys: String..., in language: Language) -> [String] {
@@ -95,12 +99,6 @@ struct TightLabelBudgetTests {
             return strings("tool.demolishHint.tap", "tool.positionPlace", in: language)
                 + [GameText.string("tool.dragPlace.tap", road, in: language)]
                 + ["aoe.trees", "aoe.grass"].map { "\(short) · \(GameText.string($0, 18, in: language))" }
-        },
-        // Beside planks and wood, each an icon (16), a gap of 4 and a count, after a divider; three more gaps of 10.
-        TightLabel(
-            name: "tool strip hint beside two costs", font: .caption2, width: toolStripWidth - 1 - 30 - 2 * costChipWidth
-        ) { language in
-            strings("tool.positionPlace.phone", in: language)
         },
         // The sheet is at least 320 wide; a row pads 24 outside and 12 inside, its icon takes 20 and a gap of 10.
         TightLabel(name: "pause menu action", font: .body, width: 320 - 48 - 24 - 30) { language in
@@ -130,6 +128,44 @@ struct TightLabelBudgetTests {
             return ["inspector.clearRuins", "inspector.pullDown"].map { GameText.string($0, money, in: language) }
         }
     ]
+
+    @Test("scenario: the strip shows name and price whole at 375 points", arguments: [Language.de, .en])
+    func stripShowsNameAndPriceWhole(language: Language) {
+        let name = Font.subheadline.platformFont
+        let price = Font.price.platformFont
+        let count = Font.chipCount.platformFont
+        for kind in BuildPalette.kinds {
+            let spec = BuildingCatalog.spec(for: kind)
+            guard !spec.materialCost.isEmpty else { continue }
+            let title = Self.width(of: GameText.string(kind.nameKey, in: language), in: name)
+                + Self.width(of: " · $\(spec.cost)", in: price)
+            // Icon, gap and count per material, spaced apart.
+            let spacing = ToolStripArrangement.spacing
+            let chips = spec.materialCost.values.reduce(-spacing) {
+                $0 + spacing + GoodChipView.iconWidth + GoodChipView.iconGap + Self.width(of: "999999/\($1)", in: count)
+            }
+            // Beside the undo button's reserve too, where the choice of rows may not cost the name a point.
+            for reserve in [CGFloat(0), UndoPillView.reservedWidth] {
+                let plan = ToolStripArrangement.plan(
+                    available: Self.toolStripContent, title: title, hint: 250,
+                    chips: chips, reservedTrailing: reserve
+                )
+                #expect(plan.textWidth >= title, "\(kind) in \(language): \(title) points in \(plan.textWidth)")
+                if plan.isStacked { #expect(chips <= Self.toolStripContent, "\(kind): chips \(chips) points wide") }
+            }
+        }
+    }
+
+    @Test("one short chip stays beside the name, two take their own row, and the undo button's room counts")
+    func stripRows() {
+        func plan(available: CGFloat, chips: CGFloat, reserve: CGFloat = 0) -> ToolStripArrangement.Plan {
+            ToolStripArrangement.plan(available: available, title: 85, hint: 80, chips: chips, reservedTrailing: reserve)
+        }
+        #expect(!plan(available: 343, chips: 78).isStacked)
+        #expect(plan(available: 343, chips: 166).isStacked)
+        #expect(!plan(available: 427, chips: 78).isStacked)
+        #expect(plan(available: 427, chips: 78, reserve: UndoPillView.reservedWidth).isStacked)
+    }
 
     @Test("scenario: tight labels fit in German", arguments: labels)
     func germanFits(_ label: TightLabel) {

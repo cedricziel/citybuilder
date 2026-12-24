@@ -217,7 +217,12 @@ extension CityRootView {
                 drawerOpen: session.buildRail.openDrawer != nil, isPhone: layout.isPhone,
                 showsGuide: session.firstStepsGuide != nil
             ) {
-                ToolStripView(session: session, idiom: layout.idiom)
+                // In landscape the undo button joins the strip's row, and the strip must not change rows when it does.
+                ToolStripView(
+                    session: session, idiom: layout.idiom,
+                    reservedTrailing: layout.isPhone && layout.placement == .leftRail && session.visibleUndoPill == nil
+                        ? UndoPillView.reservedWidth : 0
+                )
             }
         }
         .panelAnimation(value: session.routeBanner != nil)
