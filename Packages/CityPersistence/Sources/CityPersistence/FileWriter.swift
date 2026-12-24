@@ -18,12 +18,9 @@ public struct AtomicDiskWriter: FileWriter, Sendable {
             at: url.deletingLastPathComponent(),
             withIntermediateDirectories: true
         )
-        let tmp = url.appendingPathExtension("tmp")
-        try data.write(to: tmp, options: [.atomic])
-        if FileManager.default.fileExists(atPath: url.path) {
-            _ = try? FileManager.default.removeItem(at: url)
-        }
-        try FileManager.default.moveItem(at: tmp, to: url)
+        // Foundation writes a temporary file of a unique name and renames it
+        // over `url`, so a failed or killed write leaves the old file.
+        try data.write(to: url, options: [.atomic])
     }
 
     public func read(from url: URL) throws -> Data {
