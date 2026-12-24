@@ -89,20 +89,16 @@ private struct RouteRowView: View {
 }
 
 extension CityRootView {
-    @ViewBuilder
     var routesButton: some View {
-        if session.showsRoutesButton {
-            Button {
-                routesPresented = true
-            } label: {
-                Image(systemName: "ferry.fill")
-                    .hudIconFont()
-                    .padding(8)
-                    .background(.thinMaterial, in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(GameText.string("routes.title"))
+        Button {
+            routesPresented = true
+        } label: {
+            Image(systemName: "ferry.fill")
+                .hudIconFont()
+                .hudRoundButtonFace()
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(GameText.string("routes.title"))
     }
 }
 

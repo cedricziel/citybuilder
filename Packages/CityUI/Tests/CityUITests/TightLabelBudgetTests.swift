@@ -100,20 +100,6 @@ struct TightLabelBudgetTests {
         TightLabel(name: "pause menu title", font: .title2, width: 320) { language in
             strings("pause.title", in: language)
         },
-        // Beside the first-steps capsule; the chip pads 10 a side around a 12-point glyph and a gap of 5.
-        TightLabel(
-            name: "date chip",
-            font: .caption,
-            width: phoneHUDWidth - DateChipLayout.firstStepsWidth - DateChipLayout.gap - 37,
-            minimumScale: 0.7,
-            pseudoIssue: 365
-        ) { language in
-            Age.allCases.flatMap { age in
-                Season.allCases.flatMap { season in
-                    [age.startYear, age.startYear + 99].map { GameText.date(GameDate(year: $0, season: season), in: language) }
-                }
-            }
-        },
         // Beside the first-steps card the chip drops to its glyph where the words don't fit (#364); once
         // the card is gone the words must fit the HUD, less the glyph (18), a gap of 6 and padding of 4 and 10.
         TightLabel(name: "event chip", font: .caption, width: phoneHUDWidth - 38) { language in

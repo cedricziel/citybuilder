@@ -4650,6 +4650,24 @@
         }
       }
     },
+    "hud.date" : {
+      "comment" : "iPhone top row label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
     "hud.hideMinimap" : {
       "comment" : "Minimap toggle.",
       "extractionState" : "manual",
