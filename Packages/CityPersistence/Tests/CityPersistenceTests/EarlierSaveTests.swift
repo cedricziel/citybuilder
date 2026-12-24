@@ -211,6 +211,28 @@ func currentSaveWinsOnAFullDisk() throws {
     #expect(kept(.checkpoint, of: gameID, in: store) == [20])
 }
 
+@Test("scenario: a full disk never takes a town's last readable copy", arguments: [false, true])
+func fullDiskSparesTheLastReadableCopy(newestIsDamaged: Bool) throws {
+    let writer = TroubledWriter()
+    let store = tempStore(writer: writer)
+    let broken = store.newTownID()
+    let other = store.newTownID()
+    try play(broken, in: store, to: 20)
+    let newest = try #require(store.earlierFiles(of: broken).first { $0.lastPathComponent.hasPrefix("3-") })
+    for url in [store.url(for: broken), store.backupURL(for: broken)] + (newestIsDamaged ? [newest] : []) {
+        try Data("damaged".utf8).write(to: url)
+    }
+    let last = [newestIsDamaged ? 10 : 20]
+    writer.trouble.withLock { $0.roomForEarlier = 1 }
+
+    #expect(try store.save(town(atTick: 50), gameID: other, at: minute(21)))
+    #expect(kept(.checkpoint, of: broken, in: store) == last)
+
+    writer.trouble.withLock { $0.roomForEarlier = 0 }
+    #expect(throws: SaveError.self) { try store.save(town(atTick: 51), gameID: other, at: minute(22)) }
+    #expect(kept(.checkpoint, of: broken, in: store) == last)
+}
+
 @Test("scenario: going back keeps the current town")
 func goingBackKeepsTheCurrentTown() throws {
     let store = tempStore()
