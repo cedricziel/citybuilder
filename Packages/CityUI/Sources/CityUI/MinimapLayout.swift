@@ -41,6 +41,12 @@ public enum MinimapLayout {
         layout.placement == .leftRail ? .bottomTrailing : .topTrailing
     }
 
+    /// Whether the minimap makes way for the opened first-steps card, which
+    /// on a short screen reaches down into the bottom corner.
+    static func stepsAside(for layout: HUDLayout, showsFirstSteps: Bool, isFirstStepsExpanded: Bool) -> Bool {
+        corner(for: layout) == .bottomTrailing && layout.collapsesFirstSteps && showsFirstSteps && isFirstStepsExpanded
+    }
+
     /// The width the stocks tray and the session banner may take beside the
     /// right column (the minimap in the dock layout and the first-steps card
     /// or capsule while it shows), for a HUD `hudWidth` points wide inside
