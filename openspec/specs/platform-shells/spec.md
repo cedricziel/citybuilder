@@ -454,6 +454,20 @@ In Sandbox mode with the Archipelago layout, the New Game dialog SHALL show a "R
 - **WHEN** the player picks Scenario mode with Single Island selected and then selects Island Rivalry
 - **THEN** the layout is Archipelago and the layout picker is disabled
 
+### Requirement: New Game keeps Start on screen
+
+On iOS, iPadOS and macOS, the New Game dialog SHALL keep Cancel and Start on screen at any height. While the form and the buttons fit, the buttons SHALL follow the form; otherwise the form SHALL scroll and the buttons SHALL stay at the bottom edge.
+
+#### Scenario: Short screen keeps the buttons at the bottom
+
+- **WHEN** the form is taller than the dialog, as on an iPhone SE
+- **THEN** Cancel and Start sit at the bottom edge and the form scrolls above them
+
+#### Scenario: Tall screen keeps the buttons below the form
+
+- **WHEN** the form and the buttons fit in the dialog
+- **THEN** the buttons sit directly below the last section
+
 ### Requirement: Standings panel
 
 When the world has rivals, the HUD SHALL offer a standings panel listing each standing row with a colour swatch, name, population, age and wealth, with the player's row in bold. Without rivals the button SHALL be hidden.
