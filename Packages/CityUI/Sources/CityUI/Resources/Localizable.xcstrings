@@ -11544,6 +11544,528 @@
         }
       }
     },
+    "sailing.card.a11y.collapsed" : {
+      "comment" : "VoiceOver of the collapsed card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segel setzen, %1$lld von %2$lld erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set sail, %1$lld of %2$lld done"
+          }
+        }
+      }
+    },
+    "sailing.card.hide" : {
+      "comment" : "VoiceOver of the close button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segelschritte ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the sailing steps"
+          }
+        }
+      }
+    },
+    "sailing.card.progress" : {
+      "comment" : "Collapsed card: steps done, of all.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segel setzen %1$lld/%2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set sail %1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "sailing.card.title" : {
+      "comment" : "Card of the four steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segel setzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set sail"
+          }
+        }
+      }
+    },
+    "sailing.step.bring.coffee-grove" : {
+      "comment" : "Step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol die Kaffeekirschen heim"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring the coffee cherries home"
+          }
+        }
+      }
+    },
+    "sailing.step.bring.hop-garden" : {
+      "comment" : "Step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol den Hopfen heim"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring the hops home"
+          }
+        }
+      }
+    },
+    "sailing.step.bring.tea-garden" : {
+      "comment" : "Step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol die Teeblätter heim"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring the tea leaves home"
+          }
+        }
+      }
+    },
+    "sailing.step.bring.vineyard" : {
+      "comment" : "Step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol die Trauben heim"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring the grapes home"
+          }
+        }
+      }
+    },
+    "sailing.step.bring.why.click" : {
+      "comment" : "Reason; %@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf den Hafen von %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click the port on %@."
+          }
+        }
+      }
+    },
+    "sailing.step.bring.why.select" : {
+      "comment" : "Reason; %@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle den Hafen von %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select the port on %@."
+          }
+        }
+      }
+    },
+    "sailing.step.bring.why.tap" : {
+      "comment" : "Reason; %@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf den Hafen von %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the port on %@."
+          }
+        }
+      }
+    },
+    "sailing.step.gardens.coffee-grove" : {
+      "comment" : "Step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege daneben 2 Kaffeehaine an"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plant 2 coffee groves beside it"
+          }
+        }
+      }
+    },
+    "sailing.step.gardens.coffee-grove.why" : {
+      "comment" : "Reason of the step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Kaffeekirschen kommen direkt in den Hafen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their coffee cherries go straight to the port."
+          }
+        }
+      }
+    },
+    "sailing.step.gardens.hop-garden" : {
+      "comment" : "Step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege daneben 2 Hopfengärten an"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plant 2 hop gardens beside it"
+          }
+        }
+      }
+    },
+    "sailing.step.gardens.hop-garden.why" : {
+      "comment" : "Reason of the step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihr Hopfen kommt direkt in den Hafen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their hops go straight to the port."
+          }
+        }
+      }
+    },
+    "sailing.step.gardens.tea-garden" : {
+      "comment" : "Step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege daneben 2 Teegärten an"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plant 2 tea gardens beside it"
+          }
+        }
+      }
+    },
+    "sailing.step.gardens.tea-garden.why" : {
+      "comment" : "Reason of the step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Teeblätter kommen direkt in den Hafen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their tea leaves go straight to the port."
+          }
+        }
+      }
+    },
+    "sailing.step.gardens.vineyard" : {
+      "comment" : "Step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege daneben 2 Weinberge an"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plant 2 vineyards beside it"
+          }
+        }
+      }
+    },
+    "sailing.step.gardens.vineyard.why" : {
+      "comment" : "Reason of the step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Trauben kommen direkt in den Hafen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Their grapes go straight to the port."
+          }
+        }
+      }
+    },
+    "sailing.step.home.coffee-grove" : {
+      "comment" : "Step; %@ is the home island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baue Hafen und Rösterei in %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a port and a roastery in %@"
+          }
+        }
+      }
+    },
+    "sailing.step.home.coffee-grove.why" : {
+      "comment" : "Reason of the step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Rösterei macht aus Kaffeekirschen Kaffee."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The roastery turns coffee cherries into coffee."
+          }
+        }
+      }
+    },
+    "sailing.step.home.hop-garden" : {
+      "comment" : "Step; %@ is the home island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baue Hafen und Brauerei in %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a port and a brewery in %@"
+          }
+        }
+      }
+    },
+    "sailing.step.home.hop-garden.why" : {
+      "comment" : "Reason of the step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Brauerei macht aus Hopfen Bier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The brewery turns hops into beer."
+          }
+        }
+      }
+    },
+    "sailing.step.home.tea-garden" : {
+      "comment" : "Step; %@ is the home island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baue Hafen und Teehaus in %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a port and a tea house in %@"
+          }
+        }
+      }
+    },
+    "sailing.step.home.tea-garden.why" : {
+      "comment" : "Reason of the step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Teehaus macht aus Teeblättern Tee."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tea house turns tea leaves into tea."
+          }
+        }
+      }
+    },
+    "sailing.step.home.vineyard" : {
+      "comment" : "Step; %@ is the home island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baue Hafen und Kelterei in %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a port and a winery in %@"
+          }
+        }
+      }
+    },
+    "sailing.step.home.vineyard.why" : {
+      "comment" : "Reason of the step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kelterei macht aus Trauben Wein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The winery turns grapes into wine."
+          }
+        }
+      }
+    },
+    "sailing.step.port" : {
+      "comment" : "Step; %@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baue einen Hafen auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a port on %@"
+          }
+        }
+      }
+    },
+    "sailing.step.port.why" : {
+      "comment" : "Reason of the step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dort werden Schiffe be- und entladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ships load and unload there."
+          }
+        }
+      }
+    },
     "scenario.firstHarvest.blurb" : {
       "comment" : "A built-in scenario's goal.",
       "extractionState" : "manual",

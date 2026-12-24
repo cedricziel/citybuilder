@@ -32,6 +32,7 @@ public extension GameSession {
         }
         guard ticked else { return }
         noteHomeRouteOrder()
+        refreshSailingCard()
         refreshFirstSteps()
         noteIdleGoods()
         let snapshot = snapshot

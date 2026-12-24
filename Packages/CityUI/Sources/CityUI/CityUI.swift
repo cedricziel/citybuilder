@@ -167,6 +167,8 @@ public final class GameSession {
     public var onChapterAction: (@MainActor (ChapterAction) -> Void)?
     /// The Statistics sheet is open. Session state, never saved.
     public var isStatisticsPresented = false
+    /// The sailing steps' card (`GameSession+SailingSteps.swift`).
+    var sailing = SailingState()
     /// The order board is open. Session state, never saved.
     public var isOrdersPresented = false
     /// Where the board and the inspector callout cannot share the screen

@@ -242,10 +242,10 @@ struct InspectorCalloutView<Actions: View>: View {
             let (anchor, half) = projection(viewSize: proxy.size)
             let bounds = InspectorCalloutLayout.freeArea(
                 size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
-                showsFirstSteps: session.firstStepsGuide != nil,
+                showsFirstSteps: session.guideCard != nil,
                 showsOrdersBoard: session.isOrdersPresented && OrderBoardLayout.presentation(
                     in: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
-                    showsFirstSteps: session.firstStepsGuide != nil
+                    showsFirstSteps: session.guideCard != nil
                 ) == .column,
                 leadingChipsHeight: leadingChipsHeight,
                 panels: session.hud.panelFrames.map {
