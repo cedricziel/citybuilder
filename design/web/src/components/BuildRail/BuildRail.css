@@ -11,6 +11,7 @@
 .cb-rail--dock {
   flex-direction: row;
   align-items: center;
+  max-width: 100%;
 }
 
 .cb-rail__slot {
@@ -54,8 +55,10 @@
   width: 100%;
 }
 
+/* An entry narrows with a window too narrow for five. */
 .cb-rail--dock .cb-rail__item {
-  width: 76px;
+  flex: 0 1 76px;
+  min-width: 0;
 }
 
 /* The accent at 18% with a 1.5pt accent outline. */

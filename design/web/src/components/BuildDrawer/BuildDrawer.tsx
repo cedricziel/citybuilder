@@ -30,7 +30,7 @@ export interface BuildDrawerProps {
   armed?: string;
   /** Grid columns: 3 on iPad and Mac, 4 on iPhone and in the portrait dock. Default 3. */
   columns?: 3 | 4;
-  /** Tile width: 92 on iPad and Mac, 78 on iPhone. Default 92. */
+  /** Tile width: 92 on iPad and Mac, 78 on iPhone. Default 92. Tiles narrow where the drawer has less room. */
   tileWidth?: 78 | 92;
   onSelect?: (label: string) => void;
   onClose?: () => void;
@@ -55,7 +55,7 @@ export function BuildDrawer({ category, tiles, armed, columns = 3, tileWidth = 9
           <Icon name="xmark" size={12} />
         </button>
       </div>
-      <div className="cb-drawer__grid" style={{ gridTemplateColumns: `repeat(${columns}, ${tileWidth}px)` }}>
+      <div className="cb-drawer__grid" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, ${tileWidth}px))` }}>
         {tiles.map((tile) => {
           const locked = Boolean(tile.needs);
           const classes = ["cb-drawer__tile", armed === tile.label ? "cb-drawer__tile--armed" : "", locked ? "cb-drawer__tile--locked" : ""]
