@@ -46,7 +46,13 @@ public final class GameSession {
     /// snapshot, no event forwarding. The audio engine is untouched so
     /// music keeps playing. Spec: `add-game-pause-menu` / `pause-menu`
     /// Requirement: Paused session does not tick the world.
-    public var isPaused: Bool = false
+    public var isPaused: Bool = false {
+        // On resume the next tick refreshes it, once the queued undo has run.
+        didSet { if isPaused { refreshUndoPill() } }
+    }
+
+    var undoPill: UndoPill?
+    @ObservationIgnored var undoClock = UndoClock()
 
     /// Autosave hooks (`GameSession+Autosave.swift`); the shell owns the clock.
     public var onPlayStep: (@MainActor () -> Void)?
@@ -189,6 +195,7 @@ public final class GameSession {
     func enqueue(_ command: Command) {
         guard !isGameOver else { return }
         world.enqueue(command)
+        refreshUndoPill()
     }
 
     /// The player pauses or resumes: the pause button, the pause hotkeys,

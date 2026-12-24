@@ -35,6 +35,12 @@ The placement records what each store gave. The refund puts it back even past th
 
 Alternative: save version 13. An older build would then refuse the whole town for a ten-second convenience.
 
+### D5. The shell owns the ten seconds
+
+The pill and ⌘Z count firings of the 10 Hz timer while the game runs, so speed does not shorten them and a pause does not use them up. The core's 300 ticks only bound what a command may still take back.
+
+The Mac registers the step with the window's undo manager instead of replacing Edit > Undo, so a text field keeps its own undo.
+
 ## Risks / Trade-offs
 
 - A saved and reloaded game ignores an undo that the running game would have done. Accepted: the offer does not survive a reload.

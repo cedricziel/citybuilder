@@ -39,6 +39,26 @@ The terrain SHALL be drawn into an image once and redrawn only when the snapshot
 - **WHEN** the camera is centered on (20, 20) at zoom 1.0 in a view 640 by 320 points
 - **THEN** the camera rectangle spans `x − y` from −10 to 10 across and `x + y` from 30 to 50 down
 
+### Requirement: Minimap redraws by layer
+
+The minimap SHALL draw the terrain, the buildings, the ships and the camera rectangle as separate layers, and a change to one SHALL NOT redraw another. A ship or camera move SHALL only move views, without drawing a canvas.
+
+#### Scenario: A sailing ship redraws only the ships
+- **WHEN** a ship moves and the markers are rebuilt
+- **THEN** only the ship layer is redrawn
+
+#### Scenario: A camera move redraws only the camera frame
+- **WHEN** the camera moves
+- **THEN** only the camera rectangle is redrawn
+
+#### Scenario: A new building redraws the buildings
+- **WHEN** a building is placed and the markers are rebuilt
+- **THEN** only the building layer is redrawn
+
+#### Scenario: A felled forest redraws only the terrain
+- **WHEN** a forest tile becomes grass and the terrain image is made again
+- **THEN** only the terrain layer is redrawn
+
 ### Requirement: Minimap moves the camera
 
 A tap or click on the minimap SHALL center the camera on the map point under it. A drag SHALL keep the camera centered under the finger or pointer while it moves. A point outside the map SHALL move the camera to the nearest point on the map. A tap or click SHALL glide the camera there over 0.25 seconds, and when Reduce Motion is on it SHALL move the camera at once. A drag SHALL always move the camera at once. Touches on the minimap SHALL NOT reach the map's own gestures, so they neither pan the map nor select, place or demolish.

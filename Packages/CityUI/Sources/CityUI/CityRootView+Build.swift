@@ -61,6 +61,7 @@ extension CityRootView {
         }
         .placementBarSwap(session.hud, layout: layout, isShowing: showsPlacementBar(layout: layout), controlsHeight: bottomControlsHeight)
         .panelAnimation(value: session.routeAuthoring != nil)
+        .panelAnimation(value: session.visibleUndoPill != nil)
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
         .recordingHUDMeasurements(in: session.hud)
     }
@@ -237,6 +238,7 @@ extension CityRootView {
                 // the rejection banner stay left of it.
                 HStack(alignment: .bottom, spacing: 8) {
                     bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
+                    if layout.isPhone { UndoPillView(session: session) }
                     minimap(layout: layout, worldViewSize: worldViewSize)
                 }
                 .measuringBottomControls()
@@ -246,6 +248,8 @@ extension CityRootView {
             VStack(spacing: 8) {
                 Spacer()
                 VStack(spacing: 8) {
+                    // Above everything at the bottom, so a warning moves it up instead of covering it.
+                    if layout.isPhone { UndoPillView(session: session) }
                     // The iPhone's strip sits above the tray, so arming a tool does not move the tray.
                     if layout.isPhone { bottomStack(layout: layout) }
                     buildPanel(layout: layout, screenWidth: worldViewSize.width)
