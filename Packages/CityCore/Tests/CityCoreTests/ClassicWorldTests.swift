@@ -37,7 +37,8 @@ private enum ClassicWorld: String, CaseIterable {
 /// FNV-1a over the world's stored state. Dictionaries and sets are taken in
 /// sorted order, because their own order changes from run to run, which
 /// rules out hashing the encoded bytes. Absent optionals are skipped, so a
-/// new optional property leaves the digest of a world without it alone.
+/// new optional property leaves the digest of a world without it alone. The
+/// undo journal is skipped too: saves leave it out.
 private func digest(_ value: Any) -> UInt64 {
     var hash: UInt64 = 0xCBF2_9CE4_8422_2325
     for byte in canonical(value).utf8 {
@@ -61,6 +62,7 @@ private func canonical(_ value: Any) -> String {
     default:
         if mirror.children.isEmpty { return String(describing: value) }
         let fields = mirror.children.compactMap { child -> String? in
+            if child.value is UndoJournal { return nil }
             let field = Mirror(reflecting: child.value)
             if field.displayStyle == .optional, field.children.isEmpty { return nil }
             return "\(child.label ?? ""):\(canonical(child.value))"
