@@ -448,9 +448,10 @@ keeps playing; you can sit in the menu without dead air.
 The pause menu appears as a modal sheet over the frozen world:
 
 - **Resume** — un-pauses (same as ESC).
-- **Save Game** — writes the current world to the save slot via
-  `SaveStore.save(_:gameID:)`. Status row shows "Saved" or
-  "Couldn't save: …" for ~2 seconds.
+- **Save Game** — writes the current world to this game's own save via
+  `SaveStore.save(_:gameID:)`. Every new town has its own ID; **Your
+  Towns** on the title screen lists them once there are two. Status row
+  shows "Saved" or "Couldn't save: …" for ~2 seconds.
 - **Settings** — opens the existing settings sheet.
 - **Quit to Title** — auto-saves silently and returns to the title
   screen. Hidden until `add-title-screen-and-new-game` lands.
