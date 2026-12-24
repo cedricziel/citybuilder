@@ -36,13 +36,12 @@ The simulation part is done. CityCore decides when each moment happens and remem
 | `p1-steps` | The card after "Show me", 0 of 4 |
 | `p1-order` | The card when the port and the brewery at home came first, 1 of 4. A met step loses its second line |
 | `p1-beer` | The thanks |
-
-**The idle ship has no board.** Give it the look of `p1-beer` with one button, and put a shot in the PR.
+| `p1-idle` | The idle ship: the look of `p1-beer` with one button. Approved without waiting for a comment |
 
 ## How to build it
 
 - **The question and the thanks look and behave like #524's route banner:** parchment, above the bottom controls, 20 seconds of play, no time lost while the game is paused. Share its view and its countdown; do not use the `SessionBanner` queue. That queue shows a banner for 60 ticks and drops the oldest when it is full, and the question comes only once.
-- **One at a time.** If a route banner shows or a panel is open, the question waits and then gets its full 20 seconds.
+- **One at a time.** If a route banner shows or a panel is open, the question waits and then gets its full 20 seconds. If a route banner starts while the question shows, the question stays and the route banner waits, never the other way round, because the question comes only once.
 - **The card reuses the First steps card's view** without the tax ledger and the net. While it shows, First steps does not.
 - **What is met stays met for the session,** as in `refreshFirstSteps`: keep a set and add `met` to it. Ask `world.sailingSteps` once a tick at most, and only while the card is up, because it looks at every building.
 - **The card is not saved.** After a load it is gone until "Show me" in "Ships & islands" brings it back (section 6). `sailingSteps` then shows what was done before.
@@ -78,7 +77,7 @@ Names and goods come from the four cultures, and German verbs, articles and pron
 | Idle ship, text, nothing in store | It can bring goods home from {island}. | Es kann Waren von {island} heimholen. |
 | Idle ship, button | Ships & islands | Schiffe & Inseln |
 
-The German reasons under the steps and everything about the idle ship are new; the canvas does not have them. Name at most three goods for the idle ship, the largest amounts first, with `good.name(counting:)`.
+The canvas has these words on its board `Words`. Name at most three goods for the idle ship, the largest amounts first, with `good.name(counting:)`.
 
 ### Hops and beer
 
