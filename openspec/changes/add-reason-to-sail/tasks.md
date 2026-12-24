@@ -15,7 +15,7 @@ Each numbered section is one PR. Read `design.md` and the boards it names before
 | 9 | New Game offers Islands | all above | yes | yes |
 | 10 | Islands by default | 9, readings | yes | yes |
 
-The canvas is approved (option A), so no section waits for it. A comment from the owner on the canvas overrides the approval, so read the comments before starting a section marked "yes". Sections 1, 3 and 7 can start at once and run side by side. No player reaches an island game before section 9; until then a debug launch flag starts one.
+The canvas is approved (option A), so no section waits for it. A comment from the owner on the canvas overrides the approval, so read the comments before starting a section marked "yes". Section 1 can start at once, and so can section 3 up to the point where it needs the port fix. Section 7 can start as soon as section 1 is merged, side by side with section 2. No player reaches an island game before section 9; until then a debug launch flag starts one.
 
 Every PR also meets these rules:
 - Each scenario has a test named `@Test("scenario: <title in lower case>")`. Tests that already carry the name are changed, not doubled.
