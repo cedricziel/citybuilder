@@ -48,7 +48,8 @@ extension World {
     ) -> PlacementRejection? {
         let cost = materialCost(of: kind, for: owner)
         guard !cost.isEmpty else { return nil }
-        let shortfall = materialShortfall(cost: cost, anchor: anchor, tileToIsland: tileToIsland)
+        let island = islandID(for: kind, at: anchor, tileToIsland: tileToIsland)
+        let shortfall = materialShortfall(cost: cost, island: island, tileToIsland: tileToIsland)
         return shortfall.isEmpty ? nil : .insufficientMaterials(shortfall)
     }
 
