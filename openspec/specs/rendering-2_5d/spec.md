@@ -473,6 +473,20 @@ On iOS, the long-press recognizer SHALL begin only while the Inspect tool is arm
 - **WHEN** a build or demolish tool is armed and a finger rests for longer than 0.4 s
 - **THEN** no long-press begins, and the finger still taps or paints
 
+### Requirement: A pinch zooms around the fingers
+
+On iOS, a pinch SHALL zoom around the point where it started: the map point there stays put, within the zoom limits and the camera's margin around the map. While a pinch is in progress, a one-finger drag from one of its fingers MUST NOT pan.
+
+#### Scenario: Zooming in on a building site
+
+- **WHEN** a pinch starts over a tile right of the screen's centre and spreads to twice its size
+- **THEN** the zoom doubles and the tile is still under the same screen point
+
+#### Scenario: At a zoom limit
+
+- **WHEN** the camera is at the maximum zoom and the player spreads two fingers
+- **THEN** neither the zoom nor the camera moves
+
 ### Requirement: Placement-confirmation intents
 
 The `Intent` enum SHALL include `.confirmPlacement`, `.cancelPlacement`, and `.nudgePlacement(direction: IsoDirection)` cases. They name the pending-placement state machine's transitions: confirm enqueues a `.place` command at the pending anchor and clears pending state, cancel clears pending state without enqueuing, nudge moves the pending anchor one tile along the direction's `tileOffset`. The renderer never emits these three intents (the placement HUD is SwiftUI and calls `GameSession.confirmPendingPlacement()`, `cancelPendingPlacement()` and `nudgePendingPlacement(_:)` directly), so the app shells ignore them. `GameSession` mirrors `IsoDirection` as `NudgeDirection` because CityUI does not depend on CityRender2D. The transitions MUST be platform-neutral so headless tests and the CLI can drive the flow.

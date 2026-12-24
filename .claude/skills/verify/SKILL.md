@@ -32,7 +32,7 @@ xcodebuild -project Citybuilder.xcodeproj -scheme CitybuilderMac \
   - Starting stock is wood 6 / planks 5 / food 2.
   - Lumberjack (2 wood, $80) succeeds; a house (4 planks) fits too.
   - Locked buildings show a lock and are rejected with "Needs <Tech> research".
-- **Camera:** Pinch with two fingers (`touch2_path`) to zoom out and read the whole island.
+- **Camera:** Pinch with two fingers (`touch2_path`) to zoom out and read the whole island. On iOS the point where the pinch starts stays put, and a pinch with Inspect armed does not pan.
 - **Touch (iOS):** A tap that moves under 10 pt still places, inspects and demolishes. With road armed, rest 0.6 s and then swipe: the whole road, no tile menu. A swipe under Inspect pans without a jump. Long-press opens the menu under Inspect only.
 - **Placement bar (iPhone only):** Arm a building and tap a tile: a bar with cancel and check replaces the build controls; iPad, Mac and Apple TV keep the floating buttons. Check a refused site (reason on top of the bar), a tap on the bottom edge (the map pans above the bar) and a double tap on the check (the second one does nothing). `-uiTestPlace` starts a launch with a ghost already pending.
 - **Pause:** The pause button opens the menu. Tap Save Game ("Saved" appears), then Quit to Title. The title screen should now offer Continue, which restores money, buildings, and camera.

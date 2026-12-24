@@ -41,9 +41,4 @@ extension GameSession {
         let across = Double(delta.width) / tileWidth, down = Double(delta.height) / tileHeight
         return (-(across + down) / zoom, (across - down) / zoom)
     }
-
-    /// Apply a pinch factor (relative to last reading) to the zoom.
-    public func handlePinch(factor: CGFloat) {
-        world.camera.multiplyZoom(by: Double(factor))
-    }
 }
