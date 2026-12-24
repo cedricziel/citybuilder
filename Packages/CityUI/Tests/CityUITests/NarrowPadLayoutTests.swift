@@ -104,6 +104,20 @@ func wideningEndsChoosing() {
 }
 
 @MainActor
+@Test("scenario: widening with a waiting building keeps the drawer closed")
+func wideningOverAWaitingBuildingKeepsTheDrawerClosed() {
+    let session = makeSession(width: narrow)
+    session.withBuildRail { $0.showTray(at: .town, in: session) }
+    placeAHouse(in: session)
+
+    resize(session, to: wide)
+
+    #expect(session.buildRail.openDrawer == nil)
+    #expect(session.pendingPlacement?.anchor == site)
+    #expect(session.selectedTool == .place(.house))
+}
+
+@MainActor
 @Test("scenario: an open drawer becomes the tray", arguments: BuildCategory.allCases)
 private func openDrawerBecomesTheTray(category: BuildCategory) {
     let session = makeSession()

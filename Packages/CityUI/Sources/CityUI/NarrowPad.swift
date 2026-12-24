@@ -43,7 +43,12 @@ extension GameSession {
             keepPendingBuilding()
             withBuildRail { $0.choosingEnded(in: self) }
         }
-        withBuildRail { $0.turnTrayIntoDrawer() }
+        // A drawer would open over a waiting building.
+        if pendingPlacement == nil {
+            withBuildRail { $0.turnTrayIntoDrawer() }
+        } else {
+            withBuildRail { $0.close() }
+        }
     }
 
     /// The orders sheet. A resize that turns it into the column takes it down, which is not a close.

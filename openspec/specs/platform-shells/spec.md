@@ -32,7 +32,7 @@ The HUD SHALL adapt its layout to the shape of the screen on iPhone, iPad and Ma
 - **THEN** primary actions are exposed both in the on-screen HUD and in the macOS menu bar
 
 ### Requirement: A narrow iPad window uses the iPhone layout
-An iPad window narrower than 500 points SHALL lay out as an iPhone does: every rule that names iPhone applies to it, including the sheet heights, the first-run hint and the demolish question and road confirmation. An iPad window of 500 points or more, and an iPhone, SHALL NOT change. Resizing across that width MUST keep the armed tool, an open sheet or order board and a building waiting for confirmation, and MUST NOT place a building. An open drawer SHALL become the tray at the same category and back; an armed Road or Demolish SHALL instead stay and close the drawer. Choosing another kind for a waiting building ends when the window widens. With a hardware keyboard, 1, 2, 3, R and X SHALL keep working in the narrow window.
+An iPad window narrower than 500 points SHALL lay out as an iPhone does: every rule that names iPhone applies to it, including the sheet heights, the first-run hint and the demolish question and road confirmation. An iPad window of 500 points or more, and an iPhone, SHALL NOT change. Resizing across that width MUST keep the armed tool, an open sheet or order board and a building waiting for confirmation, and MUST NOT place a building. An open drawer SHALL become the tray at the same category and back; an armed Road or Demolish SHALL instead stay and close the drawer, and no drawer SHALL open over a waiting building when the window widens. Choosing another kind for a waiting building ends when the window widens. With a hardware keyboard, 1, 2, 3, R and X SHALL keep working in the narrow window.
 
 #### Scenario: A narrow iPad window takes the iPhone layout
 - **WHEN** the HUD layout is made for an iPad view 499 points wide and for one 500 points wide
@@ -49,6 +49,10 @@ An iPad window narrower than 500 points SHALL lay out as an iPhone does: every r
 #### Scenario: Widening ends choosing another building
 - **WHEN** a narrow window is widened while the tray is open to choose another kind for a waiting building
 - **THEN** the building keeps waiting and no drawer stays open for the choice
+
+#### Scenario: Widening with a waiting building keeps the drawer closed
+- **WHEN** a narrow window whose tray chose a waiting building is widened
+- **THEN** the building keeps waiting and no drawer opens over it
 
 #### Scenario: An open drawer becomes the tray
 - **WHEN** an iPad window with a category's drawer open is narrowed below 500 points and widened again
