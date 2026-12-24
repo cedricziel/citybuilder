@@ -180,6 +180,10 @@ public final class TitleScreenViewModel {
     /// Chapter select while it shows. Spec: `platform-shells` / Campaigns
     /// on the title screen.
     public private(set) var chapterSelect: ChapterSelectModel?
+    /// The test town, when the app shell has one.
+    public var testTown: TestTownSource?
+    /// True once this build is known to offer the test town.
+    private(set) var offersTestTown = false
     /// The player's campaign progress, from the app shell's store.
     public let campaignProgress: CampaignProgressModel
     /// Campaigns is worth a button once a chapter can be played.
@@ -395,6 +399,25 @@ public final class TitleScreenViewModel {
         startChapter(chapter, world: World.newGame(chapter: chapter, difficulty: difficulty, culture: culture))
     }
 
+    /// Asks whether this build offers the test town.
+    func checkTestTown() async {
+        offersTestTown = await testTown?.isOffered() ?? false
+    }
+
+    func openTestTown() {
+        guard offersTestTown, !isPreparingCloudSaves, let testTown else { return }
+        do {
+            var world = try testTown.load()
+            world.camera = Camera.overTown(of: world) ?? world.camera
+            presentingSettings = false
+            commit(world: world, isScratch: true)
+            // Nobody needs a guide in a test town, and its card would squeeze the reading.
+            committedSession?.hideFirstSteps()
+        } catch {
+            Self.logger.error("Failed to load the test town: \(String(describing: error), privacy: .public)")
+        }
+    }
+
     public func settingsRequested() {
         UISounds.play(.tap)
         presentingSettings = true
@@ -419,8 +442,10 @@ public final class TitleScreenViewModel {
     }
 
     /// Only opening a save passes `gameID`; every other commit is a new town.
+    /// A scratch game is never saved and takes no part in campaign progress.
     public func commit(
-        world: World, isNewGame: Bool = false, gameID: UUID? = nil, backup: LoadedBackup? = nil, scenario: Scenario? = nil
+        world: World, isNewGame: Bool = false, gameID: UUID? = nil, isScratch: Bool = false, backup: LoadedBackup? = nil,
+        scenario: Scenario? = nil
     ) {
         // End the old game before the factory starts the new one's sounds.
         committedSession?.end()
@@ -432,10 +457,13 @@ public final class TitleScreenViewModel {
             session.backupCard = GameSession.backupCard(writtenAt: backup.writtenAt, town: backup.townName)
         }
         session.offersPinchHint = isNewGame
-        session.campaignProgress = campaignProgress
-        session.onChapterAction = { [weak self, weak session] action in
-            guard let self, let session else { return }
-            perform(action, from: session)
+        session.isScratch = isScratch
+        if !isScratch {
+            session.campaignProgress = campaignProgress
+            session.onChapterAction = { [weak self, weak session] action in
+                guard let self, let session else { return }
+                perform(action, from: session)
+            }
         }
         // A chapter save from before its first tick still owes the intro.
         if world.chapterRules.chapterID != nil, world.tickCount == 0 {

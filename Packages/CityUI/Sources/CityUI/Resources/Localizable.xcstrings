@@ -11190,6 +11190,42 @@
         }
       }
     },
+    "settings.openTestTown" : {
+      "comment" : "Button on the Performance tab, in test builds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teststadt öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open test town"
+          }
+        }
+      }
+    },
+    "settings.openTestTown.note" : {
+      "comment" : "Under the Open test town button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet eine große Stadt für einen Geschwindigkeitstest. Nichts darin wird gespeichert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens a big town for a speed test. Nothing in it is saved."
+          }
+        }
+      }
+    },
     "settings.performance" : {
       "comment" : "Settings tab.",
       "extractionState" : "manual",
