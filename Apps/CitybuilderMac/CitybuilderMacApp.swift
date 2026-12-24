@@ -36,12 +36,13 @@ struct CitybuilderMacApp: App {
                         intentSink: { intent in
                             switch intent {
                             case let .tapTile(coord): tapSink(coord)
-                            case let .dragTile(coord): dragSink(coord)
+                            case let .dragTile(coord): dragSink(.tile(coord))
+                            case let .dragEnded(completed): dragSink(.ended(completed: completed))
                             case let .hoverTile(coord): hoverSink(coord)
                             case let .longPressTile(coord): longPressSink(coord)
                             // The scene never emits these; the placement HUD drives
                             // the session directly.
-                            case .dragEnded, .panCamera, .pinchZoom, .confirmPlacement, .cancelPlacement, .nudgePlacement: break
+                            case .panCamera, .pinchZoom, .confirmPlacement, .cancelPlacement, .nudgePlacement: break
                             }
                         },
                         ghostProvider: {

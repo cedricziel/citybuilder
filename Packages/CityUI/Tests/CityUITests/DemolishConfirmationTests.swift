@@ -89,7 +89,7 @@ func scenarioDraggingTheDemolishToolSkipsStandingBuildings() {
 func theTileMenusDemolishAsksFirst() {
     let session = session()
     session.applyMenuChoice(.demolish, at: sawmillAnchor)
-    #expect(session.demolishRequest?.tile == sawmillAnchor)
+    #expect(session.demolishRequest?.tiles == [sawmillAnchor])
     #expect(session.world.pendingCommands.isEmpty)
 }
 

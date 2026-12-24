@@ -1238,7 +1238,7 @@ For a house with a `.runningShort(good, intervals:, grace:)` issue, the inspecto
 
 ### Requirement: Demolish asks first
 
-Demolishing one of the player's standing buildings other than a road SHALL ask for a confirmation before any command is enqueued: the demolish tool's tap or click, the tile menu's Demolish, the inspector callout's Demolish and the Apple TV remote's select all go through it. The confirmation SHALL be titled "Demolish <building>?" and say "You get <refund> back.", or "You get nothing back." when the refund is $0, with a destructive Demolish button and Cancel. Confirming SHALL enqueue the demolish command for the tile; cancelling SHALL enqueue nothing. A road, ruins and a burning building SHALL be demolished at once, without a confirmation. Dragging the demolish tool SHALL demolish only what needs no confirmation. While the confirmation is open on Apple TV, the remote SHALL belong to it, and SHALL return to the map when it closes.
+Demolishing one of the player's standing buildings other than a road SHALL ask for a confirmation before any command is enqueued: the demolish tool's tap or click, the tile menu's Demolish, the inspector callout's Demolish and the Apple TV remote's select all go through it. The confirmation SHALL be titled "Demolish <building>?" and say "You get <refund> back.", or "You get nothing back." when the refund is $0, with a destructive Demolish button and Cancel. Confirming SHALL enqueue the demolish command for the tile; cancelling SHALL enqueue nothing. A tap on a road, ruins or a burning building SHALL demolish it at once, without a confirmation. Dragging the demolish tool SHALL demolish only what needs no confirmation, except that on iPhone a drag MUST NOT remove a road before the player confirms: the road tiles it crosses are outlined as a threatened area, and when the finger lifts one confirmation titled "Demolish <count> road tiles?" ("Demolish Road?" for one tile) names the refund for the whole stretch. Confirming SHALL enqueue a demolish command for each tile. A drag that a second finger or the system takes away SHALL drop the marks and ask nothing. Ruins and burning buildings under a drag go at once on every platform. While the confirmation is open on Apple TV, the remote SHALL belong to it, and SHALL return to the map when it closes.
 
 #### Scenario: Demolishing a standing building asks first
 
@@ -1257,8 +1257,23 @@ Demolishing one of the player's standing buildings other than a road SHALL ask f
 
 #### Scenario: Dragging the demolish tool skips standing buildings
 
-- **WHEN** the player drags the demolish tool over a road and a sawmill
+- **WHEN** on the Mac, iPad or Apple TV the player drags the demolish tool over a road and a sawmill
 - **THEN** a demolish command is enqueued for the road only and no confirmation opens
+
+#### Scenario: Dragging over roads on iPhone asks once for the stretch
+
+- **WHEN** on iPhone the player drags the demolish tool over three road tiles and lifts
+- **THEN** no command is enqueued and one confirmation reads "Demolish 3 road tiles?" with their refund
+
+#### Scenario: Confirming the stretch demolishes it, cancelling keeps every road
+
+- **WHEN** the player confirms the stretch's confirmation, or cancels it
+- **THEN** confirming enqueues a demolish command for each of its tiles, and cancelling enqueues nothing
+
+#### Scenario: The stretch is outlined until it is answered
+
+- **WHEN** a demolish drag on iPhone has crossed road tiles
+- **THEN** they are outlined while the finger drags and while the confirmation is open, and no longer once it is answered
 
 #### Scenario: The remote moves to the demolish confirmation
 
