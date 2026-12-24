@@ -10,7 +10,7 @@ export type GameMode = "Sandbox" | "Scenario";
 export interface NewGameDialogProps {
   /** Initial mode. Sandbox shows starting age and difficulty; Scenario shows the scenario picker. */
   mode?: GameMode;
-  layout?: "Single Island" | "Archipelago";
+  layout?: "Islands" | "One island";
   seedMode?: "Default" | "Random" | "Custom";
   /** The rolled seed (Random) or typed text (Custom). */
   seed?: string;
@@ -26,6 +26,11 @@ export interface NewGameDialogProps {
   onStart?: () => void;
   onCancel?: () => void;
 }
+
+const layouts: Record<string, string> = {
+  Islands: "Your town by the coast, a ship at anchor, and a second island of yours where other crops grow.",
+  "One island": "One large island for your town, no ships needed.",
+};
 
 const cultures: Record<string, string> = {
   "Northern European": "Half-timbered towns under steep tiled roofs.",
@@ -57,14 +62,25 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} className="cb-newgame__toggle" onClick={() => onChange(!on)}>
+      <span>{label}</span>
+      <span className="cb-newgame__switch" />
+    </button>
+  );
+}
+
 /**
- * The "New Game" sheet from the title screen: mode, world layout, seed,
+ * The "New Game" sheet from the title screen: mode, world, seed,
  * culture, then starting age and difficulty (sandbox) or a scenario.
  * Interactive: the pickers switch locally from the initial props.
  */
 export function NewGameDialog(props: NewGameDialogProps) {
   const [mode, setMode] = useState<string>(props.mode ?? "Sandbox");
-  const [layout, setLayout] = useState<string>(props.layout ?? "Single Island");
+  const [layout, setLayout] = useState<string>(props.layout ?? "One island");
+  const [rivals, setRivals] = useState(true);
+  const [events, setEvents] = useState(true);
   const [seedMode, setSeedMode] = useState<string>(props.seedMode ?? "Default");
   const [culture, setCulture] = useState(props.culture ?? "Northern European");
   const [age, setAge] = useState(props.age ?? "Medieval");
@@ -77,8 +93,14 @@ export function NewGameDialog(props: NewGameDialogProps) {
       <div className="cb-newgame">
         <div className="cb-newgame__title">New Game</div>
         <SegmentedPicker label="Mode" options={["Sandbox", "Scenario"]} selected={mode} onChange={setMode} />
-        <Section title="World layout">
-          <SegmentedPicker label="Layout" options={["Single Island", "Archipelago"]} selected={layout} onChange={setLayout} />
+        <Section title="World">
+          <SegmentedPicker label="World" options={Object.keys(layouts)} selected={layout} onChange={setLayout} />
+          {mode === "Sandbox" ? <div className="cb-newgame__blurb">{layouts[layout]}</div> : null}
+          {mode === "Sandbox" && layout === "Islands" ? <Toggle label="Rival towns" on={rivals} onChange={setRivals} /> : null}
+          <Toggle label="Seasonal events" on={events} onChange={setEvents} />
+          <div className="cb-newgame__blurb">
+            Fire, blight and fever, each warned a season ahead, and a festival when the town asks for one.
+          </div>
         </Section>
         <Section title="Seed">
           <SegmentedPicker label="Seed mode" options={["Default", "Random", "Custom"]} selected={seedMode} onChange={setSeedMode} />

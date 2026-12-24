@@ -99,8 +99,9 @@
   overflow-wrap: anywhere;
 }
 
-/* A locked tile's caption names the tech, without the price chip. */
-.cb-drawer__tile--locked .cb-drawer__caption {
+/* A caption that names a tech or an island has no price chip. */
+.cb-drawer__tile--locked .cb-drawer__caption,
+.cb-drawer__tile--elsewhere .cb-drawer__caption {
   background: none;
   color: var(--cb-parchment-ink);
 }
