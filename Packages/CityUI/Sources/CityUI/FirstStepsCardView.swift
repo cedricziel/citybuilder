@@ -121,9 +121,9 @@ struct FirstStepsCardView: View {
 
     private var ledger: some View {
         HStack(spacing: 6) {
-            figure("TAX", guide.ledger.tax)
-            figure("UPKEEP", guide.ledger.upkeep)
-            figure("NET", guide.ledger.net, color: netColor)
+            figure(FirstStepsLedger.taxTitle, guide.ledger.tax)
+            figure(FirstStepsLedger.upkeepTitle, guide.ledger.upkeep)
+            figure(FirstStepsLedger.netTitle, guide.ledger.net, color: netColor)
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -132,12 +132,12 @@ struct FirstStepsCardView: View {
 
     private func figure(_ label: String, _ amount: Int64, color: Color = .primary) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(label.uppercased(with: Language.current.locale)).font(.caption2).foregroundStyle(.secondary)
             Text(FirstStepsLedger.money(amount)).font(.system(.callout, design: .monospaced)).foregroundStyle(color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label.capitalized)
+        .accessibilityLabel(label)
         .accessibilityValue(FirstStepsLedger.spokenMoney(amount))
     }
 }

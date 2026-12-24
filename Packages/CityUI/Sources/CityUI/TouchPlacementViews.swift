@@ -228,7 +228,7 @@ private struct PlacementHUDOverlay: View {
         ForEach(guarded.indices, id: \.self) { nearMissShield(guarded[$0]) }
         ForEach(hud.arrows, id: \.self) { direction in
             if let position = positions[direction] {
-                hudButton(Self.symbol(for: direction), label: "Move \(direction)") {
+                hudButton(Self.symbol(for: direction), label: direction.spokenLabel) {
                     hold.nudge(direction, on: hud, at: center, camera: camera, viewSize: viewSize)
                 }
                 .disabled(!hud.isEnabled(direction))

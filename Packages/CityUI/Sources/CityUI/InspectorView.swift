@@ -91,7 +91,7 @@ public struct InspectorViewModel: Sendable {
             tier = pop.tier.displayName(in: culture)
             residentsFill = capacity > 0 ? min(1, Double(pop.population) / Double(capacity)) : 0
             needChips = NeedChip.chips(for: pop, in: culture)
-            let needs = pop.tier.needs(in: culture).map { "\($0.rawValue) \(pop.isSatisfied($0) ? "✓" : "✗")" }
+            let needs = pop.tier.needs(in: culture).map { "\(Self.goodName($0)) \(pop.isSatisfied($0) ? "✓" : "✗")" }
             let modifiers = snapshot.houseModifiers[entityID]
             houseLines = [
                 GameText.string("inspector.tier", pop.tier.displayName(in: culture)),
@@ -311,7 +311,7 @@ extension InspectorViewModel {
     static func nextTierLine(after tier: HouseTier, in culture: Culture) -> [String] {
         guard let next = tier.next else { return [] }
         let current = Set(tier.needs(in: culture))
-        let added = next.needs(in: culture).filter { !current.contains($0) }.map(\.rawValue)
+        let added = next.needs(in: culture).filter { !current.contains($0) }.map(goodName)
         guard !added.isEmpty else { return [] }
         return [GameText.string("inspector.next", next.displayName(in: culture), added.joined(separator: ", "))]
     }

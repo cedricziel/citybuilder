@@ -18,17 +18,24 @@ private let towns = [
 ]
 
 #if canImport(AppKit)
+/// A new game whose pill names `island`.
+@MainActor
+private func padSession(island: String) -> GameSession {
+    let world = World.newGame(layout: .archipelago, seed: 0)
+    let session = GameSession(world: world)
+    session.hud.apply(world.snapshot())
+    session.hud.currentIsland = IslandSummary(
+        id: 1, name: island, bounds: TileBoundingBox(minX: 0, minY: 0, maxX: 4, maxY: 4), stockpile: [:], capacity: [:]
+    )
+    return session
+}
+
 /// The bar with the real pill and menu row, as SwiftUI sizes it at the HUD's width.
 @MainActor
 private func barSize(_ screen: CGSize, town: Town, language: Language) -> (size: CGSize, width: CGFloat) {
     Language.$scoped.withValue(language) {
-        let world = World.newGame(layout: .archipelago, seed: 0)
-        let session = GameSession(world: world)
-        session.hud.apply(world.snapshot())
+        let session = padSession(island: town.island)
         session.hud.money = town.money
-        session.hud.currentIsland = IslandSummary(
-            id: 1, name: town.island, bounds: TileBoundingBox(minX: 0, minY: 0, maxX: 4, maxY: 4), stockpile: [:], capacity: [:]
-        )
         let layout = HUDLayout.make(size: screen, idiom: .pad)
         let root = CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() })
         let bar = UnfoldedTopBar(
@@ -66,6 +73,38 @@ private func pillKeepsItsWidthAllDay() {
         return [0, 10000].map { pill.sizeThatFits(in: CGSize(width: $0, height: 400)).width }
     }
     #expect(Set(widths).count == 1, "night, dawn, day, dusk: \(widths)")
+}
+
+/// The pill alone, as an 11-inch iPad's bar proposes it.
+@MainActor
+private func pillWidths(date: String, island: String, population: UInt64, offered: (CGFloat) -> [CGFloat]) -> [CGFloat] {
+    let session = padSession(island: island)
+    session.hud.dateText = date
+    session.hud.population = population
+    let layout = HUDLayout.make(size: pads[1], idiom: .pad)
+    let pill = NSHostingController(rootView: StatusPillView(hud: session.hud, session: session, layout: layout) {})
+    let ideal = pill.sizeThatFits(in: CGSize(width: 10000, height: 400)).width
+    return [ideal] + offered(ideal).map { pill.sizeThatFits(in: CGSize(width: $0, height: 400)).width }
+}
+
+/// A part that truncates at the pill's own width leaves the pill narrower than it asked to be.
+@Test("scenario: the date keeps its words where the pill has room", arguments: ["Markgrund", "Au"])
+@MainActor
+private func dateIsWholeAtTheIdealWidth(island: String) {
+    for language in Language.shipped {
+        Language.$scoped.withValue(language) {
+            let widths = pillWidths(date: "Herbst 1200", island: island, population: 0) { [$0] }
+            #expect(widths[1] == widths[0], "\(language): \(widths)")
+        }
+    }
+}
+
+@Test("scenario: the smallest pill still holds the whole population")
+@MainActor
+private func populationFigureNeverShrinks() {
+    let one = pillWidths(date: "Herbst 1200", island: "Markgrund", population: 8) { _ in [0] }[1]
+    let five = pillWidths(date: "Herbst 1200", island: "Markgrund", population: 88888) { _ in [0] }[1]
+    #expect(five - one >= 24, "one digit \(one), five digits \(five)")
 }
 #endif
 

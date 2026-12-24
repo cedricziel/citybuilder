@@ -14,6 +14,18 @@ struct FirstStepsLedger: Equatable {
         net < 0
     }
 
+    static var taxTitle: String {
+        GameText.string("stats.series.tax")
+    }
+
+    static var upkeepTitle: String {
+        GameText.string("stats.series.upkeep")
+    }
+
+    static var netTitle: String {
+        GameText.string("firstSteps.ledger.net")
+    }
+
     static func money(_ amount: Int64) -> String {
         HUDViewModel.formatMoney(amount, locale: .current)
     }

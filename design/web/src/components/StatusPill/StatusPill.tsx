@@ -25,6 +25,11 @@ export interface StatusPillProps {
    * one cycling speed button instead of three segments).
    */
   device?: "pad" | "mac" | "phone";
+  /**
+   * A full iPad bar: the date keeps only its symbol and a person stands in for
+   * the population's caption. The figures never shrink. Default false.
+   */
+  tight?: boolean;
   onTogglePause?: () => void;
   onSpeed?: (speed: GameSpeed) => void;
   onToggleStocks?: () => void;
@@ -46,21 +51,23 @@ export function StatusPill({
   paused = false,
   speed = 1,
   device = "pad",
+  tight = false,
   onTogglePause,
   onSpeed,
   onToggleStocks,
 }: StatusPillProps) {
   const phone = device === "phone";
+  const squeezed = tight && device === "pad";
   return (
     <div className={`cb-status-pill cb-status-pill--${device}`}>
       {!phone && date ? (
         <span className="cb-status-pill__date">
           <Icon name={symbols[timeOfDay]} size={14} />
-          <span>{date}</span>
+          {squeezed ? null : <span>{date}</span>}
         </span>
       ) : null}
       <Stat label="Money" value={money} mono />
-      <Stat label="Pop." value={population} mono />
+      <Stat label="Pop." value={population} symbol={squeezed ? "person.fill" : undefined} mono />
       {island ? (
         <button type="button" className="cb-status-pill__island" aria-expanded={stocksOpen} onClick={onToggleStocks}>
           <span className="cb-status-pill__island-name">
@@ -76,10 +83,16 @@ export function StatusPill({
   );
 }
 
-function Stat({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
+function Stat({ label, value, mono, symbol }: { label: string; value: string; mono?: boolean; symbol?: "person.fill" }) {
   return (
     <span className="cb-status-pill__stat">
-      <span className="cb-status-pill__caption">{label}</span>
+      {symbol ? (
+        <span className="cb-status-pill__symbol">
+          <Icon name={symbol} size={9} label={label} />
+        </span>
+      ) : (
+        <span className="cb-status-pill__caption">{label}</span>
+      )}
       <span className={`cb-status-pill__value ${mono ? "cb-mono" : ""}`}>{value}</span>
     </span>
   );

@@ -2,9 +2,9 @@ import CityCore
 
 extension BuildingKind {
     /// The building's name in a sentence, lower case and in full ("town center", "charcoal burner"):
-    /// the raw value names it in full, the palette's label is short ("Town Ctr.").
+    /// in English the raw value names it in full, the palette's label is short ("Town Ctr.").
     var spokenName: String {
-        rawValue.replacingOccurrences(of: "-", with: " ")
+        Language.current == .de ? displayName : rawValue.replacingOccurrences(of: "-", with: " ")
     }
 }
 

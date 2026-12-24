@@ -82,7 +82,7 @@ struct StatusPillView: View {
             // Money never shrinks; on a tight bar the island name gives way first.
             stat(GameText.string("hud.money"), Text(hud.formattedMoney).monospaced())
                 .fixedSize()
-            stat(GameText.string("hud.population"), Text(verbatim: "\(hud.population)").monospaced())
+            populationStat
                 .layoutPriority(1)
             if let name = hud.currentIslandName {
                 islandButton(name)
@@ -105,7 +105,8 @@ struct StatusPillView: View {
                 .frame(width: layout.idiom == .pad ? 22 : nil)
         }
         if showsText {
-            label
+            // Offered an equal share beside a longer island name, the words would truncate with room to spare.
+            label.fixedSize(horizontal: layout.idiom == .pad, vertical: false)
         } else {
             label.labelStyle(.iconOnly)
         }
@@ -115,8 +116,29 @@ struct StatusPillView: View {
     private var spacing: CGFloat {
         switch layout.idiom {
         case .phone: 8
-        case .pad: 16
+        case .pad: 14
         case .mac, .tv: 18
+        }
+    }
+
+    /// On a full iPad bar the caption gives way to a symbol, as the date's words do; the figure never does.
+    @ViewBuilder
+    private var populationStat: some View {
+        let name = GameText.string("hud.population")
+        let value = Text(verbatim: "\(hud.population)").monospaced()
+        if layout.idiom == .pad {
+            stat(value.fixedSize()) {
+                ViewThatFits(in: .horizontal) {
+                    Self.caption(name).fixedSize()
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 9))
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel(name)
+                }
+                .frame(height: 12)
+            }
+        } else {
+            stat(name, value)
         }
     }
 
@@ -128,8 +150,12 @@ struct StatusPillView: View {
     }
 
     private func stat(_ label: String, _ value: Text) -> some View {
+        stat(value) { Self.caption(label) }
+    }
+
+    private func stat(_ value: some View, @ViewBuilder caption: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Self.caption(label)
+            caption()
             value.font(.system(size: 15, weight: .semibold))
         }
         .lineLimit(labels.statValueLineLimit)
