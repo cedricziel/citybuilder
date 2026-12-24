@@ -288,3 +288,87 @@ func scenarioTheSameCommandsUndoTheSameWay() {
     }
     #expect(play() == play())
 }
+
+@Test("a route sailing to a placement ends the offer")
+func aRouteSailingToAPlacementEndsTheOffer() throws {
+    var (world, _) = town()
+    place(.house, at: plot, in: &world)
+    let house = try #require(building(at: plot, in: world))
+    let route = RouteID(raw: 8000)
+    world.routes[route] = Route(id: route, waypoints: [.port(id: house)], manifest: [:], speed: .one, state: .paused)
+
+    world.tick()
+
+    #expect(world.undoOffer == nil)
+}
+
+@Test("a saved game holds no undo offer")
+func aSavedGameHoldsNoUndoOffer() throws {
+    var (world, _) = town()
+    place(.house, at: plot, in: &world)
+
+    let data = try JSONEncoder().encode(world)
+    let loaded = try JSONDecoder().decode(World.self, from: data)
+
+    #expect(world.undoOffer != nil)
+    #expect(loaded.undoOffer == nil)
+    let json = try #require(String(bytes: data, encoding: .utf8))
+    #expect(!json.contains("undo"))
+}
+
+/// The house town with its undo queued, after `before` in the queue.
+private func queuedUndo(after before: [Command] = []) -> World {
+    var (world, _) = town()
+    place(.house, at: plot, in: &world)
+    guard let step = world.undoOffer?.step else { return world }
+    for command in before {
+        world.enqueue(command)
+    }
+    world.enqueue(.undoPlacement(step: step))
+    return world
+}
+
+@Test("settling for a save does a queued undo")
+func settlingForASaveDoesAQueuedUndo() {
+    var world = queuedUndo()
+    world.enqueue(.beginUndoStep)
+
+    let settled = world.settledForSave()
+
+    #expect(building(at: plot, in: settled) == nil)
+    #expect(settled.economy.balance == 1000)
+    #expect(settled.pendingCommands.isEmpty)
+    #expect(settled.undoOffer == nil)
+}
+
+@Test("settling for a save drops an undo behind another command of the player's")
+func settlingForASaveDropsAnUndoBehindAnotherCommand() {
+    let other = Command.place(.road, at: road[0])
+
+    let settled = queuedUndo(after: [other]).settledForSave()
+
+    #expect(building(at: plot, in: settled) != nil)
+    #expect(settled.economy.balance == 950)
+    #expect(settled.pendingCommands == [other])
+}
+
+@Test("settling for a save does an undo behind a rival's turn")
+func settlingForASaveDoesAnUndoBehindARivalsTurn() {
+    let rival = Command.rivalMarketBuy(RivalID(1), .wood, 1)
+
+    let settled = queuedUndo(after: [rival]).settledForSave()
+
+    #expect(building(at: plot, in: settled) == nil)
+    #expect(settled.pendingCommands == [rival])
+}
+
+@Test("settling for a save undoes nothing once the game is over")
+func settlingForASaveUndoesNothingOnceTheGameIsOver() {
+    var world = queuedUndo()
+    world.economy.gameOver = true
+
+    let settled = world.settledForSave()
+
+    #expect(building(at: plot, in: settled) != nil)
+    #expect(settled.pendingCommands.isEmpty)
+}

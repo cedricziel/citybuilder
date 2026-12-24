@@ -37,13 +37,9 @@ struct UndoJournal: Codable, Equatable, Sendable {
     var steps: UInt32 = 0
     var stepIsOpen = false
 
-    init() {}
-
-    init(from _: any Decoder) throws {
-        self.init()
-    }
-
-    func encode(to _: any Encoder) throws {}
+    /// No keys: `World` must be able to synthesize its coding, which the
+    /// overloads below then keep the journal out of.
+    private enum CodingKeys: CodingKey {}
 
     /// Ends the offer and closes its step.
     mutating func close() {
