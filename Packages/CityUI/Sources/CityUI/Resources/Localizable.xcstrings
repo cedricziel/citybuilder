@@ -11616,6 +11616,204 @@
         }
       }
     },
+    "sailing.idle.button" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiffe & Inseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ships & islands"
+          }
+        }
+      }
+    },
+    "sailing.idle.empty" : {
+      "comment" : "%@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es kann Waren von %@ heimholen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It can bring goods home from %@."
+          }
+        }
+      }
+    },
+    "sailing.idle.text" : {
+      "comment" : "%1$@ is the island, %2$@ the goods with amounts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %1$@ warten Waren: %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goods wait on %1$@: %2$@."
+          }
+        }
+      }
+    },
+    "sailing.idle.title" : {
+      "comment" : "Banner of the ship that never sailed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schiff liegt noch vor Anker"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ship is still at anchor"
+          }
+        }
+      }
+    },
+    "sailing.question.notNow" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht jetzt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        }
+      }
+    },
+    "sailing.question.show" : {
+      "comment" : "Button; %@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me %@"
+          }
+        }
+      }
+    },
+    "sailing.question.text.coffee-grove" : {
+      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie würden %1$@, aber es fehlt Kaffee. Kaffee wächst hier nicht, aber auf %2$@, einer deiner Inseln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They would become %1$@, but there is no coffee. Coffee doesn't grow here, but it does on %2$@, another island of yours."
+          }
+        }
+      }
+    },
+    "sailing.question.text.hop-garden" : {
+      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie würden %1$@, aber es fehlt Bier. Hopfen wächst hier nicht, aber auf %2$@, einer deiner Inseln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They would become %1$@, but there is no beer. Hops don't grow here, but they do on %2$@, another island of yours."
+          }
+        }
+      }
+    },
+    "sailing.question.text.tea-garden" : {
+      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie würden %1$@, aber es fehlt Tee. Tee wächst hier nicht, aber auf %2$@, einer deiner Inseln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They would become %1$@, but there is no tea. Tea doesn't grow here, but it does on %2$@, another island of yours."
+          }
+        }
+      }
+    },
+    "sailing.question.text.vineyard" : {
+      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie würden %1$@, aber es fehlt Wein. Trauben wachsen hier nicht, aber auf %2$@, einer deiner Inseln."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They would become %1$@, but there is no wine. Grapes don't grow here, but they do on %2$@, another island of yours."
+          }
+        }
+      }
+    },
+    "sailing.question.title" : {
+      "comment" : "Banner of the house that asks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Familie will aufsteigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A family wants to move up"
+          }
+        }
+      }
+    },
     "sailing.step.bring.coffee-grove" : {
       "comment" : "Step.",
       "extractionState" : "manual",
@@ -12062,6 +12260,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ships load and unload there."
+          }
+        }
+      }
+    },
+    "sailing.thanks.button" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Haus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to the house"
+          }
+        }
+      }
+    },
+    "sailing.thanks.text.coffee-grove" : {
+      "comment" : "%@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der erste Kaffee aus den Kaffeekirschen von %@ ist da. Eine Familie ist aufgestiegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first coffee from %@'s coffee cherries is here. A family has moved up."
+          }
+        }
+      }
+    },
+    "sailing.thanks.text.hop-garden" : {
+      "comment" : "%@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das erste Bier aus dem Hopfen von %@ ist da. Eine Familie ist aufgestiegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first beer from %@'s hops is here. A family has moved up."
+          }
+        }
+      }
+    },
+    "sailing.thanks.text.tea-garden" : {
+      "comment" : "%@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der erste Tee aus den Teeblättern von %@ ist da. Eine Familie ist aufgestiegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first tea from %@'s tea leaves is here. A family has moved up."
+          }
+        }
+      }
+    },
+    "sailing.thanks.text.vineyard" : {
+      "comment" : "%@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der erste Wein aus den Trauben von %@ ist da. Eine Familie ist aufgestiegen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first wine from %@'s grapes is here. A family has moved up."
+          }
+        }
+      }
+    },
+    "sailing.thanks.title" : {
+      "comment" : "Banner; %@ is the tier.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, dank deinem Schiff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, thanks to your ship"
           }
         }
       }

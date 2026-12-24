@@ -120,6 +120,7 @@ extension CityRootView {
         let isPhone = HUDMetrics.idiom == .phone
         return content
             .onChange(of: isAnySheetPresented) { _, presented in
+                session.isUnderSheet = presented
                 if presented { session.buildRail.sheetOpened(in: session, isPhone: isPhone) }
             }
             .onChange(of: session.isChoosingBuilding) { _, choosing in
@@ -207,12 +208,16 @@ extension CityRootView {
     }
 
     /// The rejection banner sits directly above the tool strip. A new home
-    /// route's banner shares the stack, so nothing along the bottom overlaps it.
+    /// route's banner and the sailing notes share the stack, so nothing along
+    /// the bottom overlaps them.
     private func bottomStack(layout: HUDLayout) -> some View {
         VStack(spacing: 8) {
             PlacementRejectionBanner(hud: session.hud)
             if let banner = session.routeBanner {
                 RouteBannerView(banner: banner) { session.followShip() } onUndo: { session.undoHomeRoute() }
+                    .panelTransition(.slide(.bottom))
+            } else if let note = session.shownNote {
+                SailingNoteView(note: note) { session.acceptNote(animated: !reduceMotion) } onDismiss: { session.dismissNote() }
                     .panelTransition(.slide(.bottom))
             }
             if BuildTrayLayout.showsToolStrip(
@@ -222,7 +227,7 @@ extension CityRootView {
                 ToolStripView(session: session, idiom: layout.idiom)
             }
         }
-        .panelAnimation(value: session.routeBanner != nil)
+        .panelAnimation(value: session.routeBanner != nil || session.shownNote != nil)
     }
 
     @ViewBuilder
