@@ -276,8 +276,14 @@ jobs:
           failed=""
           for package in $PACKAGES; do
             echo "==> swift test $package"
-            swift test --package-path "Packages/$package" --enable-code-coverage \
-              || failed="$failed $package"
+            if [ "$package" = CityAudio ]; then
+              # Its tests take seconds, and have frozen a runner before (#549).
+              scripts/ci/swift-test-with-limit.sh "Packages/$package" 300 --enable-code-coverage \
+                || failed="$failed $package"
+            else
+              swift test --package-path "Packages/$package" --enable-code-coverage \
+                || failed="$failed $package"
+            fi
           done
           if [ -n "$failed" ]; then
             echo "::error::swift test failed for:$failed"
