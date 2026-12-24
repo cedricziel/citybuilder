@@ -19,6 +19,7 @@ struct CitybuilderMacApp: App {
 
     init() {
         Language.adoptAtLaunch()
+        saveStore.recoverInterruptedSaves()
         saveStore.adoptLegacySave()
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
         self.audio = audio
