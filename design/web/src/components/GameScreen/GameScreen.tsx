@@ -172,7 +172,7 @@ export function GameScreen({
   const folds = phone && layout === "dock";
   return (
     <WorldBackdrop width={width} height={height} {...worldProps}>
-      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""}`}>
+      <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${kind === "pad" && width < 1000 ? "cb-game--tight" : ""}`}>
         <div className="cb-game__top">
           {folds ? null : <span className="cb-game__top-side" />}
           <StatusPill
