@@ -11202,38 +11202,44 @@
         }
       }
     },
-    "routes.empty" : {
-      "comment" : "Empty route list.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine Routen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No routes yet."
-          }
-        }
-      }
-    },
     "routes.idleShips" : {
       "comment" : "%lld is the number of ships without a route.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freie Schiffe: %lld. Oder tippe auf einen Hafen und wähle „Route von hier“."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld freies Schiff. Oder tippe auf einen Hafen und wähle „Route von hier“."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld freie Schiffe. Oder tippe auf einen Hafen und wähle „Route von hier“."
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idle ships: %lld. Or tap a port and choose Route from here."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld idle ship. Or tap a port and choose Route from here."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld idle ships. Or tap a port and choose Route from here."
+                }
+              }
+            }
           }
         }
       }
@@ -11270,24 +11276,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A route needs at least two ports."
-          }
-        }
-      }
-    },
-    "routes.newRoute" : {
-      "comment" : "Starts drawing a route.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Route"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New Route"
           }
         }
       }

@@ -1,0 +1,165 @@
+import CityCore
+import SwiftUI
+
+/// "Ships & islands", the sheet the route list was: the open wish, the player's
+/// islands, the ships and the routes. Spec: `platform-shells` / Ships and
+/// islands, Routes button and route list.
+struct ShipsListView: View {
+    let session: GameSession
+    let done: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let list = session.shipsList ?? ShipsList()
+        return NavigationStack {
+            List {
+                if let wish = list.wish {
+                    Section { wishRow(wish) }
+                }
+                Section(GameText.string("ships.islands")) {
+                    ForEach(list.islands) { islandRow($0) }
+                }
+                Section(GameText.string("ships.section")) {
+                    ForEach(list.ships) { shipRow($0) }
+                    planRow
+                }
+                if !list.routes.isEmpty {
+                    routes(list.routes)
+                }
+            }
+            .navigationTitle(GameText.string("ships.title"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(GameText.string("common.done"), action: done).cancelActionHotkey()
+                }
+            }
+        }
+        .presentationDetents([.fraction(0.75), .large])
+    }
+
+    private func wishRow(_ wish: ShipsList.Wish) -> some View {
+        Button {
+            session.showWish(wish, animated: !reduceMotion)
+        } label: {
+            ShipsRow(title: wish.title, detail: wish.detail) {
+                GoodIcon(good: wish.good, size: 32)
+            } trailing: {
+                Text(l10n: "ships.wish.show").font(.subheadline.weight(.semibold)).foregroundStyle(Color.accentColor)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(wish.spoken)
+        .accessibilityValue(String("\(wish.title). \(wish.detail)"))
+        // Apple TV marks focus with the row's own background.
+        #if !os(tvOS)
+        .foregroundStyle(Parchment.ink)
+        .listRowBackground(Parchment.paper)
+        #endif
+    }
+
+    private func islandRow(_ island: ShipsList.Place) -> some View {
+        Button {
+            session.showIsland(island, animated: !reduceMotion)
+        } label: {
+            ShipsRow(title: island.name, detail: island.detail) {
+                Circle()
+                    .fill(Color(hex: island.rivalColour?.hex ?? RivalColour.playerHex))
+                    .frame(width: 12, height: 12)
+                    .overlay(Circle().strokeBorder(.secondary, lineWidth: 1))
+                    .accessibilityHidden(true)
+            } trailing: {
+                RowChevron()
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Two buttons side by side, so "Stop" is one of its own.
+    private func shipRow(_ ship: ShipsList.Vessel) -> some View {
+        HStack(spacing: 8) {
+            Button {
+                session.followFromList(ship.id)
+            } label: {
+                ShipsRow(title: ship.title, detail: ship.detail) {
+                    BuildingIconLoader.ship.resizable().scaledToFit().accessibilityHidden(true)
+                } trailing: {
+                    if ship.stop == nil { RowChevron() }
+                }
+            }
+            .buttonStyle(.plain)
+            if let stop = ship.stop {
+                Button(GameText.string("home.stop")) { session.stopFromList(stop.route) }
+                    .buttonStyle(.bordered)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityLabel(stop.spoken)
+                    .disabled(stop.isStopping || session.isGameOver)
+            }
+        }
+    }
+
+    private var planRow: some View {
+        Button(action: session.planRoute) {
+            ShipsRow(title: GameText.string("ships.plan"), detail: GameText.string("ships.plan.detail")) {
+                Image(systemName: "plus").font(.headline).foregroundStyle(Color.accentColor)
+            } trailing: {
+                RowChevron()
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(session.isGameOver)
+        .accessibilityIdentifier("ships.plan")
+    }
+
+    private func routes(_ rows: [RouteListRow]) -> some View {
+        let idle = session.routeList.idleShipCount
+        return Section {
+            ForEach(rows) { row in
+                RouteRowView(
+                    row: row, list: session.routeList, isSelected: session.routeList.selectedRouteID == row.id,
+                    canAssignShip: idle > 0
+                )
+                .disabled(session.isGameOver)
+            }
+        } header: {
+            Text(l10n: "routes.title")
+        } footer: {
+            Text(l10n: "routes.idleShips", idle)
+        }
+    }
+}
+
+/// An icon, a title over its line, and what a tap leads to. The line wraps
+/// and is never cut.
+private struct ShipsRow<Icon: View, Trailing: View>: View {
+    let title: String
+    let detail: String
+    @ViewBuilder let icon: Icon
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 11) {
+            icon.frame(width: 36, height: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(detail).font(.caption).opacity(0.75)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+}
+
+private struct RowChevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.tertiary)
+            .accessibilityHidden(true)
+    }
+}
