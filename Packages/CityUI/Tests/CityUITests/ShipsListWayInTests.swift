@@ -90,4 +90,15 @@ func theButtonKeepsTheRowsSize(screen: Double) {
     #expect(size.width <= width)
     #expect(size.height == 44)
 }
+
+/// A Mac sheet sizes to its content, and a `List` has none.
+@MainActor
+@Test("On the Mac the sheet has room for its list")
+func theMacSheetShowsItsList() {
+    let town = PortTown.islandGame()
+    town.step(1)
+    let size = NSHostingView(rootView: ShipsListView(session: town.session) {}).fittingSize
+    #expect(size.width >= 420)
+    #expect(size.height >= 360)
+}
 #endif

@@ -38,6 +38,7 @@ struct ShipsListView: View {
             }
         }
         .presentationDetents([.fraction(0.75), .large])
+        .macSheetFloor()
     }
 
     private func wishRow(_ wish: ShipsList.Wish) -> some View {
