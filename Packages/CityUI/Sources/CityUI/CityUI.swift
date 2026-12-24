@@ -287,11 +287,10 @@ public final class GameSession {
         }
     }
 
-    /// The build tool currently armed for placement / demolition. When
-    /// `.inspect`, taps select the tile for the inspector. When `.place`
-    /// or `.demolish`, taps enqueue the corresponding command and leave
-    /// the tool armed so the player can place a run of roads or houses
-    /// in a row without re-arming.
+    /// The build tool currently armed for placement / demolition. When `.inspect`,
+    /// taps select the tile for the inspector. When `.place` or `.demolish`,
+    /// taps enqueue the corresponding command and leave the tool armed so the
+    /// player can place a run of roads or houses in a row without re-arming.
     public var selectedTool: BuildTool = .inspect {
         didSet {
             isPaintingRoad = false
@@ -368,9 +367,10 @@ public final class GameSession {
         }
     }
 
-    /// The building the player is positioning before committing it.
-    /// Transient: never saved. Spec: `rendering-2_5d` / Placement HUD.
-    public var pendingPlacement: PendingPlacement?
+    /// The building being positioned, never saved. Spec: `rendering-2_5d` / Placement HUD.
+    public var pendingPlacement: PendingPlacement? {
+        didSet { noteBarSwap(from: oldValue) }
+    }
 
     /// Set by a long-press; the iOS shell shows the tile menu while non-nil.
     public var tileMenuRequest: TileMenuRequest?

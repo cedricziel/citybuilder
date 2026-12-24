@@ -2,7 +2,8 @@ import CityCore
 import SwiftUI
 
 /// iOS-only views for the touch-first placement flow: the nudge HUD, the
-/// tile menu dialog and the first-run hint. macOS keeps palette, hover and
+/// tile menu dialog and the first-run hint. On iPhone the HUD is the arrows
+/// alone, beside the placement bar. macOS keeps palette, hover and
 /// click, so on the Mac every entry point here renders nothing.
 /// Spec: `rendering-2_5d` / Placement HUD, Tile context menu on long-press.
 extension CityRootView {
@@ -147,6 +148,7 @@ private struct PlacementHUDOverlay: View {
     let session: GameSession
     @State private var reasonSize: CGSize = .zero
     @AppStorage private var showsMinimap: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(session: GameSession) {
         self.session = session
@@ -158,7 +160,55 @@ private struct PlacementHUDOverlay: View {
             // The safe area is read before it is ignored: inside, the
             // insets read zero.
             GeometryReader { safe in
-                overlay(hud, insets: safe.safeAreaInsets, layout: HUDMetrics.layout(for: safe.size))
+                let layout = HUDMetrics.layout(for: safe.size)
+                if layout.isPhone {
+                    barArrows(hud, insets: safe.safeAreaInsets, layout: layout)
+                } else {
+                    overlay(hud, insets: safe.safeAreaInsets, layout: layout)
+                }
+            }
+        }
+    }
+
+    /// The iPhone's arrows: its placement bar holds cancel, check and the
+    /// reason, and the map moves so that the bar leaves the ghost visible.
+    private func barArrows(_ hud: PlacementHUDViewModel, insets: EdgeInsets, layout: HUDLayout) -> some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let screen = HUDScreen(size: size, insets: insets, layout: layout)
+            let center = PlacementHUDLayout.viewPoint(forTile: hud.anchor, camera: session.world.camera, viewSize: size)
+            let barHeight = session.hud.placementBarHeight
+            let controls = PlacementHUDLayout.controls(
+                center: center, viewSize: size,
+                insets: PlacementBarLayout.arrowInsets(
+                    on: screen, showsMinimap: showsMinimap, bar: PlacementBarLayout.frame(on: screen, height: barHeight), centerX: center.x
+                ),
+                reasonSize: nil, showsActionRow: false
+            )
+            let keepClear = {
+                session.keepGhostClearOfBar(on: screen, animated: !reduceMotion)
+            }
+            ZStack {
+                arrows(hud, at: controls.arrows)
+            }
+            // Only what can bring the ghost under the bar moves the map, so a pan by hand stays.
+            .onChange(of: hud.anchor, initial: true) { keepClear() }
+            .onChange(of: size) { keepClear() }
+            .onChange(of: barHeight) { old, new in
+                if new > old { keepClear() }
+            }
+        }
+        .ignoresSafeArea()
+    }
+
+    private func arrows(_ hud: PlacementHUDViewModel, at positions: [NudgeDirection: CGPoint]) -> some View {
+        ForEach(hud.arrows, id: \.self) { direction in
+            if let position = positions[direction] {
+                hudButton(Self.symbol(for: direction), label: "Move \(direction)") {
+                    hud.nudge(direction)
+                }
+                .disabled(!hud.isEnabled(direction))
+                .position(position)
             }
         }
     }
@@ -183,15 +233,7 @@ private struct PlacementHUDOverlay: View {
             ZStack {
                 nearMissShield(at: row.confirm)
                 nearMissShield(at: row.cancel)
-                ForEach(hud.arrows, id: \.self) { direction in
-                    if let position = controls.arrows[direction] {
-                        hudButton(Self.symbol(for: direction), label: "Move \(direction)") {
-                            hud.nudge(direction)
-                        }
-                        .disabled(!hud.isEnabled(direction))
-                        .position(position)
-                    }
-                }
+                arrows(hud, at: controls.arrows)
                 hudButton("checkmark", label: GameText.string("touch.place"), tint: hud.isValid ? .green : .orange, action: hud.confirm)
                     .position(row.confirm)
                 hudButton("xmark", label: GameText.string("common.cancel"), tint: .red, action: hud.cancel)
