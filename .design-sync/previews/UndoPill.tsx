@@ -6,6 +6,7 @@ export const AfterPlacing = () => (
       <UndoPill title="House built · $50" />
       <UndoPill title="Road built · 7 tiles · $35" />
       <UndoPill title="House will be removed when you resume" waiting />
+      <UndoPill title="Road built · 7 tiles · $35" compact />
     </div>
   </WorldBackdrop>
 );
