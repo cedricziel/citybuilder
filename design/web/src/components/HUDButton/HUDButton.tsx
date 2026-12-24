@@ -52,12 +52,12 @@ export interface HUDMenuButtonsProps {
    * the last place and lists the rest. Default: all fit.
    */
   places?: number;
-  onSelect?: (button: "goals" | "research" | "standings" | "statistics" | "routes" | "minimap" | "settings" | "more") => void;
+  onSelect?: (button: "goals" | "routes" | "research" | "standings" | "statistics" | "minimap" | "settings" | "more") => void;
 }
 
 /**
  * The HUD's menu buttons in one row at the top right, right of the status
- * pill: goals, research, standings, statistics, routes, the minimap toggle and settings.
+ * pill: goals, Ships & islands, research, standings, statistics, the minimap toggle and settings.
  * Pause lives in the status pill, on a phone on the thumb bar. A phone in portrait
  * folds them into More; in landscape the ones that do not fit go there.
  */
@@ -78,10 +78,10 @@ export function HUDMenuButtons({
   }
   const buttons = [
     goals ? <HUDButton key="goals" icon="flag.checkered" label="Goals" onClick={() => onSelect?.("goals")} /> : null,
+    routes ? <HUDButton key="routes" icon="ferry.fill" label="Ships & islands" onClick={() => onSelect?.("routes")} /> : null,
     <HUDButton key="research" icon="book.fill" label="Research" onClick={() => onSelect?.("research")} />,
     standings ? <HUDButton key="standings" icon="trophy.fill" label="Standings" onClick={() => onSelect?.("standings")} /> : null,
     statistics ? <HUDButton key="statistics" icon="chart.xyaxis.line" label="Statistics" onClick={() => onSelect?.("statistics")} /> : null,
-    routes ? <HUDButton key="routes" icon="ferry.fill" label="Routes" onClick={() => onSelect?.("routes")} /> : null,
     minimap !== "none" ? (
       <HUDButton
         key="minimap"
