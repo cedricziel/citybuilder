@@ -72,7 +72,24 @@ I played the fixes together before release, on a local merge of `main` (`5cc32cf
 
 A save from v0.2.13 opened unchanged, a second town didn't overwrite the first, and every title button can be reached on both sizes. On the SE size in landscape, the drawer, stocks, pause and Details all work.
 
-One medium bug turned up: tapping the same arrow twice in one place moves the ghost to the tile under your finger, because the arrows move away with the ghost. It is being fixed with the placement bar (#467).
+One medium bug turned up: tapping the same arrow twice in one place moves the ghost to the tile under your finger, because the arrows move away with the ghost. The fix is part of the placement bar (#467).
+
+### Placement bar (#467, at `abc92d3c`)
+
+The bar replaces the build bar while a ghost waits, on both sizes and in both orientations. Low ghosts move above it, a refused spot says why without moving ✓ or ✗, and a quick double tap on ✓ builds one house. The largest material list, three plus money, fits. Two problems were sent back:
+
+- Rotating from portrait to landscape could leave the ghost below the screen edge with ✓ still active.
+- In portrait, tapping ✓ again 450 or 700 ms later armed Demolish, whose button appears where ✓ was.
+
+Commit `9d34e226` has fixes for both and for the arrows. I built it but didn't play it.
+
+### Autosave (#442, at `a26d3927`)
+
+No town was rolled back, lost or mixed up, on the iPhone 17 or the Mac. I compared the save files as well as the screen.
+
+- **iPhone:** a v0.2.13 town survives the update. Two towns stay apart. Leaving with Home, or swiping the app away from the game or from the home screen, keeps the latest state. A waiting ghost and an open pause menu are still there on return.
+- **Mac:** the red button, with and without Settings open, and Cmd-Q save at that moment, and Continue opens the town there. Quit Without Saving leaves the files unchanged. I used an isolated copy of the app and pressed its buttons from a helper inside it.
+- **During play:** it saves at season changes, every two to three minutes, and makes no extra towns.
 
 ### Small problems for the next version
 
@@ -82,6 +99,7 @@ One medium bug turned up: tapping the same arrow twice in one place moves the gh
 14. **Continue has no way out if the newest save can't be read.** It says "You can still start a new game" and doesn't mention Your Towns, where the healthy towns are. ([36](2026-12-24-mobile-feel/36-continue-unreadable-save.png))
 15. **Towns look alike in Your Towns.** Three new towns all read "Medieval · 1200, 0 residents" with the same picture. Only the time played tells them apart. ([38](2026-12-24-mobile-feel/38-your-towns-alike.png))
 16. **Panning can hide the ghost behind the placement bar** (#467), with ✓ still active.
+17. **A town can appear twice after a downgrade.** Going back to v0.2.13, saving, and updating again lists the town at both moments. Nothing is lost.
 
 ## Findings: performance
 
@@ -185,3 +203,5 @@ Steps 7 and 9 depend on the camera. Take positions from the screenshot if the ma
 - A large town. The biggest I played had about ten buildings.
 - iPhone Pro Max, large text sizes, VoiceOver, and the German HUD.
 - In the retest: what the sounds sound like, lifting one finger before the other in a pinch, and a campaign save (there are no chapters yet).
+- For the placement bar: `9d34e226` in play, an iPad, spoken VoiceOver, and the longest building names ("Temple Garden", "Kräutergarten").
+- For autosave: whether a save during play causes a hitch, a banner or a sound. The Mac was too busy to judge.
