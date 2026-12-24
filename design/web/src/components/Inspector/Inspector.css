@@ -171,3 +171,8 @@
   line-height: 16px;
   font-weight: 400;
 }
+
+/* The callout's off buttons fade as the game's do. */
+.cb-inspector .cb-button:disabled {
+  opacity: 0.5;
+}

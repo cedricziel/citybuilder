@@ -297,8 +297,8 @@ extension CityRootView {
                 // the rejection banner stay left of it.
                 HStack(alignment: .bottom, spacing: 8) {
                     bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
+                    UndoPillView(session: session)
                     if layout.isPhone {
-                        UndoPillView(session: session)
                         StocksPanelView(session: session, layout: layout).padding(.top, topBand)
                     }
                     if !Self.minimapYields(to: session.phonePanel, layout: layout) {
@@ -313,7 +313,7 @@ extension CityRootView {
                 Spacer()
                 VStack(spacing: 8) {
                     // Above everything at the bottom, so a warning moves it up instead of covering it.
-                    if layout.isPhone { UndoPillView(session: session) }
+                    UndoPillView(session: session)
                     // The iPhone's strip sits above the tray, so arming a tool does not move the tray.
                     if layout.isPhone {
                         bottomStack(layout: layout)

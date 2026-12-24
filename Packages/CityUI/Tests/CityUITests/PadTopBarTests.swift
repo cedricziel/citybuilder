@@ -267,7 +267,7 @@ private struct MacBar {
         height = size(UnfoldedTopBar(idiom: .mac, pill: parts.pill, menus: parts.menus), offered: parts.width).height
         pillMin = size(parts.pill, offered: 0).width
         rows = (0 ... menus.count).map { size(root.menuRow(menus, showing: $0, layout: layout), offered: 10000).width }
-        frames = WideTopBar.frames(width: parts.width, foldsForSmallestPill: true) {
+        frames = WideTopBar.frames(width: parts.width, shrinksPillFirst: true) {
             size(parts.pill, offered: $0 ?? 10000)
         } menus: {
             size(parts.menus, offered: $0)
@@ -280,10 +280,10 @@ private struct MacBar {
 private func narrowMacFolds(language: Language) throws {
     try Language.$scoped.withValue(language) {
         let date = language == .de ? "Frühling 1200" : "Spring 1200"
-        for town in [rich, towns[2]] {
+        for town in [towns[0], rich, towns[2]] {
             let bar = MacBar(window: 900, town: town, date: date)
             #expect(bar.height <= 60, "\(bar.height) high")
-            let beside = bar.width - bar.pillMin - WideTopBar.spacing
+            let beside = bar.width - bar.pillMin - StatusPillView.islandNameFloor - WideTopBar.spacing
             let shown = try #require(bar.rows.lastIndex { $0 <= beside })
             #expect(shown < bar.menus.count, "nothing folded")
             #expect(bar.menus.prefix(shown).contains(.orders) && bar.menus.prefix(shown).contains(.routes))
@@ -291,6 +291,33 @@ private func narrowMacFolds(language: Language) throws {
             #expect(bar.frames.pill.maxX <= bar.frames.menus.minX)
         }
     }
+}
+
+/// Two bars that differ in the island's name alone look alike only where the name is left out.
+@Test("scenario: a 900 pt mac window keeps the island's name", arguments: Language.shipped)
+@MainActor
+private func narrowMacKeepsTheName(language: Language) throws {
+    let names = [("Au", "Io"), ("Neu-Schwarzenberg-Hinterland", "Ober-Schwarzenberg-Hinterland")]
+    try Language.$scoped.withValue(language) {
+        let date = language == .de ? "Frühling 1200" : "Spring 1200"
+        for money: Int64 in [1000, 1_000_287] {
+            for (one, other) in names {
+                let bar = MacBar(window: 900, town: Town(money: money, island: one), date: date)
+                let images = try [one, other].map { name in
+                    try pillImage(Town(money: money, island: name), date: date, width: bar.frames.pill.width)
+                }
+                #expect(images[0] != images[1], "\(money) \(one): the name is left out")
+            }
+        }
+    }
+}
+
+/// The Mac's pill as drawn at `width`.
+@MainActor
+private func pillImage(_ town: Town, date: String, width: CGFloat) throws -> Data {
+    let parts = barParts(CGSize(width: 900, height: 842), town: town, idiom: .mac, date: date, prepare: fillRow)
+    let renderer = ImageRenderer(content: parts.pill.frame(width: width))
+    return try #require(renderer.nsImage?.tiffRepresentation)
 }
 
 /// At 1000 points the whole pill no longer fits beside the menus, and it gives way before they do.
@@ -401,6 +428,20 @@ private func menusFoldBeforeThePillShrinks() {
     let frames = WideTopBar.frames(width: 700, pill: pill, menus: foldingMenus)
     #expect(frames.pill == CGRect(x: 0, y: 0, width: 500, height: 50))
     #expect(frames.menus == CGRect(x: 508, y: 0, width: 192, height: 36))
+}
+
+@Test("a mac's menus fold to keep the island's name")
+private func macMenusFoldForTheName() {
+    let frames = WideTopBar.frames(width: 600, shrinksPillFirst: true, pill: pill, menus: foldingMenus)
+    #expect(frames.menus.width == 600 - 350 - StatusPillView.islandNameFloor - WideTopBar.spacing)
+    #expect(frames.pill.width == 350 + StatusPillView.islandNameFloor)
+}
+
+@Test("a mac's name gives way only where More leaves no room for it")
+private func macNameGivesWayLast() {
+    let frames = WideTopBar.frames(width: 420, shrinksPillFirst: true, pill: pill, menus: foldingMenus)
+    #expect(frames.menus == CGRect(x: 376, y: 0, width: 44, height: 36))
+    #expect(frames.pill.width == 368)
 }
 
 #if canImport(AppKit)

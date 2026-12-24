@@ -68,6 +68,7 @@ public struct CityRootView: View {
                     .onChange(of: layout, initial: true) {
                         session.ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
                         session.showsPhonePanels = layout.isPhone
+                        session.showsUndoPill = layout.idiom.isTouch
                     }
                     .ordersSheet(
                         session: session,
