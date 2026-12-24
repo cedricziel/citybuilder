@@ -272,12 +272,14 @@ jobs:
       - name: swift test
         env:
           PACKAGES: ${{ matrix.packages }}
+          FREEZE_DIAGNOSTICS: ${{ runner.temp }}/freeze-diagnostics
         run: |
           failed=""
           for package in $PACKAGES; do
             echo "==> swift test $package"
             if [ "$package" = CityAudio ]; then
               # Its tests take seconds, and have frozen a runner before (#549).
+              # A frozen run is recorded and run once more.
               scripts/ci/swift-test-with-limit.sh "Packages/$package" 300 --enable-code-coverage \
                 || failed="$failed $package"
             else
@@ -289,6 +291,15 @@ jobs:
             echo "::error::swift test failed for:$failed"
             exit 1
           fi
+
+      # Also when the second run passed and the job is green.
+      - name: Upload what a frozen test run left behind
+        if: always() && contains(matrix.packages, 'CityAudio')
+        uses: actions/upload-artifact@v7
+        with:
+          name: freeze-diagnostics-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/freeze-diagnostics/
+          if-no-files-found: ignore
 
       - name: gamedata-check (committed catalogs match the packs)
         if: contains(matrix.packages, 'GameDataGen')
