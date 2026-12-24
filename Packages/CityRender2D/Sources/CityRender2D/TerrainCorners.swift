@@ -77,12 +77,12 @@ public enum TerrainCorners {
 }
 
 /// Every tile's transition for one terrain grid, computed once: each vertex is resolved a single time
-/// instead of four lookups per tile per frame. Terrain is static, so the scene keeps one map and
-/// rebuilds it only when the grid changes.
+/// instead of four lookups per tile per frame. The scene keeps one map and rebuilds it only when a
+/// tile's blend class changes.
 public struct TerrainTransitionMap: Sendable {
     public let width: Int
     public let height: Int
-    let grid: [TerrainType]
+    private(set) var grid: [TerrainType]
     private let transitions: [TerrainTransition?]
 
     public init(width: Int, height: Int, grid: [TerrainType]) {
@@ -118,5 +118,16 @@ public struct TerrainTransitionMap: Sendable {
     /// share storage, which they do while the world's terrain is unchanged.
     public func matches(width: Int, height: Int, grid: [TerrainType]) -> Bool {
         self.width == width && self.height == height && self.grid == grid
+    }
+
+    /// Takes `newGrid` as this map's own when every tile keeps its blend class, as under a felled or
+    /// planted tree: each transition then stands. False when the map must be built anew.
+    mutating func adopt(width: Int, height: Int, grid newGrid: [TerrainType]) -> Bool {
+        if matches(width: width, height: height, grid: newGrid) { return true }
+        guard self.width == width, self.height == height,
+              zip(grid, newGrid).allSatisfy({ $0 == $1 || TerrainCorners.blendClass($0) == TerrainCorners.blendClass($1) })
+        else { return false }
+        grid = newGrid
+        return true
     }
 }
