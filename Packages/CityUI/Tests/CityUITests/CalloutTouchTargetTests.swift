@@ -5,8 +5,9 @@ import Testing
 @testable import CityCore
 @testable import CityUI
 
-// Spec `platform-shells`: "A callout button has a 44 point target". Text on the Mac is smaller than on
-// iOS, so the labels here have more to make up than on a device.
+// Spec `platform-shells`: "A callout button has a 44 point target". A target is the button's own frame:
+// iOS takes no tap for a content shape that reaches past it. Text on the Mac is smaller than on iOS, so
+// the labels here have more to make up than on a device.
 
 private let canvas = CGSize(width: 800, height: 600)
 private let plot = TileCoordinate(x: 6, y: 4)
@@ -41,11 +42,11 @@ private func callout(
         showsMinimap: false, isExpanded: .constant(false)
     ) { Button(actions) {} }
         .environment(\.calloutTouchMinimum, minimum)
-        .overlayPreferenceValue(CalloutTouchAreas.self) { areas in
+        .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
             GeometryReader { proxy in
                 let footer = Footer(
-                    labels: areas.map { proxy[$0.label] },
-                    targets: areas.map { $0.shape.path(in: proxy[$0.label]).boundingRect }
+                    labels: frames.compactMap { $0.label.map { proxy[$0] } },
+                    targets: frames.map { proxy[$0.target] }
                 )
                 Color.clear.onChange(of: footer.targets, initial: true) { record.footer = footer }
             }

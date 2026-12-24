@@ -21,7 +21,9 @@ struct CalloutButtonStyle: PrimitiveButtonStyle {
     }
 }
 
-/// The callout's button for its footer, whose small labels take taps beyond their frames.
+/// The callout's button for its footer. Its labels are small, so the button is larger than its
+/// label while taking the label's place in the layout. A content shape reaching past the frame
+/// would not do: iOS takes no tap for it.
 struct CalloutFooterButtonStyle: PrimitiveButtonStyle {
     let reach: CalloutTouchReach
 
@@ -35,28 +37,36 @@ struct CalloutFooterButtonStyle: PrimitiveButtonStyle {
         @Environment(\.calloutTouchMinimum) private var minimum
 
         var body: some View {
-            let shape = CalloutTouchShape(minimum: minimum, reach: reach)
-            Button(role: configuration.role, action: configuration.trigger) {
-                configuration.label.contentShape(shape)
+            let area = CalloutTouchArea(minimum: minimum, reach: reach)
+            CalloutTouchFootprint(area: area) {
+                configuration.label.hidden()
+                Button(role: configuration.role, action: configuration.trigger) {
+                    CalloutTouchLabel(area: area) { configuration.label }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(CalloutButtonStyle())
+                .anchorPreference(key: CalloutTouchFrames.self, value: .bounds) { [CalloutTouchFrame(target: $0)] }
             }
-            .buttonStyle(CalloutButtonStyle())
-            .contentShape(.accessibility, shape)
-            .anchorPreference(key: CalloutTouchAreas.self, value: .bounds) { [CalloutTouchArea(label: $0, shape: shape)] }
+            .transformAnchorPreference(key: CalloutTouchFrames.self, value: .bounds) { frames, label in
+                for index in frames.indices {
+                    frames[index].label = label
+                }
+            }
         }
     }
 }
 
-/// The side a footer button's touch area grows to, how far it may reach to the other, and how far
-/// it may grow on its own side.
+/// The side a footer button grows to, how far it may reach to the other, and how far it may grow
+/// on its own side.
 struct CalloutTouchReach: Equatable {
     var grows: VerticalEdge
     var nearGap: CGFloat
     var limit = CGFloat.infinity
 }
 
-/// A footer button's touch area and VoiceOver frame: its label, grown to `minimum` each way. It
-/// changes no layout.
-struct CalloutTouchShape: Shape {
+/// A footer button's frame, which is its touch area and VoiceOver frame: its label, grown to
+/// `minimum` each way.
+struct CalloutTouchArea {
     /// The Mac's pointer and the TV's focus need no more than the label.
     static var platformMinimum: CGFloat {
         #if os(iOS)
@@ -69,34 +79,66 @@ struct CalloutTouchShape: Shape {
     var minimum: CGFloat
     var reach: CalloutTouchReach
 
-    func path(in rect: CGRect) -> Path {
-        let width = max(rect.width, minimum)
-        let height = max(rect.height, minimum)
-        let near = min(reach.nearGap, height - rect.height)
-        let far = min(height - rect.height - near, reach.limit)
+    func rect(around label: CGRect) -> CGRect {
+        let width = max(label.width, minimum)
+        let height = max(label.height, minimum)
+        let near = min(reach.nearGap, height - label.height)
+        let far = min(height - label.height - near, reach.limit)
         let above = reach.grows == .bottom ? near : far
-        return Path(CGRect(x: rect.midX - width / 2, y: rect.minY - above, width: width, height: rect.height + near + far))
+        return CGRect(x: label.midX - width / 2, y: label.minY - above, width: width, height: label.height + near + far)
     }
 }
 
-struct CalloutTouchArea {
-    let label: Anchor<CGRect>
-    let shape: CalloutTouchShape
+/// The button's content: the label where it was, with the rest of the touch area around it.
+private struct CalloutTouchLabel: Layout {
+    let area: CalloutTouchArea
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+        area.rect(around: CGRect(origin: .zero, size: subviews[0].sizeThatFits(proposal))).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        let proposal = ProposedViewSize(width: bounds.width, height: nil)
+        let size = subviews[0].sizeThatFits(proposal)
+        let frame = area.rect(around: CGRect(origin: .zero, size: size))
+        subviews[0].place(at: CGPoint(x: bounds.minX - frame.minX, y: bounds.minY - frame.minY), proposal: proposal)
+    }
 }
 
-/// Where the callout's footer buttons take taps, for tests to read.
-struct CalloutTouchAreas: PreferenceKey {
-    static var defaultValue: [CalloutTouchArea] {
+/// Takes its first subview's place, a hidden copy of the label, and lays the second, the button,
+/// over the larger touch area around it.
+private struct CalloutTouchFootprint: Layout {
+    let area: CalloutTouchArea
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
+        subviews[0].sizeThatFits(proposal)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+        let target = area.rect(around: bounds)
+        subviews[1].place(at: target.origin, proposal: ProposedViewSize(target.size))
+    }
+}
+
+struct CalloutTouchFrame {
+    var label: Anchor<CGRect>?
+    let target: Anchor<CGRect>
+}
+
+/// Where the callout's footer buttons are, for tests to read.
+struct CalloutTouchFrames: PreferenceKey {
+    static var defaultValue: [CalloutTouchFrame] {
         []
     }
 
-    static func reduce(value: inout [CalloutTouchArea], nextValue: () -> [CalloutTouchArea]) {
+    static func reduce(value: inout [CalloutTouchFrame], nextValue: () -> [CalloutTouchFrame]) {
         value += nextValue()
     }
 }
 
 extension EnvironmentValues {
-    @Entry var calloutTouchMinimum: CGFloat = CalloutTouchShape.platformMinimum
+    @Entry var calloutTouchMinimum: CGFloat = CalloutTouchArea.platformMinimum
 }
 
 extension View {
