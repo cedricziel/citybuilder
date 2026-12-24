@@ -114,8 +114,22 @@ public final class HUDViewModel {
         currentIslandRival.map { GameText.string("hud.rivalIsland", $0) } ?? currentIsland.map { GameText.townName($0.name) }
     }
 
+    /// The First steps capsule is expanded into its card, where it collapses.
+    public private(set) var isFirstStepsExpanded = false
+
+    /// The card and the stocks tray don't fit side by side on a phone: one closes the other.
+    func expandFirstSteps() {
+        isStocksTrayOpen = false
+        isFirstStepsExpanded = true
+    }
+
+    func collapseFirstSteps() {
+        isFirstStepsExpanded = false
+    }
+
     public func toggleStocksTray() {
         isStocksTrayOpen.toggle()
+        if isStocksTrayOpen { isFirstStepsExpanded = false }
     }
 
     /// The tray's chips: `stocksRow` while open, empty while closed.

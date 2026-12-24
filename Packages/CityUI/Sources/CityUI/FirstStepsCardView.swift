@@ -7,14 +7,17 @@ import SwiftUI
 struct FirstStepsCardView: View {
     let guide: FirstStepsGuide
     let layout: HUDLayout
+    /// Holds whether the capsule is expanded and whether the stocks tray is open beside it.
+    let hud: HUDViewModel
     let onHide: () -> Void
-    @State private var isExpanded = false
 
     static let width: CGFloat = 300
     static let capsuleHeight: CGFloat = 32
+    /// The capsule beside an open stocks tray: the net, then the words, drop out to fit it.
+    nonisolated static let trayCapsuleWidth: CGFloat = 104
 
     var body: some View {
-        if layout.collapsesFirstSteps, !isExpanded {
+        if layout.collapsesFirstSteps, !hud.isFirstStepsExpanded {
             capsule
         } else {
             card
@@ -30,7 +33,7 @@ struct FirstStepsCardView: View {
     }
 
     private var capsule: some View {
-        Button { isExpanded = true } label: {
+        Button(action: hud.expandFirstSteps) {
             // One line that never breaks "First / step / s": the net drops out before the count does.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
@@ -40,6 +43,11 @@ struct FirstStepsCardView: View {
                         .foregroundStyle(guide.ledger.isNegative ? .red : .secondary)
                 }
                 countText
+                Label {
+                    Text(verbatim: "\(guide.metCount)/\(guide.stepCount)").font(.caption.weight(.semibold))
+                } icon: {
+                    Image(systemName: "checklist")
+                }
             }
             .hudOneLine(minimumScale: 0.6)
             .hudChromeTypeSize()
@@ -48,6 +56,7 @@ struct FirstStepsCardView: View {
             .background(.thinMaterial, in: Capsule())
         }
         .buttonStyle(.plain)
+        .frame(maxWidth: hud.isStocksTrayOpen ? Self.trayCapsuleWidth : nil, alignment: .trailing)
         .accessibilityLabel(GameText.string(
             "firstSteps.a11y.collapsed",
             guide.metCount,
@@ -100,12 +109,12 @@ struct FirstStepsCardView: View {
         .padding(.vertical, 12)
         .frame(width: Self.width, alignment: .leading)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: HUDMetrics.cornerRadius, style: .continuous))
-        .onTapGesture { if layout.collapsesFirstSteps { isExpanded = false } }
+        .onTapGesture { if layout.collapsesFirstSteps { hud.collapseFirstSteps() } }
         .accessibilityElement(children: .contain)
         .accessibilityValue(layout.collapsesFirstSteps ? GameText.string("a11y.expanded") : "")
         .accessibilityActions {
             if layout.collapsesFirstSteps {
-                Button(GameText.string("firstSteps.collapse")) { isExpanded = false }
+                Button(GameText.string("firstSteps.collapse")) { hud.collapseFirstSteps() }
             }
         }
     }

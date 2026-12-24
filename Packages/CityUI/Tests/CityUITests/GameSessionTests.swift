@@ -136,21 +136,21 @@ func sessionPointerUpRightFollows() {
 }
 
 @MainActor
-@Test("session: pinch scales camera zoom and clamps to bounds")
-func sessionPinchScalesZoom() {
+@Test("session: zoom scales the camera and clamps to bounds")
+func sessionZoomScales() {
     let session = GameSession(
         world: World.fixtureWithTerrain(width: 4, height: 4, fill: .grass, seed: 1)
     )
     session.world.camera.setZoom(1.0)
-    session.handlePinch(factor: 2.0)
+    session.zoom(by: 2.0, aroundScreenOffset: .zero)
     #expect(session.world.camera.zoom == 2.0)
 
-    // Excessive pinch-out clamps to max.
-    session.handlePinch(factor: 100.0)
+    // Excessive zoom in clamps to max.
+    session.zoom(by: 100.0, aroundScreenOffset: .zero)
     #expect(session.world.camera.zoom == Camera.maxZoom)
 
-    // Excessive pinch-in clamps to min.
-    session.handlePinch(factor: 0.0001)
+    // Excessive zoom out clamps to min.
+    session.zoom(by: 0.0001, aroundScreenOffset: .zero)
     #expect(session.world.camera.zoom == Camera.minZoom)
 }
 
