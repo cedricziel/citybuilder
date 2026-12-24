@@ -1,0 +1,64 @@
+/// The panel in the one place iPhone panels share. Spec: `platform-shells` / One panel at a time
+/// on iPhone.
+enum PhonePanelSlot: Equatable {
+    case none, tray, stocks, callout, toolStrip
+}
+
+extension GameSession {
+    var phonePanel: PhonePanelSlot {
+        if buildRail.openDrawer != nil { return .tray }
+        if hud.isStocksTrayOpen { return .stocks }
+        if selectedTool != .inspect { return .toolStrip }
+        return selectedTile == nil ? .none : .callout
+    }
+
+    /// Changes the rail on a copy: the change calls back into the session, which may read it.
+    func withBuildRail(_ change: (inout BuildRailModel) -> Void) {
+        var rail = buildRail
+        change(&rail)
+        buildRail = rail
+    }
+
+    /// Empties the place for something that opens outside it, or for the stocks. A building
+    /// waiting for confirmation keeps its tool.
+    func closePhonePanel() {
+        withBuildRail { $0.closeTray(in: self) }
+        hud.closeStocksTray()
+        selectedTile = nil
+        if pendingPlacement == nil { clearTool() }
+    }
+
+    /// What a panel or a placement at the bottom puts away. Spec: `platform-shells` / First steps
+    /// and orders yield to iPhone panels.
+    func yieldToPhonePanel() {
+        guard showsPhonePanels else { return }
+        hud.collapseFirstSteps()
+        isOrdersPresented = false
+    }
+
+    /// The island name in the status pill.
+    func toggleStocks() {
+        if showsPhonePanels, !hud.isStocksTrayOpen {
+            closePhonePanel()
+            yieldToPhonePanel()
+        }
+        hud.toggleStocksTray()
+    }
+
+    /// The First steps capsule.
+    func expandFirstSteps() {
+        if showsPhonePanels {
+            closePhonePanel()
+            isOrdersPresented = false
+        }
+        hud.expandFirstSteps()
+    }
+
+    /// A tile was selected: its callout takes the place.
+    func giveThePlaceToTheCallout() {
+        guard showsPhonePanels else { return }
+        withBuildRail { $0.closeTray(in: self) }
+        hud.closeStocksTray()
+        yieldToPhonePanel()
+    }
+}

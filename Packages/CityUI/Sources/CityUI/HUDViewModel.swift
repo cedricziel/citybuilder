@@ -148,6 +148,10 @@ public final class HUDViewModel {
         isFirstStepsExpanded = false
     }
 
+    func closeStocksTray() {
+        isStocksTrayOpen = false
+    }
+
     public func toggleStocksTray() {
         isStocksTrayOpen.toggle()
         if isStocksTrayOpen { isFirstStepsExpanded = false }

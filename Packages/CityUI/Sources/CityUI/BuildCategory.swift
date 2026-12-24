@@ -102,10 +102,11 @@ public struct BuildRailModel: Equatable, Sendable {
     }
 
     /// A category button on iPhone: it opens the tray at the category or scrolls there, and on the
-    /// category already highlighted it closes the tray.
+    /// category already highlighted and at its first tile it closes the tray.
     @MainActor
     public mutating func toggleTray(_ category: BuildCategory, in session: GameSession) {
-        if openDrawer != nil, highlightedCategory(armed: session.selectedTool) == category {
+        let atFirstTile = leadingTile == BuildCategory.kinds(in: category, isHidden: session.isHidden).first
+        if openDrawer != nil, atFirstTile, highlightedCategory(armed: session.selectedTool) == category {
             closeTray(in: session)
             UISounds.play(.close)
         } else {
@@ -120,6 +121,9 @@ public struct BuildRailModel: Equatable, Sendable {
     private mutating func openTray(at category: BuildCategory, in session: GameSession) {
         openDrawer = category
         leadingTile = BuildCategory.kinds(in: category, isHidden: session.isHidden).first
+        session.selectedTile = nil
+        session.hud.closeStocksTray()
+        session.yieldToPhonePanel()
     }
 
     /// The placement bar's picture: the tray opens over the waiting building, where it was left.
@@ -144,6 +148,8 @@ public struct BuildRailModel: Equatable, Sendable {
     public mutating func armPathTool(_ tool: BuildTool, in session: GameSession) {
         close()
         session.selectTool(tool)
+        if session.showsPhonePanels { session.hud.closeStocksTray() }
+        session.yieldToPhonePanel()
     }
 
     /// Closes the tray and drops the building it armed. A building waiting for confirmation keeps

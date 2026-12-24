@@ -18,7 +18,6 @@ public struct CityRootView: View {
     @State var standingsPresented: Bool = false
     @State var routesPresented: Bool = false
     @State var pauseMenuViewModel: PauseMenuViewModel?
-    @State var buildRail = BuildRailModel()
     @AppStorage var showsMinimap: Bool
     let settingsContent: (() -> AnyView)?
     let pauseMenuConfig: PauseMenuConfig?
@@ -71,6 +70,7 @@ public struct CityRootView: View {
                     .padding(layout.margin)
                     .onChange(of: layout, initial: true) {
                         session.ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
+                        session.showsPhonePanels = layout.isPhone
                     }
                     .ordersSheet(
                         session: session,
@@ -202,7 +202,7 @@ public final class GameSession {
     private var tickTimer: Timer?
 
     /// The banner on screen and the tick it hides at.
-    var bannerState: (banner: SessionBanner, hidesAtTick: UInt64)?
+    var bannerState: ShownBanner?
     /// Banners waiting their turn, urgent ones ("Fire!") first.
     var bannerQueue: [QueuedBanner] = []
     /// True while a tick's events queue their banners, so the slot goes to
@@ -356,12 +356,20 @@ public final class GameSession {
     var placementDrag: PlacementDrag?
     var isArrowPan = false
 
+    /// The build controls' open drawer or tray. Session state, so the rules that close it need
+    /// no view.
+    var buildRail = BuildRailModel()
+    /// The layout is an iPhone's, where panels share one place. The root view sets it.
+    var showsPhonePanels = false
+
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
 
     public var selectedTile: TileCoordinate? {
         didSet {
-            if selectedTile != nil, ordersReplaceInspector { isOrdersPresented = false }
+            guard selectedTile != nil else { return }
+            if ordersReplaceInspector { isOrdersPresented = false }
+            giveThePlaceToTheCallout()
         }
     }
 
@@ -371,6 +379,9 @@ public final class GameSession {
             let wasUp = oldValue != nil && !isChoosingBuilding
             if pendingPlacement == nil { isChoosingBuilding = false }
             noteBarSwap(wasUp: wasUp)
+            guard (oldValue == nil) != (pendingPlacement == nil) else { return }
+            if pendingPlacement != nil { yieldToPhonePanel() }
+            holdOrShowBanners()
         }
     }
 
