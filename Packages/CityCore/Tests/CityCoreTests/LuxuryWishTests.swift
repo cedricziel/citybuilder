@@ -6,32 +6,6 @@ import Testing
 // after sailing, A ship that waits too long.
 
 private extension TwoIslands {
-    /// A town center on a road at home that holds what merchants need but `missing`.
-    mutating func addHomeStore(without missing: Set<Good> = [.beer]) -> EntityID {
-        let store = SignatureFixture.inject(.townCenter, at: TileCoordinate(x: 17, y: 8), in: &world)
-        for x in 16 ... 22 {
-            add(.road, at: TileCoordinate(x: x, y: 7))
-        }
-        for good in HouseTier.merchants.needs(in: world.culture) where !missing.contains(good) {
-            self.store(60, good, in: store)
-        }
-        return store
-    }
-
-    /// A full citizen house with a stocked larder.
-    @discardableResult
-    mutating func addCitizens(at anchor: TileCoordinate = TileCoordinate(x: 17, y: 5)) -> EntityID {
-        let house = SignatureFixture.inject(.house, at: anchor, in: &world)
-        var population = HousePopulation()
-        population.tier = .citizens
-        population.population = population.capacity
-        for good in HouseTier.citizens.needs(in: world.culture) {
-            population.addStock(good, amount: 60)
-        }
-        world.populations[house] = population
-        return house
-    }
-
     /// Runs `ticks` and returns what the island game told the player.
     mutating func told(within ticks: Int) -> [WorldEvent] {
         (0 ..< ticks).flatMap { _ in
