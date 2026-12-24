@@ -120,3 +120,37 @@ func legacySaveAndBackupStayTogether(immovable: String) throws {
 
     #expect(try fileNames(in: store) == names)
 }
+
+@Test("a kill between the two renames is finished under the backup's ID")
+func interruptedAdoptionIsFinished() throws {
+    let store = tempStore()
+    let id = UUID()
+    let world = town(seed: 1)
+    try store.save(world, gameID: SaveStore.legacyGameID)
+    try Data("backup".utf8).write(to: store.url(for: id).appendingPathExtension("bak"))
+
+    #expect(store.adoptLegacySave() == id)
+
+    #expect(try store.load(gameID: id) == world)
+    #expect(try fileNames(in: store) == ["\(id.uuidString).json", "\(id.uuidString).json.bak"])
+}
+
+@Test("a backup that belongs to a town or to the legacy slot lends no ID", arguments: [true, false])
+func ownedBackupLendsNoID(legacyHasBackup: Bool) throws {
+    let store = tempStore()
+    let other = UUID()
+    try Data("other".utf8).write(to: store.url(for: other).appendingPathExtension("bak"))
+    if legacyHasBackup {
+        // The legacy slot's own backup wins over a stray one.
+        let backup = store.url(for: SaveStore.legacyGameID).appendingPathExtension("bak")
+        try Data("legacy".utf8).write(to: backup)
+    } else {
+        try store.save(town(seed: 2), gameID: other)
+    }
+    try store.save(town(seed: 1), gameID: SaveStore.legacyGameID)
+
+    let id = try #require(store.adoptLegacySave())
+
+    #expect(id != other)
+    #expect(try Data(contentsOf: store.url(for: other).appendingPathExtension("bak")) == Data("other".utf8))
+}

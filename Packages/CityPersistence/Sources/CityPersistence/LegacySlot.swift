@@ -18,9 +18,10 @@ public extension SaveStore {
         let files = FileManager.default
         let legacy = url(for: Self.legacyGameID)
         guard files.fileExists(atPath: legacy.path) else { return nil }
-        let gameID = UUID()
-        let adopted = url(for: gameID)
         let backup = legacy.appendingPathExtension("bak")
+        // A launch killed between the two renames left the backup under its new ID.
+        let gameID = (files.fileExists(atPath: backup.path) ? nil : strandedBackupID()) ?? UUID()
+        let adopted = url(for: gameID)
         let adoptedBackup = adopted.appendingPathExtension("bak")
         do {
             // The backup goes first, so it can go back if the save can't follow.
@@ -34,5 +35,14 @@ public extension SaveStore {
             return nil
         }
         return gameID
+    }
+
+    /// The ID of a backup whose save is missing.
+    private func strandedBackupID() -> UUID? {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: baseDirectory.path)) ?? []
+        return names.lazy
+            .filter { $0.hasSuffix(".json.bak") }
+            .compactMap { UUID(uuidString: String($0.dropLast(".json.bak".count))) }
+            .first { !FileManager.default.fileExists(atPath: url(for: $0).path) }
     }
 }
