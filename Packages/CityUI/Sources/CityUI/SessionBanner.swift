@@ -382,6 +382,11 @@ enum SessionBannerLayout {
         width >= minWidth
     }
 
+    /// On an upright iPhone there is no room beside First steps: the banner goes under it.
+    static func goesUnderGuide(layout: HUDLayout, showsFirstSteps: Bool) -> Bool {
+        showsFirstSteps && layout.placement == .bottomDock && layout.collapsesFirstSteps
+    }
+
     /// Off the column, the banner sits this far above the bottom: over the
     /// build controls as measured, the open dock drawer and tool strip with them.
     static func bottomInset(controlsHeight: CGFloat) -> CGFloat {
