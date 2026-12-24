@@ -29,8 +29,14 @@ extension TitleScreenViewModel {
     }
 
     /// Asked for after every read: the town may have been renamed during it.
+    /// Stored details that don't match the save, as after a failed write, give
+    /// only the name.
     private func latest(_ read: TownDetails, gameID: UUID) -> TownDetails {
-        saveStore.storedDetails(gameID: gameID) ?? read
+        if let current = saveStore.cachedDetails(gameID: gameID) { return current }
+        guard let stored = saveStore.storedDetails(gameID: gameID) else { return read }
+        var latest = read
+        latest.name = stored.name
+        return latest
     }
 
     /// After a rename, which can change the name or the number under Continue.
@@ -48,6 +54,15 @@ extension TitleScreenViewModel {
             }.value
         }
         return found
+    }
+
+    /// The deleted town may have been the one Continue offers, or the last.
+    func townDeleted() {
+        let offered = mostRecentSave
+        refreshMostRecentSave()
+        // With the same town still offered, nothing would read it again.
+        if continueTown == nil, mostRecentSave == offered { refreshContinueTown() }
+        if savedTowns?.towns.isEmpty == true { savedTowns = nil }
     }
 
     /// For the backup card, without reading the save again. Stored details name

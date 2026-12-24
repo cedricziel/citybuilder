@@ -108,7 +108,7 @@ Names, origins and summaries SHALL be stored apart from the save. A failure to w
 
 ### Requirement: Deleting a town is confirmed and complete
 
-The player SHALL be able to delete a town from Your Towns after confirming a message that names the town and says it can't be undone. Deleting SHALL remove the save, its backups, its earlier saves and its details, and the save file MUST go last. A write that was requested before the deletion MUST NOT bring the town back. The game MUST NOT delete a town in any other way.
+The player SHALL be able to delete a town from Your Towns after confirming a message that names the town and says it can't be undone. Deleting SHALL remove the save, its backups, its earlier saves and its details, and the save file MUST go last. No write of that town, requested before or after the deletion, MUST bring it back. The game MUST NOT delete a town in any other way.
 
 #### Scenario: Cancelling keeps the town
 

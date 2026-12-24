@@ -56,16 +56,26 @@ final class SavedTownsModel: Identifiable {
     private(set) var originalName = ""
     /// The town being renamed, and the field as the dialog opened.
     private var renameTarget: (id: UUID, draft: String)?
+    /// The delete confirmation is up.
+    var isConfirmingDelete = false
+    var deleteFailed = false
+    /// The town as its row named it when Delete was chosen.
+    private(set) var deleteName = ""
+    /// The row VoiceOver goes to after a deletion.
+    private(set) var focusedTown: UUID?
+    private var deleteTarget: UUID?
     let progress: CampaignProgressModel
     private let saveStore: SaveStoreFacade
     private let openSave: (UUID) -> SaveLoadFailure?
     private let renamed: () -> Void
+    private let deleted: () -> Void
 
     init(
         saves: [SaveSummary],
         saveStore: SaveStoreFacade,
         progress: CampaignProgressModel,
         renamed: @escaping () -> Void = {},
+        deleted: @escaping () -> Void = {},
         open: @escaping (UUID) -> SaveLoadFailure?
     ) {
         towns = saves.sorted { $0.writeDate > $1.writeDate }.map { save in
@@ -75,17 +85,21 @@ final class SavedTownsModel: Identifiable {
         self.progress = progress
         openSave = open
         self.renamed = renamed
+        self.deleted = deleted
     }
 
     /// Reads one save at a time off the main actor, until every row is filled
     /// or the task is cancelled, as it is when the sheet closes.
     func loadDetails() async {
-        for index in towns.indices where towns[index].reading == nil {
+        // By ID: a row can be deleted while another is read.
+        for gameID in towns.filter({ $0.reading == nil }).map(\.id) {
             guard !Task.isCancelled else { return }
-            let saveStore = saveStore, gameID = towns[index].id
-            towns[index].reading = await Task.detached(priority: .userInitiated) {
+            let saveStore = saveStore
+            let reading = await Task.detached(priority: .userInitiated) {
                 saveStore.readTown(gameID: gameID)
             }.value
+            guard let index = towns.firstIndex(where: { $0.id == gameID }) else { continue }
+            towns[index].reading = reading
         }
     }
 
@@ -122,6 +136,38 @@ final class SavedTownsModel: Identifiable {
     /// holds for a town that can't be opened, too.
     func canRename(_ town: Town) -> Bool {
         town.details != nil
+    }
+
+    /// Any town that has been read, whether or not it can be opened. Not
+    /// before: its row still shows a date instead of its name.
+    func canDelete(_ town: Town) -> Bool {
+        town.reading != nil
+    }
+
+    func startDelete(_ town: Town) {
+        guard canDelete(town) else { return }
+        deleteName = title(of: town)
+        deleteTarget = town.id
+        isConfirmingDelete = true
+    }
+
+    /// A town that could not be deleted stays listed, as it was read, so its
+    /// row keeps its name.
+    func commitDelete() {
+        guard let gameID = deleteTarget else { return }
+        deleteTarget = nil
+        do {
+            try saveStore.deleteTown(gameID: gameID)
+        } catch {
+            deleteFailed = true
+            return
+        }
+        let row = sections.flatMap(\.towns).firstIndex { $0.id == gameID } ?? 0
+        towns.removeAll { $0.id == gameID }
+        let rows = sections.flatMap(\.towns)
+        focusedTown = rows.isEmpty ? nil : rows[min(row, rows.count - 1)].id
+        if openFailure?.gameID == gameID { openFailure = nil }
+        deleted()
     }
 
     func startRename(_ town: Town) {

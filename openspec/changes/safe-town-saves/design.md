@@ -77,7 +77,7 @@ Rejected: fields in `SaveFile`, because a rename would rewrite the town and move
 
 ### D7. Deleting is permanent and needs a confirmation
 
-The confirmation names the town and says it can't be undone. The steps are: retire the ID, remove earlier saves and backups, remove the info, and remove the save last. If a step fails or the app is closed, the town is still listed and can be deleted again.
+The confirmation names the town and says it can't be undone. The steps are: retire the ID, remove earlier saves and backups, remove the info, and remove the save last. If a step fails or the app is closed, the town is still listed and can be deleted again; after a failed step the info is written back, so the town keeps its name. A deleted ID takes no more writes, so a game still held cannot save its town back.
 
 Rejected: a "recently deleted" folder. It adds a screen, a cleanup timer and a sync state to protect against a tap the player has already confirmed. The title screen is the only place to delete, so the town in play can't be deleted.
 
