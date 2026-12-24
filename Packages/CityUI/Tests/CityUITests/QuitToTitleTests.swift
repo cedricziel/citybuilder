@@ -43,7 +43,7 @@ private func viewModelThatCannotSave(
 }
 
 @MainActor
-@Test("a failed save on Quit to Title keeps the game open and asks")
+@Test("scenario: staying after a failed save")
 func failedSaveAsksBeforeLeaving() {
     var titleTransitions = 0
     let viewModel = viewModelThatCannotSave { titleTransitions += 1 }
@@ -52,10 +52,14 @@ func failedSaveAsksBeforeLeaving() {
 
     #expect(titleTransitions == 0)
     #expect(viewModel.isConfirmingUnsavedQuit)
+
+    // Stay is the dialog's cancel button, which only closes it.
+    viewModel.isConfirmingUnsavedQuit = false
+    #expect(titleTransitions == 0)
 }
 
 @MainActor
-@Test("Quit Anyway leaves after a failed save")
+@Test("scenario: quitting anyway")
 func quitAnywayLeaves() {
     var titleTransitions = 0
     let viewModel = viewModelThatCannotSave { titleTransitions += 1 }

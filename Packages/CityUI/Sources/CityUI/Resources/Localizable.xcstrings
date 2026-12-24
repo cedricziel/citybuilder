@@ -691,6 +691,96 @@
         }
       }
     },
+    "banner.backup.dated" : {
+      "comment" : "Backup card; %@ is a date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor, gespeichert am %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest save of this town was damaged. You are playing from the save before it, made on %@."
+          }
+        }
+      }
+    },
+    "banner.backup.text" : {
+      "comment" : "Backup card when the backup's date is unknown",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest save of this town was damaged. You are playing from the save before it."
+          }
+        }
+      }
+    },
+    "banner.backup.title" : {
+      "comment" : "Title of the card shown when a damaged save made the game load the backup",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Älteren Spielstand geladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loaded an earlier save"
+          }
+        }
+      }
+    },
+    "banner.backup.today" : {
+      "comment" : "Backup card; %@ is a time of day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor, gespeichert heute um %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest save of this town was damaged. You are playing from the save before it, made today at %@."
+          }
+        }
+      }
+    },
+    "banner.backup.yesterday" : {
+      "comment" : "Backup card; %@ is a time of day",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der letzte Spielstand dieser Stadt war beschädigt. Du spielst mit dem davor, gespeichert gestern um %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The latest save of this town was damaged. You are playing from the save before it, made yesterday at %@."
+          }
+        }
+      }
+    },
     "banner.bankrupt.text" : {
       "comment" : "Game-over banner text.",
       "extractionState" : "manual",

@@ -122,6 +122,9 @@ public final class GameSession {
     /// The deficit hint while it shows; the simulation waits for the
     /// player to dismiss it (`deficit-hint` D1).
     public internal(set) var deficitHint: SessionBanner?
+    /// Says the town was read from its backup, while the game waits for the
+    /// player to read it. It shows before the deficit hint.
+    public internal(set) var backupCard: SessionBanner?
     /// The player hid the first-hour guide, or met every step, this
     /// session (`first-hour-guidance` D2).
     var isFirstStepsDismissed = false
@@ -177,7 +180,7 @@ public final class GameSession {
         var events: [WorldEvent] = []
         var ticked = false
         for _ in 0 ..< ticks {
-            guard !isPaused, deficitHint == nil, chapterCard == nil else { break }
+            guard !isPaused, !holdsForCard, chapterCard == nil else { break }
             let result = world.tick()
             noteBannerEvents(in: result.events)
             events += result.events
@@ -234,8 +237,8 @@ public final class GameSession {
     /// a pause the game makes itself. Spec: `platform-shells` / Interface
     /// actions make a sound.
     public func togglePause() {
-        if deficitHint != nil {
-            dismissDeficitHint()
+        if holdsForCard {
+            dismissHeldCard()
         } else {
             isPaused.toggle()
         }
