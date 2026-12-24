@@ -9,12 +9,13 @@ private let site = TileCoordinate(x: 3, y: 3)
 private let road = (0 ..< 3).map { TileCoordinate(x: 3 + $0, y: 10) }
 
 @MainActor
-private func makeSession(phone: Bool = true) -> GameSession {
+private func makeSession(phone: Bool = true, pad: Bool = false) -> GameSession {
     var world = World.fixtureWithTerrain(width: 24, height: 24, fill: .grass, seed: 1)
     world.camera = Camera(centerX: 12, centerY: 12, zoom: 1)
     world.economy.balance = 1000
     let session = GameSession(world: world)
     session.showsPhonePanels = phone
+    session.showsUndoPill = phone || pad
     session.confirmsBuildingPlacement = false
     return session
 }
@@ -241,4 +242,40 @@ func commandZEndsWithTheOffer() {
     play(session, firings: 100)
 
     #expect(!manager.canUndo)
+}
+
+@MainActor
+@Test("scenario: an ipad placement offers an undo")
+func anIPadPlacementOffersAnUndo() {
+    let session = makeSession(phone: false, pad: true)
+    build(in: session)
+    #expect(session.visibleUndoPill?.kind == .lumberjackHut)
+
+    session.undoLastPlacement()
+    session.step()
+
+    #expect(session.world.occupiedTiles[site] == nil)
+}
+
+/// On iPad the card, the stocks and the callout are elsewhere on the screen.
+@MainActor
+@Test("scenario: the ipad pill stays beside panels elsewhere")
+func theIPadPillStaysBesidePanelsElsewhere() {
+    let session = makeSession(phone: false, pad: true)
+    build(in: session)
+
+    session.expandFirstSteps()
+    #expect(session.visibleUndoPill != nil, "the first steps card is in the right column")
+    session.toggleStocks()
+    #expect(session.visibleUndoPill != nil, "the stocks are under the status pill")
+    session.toggleStocks()
+    session.selectedTool = .inspect
+    session.selectedTile = site
+    #expect(session.visibleUndoPill != nil, "the callout keeps clear of the pill")
+
+    session.demolishRequest = DemolishRequest(tiles: [site], kind: .lumberjackHut, refund: 40)
+    #expect(session.visibleUndoPill == nil, "the demolish question is up")
+    session.cancelDemolish()
+    session.isOrdersPresented = true
+    #expect(session.visibleUndoPill == nil, "the order board takes the right column")
 }
