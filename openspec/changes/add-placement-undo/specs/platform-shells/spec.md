@@ -4,9 +4,9 @@
 
 ### Requirement: Undo after placing
 
-On iPhone, a pill above the build controls SHALL offer the offered step for undo, naming what was built and the money an undo gives back; a road swipe is one step with its tile count. On the Mac, Edit > Undo and ⌘Z SHALL take the step back, and there is no pill. The offer SHALL last ten seconds of play: time the game stands still does not count.
+On iPhone and iPad, a pill above the build controls SHALL offer the offered step for undo, naming what was built and the money an undo gives back; a road swipe is one step with its tile count. On the Mac, Edit > Undo and ⌘Z SHALL take the step back, and there is no pill. The offer SHALL last ten seconds of play: time the game stands still does not count.
 
-The pill SHALL give way to a pending placement, a demolish question, a tile menu, the stocks, the callout, the order board and the open First steps card. It SHALL sit above the rejection banner and the tray, so that they move it up instead of being covered. Its button SHALL take touches on at least 44 points of height. VoiceOver SHALL hear each step once, after a swipe has ended.
+The pill SHALL give way to a pending placement, a demolish question, a tile menu and the order board; on iPhone also to the stocks, the callout and the open First steps card, which share its place there. It SHALL sit above the rejection banner and the tray, so that they move it up instead of being covered. Its button SHALL take touches on at least 44 points of height. VoiceOver SHALL hear each step once, after a swipe has ended.
 
 While the game is paused, a tapped undo waits: the pill SHALL say that the building goes on resume and offer no button. A placement queued while paused SHALL hide the older offer.
 
@@ -47,8 +47,18 @@ While the game is paused, a tapped undo waits: the pill SHALL say that the build
 
 #### Scenario: The pill gives way
 
-- **WHEN** ✓ and ✗, a demolish question, the stocks, the order board or the First steps card show
+- **WHEN** ✓ and ✗, a demolish question, the stocks, the order board or the First steps card show on iPhone
 - **THEN** there is no pill
+
+#### Scenario: An iPad placement offers an undo
+
+- **WHEN** the player places a lumberjack hut on iPad
+- **THEN** the pill names it and its button takes it back
+
+#### Scenario: The iPad pill stays beside panels elsewhere
+
+- **WHEN** the First steps card, the stocks or the callout show on iPad
+- **THEN** the pill is still there, and a demolish question or the order board hides it
 
 #### Scenario: VoiceOver hears the offer once
 

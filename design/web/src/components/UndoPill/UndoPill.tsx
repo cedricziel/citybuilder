@@ -11,7 +11,7 @@ export interface UndoPillProps {
   onUndo?: () => void;
 }
 
-/** The iPhone's pill above the build controls after a placement, for ten seconds of play. */
+/** The pill above the build controls after a placement on iPhone and iPad, for ten seconds of play. */
 export function UndoPill({ title, waiting = false, action = "Undo", onUndo }: UndoPillProps) {
   return (
     <Glass shape="capsule" className={waiting ? "cb-undo cb-undo--waiting" : "cb-undo"}>

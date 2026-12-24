@@ -35,9 +35,10 @@ struct UndoClock {
 }
 
 extension GameSession {
-    /// Something on screen can offer an undo: the iPhone's pill or the Mac's Edit menu.
+    /// Something on screen can offer an undo: the pill on iPhone and iPad, or
+    /// the Mac's Edit menu.
     private var offersUndo: Bool {
-        showsPhonePanels || undoClock.manager != nil
+        showsUndoPill || undoClock.manager != nil
     }
 
     /// Nothing ticks, so a queued command waits.
@@ -45,11 +46,15 @@ extension GameSession {
         isPaused || deficitHint != nil || chapterCard != nil
     }
 
-    /// The pill to draw now: it gives way to whatever else needs the thumb's corner.
+    /// The pill to draw now: it gives way to whatever else needs its place. On
+    /// iPhone that is also the First steps card, the stocks and the callout.
     var visibleUndoPill: UndoPill? {
-        guard showsPhonePanels, pendingPlacement == nil, demolishRequest == nil, tileMenuRequest == nil,
-              !isOrdersPresented, !hud.isFirstStepsExpanded, phonePanel != .stocks, phonePanel != .callout
+        guard showsUndoPill, pendingPlacement == nil, demolishRequest == nil, tileMenuRequest == nil,
+              !isOrdersPresented
         else { return nil }
+        if showsPhonePanels, hud.isFirstStepsExpanded || phonePanel == .stocks || phonePanel == .callout {
+            return nil
+        }
         return undoPill
     }
 
