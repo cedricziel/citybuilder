@@ -19,6 +19,8 @@ private final class NamedShelf: SaveStoreFacade, @unchecked Sendable {
     var backup: LoadedBackup?
     private(set) var renames: [String?] = []
     var renameFails = false
+    /// Runs while a read is under way, after it has taken the town's details.
+    var whileReading: ((UUID) -> Void)?
 
     func renameTown(gameID: UUID, to name: String?) throws {
         if renameFails { throw CocoaError(.fileWriteOutOfSpace) }
@@ -65,7 +67,9 @@ private final class NamedShelf: SaveStoreFacade, @unchecked Sendable {
 
     func readTown(gameID: UUID) -> TownReading {
         reads.append(gameID)
-        return readings[gameID] ?? details[gameID].map(TownReading.ready) ?? .unreadable(nil)
+        let reading = readings[gameID] ?? details[gameID].map(TownReading.ready) ?? .unreadable(nil)
+        whileReading?(gameID)
+        return reading
     }
 
     func loadedDetails(gameID: UUID, world _: World) -> TownDetails? {
@@ -274,6 +278,34 @@ func continueReadsAnUnknownTownLater() async {
     await viewModel.loadContinueTown()
 
     #expect(viewModel.continueTown == "Saltmere · 1206")
+}
+
+@MainActor
+@Test("Continue keeps a name given while the town itself is read")
+func continueKeepsANameGivenDuringItsOwnRead() async {
+    let shelf = NamedShelf()
+    let id = shelf.add(town())
+    shelf.uncached = [id]
+    shelf.whileReading = { _ in try? shelf.renameTown(gameID: id, to: "Home") }
+    let viewModel = title(shelf)
+
+    await viewModel.loadContinueTown()
+
+    #expect(viewModel.continueTown == "Home · 1206")
+}
+
+@MainActor
+@Test("Continue keeps a name given while the other towns are read")
+func continueKeepsANameGivenDuringTheOthersRead() async {
+    let shelf = NamedShelf()
+    let newest = shelf.add(town(origin: .scenario(.guildTown), created: 20))
+    shelf.unstored = [shelf.add(town(origin: .scenario(.guildTown), created: 10))]
+    shelf.whileReading = { _ in try? shelf.renameTown(gameID: newest, to: "Home") }
+    let viewModel = title(shelf)
+
+    await viewModel.loadContinueTown()
+
+    #expect(viewModel.continueTown == "Home · 1206")
 }
 
 @MainActor
