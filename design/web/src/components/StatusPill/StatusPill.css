@@ -47,6 +47,22 @@
   text-overflow: ellipsis;
 }
 
+/* The whole height of the row is the button's. */
+.cb-status-pill__islands {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cb-label);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .cb-status-pill__date {
   display: inline-flex;
   align-items: center;

@@ -7627,13 +7627,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inselgruppe"
+            "value" : "Inseln"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archipelago"
+            "value" : "Islands"
           }
         }
       }
@@ -7692,20 +7692,20 @@
         }
       }
     },
-    "newGame.layout" : {
-      "comment" : "Map layout picker label.",
+    "newGame.islandsLine" : {
+      "comment" : "Line under the World picker on Islands.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inselwelt"
+            "value" : "Deine Stadt an der Küste, ein Schiff vor Anker und eine zweite Insel, auf der anderes wächst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Layout"
+            "value" : "Your town by the coast, a ship at anchor, and a second island of yours where other crops grow."
           }
         }
       }
@@ -7724,6 +7724,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mode"
+          }
+        }
+      }
+    },
+    "newGame.oneIslandLine" : {
+      "comment" : "Line under the World picker on One island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine große Insel für deine Stadt, ganz ohne Schiffe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One large island for your town, no ships needed."
           }
         }
       }
@@ -7975,7 +7993,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Single Island"
+            "value" : "One island"
           }
         }
       }
@@ -8041,13 +8059,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inselwelt"
+            "value" : "Welt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "World layout"
+            "value" : "World"
           }
         }
       }
@@ -9110,6 +9128,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tile occupied"
+          }
+        }
+      }
+    },
+    "placement.onIsland" : {
+      "comment" : "Garden tile in place of the price; %@ is the island it grows on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On %@"
+          }
+        }
+      }
+    },
+    "placement.onIsland.spoken" : {
+      "comment" : "VoiceOver of that tile, after the name; %@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on %@"
           }
         }
       }
@@ -11274,38 +11328,44 @@
         }
       }
     },
-    "routes.empty" : {
-      "comment" : "Empty route list.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine Routen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No routes yet."
-          }
-        }
-      }
-    },
     "routes.idleShips" : {
       "comment" : "%lld is the number of ships without a route.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freie Schiffe: %lld. Oder tippe auf einen Hafen und wähle „Route von hier“."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld freies Schiff. Oder tippe auf einen Hafen und wähle „Route von hier“."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld freie Schiffe. Oder tippe auf einen Hafen und wähle „Route von hier“."
+                }
+              }
+            }
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Idle ships: %lld. Or tap a port and choose Route from here."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld idle ship. Or tap a port and choose Route from here."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld idle ships. Or tap a port and choose Route from here."
+                }
+              }
+            }
           }
         }
       }
@@ -11342,24 +11402,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A route needs at least two ports."
-          }
-        }
-      }
-    },
-    "routes.newRoute" : {
-      "comment" : "Starts drawing a route.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Route"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "New Route"
           }
         }
       }

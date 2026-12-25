@@ -418,8 +418,8 @@ rather than a live world. From there the player picks:
 - **Continue** — visible only when a save exists. Loads the newest
   save (looked up via `SaveStore.mostRecentSave()`, a pure file-system
   scan — no `World` decode).
-- **New Game…** — opens a modal dialog with a `WorldLayout` segmented
-  picker (Single Island / Archipelago) and a seed mode (Default = 0,
+- **New Game…** — opens a modal dialog with a "World" segmented picker
+  (Islands / One island) and a seed mode (Default = 0,
   Random with captured value, or Custom decimal). `Start` is disabled
   until the seed parses; tapping `Start` does NOT re-roll a random
   seed.

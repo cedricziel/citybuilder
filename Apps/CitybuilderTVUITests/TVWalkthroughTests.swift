@@ -106,7 +106,7 @@ final class TVWalkthroughTests: XCTestCase {
     }
 
     func testRivalTownsShowStandingsPanel() {
-        startGame { self.choose(self.app.buttons["Archipelago"]) }
+        startGame { self.choose(self.app.buttons["Islands"]) }
         openAndGoBack(app.buttons["Standings"], expecting: app.buttons["Done"].firstMatch, snapshot: "panel-standings")
     }
 
@@ -310,14 +310,15 @@ final class TVWalkthroughTests: XCTestCase {
 
     func testRoutesAndTheManifestEditorWithTheRemote() {
         startGame(seed: ["-uiTestSeedPort"])
-        let routes = app.buttons["Routes"]
-        XCTAssertTrue(routes.waitForExistence(timeout: 5), "a player port should show the Routes button")
-        openAndGoBack(routes, expecting: app.buttons["New Route"].firstMatch, snapshot: "panel-routes")
+        let routes = app.buttons["Ships & islands"]
+        XCTAssertTrue(routes.waitForExistence(timeout: 5), "a player port should show the Ships & islands button")
+        openAndGoBack(routes, expecting: app.buttons["ships.plan"].firstMatch, snapshot: "panel-routes")
 
         focus(routes)
         remote.press(.select)
-        let newRoute = app.buttons["New Route"].firstMatch
+        let newRoute = app.buttons["ships.plan"].firstMatch
         XCTAssertTrue(newRoute.waitForExistence(timeout: 5))
+        focus(newRoute)
         snapshot("routes-new-route-focus")
         remote.press(.select)
         let commit = app.buttons["Commit"]

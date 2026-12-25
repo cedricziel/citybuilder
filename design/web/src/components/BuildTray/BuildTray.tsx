@@ -75,7 +75,10 @@ export function BuildTray({
       <div className="cb-tray__list">
         {shown.map((tile, index) => {
           const locked = Boolean(tile.needs);
-          const badge = locked ? undefined : (tile.missing ?? tile.makes);
+          // A garden that grows elsewhere says nothing about this island's money or goods.
+          const elsewhere = locked ? undefined : tile.growsOn;
+          const missing = elsewhere ? undefined : tile.missing;
+          const badge = locked ? undefined : (missing ?? tile.makes);
           const classes = [
             "cb-tray__tile",
             armed === tile.label ? "cb-tray__tile--armed" : "",
@@ -91,7 +94,7 @@ export function BuildTray({
               <button
                 type="button"
                 className={classes}
-                aria-label={`${tile.label}, ${drawerCaption(tile)}`}
+                aria-label={`${tile.label}, ${elsewhere ? `on ${elsewhere}` : drawerCaption(tile)}`}
                 aria-pressed={armed === tile.label}
                 aria-disabled={locked}
                 onClick={() => !locked && onSelect?.(tile.label)}
@@ -102,7 +105,7 @@ export function BuildTray({
                 <span className="cb-tray__name">{tile.label}</span>
                 <span
                   className={
-                    locked
+                    locked || elsewhere
                       ? "cb-tray__lock"
                       : `cb-tray__price ${tile.unaffordable ? "cb-tray__price--short" : ""}`
                   }
@@ -115,7 +118,7 @@ export function BuildTray({
                   </span>
                 ) : badge ? (
                   <span
-                    className={`cb-tray__badge ${tile.missing ? "cb-tray__badge--missing" : ""}`}
+                    className={`cb-tray__badge ${missing ? "cb-tray__badge--missing" : ""}`}
                   >
                     <GoodIcon good={badge} size={14} />
                   </span>
