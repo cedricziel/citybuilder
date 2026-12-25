@@ -292,6 +292,35 @@ struct MacHUDKeyTests {
         return (view.handle(event) == nil, minimap)
     }
 
+    @Test("the monitor swallows a key the map used and hands back any other")
+    func usedKeysAreSwallowed() throws {
+        let session = makeSession()
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        let view = MacMapInputHost.MonitorView()
+        view.session = session
+        nonisolated(unsafe) var installed: ((NSEvent) -> NSEvent?)?
+        view.addMonitor = { _, handler in
+            installed = handler
+            return nil
+        }
+        window.contentView?.addSubview(view)
+        let monitor = try #require(installed)
+        func reply(to characters: String) throws -> NSEvent? {
+            try monitor(#require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: 0
+            )))
+        }
+
+        #expect(try reply(to: String(BuildCategory.town.hotkey)) == nil)
+        #expect(session.buildRail.openDrawer == .town)
+        #expect(try reply(to: "\u{1B}") == nil)
+        #expect(try reply(to: "j") != nil)
+    }
+
     @Test("the rail's keys open the drawers and arm the tools")
     func railKeys() {
         let session = makeSession()

@@ -55,6 +55,8 @@ struct MacMapInputHost: NSViewRepresentable {
         var session: GameSession?
         var onEscape: (() -> Void)?
         var onMinimapKey: (() -> Void)?
+        /// A test puts its own here to get the closure, whose reply is what swallows a key.
+        var addMonitor = NSEvent.addLocalMonitorForEvents(matching:handler:)
         private var monitor: Any?
         private var isDragPanning = false
         /// The map under the current scroll or pinch gesture, found when
@@ -74,8 +76,10 @@ struct MacMapInputHost: NSViewRepresentable {
                 .rightMouseDown, .rightMouseDragged, .rightMouseUp,
                 .otherMouseDown, .otherMouseDragged, .otherMouseUp
             ]
-            monitor = NSEvent.addLocalMonitorForEvents(matching: types) { [weak self] event in
-                self?.handle(event) ?? event
+            monitor = addMonitor(types) { [weak self] event in
+                // Not `self?.handle(event) ?? event`: that hands back the events `handle` used.
+                guard let self else { return event }
+                return handle(event)
             }
         }
 
