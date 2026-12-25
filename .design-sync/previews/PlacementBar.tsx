@@ -32,3 +32,28 @@ export const MissingMaterials = () => (
     />
   </OnMap>
 );
+
+export const RoadGap = () => (
+  <OnMap>
+    <PlacementBar name="2 tiles missing" note="to the town center" art="road" cost={10} offersOthers={false} confirmLabel="Build" />
+  </OnMap>
+);
+
+export const RoadGapBlocked = () => (
+  <OnMap width={375}>
+    <PlacementBar
+      name="The way is blocked"
+      note="to the town center"
+      art="road"
+      offersOthers={false}
+      confirmLabel="Build"
+      reason="Tile occupied"
+    />
+  </OnMap>
+);
+
+export const RoadGapTooFar = () => (
+  <OnMap width={375}>
+    <PlacementBar name="Too far away" note="to the warehouse" art="road" offersOthers={false} confirmLabel="Build" confirmOff />
+  </OnMap>
+);

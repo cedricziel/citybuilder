@@ -245,6 +245,10 @@
   width: 372px;
 }
 
+.cb-game__gap-bar {
+  width: 372px;
+}
+
 .cb-game__placing {
   position: absolute;
   left: 50%;

@@ -27,6 +27,7 @@ export type IconName =
   | "camera.macro"
   | "leaf.fill"
   | "snowflake"
+  | "eye"
   | "arrow.right"
   | "exclamationmark.triangle.fill"
   | "arrow.up.right"
@@ -261,6 +262,12 @@ const glyphs: Record<IconName, ReactElement> = {
       <path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5" />
       <path d="m9.5 4.2 2.5 2 2.5-2M9.5 19.8l2.5-2 2.5 2" />
     </g>
+  ),
+  eye: (
+    <>
+      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" {...stroke} strokeWidth={2} />
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
+    </>
   ),
   "arrow.right": (
     <g {...stroke} strokeWidth={2.6}>

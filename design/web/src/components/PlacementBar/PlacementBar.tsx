@@ -11,8 +11,16 @@ export interface PlacementBarProps {
   name: string;
   /** The building's sprite. */
   art: BuildingArt;
-  /** Price in dollars. */
-  cost: number;
+  /** Price in dollars. Omit where nothing can be built. */
+  cost?: number;
+  /** A line under the name, e.g. "to the town center". The name and this line wrap. */
+  note?: string;
+  /** Another building may be picked for the site. Off in the road gap view. Default true. */
+  offersOthers?: boolean;
+  /** Greys the check without a reason: the way is too far. */
+  confirmOff?: boolean;
+  /** What the check is called: "Place", or "Build" in the road gap view. */
+  confirmLabel?: string;
   /** The materials it takes. A line with less than it needs reads in red as "4 of 6". */
   materials?: CostLine[];
   /** Why the site is refused, e.g. "Tile occupied". It sits on top of the bar and greys the check. */
@@ -29,6 +37,9 @@ export interface PlacementBarProps {
  * waits for confirmation: picture, name, price and materials, then cancel and
  * check. The picture opens the build tray and keeps the ghost. Full width along the bottom in portrait, 372px in the bottom trailing
  * corner in landscape. A refusal reason grows upwards, so the buttons stay put.
+ *
+ * The road gap view uses it on every device, centred at the bottom on iPad,
+ * Mac and Apple TV: "5 tiles missing", where the road leads, and Build.
  */
 export function PlacementBar({
   name,
@@ -36,11 +47,16 @@ export function PlacementBar({
   cost,
   materials = [],
   reason,
+  note,
+  offersOthers = true,
+  confirmOff,
+  confirmLabel = "Place",
   onConfirm,
   onCancel,
   onChooseBuilding,
 }: PlacementBarProps) {
   const single = materials.length === 1;
+  const off = !!reason || confirmOff;
   return (
     <Glass padding="0" style={{ borderRadius: 14 }} className="cb-place-bar">
       {reason ? (
@@ -49,19 +65,26 @@ export function PlacementBar({
           {reason}
         </div>
       ) : null}
-      <div className="cb-place-bar__row">
-        <button type="button" className="cb-place-bar__art" aria-label="Change building" onClick={onChooseBuilding}>
-          <img src={buildingSprites[art]} alt="" />
-          {/* The only sign that the picture opens the tray. */}
-          <span className="cb-place-bar__more">
-            <Icon name="chevron.up" size={11} />
+      <div className={`cb-place-bar__row${note ? " cb-place-bar__row--note" : ""}`}>
+        {offersOthers ? (
+          <button type="button" className="cb-place-bar__art" aria-label="Change building" onClick={onChooseBuilding}>
+            <img src={buildingSprites[art]} alt="" />
+            {/* The only sign that the picture opens the tray. */}
+            <span className="cb-place-bar__more">
+              <Icon name="chevron.up" size={11} />
+            </span>
+          </button>
+        ) : (
+          <span className="cb-place-bar__art cb-place-bar__art--fixed">
+            <img src={buildingSprites[art]} alt="" />
           </span>
-        </button>
+        )}
         <span className="cb-place-bar__text">
           <span className="cb-place-bar__title">
             <b>{name}</b>
-            <i>${cost.toLocaleString("en-US")}</i>
+            {cost !== undefined ? <i>${cost.toLocaleString("en-US")}</i> : null}
           </span>
+          {note ? <span className="cb-place-bar__note">{note}</span> : null}
           {materials.length > 0 ? (
             <span className="cb-place-bar__need">
               {materials.map((line) => {
@@ -81,8 +104,8 @@ export function PlacementBar({
         </button>
         <button
           type="button"
-          className={`cb-place-bar__confirm ${reason ? "cb-place-bar__confirm--off" : ""}`}
-          aria-label="Place"
+          className={`cb-place-bar__confirm ${off ? "cb-place-bar__confirm--off" : ""}`}
+          aria-label={confirmLabel}
           aria-description={reason ? `Can't place: ${reason}` : undefined}
           onClick={onConfirm}
         >

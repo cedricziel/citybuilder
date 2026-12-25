@@ -46,6 +46,52 @@
   overflow: visible;
 }
 
+.cb-world__road-gap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.cb-world__road-gap-joined {
+  fill: rgb(255 215 122 / 60%);
+}
+
+.cb-world__road-gap-own {
+  fill: rgb(255 255 255 / 50%);
+}
+
+.cb-world__road-gap-under {
+  fill: none;
+  stroke: rgb(20 14 0 / 85%);
+  stroke-width: 2.5;
+}
+
+.cb-world__road-gap-missing,
+.cb-world__road-gap-blocked {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 6 3.5;
+}
+
+.cb-world__road-gap-missing {
+  fill: rgb(72 184 255 / 70%);
+}
+
+.cb-world__road-gap-blocked {
+  fill: rgb(230 61 51 / 75%);
+}
+
+.cb-world__road-gap-cross-under {
+  stroke: rgb(20 14 0 / 85%);
+  stroke-width: 5;
+}
+
+.cb-world__road-gap-cross {
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+
 .cb-world__area-tint {
   fill: var(--cb-area-ring);
   fill-opacity: 0.075;

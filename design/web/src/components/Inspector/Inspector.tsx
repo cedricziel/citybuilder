@@ -63,6 +63,8 @@ export interface InspectorProps {
   recipe?: InspectorRecipe;
   /** What stops the building: "Output stuck: no room for bread", on a dark red band. */
   problem?: string;
+  /** "Show me", under a road notice: opens the view of the missing road. */
+  showRoadGap?: string;
   /** A building site's share of work done, 0 to 1: a bar like the residents' meter. */
   progress?: number;
   /**
@@ -89,6 +91,7 @@ export interface InspectorProps {
   onBring?: (good: Good) => void;
   onStop?: () => void;
   onShowMe?: () => void;
+  onShowRoadGap?: () => void;
   onOtherGoods?: () => void;
   onMarket?: () => void;
 }
@@ -117,6 +120,8 @@ export function Inspector({
   onBring,
   onStop,
   onShowMe,
+  showRoadGap,
+  onShowRoadGap,
   onOtherGoods,
   onMarket,
 }: InspectorProps) {
@@ -186,6 +191,11 @@ export function Inspector({
           <Icon name="exclamationmark.triangle.fill" size={12} />
           <span>{problem}</span>
         </div>
+      ) : null}
+      {showRoadGap ? (
+        <Button variant="bordered" icon="eye" onClick={onShowRoadGap} style={{ alignSelf: "stretch", justifyContent: "center", minHeight: 44 }}>
+          {showRoadGap}
+        </Button>
       ) : null}
       {port?.voyage ? (
         <div className="cb-inspector__voyage">

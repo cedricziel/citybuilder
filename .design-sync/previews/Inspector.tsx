@@ -93,6 +93,19 @@ export const UnderConstruction = () => (
   </OnMap>
 );
 
+export const RoadNotice = () => (
+  <OnMap h={280}>
+    <Inspector
+      title="Sawmill"
+      art="sawmill"
+      recipe={{ inputs: [{ good: "wood", amount: 1 }], outputs: [{ good: "planks", amount: 1 }] }}
+      lines={[]}
+      problem="Its road doesn't reach a warehouse, marketplace or the town center"
+      showRoadGap="Show me"
+    />
+  </OnMap>
+);
+
 export const Gallery = () => (
   <OnMap h={220}>
     <Inspector
