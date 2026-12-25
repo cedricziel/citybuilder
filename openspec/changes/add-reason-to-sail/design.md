@@ -211,7 +211,7 @@ So a ship adds about 47 merchants to a player who buys everything the market has
 
 ### D8. The house asks, once
 
-The house is the one that knows: a full citizen house that lacks only the luxury. The simulation decides when to ask and reports it as an event, so the interface needs no rule of its own. `World.luxuryWish` is a pure query. Which island's house asked is stored in the save, or a reload would ask again. The thanks to the ship and the idle ship's banner work the same way: an event, and what it needs in the save of an island game. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
+The first house of citizens asks (D11 says why it no longer waits until the luxury is all it lacks). The simulation decides when to ask and reports it as an event, so the interface needs no rule of its own. `World.luxuryWish` is a pure query. Which island's house asked is stored in the save, or a reload would ask again. The thanks to the ship and the idle ship's banner work the same way: an event, and what it needs in the save of an island game. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
 
 The sailing steps replace the First steps card in the same place and reuse its view, so there is never a second card. They follow the world, like First steps, so a player who builds in another order is never told to undo it.
 
@@ -222,6 +222,28 @@ It takes the place of the Routes sheet: islands, then ships with their routes, t
 ### D10. The default comes last
 
 Making Islands the default is a two-line PR after everything else. It waits for the gate in "Performance".
+
+### D11. The first citizens ask, and keep a beer
+
+@@D11@@
+
+### D12. A neighbour orders only what a ship can bring
+
+A neighbour's order can only be delivered by ship, at its port. The game never checked for either. In the first playtest it offered two orders to a player without a port. The card said "by ship" only once they were accepted, and both failed, which cost favour with that neighbour.
+
+**Decision.** A neighbour asks only when the player has a working port and a ship, and it has a working port of its own. Its offer then says "By ship to <town>." on the card and "By ship." in the banner, before the player accepts.
+
+**Why not offer it with the next step?** An offer lasts one season, a minute at 1×, and the order two to four seasons. A player without a port cannot make that, so every such offer is a trap or a miss. The tester did build a port because of these orders, but with D11 the pull to sail comes from their own people, and earlier. The orders then come as a second reason to sail, once a player can fill them.
+
+The crown's orders go by road and stay as they are. The rule holds in every game with rivals, old saves too. An order that is already on the board stays there.
+
+### D13. Ports by name in the route planner
+
+A route's stops are set by tapping the map. A rival's port is one small building on another island, and nothing says where. The tester started a route, could not find the port and gave up.
+
+**Decision.** The planner gets one button, "Ports", with a menu of every port by name: the player's own by island, the rivals' by town. Picking one adds the stop, brings the map there, and adds the water stops around land, which `World.seaPath` already finds for home routes. Tapping the map works as before.
+
+**Not chosen.** "Show me" on the accepted order moves the map to the port, but it helps only with orders, and the player still has to find the way back and set stops around the land. A second screen to build a route from lists is more than this needs.
 
 ## What was measured, and what is only an estimate
 
@@ -266,7 +288,7 @@ The archipelago map is 300 by 300 tiles against 96 by 96, almost ten times the a
 
 ## Risks / Trade-offs
 
-- **[A newcomer never gets to a ready citizen house]** Merchants also need bread, tools and cloth. → The question must not be the only way: the idle ship speaks up at the end of year 3, and wood and planks give the ship a first load, though the town does not need them (D4). If testers still arrive too late, ask when the first house becomes citizens.
+- **[A newcomer never gets to a ready citizen house]** Merchants also need bread, tools and cloth. → The question must not be the only way: the idle ship speaks up at the end of year 3, and wood and planks give the ship a first load, though the town does not need them (D4). That was not enough: in the first playtest no house ever asked, so now the first house of citizens asks (D11).
 - **[The mine site is built over]** The near mine site is a small rock that a player can build around or cover before Mining is known, and then there are no tools and no merchants. The scripted player did this on every seed until told not to. This is a risk today as well. → Not fixed here; it needs its own issue. The playtest notes it.
 - **[Rivals and sailing together are much for a first game]** Two rivals on Normal is today's default for the archipelago. → Keep it; they start on other islands and never attack. The playtest asks what the tester thought of them.
 - **[The import stops the wish]** A player who buys enough never sails. → At 3 a season it feeds about one house (D6), and the wish stays in the list. After the Renaissance the import can replace a route (D6).
