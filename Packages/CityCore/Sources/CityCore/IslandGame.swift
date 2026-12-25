@@ -13,6 +13,9 @@ public struct IslandGame: Codable, Hashable, Sendable {
     var luxuryFrom: IslandID?
     var hasThanked = false
     var hasHadRoute = false
+    /// How the last regular delivery went; nil while the delivery is off, and
+    /// in saves from before it existed.
+    var lastDelivery: DeliveryReport?
 }
 
 extension Island {

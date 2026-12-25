@@ -118,6 +118,7 @@ extension World {
         for index in rivals.indices {
             rivals[index].market = MarketLedger()
         }
+        runRegularDelivery(events: &events)
         guard calendar.isActive, tickCount.isMultiple(of: CalendarState.ticksPerYear),
               let event = historyEvent(forYear: today.year),
               event != .ratsInTheGranary || playerFoodStores.contains(where: { $0.food >= 2 })

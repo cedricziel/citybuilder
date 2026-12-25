@@ -35,6 +35,8 @@ extension World {
             applySetExport(caravanserai, good: good)
         case .marketBuy, .marketSell, .rivalMarketBuy, .rivalMarketSell:
             applyMarketCommand(command, events: &events)
+        case let .setRegularDelivery(on):
+            applyRegularDelivery(on: on, events: &events)
         case let .acceptOrder(id):
             applyAcceptOrder(id, events: &events)
         case let .declineOrder(id):
