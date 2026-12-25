@@ -3810,6 +3810,42 @@
         }
       }
     },
+    "firstSteps.done.text" : {
+      "comment" : "Banner text; names the Orders menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kennst die Grundlagen. Unter „Aufträge“ im Menü findest du die nächsten Ziele."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You know the basics. \"Orders\" in the menu has your next goals."
+          }
+        }
+      }
+    },
+    "firstSteps.done.title" : {
+      "comment" : "Banner title when all five first steps are met.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Schritte geschafft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First steps done"
+          }
+        }
+      }
+    },
     "firstSteps.farm" : {
       "comment" : "First step.",
       "extractionState" : "manual",
@@ -3842,24 +3878,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Farms feed residents. Empty houses pay nothing."
-          }
-        }
-      }
-    },
-    "firstSteps.hide" : {
-      "comment" : "Accessibility label.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erste Schritte ausblenden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide first steps"
           }
         }
       }
@@ -5502,6 +5520,24 @@
         }
       }
     },
+    "hud.hideFirstSteps" : {
+      "comment" : "Menu entry that hides the guide.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Schritte ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide First Steps"
+          }
+        }
+      }
+    },
     "hud.hideMinimap" : {
       "comment" : "Minimap toggle.",
       "extractionState" : "manual",
@@ -5516,6 +5552,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide Minimap"
+          }
+        }
+      }
+    },
+    "hud.hideSailing" : {
+      "comment" : "Menu entry that closes the Set sail card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segel setzen ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Set Sail"
           }
         }
       }
@@ -5624,6 +5678,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (rival)"
+          }
+        }
+      }
+    },
+    "hud.showFirstSteps" : {
+      "comment" : "Menu entry that shows the hidden guide.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Schritte zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show First Steps"
           }
         }
       }
@@ -11839,24 +11911,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Set sail, %1$lld of %2$lld done"
-          }
-        }
-      }
-    },
-    "sailing.card.hide" : {
-      "comment" : "VoiceOver of the close button.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Segelschritte ausblenden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide the sailing steps"
           }
         }
       }

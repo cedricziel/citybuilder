@@ -13,10 +13,12 @@ struct FirstStepsCardView: View {
     let onExpand: () -> Void
     /// An open sailing step was tapped.
     let onStep: (SailingSteps.Step) -> Void
-    let onHide: () -> Void
+    let onFold: () -> Void
 
     static let width: CGFloat = 300
     static let capsuleHeight: CGFloat = 32
+    /// The fold button's target.
+    static let foldTarget: CGFloat = 44
 
     /// On iPhone the capsule's target is 44 points around a 36-point face.
     static func capsuleTargetHeight(layout: HUDLayout) -> CGFloat {
@@ -27,7 +29,7 @@ struct FirstStepsCardView: View {
     nonisolated static let trayCapsuleWidth: CGFloat = 104
 
     var body: some View {
-        if layout.collapsesFirstSteps, !hud.isFirstStepsExpanded {
+        if layout.showsGuideCapsule(hud) {
             capsule
         } else {
             card
@@ -82,12 +84,12 @@ struct FirstStepsCardView: View {
         }
         .background(.thinMaterial, in: shape)
         .clipShape(shape)
-        .onTapGesture { if layout.collapsesFirstSteps { hud.collapseFirstSteps() } }
+        .onTapGesture { if layout.collapsesFirstSteps { hud.foldFirstSteps() } }
         .accessibilityElement(children: .contain)
         .accessibilityValue(layout.collapsesFirstSteps ? GameText.string("a11y.expanded") : "")
         .accessibilityActions {
             if layout.collapsesFirstSteps {
-                Button(GameText.string("firstSteps.collapse")) { hud.collapseFirstSteps() }
+                Button(GameText.string("firstSteps.collapse")) { hud.foldFirstSteps() }
             }
         }
     }
@@ -100,16 +102,20 @@ struct FirstStepsCardView: View {
                     .font(.system(.subheadline, design: .monospaced))
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
-                Button(action: onHide) {
-                    Image(systemName: "xmark")
-                        .imageScale(.medium)
-                        .padding(8)
+                Button(action: onFold) {
+                    Image(systemName: "chevron.up")
+                        .font(.footnote.weight(.bold))
+                        .frame(width: 32, height: 32)
                         .background(.thinMaterial, in: Circle())
-                        .frame(minHeight: layout.focusableHeight(36))
+                        .frame(width: Self.foldTarget, height: layout.focusableHeight(Self.foldTarget))
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(guide.hideLabel)
+                .accessibilityLabel(GameText.string("firstSteps.collapse"))
             }
+            // The target reaches into the card's padding, so the heading stays where it was.
+            .padding(.vertical, -6)
+            .padding(.trailing, -8)
             if let amounts = guide.ledger {
                 ledger(amounts)
                 Text(l10n: "firstSteps.perCollection")
