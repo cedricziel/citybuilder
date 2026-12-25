@@ -1,0 +1,144 @@
+#if canImport(AppKit)
+import AppKit
+import SwiftUI
+import Testing
+@testable import CityCore
+@testable import CityUI
+
+// Spec `platform-shells`: a card says what stops the building first, then what helps, then the rest.
+
+/// The smallest phone, upright and on its side.
+private let phones = [CalloutPhone.all[0], CalloutPhone.all[3]]
+private let offRoad = TileCoordinate(x: 4, y: 8)
+
+private final class Record {
+    var parts: [CalloutPart: CGRect] = [:]
+    var card = CGRect.zero
+}
+
+/// The card of `session`'s selection on `phone`, laid out until it rests.
+@MainActor
+private func layOut(_ session: GameSession, on phone: CalloutPhone) -> (Record, NSHostingView<AnyView>) {
+    let record = Record()
+    let layout = HUDLayout.make(size: phone.size, idiom: .phone)
+    let safe = CGSize(width: phone.size.width, height: phone.size.height - phone.top - phone.bottom)
+    let view = InspectorCalloutView(
+        session: session, viewModel: session.inspector, tile: session.selectedTile ?? offRoad,
+        layout: layout, showsMinimap: true, isExpanded: .constant(false)
+    ) {}
+        .overlayPreferenceValue(CalloutPartsKey.self) { anchors in
+            GeometryReader { proxy in
+                let parts = anchors.mapValues { proxy[$0] }
+                Color.clear.onChange(of: parts, initial: true) { record.parts = parts }
+            }
+        }
+        .overlayPreferenceValue(CalloutCardFrame.self) { anchor in
+            GeometryReader { proxy in
+                let card = anchor.map { proxy[$0] } ?? .zero
+                Color.clear.onChange(of: card, initial: true) { record.card = card }
+            }
+        }
+        .environment(\.calloutTouchMinimum, 44)
+        .frame(width: safe.width, height: safe.height)
+    let host = NSHostingView(rootView: AnyView(view))
+    host.frame = CGRect(origin: .zero, size: phone.size)
+    host.additionalSafeAreaInsets = phone.insets
+    let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    var before: [CalloutPart: CGRect] = [:]
+    for turn in 0 ..< 40 {
+        host.layoutSubtreeIfNeeded()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.03))
+        if turn > 4, record.parts == before { break }
+        before = record.parts
+    }
+    return (record, host)
+}
+
+/// A town with its road on row 10, and `kind` two rows above it with no road of its own.
+@MainActor
+private func cutOff(_ kind: BuildingKind, configure: (inout World, EntityID) -> Void) -> GameSession {
+    var world = roadGapWorld()
+    inject(.townCenter, 12, 7, in: &world)
+    layRoads(12 ... 14, y: 10, in: &world)
+    let id = inject(kind, offRoad.x, offRoad.y, in: &world)
+    configure(&world, id)
+    world.tick()
+    return session(inspecting: world, at: offRoad)
+}
+
+/// `KEEP_CARD_SHOTS=<folder>` writes what the test laid out, to look at.
+@MainActor
+private func keepShot(_ host: NSHostingView<AnyView>, _ name: String) {
+    guard let folder = ProcessInfo.processInfo.environment["KEEP_CARD_SHOTS"],
+          let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)
+    else { return }
+    host.cacheDisplay(in: host.bounds, to: bitmap)
+    try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
+}
+
+/// The card lies inside the screen, and every part whole inside it. A sideways phone is too short for
+/// that: its card scrolls, and only what stops the building and what shows the way must be in sight.
+@MainActor
+private func expectNothingCut(_ record: Record, on phone: CalloutPhone) {
+    let screen = CGRect(origin: .zero, size: CGSize(width: phone.size.width, height: phone.size.height - phone.top))
+    let isShort = phone.size.width > phone.size.height
+    #expect(screen.contains(record.card), "\(record.card)")
+    for (part, frame) in record.parts where !isShort || part == .notice || part == .showMe {
+        #expect(record.card.insetBy(dx: -0.5, dy: -0.5).contains(frame), "\(part) \(frame) in \(record.card)")
+    }
+}
+
+@MainActor
+@Test(
+    "a waiting site without a road: the road notice and Show me, then what helps",
+    arguments: [BuildingKind.house, .sawmill, .port, .shipyard], phones
+)
+func waitingSiteWithoutARoad(kind: BuildingKind, phone: CalloutPhone) throws {
+    try Language.$scoped.withValue(.de) {
+        let session = cutOff(kind) { world, id in
+            world.buildings[id]?.state = .constructing
+            world.buildings[id]?.constructionState = .waitingForMaterials
+            world.buildings[id]?.materialsDelivered = [:]
+        }
+        let (record, host) = layOut(session, on: phone)
+        keepShot(host, "waiting-\(kind)-\(phone.name)")
+        let notice = try #require(record.parts[.notice])
+        let showMe = try #require(record.parts[.showMe])
+        let wait = try #require(record.parts[.wait])
+        #expect(notice.maxY <= showMe.minY)
+        #expect(showMe.maxY <= wait.minY)
+        for (part, frame) in record.parts where part != .notice && part != .showMe {
+            #expect(showMe.maxY <= frame.minY, "\(part)")
+        }
+        expectNothingCut(record, on: phone)
+    }
+}
+
+@MainActor
+@Test("a house without a road that has beer: the road notice and Show me, then its needs and its lines", arguments: phones)
+func houseWithBeerWithoutARoad(phone: CalloutPhone) throws {
+    try Language.$scoped.withValue(.de) {
+        let town = PortTown.islandGame()
+        town.addHomeStore()
+        let house = town.addCitizens(at: TileCoordinate(x: 20, y: 11))
+        town.session.world.populations[house]?.addStock(.beer, amount: 3)
+        town.session.showsPhonePanels = true
+        town.session.step()
+        town.session.selectedTile = TileCoordinate(x: 20, y: 11)
+        let session = town.session
+        let (record, host) = layOut(session, on: phone)
+        keepShot(host, "house-beer-\(phone.name)")
+        let notice = try #require(record.parts[.notice])
+        let showMe = try #require(record.parts[.showMe])
+        let beer = try #require(session.inspector.frontLines.first { $0.contains("Bier") })
+        #expect(notice.maxY <= showMe.minY)
+        for (part, frame) in record.parts where part != .notice && part != .showMe {
+            #expect(showMe.maxY <= frame.minY, "\(part)")
+        }
+        #expect(record.parts[.line(beer)] != nil)
+        expectNothingCut(record, on: phone)
+    }
+}
+#endif

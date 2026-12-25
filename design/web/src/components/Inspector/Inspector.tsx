@@ -84,15 +84,15 @@ export interface InspectorProps {
   needs?: InspectorNeed[];
   /** A producer's recipe: inputs, an arrow, outputs. */
   recipe?: InspectorRecipe;
-  /** A shipyard's line, above the problem, and its button, below it. */
+  /** A shipyard's line, among the card's lines, and its button, below them. */
   shipyard?: InspectorShipyard;
-  /** What stops the building: "Output stuck: no room for bread", on a dark red band. */
+  /** What stops the building: "Output stuck: no room for bread", on a dark red band right under the meters. */
   problem?: string;
   /** "Show me", under a road notice: opens the view of the missing road. */
   showRoadGap?: string;
   /** A building site's share of work done, 0 to 1: a bar like the residents' meter. */
   progress?: number;
-  /** What the site waits for, under its bar. */
+  /** What the site waits for, under its bar and what stops it. */
   wait?: InspectorWait;
   /**
    * The lines every card shows, in caption type: "Trees in reach: 9",
@@ -181,6 +181,17 @@ export function Inspector({
           <i style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
       ) : null}
+      {problem ? (
+        <div className="cb-inspector__problem">
+          <Icon name="exclamationmark.triangle.fill" size={12} />
+          <span>{problem}</span>
+        </div>
+      ) : null}
+      {showRoadGap ? (
+        <Button variant="bordered" icon="eye" onClick={onShowRoadGap} style={{ alignSelf: "stretch", justifyContent: "center", minHeight: 44 }}>
+          {showRoadGap}
+        </Button>
+      ) : null}
       {wait?.missing.map((item) => (
         <div key={item.good} className="cb-inspector__wait">
           <GoodIcon good={item.good} size={22} />
@@ -242,17 +253,6 @@ export function Inspector({
         </div>
       ))}
       {shipyard ? <div className="cb-inspector__line">{shipyard.line}</div> : null}
-      {problem ? (
-        <div className="cb-inspector__problem">
-          <Icon name="exclamationmark.triangle.fill" size={12} />
-          <span>{problem}</span>
-        </div>
-      ) : null}
-      {showRoadGap ? (
-        <Button variant="bordered" icon="eye" onClick={onShowRoadGap} style={{ alignSelf: "stretch", justifyContent: "center", minHeight: 44 }}>
-          {showRoadGap}
-        </Button>
-      ) : null}
       {shipyard ? (
         <PortButton
           primary={shipyard.order}

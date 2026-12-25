@@ -283,7 +283,7 @@ struct InspectorCalloutView<Actions: View>: View {
         .clipped()
     }
 
-    /// Picture, title, tier, meters, need chips, recipe, the front lines and the problem.
+    /// Picture, title, tier and meters; what stops the building, then what helps, then the rest.
     private func header(place: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
             CalloutTitle(
@@ -295,23 +295,27 @@ struct InspectorCalloutView<Actions: View>: View {
             if let fill = viewModel.buildProgress, let label = viewModel.buildProgressLabel {
                 CalloutMeter(fill: fill, label: label)
             }
+            if let problem = viewModel.problem {
+                ProblemAlert(text: problem)
+                    .calloutPart(.notice)
+            }
+            if session.offersRoadGap(on: viewModel) {
+                RoadGapButton(action: session.showRoadGap)
+                    .calloutPart(.showMe)
+            }
             if let wait = viewModel.siteWait {
                 SiteWaitView(wait: wait) { session.openMarket(at: $0, first: $1) }
                     .disabled(session.isGameOver)
+                    .calloutPart(.wait)
             }
             if !viewModel.needChips.isEmpty {
                 NeedChipsView(chips: viewModel.needChips)
+                    .calloutPart(.needs)
             }
             if let recipe = viewModel.recipe {
                 RecipeRow(recipe: recipe)
             }
-            ForEach(viewModel.frontLines, id: \.self) { InspectorKeyLine(line: $0) }
-            if let problem = viewModel.problem {
-                ProblemAlert(text: problem)
-            }
-            if session.offersRoadGap(on: viewModel) {
-                RoadGapButton(action: session.showRoadGap)
-            }
+            ForEach(viewModel.frontLines, id: \.self) { InspectorKeyLine(line: $0).calloutPart(.line($0)) }
         }
     }
 

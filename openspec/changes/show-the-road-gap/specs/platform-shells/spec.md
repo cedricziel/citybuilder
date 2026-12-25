@@ -71,3 +71,15 @@ With too little money, confirm SHALL look disabled and the reason SHALL read "No
 #### Scenario: Water blocks the way
 - **WHEN** the shortest way crosses water
 - **THEN** the bar reads "Can't build on water"
+
+### Requirement: A card says what stops the building first
+
+The inspector card SHALL say what stops the building right under its title and meters, with "Show me" for a road notice, then what a waiting site misses and what helps, then the rest of the card. No text SHALL be cut off on a 375-point phone in English or German.
+
+#### Scenario: A waiting site has no road
+- **WHEN** the card of a building site that waits for materials and has no road is open
+- **THEN** the road notice and "Show me" come before the waiting lines, the help and the button to the market
+
+#### Scenario: A house with beer has no road
+- **WHEN** the card of a citizens' house with beer and no road is open
+- **THEN** the road notice and "Show me" come before the needs and the beer line

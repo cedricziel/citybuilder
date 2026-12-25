@@ -1,0 +1,22 @@
+import SwiftUI
+
+/// The parts of the inspector callout whose order and size a test measures.
+enum CalloutPart: Hashable {
+    case notice, showMe, wait, needs
+    case line(String)
+}
+
+/// Their places in the card.
+struct CalloutPartsKey: PreferenceKey {
+    static let defaultValue: [CalloutPart: Anchor<CGRect>] = [:]
+
+    static func reduce(value: inout [CalloutPart: Anchor<CGRect>], nextValue: () -> [CalloutPart: Anchor<CGRect>]) {
+        value.merge(nextValue()) { first, _ in first }
+    }
+}
+
+extension View {
+    func calloutPart(_ part: CalloutPart) -> some View {
+        anchorPreference(key: CalloutPartsKey.self, value: .bounds) { [part: $0] }
+    }
+}
