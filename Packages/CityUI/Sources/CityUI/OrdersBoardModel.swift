@@ -56,7 +56,7 @@ public struct OrdersBoardModel: Equatable {
     static let crownColourHex = RivalColour.playerHex
 
     /// `places` keeps an open board's cards where they were; nil for a board opened now.
-    init(world: World, places: BoardPlaces?, locale: Locale = .current) {
+    init(world: World, places: BoardPlaces?, locale: Locale = Language.current.locale) {
         isLocked = world.isBankrupt
         acceptedCount = world.acceptedOrderCount
         let locked = isLocked
@@ -66,7 +66,7 @@ public struct OrdersBoardModel: Equatable {
         favour = Self.favourRows(in: world)
     }
 
-    public init(world: World, locale: Locale = .current) {
+    public init(world: World, locale: Locale = Language.current.locale) {
         self.init(world: world, places: nil, locale: locale)
     }
 

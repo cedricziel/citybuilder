@@ -55,7 +55,7 @@ public extension GameSession {
 
     /// Apply a drag update. While a build tool is armed, this is the
     /// "paint" pathway — every new tile under the finger gets a place /
-    /// demolish command enqueued. On iPhone Demolish only marks the roads
+    /// demolish command enqueued, and a road only where it stays joined. On iPhone Demolish only marks the roads
     /// it crosses, for `handleDragEnd` to ask about. In inspect mode, drag
     /// is a no-op (pan camera handles the gesture instead).
     func handleDrag(at tile: TileCoordinate) {
@@ -66,6 +66,8 @@ public extension GameSession {
             return
         case let .place(kind) where needsConfirmation(kind):
             return
+        case .place(.road):
+            extendRoadStroke(to: tile)
         case let .place(kind):
             beginDragUndoStep()
             enqueue(.place(kind, at: tile))
@@ -81,6 +83,7 @@ public extension GameSession {
     /// A lifted finger asks once for the marked roads; a drag taken away drops them.
     func handleDragEnd(completed: Bool) {
         endDragUndoStep()
+        roadStroke = RoadStroke()
         let roads = markedRoads
         markedRoads = []
         if completed { requestDemolish(roads: roads) }

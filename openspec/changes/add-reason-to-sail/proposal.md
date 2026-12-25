@@ -7,12 +7,12 @@ This change takes over the first milestone of `add-island-specialization` (#439)
 ## What Changes
 
 - **Island games.** A new sandbox game among islands is an *island game*, a flag in the save. Single-island games, scenarios, campaign chapters and old saves are not, and play exactly as today.
-- **A start that leads to the sea.** In an island game the town stands near the coast, with a port site at most 10 road tiles away. Seafaring is known, one ship lies at anchor, and the player's second island (the *colony*) has wood and planks for its port and some to spare.
+- **A start that leads to the sea.** In an island game the town stands near the coast, with a port site at most 10 road tiles away. Seafaring and Cultivation are known, so the first load needs no library, one ship lies at anchor, and the player's second island (the *colony*) has wood and planks for its port and some to spare.
 - **A luxury that grows elsewhere.** The merchants' luxury crop grows on the colony and not at home. The town market sells 3 units of the finished luxury a season at twice its price (10 and 24 in later ages). At 3 a season it feeds about one merchant house; the later amounts are what it takes so that no age stays closed to a player who never sails.
 - **A house moves up with its first luxury.** In an island game each house that becomes merchants takes one unit. Today one unit in the town center lets every ready house move up at once, and most of them fall back.
 - **"Bring hops home."** Tap the port on the other island, then one button. The game picks the ship, the way across the sea and the home port. The port then shows what sails, with one button to stop it, and a second good shares the same ship. The detailed route editor stays, as "Plan a route yourself".
 - **"Ships & islands"** replaces the Routes sheet. It lists the islands and the ships, and a tap moves the map there.
-- **A house asks once.** A family that lacks only beer says so. "Show me" starts four sailing steps; they do not care about the order. "Not now" is final for the banner, and the wish stays in the list.
+- **A house asks once.** Once the town has three houses of citizens, one says that they want beer. Each house of citizens keeps one and pays $2 more tax for it. "Show me" starts four sailing steps, which open the build tray at what is missing; they do not care about the order. "Not now" is final for the banner, and the wish stays in the list.
 - **New Game opens on Islands.** "One island" is one tap away. This is the last and smallest PR, and it waits for frame-rate readings on a Mac and a real iPhone.
 
 Not part of this change: undoing a placement (part of #410, its own small PR), settling unclaimed islands, soil and ore, generated maps, new goods, a fourth tier, war and rival ships. The milestone works without all of them.
