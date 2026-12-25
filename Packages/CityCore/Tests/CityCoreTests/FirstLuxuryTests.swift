@@ -246,7 +246,10 @@ func aHouseStillMovesUpWithItsOwnBeer() {
     for good in [Good.food, .bread, .tools, .cloth] {
         town.sea.store(60, good, in: town.center)
     }
-    var tiers: [HouseTier?] { town.byTheCenter.map { town.sea.world.populations[$0]?.tier } }
+    var tiers: [HouseTier?] {
+        town.byTheCenter.map { town.sea.world.populations[$0]?.tier }
+    }
+
     // The larders ran low, so the porters fill them first.
     for _ in 0 ..< CalendarState.ticksPerSeason where tiers != [.merchants, .merchants] {
         town.sea.run(1)
