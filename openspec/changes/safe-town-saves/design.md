@@ -137,6 +137,8 @@ A deletion sets `deletedAt` and removes the body, conditional on the change tag.
 
 A device carries out another's deletion only at launch, so a town being played stays, and its next save brings it back.
 
+The next save writes 1 January 1970 as `deletedAt` rather than removing the field, which the server may not do for a field the save never fetched. An upload whose saved record still carries a deletion date counts as failed: taken as synced, the next launch would delete the town.
+
 A missing local file never counts as a deletion, because the system purges Caches.
 
 iCloud keeps only the latest save of each town. Earlier saves stay on the device and can be purged on Apple TV.

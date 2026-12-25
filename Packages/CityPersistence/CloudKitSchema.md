@@ -15,7 +15,7 @@ The client keeps one record for each game. The record name is the game ID as an 
 | `renamedAt`     | Date   | When the player last renamed the town. The later wins.    |
 | `defaultName`   | String | The name the town has without one of the player's.        |
 | `origin`        | String | `freePlay`, `scenario:<id>` or `chapter:<id>`.            |
-| `deletedAt`     | Date   | When the town was deleted. Set only on a marker.          |
+| `deletedAt`     | Date   | When the town was deleted. 1970 or absent: it wasn't.    |
 
 A record saved before `name`, `renamedAt`, `defaultName` and `origin` were added has none of them. The next launch of a device that holds the town adds them.
 

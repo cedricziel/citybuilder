@@ -21,6 +21,11 @@ public struct CloudKitDatabaseClient: CloudKitClient {
         static let listed = [gameID, currentDevice, name, renamedAt, defaultName, origin, deletedAt]
     }
 
+    /// The `deletedAt` of a town that isn't deleted. A save writes it over a
+    /// marker's date: removing the field would rest on the server dropping one
+    /// the save never fetched.
+    static let notDeleted = Date(timeIntervalSince1970: 0)
+
     private static let logger = Logger(subsystem: "com.cedricziel.citybuilder", category: "CloudKit")
 
     private let container: CKContainer
@@ -55,7 +60,8 @@ public struct CloudKitDatabaseClient: CloudKitClient {
                 modificationDate: summary.modificationDate,
                 currentDevice: summary.currentDevice,
                 changeTag: summary.changeTag,
-                label: summary.label
+                label: summary.label,
+                deletedAt: summary.deletedAt
             )
         } catch {
             throw Self.syncError(from: error)
@@ -109,7 +115,7 @@ public struct CloudKitDatabaseClient: CloudKitClient {
     public func fetchLatest(gameID: UUID) async throws -> CloudRecord? {
         do {
             let record = try await database.record(for: Self.recordID(for: gameID))
-            guard record[Field.deletedAt] == nil else { return nil }
+            guard Self.deletedAt(of: record) == nil else { return nil }
             return try Self.cloudRecord(from: record)
         } catch let error as CKError where error.code == .unknownItem {
             return nil
@@ -161,7 +167,7 @@ public struct CloudKitDatabaseClient: CloudKitClient {
         record[Field.body] = CKAsset(fileURL: bodyURL)
         record[Field.currentDevice] = deviceID
         // A save brings a deleted town back.
-        record[Field.deletedAt] = nil
+        record[Field.deletedAt] = notDeleted
         guard let label else { return }
         // Empty rather than removed: a save into a record fetched without its
         // fields must still take the name away.
@@ -169,6 +175,10 @@ public struct CloudKitDatabaseClient: CloudKitClient {
         record[Field.renamedAt] = label.renamedAt
         record[Field.defaultName] = label.defaultName
         record[Field.origin] = originValue(label.origin)
+    }
+
+    static func deletedAt(of record: CKRecord) -> Date? {
+        (record[Field.deletedAt] as? Date).flatMap { $0 > notDeleted ? $0 : nil }
     }
 
     static func setDeletion(on record: CKRecord, gameID: UUID, deviceID: String, at date: Date) {
@@ -228,7 +238,7 @@ public struct CloudKitDatabaseClient: CloudKitClient {
             currentDevice: currentDevice,
             changeTag: record.recordChangeTag,
             label: label(of: record),
-            deletedAt: record[Field.deletedAt] as? Date
+            deletedAt: deletedAt(of: record)
         )
     }
 

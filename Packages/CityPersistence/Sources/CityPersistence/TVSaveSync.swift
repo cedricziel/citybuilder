@@ -279,6 +279,8 @@ public actor TVSaveSync {
         } catch {
             return .pending
         }
+        // The marker stayed. Taken as synced, the next launch would delete the town.
+        guard record.deletedAt == nil else { return .pending }
         setSynced(record.modificationDate, changeTag: record.changeTag, digest: digest, for: gameID)
         return store.digest(gameID: gameID) == digest && store.label(gameID: gameID) == label ? .settled : .pending
     }

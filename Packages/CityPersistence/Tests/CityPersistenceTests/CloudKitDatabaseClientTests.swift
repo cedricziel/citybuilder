@@ -82,15 +82,16 @@ func deletionMarkerFields() {
     let record = CKRecord(recordType: "CitySave", recordID: CloudKitDatabaseClient.recordID(for: gameID))
 
     CloudKitDatabaseClient.setDeletion(on: record, gameID: gameID, deviceID: "Apple TV", at: Date())
-    #expect(record["deletedAt"] != nil)
+    #expect(CloudKitDatabaseClient.deletedAt(of: record) != nil)
     // Listed among the changes, so the server drops the field.
     #expect(record.changedKeys().contains("body"))
 
     CloudKitDatabaseClient.setFields(
         on: record, gameID: gameID, bodyURL: URL(fileURLWithPath: "/tmp/body"), label: nil, deviceID: "Apple TV"
     )
-    #expect(record["deletedAt"] == nil)
-    #expect(record.changedKeys().contains("deletedAt"))
+    // A value rather than a removed field, so the server has something to apply.
+    #expect(record["deletedAt"] as? Date == Date(timeIntervalSince1970: 0))
+    #expect(CloudKitDatabaseClient.deletedAt(of: record) == nil)
 }
 
 @Test("record without a modification date is rejected")

@@ -74,7 +74,7 @@ Needs M5 for `retire`, and M4 for names.
 - [x] 7.5 Update the `icloud-sync` delta in `add-tvos-port`, which still says last write wins
 - [x] 7.6 Refactor under a green bar
 - [x] 7.7 Verify `make test-scenarios` is clean for this milestone's scenarios
-- [ ] 7.8 Two Apple TVs on one account: switch, play both offline, delete on one — DEFERRED (requires two Apple TVs and an iCloud account)
+- [ ] 7.8 Two Apple TVs on one account: switch, play both offline, delete on one. Against the real server: a town played again after its deletion loses the marker, a marker keeps no save, and a town given its original name back loses its old name on the other one — DEFERRED (requires two Apple TVs and an iCloud account)
 
 ## 8. M8 — Autosave on Apple TV (about 250 lines)
 

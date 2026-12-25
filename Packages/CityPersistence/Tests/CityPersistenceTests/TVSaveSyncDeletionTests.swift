@@ -133,6 +133,61 @@ func unsyncedPlayBringsItBack() async throws {
     #expect(try tvs.one.holds(tvs.id, seed: 2))
 }
 
+/// A server on which an upload doesn't clear a deletion's marker.
+private actor StickyMarkerClient: CloudKitClient {
+    let inner: InMemoryCloudKitClient
+
+    init(inner: InMemoryCloudKitClient) {
+        self.inner = inner
+    }
+
+    func upload(
+        gameID: UUID, body: Data, label: TownLabel?, deviceID: String, expecting: UploadExpectation
+    ) async throws -> CloudRecord {
+        let wasMarked = await inner.records[gameID]?.deletedAt != nil
+        let record = try await inner.upload(
+            gameID: gameID, body: body, label: label, deviceID: deviceID, expecting: expecting
+        )
+        guard wasMarked else { return record }
+        try await inner.markDeleted(gameID: gameID, deviceID: deviceID, expecting: .anyRecord)
+        let marker = await inner.records[gameID]
+        return CloudRecord(
+            gameID: gameID, body: body, modificationDate: record.modificationDate, currentDevice: deviceID,
+            changeTag: marker?.changeTag, label: record.label, deletedAt: marker?.deletedAt
+        )
+    }
+
+    func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws {
+        try await inner.markDeleted(gameID: gameID, deviceID: deviceID, expecting: expecting)
+    }
+
+    func fetchLatest(gameID: UUID) async throws -> CloudRecord? {
+        try await inner.fetchLatest(gameID: gameID)
+    }
+
+    func listGames() async throws -> [CloudRecordSummary] {
+        try await inner.listGames()
+    }
+
+    func isAccountAvailable() async -> Bool {
+        await inner.isAccountAvailable()
+    }
+}
+
+@Test("a town whose marker an upload didn't clear is never deleted")
+func anUnclearedMarkerDeletesNothing() async throws {
+    let tvs = try await TwoTVs()
+    try tvs.two.store.save(world(seed: 2), gameID: tvs.id)
+    try await tvs.one.delete(tvs.id)
+    let client = StickyMarkerClient(inner: tvs.one.client)
+
+    await tvs.two.launched(tvs.two.launchSync(client: client))
+    await tvs.two.launched(tvs.two.launchSync(client: client))
+
+    #expect(try tvs.two.holds(tvs.id, seed: 2))
+    #expect(await tvs.two.launchSync().pendingUploads == [tvs.id])
+}
+
 @Test("scenario: a deletion during play")
 @MainActor
 func aTownInPlayStays() async throws {
