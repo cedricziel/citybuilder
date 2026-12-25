@@ -11,7 +11,7 @@ items:
       blurb: "Stone towns, hand mills and the first libraries." }
   - { kind: Age, id: medieval,    startYear: 1200, signature: guild-hall,   rivalResidents: 24, orderEvery: 4, luxuryImport: { limit: 3, price: 200 },
       blurb: "Timber and tile, windmills and guilds." }
-  - { kind: Age, id: renaissance, startYear: 1450, signature: gallery,      rivalResidents: 60, orderEvery: 3, luxuryImport: { limit: 7, price: 200 },
+  - { kind: Age, id: renaissance, startYear: 1450, signature: gallery,      rivalResidents: 60, orderEvery: 3, luxuryImport: { limit: 10, price: 200 },
       blurb: "Printing, trade and tall stuccoed fronts." }
   - { kind: Age, id: industrial,  startYear: 1780, signature: steam-engine, rivalResidents: 108, orderEvery: 2, luxuryImport: { limit: 24, price: 200 },
       blurb: "Steam, brick and smoking chimneys." }

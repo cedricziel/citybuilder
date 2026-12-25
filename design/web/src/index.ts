@@ -47,6 +47,7 @@ export * from "./components/SailingNote/SailingNote";
 export * from "./components/SailingSteps/SailingSteps";
 export * from "./components/IslandList/IslandList";
 export * from "./components/UndoPill/UndoPill";
+export * from "./components/UndoHold/UndoHold";
 export * from "./components/SessionBanner/SessionBanner";
 export * from "./components/Inspector/Inspector";
 export * from "./components/Coachmark/Coachmark";

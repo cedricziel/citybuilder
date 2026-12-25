@@ -179,3 +179,37 @@ func scenarioNoFish() {
     scene.update(90)
     #expect(scene.fishLayer.children.isEmpty && scene.fishLayer.nextJumpAt == nil, "reduce motion")
 }
+
+@Test("a jump gives up after a fixed number of tiles that will not do")
+func fishTriesAreCapped() {
+    var rng = DeterministicRNG(seed: 1)
+    var asked = 0
+    let tile = FishLayerNode.pick(xRange: 0 ... 90, yRange: 0 ... 90, rng: &rng) { _ in
+        asked += 1
+        return false
+    }
+    #expect(tile == nil)
+    #expect(asked == FishLayerNode.tries)
+}
+
+@MainActor
+@Test("every jump starts from a tile waters(in:) would list")
+func fishOnlyJumpFromOpenWaterNearLand() throws {
+    let shown = coast()
+    let range = try #require(Culling.visibleTileRange(
+        camera: shown.camera, viewSize: CGSize(width: 1024, height: 768), mapWidth: 24, mapHeight: 24
+    ))
+    let waters = Set(FishLayerNode.waters(in: shown, xRange: range.xRange, yRange: range.yRange))
+    let layer = FishLayerNode()
+    var now = 0.0, jumps = 0
+    for _ in 0 ..< 200 {
+        layer.reconcile(snapshot: shown, viewSize: CGSize(width: 1024, height: 768), reduceMotion: false, still: false, now: now)
+        if let jump = layer.jump {
+            jumps += 1
+            #expect(waters.contains(IsoMath.nearestTile(toScreenPoint: jump.position)))
+            jump.removeFromParent()
+        }
+        now += FishLayerNode.gap.upperBound
+    }
+    #expect(jumps > 150)
+}

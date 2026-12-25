@@ -14,7 +14,7 @@ public enum ChapterText {
                 tier == .peasants ? GameText.string("goal.residents") : GameText.inSentence(tierName(tier, culture))
             )
         case let .age(age): GameText.string("goal.age", age.displayName)
-        case let .stock(good, count): GameText.string("goal.stock", count, goodName(good))
+        case let .stock(good, count): GameText.string("goal.stock", count, goodName(good, counting: count))
         case .outgrowRivals: GameText.string("goal.outgrow")
         case let .orders(count): GameText.string("goal.orders", count)
         case let .buildings(kind, count): ownGoal(kind, count: count)
@@ -23,7 +23,7 @@ public enum ChapterText {
         case let .treasury(amount): GameText.string("goal.treasury", money(amount))
         case let .netIncome(amount): GameText.string("goal.netIncome", money(amount))
         case let .tradeEarnings(amount): GameText.string("goal.trade", money(amount))
-        case let .landedByShip(good, count): GameText.string("goal.landed", count, goodName(good))
+        case let .landedByShip(good, count): GameText.string("goal.landed", count, goodName(good, counting: count))
         }
     }
 
@@ -141,8 +141,8 @@ public enum ChapterText {
         HUDViewModel.formatMoney(Int64(amount), locale: Language.current.locale)
     }
 
-    private static func goodName(_ good: Good) -> String {
-        GameText.inSentence(good.displayName)
+    private static func goodName(_ good: Good, counting count: Int) -> String {
+        GameText.inSentence(good.name(counting: count))
     }
 
     private static func ownGoal(_ kind: BuildingKind, count: Int) -> String {

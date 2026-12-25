@@ -16,6 +16,9 @@ public final class IsoWorldScene: SKScene {
     let nightOverlay = SKSpriteNode()
     /// Stroller nodes with the facing and walk state they show, so a node changes only on a turn or a pause.
     var strollerNodes: [StrollerKey: StrollerVisual] = [:]
+    var strollerPlan = StrollerPlanCache()
+    /// The window glows made so far, by building sprite.
+    var windowGlows: [SpriteSpec: WindowGlow] = [:]
     /// Season whose terrain tint is on screen. Spec: `rendering-2_5d` /
     /// Terrain shows the season.
     var appliedSeason: Season = .spring
@@ -113,6 +116,9 @@ public final class IsoWorldScene: SKScene {
     let ambientLayer = AmbientLayerNode()
     var lastAmbientPass: AmbientPass?
     var smokeSources: [SmokeSource] = []
+    /// Whether a fire's smoke waits for its roof line, so the same pass must be planned again.
+    var smokeAwaitsRoof = false
+    var unlitFires: [UnlitFire] = []
     /// Every building sprite, its children sorted by depth and then left to right, at z 0 so each
     /// building's global depth stays its own `zPosition`.
     let buildingLayer = SKNode()
@@ -149,6 +155,8 @@ public final class IsoWorldScene: SKScene {
     /// Status icons on screen, by building. Spec: `rendering-2_5d` / Buildings show a status icon
     /// while something is wrong.
     var statusIcons: [EntityID: SKSpriteNode] = [:]
+    /// Where the icons find a building's roof; tests give a scene its own.
+    var roofLines = RoofLines.shared
     /// Residents on the town center plazas. Spec: `rendering-2_5d`
     /// / Residents gather on the plaza.
     var plazaNodes: [PlazaFigureKey: (node: SKSpriteNode, pose: PlazaPose)] = [:]
@@ -298,6 +306,7 @@ public final class IsoWorldScene: SKScene {
         reconcileShips(with: snapshot)
         reconcileStrollers(with: snapshot, now: currentTime)
         reconcilePlazaCrowd(with: snapshot, now: currentTime)
+        lightWaitingFires()
         reconcileAmbient(with: snapshot)
         reconcileFireGlow(with: snapshot)
         reconcileStatusIcons(with: snapshot)
@@ -377,6 +386,7 @@ public final class IsoWorldScene: SKScene {
         }
         presentSprites.removeAll()
         buildingNodes.removeAll()
+        windowGlows.removeAll()
         terrainSpecs.removeAll()
         shownTiles = nil
         buildingSpecs.removeAll()
