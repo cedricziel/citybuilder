@@ -71,6 +71,11 @@ extension GameSession {
         pendingPlacement != nil || (guideCard != nil && hud.isFirstStepsExpanded)
     }
 
+    /// The selection's card is up.
+    var isBuildingCardOpen: Bool {
+        routeAuthoring == nil && inspectedTile != nil && inspector.title != nil
+    }
+
     /// A tile was selected: its callout takes the place.
     func giveThePlaceToTheCallout() {
         guard showsPhonePanels else { return }
