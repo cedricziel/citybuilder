@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.23](https://github.com/cedricziel/citybuilder/compare/v0.2.22...v0.2.23) (2026-12-25)
+
+
+### Features
+
+* **cityui:** keep a road drag joined and say why it stops ([6692f58](https://github.com/cedricziel/citybuilder/commit/6692f5815009c9fc5317678b93e964ebe34252cb))
+* **design:** match the order card's buttons and reserved bar ([3af198b](https://github.com/cedricziel/citybuilder/commit/3af198b0ea5bdf0b3a712e024c7824e92487967c))
+* keep the orders board still, and show who uses a good ([5bcd4d7](https://github.com/cedricziel/citybuilder/commit/5bcd4d7c6a23b192719fe9e7c6d219d4afaee52f))
+
+
+### Bug Fixes
+
+* **cityui:** ask before a tap removes a road on iPhone ([d465225](https://github.com/cedricziel/citybuilder/commit/d465225626fbc718395c1e15d68bcc9d033b59c9))
+* **cityui:** drop the selection when route planning starts ([07635c5](https://github.com/cedricziel/citybuilder/commit/07635c5292ea4077954029eb8bb1ec1c0b70c43b))
+* **cityui:** group money as the game's language does ([6f96c82](https://github.com/cedricziel/citybuilder/commit/6f96c823d0efd4ae45f2945ec2aaf51dbbf92fdf)), closes [#712](https://github.com/cedricziel/citybuilder/issues/712)
+* **cityui:** keep order buttons whole and cards at their height ([2419330](https://github.com/cedricziel/citybuilder/commit/24193305a082e92efef5cefc9bcd57b8c673906d))
+* **cityui:** let the Mac's key monitor swallow the keys it uses ([029a570](https://github.com/cedricziel/citybuilder/commit/029a57090f656626fb2ba2e44260d74bcc1d63a0)), closes [#711](https://github.com/cedricziel/citybuilder/issues/711)
+* **cityui:** name the two seasons an empty goods page covers ([3a0cd31](https://github.com/cedricziel/citybuilder/commit/3a0cd312ee251de0a25efa61aac2c47bc4399f07))
+* keep dragged roads joined, and the Mac's build keys working ([5eb0654](https://github.com/cedricziel/citybuilder/commit/5eb065410e69ff5c733b6f3fd375a4a708fd0c92))
+
 ## [0.2.22](https://github.com/cedricziel/citybuilder/compare/v0.2.21...v0.2.22) (2026-12-25)
 
 
