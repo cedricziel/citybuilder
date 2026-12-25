@@ -116,8 +116,10 @@ public extension World {
         // unload that frees capacity lets a subsequent load proceed
         // without waiting another tick.
         while ship.dockedManifestIndex < actions.count {
-            let action = actions[ship.dockedManifestIndex]
-            let progressed = applyManifestAction(action, ship: &ship, portID: portID, events: &events)
+            var progressed = true
+            if let action = due(actions[ship.dockedManifestIndex], stop: idx, on: route, ship: ship) {
+                progressed = applyManifestAction(action, ship: &ship, portID: portID, events: &events)
+            }
             if progressed {
                 ship.dockedManifestIndex &+= 1
                 ship.dockedTicksWaited = 0
@@ -236,6 +238,34 @@ public extension World {
     }
 
     // MARK: - Manifest execution
+
+    /// `action`, the ship's current one, as it runs now. A load fills the
+    /// ship up to what the route wants on board, so it asks only for what is
+    /// missing; nil when nothing is. Spec: `sea-transport` / Manifest actions.
+    private func due(_ action: ManifestAction, stop: Int, on route: Route, ship: Ship) -> ManifestAction? {
+        guard case let .loadUpTo(good, _) = action else { return action }
+        let missing = wanted(good, stop: stop, on: route, at: ship.dockedManifestIndex) - (ship.cargo[good] ?? 0)
+        return missing > 0 ? .loadUpTo(good: good, qty: missing) : nil
+    }
+
+    /// The units of `good` the route's loads ask for since its last unload
+    /// of it, up to and including action `index` at `stop`. A route that
+    /// never unloads it counts from its first stop.
+    private func wanted(_ good: Good, stop: Int, on route: Route, at index: Int) -> Int {
+        let stops = route.waypoints.map { waypoint -> [ManifestAction] in
+            guard case let .port(id) = waypoint else { return [] }
+            return route.manifest[id] ?? []
+        }
+        let before = stops[..<stop].joined() + stops[stop].prefix(index + 1)
+        let lap = stops[stop].dropFirst(index + 1) + stops[(stop + 1)...].joined()
+        let isUnload = { (action: ManifestAction) in
+            if case .unloadUpTo(good, _) = action { true } else { false }
+        }
+        let since = (lap + before).contains(where: isUnload) ? Array(lap + before) : Array(before)
+        return since.reversed().prefix { !isUnload($0) }.reduce(0) { sum, action in
+            if case let .loadUpTo(good, qty) = action { sum + qty } else { sum }
+        }
+    }
 
     /// Apply one manifest action and return `true` if any cargo
     /// transfer occurred (so the caller advances to the next
