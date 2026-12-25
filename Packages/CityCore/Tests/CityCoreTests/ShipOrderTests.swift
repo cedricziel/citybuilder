@@ -311,6 +311,28 @@ func workshopIsStillSuppliedForTwoCycles() throws {
     #expect(town.world.shortfall(of: .wood, at: town.yard, amount: 3) == 3)
 }
 
+// MARK: - The shipyard the callout leads to
+
+@Test("the callout leads to a yard with a ship on order, then to the lowest ID")
+func calloutShipyardPrefersAnOrder() throws {
+    var town = try Town()
+    let first = town.yard
+    let second = try place(.shipyard, at: TileCoordinate(x: 7, y: 5), in: &town.world)
+    #expect(town.world.calloutShipyard()?.id == first)
+
+    town.world.buildings[first]?.awaitsShipOrder = true
+    #expect(town.world.calloutShipyard()?.id == second)
+
+    town.world.buildings[second]?.awaitsShipOrder = true
+    #expect(town.world.calloutShipyard()?.id == first)
+
+    town.world.buildings[first]?.owner = .rival(1)
+    #expect(town.world.calloutShipyard()?.id == second)
+
+    town.world.buildings[second]?.owner = .rival(1)
+    #expect(town.world.calloutShipyard() == nil)
+}
+
 // MARK: - Rivals
 
 /// The new key is written only once a launch has set it, and rivals have no
