@@ -83,7 +83,7 @@ public extension GameSession {
     /// A lifted finger asks once for the marked roads; a drag taken away drops them.
     func handleDragEnd(completed: Bool) {
         endDragUndoStep()
-        roadStroke = RoadStroke()
+        endRoadStroke(completed: completed)
         let roads = markedRoads
         markedRoads = []
         if completed { requestDemolish(roads: roads) }
