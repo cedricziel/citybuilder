@@ -282,7 +282,9 @@ To see whether such misses became more frequent, towns that only buy were played
 | Easy, seeds 10 to 29 | 19 of 20 | 19 of 20 |
 | Median minute, Normal / Easy | 28.2 / 22.2 | 27.0 / 22.0 |
 
-The new seeds show no difference. Over all 60 pairs five towns are late only with the change and one only without it, which can still be chance.
+The new seeds show no difference. Over all 60 pairs five towns are late only with the change and one only without it. That can be chance, or a small drawback.
+
+**Result: 8 of 10 buying towns on Normal, gate missed, accepted** (decided on 2026-12-25). The new seeds show no difference, all ten sailing towns on Normal make it, nobody goes bankrupt, and the same trap exists without the change.
 
 **Gate before the core PR merges.** The same seeds on the final rule, buying and sailing, on Normal, Hard and Easy: no more stalled Hard towns than before, 40 merchants by minute 40 on Normal, mean money at minute 15 at or below $8,000 on Normal, and no bankruptcies.
 
