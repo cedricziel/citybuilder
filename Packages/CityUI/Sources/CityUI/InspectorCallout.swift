@@ -53,8 +53,7 @@ struct InspectorCalloutView<Actions: View>: View {
                 calloutWidth: width(holding: port)
             )
             let neighbours = neighbourRects(viewSize: proxy.size)
-            // Room above a card that can warn, so its warning has somewhere to go.
-            let warns = !viewModel.needChips.isEmpty || viewModel.recipe != nil
+            let roomAbove = InspectorCalloutLayout.roomAbove(viewModel)
             let fresh = { (size: CGSize) in
                 InspectorCalloutLayout.place(
                     anchor: anchor,
@@ -63,7 +62,7 @@ struct InspectorCalloutView<Actions: View>: View {
                     bounds: bounds,
                     placement: layout.placement,
                     avoiding: neighbours,
-                    roomAbove: warns ? InspectorCalloutLayout.warningRoom : 0
+                    roomAbove: roomAbove
                 )
             }
             let key = CalloutHold.Key(tile: tile, anchor: anchor, canvas: proxy.size, isExpanded: isExpanded)
@@ -74,6 +73,7 @@ struct InspectorCalloutView<Actions: View>: View {
                 .swapsContentAtOnce(on: tile)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("inspector.callout")
+                .anchorPreference(key: CalloutCardFrame.self, value: .bounds) { $0 }
                 .background(alignment: .topLeading) { pointer(side: placed.side, anchor: anchor, origin: placed.origin) }
                 .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
                 .onChange(of: settling, initial: true) {

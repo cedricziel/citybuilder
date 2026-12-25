@@ -44,6 +44,12 @@ public enum InspectorCalloutLayout {
     static let spacing: CGFloat = 6
     static let padding = CGSize(width: 12, height: 10)
 
+    /// Room above a card that can warn and doesn't yet, so its warning has somewhere to go.
+    static func roomAbove(_ viewModel: InspectorViewModel) -> CGFloat {
+        let canWarn = !viewModel.needChips.isEmpty || viewModel.recipe != nil
+        return canWarn && viewModel.problem == nil ? warningRoom : 0
+    }
+
     /// Which side of the building the callout ended up on.
     public enum Side: Equatable, Sendable {
         case trailing, leading, below, above
@@ -93,9 +99,11 @@ public enum InspectorCalloutLayout {
             candidate.fits && !avoiding.contains { $0.intersects(CGRect(origin: candidate.origin, size: size)) }
         }
         let chosen = clear ?? fallback
-        // Down as far as the card still fits.
+        // Down as far as the card still fits. Not from above the building, which that would cover.
         var origin = chosen.origin
-        origin.y = max(origin.y, min(bounds.minY + roomAbove, bounds.maxY - size.height))
+        if chosen.side != .above {
+            origin.y = max(origin.y, min(bounds.minY + roomAbove, bounds.maxY - size.height))
+        }
         return (origin, chosen.side)
     }
 
@@ -248,5 +256,16 @@ struct CalloutHold: Equatable {
             y: InspectorCalloutLayout.clamp(bottom - size.height, length: size.height, from: bounds.minY, to: bounds.maxY)
         )
         return (origin, side)
+    }
+}
+
+/// Where the callout stands, for tests to read.
+struct CalloutCardFrame: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? {
+        nil
+    }
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
     }
 }
