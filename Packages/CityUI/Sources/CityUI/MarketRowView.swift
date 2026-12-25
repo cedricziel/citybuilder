@@ -13,6 +13,8 @@ struct MarketRowView: View {
     let row: TownMarketSection.Row
     /// The regular delivery, where it brings this good.
     let delivery: TownMarketSection.Delivery?
+    /// What the merchants drink, where this good is the luxury.
+    let thirst: String?
     let isSeparated: Bool
     let focus: FocusState<MarketTarget?>.Binding
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -132,6 +134,12 @@ struct MarketRowView: View {
                 tradeButton(.sold)
             }
             .fixedSize(horizontal: false, vertical: true)
+            if let thirst {
+                Text(thirst)
+                    .font(metrics.left.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             Text(row.leftText)
                 .font(metrics.left)
                 .foregroundStyle(Parchment.soft)

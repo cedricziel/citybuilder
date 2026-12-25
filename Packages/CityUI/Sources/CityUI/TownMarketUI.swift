@@ -80,6 +80,14 @@ public struct TownMarketSection: Equatable, Sendable {
 
     /// Only the home town center of an island game has it; under the luxury's row.
     public var delivery: Delivery?
+    /// What the merchants drink, under the luxury's row.
+    var thirst: Thirst?
+
+    /// The line that compares what the market sells with what the town drinks.
+    struct Thirst: Equatable, Sendable {
+        let good: Good
+        let line: String
+    }
 
     /// The goods the market sells, the goods the island holds or
     /// produces, and any good traded this season, in catalog order.
@@ -141,6 +149,13 @@ public extension GameSession {
             quotes: world.marketQuotes, reach: reach, balance: world.economy.balance, isGameOver: isGameOver,
             produced: produced
         )
+        let drinks = world.isIslandGame ? world.merchantsLuxuryPerSeason : 0
+        if drinks > 0 {
+            let luxury = world.culture.luxury
+            let sells = world.marketQuote(luxury).buyLimit
+            let line = ShortageWords.drinks(sells: sells, drinks: drinks, culture: world.culture)
+            section.thirst = TownMarketSection.Thirst(good: luxury, line: line)
+        }
         if let offer = world.regularDelivery, offer.townCenter == id {
             let pending = world.pendingCommands.compactMap { command in
                 if case let .setRegularDelivery(on) = command { on } else { nil }

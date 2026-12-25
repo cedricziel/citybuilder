@@ -39,7 +39,7 @@ func eraTechRowShowsTheAgeItOpensAndItsGate() throws {
     let rows = ResearchPanelModel(world: World.newGame(layout: .singleIsland, seed: 0, age: .antiquity)).rows
     let feudal = try #require(rows.first { $0.tech == .feudalOrder })
     #expect(feudal.unlocks == "The Medieval age")
-    #expect(feudal.prerequisites == "20 citizens")
+    #expect(feudal.prerequisites == "20 citizens (you have 0)")
     #expect(feudal.state == .locked)
     #expect(rows.first { $0.tech == .milling }?.prerequisites == "Medieval age")
 }

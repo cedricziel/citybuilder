@@ -143,6 +143,8 @@ struct ParchmentBannerView<Buttons: View>: View {
     let text: String
     let identifier: String
     var icon: Image?
+    /// Shows a cross that closes the banner.
+    var onClose: (() -> Void)?
     @ViewBuilder let buttons: Buttons
 
     var body: some View {
@@ -156,6 +158,19 @@ struct ParchmentBannerView<Buttons: View>: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
+            // Room for the cross beside the title.
+            .padding(.trailing, onClose == nil ? 0 : 36)
+            .overlay(alignment: .topTrailing) {
+                if let onClose {
+                    Button(action: onClose) {
+                        Image(systemName: "xmark").font(.subheadline.weight(.bold)).frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(GameText.string("common.close"))
+                    .offset(x: 8, y: -8)
+                }
+            }
             buttons
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -194,14 +209,16 @@ struct RouteBannerView: View {
     }
 }
 
-/// The question, the thanks or the idle ship.
+/// The question, the thanks, the idle ship or the family that fell back.
 struct SailingNoteView: View {
     let note: SailingNote
     let onAccept: () -> Void
     let onDismiss: () -> Void
 
     var body: some View {
-        ParchmentBannerView(title: note.title, text: note.text, identifier: "sailing.note", icon: icon) {
+        ParchmentBannerView(
+            title: note.title, text: note.text, identifier: "sailing.note", icon: icon, onClose: note.hasCross ? onDismiss : nil
+        ) {
             HStack(spacing: 8) {
                 Button(action: onAccept) {
                     Text(note.action).frame(maxWidth: .infinity)
@@ -219,7 +236,7 @@ struct SailingNoteView: View {
 
     private var icon: Image {
         switch note.kind {
-        case .question, .thanks: BuildingIconLoader.image(for: .house)
+        case .question, .thanks, .lostLuxury: BuildingIconLoader.image(for: .house)
         case .idleShip: Image(systemName: "ferry.fill")
         }
     }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The parts of the inspector callout whose order and size a test measures.
 enum CalloutPart: Hashable {
-    case notice, showMe, wait, needs
+    case notice, showMe, shortage, shortageButton, wait, needs
     case line(String)
 }
 

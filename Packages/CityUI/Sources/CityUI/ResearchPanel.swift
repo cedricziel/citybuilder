@@ -59,7 +59,12 @@ public struct ResearchPanelModel: Equatable {
     static func requirements(of tech: Tech, in world: World) -> String {
         var parts = tech.prerequisites.map(\.displayName)
         if let gate = tech.eraGate {
-            parts.append("\(gate.residents) \(GameText.inSentence(gate.tier.displayName(in: world.culture)))")
+            let need = "\(gate.residents) \(GameText.inSentence(gate.tier.displayName(in: world.culture)))"
+            // Only for the technology that opens the next age: how far the town still is.
+            let opensNext = tech.era == world.age.next
+            parts.append(opensNext
+                ? GameText.string("research.haveResidents", need, world.residents(atLeast: gate.tier))
+                : need)
         } else if tech.age > world.age {
             parts.append(GameText.string("research.waitsForAge", tech.age.displayName))
         }

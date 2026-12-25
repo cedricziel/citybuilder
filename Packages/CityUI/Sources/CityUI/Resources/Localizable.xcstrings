@@ -7176,6 +7176,227 @@
         }
       }
     },
+    "lostLuxury.marketHasSome.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Kaffee. Der Markt hat noch welchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no coffee. The market still has some."
+          }
+        }
+      }
+    },
+    "lostLuxury.marketHasSome.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Bier. Der Markt hat noch welches."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no beer. The market still has some."
+          }
+        }
+      }
+    },
+    "lostLuxury.marketHasSome.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Tee. Der Markt hat noch welchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no tea. The market still has some."
+          }
+        }
+      }
+    },
+    "lostLuxury.marketHasSome.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Wein. Der Markt hat noch welchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no wine. The market still has some."
+          }
+        }
+      }
+    },
+    "lostLuxury.ship.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Kaffee mehr. Ein Schiff kann Kaffeekirschen von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no coffee left. A ship can bring coffee cherries from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.ship.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein Bier mehr. Ein Schiff kann Hopfen von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no beer left. A ship can bring hops from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.ship.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Tee mehr. Ein Schiff kann Teeblätter von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no tea left. A ship can bring tea leaves from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.ship.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Wein mehr. Ein Schiff kann Trauben von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no wine left. A ship can bring grapes from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.soldOut.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Kaffee mehr. Im %@ hat der Markt neuen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no coffee left. The market has more in %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.soldOut.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein Bier mehr. Im %@ hat der Markt neues."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no beer left. The market has more in %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.soldOut.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Tee mehr. Im %@ hat der Markt neuen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no tea left. The market has more in %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.soldOut.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Wein mehr. Im %@ hat der Markt neuen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no wine left. The market has more in %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Familie ist abgestiegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A family moved back down"
+          }
+        }
+      }
+    },
     "mac.gameMenu" : {
       "comment" : "Mac menu bar menu.",
       "extractionState" : "manual",
@@ -7807,6 +8028,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sell"
+          }
+        }
+      }
+    },
+    "market.drinks.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld je Jahreszeit. Deine Kaufleute trinken bis zu %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld each season. Your merchants drink up to %2$lld."
+          }
+        }
+      }
+    },
+    "market.drinks.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld je Jahreszeit. Deine Kaufleute trinken bis zu %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld each season. Your merchants drink up to %2$lld."
+          }
+        }
+      }
+    },
+    "market.drinks.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld je Jahreszeit. Deine Gelehrten trinken bis zu %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld each season. Your scholars drink up to %2$lld."
+          }
+        }
+      }
+    },
+    "market.drinks.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld je Jahreszeit. Deine Patrizier trinken bis zu %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld each season. Your patricians drink up to %2$lld."
+          }
+        }
+      }
+    },
+    "market.goTo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Markt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to the market"
           }
         }
       }
@@ -10231,6 +10537,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld knowledge"
+          }
+        }
+      }
+    },
+    "research.haveResidents" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (du hast %2$lld)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (you have %2$lld)"
           }
         }
       }
@@ -14251,6 +14574,244 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frame and tick times over the map, for testing. Frames are counted over the last 10 seconds."
+          }
+        }
+      }
+    },
+    "shortage.grows.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaffee wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee grows on %@."
+          }
+        }
+      }
+    },
+    "shortage.grows.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfen wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hops grow on %@."
+          }
+        }
+      }
+    },
+    "shortage.grows.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tee wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea grows on %@."
+          }
+        }
+      }
+    },
+    "shortage.grows.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trauben wachsen auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grapes grow on %@."
+          }
+        }
+      }
+    },
+    "shortage.marketHasSome" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Markt hat noch %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The market still has %@."
+          }
+        }
+      }
+    },
+    "shortage.nowhere.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf keiner deiner Inseln wächst Kaffee."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee grows on none of your islands."
+          }
+        }
+      }
+    },
+    "shortage.nowhere.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf keiner deiner Inseln wächst Hopfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hops grow on none of your islands."
+          }
+        }
+      }
+    },
+    "shortage.nowhere.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf keiner deiner Inseln wächst Tee."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea grows on none of your islands."
+          }
+        }
+      }
+    },
+    "shortage.nowhere.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf keiner deiner Inseln wachsen Trauben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grapes grow on none of your islands."
+          }
+        }
+      }
+    },
+    "shortage.onlyMissing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Aufstieg fehlt nur %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ is missing to move up."
+          }
+        }
+      }
+    },
+    "shortage.soldOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Markt ist bis zum %@ ausverkauft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The market is sold out until %@."
+          }
+        }
+      }
+    },
+    "shortage.tooLittle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was dein Schiff bringt, reicht nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What your ship brings is not enough."
+          }
+        }
+      }
+    },
+    "shortage.waits.many" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %2$@ warten %1$@, und dein Schiff hat keine Route."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wait on %2$@, and your ship has no route."
+          }
+        }
+      }
+    },
+    "shortage.waits.one" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %2$@ wartet %1$@, und dein Schiff hat keine Route."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ waits on %2$@, and your ship has no route."
           }
         }
       }

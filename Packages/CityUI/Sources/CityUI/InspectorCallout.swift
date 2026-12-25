@@ -86,7 +86,7 @@ struct InspectorCalloutView<Actions: View>: View {
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("inspector.callout")
                     .anchorPreference(key: CalloutCardFrame.self, value: .bounds) { $0 }
-                    .background(alignment: .topLeading) { pointer(side: placed.side, anchor: anchor, origin: placed.origin) }
+                    .background(alignment: .topLeading) { CalloutPointer(placed: placed, anchor: anchor, card: size) }
                     .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
                     .onChange(of: CalloutHold.Settling(key: key, size: full), initial: true) {
                         // Lines and banners that came or went since the card settled leave its buttons where they are.
@@ -243,6 +243,11 @@ struct InspectorCalloutView<Actions: View>: View {
                     details
                 }
             }
+            // Below what scrolls, so that it is there on a short screen too.
+            if let action = viewModel.shortage?.action {
+                ShortageButton(session: session, action: action)
+                    .calloutPart(.shortageButton)
+            }
             if hasMarketButton {
                 MarketButton(session: session)
             }
@@ -302,6 +307,10 @@ struct InspectorCalloutView<Actions: View>: View {
             if session.offersRoadGap(on: viewModel) {
                 RoadGapButton(action: session.showRoadGap)
                     .calloutPart(.showMe)
+            }
+            if let shortage = viewModel.shortage {
+                ShortageText(note: shortage)
+                    .calloutPart(.shortage)
             }
             if let wait = viewModel.siteWait {
                 SiteWaitView(wait: wait) { session.openMarket(at: $0, first: $1) }
@@ -395,23 +404,5 @@ struct InspectorCalloutView<Actions: View>: View {
                 .lineLimit(1)
                 .disabled(session.isGameOver || viewModel.demolish?.isEnabled == false)
         }
-    }
-
-    /// A diamond on the edge facing the building.
-    private func pointer(side: InspectorCalloutLayout.Side, anchor: CGPoint, origin: CGPoint) -> some View {
-        let alongY = min(max(anchor.y - origin.y - 6, 10), size.height - 22)
-        let alongX = min(max(anchor.x - origin.x - 6, 10), size.width - 22)
-        let offset = switch side {
-        case .trailing: CGSize(width: -6, height: alongY)
-        case .leading: CGSize(width: size.width - 6, height: alongY)
-        case .below: CGSize(width: alongX, height: -6)
-        case .above: CGSize(width: alongX, height: size.height - 6)
-        }
-        return Rectangle()
-            .fill(Parchment.paper)
-            .overlay(Rectangle().strokeBorder(Parchment.edge, lineWidth: Parchment.edgeWidth))
-            .frame(width: 12, height: 12)
-            .rotationEffect(.degrees(45))
-            .offset(offset)
     }
 }
