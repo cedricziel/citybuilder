@@ -108,7 +108,7 @@ public struct InspectorViewModel: Sendable {
             needChips = NeedChip.chips(for: pop, in: culture)
             houseLines = [GameText.string("inspector.residents", pop.population, capacity)]
                 + Self.nextTierLine(after: pop.tier, in: culture)
-                + (building.owner == .player ? Self.luxuryLine(pop, in: culture, tax: snapshot.citizensLuxuryTax) : [])
+                + (building.owner == .player ? Self.luxuryLine(pop, in: snapshot) : [])
             houseDetails = houseNotes(modifiers)
                 + houseMarketLines(house: entityID, population: pop, culture: culture, in: snapshot)
                 + residentLines(house: entityID, population: pop, culture: culture)
@@ -291,11 +291,14 @@ extension InspectorViewModel {
 
     /// What the luxury brings a citizens' house of an island game. Spec:
     /// `platform-shells` / The house card says what the luxury brings.
-    static func luxuryLine(_ population: HousePopulation, in culture: Culture, tax: Int64) -> [String] {
+    static func luxuryLine(_ population: HousePopulation, in snapshot: WorldSnapshot) -> [String] {
+        let luxury = snapshot.culture.luxury, tax = snapshot.citizensLuxuryTax
         guard tax > 0, population.tier == .citizens else { return [] }
-        return population.stock(of: culture.luxury) > 0
-            ? [GameText.string("inspector.luxury.has", GameText.inSentence(goodName(culture.luxury)), tax)]
-            : [GameText.string("inspector.luxury.wants", goodName(culture.luxury), tax)]
+        if population.stock(of: luxury) > 0 {
+            return [GameText.string("inspector.luxury.has", GameText.inSentence(goodName(luxury)), tax)]
+        }
+        // A town too small to ask would only spend its first money on it.
+        return snapshot.isLuxuryKnown ? [GameText.string("inspector.luxury.wants", goodName(luxury), tax)] : []
     }
 
     /// Trees in reach of a hut, or open grass in reach of a forester.

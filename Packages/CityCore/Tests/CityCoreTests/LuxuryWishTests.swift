@@ -40,6 +40,17 @@ func scenarioTheHouseAsksOnce() throws {
     #expect(sea.world.luxuryWish == wish)
 }
 
+@Test("The snapshot knows the luxury once a house asked for it or a ship brought it")
+func theSnapshotKnowsTheLuxury() {
+    var sea = TwoIslands.islandGame()
+    #expect(!sea.world.snapshot().isLuxuryKnown)
+    sea.world.islandGame?.askedFrom = 1
+    #expect(sea.world.snapshot().isLuxuryKnown)
+    sea.world.islandGame?.askedFrom = nil
+    sea.world.islandGame?.luxuryFrom = 2
+    #expect(sea.world.snapshot().isLuxuryKnown)
+}
+
 @Test("scenario: a house that lacks more asks too")
 func scenarioAHouseThatLacksMoreAsksToo() {
     var sea = TwoIslands.islandGame()

@@ -81,6 +81,8 @@ public struct WorldSnapshot: Hashable, Sendable {
     /// What a citizens' house of the player's pays on top while it keeps its
     /// luxury; 0 when it is not an island game.
     public let citizensLuxuryTax: Int64
+    /// Whether citizens have asked for the luxury, or a ship brought it first.
+    public let isLuxuryKnown: Bool
     /// Spec: `calendar-and-events` / The world has a date.
     public let date: GameDate
     /// Spec: `cultures` / Snapshot carries the culture.
@@ -143,6 +145,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         housePopulations: [EntityID: HousePopulation] = [:],
         marketServing: [EntityID: MarketServing] = [:],
         citizensLuxuryTax: Int64 = 0,
+        isLuxuryKnown: Bool = false,
         date: GameDate = GameDate(year: 1200, season: .spring),
         culture: Culture = .northernEuropean,
         age: Age = .medieval,
@@ -182,6 +185,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         self.housePopulations = housePopulations
         self.marketServing = marketServing
         self.citizensLuxuryTax = citizensLuxuryTax
+        self.isLuxuryKnown = isLuxuryKnown
         self.date = date
         self.culture = culture
         self.age = age
@@ -304,6 +308,7 @@ public extension World {
             housePopulations: populations,
             marketServing: service.hubOf.mapValues(\.market),
             citizensLuxuryTax: isIslandGame ? Self.citizensLuxuryTax : 0,
+            isLuxuryKnown: (islandGame?.askedFrom ?? islandGame?.luxuryFrom) != nil,
             date: date,
             culture: culture,
             age: age,

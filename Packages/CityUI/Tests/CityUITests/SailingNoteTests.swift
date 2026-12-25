@@ -235,13 +235,15 @@ struct SailingNoteTests {
     @Test("scenario: the house card says what a beer brings")
     func houseCard() throws {
         let town = PortTown.islandGame()
-        let house = town.addCitizens()
+        let house = town.addCitizens(at: TileCoordinate(x: 20, y: 8))
         func lines() throws -> [String] {
             let anchor = try #require(town.session.world.buildings[house]?.anchor)
             return InspectorViewModel.make(
                 from: town.session.world.snapshot(), tile: anchor, buildings: town.session.world.buildings
             ).frontLines
         }
+        #expect(try !lines().contains { $0.contains("more tax") })
+        town.askForLuxury()
         #expect(try lines().contains("Beer would bring $2 more tax"))
         town.session.world.populations[house]?.addStock(.beer, amount: 1)
         #expect(try lines().contains("Has beer: $2 more tax"))
