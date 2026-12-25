@@ -25,7 +25,7 @@ struct BuildRailView: View {
                     hotkey: category.hotkey,
                     isOn: rail.highlightedCategory(armed: session.selectedTool) == category
                         && session.selectedTool != .place(.road)
-                ) { rail.toggle(category) }
+                ) { session.pressRailItem(.category(category)) }
             }
             separator
             item(
@@ -33,13 +33,13 @@ struct BuildRailView: View {
                 art: .building(.road),
                 hotkey: BuildRailModel.roadHotkey,
                 isOn: session.selectedTool == .place(.road)
-            ) { rail.armPathTool(.place(.road), in: session) }
+            ) { session.pressRailItem(.road) }
             item(
                 label: GameText.string("tool.demolish"),
                 art: .symbol("xmark", .red),
                 hotkey: BuildRailModel.demolishHotkey,
                 isOn: session.selectedTool == .demolish
-            ) { rail.armPathTool(.demolish, in: session) }
+            ) { session.pressRailItem(.demolish) }
         }
         .padding(4)
         .disabled(session.isGameOver)
@@ -259,5 +259,18 @@ struct BuildDrawerTileFramesKey: PreferenceKey {
 
     static func reduce(value: inout [BuildingKind: CGRect], nextValue: () -> [BuildingKind: CGRect]) {
         value.merge(nextValue()) { _, new in new }
+    }
+}
+
+extension GameSession {
+    /// What the rail's button and its key do. Nothing is built once the game is over.
+    func pressRailItem(_ item: ThumbBarItem) {
+        guard !isGameOver else { return }
+        switch item {
+        case let .category(category): withBuildRail { $0.toggle(category) }
+        case .road: withBuildRail { $0.armPathTool(.place(.road), in: self) }
+        case .demolish: withBuildRail { $0.armPathTool(.demolish, in: self) }
+        case .build, .stocks, .done, .pause, .speed: break
+        }
     }
 }

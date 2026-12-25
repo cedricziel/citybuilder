@@ -260,4 +260,69 @@ struct MacGameMenuTests {
         #expect(!session.isPaused)
     }
 }
+
+@MainActor
+@Suite("The Mac's build and minimap keys")
+struct MacHUDKeyTests {
+    /// The monitor sees a key before the window hands it to whatever has the focus, so the keys
+    /// work after a click has left the map's view with it.
+    private func press(
+        _ characters: String, isRepeat: Bool = false, typing: Bool = false, in session: GameSession
+    ) -> (used: Bool, minimap: Int) {
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        let view = MacMapInputHost.MonitorView()
+        view.session = session
+        var minimap = 0
+        view.onMinimapKey = { minimap += 1 }
+        window.contentView?.addSubview(view)
+        if typing {
+            let field = NSTextView(frame: CGRect(x: 0, y: 0, width: 100, height: 20))
+            window.contentView?.addSubview(field)
+            window.makeFirstResponder(field)
+        }
+        defer { view.stopMonitoring() }
+        let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+            context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: isRepeat, keyCode: 0
+        )
+        guard let event else { return (false, minimap) }
+        return (view.handle(event) == nil, minimap)
+    }
+
+    @Test("the rail's keys open the drawers and arm the tools")
+    func railKeys() {
+        let session = makeSession()
+        #expect(press(String(BuildCategory.town.hotkey), in: session).used)
+        #expect(session.buildRail.openDrawer == .town)
+        #expect(press(String(BuildRailModel.roadHotkey), in: session).used)
+        #expect(session.selectedTool == .place(.road))
+        #expect(press(String(BuildRailModel.demolishHotkey), in: session).used)
+        #expect(session.selectedTool == .demolish)
+    }
+
+    @Test("M shows and hides the minimap")
+    func minimapKey() {
+        let session = makeSession()
+        let pressed = press(String(MinimapLayout.hotkey), in: session)
+        #expect(pressed.used)
+        #expect(pressed.minimap == 1)
+    }
+
+    @Test("a text field keeps the keys typed into it")
+    func typingKeepsItsKeys() {
+        let session = makeSession()
+        #expect(!press(String(BuildCategory.town.hotkey), typing: true, in: session).used)
+        #expect(session.buildRail.openDrawer == nil)
+    }
+
+    @Test("a held key does not flip its drawer again")
+    func repeatedKey() {
+        let session = makeSession()
+        #expect(press(String(BuildCategory.town.hotkey), isRepeat: true, in: session).used)
+        #expect(session.buildRail.openDrawer == nil)
+    }
+}
 #endif

@@ -35,6 +35,7 @@ extension MacMapInput {
 struct MacMapInputHost: NSViewRepresentable {
     let session: GameSession
     @Binding var stepBack: StepBackState
+    let onMinimapKey: () -> Void
 
     func makeNSView(context _: Context) -> MonitorView {
         MonitorView()
@@ -43,6 +44,7 @@ struct MacMapInputHost: NSViewRepresentable {
     func updateNSView(_ view: MonitorView, context _: Context) {
         view.session = session
         view.onEscape = { CityRootView.stepBack(session: session, state: &$stepBack.wrappedValue) }
+        view.onMinimapKey = onMinimapKey
     }
 
     static func dismantleNSView(_ view: MonitorView, coordinator _: ()) {
@@ -52,6 +54,7 @@ struct MacMapInputHost: NSViewRepresentable {
     final class MonitorView: NSView {
         var session: GameSession?
         var onEscape: (() -> Void)?
+        var onMinimapKey: (() -> Void)?
         private var monitor: Any?
         private var isDragPanning = false
         /// The map under the current scroll or pinch gesture, found when
@@ -84,7 +87,7 @@ struct MacMapInputHost: NSViewRepresentable {
         }
 
         /// Returns nil for an event it used.
-        private func handle(_ event: NSEvent) -> NSEvent? {
+        func handle(_ event: NSEvent) -> NSEvent? {
             guard let session, let window, event.window === window, window.attachedSheet == nil else { return event }
             switch event.type {
             case .keyDown:
@@ -129,9 +132,21 @@ struct MacMapInputHost: NSViewRepresentable {
                 if !event.isARepeat { onEscape?() }
                 return true
             }
-            guard let action = MacMapInput.key(characters, atZoom: session.world.camera.zoom) else { return false }
-            session.apply(action)
+            if let action = MacMapInput.key(characters, atZoom: session.world.camera.zoom) {
+                session.apply(action)
+                return true
+            }
+            guard let key = MacMapInput.hudKey(characters) else { return false }
+            // Holding the key must not open and close the drawer over and over.
+            if !event.isARepeat { press(key, session: session) }
             return true
+        }
+
+        private func press(_ key: MacHUDKey, session: GameSession) {
+            switch key {
+            case let .rail(item): session.pressRailItem(item)
+            case .minimap: onMinimapKey?()
+            }
         }
 
         /// A gesture's later and momentum events reuse the map found when
