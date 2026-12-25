@@ -36,6 +36,7 @@ extension CityRootView {
                 topBar(layout: hudLayout, barWidth: hudWidth - railInset)
                     .padding(.leading, railInset)
                     .tvFocusSection()
+                    .tvReturnsFocusBelowBar()
                 if bannerGoesUnder {
                     NoticeUnderGuide(hasNotice: session.banner != nil) { row($0, false) } notice: { sessionBanner }
                         .frame(maxHeight: .infinity, alignment: .top)
@@ -285,12 +286,15 @@ extension CityRootView {
                     buildBar(layout: layout)
                     buildPanel(layout: layout, screenWidth: worldViewSize.width, availableHeight: proxy.size.height - topBand)
                         .padding(.top, topBand)
-                        .frame(maxHeight: .infinity)
-                    Spacer(minLength: 0)
+                        .frame(maxHeight: layout.isCompactHeight ? .infinity : nil)
                 }
-                .frame(maxHeight: .infinity)
+                // Only as large as the rail and its drawer: a section that
+                // reaches the top of the screen leaves no top bar above it for
+                // Up to go to, and one that reaches across takes Up from the
+                // building's card.
+                .buildRailFocusSection()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
-            .tvFocusSection()
             VStack {
                 Spacer()
                 // The minimap shares the bottom row, so the tool strip and
@@ -402,7 +406,25 @@ struct BottomControlsHeightKey: PreferenceKey {
     }
 }
 
+/// The frame of the build rail's focus section.
+struct BuildRailFocusFrameKey: PreferenceKey {
+    static let defaultValue: CGRect = .zero
+
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
+        if value == .zero {
+            value = nextValue()
+        }
+    }
+}
+
 extension View {
+    /// The build rail's focus section, measured so a test can keep it under the top bar.
+    func buildRailFocusSection() -> some View {
+        tvFocusSection().background(GeometryReader { proxy in
+            Color.clear.preference(key: BuildRailFocusFrameKey.self, value: proxy.frame(in: .global))
+        })
+    }
+
     func measuringBottomControls() -> some View {
         background(GeometryReader { proxy in
             Color.clear.preference(key: BottomControlsHeightKey.self, value: proxy.size.height)

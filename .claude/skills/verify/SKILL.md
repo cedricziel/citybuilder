@@ -132,6 +132,7 @@ The tvOS simulator runtime is a separate download of several GB. Check `xcrun si
    ```
 
    - Add a test for each new flow. Its `focus(_:)` helper presses toward an element until it holds focus.
+   - CI only builds the tvOS app, so run the whole walkthrough suite after any change to the HUD's layout: a view that grows can cut the remote's way to its neighbours (#627).
    - Each test launches with `-uiTestResetSaves`, which the Debug app honours by deleting its save folder and swapping in an empty pending-upload list and a signed-out, in-memory iCloud, so saves from manual runs (step 6) or from iCloud do not move the title's focus to Continue.
    - The test creates the screenshot folder and fails when it cannot write a screenshot.
    - `-uiTestSeedPort` (Debug only) starts a Renaissance game with a player port under the camera, for the Routes and manifest-editor walks.

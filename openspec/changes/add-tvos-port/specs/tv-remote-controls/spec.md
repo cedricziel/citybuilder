@@ -191,7 +191,7 @@ On Apple TV, while the game is running, Back SHALL undo the innermost state, one
 
 ### Requirement: Play/Pause moves focus between map and HUD
 
-On Apple TV, a press of Play/Pause shorter than 0.4 seconds SHALL move focus from the map to the HUD's build rail, and from anywhere in the HUD back to the map. Inside the HUD, the build rail, the top bar, the inspector callout and the route overlay SHALL be linked so that focus can move between them with directional input. The simulation is paused and resumed through the pause menu and the speed control.
+On Apple TV, a press of Play/Pause shorter than 0.4 seconds SHALL move focus from the map to the HUD's build rail, and from anywhere in the HUD back to the map. Inside the HUD, the build rail, the top bar, the inspector callout and the route overlay SHALL be linked so that focus can move between them with directional input. Up from the build rail's top item, from an open drawer's top tile and from the inspector callout SHALL reach the top bar. Down from the top bar SHALL return focus to the control that Up left, even where another control, such as the First steps card's, lies below the focused one, and also after a panel opened from the bar was closed. The simulation is paused and resumed through the pause menu and the speed control.
 
 #### Scenario: Play/Pause enters the HUD
 
@@ -202,6 +202,26 @@ On Apple TV, a press of Play/Pause shorter than 0.4 seconds SHALL move focus fro
 
 - **WHEN** focus is on the Goals button and the player presses Play/Pause
 - **THEN** focus is on the map
+
+#### Scenario: Up from the build rail reaches the top bar
+
+- **WHEN** focus is on the build rail's top item and the player presses up
+- **THEN** focus is on a control in the top bar
+
+#### Scenario: Up from a drawer or a building's card reaches the top bar
+
+- **WHEN** focus is on the first tile of an open drawer, or on a building's card, and the player presses up
+- **THEN** focus reaches a control in the top bar, and down returns it to where it was
+
+#### Scenario: Down from the top bar returns to where Up came from
+
+- **WHEN** the player pressed up from the build rail, walked the top bar to Settings and presses down, with the First steps card open
+- **THEN** focus is on the build rail item that up left
+
+#### Scenario: Down still returns after a panel from the top bar
+
+- **WHEN** the player pressed up from the build rail, opened Research from the top bar, closed it and presses down
+- **THEN** focus is on the build rail item that up left
 
 ### Requirement: Game controller mapping
 
