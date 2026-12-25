@@ -100,12 +100,20 @@ func waitingHouseStillDeclines() {
 // MARK: - Citizens keep one of their luxury
 
 /// Citizens' houses at home whose store lacks bread, tools and cloth.
-private func citizens(_ count: Int, beer: Int) -> (sea: TwoIslands, hub: EntityID, houses: [EntityID]) {
+private struct CitizenHouses {
     var sea = TwoIslands.islandGame()
-    let hub = sea.addHomeStore(without: [.beer, .bread, .tools, .cloth])
-    sea.store(beer, .beer, in: hub)
-    let houses = houseSpots.prefix(count).map { sea.addCitizens(at: $0) }
-    return (sea, hub, houses)
+    let hub: EntityID
+    let houses: [EntityID]
+
+    init(_ count: Int, beer: Int) {
+        hub = sea.addHomeStore(without: [.beer, .bread, .tools, .cloth])
+        sea.store(beer, .beer, in: hub)
+        var houses: [EntityID] = []
+        for spot in houseSpots.prefix(count) {
+            houses.append(sea.addCitizens(at: spot))
+        }
+        self.houses = houses
+    }
 }
 
 private extension TwoIslands {
@@ -120,86 +128,86 @@ private extension TwoIslands {
 
 @Test("scenario: each house of citizens keeps one beer")
 func scenarioEachHouseOfCitizensKeepsOneBeer() {
-    var (sea, hub, houses) = citizens(3, beer: 2)
-    sea.run(1)
-    #expect(sea.beer(in: houses) == [1, 1, 0])
-    #expect(sea.stock(.beer, in: hub) == 0)
-    sea.store(5, .beer, in: hub)
-    sea.run(Int(CalendarState.ticksPerSeason))
-    #expect(sea.beer(in: houses) == [1, 1, 1])
-    #expect(sea.stock(.beer, in: hub) == 4)
+    var town = CitizenHouses(3, beer: 2)
+    town.sea.run(1)
+    #expect(town.sea.beer(in: town.houses) == [1, 1, 0])
+    #expect(town.sea.stock(.beer, in: town.hub) == 0)
+    town.sea.store(5, .beer, in: town.hub)
+    town.sea.run(Int(CalendarState.ticksPerSeason))
+    #expect(town.sea.beer(in: town.houses) == [1, 1, 1])
+    #expect(town.sea.stock(.beer, in: town.hub) == 4)
 }
 
 @Test("scenario: a house that keeps a beer pays more")
 func scenarioAHouseThatKeepsABeerPaysMore() {
-    var (sea, _, houses) = citizens(2, beer: 1)
-    #expect(sea.tax(of: houses[0]) == 12)
-    sea.run(1)
-    #expect(houses.map { sea.tax(of: $0) } == [14, 12])
-    sea.world.populations[houses[0]]?.population = 0
-    #expect(sea.tax(of: houses[0]) == 0)
+    var town = CitizenHouses(2, beer: 1)
+    #expect(town.sea.tax(of: town.houses[0]) == 12)
+    town.sea.run(1)
+    #expect(town.houses.map { town.sea.tax(of: $0) } == [14, 12])
+    town.sea.world.populations[town.houses[0]]?.population = 0
+    #expect(town.sea.tax(of: town.houses[0]) == 0)
 }
 
 @Test("scenario: the beer it keeps takes the house up")
 func scenarioTheBeerItKeepsTakesTheHouseUp() {
-    var (sea, hub, houses) = citizens(1, beer: 1)
-    sea.run(1)
+    var town = CitizenHouses(1, beer: 1)
+    town.sea.run(1)
     for good in [Good.bread, .tools, .cloth] {
-        sea.store(60, good, in: hub)
+        town.sea.store(60, good, in: town.hub)
     }
-    sea.run(Int(HousePopulation.tierChangeTicks) + 1)
-    #expect(sea.world.populations[houses[0]]?.tier == .merchants)
-    #expect(sea.stock(.beer, in: hub) == 0)
+    town.sea.run(Int(HousePopulation.tierChangeTicks) + 1)
+    #expect(town.sea.world.populations[town.houses[0]]?.tier == .merchants)
+    #expect(town.sea.stock(.beer, in: town.hub) == 0)
 }
 
 @Test("scenario: a ready house comes first")
 func scenarioAReadyHouseComesFirst() {
-    var (sea, hub, houses) = citizens(3, beer: 1)
+    var town = CitizenHouses(3, beer: 1)
     for good in [Good.bread, .tools, .cloth] {
-        sea.store(60, good, in: hub)
+        town.sea.store(60, good, in: town.hub)
     }
     // The first two have room for a resident, so only the last one is ready.
-    for house in houses.prefix(2) {
-        sea.world.populations[house]?.population -= 1
-        sea.world.populations[house]?.ticksAtCurrentSatisfaction = 0
+    for house in town.houses.prefix(2) {
+        town.sea.world.populations[house]?.population -= 1
+        town.sea.world.populations[house]?.ticksAtCurrentSatisfaction = 0
     }
-    sea.run(1)
-    #expect(sea.beer(in: houses) == [0, 0, 0])
-    #expect(sea.stock(.beer, in: hub) == 1)
-    sea.world.populations[houses[2]]?.ticksAtTierCondition = HousePopulation.tierChangeTicks - 1
-    sea.run(1)
-    #expect(sea.beer(in: houses) == [0, 0, 1])
-    #expect(sea.world.populations[houses[2]]?.tier == .merchants)
+    town.sea.run(1)
+    #expect(town.sea.beer(in: town.houses) == [0, 0, 0])
+    #expect(town.sea.stock(.beer, in: town.hub) == 1)
+    town.sea.world.populations[town.houses[2]]?.ticksAtTierCondition = HousePopulation.tierChangeTicks - 1
+    town.sea.run(1)
+    #expect(town.sea.beer(in: town.houses) == [0, 0, 1])
+    #expect(town.sea.world.populations[town.houses[2]]?.tier == .merchants)
 }
 
 @Test("scenario: a hub with merchants keeps its beer for them")
 func scenarioAHubWithMerchantsKeepsItsBeerForThem() {
-    var (sea, hub, houses) = citizens(2, beer: 0)
-    sea.world.populations[houses[1]]?.tier = .merchants
-    sea.world.populations[houses[1]]?.addStock(.beer, amount: 60)
-    sea.store(1, .beer, in: hub)
-    sea.run(1)
-    #expect(sea.beer(in: houses)[0] == 0)
-    #expect(sea.stock(.beer, in: hub) == 1)
+    var town = CitizenHouses(2, beer: 0)
+    town.sea.world.populations[town.houses[1]]?.tier = .merchants
+    town.sea.world.populations[town.houses[1]]?.addStock(.beer, amount: 60)
+    town.sea.store(1, .beer, in: town.hub)
+    town.sea.run(1)
+    #expect(town.sea.beer(in: town.houses)[0] == 0)
+    #expect(town.sea.stock(.beer, in: town.hub) == 1)
 }
 
 @Test("scenario: other games leave the beer in store")
 func scenarioOtherGamesLeaveTheBeerInStore() {
-    var (sea, hub, houses) = citizens(2, beer: 2)
-    sea.world.islandGame = nil
-    sea.run(5)
-    #expect(sea.beer(in: houses) == [0, 0])
-    #expect(sea.stock(.beer, in: hub) == 2)
-    sea.world.populations[houses[0]]?.addStock(.beer, amount: 1)
-    #expect(sea.tax(of: houses[0]) == 12)
+    var town = CitizenHouses(2, beer: 2)
+    town.sea.world.islandGame = nil
+    town.sea.run(5)
+    #expect(town.sea.beer(in: town.houses) == [0, 0])
+    #expect(town.sea.stock(.beer, in: town.hub) == 2)
+    town.sea.world.populations[town.houses[0]]?.addStock(.beer, amount: 1)
+    #expect(town.sea.tax(of: town.houses[0]) == 12)
 }
 
 @Test("A rival's citizens leave the beer in store")
 func rivalCitizensLeaveTheBeerInStore() {
-    var (sea, hub, houses) = citizens(1, beer: 1)
-    for id in [hub, houses[0]] {
-        sea.world.buildings[id]?.owner = .rival(1)
+    var town = CitizenHouses(1, beer: 1)
+    for id in [town.hub, town.houses[0]] {
+        town.sea.world.buildings[id]?.owner = .rival(1)
     }
-    sea.run(5)
-    #expect(sea.beer(in: houses) == [0])
+    town.sea.run(5)
+    #expect(town.sea.beer(in: town.houses) == [0])
 }
