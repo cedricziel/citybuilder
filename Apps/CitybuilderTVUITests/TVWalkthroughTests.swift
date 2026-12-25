@@ -102,7 +102,7 @@ final class TVWalkthroughTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Saved"].waitForExistence(timeout: 5), "Save Game did not report Saved")
         app.terminate()
 
-        app.launchArguments = []
+        app.launchArguments = Self.english
         app.launch()
         let continueGame = app.buttons["title.continue"]
         XCTAssertTrue(continueGame.waitForExistence(timeout: 10))
