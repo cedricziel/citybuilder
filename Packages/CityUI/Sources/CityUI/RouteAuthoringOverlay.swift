@@ -91,11 +91,7 @@ struct RouteAuthoringOverlay: View {
     }
 
     private var message: some View {
-        Label(authoring.message, systemImage: authoring.isWarning ? "exclamationmark.triangle.fill" : "hand.tap")
-            .font(.callout.weight(.medium))
-            .foregroundStyle(authoring.isWarning ? .red : .primary)
-            .fixedSize(horizontal: false, vertical: true)
-            .routeTarget(.message)
+        RouteMessage(text: authoring.message, isWarning: authoring.isWarning).routeTarget(.message)
     }
 
     /// Undo gives up its word before the row breaks in two. The buttons stop
@@ -176,6 +172,24 @@ private extension View {
         #else
         self
         #endif
+    }
+}
+
+/// What the planner says. A warning's sign is red and its words stay in the text colour.
+struct RouteMessage: View {
+    let text: String
+    let isWarning: Bool
+
+    var body: some View {
+        Label {
+            Text(text)
+        } icon: {
+            Image(systemName: isWarning ? "exclamationmark.triangle.fill" : "hand.tap")
+                .foregroundStyle(isWarning ? .red : .primary)
+        }
+        .font(.callout.weight(.medium))
+        .foregroundStyle(.primary)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

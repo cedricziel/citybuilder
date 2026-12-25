@@ -44,7 +44,7 @@ extension Color {
 
     /// Amber words that ask for attention, lifted for a dark material.
     static func amberText(_ scheme: ColorScheme) -> Color {
-        scheme == .dark ? Color(red: 0.96, green: 0.65, blue: 0.29) : Color(red: 0.54, green: 0.29, blue: 0)
+        scheme == .dark ? Color(red: 0.96, green: 0.65, blue: 0.29) : Color(hex: "#552E00")
     }
 }
 

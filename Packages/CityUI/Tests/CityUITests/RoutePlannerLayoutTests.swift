@@ -1,4 +1,5 @@
 #if canImport(AppKit)
+import AppKit
 import SwiftUI
 import Testing
 @testable import CityCore
@@ -130,6 +131,47 @@ struct RoutePlannerLayoutTests {
     @Test("A list that fits keeps its own height")
     func shortListKeepsItsHeight() {
         #expect(RowsHeightLayout(row: 100, most: 3).height(of: 200, in: 500) == 200)
+    }
+
+    /// "No goods yet" and the event chip, on the lightest of the glass they stand on that still
+    /// is dark: the grey measured behind the panel on a phone in light mode.
+    @Test("The amber words stand out on the panel")
+    func amberStandsOut() throws {
+        let amber = try #require(NSColor(Color.amberText(.light)).usingColorSpace(.sRGB))
+        let panel = luminance(156, 164, 156)
+        let ink = luminance(amber.redComponent * 255, amber.greenComponent * 255, amber.blueComponent * 255)
+        #expect((panel + 0.05) / (ink + 0.05) >= 4.5)
+    }
+
+    private func luminance(_ red: Double, _ green: Double, _ blue: Double) -> Double {
+        func linear(_ part: Double) -> Double {
+            part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(red / 255) + 0.7152 * linear(green / 255) + 0.0722 * linear(blue / 255)
+    }
+
+    /// System red on the panel's glass is near 1.5 to 1, so only the sign is red.
+    @Test("A warning's words are not red")
+    func warningWordsAreNotRed() throws {
+        let message = RouteMessage(text: "No goods yet: the ship would sail empty.", isWarning: true)
+        let host = NSHostingView(rootView: message.frame(width: 360, height: 40, alignment: .leading))
+        host.frame = CGRect(x: 0, y: 0, width: 360, height: 40)
+        host.appearance = NSAppearance(named: .aqua)
+        host.layoutSubtreeIfNeeded()
+        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        var red = (sign: 0, words: 0)
+        for y in 0 ..< bitmap.pixelsHigh {
+            for x in 0 ..< bitmap.pixelsWide {
+                guard let colour = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
+                      colour.alphaComponent > 0.5, colour.redComponent > 0.6, colour.greenComponent < 0.45
+                else { continue }
+                // The sign takes the first tenth of the line.
+                if x < bitmap.pixelsWide / 10 { red.sign += 1 } else { red.words += 1 }
+            }
+        }
+        #expect(red.sign > 10, "the sign is not red")
+        #expect(red.words == 0, "\(red.words) red pixels in the words")
     }
 
     @Test("The rows stop growing and leave the map free")
