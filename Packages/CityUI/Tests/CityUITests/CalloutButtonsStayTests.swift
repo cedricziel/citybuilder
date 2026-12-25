@@ -67,7 +67,7 @@ private struct Card {
     let host: NSHostingView<AnyView>
     let window: NSWindow
 
-    let isExpanded: Bool
+    var isExpanded: Bool
     let scale: CGFloat
 
     /// A phone's layout and safe area, where the test asks for one.
@@ -360,6 +360,26 @@ func openedUnderABannerStays(phone: CalloutPhone, isExpanded: Bool) {
         let card = card(on: phone, row: row, isExpanded: isExpanded)
         let opened = card.buttons(issue: nil, banner: topBanner(phone))
         #expect(card.buttons(issue: nil) == opened, "row \(row)")
+    }
+}
+
+@MainActor
+@Test("scenario: Details opened with or without a banner up keeps its buttons as the banner comes and goes", arguments: CalloutPhone.all)
+func detailsToggledAroundABannerStay(phone: CalloutPhone) throws {
+    try Language.$scoped.withValue(.de) {
+        for row in rows {
+            for bannerUp in [false, true] {
+                let what = "row \(row), opened under a banner \(bannerUp)"
+                var card = card(on: phone, row: row, isExpanded: false)
+                let banner = bannerUp ? topBanner(phone) : nil
+                _ = card.buttons(issue: nil, banner: banner)
+                card.isExpanded = true
+                let opened = card.buttons(issue: nil, banner: banner)
+                try #require(opened.count >= 2, "\(what): Less and Demolish, got \(opened)")
+                #expect(card.buttons(issue: nil, banner: bannerUp ? nil : topBanner(phone)) == opened, "\(what)")
+                #expect(card.buttons(issue: nil, banner: banner) == opened, "\(what), and back")
+            }
+        }
     }
 }
 
