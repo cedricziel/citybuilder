@@ -25,36 +25,67 @@ Ten towns that sail from the start lose no family before their ship has landed h
 
 ## Decisions
 
+The words are those of option B on the canvas, approved on 2026-12-25. Each place says one thing:
+
+| Place | Says |
+|---|---|
+| Banner | What happened, and what to do |
+| House card | Why, and until when |
+| Market | How much it sells, and how much the town drinks |
+| Research | How far it is to the next age |
+
 ### D1. One banner, when the first family falls back
 
-> **Out of beer**
-> A family has moved back down. The market sells only 3 a season. Hops grow on Kelpwall.
-> [Show me Kelpwall] [Not now]
+> **A family moved back down**
+> There is no beer left. A ship can bring hops from Kelpwall.
+> [Show me Kelpwall] ✕
 
-> **Es fehlt Bier**
-> Eine Familie ist wieder abgestiegen. Der Markt verkauft nur 3 je Jahreszeit. Hopfen wächst auf Kelpwall.
-> [Kelpwall zeigen] [Nicht jetzt]
+> **Eine Familie ist abgestiegen**
+> Es gibt kein Bier mehr. Ein Schiff kann Hopfen von Kelpwall holen.
+> [Kelpwall zeigen] ✕
 
 - It shows once per game, for the player's houses in an island game, when a house of merchants falls back and the luxury was short past its grace.
 - It stays silent once a ship sails a route that brings the luxury or its crop home, or has brought it. This is the condition of the first question.
-- The number is the import limit in force, so in the Renaissance it reads 10.
 - It uses the look, the place, the 20 seconds and the queue of the first question. "Show me" moves the camera to the port site and starts the "Set sail" steps, which also ask for the brewery at home. So the banner need not explain the way.
+- **No island of the player's grows the crop:** the second sentence is "The market has more in spring." / "Im Frühling hat der Markt neues.", and the button is "Go to the market" / "Zum Markt". The market may still have some that nobody bought. Then the text is "Your stores have no beer. The market still has some." / "In deinen Lagern ist kein Bier. Der Markt hat noch welches."
 - The words name no tier, because German would need a third case of every culture's word for merchants.
 
 The simulation decides and reports it as an event, as with the question (`add-reason-to-sail` D8). That it was told is an optional value in the island game's part of the save, like `lastDelivery`: a plain value with a default would make older saves unreadable.
 
-### D2. The market says when, and how much
+### D2. The house card gives the reason, and keeps it
 
-In the luxury's row of an island game:
+The banner is gone after 20 seconds, and the warning on the house goes with the fall. Then the card shows a house of citizens and nothing about beer. So the reason stays on the card while the luxury is **the only thing** the house lacks:
 
-- **Sold out:** "Sold out this season. 10 more in spring." / "Diese Jahreszeit ausverkauft. Im Frühling gibt es 10 neue."
-- **Below it, while the player has merchants:** "Your merchants drink up to 24 a season." / "Deine Kaufleute trinken bis zu 24 je Jahreszeit."
+- **A house of merchants** whose luxury is the only need it is short of: "Short of beer: residents will leave", as today, and then the reason.
+- **A full house of citizens** that lacks only the luxury to move up: "Only beer is missing to move up." / "Zum Aufstieg fehlt nur Bier.", and then the reason. This replaces "Next: Merchants need ...".
 
-The second line stands there before the beer runs out, too. 24 next to 10 is the whole explanation, and it stays right in every age. It is "up to", because a house without beer drinks none. The regular delivery's lines stay as they are.
+The reason is one sentence about the market and one about the crop:
 
-### D3. Research counts the residents
+| Market | English | German |
+|---|---|---|
+| Nothing left | The market is sold out until spring. | Der Markt ist bis zum Frühling ausverkauft. |
+| Some left | The market still has beer. | Der Markt hat noch Bier. |
 
-"Requires: Printing Press, 40 merchants (you have 23)" / "Benötigt: Buchdruck, 40 Kaufleute (du hast 23)". Only the technology that opens the next age counts. It is the place where a player looks who wonders why the next age does not come, and it helps in every game.
+| Crop | English | German | Button |
+|---|---|---|---|
+| Grows on an island of the player's | Hops grow on Kelpwall. | Hopfen wächst auf Kelpwall. | Show me Kelpwall |
+| Waits there, and a ship has no route | 12 hops wait on Kelpwall, and your ship has no route. | Auf Kelpwall warten 12 Hopfen, und dein Schiff hat keine Route. | Show me Kelpwall |
+| A ship brings it, but too little | What your ship brings is not enough. | Was dein Schiff bringt, reicht nicht. | Show me Kelpwall |
+| Grows on no island of the player's | Hops grow on none of your islands. | Auf keiner deiner Inseln wächst Hopfen. | None |
+
+- While the market still has some, only its sentence stands there, with "Go to the market". That is the quickest way.
+- "Too little" needs a ship that has landed the crop, and none of the crop left at home. On the first trip, and while hops wait at home for the brewery, only the market's sentence stands there. The ship is not to blame then.
+- **One rule for the season.** The card asks for the market's own quote and for the season after today's. The market starts afresh in the tick that changes the season, so card and market never disagree.
+- **One line about beer.** A house of citizens shows either "Beer would bring $2 more tax" (#689) or this reason, never both. The reason wins, because moving up is worth more than the tax.
+- **On a phone in landscape** the reason stands right under the title, and the needs scroll below it.
+
+The card asks for this when it is read. The game does not look through the houses for it every tick.
+
+### D3. The market says how much, Research says how far
+
+**Market,** one line under the trade buttons of the luxury in an island game, while the player has merchants: "3 each season. Your merchants drink up to 6." / "3 je Jahreszeit. Deine Kaufleute trinken bis zu 6." It stands there before the beer runs out, too. The two numbers next to each other are the whole explanation, and they stay right in every age. It is "up to", because a house without beer drinks none. "Sold out this season" and the regular delivery's lines stay as they are: when more comes is on the card.
+
+**Research:** "20 merchants (you have 8)" / "20 Kaufleute (du hast 8)". Only the technology that opens the next age counts. It is the place where a player looks who wonders why the next age does not come, and it helps in every game.
 
 ### D4. The rule stays
 
@@ -94,20 +125,22 @@ On Easy, towns 0 and 11 reach 40 at minutes 25.2 and 27.3 when they start to sai
 | Steam power at 30 merchants | Works, but the technology is the same in every game, so it would also come earlier in games without islands |
 | Import 12 | Not played, to keep the number of games down |
 | A second banner in the Renaissance | The market and Research say it all the time, and the first question comes only once, too |
-| A line on the house that fell back | It is a house of citizens again. The banner says it at the right moment |
+| The banner alone (option A on the canvas) | It is gone after 20 seconds, and a player who opens the house later finds nothing |
+| When more comes, in the market, too | The card says it. Each place says one thing |
 | A warning before the beer runs out | Belongs to #295, for every good |
 
 ### D5. Determinism and layers
 
-The event follows from the world's state in the tick and uses no random number, so two equal worlds stay equal. The rule and the number live in CityCore, which stays free of Apple frameworks. The words live in CityUI.
+The event follows from the world's state in the tick and uses no random number, so two equal worlds stay equal. The rule, the reason and the number live in CityCore, which stays free of Apple frameworks. The words live in CityUI.
 
 ## Risks / Trade-offs
 
 - **[The scripted player does what it is told at once, with a ship at hand and money for every building]** It had hops at home about a minute after the banner. A person needs longer. → The numbers show that the way out works, not that people take it. The next playtest shows that: does a player who saw the banner say why the family fell back, and do they sail?
 - **[Players who read it stay stuck]** → Then raise the import in the Renaissance to 15, for island games only. It is one number in `packs/ages.yaml`. Before that, play it on Easy and Hard.
-- **[Two banners about the same beer]** "Short of beer: residents will leave" can come up to three intervals before this one. → That is a warning and then what came of it. If it reads as noise on the canvas or in the playtest, the first one gives way.
-- **[A ship that brings too little]** The banner stays silent then. → The market's second line still says how much the merchants drink.
+- **[Two banners about the same beer]** "Short of beer: residents will leave" can come up to three intervals before this one. → That is a warning and then what came of it. If it reads as noise in the playtest, the first one gives way.
+- **[A ship that brings too little]** The banner stays silent then. → The house card says it, and the market says how much the merchants drink.
+- **[Long German lines on a phone]** → The canvas shows them at 375 points. The UI PR checks iPhone, iPad and Mac.
 
 ## Open Questions
 
-- None that block the work. The canvas settles the words and whether the second market line stands under the row or in it.
+- None.
