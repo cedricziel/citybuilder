@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.24](https://github.com/cedricziel/citybuilder/compare/v0.2.23...v0.2.24) (2026-12-25)
+
+
+### Bug Fixes
+
+* **cityui:** hold the touch hint back while a route or a demolish is asked about ([0f5bbb9](https://github.com/cedricziel/citybuilder/commit/0f5bbb96b35be8bfe66d09e899b3b5e0d838d77c)), closes [#735](https://github.com/cedricziel/citybuilder/issues/735)
+* **cityui:** keep faction names whole and the touch hint off the route buttons ([f167024](https://github.com/cedricziel/citybuilder/commit/f1670249823b84a898de7c0fe6c35fbd516d7307))
+* **cityui:** say "Abgang" on a good's page with nothing to show ([5fd2334](https://github.com/cedricziel/citybuilder/commit/5fd2334e38841a359c482a30abde93b26480968d))
+* **cityui:** wrap the order board's favour chips instead of cutting names ([81cea2e](https://github.com/cedricziel/citybuilder/commit/81cea2e3c82a47b82a79c67b98411962c95f31bf)), closes [#734](https://github.com/cedricziel/citybuilder/issues/734)
+* readable order cards, road drag reasons and the folded net ([e1abc8d](https://github.com/cedricziel/citybuilder/commit/e1abc8d4d297c0b651a2c7ed30da640204c5e260))
+
 ## [0.2.23](https://github.com/cedricziel/citybuilder/compare/v0.2.22...v0.2.23) (2026-12-25)
 
 
