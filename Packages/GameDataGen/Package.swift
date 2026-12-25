@@ -14,7 +14,7 @@ let package = Package(
         .executable(name: "gamedata-gen", targets: ["gamedata-gen"])
     ],
     dependencies: [
-        .package(url: "https://github.com/jpsim/Yams.git", exact: "6.3.0")
+        .package(url: "https://github.com/jpsim/Yams.git", exact: "6.4.1")
     ],
     targets: [
         .target(
