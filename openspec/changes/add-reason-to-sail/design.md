@@ -68,9 +68,9 @@ Cost: the town has water on one side, so there is less room. The scripted player
 
 ### D4. What the game starts with
 
-Seafaring known, one ship at anchor, and at least 40 wood and 20 planks on the colony.
+Seafaring and Cultivation known, one ship at anchor, and at least 40 wood and 20 planks on the colony.
 
-- **Seafaring** costs 60 research, which is a wait without a decision, on a tree the new player has not opened yet.
+- **Seafaring** (and since D14 Cultivation) is known. It costs 60 research, which is a wait without a decision, on a tree the new player has not opened yet.
 - **The ship** saves $350, 12 wood, 8 planks and then 20 wood and 10 planks for the hull. A shipyard also keeps building hulls and empties the town's stores, which a first-hour player should not meet.
 - **The colony's wood and planks** pay for the colony's port (8 wood, 6 planks) and two gardens (4 wood), and about 28 wood and 14 planks are left. The one-tap route offers them because it offers what the island has, so the ship has something to carry from the first port on.
 
@@ -233,7 +233,7 @@ In the first playtest a newcomer had citizens from minute 5 and 12 to 18 of them
 2. **Keep.** A house of citizens takes one unit from its hub and keeps it. It does not use it up. The hub gives citizens nothing while it serves a merchants' house, or a house of citizens that lacks nothing else to move up. So beer goes to merchants first, as today.
 3. **Pay.** While it keeps the unit, the house pays $2 more tax per collection: a full house pays $14, not $12. The unit counts as the luxury the house needs to become merchants, so nothing is lost by drinking early.
 
-**What the player sees.** The question, the wish and the sailing steps start with the first citizens. The first unit that reaches a house brings the thanks at once, with what it is worth. The house's card says "Beer would bring $2 more tax", then "Has beer: $2 more tax". The step for a missing Cultivation reads "Research Cultivation first."
+**What the player sees.** The question, the wish and the sailing steps start with the first citizens. The question's "Show me Kelpwall" leads on to the port in the build tray (D15). The first unit that reaches a house brings the thanks at once, with what it is worth. The house's card says "Beer would bring $2 more tax", then "Has beer: $2 more tax".
 
 **What else follows the wish.** The market's heading, the delivery, the port's callout and "Bring hops home" already read the wish, so they start with it and need no rule of their own. The merchants' use of beer does not change.
 
@@ -265,7 +265,7 @@ The estimate takes a third of the measured extra income, because a full house pa
 
 **Gate before the core PR merges.** The same seeds on the final rule, buying and sailing, on Normal, Hard and Easy: 40 merchants by minute 40 on Normal, a Hard median near year 7.6, and no bankruptcies. If money at minute 15 is above $8,000 or a gate fails, the bonus goes down to $1 a house before anything else changes.
 
-**Open: Cultivation.** Beer from hops needs Cultivation, 900 knowledge, which the script finishes at minute 13 to 16. The question now comes long before that, so the import is the only early answer and the first load has to wait. If the next playtests show that this wait loses people, let new island games start with Cultivation known, as they do with Seafaring. It is not part of this change, because it was not measured.
+**The way to the first load** no longer waits for a library either: see D14.
 
 Island games already started ask at their next tick if they have citizens and never asked. Other games stay as they are. The save gets no new field.
 
@@ -286,6 +286,55 @@ A route's stops are set by tapping the map. A rival's port is one small building
 **Decision.** The planner gets one button, "Ports", with a menu of every port by name: the player's own by island, the rivals' by town. Picking one adds the stop, brings the map there, and adds the water stops around land, which `World.seaPath` already finds for home routes. Tapping the map works as before.
 
 **Not chosen.** "Show me" on the accepted order moves the map to the port, but it helps only with orders, and the player still has to find the way back and set stops around the land. A second screen to build a route from lists is more than this needs.
+
+### D14. The first load needs no library
+
+Run A's tester opened the research at minute 18, built a library at minute 39 and spent the first 720 knowledge on Milling. Cultivation never came up. With D11 alone they would have heard "we want beer" at minute 5 and could not have grown any hops within the hour.
+
+**What the first load needs, from the wish to a beer in a house**
+
+| Step | What it needs | Locked by |
+|---|---|---|
+| Port on the colony, port at home | $250, 8 wood, 6 planks each | Seafaring, known since D4 |
+| Two gardens on the colony | $60, 2 wood each | **Cultivation** |
+| Brewery at home | $120, 3 wood, 3 planks; 2 hops make 1 beer | **Cultivation** |
+| Wood and planks | Lumberjack and sawmill; the colony starts with 40 and 20 | nothing |
+| Ship and route | The ship at anchor and "Bring hops home" | nothing |
+| The beer to the house | The town center's porters or the house itself (D11) | nothing |
+
+So Cultivation is the only thing missing. The other three cultures have the same chain with the same costs, and Cultivation unlocks theirs too.
+
+**Decision.** A new island game starts with every technology that its culture's first load needs: today Seafaring and Cultivation. The start reads them from the port, the garden and the workshop, so a change to the technology tree cannot lock the first load again.
+
+**Who is not touched.** Saved games keep the research they have, because only a new game sets it. "One island", an archipelago without the island game, and the campaign start as before. Rivals do not research, and their buildings never check the lock, so they need nothing for symmetry.
+
+**What it costs in tension.** A player no longer chooses between beer and tools for the first research. Money takes its place: both ports, two gardens and the brewery cost about $775 to $900 with their roads, and the ports and the brewery $3 per collection. The scripted player had $141 at minute 5 and $632 at minute 10, so early beer means fewer houses for a few minutes. The import stays the quick and dear answer.
+
+**What research still leads to.** Beer alone lifts nobody. Merchants also need tools (Mining and Metallurgy) and cloth (Weaving), 2,880 knowledge together, and bread, which Milling makes in quantity. So the library is still the way to merchants, to the Renaissance and beyond. Cultivation's 900 come off the way there.
+
+**Expected effect, estimated.** The first load can land when the money is there: for the script around minute 8 to 11 instead of 14 to 16, for a newcomer some minutes after the question instead of after the library. Weaving comes about two minutes earlier for the script, so the first merchants may too. The risk is a town that spends its first money on ports and stalls. The sweep measures D11 and D14 together, and D11 alone if a gate fails. If only D14 breaks a gate, D11 stays and the question names the market instead.
+
+**Not chosen**
+- *A cheaper Cultivation*: it still needs a library first, and that was the wall.
+- *Cultivation as a gift when the house asks*: a technology that appears by itself needs a banner to explain it.
+- *A line "Research Cultivation first." in the steps*: not needed in new games. In older saves the locked tile in the build tray names Cultivation already.
+
+### D15. "Show me" opens the build tray
+
+The question's banner has a button today, "Show me Kelpwall". It moves the map to a free port site and puts up the "Set sail" card. There it stops: the player has to know that a port is in the build tray, and under which group. The card's steps can be tapped, but they only move the map as well.
+
+**Decision.** No new button. "Show me Kelpwall", in the banner and in "Ships & islands", puts the card up and does what a tap on the first open step does. A tap on an open step moves the map and opens the build tray at the building that is missing:
+
+| Step | The map goes to | Then |
+|---|---|---|
+| Port on the colony | A free port site there | The tray opens at the port |
+| Two gardens | The colony's port | The tray opens at the garden |
+| Port and brewery at home | A free port site at home, or the home port | The tray opens at the port, or at the brewery once the port stands |
+| Bring hops home | The colony's port | The port is selected, and its card has "Bring hops home" |
+
+The port's own "Show me" opens the tray in this way already, so this reuses it. No look changes.
+
+**Buying a beer is not the button.** The market opens on the wished good already. A third button in the banner would offer the dear answer beside the one that leads to sea, and an iPhone's banner has no room for it.
 
 ## What was measured, and what is only an estimate
 

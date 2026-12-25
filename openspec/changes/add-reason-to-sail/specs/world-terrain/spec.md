@@ -120,7 +120,7 @@ In an island game the home island's town center SHALL stand near the coast that 
 - **THEN** the home town center stands where "Fair start sites" puts it
 
 ### Requirement: What an island game starts with
-A new island game SHALL start with Seafaring researched, one idle player ship of the default class, and extra goods in the colony island's town center: at least 40 wood and 20 planks. The ship SHALL float on the water tile nearest the home town center, ties by `y`, then by `x`, from which a ship can reach the colony island's coast without crossing land. The amounts SHALL be content.
+A new island game SHALL start with the technologies researched that unlock the port and its culture's garden and workshop (Seafaring and Cultivation), one idle player ship of the default class, and extra goods in the colony island's town center: at least 40 wood and 20 planks. The ship SHALL float on the water tile nearest the home town center, ties by `y`, then by `x`, from which a ship can reach the colony island's coast without crossing land. The amounts SHALL be content.
 
 #### Scenario: A ship waits off the home coast
 - **WHEN** an island game is created
@@ -130,6 +130,10 @@ A new island game SHALL start with Seafaring researched, one idle player ship of
 - **WHEN** an island game is created on Hard
 - **THEN** the colony's town center holds at least 40 wood and 20 planks, and a port can be placed there without buying materials
 
-#### Scenario: Seafaring is known
+#### Scenario: The first load's technologies are known
 - **WHEN** an island game is created
-- **THEN** a port is not locked, and no other technology is researched that a new game of that age would not have
+- **THEN** Seafaring and Cultivation are researched, and no other technology that a new game of that age would not have
+
+#### Scenario: The first load needs no library
+- **WHEN** an island game of any culture is created and the player builds no library
+- **THEN** a port and the culture's garden can be placed on the colony, a port and its workshop at home, and nothing that makes their wood and planks is locked
