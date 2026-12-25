@@ -366,6 +366,7 @@ public final class GameSession {
     public var confirmsRoadDemolish = HUDMetrics.idiom == .phone
     /// The roads the running demolish drag has crossed.
     @ObservationIgnored var markedRoads: [TileCoordinate] = []
+    @ObservationIgnored var roadStroke = RoadStroke()
 
     /// Whether a building other than a road waits for a confirmation
     /// instead of committing on tap. On by default on iOS and Apple TV; macOS
