@@ -31,8 +31,8 @@ public enum BuildingIssue: Hashable, Sendable {
 }
 
 public extension World {
-    /// The first issue of each operational player house and producer, in
-    /// the order a player has to fix them. A read-only query: it never
+    /// The first issue of each operational player house, producer and port,
+    /// in the order a player has to fix them. A read-only query: it never
     /// touches simulation state.
     func buildingIssues() -> [EntityID: BuildingIssue] {
         buildingIssues(tileToIsland: tileToIslandMap(), service: hubService())
@@ -49,6 +49,13 @@ public extension World {
                 let isOpen = openGrass(for: building.owner, tileToIsland: tileToIsland)
                 if firstInCatchment(of: building.kind, anchor: building.anchor, where: isOpen) == nil {
                     issues[building.id] = .noRoomToPlant
+                }
+                continue
+            }
+            if building.kind == .port {
+                // Without a road it reads "No road" already.
+                if isCutOffPort(building, tileToIsland: tileToIsland) {
+                    issues[building.id] = .noRouteToStorage
                 }
                 continue
             }

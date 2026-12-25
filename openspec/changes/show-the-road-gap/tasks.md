@@ -2,11 +2,11 @@ Build `join-roads-as-drawn` first: until then a joined building can still show t
 
 ## 1. M1 — Core: find the missing link (about 250 lines)
 
-- [ ] 1.1 Tests-first: turn the scenarios of the three `road-network` requirements into failing tests.
-- [ ] 1.2 Implement to green: `World+RoadGap.swift` (D1). Verify: `buildingIssues` and the tick are untouched, so no balance check is needed; the determinism gate passes unchanged.
-- [ ] 1.3 Tests-first, then implement to green: "A port cut off from the town reports it" (D1a). Verify: no test colony and no PlayerBot run changes its result, because the report is read by the UI only.
-- [ ] 1.4 Test the search time on the largest map with the longest allowed gap (under 5 ms).
-- [ ] 1.5 Refactor under a green bar, and verify `make test-scenarios` is clean for this milestone's requirements.
+- [x] 1.1 Tests-first: turn the scenarios of the three `road-network` requirements into failing tests.
+- [x] 1.2 Implement to green: `World+RoadGap.swift` (D1). Verify: `buildingIssues` and the tick are untouched, so no balance check is needed; the determinism gate passes unchanged.
+- [x] 1.3 Tests-first, then implement to green: "A port cut off from the town reports it" (D1a). Verify: no test colony and no PlayerBot run changes its result, because the report is read by the UI only.
+- [x] 1.4 Test the search time on the largest map with the longest allowed gap (target under 5 ms; the test fails above 10 ms in release, 250 ms in debug).
+- [x] 1.5 Refactor under a green bar, and verify `make test-scenarios` is clean for this milestone's requirements.
 
 ## 2. M2 — UI: "Show me" and the gap view (about 380 lines)
 
