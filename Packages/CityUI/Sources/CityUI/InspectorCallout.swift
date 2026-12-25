@@ -237,7 +237,9 @@ struct InspectorCalloutView<Actions: View>: View {
             onCommission: session.commissionArt,
             onPickExport: session.pickExport,
             onStartRoute: { session.beginRouteAuthoring(from: $0) },
-            onMarketTrade: session.tradeAtMarket
+            onMarketTrade: session.tradeAtMarket,
+            stacksDelivery: layout.idiom == .pad || layout.idiom == .mac,
+            onDelivery: session.setRegularDelivery
         )
         .disabled(session.isGameOver)
         .foregroundStyle(.primary.opacity(0.75))
