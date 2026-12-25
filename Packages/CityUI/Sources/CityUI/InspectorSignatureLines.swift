@@ -62,7 +62,7 @@ extension InspectorViewModel {
     private static func fuelLines(_ building: Building, effects: () -> String) -> [String] {
         guard let fuel = building.kind.fuel else { return [] }
         guard building.fuelled else { return [GameText.string("inspector.outOfFuel", fuelName(fuel))] }
-        return [GameText.string("inspector.fuelled"), effects()]
+        return [effects()]
     }
 
     static func fuelName(_ fuel: FuelSpec) -> String {

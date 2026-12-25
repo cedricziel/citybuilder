@@ -20,6 +20,18 @@ Selecting a building SHALL show the inspector as a callout next to it: 14 points
 - **WHEN** a house's callout is open beside or below its building, or above it with room to grow, and its shortage warning appears, goes and appears again
 - **THEN** Details and Demolish stay where they were, and the card grows and shrinks above them
 
+#### Scenario: A banner from the top leaves the callout's buttons
+- **WHEN** a house's callout is open and a session banner comes up above its footer and goes again
+- **THEN** Details and Demolish stay where they were
+
+#### Scenario: A banner from the top lies over a list with buttons
+- **WHEN** the town center's market or a port's callout is open and a session banner comes up over its top and goes again
+- **THEN** the card's top and the rows of its list stay where they were
+
+#### Scenario: A banner along the bottom moves the callout up
+- **WHEN** a session banner along the bottom reaches the footer of an open callout
+- **THEN** the footer stands above the banner, Demolish takes no tap where another button was, and the buttons are back when the banner goes
+
 #### Scenario: A callout is not moved onto its own building
 - **WHEN** a house's callout stands above the house, with its warning already showing or less than 90 points under the free area's top
 - **THEN** it stands where it would without any room kept above it

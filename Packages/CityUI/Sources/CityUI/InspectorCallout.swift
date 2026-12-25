@@ -62,7 +62,7 @@ struct InspectorCalloutView<Actions: View>: View {
                 )
             }
             let key = CalloutHold.Key(tile: tile, anchor: anchor, canvas: proxy.size, isExpanded: isExpanded)
-            let lines = viewModel.bullets
+            let lines = viewModel.frontLines + viewModel.detailLines + [viewModel.problem].compactMap(\.self)
             let keepsList = keepsListUnderBanners(port: port)
             // The card as it settled, while it still is that one, and the room its held footer leaves it.
             let held = hold.flatMap { hold in
@@ -140,7 +140,8 @@ struct InspectorCalloutView<Actions: View>: View {
         return false
         #else
         let hasMarket = session.world.occupiedTiles[tile].map { session.world.hasMarket(at: $0) } ?? false
-        return !session.isGameOver && (port?.hasButtons == true || isExpanded && (viewModel.hasListButtons || hasMarket))
+        let detailButtons = isExpanded && (viewModel.routeStartPort != nil || hasMarket)
+        return !session.isGameOver && (port?.hasButtons == true || viewModel.hasControls || detailButtons)
         #endif
     }
 
@@ -154,7 +155,7 @@ struct InspectorCalloutView<Actions: View>: View {
     private func scrolled(port: PortHomeSection?, areaHeight: CGFloat) -> Scrolled {
         if port != nil { return .port }
         if areaHeight < InspectorCalloutLayout.unscrolledHeight { return .headerAndDetails }
-        return isExpanded ? .details : .nothing
+        return isExpanded && hasDetails ? .details : .nothing
     }
 
     private func width(holding port: PortHomeSection?) -> CGFloat {
@@ -203,33 +204,29 @@ struct InspectorCalloutView<Actions: View>: View {
     /// callout would outgrow `maxHeight`, so Less and Demolish stay on
     /// screen. In a short free area the header scrolls with them.
     private func card(maxHeight: CGFloat, scroll: Scrolled, port: PortHomeSection?) -> some View {
-        // A port that brings goods home keeps only its problem up front; the other lines go under Details.
-        let problemLines = viewModel.calloutKeyLines.filter { $0.hasPrefix(InspectorViewModel.marker("inspector.problem")) }
-        let keyLines = port == nil ? viewModel.keyLines : problemLines
-        let rest = viewModel.bullets.filter { !keyLines.contains($0) && !$0.hasPrefix(InspectorViewModel.marker("inspector.kind")) }
         let room = max(InspectorCalloutLayout.minListHeight, maxHeight - (size.height - scrollHeight))
         return VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
             if let port {
                 scrolling(room: room) {
                     VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-                        header(problemLines, place: port.place)
+                        header(place: port.place)
                         portHome(port)
-                        if isExpanded { details(rest) }
+                        details
                     }
                 }
             } else if scroll == .headerAndDetails {
                 scrolling(room: room) {
                     VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-                        header(viewModel.calloutKeyLines)
-                        details(rest)
+                        header()
+                        details
                     }
                 }
             } else {
-                header(viewModel.calloutKeyLines)
+                header()
                 if scroll == .details {
-                    scrolling(room: room) { details(rest) }
+                    scrolling(room: room) { details }
                 } else {
-                    details(rest)
+                    details
                 }
             }
             footer
@@ -269,14 +266,17 @@ struct InspectorCalloutView<Actions: View>: View {
         .clipped()
     }
 
-    /// Picture, title, tier, residents meter, need chips, recipe and key lines.
-    private func header(_ keyLines: [String], place: String? = nil) -> some View {
+    /// Picture, title, tier, meters, need chips, recipe, the front lines and the problem.
+    private func header(place: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
             CalloutTitle(
                 kind: selectedKind, title: viewModel.title ?? GameText.string("inspector.untitled"), tier: viewModel.tier, place: place
             )
             if let fill = viewModel.residentsFill {
-                residentsMeter(fill)
+                meter(fill, label: GameText.string("a11y.residentsPercent", Int((fill * 100).rounded())))
+            }
+            if let fill = viewModel.buildProgress, let label = viewModel.buildProgressLabel {
+                meter(fill, label: label)
             }
             if !viewModel.needChips.isEmpty {
                 NeedChipsView(chips: viewModel.needChips)
@@ -284,12 +284,9 @@ struct InspectorCalloutView<Actions: View>: View {
             if let recipe = viewModel.recipe {
                 RecipeRow(recipe: recipe)
             }
-            ForEach(keyLines, id: \.self) { line in
-                if let problem = viewModel.problem, line.hasPrefix(InspectorViewModel.marker("inspector.problem")) {
-                    ProblemAlert(text: problem)
-                } else {
-                    InspectorKeyLine(line: line)
-                }
+            ForEach(viewModel.frontLines, id: \.self) { InspectorKeyLine(line: $0) }
+            if let problem = viewModel.problem {
+                ProblemAlert(text: problem)
             }
         }
     }
@@ -298,13 +295,13 @@ struct InspectorCalloutView<Actions: View>: View {
         session.world.occupiedTiles[tile].flatMap { session.world.buildings[$0]?.kind }
     }
 
-    /// The other lines and the building's controls, the market among them.
-    private func details(_ rest: [String]) -> some View {
+    /// The building's controls and, with Details, the rest of it.
+    private var details: some View {
         InspectorView(
             viewModel: viewModel,
-            lines: isExpanded ? rest : [],
+            showsDetails: isExpanded,
             isFramed: false,
-            townMarket: isExpanded ? session.townMarket : nil,
+            townMarket: session.townMarket,
             onCommission: session.commissionArt,
             onPickExport: session.pickExport,
             onStartRoute: { session.beginRouteAuthoring(from: $0) },
@@ -315,6 +312,10 @@ struct InspectorCalloutView<Actions: View>: View {
         .disabled(session.isGameOver)
         .foregroundStyle(.primary.opacity(0.75))
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var hasDetails: Bool {
+        viewModel.showsDetails(with: session.townMarket)
     }
 
     /// Details or Less, the actions, and Demolish. A paid demolish such as
@@ -358,8 +359,11 @@ struct InspectorCalloutView<Actions: View>: View {
         .buttonStyle(CalloutFooterButtonStyle(reach: down))
     }
 
+    @ViewBuilder
     private var toggleButton: some View {
-        Button(isExpanded ? GameText.string("inspector.less") : GameText.string("inspector.details")) { isExpanded.toggle() }
+        if hasDetails {
+            Button(isExpanded ? GameText.string("inspector.less") : GameText.string("inspector.details")) { isExpanded.toggle() }
+        }
     }
 
     @ViewBuilder
@@ -372,7 +376,7 @@ struct InspectorCalloutView<Actions: View>: View {
         }
     }
 
-    private func residentsMeter(_ fill: Double) -> some View {
+    private func meter(_ fill: Double, label: String) -> some View {
         Capsule()
             .fill(Parchment.ink.opacity(0.18))
             .frame(height: 6)
@@ -381,7 +385,8 @@ struct InspectorCalloutView<Actions: View>: View {
                     Capsule().fill(Parchment.meter).frame(width: proxy.size.width * fill)
                 }
             }
-            .accessibilityLabel(GameText.string("a11y.residentsPercent", Int((fill * 100).rounded())))
+            .accessibilityElement()
+            .accessibilityLabel(label)
     }
 
     /// A diamond on the edge facing the building.

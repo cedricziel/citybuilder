@@ -30,7 +30,7 @@ items:
     eraGate: { tier: citizens, residents: 20 }
   - kind: Tech
     id: printing-press
-    cost: 4500
+    cost: 9000
     age: medieval
     prerequisites: [feudal-order]
     era: renaissance

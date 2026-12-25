@@ -22,6 +22,28 @@ export const House = () => (
   </OnMap>
 );
 
+export const HouseDetails = () => (
+  <OnMap h={300}>
+    <Inspector
+      title="House"
+      art="house"
+      tier="Peasants"
+      residentsFill={0.5}
+      needs={[{ good: "food", met: false }]}
+      lines={["Residents: 2/4", "Next: Citizens need planks"]}
+      details={["Stock: food 0/2", "Market: town center, 8 road tiles", "Residents leave in 0:15"]}
+      expanded
+      problem="Short of food: residents will leave"
+    />
+  </OnMap>
+);
+
+export const TownCenter = () => (
+  <OnMap h={220}>
+    <Inspector title="Town center" lines={["Supplies 5 houses, up to 18 road tiles away", "Porters: 1 of 2 out"]} />
+  </OnMap>
+);
+
 export const NextTier = () => (
   <OnMap h={220}>
     <Inspector
@@ -41,7 +63,7 @@ export const OutputStuck = () => (
       title="Bakery"
       art="bakery"
       recipe={{ inputs: [{ good: "flour", amount: 1 }], outputs: [{ good: "bread", amount: 1 }] }}
-      lines={["State: operational", "Road: connected"]}
+      lines={[]}
       problem="Output stuck: no room for bread"
     />
   </OnMap>
@@ -53,7 +75,7 @@ export const Gatherer = () => (
       title="Lumberjack"
       art="lumberjack-hut"
       recipe={{ inputs: [], outputs: [{ good: "wood", amount: 1 }] }}
-      lines={["State: operational", "Road: connected", "Trees in reach: 9"]}
+      lines={["Trees in reach: 9"]}
     />
   </OnMap>
 );
@@ -64,7 +86,8 @@ export const UnderConstruction = () => (
       title="Sawmill"
       art="sawmill"
       recipe={{ inputs: [{ good: "wood", amount: 1 }], outputs: [{ good: "planks", amount: 1 }] }}
-      lines={["State: constructing", "Road: none"]}
+      progress={0.2}
+      lines={[]}
       problem="No road: connect it to a road"
     />
   </OnMap>
@@ -75,8 +98,8 @@ export const Gallery = () => (
     <Inspector
       title="Gallery"
       art="gallery"
-      lines={["State: operational", "Road: connected"]}
-      commission={{ title: "Commission art — $400", enabled: true }}
+      lines={[]}
+      commission={{ title: "Commission art ($200)", enabled: true }}
     />
   </OnMap>
 );
@@ -86,7 +109,7 @@ export const Caravanserai = () => (
     <Inspector
       title="Caravanserai"
       art="caravanserai"
-      lines={["State: operational", "Road: connected"]}
+      lines={["Next caravan in 0:42", "Serving coffee"]}
       exportPicker={{ options: ["None", "Tea", "Coffee", "Wine"], selected: "Tea" }}
     />
   </OnMap>

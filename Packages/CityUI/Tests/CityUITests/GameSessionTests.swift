@@ -168,8 +168,8 @@ func sessionTapInspectMode() {
     session.handleTap(at: anchor)
 
     let inspector = session.inspector
-    #expect(!inspector.bullets.isEmpty, "tap on a placed building must populate the inspector")
-    #expect(inspector.bullets.contains(where: { $0.contains("House") }))
+    #expect(inspector.title != nil, "tap on a placed building must populate the inspector")
+    #expect(inspector.title == "House")
 }
 
 @MainActor

@@ -34,8 +34,8 @@ func scenarioMediterraneanInspector() throws {
     let house = try #require(world.occupiedTiles[anchor])
     world.populations[house] = HousePopulation()
     let snapshot = world.snapshot()
-    let lines = InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings).bullets
-    #expect(lines.contains("Tier: Plebeians"))
+    let card = InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings)
+    #expect(card.tier == "Plebeians")
 }
 
 @Test("scenario: resident line")

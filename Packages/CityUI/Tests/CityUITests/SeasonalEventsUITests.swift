@@ -166,7 +166,7 @@ func inspectingBurntHouseRuins() {
     world.economy.balance = 100
     let model = InspectorViewModel.make(from: world.snapshot(), tile: anchor, buildings: world.buildings)
     #expect(model.title == "Ruins of a house")
-    #expect(model.keyLines.contains("Burnt down in Summer 1202"))
+    #expect(model.frontLines.contains("Burnt down in Summer 1202"))
     #expect(model.demolish == DemolishButton(title: "Clear ruins — $15", isEnabled: true))
     world.economy.balance = 10
     let poor = InspectorViewModel.make(from: world.snapshot(), tile: anchor, buildings: world.buildings)
@@ -184,7 +184,7 @@ func burningBuildingDemolishNamesItsCost() {
     world.occupiedTiles[anchor] = id
     let model = InspectorViewModel.make(from: world.snapshot(), tile: anchor, buildings: world.buildings)
     #expect(model.demolish?.title == "Pull down — $30")
-    #expect(model.keyLines.contains("Burning"))
+    #expect(model.frontLines.contains("Burning"))
 }
 
 @MainActor
@@ -373,17 +373,17 @@ private func inspectedInEvent(_ kind: BuildingKind, _ event: SeasonalEvent, mark
 @Test("scenario: a blighted field's inspector names the blight and its end")
 func blightedFieldInspector() {
     let model = inspectedInEvent(.farm, .blight)
-    #expect(model.keyLines.contains("Blighted: yields nothing until End of Summer 1202"))
-    #expect(!inspectedInEvent(.farm, .blight, marked: false).bullets.contains { $0.hasPrefix("Blighted") })
+    #expect(model.frontLines.contains("Blighted: yields nothing until End of Summer 1202"))
+    #expect(!inspectedInEvent(.farm, .blight, marked: false).frontLines.contains { $0.hasPrefix("Blighted") })
 }
 
 @MainActor
 @Test("scenario: a house a fever holds back says so and names the answer")
 func feverHouseInspector() {
     let model = inspectedInEvent(.house, .fever)
-    #expect(model.keyLines.contains("Fever: can't advance, residents leave. A physician with herbs within 8 tiles keeps it safe"))
-    #expect(!inspectedInEvent(.house, .fever, marked: false).bullets.contains { $0.hasPrefix("Fever") })
-    #expect(!inspectedInEvent(.house, .blight).bullets.contains { $0.hasPrefix("Fever") || $0.hasPrefix("Blighted") })
+    #expect(model.frontLines.contains("Fever: can't advance, residents leave. A physician with herbs within 8 tiles keeps it safe"))
+    #expect(!inspectedInEvent(.house, .fever, marked: false).frontLines.contains { $0.hasPrefix("Fever") })
+    #expect(!inspectedInEvent(.house, .blight).frontLines.contains { $0.hasPrefix("Fever") || $0.hasPrefix("Blighted") })
 }
 
 @Test("the event lines read in German")

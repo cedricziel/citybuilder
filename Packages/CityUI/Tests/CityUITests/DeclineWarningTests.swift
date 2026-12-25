@@ -10,7 +10,8 @@ private func merchantHouse(issue: BuildingIssue) throws -> InspectorViewModel {
     var world = World.fixtureWithTerrain(width: 8, height: 8, fill: .grass, seed: 1)
     let anchor = TileCoordinate(x: 2, y: 2)
     world.enqueue(.place(.house, at: anchor))
-    for _ in 0 ..< 30 {
+    // 50 ticks after the needs were last consumed.
+    for _ in 0 ..< 50 {
         world.tick()
     }
     let house = try #require(world.occupiedTiles[anchor])
@@ -30,19 +31,18 @@ func scenarioProblemTextNamesTheComingDecline() {
 
 @Test("scenario: details counts the intervals")
 func scenarioDetailsCountsTheIntervals() throws {
-    let inspector = try merchantHouse(issue: .runningShort(.tools, intervals: 2, grace: 3))
-    #expect(inspector.bullets.contains("Short of tools: 2 of 3 intervals"))
-    #expect(inspector.keyLines.last == "Problem: Short of tools: residents will leave")
+    let inspector = try merchantHouse(issue: .runningShort(.tools, intervals: 1, grace: 3))
+    #expect(inspector.detailLines.contains("Residents leave in 0:15"))
     #expect(inspector.problem == "Short of tools: residents will leave")
 }
 
 @Test func otherIssuesAddNoShortageLine() throws {
     let inspector = try merchantHouse(issue: .noRoad)
-    #expect(!inspector.bullets.contains { $0.hasPrefix("Short of") })
+    #expect(!inspector.detailLines.contains { $0.hasPrefix("Residents leave") })
 }
 
 @Test("scenario: details never counts past the grace")
 func scenarioDetailsNeverCountsPastTheGrace() throws {
     let inspector = try merchantHouse(issue: .runningShort(.tools, intervals: 5, grace: 3))
-    #expect(inspector.bullets.contains("Short of tools: 3 of 3 intervals"))
+    #expect(!inspector.detailLines.contains { $0.hasPrefix("Residents leave") })
 }

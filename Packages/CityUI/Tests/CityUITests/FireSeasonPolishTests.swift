@@ -150,8 +150,8 @@ func fireWatchInspector() {
     let model = InspectorViewModel.make(
         from: world.snapshot(), tile: tile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
     )
-    #expect(model.keyLines.contains("Covers 1 building within 8 tiles by road"))
-    #expect(model.keyLines.contains("Watchman: at the watch"))
+    #expect(model.frontLines.contains("Covers 1 building within 8 tiles by road"))
+    #expect(model.frontLines.contains("Watchman: at the watch"))
 }
 
 @Test func watchmanLines() {
@@ -175,7 +175,7 @@ func ruinsPolish() {
     world.buildings[id] = Building(id: id, kind: .ruins, anchor: anchor, state: .operational, ruinOf: .house)
     world.occupiedTiles[anchor] = id
     let model = InspectorViewModel.make(from: world.snapshot(), tile: anchor, buildings: world.buildings)
-    #expect(model.bullets.contains("State: ruins"))
+    #expect(model.title == "Ruins of a house")
     let session = GameSession(world: world)
     session.noteBannerEvents(in: [.seasonalEventEnded(event: .fire, toll: SeasonalEventToll(count: 2, fires: 2))])
     #expect(session.banner?.description == "2 buildings burnt down. Select the ruins and choose Clear ruins.")
@@ -296,6 +296,6 @@ func physicianInspector() {
     }
     let model = InspectorViewModel.make(from: world.snapshot(), tile: anchor, buildings: world.buildings)
     // The house at x = 6 is 3 tiles off; the one at x = 12 is 9.
-    #expect(model.keyLines.contains("Keeps 1 house within 8 tiles safe from fever"))
-    #expect(model.keyLines.contains("Burns 1 herb every 100 ticks, only while a fever is warned or under way"))
+    #expect(model.frontLines.contains("Keeps 1 house within 8 tiles safe from fever"))
+    #expect(model.frontLines.contains("Burns 1 herb every 10 seconds, only while a fever is warned or under way"))
 }

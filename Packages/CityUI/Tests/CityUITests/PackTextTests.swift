@@ -29,7 +29,7 @@ struct PackTextTests {
     @Test("pack names read as the packs write them, and in German")
     func packNames() {
         #expect(BuildingKind.grainFarm.displayName == "Grain Farm")
-        #expect(BuildingKind.townCenter.displayName == "Town Ctr.")
+        #expect(BuildingKind.townCenter.displayName == "Town center")
         #expect(Good.wood.displayName == "Wood")
         #expect(Good.wood.stackUnit == "logs")
         #expect(Tech.printingPress.displayName == "Printing Press")
