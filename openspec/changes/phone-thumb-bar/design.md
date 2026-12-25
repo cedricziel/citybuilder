@@ -9,7 +9,7 @@ The canvas [Citybuilder phone HUD](https://claude.ai/artifact/Lrg87gsTCrNn5MZdA8
 | `o2-{p,l,s}-arrows` | the placement bar with the arrows kept, built in v0.2.14 |
 | `o2-{p,l,s}-stocks`, `o2-{p,s}-all` | the stocks panel, short and full |
 | `o2-{p,l,s,x}-paused`, `o2-p-pausedplace` | the pause strip, and placing while paused |
-| `o2-{p,s}-house`, `o2-{p,s}-market` | the docked callout and the market |
+| `o2-{p,s}-house` | the docked callout; its market boards are replaced by `open-market-sheet` |
 | `o2-p-hint` | the first hint |
 | `motion-*` | the map glide and the bar swap, with and without Reduce Motion |
 
@@ -113,12 +113,12 @@ The deficit hint and chapter cards also stop the simulation, but they wait for a
 
 *Alternatives:* showing ghosts until the game resumes (rejected: the player cannot see what the money was spent on, and a second building could not connect to a first); ticking once per command (rejected: time would advance).
 
-### D10: Docked callout and market
-In portrait on iPhone, `DockedCalloutView` replaces the floating callout. It reuses the callout's models (title, tier, key lines, chips, problem, market rows), so no text or rule changes. Landscape keeps the callout beside the building with today's market list, because a docked panel of 60% of 375 points holds no list.
+### D10: Docked callout
+In portrait on iPhone, `DockedCalloutView` replaces the floating callout. It reuses the callout's models (title, tier, key lines, chips, problem), so no text or rule changes. Landscape keeps the callout beside the building.
 
 Actions opens the existing long-press tile menu for the selected tile. Demolish asks first, as today.
 
-The market's quantity switch is per opening and starts at 1×. A button shows the price for the chosen quantity, and the rules that disable Buy 5 and Sell 5 today apply to 5×.
+The market is not in the docked callout. The change `open-market-sheet` opens it as a sheet.
 
 The map moves when the callout would cover the selected building. `PlacementClearance.bringIn`, `settledCamera` and `centerCamera(onX:y:animated:over:)` from the placement bar do this. The canvas shows this only for the ghost. Without it, tapping a house in the lower part of the screen would hide that house.
 
@@ -145,8 +145,6 @@ English and German, in `Localizable.xcstrings`. Existing keys: `common.done`, `c
 | Tap Build and pick a house. | Tippe auf „Bauen“ und wähle ein Haus. | 3 |
 | You can still build. | Bauen geht trotzdem. | 4a |
 | Menu | Menü | 4a |
-| More goods (%lld) | Weitere Waren (%lld) | 4b |
-| %lld in stock | %lld im Lager | 4b |
 
 The owner can still change the German wording on the canvas.
 

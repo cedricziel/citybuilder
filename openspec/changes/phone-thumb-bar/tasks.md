@@ -105,23 +105,23 @@ Boards: `o2-{p,l,s,x}-paused`, `o2-p-pausedplace`. New: `PauseStripView.swift`, 
 - [ ] 5.13 On an iPad and the Mac, pause opens the menu as before and Esc works as before. Verify: say so in the PR with a shot.
 - [ ] 5.14 While paused the HUD covers at most 20% on 402 by 874 and 874 by 402, 27% on 375 by 667 and 29% on 667 by 375. Verify: the numbers are in the PR.
 
-## 6. M6 — PR 4b: docked callout and town market
+## 6. M6 — PR 4b: docked callout
 
-Boards: `o2-{p,s}-house`, `o2-{p,s}-market`. New: `DockedCalloutView.swift`, `PhoneMarketView.swift`. Changed: `InspectorCallout.swift`, `TownMarketUI.swift`, `CityRootView+Gestures.swift`.
+Boards: `o2-{p,s}-house`. New: `DockedCalloutView.swift`. Changed: `InspectorCallout.swift`, `CityRootView+Gestures.swift`. The market is not part of this section any more: the change `open-market-sheet` opens it as a sheet from the card's Market button (decided on 25 December 2026).
 
-- [ ] 6.1 Tests-first: translate every scenario of "Docked callout on iPhone", "The docked callout keeps its building in view", "Town market on iPhone", "The iPhone market starts short", "Inspector callout width", "Inspector callout beside the building", "Road callout keeps off neighbours" and "Town center market panel" into failing CityUI tests. Verify: they fail for the missing behaviour, and the scenarios that did not change still pass.
+- [ ] 6.1 Tests-first: translate every scenario of "Docked callout on iPhone", "The docked callout keeps its building in view", "Inspector callout width", "Inspector callout beside the building", and "Road callout keeps off neighbours" into failing CityUI tests. Verify: they fail for the missing behaviour, and the scenarios that did not change still pass.
 - [ ] 6.2 Implement to green: `DockedCalloutView` from the callout's existing models, with the three buttons, the 60% limit and the VoiceOver escape (design D10). Verify: it matches `o2-p-house` and `o2-s-house`.
 - [ ] 6.3 Implement to green: the map move that keeps the building in view, with Reduce Motion. Verify: its tests pass.
-- [ ] 6.4 Implement to green: `PhoneMarketView` with the switch, three or two rows, More goods and Details. Verify: it matches `o2-p-market` and `o2-s-market`, and the disabled rules of "Town center market panel" hold at 1× and 5×.
+- [ ] 6.4 Implement to green: the docked card shows the Market button of `open-market-sheet`, at least 44 points tall, and the sheet opens over it. Verify: closing the sheet shows the docked card again.
 - [ ] 6.5 Add the strings marked PR 4b. Verify: `make l10n-check` passes.
-- [ ] 6.6 `design/web`: change `Inspector`, `MarketPanel` and `GameScreen`. Verify: `npm run typecheck` and `npm run build` in `design/web` pass.
+- [ ] 6.6 `design/web`: change `Inspector` and `GameScreen`. Verify: `npm run typecheck` and `npm run build` in `design/web` pass.
 - [ ] 6.7 Refactor under a green bar, and verify `make test-scenarios` is clean for this milestone's requirements.
 
 **Acceptance, in the iOS Simulator**
 - [ ] 6.8 In portrait on both phones, select a house at the bottom edge of the map view, a mine, a road, ruins and a rival's building. Verify: the callout does not cover the selected building and every button can be tapped.
-- [ ] 6.9 Buy 5 wood and sell 1 in German on the SE. Verify: no label is cut off, and money and stock change by the amounts on the buttons.
+- [ ] 6.9 Open the market from the docked card in German on the SE and buy 1 wood. Verify: money and stock change by the amounts on the button.
 - [ ] 6.10 In landscape and on an iPad the callout stands beside the building as before. Verify: before and after shots.
-- [ ] 6.11 On 402 by 874 the HUD covers at most 31% with a house selected and 44% with the market open. Verify: the numbers are in the PR.
+- [ ] 6.11 On 402 by 874 the HUD covers at most 31% with a house selected. Verify: the numbers are in the PR.
 
 ## 7. M7 — PR 4c: map glide
 
