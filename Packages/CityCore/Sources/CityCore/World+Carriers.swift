@@ -8,6 +8,7 @@ extension World {
     /// whose output stockpiles have something to ship.
     mutating func runCarrierSystem(service: HubService, events: inout [WorldEvent]) {
         advanceCarriers(events: &events)
+        serveWaitingSites(events: &events)
         let tileToIsland = tileToIslandMap()
         let consumers = operationalConsumers()
         spawnCarriersFromProducers(consumers: consumers, tileToIsland: tileToIsland, events: &events)
