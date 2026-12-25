@@ -11,9 +11,16 @@ export interface RoutePlannerPort {
   colour?: string;
 }
 
+export interface RoutePlannerStop {
+  /** "Your port on Ashford" or "Mosshold's port". */
+  name: string;
+  /** What the ship does there, a line each: "Buy 20 planks · $10 each". */
+  goods?: string[];
+}
+
 export interface RoutePlannerProps {
-  /** The stops so far: "Your port (26, 73)", "Mosshold's port", "Sea". */
-  stops?: string[];
+  /** The port stops so far, in order. Water stops are only on the map. */
+  stops?: RoutePlannerStop[];
   /** What to do next, or why a tap or "Commit" was refused. */
   message: string;
   /** The message is a refusal: red, with a warning sign. */
@@ -25,6 +32,8 @@ export interface RoutePlannerProps {
   /** The words, English by default. */
   words?: typeof english;
   onPort?: (name: string) => void;
+  /** "Goods" in the row with this index. */
+  onGoods?: (index: number) => void;
   onUndo?: () => void;
   onCancel?: () => void;
   onCommit?: () => void;
@@ -38,11 +47,14 @@ const english = {
   undo: "Undo",
   cancel: "Cancel",
   commit: "Commit",
+  goods: "Goods",
+  noGoods: "No goods yet",
 };
 
 /**
  * The bottom panel while a route is planned. "Ports" lists every port by
  * name; picking one adds it as the next stop, with the water stops around land.
+ * Each port is a row whose "Goods" button says what the ship carries there.
  */
 export function RoutePlanner({
   stops = [],
@@ -52,6 +64,7 @@ export function RoutePlanner({
   portsOpen = false,
   words = english,
   onPort,
+  onGoods,
   onUndo,
   onCancel,
   onCommit,
@@ -99,11 +112,25 @@ export function RoutePlanner({
           {message}
         </div>
         {stops.length > 0 ? (
-          <div className="cb-route-planner__stops">
+          <ol className="cb-route-planner__stops">
             {stops.map((stop, index) => (
-              <span key={index} className="cb-route-planner__stop">{`${index + 1}. ${stop}`}</span>
+              <li key={index} className="cb-route-planner__stop">
+                <span className="cb-route-planner__number">{index + 1}</span>
+                <span className="cb-route-planner__words">
+                  <strong>{stop.name}</strong>
+                  {stop.goods?.length ? (
+                    stop.goods.map((line) => <span key={line}>{line}</span>)
+                  ) : (
+                    <span className="cb-route-planner__no-goods">{words.noGoods}</span>
+                  )}
+                </span>
+                {/* A port without goods asks for them. */}
+                <Button variant={stop.goods?.length ? "bordered" : "borderedProminent"} onClick={() => onGoods?.(index)}>
+                  {words.goods}
+                </Button>
+              </li>
             ))}
-          </div>
+          </ol>
         ) : null}
         <div className="cb-route-planner__row">
           <Button icon="arrow.uturn.backward" disabled={stops.length === 0} onClick={onUndo}>

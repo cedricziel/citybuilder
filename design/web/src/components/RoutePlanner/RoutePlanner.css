@@ -21,7 +21,8 @@
 }
 
 /* Subheadline in every button, so German fits 375px, and 44px to tap. */
-.cb-route-planner__row .cb-button {
+.cb-route-planner__row .cb-button,
+.cb-route-planner__stop .cb-button {
   min-width: 44px;
   min-height: 44px;
   padding: 7px 11px;
@@ -60,19 +61,60 @@
   color: var(--cb-red);
 }
 
+/* About three rows; the rest scroll, and a third of the next one shows it. */
 .cb-route-planner__stops {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
+  max-height: 190px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
 }
 
 .cb-route-planner__stop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 4px 0;
+  border-top: 0.5px solid var(--cb-separator);
+}
+
+.cb-route-planner__number {
+  display: grid;
+  place-items: center;
   flex: none;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: var(--cb-fill-secondary);
-  font-size: 16px;
-  line-height: 21px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cb-label);
+  color: var(--cb-bg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cb-route-planner__words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 500;
+}
+
+.cb-route-planner__words strong {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.cb-route-planner__no-goods {
+  color: #8a4b00;
+  font-weight: 600;
+}
+
+.cb-theme-dark .cb-route-planner__no-goods {
+  color: #f5a64a;
 }
 
 .cb-route-planner__menu {
