@@ -16,6 +16,9 @@ public struct IslandGame: Codable, Hashable, Sendable {
     /// How the last regular delivery went; nil while the delivery is off, and
     /// in saves from before it existed.
     var lastDelivery: DeliveryReport?
+    /// The house of the first family that fell back for want of the luxury;
+    /// nil until one does, and in saves from before it was noted.
+    var firstFallen: EntityID?
 }
 
 extension Island {

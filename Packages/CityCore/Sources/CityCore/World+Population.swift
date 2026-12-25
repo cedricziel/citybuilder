@@ -31,6 +31,7 @@ extension World {
             let takesLuxury = isIslandGame && building.owner == .player && tier.next == .merchants
             let waits = takesLuxury && !pastGrace && missing == [culture.luxury]
             let advance: Advance = missing?.isEmpty == true ? .ready : waits ? .waiting : .no
+            let ranOut = pop.shortIntervals(of: culture.luxury) >= declineGrace(of: tier)
             updateTier(&pop, advance: advance, modifiers: modifiers, pastGrace: pastGrace, festive: festive.contains(building.id))
             if takesLuxury, pop.tier == .merchants, pop.stock(of: culture.luxury) == 0, let hub {
                 pop.addStock(culture.luxury, amount: 1)
@@ -39,6 +40,7 @@ extension World {
             populations[building.id] = pop
             if pop.tier == .citizens { askForLuxury(building, events: &events) }
             if tier < pop.tier, pop.tier == .merchants { thankTheShip(building, events: &events) }
+            if ranOut, pop.tier < tier { noteLostLuxury(building, events: &events) }
             if isIslandGame, building.owner == .player, let hub {
                 takers.note(building, pop, luxury: culture.luxury, missing: missing, hub: hub)
             }
@@ -132,7 +134,7 @@ extension World {
 
     /// The goods a full house still lacks to move up a tier; nil while it
     /// has room for residents or no tier above.
-    private func missingToAdvance(
+    func missingToAdvance(
         _ pop: HousePopulation, building: Building, modifiers: HouseModifiers, hub: EntityID?
     ) -> [Good]? {
         guard let next = pop.tier.next, pop.population >= modifiers.capacity(of: pop.tier) else { return nil }

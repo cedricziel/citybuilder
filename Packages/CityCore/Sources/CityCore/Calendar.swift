@@ -7,6 +7,10 @@ public enum Season: Int, CaseIterable, Codable, Hashable, Sendable {
     public var nameKey: String {
         "season.\(self)"
     }
+
+    var next: Season {
+        Season(rawValue: rawValue + 1) ?? .spring
+    }
 }
 
 public struct GameDate: Hashable, Sendable {
