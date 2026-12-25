@@ -238,7 +238,7 @@ Afterwards the wish SHALL stay at the top of the "Ships & islands" list, with th
 - **THEN** no banner is shown
 
 ### Requirement: Sailing steps
-After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once such a route has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. The screen SHALL make the same room for it as for the guide: notices, the touch hint, the event chip and the minimap. Tapping an open step SHALL do what "A step opens the build tray" says, and "Show me" SHALL do the same for the first open step. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
+After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once such a route has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. The screen SHALL make the same room for it as for the guide: notices, the touch hint, the event chip and the minimap. Tapping an open step SHALL do what "A step opens the build tray" says, and "Show me" SHALL do the same for the first open step on the colony. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
 
 #### Scenario: The steps wait for Show me
 - **WHEN** the house has asked and the player tapped "Not now"
@@ -265,7 +265,7 @@ After "Show me" a "Set sail" card SHALL take the place of the First steps guide,
 - **THEN** the card is shown with the steps already met
 
 ### Requirement: A step opens the build tray
-Tapping an open step of the "Set sail" card SHALL move the camera to the island it names, at its port or else at a free site for one, and open the build tray at the missing building: the port, the garden, or at home the workshop once the port stands. The step that brings the crop home SHALL instead select the colony's port, whose card holds that button, while one stands; without one it SHALL do what the port's step does.
+Tapping an open step of the "Set sail" card SHALL move the camera to the island it names, at its port or else at a free site for one, and open the build tray at the missing building: the port, the garden, or at home the workshop once the port stands. The step that brings the crop home SHALL instead select the colony's port, whose card holds that button, while one stands; without one it SHALL do what the port's step does. A step whose missing buildings are all being built SHALL only move the camera. On iPhone the open tray SHALL NOT cover the plot of a port at that place: a closer zoom SHALL go back to one where it is free.
 
 #### Scenario: Show me leads to the port
 - **WHEN** the player has no port on Kelpwall and taps "Show me Kelpwall" in the banner
@@ -274,6 +274,10 @@ Tapping an open step of the "Set sail" card SHALL move the camera to the island 
 #### Scenario: The next step is one tap away
 - **WHEN** a port stands on Kelpwall and at home, and the player taps the step for the home island
 - **THEN** the build tray is open at the brewery
+
+#### Scenario: The tray leaves the place free
+- **WHEN** the map is at its closest zoom and the player taps "Show me Kelpwall" on a screen of 375 by 667 points, upright or on its side
+- **THEN** the plot of a port at the camera's centre lies on the screen and clear of the open tray
 
 #### Scenario: The last step opens the port
 - **WHEN** the first three steps are met and the player taps "Bring the hops home"

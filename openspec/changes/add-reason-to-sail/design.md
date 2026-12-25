@@ -323,7 +323,7 @@ So Cultivation is the only thing missing. The other three cultures have the same
 
 The question's banner has a button today, "Show me Kelpwall". It moves the map to a free port site and puts up the "Set sail" card. There it stops: the player has to know that a port is in the build tray, and under which group. The card's steps can be tapped, but they only move the map as well.
 
-**Decision.** No new button. "Show me Kelpwall", in the banner and in "Ships & islands", puts the card up and does what a tap on the first open step does. A tap on an open step moves the map and opens the build tray at the building that is missing:
+**Decision.** No new button. "Show me Kelpwall", in the banner and in "Ships & islands", puts the card up and does what a tap on the first open step on Kelpwall does. When both of Kelpwall's first steps are met, that is the last one, and the port's card says what is still missing at home. A tap on an open step moves the map and opens the build tray at the building that is missing:
 
 | Step | The map goes to | Then |
 |---|---|---|
@@ -332,7 +332,11 @@ The question's banner has a button today, "Show me Kelpwall". It moves the map t
 | Port and brewery at home | A free port site at home, or the home port | The tray opens at the port, or at the brewery once the port stands |
 | Bring hops home | The colony's port | The port is selected, and its card has "Bring hops home" |
 
+Where everything a step needs is being built already, a tap only moves the map.
+
 The port's own "Show me" opens the tray in this way already, so this reuses it. No look changes.
+
+**The tray leaves the place free.** On a phone of 375 by 667 points the open tray begins 170 points from the bottom, or ends 168 points from the left edge when the phone lies on its side. A port's whole plot at the map's centre stays clear of both up to a zoom of 1.7. A map that is closer than 1.5 goes back to 1.5 first; the usual zoom is 1.
 
 **Buying a beer is not the button.** The market opens on the wished good already. A third button in the banner would offer the dear answer beside the one that leads to sea, and an iPhone's banner has no room for it.
 
