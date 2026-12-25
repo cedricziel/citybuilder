@@ -149,6 +149,8 @@ An autosave uploads at most once every five minutes per town. Leaving the foregr
 
 The limit is kept in memory: after a launch the first upload goes at once. It counts from the last upload that went through, so a failed one doesn't delay the next try. A held autosave stays on the pending list, which skips it until the interval has passed. A conflict is found at an upload, so play in a town another Apple TV changed can go on for those five minutes before it moves to a copy.
 
+The app shell tells the two kinds of save apart. It reports an autosave made during play as one that may wait, and every other save as one that may not. Leaving the foreground or the game reports a town with a waiting autosave again, because nothing new may be left to write. Leaving the foreground also asks for background time, since tvOS suspends the app soon after.
+
 If Caches is purged before a pending upload finishes, the play since the last upload is lost. That is the remaining risk on Apple TV, and the reason leaving the foreground doesn't wait for the interval.
 
 ### Determinism

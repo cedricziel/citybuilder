@@ -79,9 +79,9 @@ struct SavedTownsView: View {
     @ViewBuilder
     private func entry(_ town: SavedTownsModel.Town) -> some View {
         #if os(tvOS)
-        // A disabled button can't be focused, and so could not be renamed.
+        // A disabled button can't be focused, and so its menu could not be opened.
         openButton(town)
-            .disabled(!town.canOpen && !model.canRename(town))
+            .disabled(!town.canOpen && !model.canDelete(town))
             .contextMenu { actions(town) }
         #else
         VStack(alignment: .leading, spacing: 0) {
@@ -147,7 +147,7 @@ struct SavedTownsView: View {
 
     @ViewBuilder
     private func actions(_ town: SavedTownsModel.Town) -> some View {
-        // Apple TV lists them from M8, when what is kept there is settled.
+        // Apple TV offers no list of them yet.
         #if !os(tvOS)
         if model.canShowEarlier(town) {
             Button {
@@ -164,8 +164,6 @@ struct SavedTownsView: View {
                 Label(GameText.string("towns.rename.menu"), systemImage: "pencil")
             }
         }
-        // Not on Apple TV yet: there the save would come back from iCloud.
-        #if !os(tvOS)
         if model.canDelete(town) {
             Button(role: .destructive) {
                 model.startDelete(town)
@@ -173,7 +171,6 @@ struct SavedTownsView: View {
                 Label(GameText.string("towns.delete.menu"), systemImage: "trash")
             }
         }
-        #endif
     }
 
     private func row(_ town: SavedTownsModel.Town) -> some View {

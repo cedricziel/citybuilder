@@ -24,10 +24,11 @@ struct CitybuilderTVApp: App {
         let (saveSync, launchSync) = Self.makeSaveSync(store: saveStore)
         self.saveSync = saveSync
         self.launchSync = launchSync
-        // Autosave stays off on Apple TV until its iCloud sync is ready for it.
         autosave = AutosaveHub(
-            store: saveStore, isEnabled: false,
-            didSave: { gameID in Task { await saveSync.didSave(gameID: gameID) } },
+            store: saveStore, isEnabled: AutosaveHub.isEnabledForLaunch,
+            // tvOS suspends an app soon after it leaves the screen, and may delete its saves.
+            didSave: { gameID in BackgroundTime.run { await saveSync.didSave(gameID: gameID) } },
+            didAutosave: { gameID in Task { await saveSync.didAutosave(gameID: gameID) } },
             didDelete: { gameID in Task { await saveSync.didDelete(gameID: gameID) } }
         )
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())

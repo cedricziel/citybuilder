@@ -161,7 +161,7 @@ Decided during M1:
 
 `SaveStore`'s default directory is Caches on tvOS. A `TVSaveSync` coordinator in CityPersistence:
 
-- uploads after every save
+- uploads after every save (autosaves during play at most once every five minutes per town, `safe-town-saves` D12)
 - keeps a small pending-upload list in `UserDefaults`, under the 500 KB limit
 - retries at the next save, at launch, and on becoming active
 - at launch, lists records and downloads games that have no local copy before the title screen loads
@@ -221,7 +221,7 @@ CityCore gains only the `.tvOS(.v18)` platform entry. No source file changes, an
 ## Risks / Trade-offs
 
 - [Remote input differs between Siri Remote generations, and the simulator remote only approximates hardware] → An input spike before M2 confirms the event shapes. Tuning constants (swipe gain, dead zone) are isolated in the mapper. Hardware checks are deferred tasks.
-- [Without an iCloud account, or while uploads keep failing, the system can purge Caches at any time and lose every city] → The notice states this plainly. Uploads happen right after each save and retry on three triggers. Exposure with a working account is the time between a save and its upload.
+- [Without an iCloud account, or while uploads keep failing, the system can purge Caches at any time and lose every city] → The notice states this plainly. Uploads happen right after each save and retry on three triggers; autosaves during play wait up to five minutes (`safe-town-saves` D12). Exposure with a working account is the time between a save and its upload.
 - [The focus engine and GameController ownership switch could leave the remote dead or doubled] → The handover is explicit and tested at mapper level (focus events). A tvOS-simulator walkthrough of every panel is a task.
 - [Performance on Apple TV HD (A8), the tvOS 18 floor] → Measure fps on hardware (deferred).
 - [The scenario-coverage gate is non-strict in CI, so uncovered scenarios slip through] → Each milestone ends with a strict local run of the coverage gate (`SCENARIO_COVERAGE_STRICT=1`). Making CI strict is out of scope for this change, because existing scenarios may fail it.

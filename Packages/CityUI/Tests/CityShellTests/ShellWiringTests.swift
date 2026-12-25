@@ -42,11 +42,14 @@ struct ShellWiringTests {
         }
     }
 
-    @Test("the Mac saves when its window closes and at quit, and Apple TV leaves autosave off")
+    @Test("the Mac saves when its window closes and at quit, and Apple TV autosaves and uploads")
     func platformRules() throws {
         let delegate = try source("CitybuilderMac/MacAppDelegate.swift")
         #expect(delegate.contains("willCloseNotification"))
         #expect(delegate.components(separatedBy: "autosave?.appLeftForeground()").count == 3)
-        #expect(try source("CitybuilderTV/CitybuilderTVApp.swift").contains("isEnabled: false"))
+        let television = try source("CitybuilderTV/CitybuilderTVApp.swift")
+        #expect(television.contains("isEnabled: AutosaveHub.isEnabledForLaunch"))
+        #expect(television.contains("await saveSync.didAutosave(gameID:"))
+        #expect(television.contains("BackgroundTime.run { await saveSync.didSave(gameID:"))
     }
 }
