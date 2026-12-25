@@ -100,6 +100,26 @@ func scenarioTheLaterRenameWins(laterSyncsFirst: Bool) async throws {
     #expect(tvs.two.name(of: tvs.id) == "Eastwick")
 }
 
+/// Two renames in the same second, or two from before renames were dated.
+@Test("a tie is settled the same way on both Apple TVs", arguments: [earlier, nil])
+func aTieSettles(date: Date?) async throws {
+    let tvs = try await TwoTVs()
+    for (tv, name) in [(tvs.one, "Saltmere"), (tvs.two, "Eastwick")] {
+        try tv.rename(tvs.id, to: name, at: date ?? earlier)
+        if date == nil { try tv.store.editInfo(gameID: tvs.id) { $0["renamedAt"] = nil } }
+    }
+    await tvs.one.launched()
+    await tvs.two.launched()
+    await tvs.one.launched()
+    let settled = try #require(await tvs.one.client.records[tvs.id]).changeTag
+
+    await tvs.two.launched()
+    await tvs.one.launched()
+
+    #expect(await tvs.one.client.records[tvs.id]?.changeTag == settled)
+    #expect(tvs.one.name(of: tvs.id) == tvs.two.name(of: tvs.id))
+}
+
 @Test("a town given its original name back gets it on the other Apple TV too")
 func anOriginalNameSyncs() async throws {
     let tvs = try await TwoTVs()

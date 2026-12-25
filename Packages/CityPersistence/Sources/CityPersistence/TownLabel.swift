@@ -17,12 +17,13 @@ public struct TownLabel: Codable, Equatable, Sendable {
         self.origin = origin
     }
 
-    /// This device's label with the record's taken in. The later rename wins.
-    /// The record says what a town is called without one, and fills in where
-    /// it comes from.
+    /// This device's label with the record's taken in. The later rename wins,
+    /// and on a tie the record's name does, so that both sides settle it the
+    /// same way. The record says what a town is called without a name, and
+    /// fills in where it comes from.
     func merged(with record: TownLabel) -> TownLabel {
         let theirs = record.renamedAt ?? .distantPast, ours = renamedAt ?? .distantPast
-        let takesTheirs = theirs > ours || theirs == ours && name == nil
+        let takesTheirs = theirs > ours || theirs == ours && record.name != nil
         return TownLabel(
             name: takesTheirs ? record.name : name,
             renamedAt: takesTheirs ? record.renamedAt : renamedAt,
