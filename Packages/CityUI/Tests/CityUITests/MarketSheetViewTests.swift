@@ -73,7 +73,7 @@ func everyMarketTargetIsBigEnough() throws {
 }
 
 @MainActor
-@Test("scenario: Largest text puts Buy over Sell")
+@Test("scenario: Largest text")
 func largestTextStacksBuyAndSell() throws {
     let (session, _) = try beerWishSession()
     session.openMarket()
@@ -82,6 +82,22 @@ func largestTextStacksBuyAndSell() throws {
     #expect(buy.maxX < (regular[.sell]?.minX ?? 0), "side by side otherwise")
     let large = TargetHost(sheet: session, typeSize: .accessibility5).frames()
     #expect(try #require(large[.buy]).maxY <= (try #require(large[.sell])).minY)
+}
+
+@MainActor
+@Test("scenario: What is left this season")
+func anOpenGoodSaysWhatIsLeft() throws {
+    let (session, _) = try marketSession()
+    #expect(try marketRow(.wood, in: session).leftText == "This season: 10 left to buy, 20 to sell")
+    #expect(try marketRow(.bread, in: session).leftText == "This season: 20 left to sell")
+}
+
+@MainActor
+@Test("scenario: A good the market only buys")
+func aGoodTheMarketOnlyBuysSaysSo() throws {
+    let (session, _) = try marketSession()
+    let bread = try marketRow(.bread, in: session)
+    #expect(bread.block(.bought)?.text == "Not sold here")
 }
 
 @MainActor

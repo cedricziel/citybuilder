@@ -132,7 +132,7 @@ struct MarketRowView: View {
                 tradeButton(.sold)
             }
             .fixedSize(horizontal: false, vertical: true)
-            Text(leftText)
+            Text(row.leftText)
                 .font(.footnote)
                 .foregroundStyle(Parchment.soft)
                 .fixedSize(horizontal: false, vertical: true)
@@ -193,12 +193,15 @@ struct MarketRowView: View {
         .disabled(block != nil)
         .marketTarget(direction == .bought ? .buy : .sell)
     }
+}
 
-    private var leftText: String {
-        switch (row.isBuyable, row.isSellable) {
-        case (true, true): GameText.string("market.left.both", row.buyLeft, row.sellLeft)
-        case (true, false): GameText.string("market.left.buy", row.buyLeft)
-        default: GameText.string("market.left.sell", row.sellLeft)
+extension TownMarketSection.Row {
+    /// What this season still allows, under an open good.
+    var leftText: String {
+        switch (isBuyable, isSellable) {
+        case (true, true): GameText.string("market.left.both", buyLeft, sellLeft)
+        case (true, false): GameText.string("market.left.buy", buyLeft)
+        default: GameText.string("market.left.sell", sellLeft)
         }
     }
 }
