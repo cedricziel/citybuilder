@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Regular delivery of the luxury
-In an island game a `setRegularDelivery(on)` command SHALL switch a delivery of the luxury of the player's culture on or off; it SHALL be off at the start. While it is on, the market SHALL sell to the home island's town center on the first tick of every season, after the seasonal limits reset, and once when it is switched on. It SHALL buy up to 3 units before the Renaissance and up to 7 from the Renaissance on, less what the home island's stores hold already, under the rules of a purchase by hand, and only as far as the balance stays at $500 or more. In every other game the command SHALL change nothing. The amounts and the floor SHALL be content.
+In an island game a `setRegularDelivery(on)` command SHALL switch a delivery of the luxury of the player's culture on or off; it SHALL be off at the start. While it is on, the market SHALL sell to the home island's town center on the first tick of every season, after the seasonal limits reset, and once when it is switched on. It SHALL buy up to 3 units before the Renaissance and up to 7 from the Renaissance on, less what the home island's stores hold already, under the rules of a purchase by hand, and only as far as the purchase leaves the balance at $500 or more. When the money, the room or the season's limit covers only part of the delivery, it SHALL buy that part. In every other game the command SHALL change nothing. The amounts SHALL be content.
 
 #### Scenario: A delivery comes with the season
 - **WHEN** the delivery is on in the Renaissance, the home stores hold no beer, the player has $1,000 and a season begins
@@ -22,6 +22,10 @@ In an island game a `setRegularDelivery(on)` command SHALL switch a delivery of 
 #### Scenario: The delivery leaves the treasury its floor
 - **WHEN** the delivery is on in the Renaissance, the home stores hold no beer, the player has $570 and a season begins
 - **THEN** 2 beer are bought and the balance is $506
+
+#### Scenario: No delivery at the floor
+- **WHEN** the delivery is on in the Renaissance, the home stores hold no beer, the player has $531 and a season begins
+- **THEN** nothing is bought and the balance stays at $531
 
 #### Scenario: Full stores get no delivery
 - **WHEN** the delivery is on and the home stores have no room for beer as a season begins

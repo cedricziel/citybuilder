@@ -59,6 +59,7 @@ The delivery buys the least of these, and says in the market section which one w
 | The treasury | It never goes below $500 after the purchase | "The treasury stays above $500." |
 | The season's limit | What the player bought by hand counts | "The market had no more this season." |
 
+- **A short delivery buys what it can.** With money, room or import for only part of it, that part comes: two beer are better than none, and the line says why it was not more.
 - **The gold floor is fixed.** $500 is a little more than two deliveries of 7 ($224 each). A floor that the player sets is one more control for a case that is rare: the scripted buyer has more than $6,000 from minute 16 on.
 - **The market has none** when the player bought the limit by hand before switching it on, or when the good is not sold. In other games there is no import, so there is no switch.
 - **No banner and no sound.** A short delivery is nothing to act on at once. The house that loses its merchants already says what it lacks.
@@ -69,7 +70,7 @@ It delivers to the town center of the home island, as a purchase there does. The
 
 ### D5. Saves and undo
 
-`IslandGame` gets `hasRegularDelivery`, false when a save has no such field. An older build ignores it, and the delivery is then off. The command runs at a tick boundary like every other, so a replay gives the same world. The undo pill does not cover it; the switch itself is the way back.
+`IslandGame` gets one optional field, the report of the last delivery: how much came and what kept it short. It is empty while the delivery is off, and in a save that has no such field. An older build ignores it, and the delivery is then off. The command runs at a tick boundary like every other, so a replay gives the same world. The undo pill does not cover it; the switch itself is the way back.
 
 ### D6. The control
 
