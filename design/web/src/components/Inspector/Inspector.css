@@ -175,3 +175,16 @@
 .cb-inspector .cb-button:disabled {
   opacity: 0.5;
 }
+
+/* The town center's Market button spans the card. */
+.cb-inspector__market {
+  flex: 1;
+  text-align: left;
+}
+
+.cb-inspector__market small {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
