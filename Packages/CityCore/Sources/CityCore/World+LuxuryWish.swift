@@ -50,9 +50,15 @@ extension World {
         good == culture.luxuryChain.raw || good == culture.luxuryChain.good
     }
 
-    /// Asks once per game, for the first house of citizens.
+    /// The inhabited houses of citizens or higher it takes until one asks. A
+    /// smaller town on Hard spends its first money on a luxury nobody can use yet.
+    static let housesUntilTheWish = 3
+
+    /// Asks once per game, for a house of citizens in a town of enough of them.
     mutating func askForLuxury(_ house: Building, events: inout [WorldEvent]) {
-        guard let islandGame, islandGame.askedFrom == nil, islandGame.luxuryFrom == nil, house.owner == .player else { return }
+        guard let islandGame, islandGame.askedFrom == nil, islandGame.luxuryFrom == nil, house.owner == .player,
+              citizensHouses >= Self.housesUntilTheWish
+        else { return }
         let garden = culture.luxuryChain.garden
         guard let here = islandFor(building: house, tileToIsland: tileToIslandMap()),
               islands.contains(where: { $0.id == here && !$0.grows(garden) }),
@@ -60,6 +66,10 @@ extension World {
         else { return }
         self.islandGame?.askedFrom = here
         events.append(.houseAskedForLuxury(house: house.id))
+    }
+
+    private var citizensHouses: Int {
+        populations.count { $1.tier >= .citizens && $1.population > 0 && buildings[$0]?.owner == .player }
     }
 
     /// Credits the ship once per game, when a house at home gets its first
