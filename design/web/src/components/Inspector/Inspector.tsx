@@ -185,18 +185,21 @@ export function Inspector({
               {item.amount}
             </span>
           ))}
-          {recipe.inputs.length > 0 ? <Icon name="arrow.right" size={12} color="var(--cb-parchment-edge)" /> : null}
-          {recipe.outputs.map((item) => (
-            <span key={item.good} className="cb-inspector__chip cb-mono">
-              <GoodIcon good={item.good} size={18} />
-              {item.amount}
-            </span>
-          ))}
-          {recipe.ships ? (
-            <span className="cb-inspector__chip cb-mono">
-              {recipe.ships} {recipe.ships === 1 ? "ship" : "ships"}
-            </span>
-          ) : null}
+          {/* The arrow wraps together with what it points at. */}
+          <span className="cb-inspector__yield">
+            {recipe.inputs.length > 0 ? <Icon name="arrow.right" size={12} color="var(--cb-parchment-edge)" /> : null}
+            {recipe.outputs.map((item) => (
+              <span key={item.good} className="cb-inspector__chip cb-mono">
+                <GoodIcon good={item.good} size={18} />
+                {item.amount}
+              </span>
+            ))}
+            {recipe.ships ? (
+              <span className="cb-inspector__chip cb-mono">
+                {recipe.ships} {recipe.ships === 1 ? "ship" : "ships"}
+              </span>
+            ) : null}
+          </span>
         </div>
       ) : null}
       {lines.map((line) => (
