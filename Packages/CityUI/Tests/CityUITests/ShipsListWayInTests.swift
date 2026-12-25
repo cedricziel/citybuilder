@@ -74,8 +74,9 @@ func theSpokenRowLeavesTheIslandToTheButton() {
 }
 
 #if canImport(AppKit)
+/// 320 is the narrowest iPad window, which takes this bar too.
 @MainActor
-@Test("The name's button leaves the row 44 points tall and on screen", arguments: [375.0, 440])
+@Test("The name's button leaves the row 44 points tall and on screen", arguments: [320.0, 375, 440])
 func theButtonKeepsTheRowsSize(screen: Double) {
     let town = PortTown.islandGame()
     town.step(1)
