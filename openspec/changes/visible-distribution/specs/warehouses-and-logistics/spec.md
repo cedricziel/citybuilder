@@ -143,7 +143,7 @@ A producer whose output is a good a house tier of its owner's culture needs SHAL
 
 ### Requirement: Buildings and houses report what stops them
 
-The world SHALL report, for each operational player house, producer and forester, the first issue that stops it. A forester's only issue SHALL be no open grass in its catchment; it needs no road and no route to storage. For houses and producers, issues SHALL be checked in this order: no road beside it; for a lumberjack hut, no unoccupied forest in its catchment; for a house, no market in reach: no operational hub of the player serves it (see `population-and-needs` / Town center supplies house needs); for a producer, its road does not reach a road beside an operational warehouse, port, town center or marketplace; for a producer whose own stockpile has no room for a cycle's output, output stuck, naming the good it makes that it holds most of (the first in catalog order on a tie), since inputs could not help it; for a producer, inputs short of its recipe (listing the short goods). A building with none of these SHALL have no issue. The query MUST NOT change the world, and the snapshot SHALL carry its result. A house with no market in reach SHALL show the same issue marker on the map as a building whose road reaches no store, and the inspector SHALL name the issue as "No market in reach", with the hint to build a marketplace near it.
+The world SHALL report, for each operational player house, producer and forester, the first issue that stops it. A forester's only issue SHALL be no open grass in its catchment; it needs no road and no route to storage. For houses and producers, issues SHALL be checked in this order: no road beside it; for a lumberjack hut, no unoccupied forest in its catchment; for a house that no operational hub of the player serves (see `population-and-needs` / Town center supplies house needs), no road to a market when its road network reaches no road beside such a hub, else no market in reach; for a producer, its road does not reach a road beside an operational warehouse, port, town center or marketplace; for a producer whose own stockpile has no room for a cycle's output, output stuck, naming the good it makes that it holds most of (the first in catalog order on a tie), since inputs could not help it; for a producer, inputs short of its recipe (listing the short goods). A building with none of these SHALL have no issue. The query MUST NOT change the world, and the snapshot SHALL carry its result. A house with no market in reach or no road to a market SHALL show the same issue marker on the map as a building whose road reaches no store. For no market in reach the inspector SHALL name the issue as "No market in reach", with the hint to build a marketplace near it; for no road to a market it SHALL say that the house's road does not reach the town center and that they need connecting.
 
 #### Scenario: A producer without a road reports no road
 - **WHEN** a farm has no road beside it
@@ -177,8 +177,24 @@ The world SHALL report, for each operational player house, producer and forester
 - **WHEN** a house's road path to the player's town center is 25 road tiles, and the player has no marketplace
 - **THEN** the house's issue is no market in reach
 
-#### Scenario: A house off every hub's road network reports no market in reach
-- **WHEN** a house's road and every hub's road are not connected
+#### Scenario: A road one tile short of the town center is named
+- **WHEN** the road beside a house ends one tile short of the town center
+- **THEN** the house's issue is no road to a market, and the inspector reads "Its road doesn't reach the town center: connect them"
+
+#### Scenario: The connected house has no issue
+- **WHEN** that road is extended to the town center
+- **THEN** the house has no issue
+
+#### Scenario: A house connected too far away reports no market in reach
+- **WHEN** a house's road reaches the town center over 32 road tiles, and the player has no marketplace
+- **THEN** the house's issue is no market in reach
+
+#### Scenario: A house on a separate road network is told about its road
+- **WHEN** a house's road and the town center's road are two networks
+- **THEN** the house's issue is no road to a market
+
+#### Scenario: One of the house's roads reaching a hub counts
+- **WHEN** one road beside a house is a dead end and another reaches the town center too far away
 - **THEN** the house's issue is no market in reach
 
 #### Scenario: A house without a road reports only no road

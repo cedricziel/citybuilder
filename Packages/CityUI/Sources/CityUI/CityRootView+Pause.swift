@@ -25,12 +25,12 @@ extension CityRootView {
         }
     }
 
-    /// The menu buttons in one row at the top right. An iPad shows as many as
-    /// fit the width it is offered, then More with the rest.
+    /// The menu buttons in one row at the top right. An iPad and a Mac show as
+    /// many as fit the width they are offered, then More with the rest.
     @ViewBuilder
     func menuButtons(layout: HUDLayout) -> some View {
         let menus = hudMenus
-        if layout.idiom == .pad {
+        if layout.idiom == .pad || layout.idiom == .mac {
             ViewThatFits(in: .horizontal) {
                 ForEach((0 ... menus.count).reversed(), id: \.self) { count in
                     menuRow(menus, showing: count, layout: layout)
@@ -41,7 +41,7 @@ extension CityRootView {
         }
     }
 
-    private func menuRow(_ menus: [HUDMenu], showing count: Int, layout: HUDLayout) -> some View {
+    func menuRow(_ menus: [HUDMenu], showing count: Int, layout: HUDLayout) -> some View {
         HStack(spacing: 6) {
             #if os(tvOS)
             TVZoomButtons(session: session)
@@ -52,7 +52,23 @@ extension CityRootView {
                 moreMenu(Array(menus.dropFirst(count)))
             }
         }
+        #if !os(tvOS)
+        .background {
+            if menus.dropFirst(count).contains(.minimap) { foldedMinimapKey }
+        }
+        #endif
     }
+
+    #if !os(tvOS)
+    /// A shortcut belongs to a button, which the minimap's folded entry has not.
+    private var foldedMinimapKey: some View {
+        Button { showsMinimap.toggle() } label: { EmptyView() }
+            .hotkey(KeyEquivalent(MinimapLayout.hotkey))
+            .frame(width: 0, height: 0)
+            .opacity(0)
+            .accessibilityHidden(true)
+    }
+    #endif
 
     /// The iPhone's menus: More in portrait; in landscape the buttons that fit
     /// beside the top row, then More with the rest.
@@ -125,6 +141,8 @@ extension CityRootView {
                 .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
+        // Squeezed, the menu drops its face and leaves the symbol bare.
+        .fixedSize()
         .accessibilityLabel(Self.moreLabel(offerWaits: offerWaits))
         // The dot and the label stand in for the folded orders button.
         .overlay(alignment: .topTrailing) {

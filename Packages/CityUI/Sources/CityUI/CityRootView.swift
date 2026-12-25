@@ -60,24 +60,22 @@ public struct CityRootView: View {
             GeometryReader { proxy in
                 let layout = HUDMetrics.layout(for: proxy.size)
                 let insets = proxy.safeAreaInsets
-                hudLayer(layout: layout, hudWidth: proxy.size.width - layout.margin * 2, worldViewSize: CGSize(
+                let hudInsets = proxy.hudInsets(for: layout)
+                let screen = CGSize(
                     width: proxy.size.width + insets.leading + insets.trailing,
                     height: proxy.size.height + insets.top + insets.bottom
-                ), insets: insets)
+                )
+                hudLayer(layout: layout, hudWidth: proxy.size.width - layout.margin * 2, worldViewSize: screen, insets: hudInsets)
                     .padding(layout.margin)
+                    .padding(.top, hudInsets.top - insets.top)
                     .onChange(of: layout, initial: true) {
-                        session.ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
-                        session.showsPhonePanels = layout.isPhone
+                        session.adopt(layout)
                         session.showsUndoPill = layout.idiom.isTouch
                     }
                     .ordersSheet(
                         session: session,
                         presentation: OrderBoardLayout.presentation(
-                            in: CGSize(
-                                width: proxy.size.width + insets.leading + insets.trailing,
-                                height: proxy.size.height + insets.top + insets.bottom
-                            ),
-                            insets: insets, layout: layout, showsMinimap: showsCornerMinimap,
+                            in: screen, insets: hudInsets, layout: layout, showsMinimap: showsCornerMinimap,
                             showsFirstSteps: session.guideCard != nil
                         )
                     )
@@ -111,6 +109,8 @@ public struct CityRootView: View {
                     .settingsSheet(isPresented: settingsBinding(whilePaused: true), content: settingsContent)
             }
         )
+        // Outside the sheets, so that they inherit it.
+        .environment(\.hudSheetIdiom, session.panelIdiom)
     }
 
     var isAnySheetPresented: Bool {

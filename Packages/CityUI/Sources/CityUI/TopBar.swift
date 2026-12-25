@@ -10,10 +10,9 @@ struct UnfoldedTopBar<Pill: View, Menus: View>: View {
 
     var body: some View {
         if idiom == .pad || idiom == .mac {
-            WideTopBar {
+            WideTopBar(shrinksPillFirst: idiom == .mac) {
                 pill
-                // The Mac's menus do not fold, so an offered width would squeeze their words.
-                menus.fixedSize(horizontal: idiom == .mac, vertical: false)
+                menus
             }
         } else {
             HStack(alignment: .top, spacing: 8) {
@@ -27,19 +26,26 @@ struct UnfoldedTopBar<Pill: View, Menus: View>: View {
 
 /// An iPad or a Mac window has no room for equal halves beside the pill, which
 /// would squeeze the orders entry's word. The pill stays centred while it fits,
-/// then moves left. An iPad's menus fold into More to leave it whole; the Mac's
-/// keep their natural width. After that the pill shrinks, and where even the
-/// smallest pill does not fit beside the menus, they take a second row.
+/// then moves left. An iPad's menus fold into More to leave it whole, then the
+/// pill shrinks. A Mac's pill shrinks first, and its menus fold where it would
+/// have to leave out the island's name. The name goes where More leaves no room
+/// for it, and where even the smallest pill does not fit beside More, the menus
+/// take a second row.
 struct WideTopBar: Layout {
     static let spacing: CGFloat = 8
 
+    var shrinksPillFirst = false
+
     /// `pill` and `menus` are the sizes the two take when offered a width. The
-    /// menus are offered what the whole pill leaves.
+    /// menus are offered what the whole pill leaves, or on a Mac what the pill
+    /// leaves that has given up all but a few letters of the island's name.
     static func frames(
-        width: CGFloat, pill: (CGFloat?) -> CGSize, menus menuSize: (CGFloat) -> CGSize
+        width: CGFloat, shrinksPillFirst: Bool = false,
+        pill: (CGFloat?) -> CGSize, menus menuSize: (CGFloat) -> CGSize
     ) -> (pill: CGRect, menus: CGRect) {
         let ideal = pill(nil)
-        let menus = menuSize(max(width - ideal.width - spacing, 0))
+        let kept = shrinksPillFirst ? min(ideal.width, pill(0).width + StatusPillView.islandNameFloor) : ideal.width
+        let menus = menuSize(max(width - kept - spacing, 0))
         let beside = width - menus.width - spacing
         let fitsBeside = pill(0).width <= beside
         let room = fitsBeside ? beside : width
@@ -54,7 +60,7 @@ struct WideTopBar: Layout {
 
     private func frames(width: CGFloat?, subviews: Subviews) -> (pill: CGRect, menus: CGRect) {
         let width = width ?? subviews[0].sizeThatFits(.unspecified).width + Self.spacing + subviews[1].sizeThatFits(.unspecified).width
-        return Self.frames(width: width) {
+        return Self.frames(width: width, shrinksPillFirst: shrinksPillFirst) {
             subviews[0].sizeThatFits(ProposedViewSize(width: $0, height: nil))
         } menus: {
             subviews[1].sizeThatFits(ProposedViewSize(width: $0, height: nil))
@@ -94,10 +100,11 @@ struct LegibleOrHidden<Content: View>: View {
 
         func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
             let size = subviews[0].sizeThatFits(proposal)
-            guard let offered = proposal.width,
-                  offered < min(minimumWidth, subviews[0].sizeThatFits(.unspecified).width)
-            else { return size }
-            return CGSize(width: 0, height: size.height)
+            guard let offered = proposal.width else { return size }
+            let legible = min(minimumWidth, subviews[0].sizeThatFits(.unspecified).width)
+            guard offered >= legible else { return CGSize(width: 0, height: size.height) }
+            // Truncated text is narrower than it was offered. A row that then offers only that much would drop it.
+            return CGSize(width: max(size.width, legible), height: size.height)
         }
 
         func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {

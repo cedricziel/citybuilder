@@ -332,7 +332,7 @@ extension World {
     func roadPath(from start: TileCoordinate, to goal: TileCoordinate) -> [TileCoordinate]? {
         let islands = tileToIslandMap()
         guard islands[start] == islands[goal] else { return nil }
-        return PathFinder.path(from: start, to: goal, in: roadGraph)
+        return roadGraph.shortestPath(from: start, to: goal)
     }
 
     /// True when a road path joins a road next to `anchor`'s footprint

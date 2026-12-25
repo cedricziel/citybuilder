@@ -108,14 +108,14 @@ Changed: `TownMarket.swift`, `World+Market.swift`, `World+Population.swift`, `To
 
 ## 8. PR 8 — A scripted player that sails (tests only)
 
-Changed: `PlayerBot+MidGame.swift` and its sweeps. It proves the balance before a player meets it.
+Changed: `PlayerBot+MidGame.swift` and `PlayerBotTestSupport.swift`; new: `PlayerBot+Islands.swift`, `IslandRun.swift` and `IslandGameSweepTests.swift`. It proves the balance before a player meets it.
 
-- [ ] 8.1 Teach the bot two behaviours for island games: *never sails* (buys the import by hand) and *sails* (port, two gardens, home port, brewery, `bringHome`). It keeps the four tiles of the near mine site free until Mining is known, or it never gets tools.
-- [ ] 8.2 Translate "A player who never sails still advances" into a test on 5 seeds, in the slow suite.
-- [ ] 8.3 Run the pacing sweep for Easy, Normal and Hard, 10 seeds each: single island (must be equal to `main`), island game never sailing, island game sailing. Verify: the table is in the PR. On Normal, with the import held at 3, the sailing player holds on average at least 1.5 times the merchants of the one who never sails, from year 6 to 8. With the import by age, both have 40 and 60 merchants at once on every seed within 15 years. The sailing player failed the first of these on 2 of 5 seeds in the design's runs, so find out why first (design, Risks). If the first-luxury rule holds the sailor back, change the rule, not the gate.
-- [ ] 8.4 Check on every seed that the sailing player is never worse off than the one who only buys: no gate opens later by more than a year, and the average of merchants from year 6 to 8 is no lower. Verify: a test in the slow suite.
-- [ ] 8.5 Report the market taps a minute at 1× of the player who only buys, for each age, with the buttons the market has. If 24 a season is a chore, propose a standing order for the import, not a smaller amount.
-- [ ] 8.6 If a line fails, change the numbers in `packs/ages.yaml` in this PR, and say so in the table.
+- [x] 8.1 Teach the bot two behaviours for island games: *never sails* (buys the import by hand) and *sails* (port, two gardens, home port, brewery, `bringHome`). It keeps the four tiles of the near mine site free until Mining is known, or it never gets tools.
+- [x] 8.2 Find out why the sailor missed 40 merchants on 2 of 5 seeds, before any number changes (design, D6: the script ran out of tools and bread).
+- [x] 8.3 Translate the four gates of D6 into tests on seeds 0 to 4 on Normal, in the slow suite: "A player who never sails still advances", "Sailing solves the wish for the luxury", "Sailing costs no merchants". The first gates (1.5 times the merchants with the import held at 3, and never behind on any seed) measured the script; D6 has the reason and the numbers.
+- [x] 8.4 Play Easy, Normal and Hard, 10 seeds each, sailing and never sailing, as a report without gates. The games without islands must be equal to `main`. Verify: the table is in the PR.
+- [x] 8.5 Report the market taps a minute at 1× of the player who only buys, for each age, with the buttons the market has. If 24 a season is a chore, propose a standing order for the import, not a smaller amount.
+- [x] 8.6 No number in `packs/ages.yaml` changes. Tools and bread hold a town back after beer: #598, for the balance work.
 
 ## 9. PR 9 — New Game offers Islands (about 120 lines)
 

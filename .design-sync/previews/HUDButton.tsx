@@ -8,6 +8,15 @@ export const MenuButtons = () => (
   </WorldBackdrop>
 );
 
+// A 900 point Mac window in a chapter: what does not fit beside the status pill is in More.
+export const NarrowMacWindow = () => (
+  <WorldBackdrop width={400} height={80} zoom={2}>
+    <div style={{ padding: 16, display: "flex", justifyContent: "flex-end" }}>
+      <HUDMenuButtons standings routes settings={false} places={5} />
+    </div>
+  </WorldBackdrop>
+);
+
 export const Cluster = () => (
   <WorldBackdrop width={200} height={120} zoom={2}>
     <div style={{ padding: 16, display: "flex", justifyContent: "flex-end" }}>

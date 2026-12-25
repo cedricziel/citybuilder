@@ -18,13 +18,14 @@ struct InspectorCalloutView<Actions: View>: View {
     /// The scroll view's current height; the rest of `size` is the
     /// header, footer, spacing and padding.
     @State private var scrollHeight: CGFloat = 0
+    @State private var hold: CalloutHold?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         // The safe area is read before it is ignored: inside, the insets
         // read zero, and on Apple TV the callout then ran under the top bar.
         GeometryReader { safe in
-            fullScreen(insets: safe.safeAreaInsets)
+            fullScreen(insets: safe.hudInsets(for: layout))
         }
     }
 
@@ -51,20 +52,38 @@ struct InspectorCalloutView<Actions: View>: View {
                 },
                 calloutWidth: width(holding: port)
             )
-            let placed = InspectorCalloutLayout.place(
-                anchor: anchor,
-                buildingHalfSize: half,
-                calloutSize: size,
-                bounds: bounds,
-                placement: layout.placement,
-                avoiding: neighbourRects(viewSize: proxy.size)
-            )
+            let neighbours = neighbourRects(viewSize: proxy.size)
+            let roomAbove = InspectorCalloutLayout.roomAbove(viewModel)
+            let fresh = { (size: CGSize) in
+                InspectorCalloutLayout.place(
+                    anchor: anchor,
+                    buildingHalfSize: half,
+                    calloutSize: size,
+                    bounds: bounds,
+                    placement: layout.placement,
+                    avoiding: neighbours,
+                    roomAbove: roomAbove
+                )
+            }
+            let key = CalloutHold.Key(tile: tile, anchor: anchor, canvas: proxy.size, isExpanded: isExpanded)
+            let settling = CalloutHold.Settling(key: key, size: size)
+            let lines = viewModel.bullets
+            let placed = hold.flatMap { $0.key == key ? $0.placement(size: size, bounds: bounds) : nil } ?? fresh(size)
             card(maxHeight: bounds.height, port: port)
                 .swapsContentAtOnce(on: tile)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("inspector.callout")
+                .anchorPreference(key: CalloutCardFrame.self, value: .bounds) { $0 }
                 .background(alignment: .topLeading) { pointer(side: placed.side, anchor: anchor, origin: placed.origin) }
                 .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+                .onChange(of: settling, initial: true) {
+                    // Lines that came or went since the card settled leave its buttons where they are.
+                    guard hold?.key != key || hold?.lines == lines else { return }
+                    let settled = fresh(size)
+                    hold = CalloutHold(
+                        key: key, lines: lines, side: settled.side, x: settled.origin.x, bottom: settled.origin.y + size.height
+                    )
+                }
                 .offset(x: placed.origin.x, y: placed.origin.y)
         }
         .ignoresSafeArea()
@@ -228,26 +247,45 @@ struct InspectorCalloutView<Actions: View>: View {
     /// Details or Less, the actions, and Demolish. A paid demolish such as
     /// "Clear ruins — $15" is too long to share the row on an iPad, so it
     /// moves to a row of its own rather than wrap.
+    /// Their touch areas grow downwards, past the card's edge, clear of the buttons among the
+    /// details. In two rows, Actions is above Demolish and grows upwards.
+    /// A Demolish that goes at once (roads, ruins, fires) stays inside the card instead, where a
+    /// near miss can't reach it. It grows upwards, over text: those have no buttons of their own.
     private var footer: some View {
-        ViewThatFits(in: .horizontal) {
+        let spacing = InspectorCalloutLayout.spacing
+        let inset = InspectorCalloutLayout.padding.height
+        let asks = session.demolishConfirmation(at: tile) != nil
+        let down = CalloutTouchReach(grows: .bottom, nearGap: spacing)
+        let oneRow = asks ? down : CalloutTouchReach(grows: .top, nearGap: inset)
+        let ownRow = asks
+            ? CalloutTouchReach(grows: .bottom, nearGap: spacing / 2)
+            : CalloutTouchReach(grows: .top, nearGap: inset, limit: spacing)
+        let aboveDemolish = CalloutTouchReach(grows: .top, nearGap: asks ? spacing / 2 : 0)
+        return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                footerToggleAndActions
+                toggleButton
+                Spacer(minLength: 0)
+                actions()
                 demolishButton
+                    .buttonStyle(CalloutFooterButtonStyle(reach: oneRow))
             }
-            VStack(alignment: .trailing, spacing: InspectorCalloutLayout.spacing) {
-                HStack(spacing: 8) { footerToggleAndActions }
+            VStack(alignment: .trailing, spacing: spacing) {
+                HStack(spacing: 8) {
+                    toggleButton
+                    Spacer(minLength: 0)
+                    actions()
+                        .buttonStyle(CalloutFooterButtonStyle(reach: aboveDemolish))
+                }
                 demolishButton
+                    .buttonStyle(CalloutFooterButtonStyle(reach: ownRow))
             }
         }
         .font(.caption.weight(.semibold))
-        .buttonStyle(CalloutButtonStyle())
+        .buttonStyle(CalloutFooterButtonStyle(reach: down))
     }
 
-    @ViewBuilder
-    private var footerToggleAndActions: some View {
+    private var toggleButton: some View {
         Button(isExpanded ? GameText.string("inspector.less") : GameText.string("inspector.details")) { isExpanded.toggle() }
-        Spacer(minLength: 0)
-        actions()
     }
 
     @ViewBuilder
