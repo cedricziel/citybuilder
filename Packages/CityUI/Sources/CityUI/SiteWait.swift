@@ -36,8 +36,7 @@ public struct SiteWait: Equatable, Sendable {
         // The island's town center, where its market sells the good.
         func seller() -> EntityID? {
             guard world.marketQuotes.contains(where: { $0.good == first && $0.buyLimit > 0 }) else { return nil }
-            let center = home.flatMap { world.townCenter(onIsland: $0, tileToIsland: map) }
-            return center.flatMap { world.hasMarket(at: $0.id) ? $0.id : nil }
+            return home.flatMap { world.marketCenter(onIsland: $0, tileToIsland: map)?.id }
         }
         let producers = home.map { world.producers(of: first, onIsland: $0, tileToIsland: map) } ?? []
         if let oldest = producers.first {

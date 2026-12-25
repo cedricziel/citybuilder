@@ -49,6 +49,11 @@ public extension World {
         marketTownCenter(id) != nil
     }
 
+    /// The island's town center, where its market sells; nil while it has no market.
+    func marketCenter(onIsland island: IslandID, tileToIsland: [TileCoordinate: IslandID]) -> Building? {
+        townCenter(onIsland: island, tileToIsland: tileToIsland).flatMap { hasMarket(at: $0.id) ? $0 : nil }
+    }
+
     /// The reach of the market at `townCenter`; nil unless it is an
     /// operational player town center.
     func marketReach(at townCenter: EntityID) -> MarketReach? {

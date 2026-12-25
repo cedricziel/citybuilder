@@ -14,6 +14,14 @@ public struct LuxurySupply: Equatable, Sendable {
         case tooLittle(from: IslandID)
         /// The crop grows on no island of the player's.
         case nowhere
+
+        /// The island the supply names to fetch the crop from.
+        public var island: IslandID? {
+            switch self {
+            case let .grows(on: island), let .waits(_, on: island), let .tooLittle(from: island): island
+            case .onTheWay, .nowhere: nil
+            }
+        }
     }
 
     /// The season the market sells more in; nil while it has some left.
@@ -26,8 +34,12 @@ public extension World {
     /// lacks nothing, or more. Looks at every road and hub, so ask when a
     /// player reads the answer, not every tick.
     func luxuryShortage(of house: EntityID) -> LuxurySupply? {
-        guard let building = buildings[house], building.kind == .house, building.owner == .player, building.state == .operational,
-              let pop = populations[house], let hub = hubService().hubOf[house]?.hub, !hubHolds(culture.luxury, hub),
+        guard isIslandGame, let building = buildings[house], building.kind == .house, building.owner == .player,
+              building.state == .operational, let pop = populations[house], pop.tier >= .citizens, let hub = hubService().hubOf[house]?.hub,
+              !hubHolds(
+                  culture.luxury,
+                  hub
+              ),
               lacksOnlyLuxury(pop, building: building, hub: hub)
         else { return nil }
         return luxurySupply
