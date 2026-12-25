@@ -156,6 +156,8 @@ extension World {
     /// / Market porters supply houses.
     mutating func runPorterSystem(service: HubService, events: inout [WorldEvent]) {
         advancePorters(events: &events)
+        // Before the next porters take what returning ones brought back.
+        serveWaitingSites(events: &events)
         var inbound = porterInbound()
         var out: [EntityID: Int] = [:]
         for porter in porters {
