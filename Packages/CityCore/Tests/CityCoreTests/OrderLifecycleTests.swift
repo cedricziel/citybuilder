@@ -53,7 +53,7 @@ func scenarioAbandoningAnAcceptedOrderCostsFavour() {
     #expect(fixture.world.economy.balance == balance)
     #expect(events.contains(.orderFailed(order: id)))
     // Given up, not missed.
-    #expect(fixture.world.order(id)?.missedTick == nil)
+    #expect(fixture.world.order(id)?.wasMissed == false)
 }
 
 @Test("scenario: commands on closed orders do nothing")
@@ -137,7 +137,8 @@ func scenarioAMissedDeadlineCostsFavour() {
     #expect(fixture.world.orders.favour.crown == -2)
     #expect(fixture.world.orders.failedCount == 1)
     #expect(events.filter { $0 == .orderFailed(order: id) }.count == 1)
-    #expect(fixture.world.order(id)?.missedTick == deadline + 1)
+    #expect(fixture.world.order(id)?.closedTick == deadline + 1)
+    #expect(fixture.world.order(id)?.wasMissed == true)
     #expect(fixture.stock(.planks, in: fixture.warehouse) == 10)
     // Upkeep may have been paid, but nothing was taken for the order.
     #expect(fixture.world.economy.balance <= balance)

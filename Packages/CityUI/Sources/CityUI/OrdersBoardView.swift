@@ -12,9 +12,19 @@ struct OrderCardView: View {
         card.closedNote != nil
     }
 
+    /// A closed card's icon and dot.
+    private var markOpacity: Double {
+        isClosed ? 0.45 : 1
+    }
+
+    /// A closed card's order, still 3:1 or better on the board: the player has to read which it was.
+    private var textOpacity: Double {
+        isClosed ? 0.8 : 1
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            summary.opacity(isClosed ? 0.45 : 1)
+            summary
             // The note stands over the hidden status and buttons: the card keeps its height,
             // and no card below it moves.
             ZStack(alignment: .topLeading) {
@@ -54,11 +64,14 @@ struct OrderCardView: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
-                if card.isFestival {
-                    Image(systemName: "party.popper.fill").font(.caption).foregroundStyle(.orange)
-                } else {
-                    Circle().fill(Color(hex: card.issuerColourHex)).frame(width: 10, height: 10)
+                Group {
+                    if card.isFestival {
+                        Image(systemName: "party.popper.fill").font(.caption).foregroundStyle(.orange)
+                    } else {
+                        Circle().fill(Color(hex: card.issuerColourHex)).frame(width: 10, height: 10)
+                    }
                 }
+                .opacity(markOpacity)
                 Text(card.issuerName).font(.caption).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Text(card.deadline).font(.caption).foregroundStyle(.secondary)
@@ -68,15 +81,20 @@ struct OrderCardView: View {
                     .resizable()
                     .interpolation(GoodIconLoader.interpolation)
                     .frame(width: 32, height: 32)
+                    .opacity(markOpacity)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.title).font(.headline)
                     Text(verbatim: "\(card.quantity) \(GameText.inSentence(card.goodName))")
                         .font(.system(.subheadline, design: .monospaced))
                 }
+                .opacity(textOpacity)
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(card.reward).font(.system(.headline, design: .monospaced))
+                    Text(card.reward).font(.system(.headline, design: .monospaced)).opacity(textOpacity)
+                    // Its space stays, so the card keeps its height.
                     Text(card.favour).font(.caption2).foregroundStyle(.secondary)
+                        .opacity(card.showsFavour ? 1 : 0)
+                        .accessibilityHidden(!card.showsFavour)
                 }
             }
             if card.isAccepted {

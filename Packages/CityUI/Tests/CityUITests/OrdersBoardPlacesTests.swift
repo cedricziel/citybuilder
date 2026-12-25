@@ -104,13 +104,37 @@ func aGivenUpAndAFilledOrderSaySo() {
     #expect(cards(session).allSatisfy { !$0.canSend && !$0.canAbandon && !$0.canAccept })
 }
 
+@MainActor
+@Test("no card moves when the world drops closed orders from its history")
+func noCardMovesWhenTheHistoryIsTrimmed() {
+    let ids = (1 ... OrderRules.closedOrdersKept + 3).map { OrderID($0) }
+    let session = openBoard(ids.map { order($0, deadline: UInt64($0) * 100 + 5000) })
+    for id in ids {
+        session.declineOrder(id)
+        session.step()
+    }
+    #expect(session.world.orders.orders.count == OrderRules.closedOrdersKept)
+    #expect(cards(session).map(\.id) == ids)
+    #expect(cards(session).allSatisfy { $0.closedNote == "Declined" })
+}
+
+@MainActor
+@Test("a missed or given-up order shows no favour to win, and a filled one does")
+func onlyAFilledOrderKeepsItsFavour() {
+    let session = openBoard([order(1, state: .accepted, deadline: 900), order(2, state: .accepted, deadline: 1200)])
+    #expect(cards(session).map(\.showsFavour) == [true, true])
+    session.world.orders.orders[0].state = .failed
+    session.world.orders.orders[1].state = .fulfilled
+    #expect(cards(session).map(\.showsFavour) == [false, true])
+}
+
 // MARK: - A missed order
 
 @MainActor
 @Test("a missed order stays on the board for one season")
 func aMissedOrderStaysForASeason() {
-    var missed = order(1, state: .failed)
-    missed.missedTick = season
+    var missed = order(1, state: .failed, deadline: season - 1)
+    missed.closedTick = season
     let session = boardSession([order(2), missed]) { $0.tickCount = 2 * season - 1 }
     #expect(cards(session).map(\.id) == [1, 2])
     #expect(cards(session).first?.closedNote == "Missed. Favour −2.")

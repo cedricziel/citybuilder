@@ -83,8 +83,8 @@ public struct Order: Codable, Hashable, Sendable, Identifiable {
     public internal(set) var state: OrderState
     /// Units that have reached the issuer.
     public internal(set) var delivered: Int
-    /// The tick the deadline was missed; nil for an order given up.
-    public internal(set) var missedTick: UInt64?
+    /// The tick it stopped being open; nil while it is, and on orders closed before this was recorded.
+    public internal(set) var closedTick: UInt64?
 
     init(
         id: OrderID, template: OrderTemplate, issuer: OrderIssuer, good: Good, quantity: Int, reward: Int64,
@@ -104,6 +104,11 @@ public struct Order: Codable, Hashable, Sendable, Identifiable {
         self.deadlineTick = deadlineTick
         self.state = state
         self.delivered = delivered
+    }
+
+    /// Failed by the deadline passing, not by being given up.
+    public var wasMissed: Bool {
+        state == .failed && closedTick.map { $0 > deadlineTick } == true
     }
 
     public var remaining: Int {

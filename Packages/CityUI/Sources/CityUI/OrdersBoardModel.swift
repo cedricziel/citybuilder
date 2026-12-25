@@ -31,6 +31,8 @@ public struct OrdersBoardModel: Equatable {
         public let canAccept: Bool
         public let canSend: Bool
         public let canAbandon: Bool
+        /// False on a missed or given-up card, whose note takes favour away.
+        public let showsFavour: Bool
         /// Why the order is over, on a card that only holds its place; nil while it is open.
         public let closedNote: String?
     }
@@ -59,7 +61,7 @@ public struct OrdersBoardModel: Equatable {
         acceptedCount = world.acceptedOrderCount
         let locked = isLocked
         let accepted = acceptedCount
-        cards = (places?.orders(in: world) ?? Self.freshOrders(in: world))
+        cards = (places?.following(world) ?? Self.freshOrders(in: world))
             .map { Self.card($0, in: world, locked: locked, accepted: accepted, locale: locale) }
         favour = Self.favourRows(in: world)
     }
@@ -71,7 +73,7 @@ public struct OrdersBoardModel: Equatable {
     /// A newly opened board: the orders missed in the last season, then the open ones.
     static func freshOrders(in world: World) -> [Order] {
         let missed = world.orders.orders.filter { order in
-            order.missedTick.map { world.tickCount < $0 + CalendarState.ticksPerSeason } ?? false
+            order.wasMissed && world.tickCount < (order.closedTick ?? 0) + CalendarState.ticksPerSeason
         }
         return missed + world.boardOrders
     }
@@ -144,6 +146,7 @@ public struct OrdersBoardModel: Equatable {
             canAccept: !locked && order.state == .offered && (isFestival || accepted < OrderRules.maxAccepted),
             canSend: !locked && isOpen && canSend,
             canAbandon: !locked && order.state == .accepted && order.delivered == 0 && inTransit == 0,
+            showsFavour: order.state != .failed,
             closedNote: closedNote(of: order)
         )
     }
@@ -156,7 +159,7 @@ public struct OrdersBoardModel: Equatable {
         case .fulfilled: GameText.string("orders.closed.filled")
         case .failed:
             // The town's festival orders cost no favour.
-            switch (order.missedTick != nil, order.favourLoss > 0) {
+            switch (order.wasMissed, order.favourLoss > 0) {
             case (true, true): GameText.string("orders.closed.missed", order.favourLoss)
             case (true, false): GameText.string("orders.closed.missedTown")
             case (false, true): GameText.string("orders.closed.abandoned", order.favourLoss)
@@ -190,22 +193,29 @@ public struct OrdersBoardModel: Equatable {
     }
 }
 
-/// Where the open board's cards stand: none moves while it is open, so a tap can't land on another
-/// order. Spec: `platform-shells` / Order board.
+/// Where the open board's cards stand: none moves or goes while it is open, so a tap can't land on
+/// another order. Spec: `platform-shells` / Cards keep their places.
 struct BoardPlaces: Equatable {
-    /// The cards the board opened with, top to bottom.
-    let ids: [OrderID]
-    /// Orders from this number on were issued since, and stand below.
-    let firstNewID: OrderID
+    /// The cards' orders, top to bottom, each as last seen: the world keeps only so many closed ones.
+    private var orders: [Order]
+    /// The number of the next order to be issued, which will stand below these.
+    private var nextID: OrderID
 
     init(world: World) {
-        ids = OrdersBoardModel.freshOrders(in: world).map(\.id)
-        firstNewID = world.orders.nextOrderRaw
+        orders = OrdersBoardModel.freshOrders(in: world)
+        nextID = world.orders.nextOrderRaw
     }
 
-    func orders(in world: World) -> [Order] {
-        ids.compactMap { world.order($0) }
-            + world.orders.orders.filter { $0.id >= firstNewID }.sorted { $0.id < $1.id }
+    /// Takes in what has happened to the orders since it last did.
+    mutating func follow(_ world: World) {
+        orders = following(world)
+        nextID = world.orders.nextOrderRaw
+    }
+
+    /// The cards as they stand in `world`.
+    func following(_ world: World) -> [Order] {
+        orders.map { world.order($0.id) ?? $0 }
+            + world.orders.orders.filter { $0.id >= nextID }.sorted { $0.id < $1.id }
     }
 }
 

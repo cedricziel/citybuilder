@@ -33,6 +33,7 @@ public extension GameSession {
         }
         guard ticked else { return }
         noteHomeRouteOrder()
+        boardPlaces?.follow(world)
         noteSailingEvents(in: events)
         refreshSailingCard()
         refreshFirstSteps()
