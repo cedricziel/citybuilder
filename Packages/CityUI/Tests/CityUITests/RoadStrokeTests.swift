@@ -9,7 +9,9 @@ import Testing
 @MainActor
 private final class Refusals: HapticPlaying {
     var count = 0
-    var isQuiet: Bool { count < 1 }
+    var isQuiet: Bool {
+        count < 1
+    }
 
     func play(_ feedback: HapticFeedback) {
         if feedback == .refused { count += 1 }
