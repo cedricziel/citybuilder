@@ -149,13 +149,16 @@ extension World {
 
     /// What `houses` eat of each good per interval, in `Good` order, counting
     /// the needs their next tier adds too: a house advances only while its
-    /// hub holds those, so the hub keeps them before anyone eats them.
+    /// hub holds those, so the hub keeps them before anyone eats them. A
+    /// luxury the house already keeps is no such need: the hub's is free for
+    /// the next market. Spec: `population-and-needs` / Citizens keep one of their luxury.
     private func consumption(of houses: [EntityID]) -> [(Good, Int)] {
         var eaten: [Good: Int] = [:]
         for house in houses {
-            guard let pop = populations[house] else { continue }
+            guard let pop = populations[house], let owner = buildings[house]?.owner else { continue }
             let needs = pop.tier.needs(in: culture) + (pop.tier.next?.needs(in: culture) ?? [])
-            for good in Set(needs) {
+            let hasLuxury = keepsLuxury(pop, owner: owner)
+            for good in Set(needs) where !(hasLuxury && good == culture.luxury) {
                 eaten[good, default: 0] += pop.nextConsumption(of: good)
             }
         }
