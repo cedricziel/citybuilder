@@ -69,12 +69,13 @@ public enum GoodIconLoader {
         origin(for: good, resolveURL: mainBundleResolver)
     }
 
+    @MainActor
     public static func image(for good: Good) -> Image {
         let atlas = SKTextureAtlas(named: atlasName)
         guard origin(for: good, atlas: atlas) != .fallback else {
             return image(for: good, resolveURL: mainBundleResolver)
         }
-        let cgImage = atlas.textureNamed(textureName(for: good)).cgImage()
+        let cgImage = readBack(atlas.textureNamed(textureName(for: good)))
         return Image(decorative: cgImage, scale: 1).interpolation(interpolation)
     }
 

@@ -1,4 +1,4 @@
-.PHONY: help l10n-check test-town audio audio-check music music-check generate build gamedata gamedata-check test test-coverage test-scenarios test-citycore-framework-free test-cli-no-audio test-audio-manifest lint format hooks clean sprites-venv sprites-test sprites sprites-verify sprites-content sprites-art-verify sprites-svg-verify sprites-check app-icon
+.PHONY: sprite-data help l10n-check test-town audio audio-check music music-check generate build gamedata gamedata-check test test-coverage test-scenarios test-citycore-framework-free test-cli-no-audio test-audio-manifest lint format hooks clean sprites-venv sprites-test sprites sprites-verify sprites-content sprites-art-verify sprites-svg-verify sprites-check app-icon
 
 WORKSPACE := Citybuilder.xcworkspace
 PROJECT := Citybuilder.xcodeproj
@@ -146,6 +146,11 @@ sprites:
 	$(ISOKIT) render --catalog $(CATALOG) --out $(ART_DIR)/raw
 	cd $(SPRITES_PIPELINE_DIR) && ../$(SPRITES_PY) -m art.svg_sprites --catalog $(CATALOG) --out $(ART_DIR)/raw
 	cd $(SPRITES_PIPELINE_DIR) && ../$(SPRITES_PY) -m art.finalize $(ART_DIR)/raw $(CURDIR)/Resources
+	$(MAKE) sprite-data
+
+# What the renderer ships instead of reading textures back: roof lines and ground tiles, from the atlas.
+sprite-data:
+	UPDATE_SPRITE_DATA=1 $(SWIFT) test --package-path Packages/CityRender2D --filter 'roofLinesMatchTheSprites|groundTilesMatchTheSprites'
 
 # Re-render the migrated entries and compare each raw render with its committed (indexed)
 # atlas PNG within the design-D5 tolerance. GPU renders and quantization never match byte for
