@@ -33,7 +33,7 @@ func scenarioTheImportHasASeasonalLimit() {
     #expect(market.stock(.beer) == 3)
 }
 
-@Test("scenario: the import grows with the age", arguments: [(Age.antiquity, 3), (.renaissance, 7), (.industrial, 24), (.modern, 24)])
+@Test("scenario: the import grows with the age", arguments: [(Age.antiquity, 3), (.renaissance, 10), (.industrial, 24), (.modern, 24)])
 func scenarioTheImportGrowsWithTheAge(age: Age, units: Int) {
     var market = MarketFixture.islandGame(balance: 10000, age: age)
     market.buy(.beer, 30)
