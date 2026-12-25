@@ -4554,6 +4554,24 @@
         }
       }
     },
+    "good.bread.many" : {
+      "comment" : "More than one of this good, after a number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brote"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bread"
+          }
+        }
+      }
+    },
     "good.coffeeCherries.one" : {
       "comment" : "One of this good, after the number 1.",
       "extractionState" : "manual",
@@ -4712,6 +4730,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tea Leaf"
+          }
+        }
+      }
+    },
+    "good.tools.many" : {
+      "comment" : "More than one of this good, after a number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkzeuge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tools"
           }
         }
       }
@@ -12901,7 +12937,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lass ein Dorf der Antike auf 40 Einwohner wachsen und lagere 20 Brot."
+            "value" : "Lass ein Dorf der Antike auf 40 Einwohner wachsen und lagere 20 Brote."
           }
         },
         "en" : {
