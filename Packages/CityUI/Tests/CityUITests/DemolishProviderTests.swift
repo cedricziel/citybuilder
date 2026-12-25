@@ -13,7 +13,7 @@ func rendererIsToldWhenDemolishIsArmed() {
     let previous = registry.factory
     defer { registry.factory = previous }
     var demolishing: SnapshotRendererRegistry.DemolishingProvider?
-    registry.factory = { _, _, _, _, _, _, _, _, _, _, provider in
+    registry.factory = { _, _, _, _, _, _, _, _, _, _, provider, _ in
         demolishing = provider
         return AnyView(Color.clear)
     }

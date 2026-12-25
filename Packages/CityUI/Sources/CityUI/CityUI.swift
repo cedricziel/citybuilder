@@ -424,7 +424,9 @@ public final class GameSession {
             // The tool `handleTap` uses (Inspect once the game is over), and not while authoring a route.
             inspectingProvider: { [weak self] in self?.activeTool == .inspect && self?.routeAuthoring == nil },
             areaOfEffectProvider: { [weak self] in self?.areaOfEffect() },
-            routeOverlayProvider: { [weak self] in self?.routeOverlay() }
+            routeOverlayProvider: { [weak self] in self?.routeOverlay() },
+            // No gap view yet to ask for one.
+            roadGapProvider: { nil }
         )
     }
 }

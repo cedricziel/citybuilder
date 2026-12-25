@@ -16,13 +16,15 @@ struct SnapshotHostView: View {
     let inspectingProvider: @MainActor @Sendable () -> Bool
     let areaOfEffectProvider: @MainActor @Sendable () -> AreaOfEffect?
     let routeOverlayProvider: @MainActor @Sendable () -> RouteOverlay?
+    let roadGapProvider: @MainActor @Sendable () -> RoadGap?
     /// From the environment, set where the map takes its gestures.
     @Environment(\.demolishingProvider) private var demolishingProvider
     var body: some View {
         if let factory = SnapshotRendererRegistry.shared.factory {
             factory(
                 snapshotProvider, tapSink, dragSink, hoverSink, longPressSink, ghostProvider, selectionProvider,
-                inspectingProvider, areaOfEffectProvider, routeOverlayProvider, demolishingProvider
+                inspectingProvider, areaOfEffectProvider, routeOverlayProvider, demolishingProvider,
+                roadGapProvider
             )
         } else {
             Color.black.overlay(
@@ -64,6 +66,9 @@ public final class SnapshotRendererRegistry {
     /// The route the scene draws. Spec: `rendering-2_5d` / Route overlay
     /// from the session.
     public typealias RouteOverlayProvider = @MainActor @Sendable () -> RouteOverlay?
+    /// The road a building lacks, while its gap view is open. Spec:
+    /// `rendering-2_5d` / The missing road is drawn.
+    public typealias RoadGapProvider = @MainActor @Sendable () -> RoadGap?
 
     public typealias Factory = (
         @escaping SnapshotProvider,
@@ -76,7 +81,8 @@ public final class SnapshotRendererRegistry {
         @escaping InspectingProvider,
         @escaping AreaOfEffectProvider,
         @escaping RouteOverlayProvider,
-        @escaping DemolishingProvider
+        @escaping DemolishingProvider,
+        @escaping RoadGapProvider
     ) -> AnyView
 
     /// The registered renderer; nil until an app registers one, so tests

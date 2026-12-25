@@ -35,15 +35,15 @@ struct CitybuilderTVApp: App {
         self.audio = audio
         UISounds.sink = { [audio] sound in audio.playInterfaceSound(sound.rawValue) }
         SnapshotRendererRegistry.shared
-            .factory = { [audio] provider, tapSink, _, hoverSink, longPressSink, ghost, selection, inspect, area, route, demolish in
+            .factory = { [audio] provider, tapSink, _, hover, longPress, ghost, selection, inspect, area, route, demolish, gap in
                 AnyView(
                     IsoWorldView(
                         snapshotProvider: provider,
                         intentSink: { intent in
                             switch intent {
                             case let .tapTile(coord): tapSink(coord)
-                            case let .hoverTile(coord): hoverSink(coord)
-                            case let .longPressTile(coord): longPressSink(coord)
+                            case let .hoverTile(coord): hover(coord)
+                            case let .longPressTile(coord): longPress(coord)
                             case .touchDown, .dragTile, .dragEnded, .panCamera, .pinchZoom,
                                  .confirmPlacement, .cancelPlacement, .nudgePlacement: break
                             }
@@ -61,6 +61,7 @@ struct CitybuilderTVApp: App {
                                 IsoWorldScene.RouteOverlay(waypoints: $0.waypoints, redSegments: $0.redSegments, flash: $0.flash)
                             }
                         },
+                        roadGapProvider: gap,
                         cameraListener: { tile in audio.setListenerPosition(tile) },
                         showsStats: UITestSeed.showsStats(fromArguments: ProcessInfo.processInfo.arguments)
                     )
