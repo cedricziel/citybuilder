@@ -139,10 +139,24 @@ func scenarioTheColonyCanPayForItsPort() throws {
     #expect(portAnchors(on: colony).contains { world.canPlace(.port, at: $0) == .allowed })
 }
 
-@Test("scenario: seafaring is known", arguments: Age.allCases)
-func scenarioSeafaringIsKnown(age: Age) {
+@Test("scenario: the first load's technologies are known", arguments: Age.allCases)
+func scenarioTheFirstLoadsTechnologiesAreKnown(age: Age) {
     let island = World.newGame(layout: .archipelago, seed: 0, age: age, islandGame: true)
     let classic = World.newGame(layout: .archipelago, seed: 0, age: age)
-    #expect(island.research.isResearched(.seafaring))
-    #expect(Set(island.research.researched) == Set(classic.research.researched).union([.seafaring]))
+    #expect(Set(island.research.researched) == Set(classic.research.researched).union([.seafaring, .cultivation]))
+}
+
+@Test("scenario: the first load needs no library", arguments: Culture.allCases)
+func scenarioTheFirstLoadNeedsNoLibrary(culture: Culture) throws {
+    let world = World.newGame(layout: .archipelago, seed: 0, culture: culture, islandGame: true)
+    let chain = culture.luxuryChain
+    let colony = try colonyIsland(of: world)
+    let home = try homeIsland(of: world)
+    #expect(world.canPlace(chain.garden, at: try freeSite(for: chain.garden, on: colony, in: world)) == .allowed)
+    #expect(world.canPlace(chain.producer, at: try freeSite(for: chain.producer, on: home, in: world)) == .allowed)
+    #expect(portAnchors(on: colony).contains { world.canPlace(.port, at: $0) == .allowed })
+    #expect(world.freeShoreSite(for: .port, on: home.id) != nil)
+    for kind in [BuildingKind.port, .lumberjackHut, .sawmill] {
+        #expect(world.research.isAvailable(kind))
+    }
 }
