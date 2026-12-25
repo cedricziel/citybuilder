@@ -237,9 +237,7 @@ final class TVWalkthroughTests: XCTestCase {
         startGame()
         remote.press(.select)
         let house = app.buttons["House"].firstMatch
-        XCTAssertTrue(house.waitForExistence(timeout: 5), "the Town drawer should open")
-        // Let the drawer finish opening; a Back mid-animation can be lost.
-        Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(house.waitForExistence(timeout: Self.patience), "the Town drawer should open")
         snapshot("drawer-open")
         remote.press(.menu)
         let closed = waitUntilGone(house)
@@ -249,6 +247,17 @@ final class TVWalkthroughTests: XCTestCase {
         remote.press(.menu)
         waitForFocus(app.descendants(matching: .any)["tv.map"])
         XCTAssertFalse(app.buttons["pause.resume"].exists, "Back from the HUD returns to the map without pausing")
+    }
+
+    /// No query between the two presses, so Back arrives while the drawer is still sliding in.
+    func testBackWhileADrawerOpensStillClosesIt() {
+        startGame()
+        remote.press(.select)
+        remote.press(.menu)
+        XCTAssertTrue(waitUntilGone(app.buttons["House"].firstMatch), "a Back during the drawer's animation was lost")
+        snapshot("drawer-back-during-opening")
+        XCTAssertFalse(app.descendants(matching: .any)["tv.map"].hasFocus, "that Back only closes the drawer")
+        XCTAssertTrue(app.buttons["Town"].hasFocus, "focus stays on the drawer's button")
     }
 
     func testBackFromTheInspectorReturnsToTheMap() {

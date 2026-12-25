@@ -161,14 +161,25 @@ public final class HUDViewModel {
     /// The First steps capsule is expanded into its card, where it collapses.
     public private(set) var isFirstStepsExpanded = false
 
+    /// The player folded the guide, so a wide screen shows the capsule too.
+    public private(set) var isFirstStepsFolded = false
+
     /// The card and the stocks tray don't fit side by side on a phone: one closes the other.
     func expandFirstSteps() {
         isStocksTrayOpen = false
         isFirstStepsExpanded = true
+        isFirstStepsFolded = false
     }
 
+    /// Folds the card to make room for something else.
     func collapseFirstSteps() {
         isFirstStepsExpanded = false
+    }
+
+    /// The player folded it, which holds on every screen until they open it.
+    func foldFirstSteps() {
+        collapseFirstSteps()
+        isFirstStepsFolded = true
     }
 
     /// Something else took the build controls' place: the bottom edge ignores taps for a moment.

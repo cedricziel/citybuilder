@@ -229,9 +229,11 @@ extension CityRootView {
                 FirstStepsCardView(
                     guide: card, layout: layout, hud: session.hud, onExpand: session.expandFirstSteps,
                     onStep: { session.showSailingStep($0, animated: !reduceMotion) },
-                    onHide: session.hideGuideCard
+                    onFold: session.hud.foldFirstSteps
                 )
-                .panelTransition(.fade)
+                // Folded, the card shrinks toward its capsule's corner.
+                .panelTransition(layout.showsGuideCapsule(session.hud) ? .fade : .fold)
+                .id(layout.showsGuideCapsule(session.hud))
             }
             if let boardFrame {
                 OrdersBoardColumn(session: session, frame: boardFrame, isTV: layout.idiom == .tv)
@@ -240,6 +242,7 @@ extension CityRootView {
         }
         .tvFocusSection()
         .panelAnimation(value: card == nil)
+        .panelAnimation(value: layout.showsGuideCapsule(session.hud))
         .panelAnimation(value: boardFrame != nil)
     }
 
@@ -395,7 +398,7 @@ extension CityRootView {
                         session: session,
                         viewModel: inspector,
                         tile: tile,
-                        layout: HUDMetrics.layout(for: proxy.size),
+                        layout: session.hudLayout(HUDMetrics.layout(for: proxy.size), showsBoard: false),
                         showsMinimap: showsCornerMinimap,
                         isExpanded: Bindable(session).inspectorExpanded
                     ) {

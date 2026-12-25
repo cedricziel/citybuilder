@@ -48,7 +48,7 @@ A save without the field reads as false. Its yards build one more ship, then wai
 *Alternative:* old yards start without an order. Rejected: a ship half built would stop without a reason the player can see, and a yard under construction would need a rule of its own.
 
 ### D7: Save format and determinism
-The field is written like the other late additions to `Building` and read with a default, so the save version stays. An older app ignores it and builds on as it does today. The command goes through the command queue like every other, so a replay gives the same world.
+The field is written like the other late additions to `Building` and read with a default, so the save version stays. An older app ignores it and builds on as it does today. The command goes through the command queue like every other, so a replay gives the same world. The one exception to old apps: a save made while an order still waits in the queue names a command they don't know, so they can't read it.
 
 ### D8: Rivals keep what they do
 They have no shipyard. Should one ever get a yard, it would build one ship and stop, because the command only works on the player's.
