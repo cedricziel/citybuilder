@@ -1,0 +1,5 @@
+// swift-tools-version: 6.0
+import PackageDescription
+let package = Package(name: "bench", platforms: [.macOS(.v15)],
+  dependencies: [.package(path: "../Packages/CityCore"), .package(path: "../Packages/CityPersistence")],
+  targets: [.executableTarget(name: "bench", dependencies: ["CityCore", "CityPersistence"], swiftSettings: [.swiftLanguageMode(.v5)])])

@@ -7,7 +7,7 @@ public enum ToolStripText {
     /// `paintingRoad` only matters on Apple TV, where select toggles road
     /// painting. `inReach` is the armed hut's trees or forester's open
     /// grass at its candidate site (`GameSession.armedInReachCount`).
-    /// `warning` is the first-hour guide's (`GameSession.armedGuideWarning`).
+    /// `warning` is `GameSession.armedWarning`.
     public static func hint(
         for tool: BuildTool, idiom: HUDIdiom, paintingRoad: Bool = false, inReach: Int? = nil, warning: String? = nil
     ) -> String {
@@ -83,6 +83,16 @@ public extension GameSession {
         return world.catchmentCount(kind: kind, anchor: anchor, owner: .player)
     }
 
+    /// What the tool strip adds to its hint. With a pointer or a remote no
+    /// placement waits with its reason beside it, so rock under the preview is
+    /// named here before the click; otherwise the first-hour guide's warning.
+    internal func armedWarning(idiom: HUDIdiom) -> String? {
+        if !idiom.isTouch, let (kind, tile) = ghostSite(), case .rejected(.rockKeptForMines) = world.canPlace(kind, at: tile) {
+            return PlacementRejectionText.message(for: .rockKeptForMines)
+        }
+        return armedGuideWarning(idiom: idiom)
+    }
+
     /// The building and site the tool strip describes: the pending
     /// placement, else the armed building at the hovered tile, else on
     /// touch at the camera-center tile.
@@ -116,7 +126,7 @@ struct ToolStripView: View {
                     .toolStripPart(.title)
                 Text(ToolStripText.hint(
                     for: tool, idiom: idiom, paintingRoad: session.isPaintingRoad,
-                    inReach: session.armedInReachCount(idiom: idiom), warning: session.armedGuideWarning(idiom: idiom)
+                    inReach: session.armedInReachCount(idiom: idiom), warning: session.armedWarning(idiom: idiom)
                 ))
                 .font(.caption2)
                 .foregroundStyle(.secondary)

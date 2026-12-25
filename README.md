@@ -477,6 +477,8 @@ The live tests need a test host signed with the iCloud entitlement and a signed-
 
 The CI workflow runs `pre-commit run --all-files`, `make generate`, builds all targets, runs every `swift-testing` suite, and enforces `make test-coverage` (CityCore line ≥ 80% / branch ≥ 70%, diff-cover green) plus `make test-scenarios` (every spec `#### Scenario:` maps to a test).
 
+The Apple TV walkthroughs (`CitybuilderTVUITests`) run on no PR. `.github/workflows/tv-walkthrough.yml` runs them on `main` each night that `main` has moved, or by hand, and uploads the screenshots. It is not a required check.
+
 ## Releasing
 
 release-please cuts releases (`.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json`). Conventional Commits on `main` keep a release PR open. Merging it tags `vX.Y.Z`, creates a GitHub release, updates `CHANGELOG.md`, and bumps `MARKETING_VERSION` in `project.yml` (the line marked `# x-release-please-version`).

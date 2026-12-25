@@ -9,6 +9,8 @@ final class SpriteAtlasCache: @unchecked Sendable {
     private var atlases: [String: SKTextureAtlas] = [:]
     private var nameSets: [String: Set<String>] = [:]
     private var textures: [String: SKTexture] = [:]
+    /// The name each cached texture was looked up under.
+    private var namesByTexture: [ObjectIdentifier: String] = [:]
     /// Textures that stand in for atlas art, by name: the test bundle has no atlases.
     private var stubs: [String: SKTexture] = [:]
     private let queue = DispatchQueue(label: "city.spriteatlas.cache")
@@ -35,8 +37,16 @@ final class SpriteAtlasCache: @unchecked Sendable {
         guard names.contains(name) || names.contains(name + ".png") else { return nil }
         let texture = atlas.textureNamed(name)
         texture.filteringMode = TextureFiltering.mode(for: name)
-        queue.sync { textures[name] = texture }
+        queue.sync {
+            textures[name] = texture
+            namesByTexture[ObjectIdentifier(texture)] = name
+        }
         return texture
+    }
+
+    /// The sprite name of a texture from `texture(named:)`, nil for any other.
+    func name(of texture: SKTexture) -> String? {
+        queue.sync { namesByTexture[ObjectIdentifier(texture)] ?? stubs.first { $0.value === texture }?.key }
     }
 
     /// True once a lookup against the named category atlas has built it.

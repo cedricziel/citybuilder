@@ -13,6 +13,7 @@ public enum PlacementRejectionText {
         case .shoreRequiresLandTile: GameText.string("placement.needsLand")
         case .shoreRequiresWaterTile: GameText.string("placement.needsWater")
         case let .needsTerrain(terrain): GameText.string("placement.needsTerrain", terrain.localizedName)
+        case .rockKeptForMines: GameText.string("placement.rockKeptForMines")
         case let .locked(tech): GameText.string("placement.locked", tech.displayName)
         case let .obsolete(tech): GameText.string("placement.obsolete", tech.displayName)
         case let .wrongCulture(culture): GameText.string("placement.wrongCulture", culture.displayName)
