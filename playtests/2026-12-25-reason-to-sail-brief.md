@@ -14,7 +14,7 @@ Before run A starts, compare this list with the build. Strike what did not get i
 
 | Change | What the player should notice |
 |---|---|
-| The first citizens ask for beer (#687, #689) | The question comes with the first house of citizens, not after bread, tools and cloth. A citizens' house keeps one beer and pays $2 more tax. "Show me" also opens the build tray at the missing building. |
+| The first citizens ask for beer (#687, #689) | The question comes once three houses of citizens are lived in, not after bread, tools and cloth. "Beer would bring $2 more tax" on a house's card comes with it. A citizens' house keeps one beer and pays $2 more tax. "Show me" also opens the build tray at the missing building. |
 | Cultivation is known from the start (#688) | Nothing between the question and the first beer needs research. New "Islands" games only. |
 | Neighbours order only what a ship can bring (#692) | No neighbour's order before there is a port and a ship. The offer says "By ship" before it is accepted. |
 | Ports by name (#693) | The route planner has a "Ports" button. |
@@ -80,11 +80,26 @@ One run at a time, 60 minutes each. This overrides the 30 to 45 minutes in the p
 | C | `playtester-builder` | iPad, portrait | "You do not like ships. Play for an hour without them." |
 | D | `playtester-returning` | iPhone Pro Max, portrait | "This is your town from the last version. Play on." in place of the script's text |
 
-If A never gets citizens, or gets them and no house asks for beer, stop and fix that before B. Look in the save before you say so: players don't always know that the red-roofed houses are their citizens.
+**Note the minute the house asks in run A,** and how many houses of citizens the town had in each season before. The rule needs three lived-in ones at the same time. The newcomer on 0.2.21 had that only in some seasons from 1204 on, about minute 16, because their houses kept losing their planks. If the question comes after minute 25, report it with those numbers: the rule may need two houses.
+
+If A never gets three houses of citizens, or gets them and no house asks for beer, stop and fix that before B. Look in the save before you say so: players don't always know that the red-roofed houses are their citizens.
 
 B says little about whether players find the ship by themselves, because the trader is told to look for ships. Only A answers that.
 
 **Moment 2 (they look at another island):** note how they got there. The list "Ships & islands" opens from the island's name on an upright iPhone, and from the ferry button in landscape and on an iPad.
+
+### The neighbour's first order (20 minutes, after run B)
+
+The scripted player never accepts orders, so no sweep can say whether #692 works in a real game. The operator plays this without a tester: Normal, "Islands", with rivals, on the second build. Build a port at home and keep the ship, as quickly as the town allows.
+
+| Note | Better when |
+|---|---|
+| The minute the port at home works, and the minute the first neighbour's offer comes | The offer comes within two years (8 minutes) of the port |
+| Whether an offer comes before there is a port and a ship | Never |
+| The good, the amount, the time left, and the way there on the first accepted order | It says "By ship" before it is accepted |
+| When the ship lands it | In time, with one ship and without buying a second. If it is late, note what took longest: the goods, the route, or the way |
+
+If the first order can't be delivered in time by someone who knows the game, a newcomer can't either. Report it, and don't change the rule during the round.
 
 ### The saves for run D
 
@@ -127,7 +142,7 @@ Question 10 has no pass or fail. The Printing Press got dearer so that the towns
 | What happened | Try this |
 |---|---|
 | No place for a mine was left | Look at what surrounds the rock. Building on it is no longer possible (#492) |
-| A town has citizens and no house has asked | That is a bug in the second build. Stop the round and report it |
+| A town has three lived-in houses of citizens and no house has asked | That is a bug in the second build. Stop the round and report it |
 | The banner was missed; it stays for 20 seconds | Keep it until it is tapped |
 | They were lost for 10 minutes after "Show me" | Let an open step also open the build tray at its building |
 | The delivery was switched on early, so the question came late | Show the switch only after a house has asked |
