@@ -284,6 +284,9 @@ public final class GameSession {
     /// Picks the undo control: a pill on touch, a held select on Apple TV.
     var undoIdiom: HUDIdiom?
 
+    /// The open market, nil while it is closed. Never saved.
+    var marketVisit: MarketVisit?
+
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
 
