@@ -22,6 +22,9 @@ enum Parchment {
     static let short = Color(rgb: 0xE9B67A)
     static let onShort = Color(rgb: 0x5C2A00)
     static let meter = Color(rgb: 0x5C7A2E)
+    /// What waits for a good.
+    static let waiting = Color(rgb: 0xF2C063)
+    static let onWaiting = Color(rgb: 0x2A1700)
     static let edgeWidth: CGFloat = 2
 
     static func title(_ style: Font.TextStyle = .headline) -> Font {

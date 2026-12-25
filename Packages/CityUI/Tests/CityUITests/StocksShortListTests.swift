@@ -7,15 +7,8 @@ import Testing
 
 private let house = TileCoordinate(x: 4, y: 4)
 
-/// `world` with its islands named, as the HUD shows only a named one, and the camera on the house.
 private func lookingAtTheHouse(_ world: World) -> World {
-    var world = world
-    world.islands = IslandDetector.detectIslands(
-        width: world.mapWidth, height: world.mapHeight, terrain: world.terrainGrid,
-        mapHeightForClimate: world.mapHeight, seed: world.seed
-    )
-    world.camera = Camera(centerX: Double(house.x), centerY: Double(house.y), zoom: 1)
-    return world
+    lookingNamed(world, at: house)
 }
 
 /// The HUD as it reads `world` with the iPhone's panel open.

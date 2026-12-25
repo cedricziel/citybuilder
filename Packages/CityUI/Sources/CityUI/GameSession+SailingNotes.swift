@@ -72,7 +72,7 @@ extension GameSession {
 
     private var isNoteCovered: Bool {
         // On a narrow screen the order board is a sheet.
-        homeRoutes.banner != nil || phonePanel != .none || routeAuthoring != nil || isUnderSheet
+        homeRoutes.banner != nil || phonePanel != .none || routeAuthoring != nil || isCovered
             || showsPhonePanels && isOrdersPresented
     }
 
