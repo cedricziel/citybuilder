@@ -1,17 +1,22 @@
 import CityCore
 import SwiftUI
 
-/// The bottom panel while the player authors a route: message, stops,
-/// Undo, Cancel and Commit. Port stops open the manifest editor.
+/// The bottom panel while the player authors a route: ports by name,
+/// message, stops, Undo, Cancel and Commit. Port stops open the manifest editor.
 /// Spec: `platform-shells` / Route mode, Manifest editor sheet.
 struct RouteAuthoringOverlay: View {
     let session: GameSession
     let authoring: RouteAuthoringViewModel
     @State private var editing: ManifestEditTarget?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(l10n: "routes.newRouteTitle").font(.headline)
+            HStack {
+                Text(l10n: "routes.newRouteTitle").font(.headline)
+                Spacer()
+                portsMenu
+            }
             Label(authoring.message, systemImage: authoring.isWarning ? "exclamationmark.triangle.fill" : "hand.tap")
                 .font(.callout)
                 .foregroundStyle(authoring.isWarning ? .red : .primary)
@@ -24,13 +29,14 @@ struct RouteAuthoringOverlay: View {
                     }
                 }
             }
-            SplitButtonRow {
-                Button(GameText.string("common.undo"), systemImage: "arrow.uturn.backward", action: authoring.removeLastWaypoint)
-                    .disabled(authoring.inProgressWaypoints.isEmpty)
-            } trailing: {
-                Button(GameText.string("common.cancel"), role: .cancel, action: session.cancelRouteAuthoring)
-                Button(GameText.string("routes.commit"), action: session.commitRouteAuthoring)
-                    .buttonStyle(.borderedProminent)
+            // Undo gives up its word before the row breaks in two.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    undoButton(undoLabel)
+                    Spacer(minLength: 0)
+                    endButtons
+                }
+                SplitButtonRow { undoButton(undoLabel.labelStyle(.iconOnly)) } trailing: { endButtons }
             }
             .buttonStyle(.bordered)
         }
@@ -43,6 +49,56 @@ struct RouteAuthoringOverlay: View {
             .tvSheetWidth()
             .coversTheGame(of: session)
         }
+    }
+
+    /// Every port but the last stop, yours first.
+    private var portsMenu: some View {
+        let ports = authoring.portsToPick
+        return Menu {
+            portSection("routes.yourPorts", ports.filter(\.isYours))
+            portSection("routes.neighbourPorts", ports.filter { !$0.isYours })
+        } label: {
+            Label(GameText.string("routes.ports"), systemImage: "ferry.fill").tallLabel()
+        }
+        .menuStyle(.button)
+        .buttonStyle(.bordered)
+        .disabled(ports.isEmpty)
+    }
+
+    @ViewBuilder
+    private func portSection(_ title: String, _ ports: [RoutePort]) -> some View {
+        if !ports.isEmpty {
+            Section(GameText.string(title)) {
+                ForEach(ports) { port in
+                    Button { session.addRouteStop(at: port.id, animated: !reduceMotion) } label: {
+                        Label { Text(verbatim: port.name) } icon: { dot(port.colourHex) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Drawn as a picture, because a menu tints symbols in its own colour.
+    private func dot(_ hex: String) -> Image {
+        Image(size: CGSize(width: 14, height: 14)) { context in
+            context.fill(Path(ellipseIn: CGRect(x: 1, y: 1, width: 12, height: 12)), with: .color(Color(hex: hex)))
+        }
+    }
+
+    private var undoLabel: some View {
+        Label(GameText.string("common.undo"), systemImage: "arrow.uturn.backward")
+    }
+
+    private func undoButton(_ label: some View) -> some View {
+        Button(action: authoring.removeLastWaypoint) { label.tallLabel() }
+            .disabled(authoring.inProgressWaypoints.isEmpty)
+    }
+
+    @ViewBuilder
+    private var endButtons: some View {
+        Button(role: .cancel, action: session.cancelRouteAuthoring) { Text(l10n: "common.cancel").tallLabel() }
+        Button(action: session.commitRouteAuthoring) { Text(l10n: "routes.commit").tallLabel() }
+            .buttonStyle(.borderedProminent)
     }
 
     @ViewBuilder
@@ -65,5 +121,12 @@ struct RouteAuthoringOverlay: View {
                 .padding(.vertical, 6)
                 .background(.quaternary, in: Capsule())
         }
+    }
+}
+
+private extension View {
+    /// With the padding of a bordered button, a target at least 44 points tall.
+    func tallLabel() -> some View {
+        font(.subheadline.weight(.medium)).lineLimit(1).frame(minWidth: 20, minHeight: 30)
     }
 }

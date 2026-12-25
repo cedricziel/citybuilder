@@ -49,6 +49,7 @@ public extension GameSession {
         routeList.snapshot = snapshot
         refreshShipsList()
         routeAuthoring?.snapshot = snapshot
+        refreshRoutePorts()
         minimap.apply(snapshot)
         // Push the snapshot to audio before the matching events so the
         // coordinator's primaryEntityID → tile resolution sees these ticks'

@@ -28,6 +28,7 @@ export type IconName =
   | "leaf.fill"
   | "snowflake"
   | "arrow.right"
+  | "arrow.uturn.backward"
   | "exclamationmark.triangle.fill"
   | "arrow.up.right"
   | "arrow.down.right"
@@ -285,6 +286,7 @@ const glyphs: Record<IconName, ReactElement> = {
       <path d="M3.5 21c0-5 3.8-8 8.5-8s8.5 3 8.5 8Z" />
     </g>
   ),
+  "arrow.uturn.backward": <path d="M8.5 4.5 4 9l4.5 4.5M4 9h10a5.5 5.5 0 0 1 0 11h-3" {...stroke} strokeWidth={2.2} />,
   "chevron.down": <path d="m6 9 6 6 6-6" {...stroke} strokeWidth={2.4} />,
   "chevron.right": <path d="m9 6 6 6-6 6" {...stroke} strokeWidth={2.4} />,
   "chevron.up": <path d="m6 15 6-6 6 6" {...stroke} strokeWidth={2.4} />,

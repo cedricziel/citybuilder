@@ -56,6 +56,7 @@ public extension GameSession {
             authoring.tapHandler(target: .port(id: port))
         }
         routeAuthoring = authoring
+        refreshRoutePorts()
     }
 
     func commitRouteAuthoring() {

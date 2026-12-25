@@ -62,9 +62,7 @@ extension PortHomeSection {
     static func make(offer: HomeOffer, port: Building, site: TileCoordinate?, world: World) -> PortHomeSection? {
         guard let homeID = offer.home else { return nil }
         let home = islandName(homeID, in: world)
-        // A port's anchor can be in the sea, so the first tile ashore names the island.
-        let ashore = port.footprint.tiles(anchor: port.anchor).lazy.compactMap { world.islandID(at: $0) }.first
-        let island = ashore.map { islandName($0, in: world) } ?? ""
+        let island = Self.island(of: port, in: world).map { islandName($0, in: world) } ?? ""
         let voyage = offer.voyage.flatMap { voyage(of: $0, to: home, in: world) }
         let yard = shipyard(past: offer.obstacle, in: world)
         // Goods are offered only when a ship can take them.
@@ -80,6 +78,11 @@ extension PortHomeSection {
             others: Array(choices.dropFirst()),
             showMe: showMe(past: offer.obstacle, site: site, yard: yard)
         )
+    }
+
+    /// A port's anchor can be in the sea, so the first tile ashore names the island.
+    static func island(of port: Building, in world: World) -> IslandID? {
+        port.footprint.tiles(anchor: port.anchor).lazy.compactMap { world.islandID(at: $0) }.first
     }
 
     static func islandName(_ id: IslandID, in world: World) -> String {

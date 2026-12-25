@@ -207,6 +207,22 @@ func scenarioRouteFromHereStartsAtThePort() throws {
 }
 
 @MainActor
+@Test("scenario: a rival's port is picked by name")
+func scenarioARivalsPortIsPickedByName() throws {
+    let fixture = try RouteFixture()
+    let session = fixture.session
+    session.beginRouteAuthoring(from: fixture.playerPort)
+    let pick = try #require(fixture.authoring?.portsToPick.first { $0.name == fixture.rivalName })
+    #expect(!pick.isYours)
+
+    session.addRouteStop(at: pick.id, animated: false)
+    #expect(fixture.authoring?.inProgressWaypoints == [.port(id: fixture.playerPort), .port(id: fixture.rivalPort)])
+    #expect(session.world.camera.centerX == 12)
+    #expect(session.world.camera.centerY == 4)
+    #expect(session.world.pendingCommands.isEmpty)
+}
+
+@MainActor
 @Test("only a port's inspector offers route from here")
 func onlyPortsOfferRouteFromHere() throws {
     let fixture = try RouteFixture()
