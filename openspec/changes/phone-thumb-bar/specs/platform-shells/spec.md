@@ -163,7 +163,7 @@ VoiceOver SHALL read the building with its price and materials as one element wi
 - **THEN** the camera moves until the ghost and its arrows are fully in the visible area, clear of the bar
 
 ### Requirement: HUD chrome caps Dynamic Type
-The HUD's chrome (the status pill, the More and menu buttons, the First steps capsule, the coachmark, the build bar and its drawer tiles, the thumb bar, the build tray's tiles, the tool strip, the pause strip and the session banner) SHALL stop growing at the `accessibility1` text size. Icon buttons SHALL NOT scale with the text. One-line labels SHALL shrink and then truncate rather than wrap, and a word MUST NOT break across lines. Sheets and panels SHALL keep scaling with the text.
+The HUD's chrome (the status pill, the More and menu buttons, the First steps capsule, the coachmark, the build bar and its drawer tiles, the thumb bar, the build tray's tiles, the tool strip, the pause strip, the session banner and the building card) SHALL stop growing at the `accessibility1` text size. Icon buttons SHALL NOT scale with the text. One-line labels SHALL shrink and then truncate rather than wrap, and a word MUST NOT break across lines. Sheets and panels SHALL keep scaling with the text.
 
 #### Scenario: Chrome stays on screen at the largest text
 - **WHEN** the text size is accessibility 5 on an iPhone in portrait
