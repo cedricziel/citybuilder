@@ -1,0 +1,155 @@
+## ADDED Requirements
+
+### Requirement: First steps show until they are met
+
+The game screen SHALL show a "First steps" guide while at least one step is open, the game is not over, the player has not hidden the guide, and the session has not seen every step met. It SHALL show in every game mode and difficulty, with no time limit. It SHALL NOT pause the simulation or take input focus.
+
+#### Scenario: Guide shows on a new game
+
+- **WHEN** a session starts on a new game at tick 0
+- **THEN** the guide shows with all five steps open and the simulation is not paused
+
+#### Scenario: Guide stays past year one
+
+- **WHEN** the in-game date reaches the second year with a step still open
+- **THEN** the guide still shows
+
+#### Scenario: Guide leaves when every step is met
+
+- **WHEN** the last open step is met
+- **THEN** the guide does not show again in that session
+
+### Requirement: The five first steps
+
+The guide SHALL list five steps, each met by what the player owns or does:
+
+1. "Build a farm": an operational farm.
+2. "Make planks: a lumberjack and a sawmill": one of each, operational.
+3. "Build 3 houses on a road": 3 operational houses with a road beside them.
+4. "Earn more tax than upkeep": one collection's tax, as `World.playerTaxAndUpkeep` reports it, above its upkeep.
+5. "Sell surplus at the market": one unit sold at a town center market this season.
+
+#### Scenario: Farm step met by a farm
+
+- **WHEN** a farm the player placed finishes construction
+- **THEN** the "Build a farm" step is met
+
+#### Scenario: Planks step needs both buildings
+
+- **WHEN** the player owns an operational lumberjack hut and no sawmill
+- **THEN** the "Make planks" step is still open
+
+#### Scenario: Guide tracks the houses step
+
+- **WHEN** the player owns 2 operational houses on a road and a third house on a road finishes construction
+- **THEN** the "Build 3 houses on a road" step is met
+
+#### Scenario: Houses off the road don't count
+
+- **WHEN** the player places 3 houses with no road beside them and they finish construction
+- **THEN** the "Build 3 houses on a road" step is still open
+
+#### Scenario: Tax step needs more tax than upkeep
+
+- **WHEN** one collection's tax equals its upkeep
+- **THEN** the "Earn more tax than upkeep" step is still open
+
+#### Scenario: Market step met by a sale
+
+- **WHEN** the player sells 5 planks at the town center market
+- **THEN** the "Sell surplus at the market" step is met
+
+### Requirement: A first step stays met
+
+A step SHALL count as met when the world meets it as it stands, so a loaded save shows the steps its world meets, and SHALL then stay met for the rest of the session. Buildings of other owners SHALL NOT count.
+
+#### Scenario: Rival buildings don't count
+
+- **WHEN** a rival owns an operational farm, lumberjack hut, sawmill and 3 houses on a road, and the player owns none
+- **THEN** every step of the player's guide is open
+
+#### Scenario: Market step stays met after the season
+
+- **WHEN** the player sold at the market and a new season resets the market ledger
+- **THEN** the "Sell surplus at the market" step is still met
+
+#### Scenario: Loaded save shows its steps
+
+- **WHEN** a session starts on a save whose player owns an operational farm, lumberjack hut and sawmill
+- **THEN** the guide shows the farm and planks steps as met
+
+### Requirement: First steps say why
+
+Each step SHALL carry one line saying why it matters: farms feed residents, a house needs planks, residents pay tax, tax against upkeep decides the treasury, and the market turns surplus into cash. A line that names a gesture SHALL use the platform's verb: "Tap" on iPhone and iPad, "Click" on the Mac, "Select" on Apple TV. The guide SHALL show the tax, the upkeep and the net of one collection as they stand, and SHALL mark a net below zero as negative.
+
+#### Scenario: Guide shows the ledger
+
+- **WHEN** one collection's tax is $12 and its upkeep is $36
+- **THEN** the guide shows tax $12, upkeep $36 and a negative net of $24
+
+### Requirement: The guide folds into its capsule
+
+The guide's card SHALL have a button at least 44 points wide and tall that folds it into one line with the count of met steps and the net. Activating the line SHALL open the card. Neither SHALL hide the guide. On a screen narrower than 600 points or shorter than 500 points the guide SHALL start folded. Assistive technologies SHALL hear the line as the count and the net in words, and SHALL be able to open and fold it. The sailing steps' card SHALL fold the same way.
+
+#### Scenario: The corner button folds the card
+- **WHEN** the player taps the button in the corner of the open First steps card on an iPhone
+- **THEN** the capsule "First steps 1/5" shows, and a tap on it opens the card with the same steps
+
+#### Scenario: The card folds on a wide screen
+- **WHEN** the player activates the corner button on an iPad, a Mac or an Apple TV
+- **THEN** the guide shows as its one-line form
+
+#### Scenario: Guide collapses on short screens
+
+- **WHEN** the game screen is 844 by 390 points
+- **THEN** the guide shows as its one-line form
+
+### Requirement: The open guide stays on screen
+
+The open guide SHALL stay on screen, scrolling where it is taller than the room under the top bar. Where the minimap sits in the bottom corner, the minimap SHALL step aside until the guide folds.
+
+#### Scenario: Open guide scrolls on a short screen
+
+- **WHEN** the player expands the guide on a screen too short to hold it
+- **THEN** the guide ends at the bottom of the screen and every step can be scrolled into view
+
+#### Scenario: Minimap steps aside for the open guide
+
+- **WHEN** the minimap shows on an iPhone in landscape and the player expands the guide
+- **THEN** the minimap is hidden until the guide collapses, and the tool strip does not move
+
+### Requirement: The menu hides and shows the guide
+
+While a guide has open steps, the menu that shows and hides the minimap SHALL have "Hide First Steps", or "Show First Steps" when it is hidden. On a device without that entry the guide's own SHALL stand among the other menus. Hiding SHALL remove card and capsule. Showing SHALL open the card with the steps met so far. The choice SHALL be kept on the device across towns and launches, and SHALL NOT be part of a save.
+
+#### Scenario: Hiding the guide
+
+- **WHEN** the player chooses "Hide First Steps"
+- **THEN** neither card nor capsule shows, also after the app starts again
+
+#### Scenario: The menu brings the guide back
+- **WHEN** the guide is hidden with 2 of 5 steps met and the player chooses "Show First Steps"
+- **THEN** the card opens with the same 2 steps met
+
+#### Scenario: Nothing to show once all steps are met
+- **WHEN** every step has been met in this session
+- **THEN** the menu has no entry for First steps
+
+### Requirement: A banner ends the first steps
+
+When the last open step is met while the guide is not hidden, the session SHALL show a banner titled "First steps done" that points to the orders in the menu. A save that meets every step when it loads SHALL show no such banner.
+
+#### Scenario: The last step is met
+- **WHEN** four steps are met and the player meets the fifth
+- **THEN** the guide leaves and the banner "First steps done" shows once
+
+#### Scenario: A loaded town knows the basics
+- **WHEN** a session starts on a save that meets all five steps
+- **THEN** neither the guide nor the banner shows
+
+## REMOVED Requirements
+
+### Requirement: First-hour guide
+
+**Reason**: One requirement held seven behaviours, and hiding, folding and leaving change here.
+**Migration**: "First steps show until they are met", "The five first steps", "A first step stays met", "First steps say why", "The guide folds into its capsule", "The open guide stays on screen" and "The menu hides and shows the guide" replace it. All its scenarios keep their titles; only "Hiding the guide" says something new.
