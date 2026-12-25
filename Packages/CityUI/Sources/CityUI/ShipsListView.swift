@@ -14,7 +14,9 @@ struct ShipsListView: View {
         return NavigationStack {
             List {
                 if let wish = list.wish {
-                    Section { wishRow(wish) }
+                    Section {
+                        WishRow(wish: wish) { session.showWish(wish, animated: !reduceMotion) }
+                    }
                 }
                 Section(GameText.string("ships.islands")) {
                     ForEach(list.islands) { islandRow($0) }
@@ -45,26 +47,6 @@ struct ShipsListView: View {
         }
         .presentationDetents([.fraction(0.75), .large])
         .macSheetFloor()
-    }
-
-    private func wishRow(_ wish: ShipsList.Wish) -> some View {
-        Button {
-            session.showWish(wish, animated: !reduceMotion)
-        } label: {
-            ShipsRow(title: wish.title, detail: wish.detail) {
-                GoodIcon(good: wish.good, size: 32)
-            } trailing: {
-                Text(l10n: "ships.wish.show").font(.subheadline.weight(.semibold)).foregroundStyle(Color.accentColor)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(wish.spoken)
-        .accessibilityValue(String("\(wish.title). \(wish.detail)"))
-        // Apple TV marks focus with the row's own background.
-        #if !os(tvOS)
-        .foregroundStyle(Parchment.ink)
-        .listRowBackground(Parchment.paper)
-        #endif
     }
 
     private func islandRow(_ island: ShipsList.Place) -> some View {
@@ -115,6 +97,32 @@ struct ShipsListView: View {
     }
 }
 
+/// The open wish for the luxury; the whole row shows the island it grows on.
+struct WishRow: View {
+    let wish: ShipsList.Wish
+    let show: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Button(action: show) {
+            // Beside the text at the largest sizes, "Show" breaks inside the word.
+            ShipsRow(title: wish.title, detail: wish.detail, stacksTrailing: typeSize.isAccessibilitySize) {
+                GoodIcon(good: wish.good, size: 32)
+            } trailing: {
+                Text(l10n: "ships.wish.show").font(.subheadline.weight(.semibold)).foregroundStyle(Color.accentColor)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(wish.spoken)
+        .accessibilityValue(String("\(wish.title). \(wish.detail)"))
+        // Apple TV marks focus with the row's own background.
+        #if !os(tvOS)
+        .foregroundStyle(Parchment.ink)
+        .listRowBackground(Parchment.paper)
+        #endif
+    }
+}
+
 /// A ship, and "Stop" on a ship of a home route: two buttons, so "Stop" is one of its own.
 struct ShipRow: View {
     let ship: ShipsList.Vessel
@@ -161,6 +169,8 @@ private enum ShipsRowMetrics {
 private struct ShipsRow<Icon: View, Trailing: View>: View {
     let title: String
     let detail: String
+    /// What a tap leads to goes under the text, not beside it.
+    var stacksTrailing = false
     @ViewBuilder let icon: Icon
     @ViewBuilder let trailing: Trailing
 
@@ -170,10 +180,11 @@ private struct ShipsRow<Icon: View, Trailing: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(detail).font(.caption).opacity(0.75)
+                if stacksTrailing { trailing }
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            trailing
+            if !stacksTrailing { trailing }
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())

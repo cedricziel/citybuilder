@@ -110,6 +110,22 @@ func stopSitsUnderTheTextAtAccessibilitySizes() {
     #expect(height(.accessibility1) >= 88)
 }
 
+/// The Mac scales no fonts with the text size, so the height tells where "Show" sits.
+@MainActor
+@Test("At accessibility text sizes the wish's Show sits under its text, not beside it")
+func showSitsUnderTheTextAtAccessibilitySizes() {
+    let wish = ShipsList.Wish(
+        islandID: 1, good: .beer, title: "Your citizens want beer", detail: "Hops grow\non another\nisland",
+        spoken: "Show"
+    )
+    func height(_ typeSize: DynamicTypeSize) -> CGFloat {
+        let row = WishRow(wish: wish) {}.environment(\.dynamicTypeSize, typeSize)
+        return NSHostingController(rootView: row).sizeThatFits(in: CGSize(width: 343, height: 600)).height
+    }
+    // A line of its own is some 17 points.
+    #expect(height(.accessibility1) >= height(.xxxLarge) + 12)
+}
+
 /// A Mac sheet sizes to its content, and a `List` has none.
 @MainActor
 @Test("On the Mac the sheet has room for its list")
