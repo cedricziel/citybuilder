@@ -21,6 +21,8 @@ export interface RoutePlannerStop {
 export interface RoutePlannerProps {
   /** The port stops so far, in order. Water stops are only on the map. */
   stops?: RoutePlannerStop[];
+  /** "Undo" has something to take back. A route of water stops alone lists none. */
+  canUndo?: boolean;
   /** What to do next, or why a tap or "Commit" was refused. */
   message: string;
   /** The message is a refusal: red, with a warning sign. */
@@ -58,6 +60,7 @@ const english = {
  */
 export function RoutePlanner({
   stops = [],
+  canUndo = stops.length > 0,
   message,
   warning,
   ports = [],
@@ -133,7 +136,7 @@ export function RoutePlanner({
           </ol>
         ) : null}
         <div className="cb-route-planner__row">
-          <Button icon="arrow.uturn.backward" disabled={stops.length === 0} onClick={onUndo}>
+          <Button icon="arrow.uturn.backward" disabled={!canUndo} onClick={onUndo}>
             <span className="cb-route-planner__undo">{words.undo}</span>
           </Button>
           <span className="cb-route-planner__actions">
