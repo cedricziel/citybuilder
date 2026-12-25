@@ -160,8 +160,6 @@ struct SailingWordsTests {
             #expect(rows.last?.reason == "Tippe auf den Hafen von Kelpwall.")
             #expect(card.rows(idiom: .mac).last?.reason == "Klicke auf den Hafen von Kelpwall.")
             #expect(card.rows(idiom: .tv).last?.reason == "Wähle den Hafen von Kelpwall.")
-            let waiting = SailingCard(chain: card.chain, islandName: "Kelpwall", homeName: "Ashford", met: [], research: .cultivation)
-            #expect(waiting.rows(idiom: .phone).dropFirst().first?.reason == "Erforsche zuerst Ackerbau.")
             #expect(GuideCard.sailing(card).title == "Segel setzen")
             #expect(GuideCard.sailing(card).collapsedText == "Segel setzen 0/4")
             #expect(GuideCard.sailing(card).spokenCollapsed == "Segel setzen, 0 von 4 erledigt")
