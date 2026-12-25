@@ -151,21 +151,14 @@ extension IsoWorldScene {
         GroundBackdropMap.Look.allCases.map { lookSpriteName($0, season: season) }.joined(separator: " ")
     }
 
-    /// The sprites `season`'s strip shows, with their textures.
+    /// The sprites `season`'s strip shows.
     private func lookStripPlan(season: Season) -> GroundLookStripPlan {
-        var textures: [String: SKTexture] = [:]
-        // Frame `column` of a looping terrain sprite, or the sprite itself when it does not animate.
+        /// Frame `column` of a looping terrain sprite, or the sprite itself when it does not animate.
         func frame(_ name: String, kind: TerrainType, column: Int) -> String {
             let frames = SpriteAnimation.entry(for: .terrain(kind))?.frameCount ?? 0
-            if frames > 1 {
-                let framed = "\(name)-\(column % frames)"
-                if let texture = textures[framed] ?? SpriteAtlas.texture(named: framed) {
-                    textures[framed] = texture
-                    return framed
-                }
-            }
-            textures[name] = textures[name] ?? textureOrPlaceholder(named: name)
-            return name
+            guard frames > 1 else { return name }
+            let framed = "\(name)-\(column % frames)"
+            return hasSprite(framed) ? framed : name
         }
         let cells = GroundBackdropMap.Look.allCases.map { look in
             let (name, base) = (lookSpriteName(look, season: season), lookSpriteName(look, season: season, variant: 0))
@@ -173,7 +166,16 @@ extension IsoWorldScene {
                 (look: frame(name, kind: look.kind, column: column), base: frame(base, kind: look.kind, column: column))
             }
         }
-        return GroundLookStripPlan(key: lookStripKey(season: season), cells: cells, textures: textures)
+        return GroundLookStripPlan(key: lookStripKey(season: season), cells: cells, scale: Self.spriteScale)
+    }
+
+    /// The sprite images the atlas would show on this screen.
+    private static var spriteScale: Int {
+        #if os(macOS)
+        (NSScreen.main?.backingScaleFactor ?? 2) > 1 ? 2 : 1
+        #else
+        UITraitCollection.current.displayScale == 1 ? 1 : 2
+        #endif
     }
 
     /// How long a look is on screen before the next one is drawn ahead, so that drawing never
