@@ -125,3 +125,62 @@ func pinchHintShowsAsABanner() {
     }
     #expect(session.banner == nil)
 }
+
+// rendering-2_5d / The coach mark yields to a building's card (open-market-sheet).
+
+/// Whether an unanswered hint shows for this session, as the overlay asks.
+@MainActor
+private func showsHint(_ session: GameSession, isUnanswered: Bool = true) -> Bool {
+    CoachmarkLayout.showsHint(
+        isUnanswered: isUnanswered, isHidden: session.hidesTouchHint,
+        isPhone: session.showsPhonePanels, isCardOpen: session.isBuildingCardOpen
+    )
+}
+
+@MainActor
+@Test("scenario: A card hides the coach mark, and closing it brings the mark back")
+func aCardHidesTheCoachMark() throws {
+    let (session, _) = try marketSession()
+    session.hideFirstSteps()
+    let center = try #require(session.selectedTile)
+    session.selectedTile = nil
+    session.adopt(HUDLayout.make(size: CGSize(width: 375, height: 667), idiom: .phone))
+    #expect(showsHint(session))
+    session.selectedTile = center
+    #expect(!showsHint(session))
+    session.selectedTile = nil
+    #expect(showsHint(session))
+}
+
+@MainActor
+@Test("Only a card on screen hides the coach mark")
+func onlyACardOnScreenHidesTheCoachMark() throws {
+    let (session, _) = try marketSession()
+    session.hideFirstSteps()
+    session.adopt(HUDLayout.make(size: CGSize(width: 375, height: 667), idiom: .phone))
+    session.selectedTile = TileCoordinate(x: 0, y: 0)
+    #expect(showsHint(session), "grass has no card")
+    session.selectedTile = try marketSession().0.selectedTile
+    session.beginRouteAuthoring()
+    #expect(showsHint(session), "route mode shows no card")
+}
+
+@MainActor
+@Test("scenario: The iPad's coach mark stays beside a card")
+func theIPadsCoachMarkStays() throws {
+    let (session, _) = try marketSession()
+    session.hideFirstSteps()
+    session.adopt(HUDLayout.make(size: CGSize(width: 820, height: 1180), idiom: .pad))
+    #expect(session.isBuildingCardOpen)
+    #expect(showsHint(session))
+}
+
+@MainActor
+@Test("An answered coach mark stays away, card or not")
+func anAnsweredCoachMarkStaysAway() throws {
+    let (session, _) = try marketSession()
+    session.adopt(HUDLayout.make(size: CGSize(width: 375, height: 667), idiom: .phone))
+    #expect(!showsHint(session, isUnanswered: false))
+    session.selectedTile = nil
+    #expect(!showsHint(session, isUnanswered: false))
+}

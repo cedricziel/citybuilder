@@ -75,6 +75,11 @@ export interface InspectorProps {
   /** Details is open. */
   expanded?: boolean;
   onToggleDetails?: () => void;
+  /**
+   * The town center's Market button on iPhone, in green: the wished good's icon, "Your citizens
+   * want beer" while they do, and off after the game ("The game is over").
+   */
+  market?: { icon?: Good; wish?: string; enabled?: boolean };
   /** The gallery's commission button: its title and whether the city can afford it. */
   commission?: { title: string; enabled: boolean };
   /** The caravanserai's export picker: the options and the selected one. */
@@ -85,6 +90,7 @@ export interface InspectorProps {
   onStop?: () => void;
   onShowMe?: () => void;
   onOtherGoods?: () => void;
+  onMarket?: () => void;
 }
 
 /** The inspector callout beside the selected building, on parchment. */
@@ -103,6 +109,7 @@ export function Inspector({
   details,
   expanded,
   onToggleDetails,
+  market,
   commission,
   exportPicker,
   onCommission,
@@ -111,6 +118,7 @@ export function Inspector({
   onStop,
   onShowMe,
   onOtherGoods,
+  onMarket,
 }: InspectorProps) {
   if (lines.length === 0 && !title) return null;
   return (
@@ -207,6 +215,15 @@ export function Inspector({
           </PortButton>
           {port.otherGoods ? <PortButton onClick={onOtherGoods}>Other goods</PortButton> : null}
         </div>
+      ) : null}
+      {market ? (
+        <PortButton primary disabled={market.enabled === false} onClick={onMarket}>
+          {market.icon ? <GoodIcon good={market.icon} size={28} /> : null}
+          <span className="cb-inspector__market">
+            Market
+            {market.wish ? <small>{market.wish}</small> : null}
+          </span>
+        </PortButton>
       ) : null}
       {commission ? (
         <Button variant="borderless" size="small" disabled={!commission.enabled} onClick={onCommission} style={{ alignSelf: "flex-start" }}>

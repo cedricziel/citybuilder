@@ -231,7 +231,7 @@ extension GameSession {
         bannerQueue.removeAll { $0.banner == banner }
         if bannerState?.banner != banner { requeueShownBanner() }
         let replay = QueuedBanner(banner: banner, isUrgent: false, expiresAtTick: nil)
-        if holdsTimedBanners {
+        if holds(replay) {
             bannerQueue.insert(replay, at: 0)
         } else {
             present(replay)

@@ -120,6 +120,9 @@
     "MarketPanel": {
       "cardMode": "column"
     },
+    "MarketSheet": {
+      "cardMode": "column"
+    },
     "RivalMarketPanel": {
       "cardMode": "column"
     },

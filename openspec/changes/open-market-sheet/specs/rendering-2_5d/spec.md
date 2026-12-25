@@ -28,3 +28,16 @@ The world snapshot SHALL list every building, other than roads, that has no road
 
 - **WHEN** the inspector is opened on a rival's building listed as road-disconnected
 - **THEN** its card shows no road problem
+
+## ADDED Requirements
+
+### Requirement: The coach mark yields to a building's card
+On iPhone the first-run coach mark SHALL NOT show while a building's card is open, and SHALL show again when the card closes. Hiding it this way MUST NOT mark it as seen. On iPad it SHALL show as before.
+
+#### Scenario: A card hides the coach mark, and closing it brings the mark back
+- **WHEN** the coach mark shows on an iPhone, the player selects a building and then closes its card
+- **THEN** the mark is gone while the card is open, the card's buttons are free, and the mark shows again after
+
+#### Scenario: The iPad's coach mark stays beside a card
+- **WHEN** the coach mark shows on an iPad and the player selects a building
+- **THEN** the mark still shows

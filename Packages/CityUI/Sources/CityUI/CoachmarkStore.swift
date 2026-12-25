@@ -79,6 +79,15 @@ enum CoachmarkLayout {
         idiom == .phone ? "touch.buildHint" : "touch.longPressHint"
     }
 
+    /// Whether the hint shows: until it is answered, unless its place is taken. On iPhone a
+    /// building's card stands there, so the hint waits for the card to close. Spec:
+    /// `rendering-2_5d` / The coach mark yields to a building's card.
+    static func showsHint(
+        isUnanswered: Bool, isHidden: Bool, isPhone: Bool, isCardOpen: @autoclosure () -> Bool
+    ) -> Bool {
+        isUnanswered && !isHidden && !(isPhone && isCardOpen())
+    }
+
     /// Above the build controls, so it covers none of them: as high as a wide
     /// banner sits, above the HUD's own margin.
     static func bottomInset(idiom: HUDIdiom, controlsHeight: CGFloat) -> CGFloat {
