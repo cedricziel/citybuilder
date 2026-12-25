@@ -135,7 +135,9 @@ func scenarioAHouseThatKeepsABeerPaysMore() {
     var (sea, _, houses) = citizens(2, beer: 1)
     #expect(sea.tax(of: houses[0]) == 12)
     sea.run(1)
-    #expect(houses.map { sea.tax(of: $0) } == [18, 12])
+    #expect(houses.map { sea.tax(of: $0) } == [14, 12])
+    sea.world.populations[houses[0]]?.population = 0
+    #expect(sea.tax(of: houses[0]) == 0)
 }
 
 @Test("scenario: the beer it keeps takes the house up")

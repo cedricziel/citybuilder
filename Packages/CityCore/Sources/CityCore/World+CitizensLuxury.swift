@@ -22,13 +22,12 @@ struct LuxuryTakers {
 }
 
 extension World {
-    /// What a citizens' house pays on top for each resident while it keeps
-    /// its luxury, half of the step to the merchants' tax.
-    static let citizensLuxuryTax: Int64 = 1
+    /// What an inhabited citizens' house pays on top while it keeps its luxury.
+    static let citizensLuxuryTax: Int64 = 2
 
     /// Whether a citizens' house of an island game has a unit of the luxury.
     func keepsLuxury(_ pop: HousePopulation, owner: Owner) -> Bool {
-        isIslandGame && owner == .player && pop.tier == .citizens && pop.stock(of: culture.luxury) > 0
+        isIslandGame && owner == .player && pop.tier == .citizens && pop.population > 0 && pop.stock(of: culture.luxury) > 0
     }
 
     /// Hands each citizens' house without the luxury one unit from its hub, in entity ID order.
