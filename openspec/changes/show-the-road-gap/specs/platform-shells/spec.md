@@ -1,22 +1,30 @@
 ## ADDED Requirements
 
 ### Requirement: The road notice shows the gap
-The card of a building of the player's whose problem is no road, no route to storage or no road to the town center SHALL have a "Show me" button under the notice, at least 44 points tall. Tapping it SHALL close the card and open the gap view.
+The card of every building of the player's with a road problem, whatever its kind, SHALL have a "Show me" button under the notice, at least 44 points tall. Tapping it SHALL close the card and open the gap view.
 
 #### Scenario: The card leads to the gap
 - **WHEN** the player taps "Show me" on a sawmill whose road is 2 tiles short of the town center's road
 - **THEN** the card closes and the gap view shows 2 ghosts
+
+#### Scenario: Every building with a road problem has the button
+- **WHEN** a port, a warehouse, a house, a fire watch or a building site of the player's has no road
+- **THEN** its card has the "Show me" button
 
 #### Scenario: Other problems have no such button
 - **WHEN** a sawmill's problem is that it waits for wood
 - **THEN** its card has no "Show me" button
 
 ### Requirement: The gap view is seen over everything
-The gap view SHALL light the road network to reach, mark the building's own road, and show each missing tile as a ghost with a dashed edge, above trees, buildings, the night and the snow. The camera SHALL move so that all missing tiles and both road ends lie between the top bar and the placement bar, over 0.35 seconds, or at once with Reduce Motion.
+The gap view SHALL light the road network to reach, mark the building's own road, and show each missing tile as a ghost with a dashed edge, above trees and buildings. Night and snow MUST NOT dim ghosts, light or edge. The camera SHALL move so that all missing tiles and both road ends lie between the top bar and the placement bar, over 0.35 seconds, or at once with Reduce Motion.
 
 #### Scenario: The gap clears the bars
 - **WHEN** the gap view opens on a 402 × 874 screen for a gap behind a watchtower
 - **THEN** every ghost lies below the top bar and above the placement bar, and is drawn over the watchtower
+
+#### Scenario: The gap is readable on every ground
+- **WHEN** the gap view opens on autumn grass, on snow by day, on snow at night and on sand
+- **THEN** a ghost's edge has a contrast of at least 3 to 1 against the ground around it in each case
 
 ### Requirement: The gap view builds the missing road
 The gap view SHALL use the placement bar, or the placement controls of a device without one, and SHALL name the number of missing tiles, their price and where they lead. Confirm SHALL build all of them as one undo step and leave the view. Cancel SHALL leave it and build nothing. VoiceOver SHALL read number, target and price as one element with Build and Cancel actions. No text SHALL be cut off in English or German.
@@ -34,7 +42,7 @@ The gap view SHALL use the placement bar, or the placement controls of a device 
 - **THEN** no tile is built, no money is spent and the ghosts are gone
 
 ### Requirement: The gap view says when it cannot build
-With too little money, confirm SHALL look disabled and the reason SHALL read "Not enough money". Without a free way, the bar SHALL read "No free way" and "Clear a tile between the two roads", with confirm disabled. When the gap changes while the view is open, the view SHALL update, and it SHALL leave when the gap is closed.
+With too little money, confirm SHALL look disabled and the reason SHALL read "Not enough money". When the way is closed, each blocked tile SHALL show a red ghost with a cross, the bar SHALL name the first one's reason ("Tile occupied", "Can't build on water"), and confirm SHALL look disabled. When the gap changes while the view is open, the view SHALL update, and it SHALL leave when the gap is closed.
 
 #### Scenario: Too little money for the gap
 - **WHEN** 12 tiles are missing and the player has $20
@@ -42,4 +50,12 @@ With too little money, confirm SHALL look disabled and the reason SHALL read "No
 
 #### Scenario: Something is built in the way
 - **WHEN** a missing tile is occupied while the view is open
-- **THEN** the view shows the next shortest link, or "No free way"
+- **THEN** the view shows the next shortest link, or what blocks the way
+
+#### Scenario: A house blocks the way
+- **WHEN** every way between the two roads is closed and the shortest crosses a house
+- **THEN** the house's tile shows a red ghost with a cross, the bar reads "Tile occupied", and confirm builds nothing
+
+#### Scenario: Water blocks the way
+- **WHEN** the shortest way crosses water
+- **THEN** the bar reads "Can't build on water"

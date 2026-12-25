@@ -4,6 +4,8 @@
 
 `IsoWorldScene+Pointer.dispatchDrag` turns pointer reports into tiles that share edges ("A drag paints every tile it crosses"). `GameSession.handleDrag(at:)` enqueues a road on each tile without the refusal check a tap makes.
 
+The first fix has two test layouts. The small one ran as a throwaway test: 0 of 10 planks delivered with the stub, 10 of 10 without. The playtest's own layout is taken from its save; the tester demolished that sawmill before the last save, so its case rests on the saved roads, the shots and the same scan order.
+
 ## Goals / Non-Goals
 
 **Goals:** a joined road works and is reported as joined, whatever else touches the building; one drag gives one joined road, or a reason.

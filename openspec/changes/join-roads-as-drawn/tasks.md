@@ -2,7 +2,7 @@ Each section is one PR. Neither depends on the other. "D" numbers point to `desi
 
 ## 1. M1 — Core: any road beside a building counts (about 150 lines)
 
-- [ ] 1.1 Tests-first: turn the scenarios of "A building uses any road beside it" and "Every road beside a producer counts as its road" into failing tests. Layout: a sawmill at `(3, 3)`, one road tile at `(3, 2)`, a road along `y = 5` to a warehouse. Verify: they fail with `noRouteToStorage` and 0 planks delivered.
+- [ ] 1.1 Tests-first: turn the scenarios of "A building uses any road beside it" and "Every road beside a producer counts as its road" into failing tests. Both layouts are in the spec: the small one was run on 0.2.21's code and gave `noRouteToStorage` and 0 of 10 planks delivered; the playtest's comes from the tiles in its save. For the second, the road from `(108, 164)` runs `(109, 164)`, `(109, 165)`, `(110, 165)`, `(110, 166)`, `(111, 166)`, `(111, 167)`, `(112, 167)`, `(113, 167)`, `(113, 168)`, `(113, 169)`, `(114, 169)`, `(115, 169)`, `(116, 169)` to `(116, 173)`, then `(117, 173)` beside the town center at `(118, 174)`; shift it all to fit a fixture. Verify: they fail with `noRouteToStorage` and no planks delivered.
 - [ ] 1.2 Test that `adjacentRoads` and `anyAdjacentRoad` agree on the first tile for every footprint size in the catalog (D2).
 - [ ] 1.3 Implement to green: `servingRoad`, building issues, producers, supply, site delivery and nearest buffer (D1).
 - [ ] 1.4 Implement to green: fire, orders, home routes and caravans, each with one test of a stub on the first side.

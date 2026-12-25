@@ -20,15 +20,16 @@ A is built here. C can follow on its own, with A's overlay.
 
 ### D1: The query
 
-`World.roadGap(of: EntityID) -> RoadGap?` returns `tiles` (missing, in order from the building's side), `ownRoad` (the road the building is on, may be empty), `joinedRoad` (the network it has to reach), `target` (the store's or hub's ID and kind) and `cost`. It returns nil for a building without a road problem. A gap with no free way has empty `tiles` and still names both roads.
+`World.roadGap(of: EntityID) -> RoadGap?` returns `tiles` (missing, in order from the building's side), `ownRoad` (the road the building is on, may be empty), `joinedRoad` (the network it has to reach), `target` (the store's or hub's ID and kind) and `cost`. It also returns `blocked`, the tiles of the way on which a road is refused, each with its `PlacementRejection`. It returns nil for a building without a road problem: one with a road issue, or one in `roadDisconnectedBuildings`, so a port, a warehouse, a fire watch and a building site count.
 
 A breadth-first search with two costs runs over the building's island:
 
 - **Start:** every own road tile in the components beside the building, and, for `noRoad`, the free tiles around its footprint.
 - **Step:** an own road tile costs 0. A free tile where a road may be placed costs 1. Everything else is closed. Money is no part of the search.
-- **Goal:** for producers, a road tile in a component with an operational store of the player. For houses, a road tile in a component with a market hub. If that component exists but the house would be out of the hub's radius, the notice after building is `noMarketInReach`, which has its own text.
+- **Closed way:** if the goal is out of reach, a second search lets the way cross refused tiles, at a cost higher than any free way. Its refused tiles are `blocked`. Another town's island is never crossed.
+- **Goal:** for producers, a road tile in a component with an operational store of the player. For houses, a road tile in a component with a market hub. For any other building without a road: the nearest component with another operational store of the player. If that component exists but the house would be out of the hub's radius, the notice after building is `noMarketInReach`, which has its own text.
 - **Ties:** fewest missing tiles, then fewest road tiles in all, then the lowest `y`, then the lowest `x`.
-- **Limit:** 60 missing tiles. A longer gap counts as no free way.
+- **Limit:** 60 tiles. Beyond that the bar reads "Too far away".
 
 If no component beside a store exists yet (a town center without a road), the goal is a free tile beside the store.
 
@@ -49,7 +50,10 @@ One overlay layer above buildings, trees, the night tint and the snow, below the
 
 - joined road: warm light along the road (`#ffd77a`, 60 %), with a soft edge;
 - the building's own road: white, 50 %;
-- missing tiles: blue ghosts with a dashed white edge, so they differ by shape as well as by colour.
+- missing tiles: blue ghosts (`#48b8ff`) with a dashed white edge and a dark line outside it, so they differ by shape as well as by colour, and the edge holds on snow as well as on grass;
+- blocked tiles: red ghosts with a white cross.
+
+The layer takes no night tint and no snow. The canvas shows it on autumn grass, on snow by day and on snow at night.
 
 The camera glides over 0.35 seconds so all missing tiles and both road ends lie between the top bar and the placement bar, at the current zoom if they fit, else zoomed out. With Reduce Motion it cuts.
 
@@ -63,11 +67,11 @@ The camera glides over 0.35 seconds so all missing tiles and both road ends lie 
 | `roadGap.to.warehouse` | to the warehouse | bis zum Lagerhaus |
 | `roadGap.to.marketplace` | to the marketplace | bis zum Marktplatz |
 | `roadGap.to.port` | to the port | bis zum Hafen |
-| `roadGap.none` | No free way | Kein freier Weg |
-| `roadGap.none.hint` | Clear a tile between the two roads | Mach zwischen den Straßen ein Feld frei |
+| `roadGap.blocked` | The way is blocked | Der Weg ist versperrt |
+| `roadGap.tooFar` | Too far away | Zu weit weg |
 | `a11y.roadGap` | %1$@ %2$@, %3$@ dollars | %1$@ %2$@, %3$@ Dollar |
 
-"Not enough money", "Road built · N tiles · $N" and "Undo" exist. A text wraps instead of being cut off; the bar grows upwards.
+The reasons exist: "Tile occupied", "Can't build on water", "Not enough money". "Road built · N tiles · $N" and "Undo" exist. A text wraps instead of being cut off; the bar grows upwards.
 
 ## Determinism
 
