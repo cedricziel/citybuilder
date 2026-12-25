@@ -147,5 +147,33 @@ func glowResolvesOnce() {
     scene.update(0.1)
     scene.update(0.2)
     #expect(asked == first)
-    #expect(house?.childNode(withName: IsoWorldScene.windowGlowNodeName)?.userData?[IsoWorldScene.glowSleepsKey] is Bool)
+    #expect(scene.windowGlows.values.map(\.glow) == [house?.childNode(withName: IsoWorldScene.windowGlowNodeName)])
+}
+
+@MainActor
+@Test("a demolished building's glow is dropped")
+func demolishedBuildingDropsItsGlow() {
+    let (scene, _) = render(town(.house, tick: 780, residents: 4))
+    #expect(scene.windowGlows.count == 1)
+    var empty = town(.house, tick: 781)
+    empty = WorldSnapshot(
+        tickCount: 781, simulatedTime: empty.simulatedTime, mapWidth: 12, mapHeight: 12, terrainGrid: empty.terrainGrid,
+        occupiedTiles: [:], buildings: [:], carriers: [], economy: empty.economy, totalPopulation: 0, camera: empty.camera
+    )
+    (scene.dataSource as? FixedSnapshot)?.snapshot = empty
+    scene.update(0.1)
+    #expect(scene.windowGlows.isEmpty)
+}
+
+@MainActor
+@Test("a building drawn anew gets its own glow")
+func rebuiltBuildingGlowsAgain() throws {
+    let (scene, old) = render(town(.house, tick: 780, residents: 4))
+    scene.culture = .mediterranean
+    scene.update(0.1)
+    let node = try #require(scene.buildingNodes[TileCoordinate(x: 5, y: 5)])
+    #expect(node !== old)
+    let glow = try #require(node.childNode(withName: IsoWorldScene.windowGlowNodeName))
+    #expect(abs(glow.alpha - WindowLights.strength) < 0.001)
+    #expect(scene.windowGlows.values.map(\.glow) == [glow])
 }

@@ -43,6 +43,10 @@ iPhone and iPad share the pill. On iPad the First steps card, the stocks and the
 
 The Mac registers the step with the window's undo manager instead of replacing Edit > Undo, so a text field keeps its own undo.
 
+Apple TV has no pill: reaching one would take focus off the map. A tool stays armed after placing and holding select did nothing then, so that hold undoes. It takes 1 second, longer than the 0.4 s tile menu hold, so that a slow click removes nothing. The step it takes back is the one on offer when select went down. A tile menu row was the other option: it needs the tool put away first, and the menu has no presentation on tvOS (#533).
+
+A painted road is one step, from start to stop, like a swipe.
+
 ## Risks / Trade-offs
 
 - A saved and reloaded game ignores an undo that the running game would have done. Accepted: the offer does not survive a reload.

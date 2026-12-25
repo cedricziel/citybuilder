@@ -2,11 +2,14 @@ import XCTest
 
 /// Launch, focus and screenshot helpers for the walk-throughs.
 extension TVWalkthroughTests {
+    /// The walk-throughs look up English labels, whatever the simulator speaks.
+    static let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+
     /// Launches with an empty save folder, so New Game is the primary
     /// button.
     func launch(seed: [String] = []) {
         continueAfterFailure = true
-        app.launchArguments = ["-uiTestResetSaves"] + seed
+        app.launchArguments = Self.english + ["-uiTestResetSaves"] + seed
         app.launch()
         let newGame = app.buttons["title.newGame"]
         XCTAssertTrue(newGame.waitForExistence(timeout: 10))

@@ -35,10 +35,18 @@ extension RemoteInputMapper {
         tooltip.hoverChanged(to: Self.tooltipTarget(in: session).map(Self.tooltipKey), at: time)
     }
 
-    /// A select held past the hold duration opens the tile menu, when the
-    /// inspect tool is active, no placement is pending and the game is
-    /// not in route mode. Otherwise the hold does nothing.
+    /// Forgets the held select, without a tap.
+    mutating func releaseSelect() {
+        selectDownAt = nil
+        undoHoldStep = nil
+    }
+
+    /// A select held past the hold duration is no longer a tap. It opens the
+    /// tile menu when the inspect tool is active, no placement is pending and
+    /// the game is not in route mode, and takes the last placement back when
+    /// held on with a tool armed. Otherwise it does nothing.
     mutating func holdSelectIfDue(at time: TimeInterval, session: GameSession) {
+        holdUndoIfDue(at: time, session: session)
         guard let downAt = selectDownAt, !selectHoldFired, time - downAt >= Self.holdDuration else { return }
         selectHoldFired = true
         if session.selectedTool == .inspect, session.pendingPlacement == nil, session.routeAuthoring == nil {
@@ -46,9 +54,15 @@ extension RemoteInputMapper {
         }
     }
 
+    private mutating func holdUndoIfDue(at time: TimeInterval, session: GameSession) {
+        guard let downAt = selectDownAt, let step = undoHoldStep, time - downAt >= Self.undoHoldDuration else { return }
+        undoHoldStep = nil
+        if session.undoHoldOffer?.step == step { session.undoLastPlacement() }
+    }
+
     mutating func selectReleased(at time: TimeInterval, session: GameSession) -> [RemoteEffect] {
         holdSelectIfDue(at: time, session: session)
-        defer { selectDownAt = nil }
+        defer { releaseSelect() }
         guard selectDownAt != nil, !selectHoldFired else { return [] }
         return tap(session: session)
     }

@@ -3,9 +3,16 @@ import CityCore
 /// The forms of a good's name that a sentence asks for. Most goods are mass
 /// nouns and never change. Spec: `localization`.
 extension Good {
-    /// The name that follows `count`: "1 plank", "2 planks".
+    /// The name that follows `count`: "1 plank", "2 planks". German lists a
+    /// good as "Werkzeug" but counts "2 Werkzeuge".
     func name(counting count: Int) -> String {
-        guard count == 1 else { return displayName }
+        guard count == 1 else {
+            return switch self {
+            case .bread: GameText.string("good.bread.many")
+            case .tools: GameText.string("good.tools.many")
+            default: displayName
+            }
+        }
         return switch self {
         case .hops: GameText.string("good.hops.one")
         case .planks: GameText.string("good.planks.one")

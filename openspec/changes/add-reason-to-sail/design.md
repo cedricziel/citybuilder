@@ -125,7 +125,7 @@ After it (3 a season before the Renaissance, then the number shown; seeds 0 to 4
 | 20 | 3 of 5 |
 | **24** | **5 of 5, minute 22 to 30** |
 
-So the import is 3 a season before the Renaissance, 7 in it and 24 from the Industrial age on. The limit and the price stand on each age in `packs/ages.yaml`, so section 8 can change them without code. The runs raised it to the third number as soon as 40 merchants lived in the town, not after the research, so the minutes in the last table are too early. Whether the gate opens is what they show.
+So the import is 3 a season before the Renaissance, 7 in it and 24 from the Industrial age on. (`steady-the-merchants` raised the 7 to 10: with enough tools and bread, 7 can leave a town that never sails at 39 merchants.) The limit and the price stand on each age in `packs/ages.yaml`, so section 8 can change them without code. The runs raised it to the third number as soon as 40 merchants lived in the town, not after the research, so the minutes in the last table are too early. Whether the gate opens is what they show.
 
 **Is the player who stays at home clearly slower?** Only while the import is 3. Held at 3, the scripted sailor had two to three times the merchants from year 6 to 8 (14.7 to 24.6 against 7.6 to 7.8). With the import that grows by age the difference goes away: 12.2 to 22.5 on average without a ship and 12.7 to 23.3 with one, both under 3, 7 and 10 a season. The first merchant and the Renaissance come at the same time for both in every run.
 

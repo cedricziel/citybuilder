@@ -62,7 +62,6 @@ public struct HousePopulation: Hashable, Sendable {
         switch good {
         case .food: Int((residents + 1) / 2)
         case .planks: 1
-        case .bread: Int((residents + 3) / 4)
         default: Int((residents + 7) / 8)
         }
     }

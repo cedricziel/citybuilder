@@ -113,12 +113,13 @@ extension GameSession {
         // sentences; they name it as `OrdersBoardModel.name(of: .crown)` does.
         let isCrown = order.issuer == .crown
         let good = InspectorViewModel.goodName(order.good)
+        let counted = InspectorViewModel.goodName(order.good, counting: order.quantity)
         switch event {
         case .orderOffered:
             show(expiringAt: order.offerEndsTick, SessionBanner(
                 title: isCrown
-                    ? GameText.string("banner.order.offered.crown", order.quantity, good)
-                    : GameText.string("banner.order.offered.rival", name, order.quantity, good),
+                    ? GameText.string("banner.order.offered.crown", order.quantity, counted)
+                    : GameText.string("banner.order.offered.rival", name, order.quantity, counted),
                 description: GameText.string(
                     "banner.order.offered.text", order.template.title, OrdersBoardModel.deadlineText(order, in: world),
                     HUDViewModel.formatMoney(order.reward), order.favourGain
@@ -126,7 +127,7 @@ extension GameSession {
             ))
         case let .orderFulfilled(_, reward):
             show(SessionBanner(
-                title: GameText.string("banner.order.filled.title", order.quantity, good),
+                title: GameText.string("banner.order.filled.title", order.quantity, counted),
                 description: GameText.string(
                     "banner.order.filled.text",
                     name,

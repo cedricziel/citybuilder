@@ -260,7 +260,7 @@ items:
     buildTicks: 35
     materials: { wood: 2, planks: 4 }
     unlockedBy: metallurgy
-    recipe: { inputs: { iron: 1, planks: 1 }, outputs: { tools: 1 }, cycleTicks: 60 }
+    recipe: { inputs: { iron: 1, planks: 1 }, outputs: { tools: 2 }, cycleTicks: 60 }
 
   # Wool chain. Spec: goods-and-production / Wool and cloth chain
   - kind: Building
