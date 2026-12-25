@@ -25,10 +25,11 @@ func recipeAgreesWithItsCounts() throws {
     let teaHouse = try #require(RecipeSummary(kind: .teaHouse))
     let vineyard = try #require(RecipeSummary(kind: .vineyard))
     #expect(german { sawmill.spokenLabel } == "Macht 1 Brett aus 1 Holz")
-    #expect(german { toolsmith.spokenLabel } == "Macht 1 Werkzeug aus 1 Brett, 1 Eisen")
+    #expect(german { toolsmith.spokenLabel } == "Macht 2 Werkzeug aus 1 Brett, 1 Eisen")
     #expect(german { teaHouse.spokenLabel } == "Macht 1 Tee aus 2 Teeblättern")
     #expect(sawmill.spokenLabel == "Makes 1 plank from 1 wood")
-    #expect(toolsmith.spokenLabel == "Makes 1 tool from 1 plank, 1 iron")
+    #expect(toolsmith.spokenLabel == "Makes 2 tools from 1 plank, 1 iron")
+    #expect(Good.tools.name(counting: 1) == "Tool")
     #expect(vineyard.spokenLabel == "Makes 1 grape")
 }
 
