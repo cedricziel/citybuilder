@@ -28,8 +28,8 @@ A status icon SHALL appear at once, already standing on its building's roof line
 
 ### Requirement: Drawing reads no texture back
 
-The renderer SHALL NOT read a texture's pixels back while the game runs: doing so off the main thread crashes it. Roof lines and the ground's look strips SHALL come from data and images shipped with the game, which SHALL match the atlas sprites.
+The game SHALL NOT read a texture's pixels back while it runs: doing so can crash the renderer. Roof lines, the ground's look strips and the HUD's icons SHALL come from data and images shipped with the game, which SHALL match the atlas sprites.
 
 #### Scenario: The art changes
-- **WHEN** a building sprite or ground tile in the atlas differs from the shipped roof line or image
+- **WHEN** a building sprite, ground tile or good icon in the atlas differs from the shipped roof line or image
 - **THEN** the package's tests fail until the shipped data is rewritten

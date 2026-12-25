@@ -77,6 +77,8 @@ struct InspectorCalloutView<Actions: View>: View {
             let hidden = scroll == .nothing ? 0 : max(0, detailsHeight - scrollHeight)
             let full = CGSize(width: size.width, height: size.height + hidden)
             card(maxHeight: held?.room.maxHeight ?? bounds.height, scroll: scroll, port: port)
+                // It sits over the map: at the larger sizes its footer left the screen.
+                .hudChromeTypeSize()
                 .swapsContentAtOnce(on: tile)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("inspector.callout")

@@ -178,6 +178,17 @@ A player's operational town center SHALL have a market, opened by the Market but
 - **WHEN** the player selects a rival's town center
 - **THEN** its card has no Market button
 
+### Requirement: HUD chrome caps Dynamic Type
+The HUD's chrome (the status pill, the More and menu buttons, the First steps capsule, the coachmark, the build bar and its drawer tiles, the tool strip, the session banner, the date chip and the building card) SHALL stop growing at the `accessibility1` text size. Icon buttons SHALL NOT scale with the text. One-line labels SHALL shrink and then truncate rather than wrap, and a word MUST NOT break across lines. Sheets and panels SHALL keep scaling with the text.
+
+#### Scenario: Chrome stays on screen at the largest text
+- **WHEN** the text size is accessibility 5 on an iPhone in portrait
+- **THEN** the More button, the First steps capsule and the coachmark keep their `accessibility1` size, and no word in them breaks
+
+#### Scenario: The building card stays on screen at the largest text
+- **WHEN** the text size is accessibility 5 on an iPhone 375 by 667 or 402 by 874 points in portrait, and a house or a lumberjack is selected
+- **THEN** the card keeps its `accessibility1` size, and Details, Actions and Demolish are on screen
+
 ## ADDED Requirements
 
 ### Requirement: A card shows what the player can use

@@ -48,10 +48,10 @@ Delete the keys nothing uses any more: `inspector.kind`, `.anchor`, `.footprint`
 - [x] 1.12 Refactor under a green bar, and verify `make test-scenarios` is clean for this milestone's requirements.
 
 **Acceptance, in the simulator**
-- [ ] 1.13 iPhone 402 by 874 and 375 by 667, English and German: select a house, a building site, a warehouse without a road, a road, a lumberjack, a fire watch, a physician, ruins and a rival's port. Verify: no line from the "Goes" column, nothing cut off, and Details, Actions and Demolish each take taps in 44 by 44 points.
-- [ ] 1.14 iPad at 220 points: "Town center" is complete, on one or two lines. Mac and Apple TV: the same cards, and on Apple TV the focus still goes from the card to the top bar and back.
-- [ ] 1.15 Set the largest text size. Verify: the card keeps the HUD's cap and its footer stays on screen.
-- [ ] 1.16 Let a house run short of a good. Verify: the time counts down, the buttons don't move, and the line goes when residents start to leave.
+- [x] 1.13 iPhone 402 by 874 and 375 by 667, English and German: select a house, a building site, a warehouse without a road, a road, a lumberjack, a fire watch, a physician, ruins and a rival's port. Verify: no line from the "Goes" column, nothing cut off, and Details, Actions and Demolish each take taps in 44 by 44 points.
+- [x] 1.14 iPad at 220 points: "Town center" is complete, on one or two lines. Mac and Apple TV: the same cards, and on Apple TV the focus still goes from the card to the top bar and back.
+- [x] 1.15 Set the largest text size. Verify: the card keeps the HUD's cap and its footer stays on screen.
+- [x] 1.16 Let a house run short of a good. Verify: the time counts down, the buttons don't move, and the line goes when residents start to leave.
 
 ## 2. M2 — PR 2: the market sheet on iPhone
 

@@ -26,9 +26,13 @@ func everyBuildingIconIsAKitRender() {
     #expect(pixelArt.isEmpty, "\(pixelArt)")
 }
 
-@Test("building icons come from the atlas their sprite routes to")
-func buildingIconsUseSpriteRouting() {
-    #expect(BuildingIconLoader.atlasName(for: .house) == "Kit")
+/// The icons ship as images, so package tests see the same art as the app.
+@Test("every building kind and the ship have an icon image")
+func everyBuildingHasAnIconImage() {
+    let missing = (BuildingKind.allCases.map { BuildingIconLoader.textureName(for: $0) } + ["ship-e-0"])
+        .filter { SpriteData.icon($0) == nil }
+    #expect(missing.isEmpty, "\(missing)")
+    #expect(SpriteData.icon("building-nothing") == nil)
 }
 
 @Test("building icons fall back to a symbol")

@@ -210,4 +210,87 @@ func targetsDoNotChangeTheLook(scale: CGFloat) throws {
         #expect(try drawing(actions, minimum: 0) == drawing(actions, minimum: 44), "\(actions)")
     }
 }
+
+/// Reports the text size the callout hands its content.
+private struct TextSizeProbe: View {
+    @Environment(\.dynamicTypeSize) private var size
+    let seen: (DynamicTypeSize) -> Void
+
+    var body: some View {
+        Color.clear.frame(width: 1, height: 1).onChange(of: size, initial: true) { seen(size) }
+    }
+}
+
+@MainActor
+private func textSizeInCallout(under size: DynamicTypeSize) -> DynamicTypeSize? {
+    var seen: DynamicTypeSize?
+    let session = selection(.house)
+    let view = InspectorCalloutView(
+        session: session, viewModel: session.inspector, tile: plot, layout: HUDMetrics.layout(for: canvas),
+        showsMinimap: false, isExpanded: .constant(false)
+    ) { TextSizeProbe { seen = $0 } }
+        .environment(\.dynamicTypeSize, size)
+        .frame(width: canvas.width, height: canvas.height)
+    let host = NSHostingView(rootView: view)
+    host.frame = CGRect(origin: .zero, size: canvas)
+    host.layoutSubtreeIfNeeded()
+    RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+    return seen
+}
+
+/// The Mac draws text at one size whatever this asks for, so the size the content reads is what a test
+/// here can hold.
+@MainActor
+@Test("scenario: the building card stays on screen at the largest text: it keeps the HUD's cap")
+func calloutCapsItsTextSize() {
+    #expect(textSizeInCallout(under: .accessibility5) == .accessibility1)
+    #expect(textSizeInCallout(under: .large) == .large)
+}
+
+/// The portrait screens of the small and the regular iPhone.
+private let phones = [CGSize(width: 375, height: 667), CGSize(width: 402, height: 874)]
+
+/// The footer's targets on a phone at the largest text size, in the callout's own coordinates.
+@MainActor
+private func phoneTargets(_ session: GameSession, on screen: CGSize) -> [CGRect] {
+    let record = Recorder()
+    let view = InspectorCalloutView(
+        session: session, viewModel: session.inspector, tile: plot, layout: HUDLayout.make(size: screen, idiom: .phone),
+        showsMinimap: false, isExpanded: .constant(false)
+    ) { Button(GameText.string("touch.actions")) {} }
+        .environment(\.dynamicTypeSize, .accessibility5)
+        .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
+            GeometryReader { proxy in
+                let targets = frames.map { proxy[$0.target] }
+                Color.clear.onChange(of: targets, initial: true) { record.footer.targets = targets }
+            }
+        }
+        .frame(width: screen.width, height: screen.height)
+    let host = NSHostingView(rootView: view)
+    host.frame = CGRect(origin: .zero, size: screen)
+    host.layoutSubtreeIfNeeded()
+    // The callout places itself once it has measured its size.
+    RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+    host.layoutSubtreeIfNeeded()
+    return record.footer.targets
+}
+
+@MainActor
+@Test(
+    "scenario: the building card stays on screen at the largest text: its footer on a phone",
+    arguments: [BuildingKind.house, .lumberjackHut], [Language.en, .de]
+)
+func footerStaysOnScreen(kind: BuildingKind, language: Language) {
+    Language.$scoped.withValue(language) {
+        for screen in phones {
+            let session = selection(kind, .operational)
+            let targets = phoneTargets(session, on: screen)
+            let buttons = session.inspector.showsDetails(with: session.townMarket) ? 3 : 2
+            #expect(targets.count == buttons, "Details where there are any, Actions and Demolish \(screen)")
+            for target in targets {
+                #expect(CGRect(origin: .zero, size: screen).contains(target), "\(target) leaves \(screen)")
+            }
+        }
+    }
+}
 #endif
