@@ -18,22 +18,32 @@ public final class AutosaveHub {
 
     private let store: SaveStore
     private let isEnabled: Bool
+    private let clock: any AutosaveClock
     private let didSave: @MainActor (UUID) -> Void
+    private let didAutosave: @MainActor (UUID) -> Void
     private let didDelete: @MainActor (UUID) -> Void
     private var coordinator: AutosaveCoordinator?
     /// Held until the game ends, so closing the Mac's window can't free it before the last save.
     private var session: GameSession?
     /// The game on screen, autosaved or not: sync may have to move it.
     private weak var inPlay: GameSession?
+    /// The town whose last autosave went to `didAutosave`, which may hold it back.
+    private var heldTown: UUID?
+    /// While true, a write is the player leaving.
+    private var isLeaving = false
 
-    /// `isEnabled` is false on Apple TV, and for UI-test and screenshot
-    /// launches, whose seeded worlds are not saved unasked. `didSave` runs
-    /// after every save and rename (Apple TV uploads them to iCloud), and
-    /// `didDelete` after a town is deleted.
+    /// `isEnabled` is false for UI-test and screenshot launches, whose seeded
+    /// worlds are not saved unasked. Apple TV uploads saves to iCloud:
+    /// `didAutosave` runs after an autosave made during play, which may wait,
+    /// and `didSave` after every rename and every other save, and when the
+    /// player leaves a town whose autosave may still be waiting. `didDelete`
+    /// runs after a town is deleted.
     public init(
         store: SaveStore, isEnabled: Bool = true,
         terminationNotification: Notification.Name? = AutosaveHub.terminationNotification,
+        clock: any AutosaveClock = SystemAutosaveClock(),
         didSave: @escaping @MainActor (UUID) -> Void = { _ in },
+        didAutosave: @escaping @MainActor (UUID) -> Void = { _ in },
         didDelete: @escaping @MainActor (UUID) -> Void = { _ in }
     ) {
         // Before adoption, which would miss a legacy save left as a temporary file.
@@ -44,7 +54,9 @@ public final class AutosaveHub {
         #endif
         self.store = store
         self.isEnabled = isEnabled
+        self.clock = clock
         self.didSave = didSave
+        self.didAutosave = didAutosave
         self.didDelete = didDelete
         guard let terminationNotification else { return }
         // Posted on the main thread; handled before the post returns.
@@ -102,9 +114,8 @@ public final class AutosaveHub {
     }
 
     private func attach(to session: GameSession) {
-        coordinator?.end()
+        endAutosave()
         coordinator = nil
-        self.session = nil
         inPlay = session
         let ownEnd = session.onEnd
         session.onEnd = { [weak self] in
@@ -115,16 +126,17 @@ public final class AutosaveHub {
         self.session = session
         let coordinator = AutosaveCoordinator(
             store: store,
+            clock: clock,
             gameProvider: { [weak session] in
                 guard let session, !session.isScratch else { return nil }
                 return (session.gameID, session.world)
             },
-            onResult: { [weak session, store, didSave] result in
+            onResult: { [weak self, weak session, store] result in
                 switch result {
                 case let .saved(date):
                     session?.lastAutosave = date
                     session?.noteSaveSucceeded()
-                    if let session { didSave(session.gameID) }
+                    if let session { self?.autosaved(session.gameID) }
                 case .failed:
                     if let session { session.noteAutosaveFailed(townIsSaved: store.exists(gameID: session.gameID)) }
                 }
@@ -133,10 +145,10 @@ public final class AutosaveHub {
         session.onPlayStep = { [weak coordinator] in coordinator?.playStepped() }
         session.onSeasonChange = { [weak coordinator] in coordinator?.request(.seasonChange) }
         let previousEnd = session.onEnd
-        session.onEnd = { [weak self, weak coordinator] in
+        session.onEnd = { [weak self, weak session] in
             previousEnd?()
-            coordinator?.end()
-            self?.session = nil
+            // A game replaced by a newer one has been ended already.
+            if let session, self?.session === session { self?.endAutosave() }
         }
         self.coordinator = coordinator
     }
@@ -155,11 +167,11 @@ public final class AutosaveHub {
             throw SaveFailure(townIsSaved: store.exists(gameID: session.gameID), underlying: error)
         }
         session.noteSaveSucceeded()
-        didSave(session.gameID)
+        report(session.gameID)
     }
 
     func noteRenamed(_ gameID: UUID) {
-        didSave(gameID)
+        report(gameID)
     }
 
     func noteDeleted(_ gameID: UUID) {
@@ -179,6 +191,11 @@ public final class AutosaveHub {
         return copy
     }
 
+    /// Resolves once no autosave is running or waiting. For tests.
+    func waitUntilIdle() async {
+        await coordinator?.waitUntilIdle()
+    }
+
     /// Ends the game the hub still holds, which saves it.
     func endGame() {
         session?.end()
@@ -191,12 +208,43 @@ public final class AutosaveHub {
 
     /// The app went to the background or is about to terminate.
     public func appLeftForeground() {
-        coordinator?.request(.leavingForeground)
+        guard let coordinator, let session else { return }
+        leave(session, coordinator) { coordinator.request(.leavingForeground) }
     }
 
     /// The player chose to quit without saving: no write at termination.
     public func stopForQuit() {
         coordinator?.stop()
+    }
+
+    /// Writes the game's last state and lets the session go.
+    private func endAutosave() {
+        guard let coordinator, let session else { return }
+        leave(session, coordinator) { coordinator.end() }
+        self.session = nil
+    }
+
+    /// The player leaves the game, or the app the foreground: written at once,
+    /// and an autosave that may be held back is reported so that it goes out
+    /// now, even when there was nothing new to write.
+    private func leave(_ session: GameSession, _ coordinator: AutosaveCoordinator, write: () -> Void) {
+        // A running write's result would come too late to count as leaving.
+        if coordinator.finishRunningWrite() { heldTown = session.gameID }
+        isLeaving = true
+        write()
+        isLeaving = false
+        if heldTown == session.gameID { report(session.gameID) }
+    }
+
+    private func autosaved(_ gameID: UUID) {
+        guard !isLeaving else { return report(gameID) }
+        heldTown = gameID
+        didAutosave(gameID)
+    }
+
+    private func report(_ gameID: UUID) {
+        if heldTown == gameID { heldTown = nil }
+        didSave(gameID)
     }
 
     public static var isEnabledForLaunch: Bool {
