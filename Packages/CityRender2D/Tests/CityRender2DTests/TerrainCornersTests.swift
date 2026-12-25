@@ -177,6 +177,17 @@ struct TerrainCornersTests {
         #expect(inland.userData?[IsoWorldScene.textureNameKey] as? String == seasonal)
     }
 
+    @Test("scenario: A tip among its neighbours' ground keeps a patch")
+    func tipKeepsAPatch() {
+        let terrain = map([
+            "www",
+            "wbw",
+            "www"
+        ])
+        #expect(TerrainCorners.transition(at: TileCoordinate(x: 1, y: 1), terrain: terrain)
+            == TerrainTransition(upper: .beach, lower: .water, mask: 0))
+    }
+
     @Test("off-map neighbours are ignored")
     func mapEdge() {
         let terrain = map(["bw"])

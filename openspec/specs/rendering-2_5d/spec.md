@@ -1337,8 +1337,8 @@ Drawing a season's looks SHALL copy each sprite image back from the GPU only onc
 
 #### Scenario: Plain ground follows the terrain
 
-- **WHEN** a water tile turns to land
-- **THEN** the backdrop draws it as grass, and the water round it, which now has shore transitions, gets sprites
+- **WHEN** water tiles turn to land
+- **THEN** the backdrop draws the land with land all round it as grass, and the shore round it, which now has transitions, gets sprites
 
 #### Scenario: Trees and rocks keep their place over the backdrop
 

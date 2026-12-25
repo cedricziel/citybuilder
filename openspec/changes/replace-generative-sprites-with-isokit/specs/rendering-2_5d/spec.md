@@ -7,7 +7,7 @@ The renderer SHALL derive a terrain for every map vertex from the up to four til
 - When those tiles include both `grass` and `water`, the vertex SHALL be `beach`.
 - Otherwise the vertex takes the lowest-ranked terrain present (water < beach < grass).
 
-A tile whose corners hold exactly two terrains of a declared pair SHALL draw `terrain-<upper>-<lower>-t<mask>`, where the mask bits (N=1, E=2, S=4, W=8) mark the corners holding the upper terrain. All other tiles keep their existing sprite and variant selection.
+A tile whose own terrain and corners together hold exactly two terrains of a declared pair SHALL draw `terrain-<upper>-<lower>-t<mask>`, where the mask bits (N=1, E=2, S=4, W=8) mark the corners holding the upper terrain. A tile whose four corners all hold the other terrain of the pair, a tip of land or a single pool, SHALL draw the patch tile (mask 0 or 15), which keeps its own ground in the middle. All other tiles keep their existing sprite and variant selection.
 
 The derivation is visual only. Simulation and placement rules MUST keep using each tile's own `TerrainKind`.
 
@@ -27,6 +27,11 @@ A transition SHALL win over the seasonal sprite. In autumn and winter a `grass-b
 
 - **WHEN** a grass tile borders a water tile directly
 - **THEN** the two vertices the tiles share are beach, the grass tile draws a `grass-beach` transition with its two far corners as grass, and the water tile draws a `beach-water` transition with its two far corners as water
+
+#### Scenario: A tip among its neighbours' ground keeps a patch
+
+- **WHEN** all four corners of a beach tile are water
+- **THEN** it draws `terrain-beach-water-t0`, sand in the middle and water along every edge
 
 #### Scenario: Transitions do not change gameplay
 

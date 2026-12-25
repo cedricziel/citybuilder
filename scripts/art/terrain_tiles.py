@@ -5,6 +5,11 @@ Mask bits N=1, E=2, S=4, W=8 mark the corners carrying the pair's upper terrain.
 crosses each tile edge at the edge's midpoint and leaves it perpendicular, so neighbouring tiles
 join. Interior wobble is seeded per (pair, mask) and fades to zero at both ends.
 
+Masks 0 and 15 are patch tiles, for a tile whose corners all have the other ground (a tip of land):
+a rounded patch in the middle keeps the tile's own ground visible, and every edge is the corners'
+ground, so the tile joins its neighbours like the plain one. Mask 0 is a patch of the upper terrain;
+mask 15, beach and water only, a pool of water in sand.
+
 Tiles bleed about 1 point past the diamond: exact diamonds leave 1 px stair gaps between neighbours,
 and linear filtering would sample transparent texels. Every region therefore extends past the
 edge by BLEED, so the bleed shows the right terrain.
@@ -24,6 +29,10 @@ CORNERS = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]  # N E S W
 MIDS = [(0.5, 0.0), (1.0, 0.5), (0.5, 1.0), (0.0, 0.5)]  # edge i joins corner i and i+1
 INWARD = [(0.0, 1.0), (-1.0, 0.0), (0.0, -1.0), (1.0, 0.0)]
 BLEED = 0.08  # in u,v: about 2.5 points
+PATCH_RADIUS = 0.33  # in u,v: the edges are 0.5 from the middle, which leaves room for shallows and foam
+# Where surf breaks on a patch in the sea, as index ranges of `patch_uv`'s points: much of the near side
+# and a little of the far one. A closed white ring reads as a selection marker.
+PATCH_SURF = ((3, 18), (31, 38))
 PAIRS = ("grass-beach", "beach-water")
 
 Point = tuple[float, float]
@@ -91,6 +100,29 @@ def _path(points: list[Point], close: bool) -> str:
     return f"M{body}{'Z' if close else ''}"
 
 
+def patch_uv(rng: random.Random, steps: int = 48) -> list[Point]:
+    """The closed boundary of a patch tile: an uneven round in the middle, clear of every edge."""
+    second, third = rng.uniform(0, math.tau), rng.uniform(0, math.tau)
+    points = []
+    for i in range(steps):
+        a = math.tau * i / steps
+        r = PATCH_RADIUS + 0.03 * math.sin(2 * a + second) + 0.02 * math.sin(3 * a + third)
+        points.append((0.5 + r * math.cos(a), 0.5 + r * math.sin(a)))
+    return points
+
+
+def shapes(pair: str, mask: int) -> tuple[str, str, str]:
+    """The upper terrain's path, the boundary's path, and the fill rule attributes the first needs."""
+    rng = rng_for(pair, mask)
+    if mask in (0, 15):
+        patch = _path(patch_uv(rng), True)
+        if mask == 0:
+            return patch, patch, ""
+        return f"M-4,-4H68V36H-4Z {patch}", patch, ' fill-rule="evenodd" clip-rule="evenodd"'
+    outline, curves = region_uv(mask, rng)
+    return _path(outline, True), " ".join(_path(c, False) for c in curves), ""
+
+
 @functools.cache
 def _pattern(pattern_id: str, texture: str) -> str:
     """A tile-space pattern skewed onto the iso diamond like `px`. Each cell holds 2 x 2 texture
@@ -124,8 +156,7 @@ FILL = '<rect x="-4" y="-4" width="72" height="40" fill="url(#{})"/>'
 
 
 def grass_beach(mask: int, season: str = "") -> str:
-    outline, curves = region_uv(mask, rng_for("grass-beach", mask))
-    fill, edge = _path(outline, True), " ".join(_path(c, False) for c in curves)
+    fill, edge, _ = shapes("grass-beach", mask)
     return _svg(
         FILL.format("beach") + "\n"
         f'<path d="{edge}" stroke="#A89E64" stroke-width="3" stroke-opacity="0.7" fill="none" filter="url(#b1)"/>\n'
@@ -135,17 +166,27 @@ def grass_beach(mask: int, season: str = "") -> str:
     )
 
 
+def surf(mask: int, edge: str) -> tuple[str, float, float, float, str]:
+    """The foam of a beach and water tile: its path, the line's width and opacity, the haze's width and
+    the line's cap attribute."""
+    if mask not in (0, 15):
+        return edge, 1.5, 0.9, 3, ""
+    points = patch_uv(rng_for("beach-water", mask))
+    arcs = " ".join(_path(points[first : last + 1], False) for first, last in PATCH_SURF)
+    return arcs, 1, 0.45, 2, ' stroke-linecap="round"'
+
+
 def beach_water(mask: int) -> str:
-    outline, curves = region_uv(mask, rng_for("beach-water", mask))
-    fill, edge = _path(outline, True), " ".join(_path(c, False) for c in curves)
+    fill, edge, rule = shapes("beach-water", mask)
+    foam, width, opacity, haze, cap = surf(mask, edge)
     return _svg(
         FILL.format("water") + "\n"
         f'<path d="{edge}" stroke="#5FA89C" stroke-width="6" stroke-opacity="0.5" fill="none" filter="url(#b1)"/>\n'
-        f'<path d="{edge}" stroke="#F4F1E4" stroke-width="3" stroke-opacity="0.3" fill="none" filter="url(#b1)"/>\n'
-        f'<path d="{fill}" fill="url(#beach)"/>\n'
-        f'<clipPath id="land"><path d="{fill}"/></clipPath>\n'
+        f'<path d="{foam}" stroke="#F4F1E4" stroke-width="{haze}" stroke-opacity="{opacity / 3:.2g}" fill="none" filter="url(#b1)"/>\n'
+        f'<path d="{fill}"{rule} fill="url(#beach)"/>\n'
+        f'<clipPath id="land"><path d="{fill}"{rule}/></clipPath>\n'
         f'<path d="{edge}" stroke="#7E6E54" stroke-width="6" stroke-opacity="0.7" fill="none" clip-path="url(#land)" filter="url(#b1)"/>\n'
-        f'<path d="{edge}" stroke="#F4F1E4" stroke-width="1.5" stroke-opacity="0.9" fill="none"/>',
+        f'<path d="{foam}" stroke="#F4F1E4" stroke-width="{width}" stroke-opacity="{opacity}"{cap} fill="none"/>',
         {"water": "water", "beach": "beach"},
     )
 
@@ -168,10 +209,11 @@ GROUND = [*GRASS, "beach", "beach-0", "beach-1",
 def sources() -> dict[str, str]:
     """Every terrain sprite this generator can draw, by atlas name."""
     tiles: dict[str, str] = {}
-    for mask in range(1, 15):
+    for mask in range(0, 15):  # 15 would be the full grass tile
         tiles[f"terrain-grass-beach-t{mask}"] = grass_beach(mask)
         for season in SEASONS:
             tiles[f"terrain-grass-beach-t{mask}-{season}"] = grass_beach(mask, season)
+    for mask in range(0, 16):
         tiles[f"terrain-beach-water-t{mask}"] = beach_water(mask)
     for texture in GROUND:
         tiles[f"terrain-{texture}"] = full(texture)

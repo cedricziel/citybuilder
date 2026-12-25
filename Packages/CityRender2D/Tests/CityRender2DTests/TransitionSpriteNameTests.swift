@@ -10,6 +10,8 @@ struct TransitionSpriteNameTests {
         #expect(SpriteName.validate("terrain-grass-beach-t14").isSuccess)
         #expect(SpriteName.validate("terrain-beach-water-t1-2").isSuccess) // animated frame
         #expect(SpriteName.validate("terrain-beach-water-t9@2x").isSuccess)
+        #expect(SpriteName.validate("terrain-grass-beach-t0").isSuccess)
+        #expect(SpriteName.validate("terrain-beach-water-t15").isSuccess)
     }
 
     @Test("scenario: Transition tile with an undeclared pair rejected")
@@ -21,7 +23,7 @@ struct TransitionSpriteNameTests {
     @Test("scenario: Transition mask out of range rejected")
     func maskOutOfRangeRejected() {
         #expect(SpriteName.validate("terrain-grass-beach-t15").failure == .transitionMaskOutOfRange)
-        #expect(SpriteName.validate("terrain-grass-beach-t0").failure == .transitionMaskOutOfRange)
+        #expect(SpriteName.validate("terrain-beach-water-t16").failure == .transitionMaskOutOfRange)
     }
 
     @Test("plain terrain names and variants are not transitions")

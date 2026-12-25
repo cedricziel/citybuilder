@@ -125,12 +125,12 @@ A generator under `scripts/art/` SHALL write the SVG sources for:
 - the full-tile variants
 
 
-It SHALL render them to PNG with `rsvg-convert`. Transition tiles use corner masks 1–14 for the pairs grass→beach and beach→water. Every boundary MUST cross a tile edge at the edge's midpoint. Texture patterns MUST repeat on a 32×16-point period.
+It SHALL render them to PNG with `rsvg-convert`. Transition tiles use corner masks 1–14 for the pairs grass→beach and beach→water. Patch tiles, masks 0 and 15, hold the tile's own ground in the middle of the other ground: mask 0 for both pairs and mask 15 for beach→water. Every boundary of masks 1–14 MUST cross a tile edge at the edge's midpoint, and a patch MUST NOT reach an edge. Texture patterns MUST repeat on a 32×16-point period.
 
 #### Scenario: Both transition sets are complete
 
 - **WHEN** the terrain generator runs
-- **THEN** it writes `terrain-grass-beach-t1` … `-t14` and `terrain-beach-water-t1` … `-t14`
+- **THEN** it writes `terrain-grass-beach-t0` … `-t14` and `terrain-beach-water-t0` … `-t15`
 
 #### Scenario: Neighbouring transition tiles join without a seam
 

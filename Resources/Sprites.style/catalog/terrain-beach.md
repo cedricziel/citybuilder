@@ -16,6 +16,7 @@ Painted by `scripts/art/ground.py`. Pale sand with wind ripples, darker damp pat
 - `terrain-beach` — canonical static base
 - `terrain-beach-0` — animation frame 0 (sand grain A)
 - `terrain-beach-1` — animation frame 1 (sand grain B)
+- `terrain-beach-water-t0` — patch of sand among water corners
 - `terrain-beach-water-t1` — transition, mask 1
 - `terrain-beach-water-t2` — transition, mask 2
 - `terrain-beach-water-t3` — transition, mask 3
@@ -30,6 +31,7 @@ Painted by `scripts/art/ground.py`. Pale sand with wind ripples, darker damp pat
 - `terrain-beach-water-t12` — transition, mask 12
 - `terrain-beach-water-t13` — transition, mask 13
 - `terrain-beach-water-t14` — transition, mask 14
+- `terrain-beach-water-t15` — pool of water among beach corners
 
 ## Recipe
 

@@ -102,10 +102,22 @@ func plainGroundFollowsTheTerrain() throws {
     #expect(try backdropDraws(scene, at: reef))
     source.snapshot = islandSnapshot(paint: [reef: .grass])
     scene.update(1)
-    #expect(scene.groundSpriteName(at: reef)?.hasPrefix("terrain-grass") == true)
+    // A lone tile of land keeps its own ground in a patch tile, a sprite of its own (issue #722).
+    let patch = TerrainTransition(upper: .grass, lower: .beach, mask: 0)
+    guard case let .terrain(_, transition, _) = try #require(scene.terrainSpecs[reef]).kind else {
+        Issue.record("no terrain sprite at \(reef)")
+        return
+    }
+    #expect(transition == patch)
+    #expect(try !backdropDraws(scene, at: reef))
     #expect(try !backdropDraws(scene, at: TileCoordinate(x: 1, y: 1)), "the water round the new land is shore now")
     #expect(scene.terrainSpecs[TileCoordinate(x: 1, y: 1)] != nil)
     #expect(try backdropDraws(scene, at: TileCoordinate(x: 11, y: 6)))
+    // Land with land all round it is plain grass, the backdrop's to draw.
+    let block = (0 ... 2).flatMap { x in (0 ... 2).map { y in (TileCoordinate(x: x, y: y), TerrainType.grass) } }
+    source.snapshot = islandSnapshot(paint: Dictionary(uniqueKeysWithValues: block))
+    scene.update(2)
+    #expect(try backdropDraws(scene, at: TileCoordinate(x: 1, y: 1)))
 }
 
 @MainActor

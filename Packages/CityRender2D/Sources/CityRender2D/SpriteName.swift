@@ -20,7 +20,8 @@ public enum SpriteName {
         case shipFacingUnknown = "ship_facing_unknown"
         /// `terrain-<upper>-<lower>-t<mask>` names a pair with no transition tiles.
         case transitionPairUnknown = "transition_pair_unknown"
-        /// A transition mask is outside 1…14 (0 and 15 are full tiles).
+        /// A transition mask outside 0…14, or 0…15 for beach and water. Grass has no patch in grass:
+        /// `terrain-grass-beach-t15` is the full grass tile.
         case transitionMaskOutOfRange = "transition_mask_out_of_range"
     }
 
@@ -67,10 +68,12 @@ public enum SpriteName {
         guard segments.count >= 4, segments[3].hasPrefix("t"),
               let mask = Int(segments[3].dropFirst())
         else { return .success(()) }
-        guard transitionPairs.contains("\(segments[1])-\(segments[2])") else {
+        let pair = "\(segments[1])-\(segments[2])"
+        guard transitionPairs.contains(pair) else {
             return .failure(.transitionPairUnknown)
         }
-        return (1 ... 14).contains(mask) ? .success(()) : .failure(.transitionMaskOutOfRange)
+        let masks = pair == "beach-water" ? 0 ... 15 : 0 ... 14
+        return masks.contains(mask) ? .success(()) : .failure(.transitionMaskOutOfRange)
     }
 
     private static func validateShip(_ name: String) -> Result<Void, ValidationError> {
