@@ -58,6 +58,12 @@ public struct HUDLayout: Equatable, Sendable {
         isCompactWidth || isCompactHeight || forcesFirstStepsCollapsed
     }
 
+    /// The guide shows as its capsule, not as its card.
+    @MainActor
+    func showsGuideCapsule(_ hud: HUDViewModel) -> Bool {
+        collapsesFirstSteps && !hud.isFirstStepsExpanded
+    }
+
     /// The same layout with the first-steps card collapsed.
     public var withFirstStepsCollapsed: HUDLayout {
         var layout = self

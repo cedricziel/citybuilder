@@ -211,7 +211,7 @@ So a ship adds about 47 merchants to a player who buys everything the market has
 
 ### D8. The house asks, once
 
-The first house of citizens asks (D11 says why it no longer waits until the luxury is all it lacks). The simulation decides when to ask and reports it as an event, so the interface needs no rule of its own. `World.luxuryWish` is a pure query. Which island's house asked is stored in the save, or a reload would ask again. The thanks to the ship and the idle ship's banner work the same way: an event, and what it needs in the save of an island game. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
+A house of citizens asks once the player has three (D11 says why it no longer waits until the luxury is all it lacks). The simulation decides when to ask and reports it as an event, so the interface needs no rule of its own. `World.luxuryWish` is a pure query. Which island's house asked is stored in the save, or a reload would ask again. The thanks to the ship and the idle ship's banner work the same way: an event, and what it needs in the save of an island game. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
 
 The sailing steps replace the First steps card in the same place and reuse its view, so there is never a second card. They follow the world, like First steps, so a player who builds in another order is never told to undo it.
 
@@ -229,11 +229,11 @@ In the first playtest a newcomer had citizens from minute 5 and 12 to 18 of them
 
 **Decision.** Three rules, for the player's houses in an island game:
 
-1. **Ask.** The first house of citizens asks for the luxury, whatever else it lacks. The question comes once per game, as before.
+1. **Ask.** Once the player has three inhabited houses of citizens, one of them asks for the luxury, whatever else it lacks. The question comes once per game, as before, and the wish stays when houses are lost.
 2. **Keep.** A house of citizens takes one unit from its hub and keeps it. It does not use it up. The hub gives citizens nothing while it serves a merchants' house, or a house of citizens that lacks nothing else to move up. So beer goes to merchants first, as today.
 3. **Pay.** While it keeps the unit, the house pays $2 more tax per collection: a full house pays $14, not $12. The unit counts as the luxury the house needs to become merchants, so nothing is lost by drinking early.
 
-**What the player sees.** The question, the wish and the sailing steps start with the first citizens. The question's "Show me Kelpwall" leads on to the port in the build tray (D15). The first unit that reaches a house brings the thanks at once, with what it is worth. The house's card says "Beer would bring $2 more tax", then "Has beer: $2 more tax".
+**What the player sees.** The question, the wish and the sailing steps start with the third house of citizens. The question's "Show me Kelpwall" leads on to the port in the build tray (D15). The first unit that reaches a house brings the thanks at once, with what it is worth. From the question on, the house's card says "Beer would bring $2 more tax", then "Has beer: $2 more tax". Before it, the card stays silent, or it would advise the early purchase that made Hard towns stall.
 
 **What else follows the wish.** The market's heading, the delivery, the port's callout and "Bring hops home" already read the wish, so they start with it and need no rule of their own. The merchants' use of beer does not change.
 
@@ -250,24 +250,29 @@ In the first playtest a newcomer had citizens from minute 5 and 12 to 18 of them
 | $1 more for each resident ($12 to $18) | Measured, see below: the town gets rich far too early |
 | Every house of citizens takes a unit as soon as merchants have one each | Measured together with the row above: 2 of 10 towns never had 40 merchants |
 
-**Expected effect on the economy.** The scripted player played ten Normal towns, 15 years each, buying its beer. "First version" has the last two rows of the table above in it.
+**Why three houses.** The first version let the very first house ask. The scripted player then bought up to six units of beer while no citizens' house was left to drink them, and more Hard towns stalled. Six houses cured that, but the newcomer of run A never had more than three lived-in houses in the hour, so nobody would have asked them. In their save they had 18 citizens, three full houses, in some seasons from 1204 on, so with three houses the question comes at about minute 16 or later in such a game.
 
-| Mean of seeds 0 to 9 | Today, measured | First version, measured | This decision, estimated |
-|---|---|---|---|
-| The house asks, minute | 15.2 to 17.6 | 1.0 | 1.0 |
-| Money at minute 10 | $632 | $2,059 | about $1,100 |
-| Money at minute 15 | $5,158 | $12,275 | about $7,500 |
-| First merchant, minute | 16.8 | 16.1 | 16 to 17 |
-| 40 merchants by minute 40 | 10 of 10 | 8 of 10 | 10 of 10 |
-| Bankruptcies | 0 | 0 | 0 |
+**Measured.** The scripted player, seeds 0 to 9, buys as soon as a house asks. Two numbers in a cell: a town that only buys its beer / a town that also sails. D11, D12 and D14 are in all but the first column.
 
-The estimate takes a third of the measured extra income, because a full house pays $2 more and not $6. From about minute 15 the hubs serve merchants, and beer goes where it goes today. For a newcomer with two or three houses of citizens it is $4 to $6 more per collection.
+| | Before | First house | Six houses | Three houses |
+|---|---|---|---|---|
+| Hard: towns that stall for more than 3 minutes | 2 / 2 | 5 / 6 | 2 / 2 | 2 / 2 |
+| Hard: 40 merchants by minute 40, of 10 | 6 / 6 | 6 / 5 | 7 / 8 | 6 / 8 |
+| Hard: a house asks, median minute | 21 / - | 1 / 1 | 12 / 12 | 6 / 6 |
+| Hard: median minute of 40 merchants | 34.1 / 36.2 | 37.3 / 39.5 | 35.6 / 36.2 | 33.5 / 36.0 |
+| Hard: towns that never have 40 merchants, of 10 | 2 / 0 | 1 / 0 | 2 / 1 | 2 / 1 |
+| Normal: 40 merchants by minute 40, of 10 | 10 / 10 | 9 / 10 | 9 / 10 | in the long sweep |
+| Normal: median minute of 40 merchants | 29.2 / 29.4 | 29.2 / 29.8 | 28.2 / 28.4 | in the long sweep |
+| Normal: mean money at minute 15 | $5,158 / $4,687 | $5,995 / $3,635 | $6,637 / $5,146 | in the long sweep |
+| Bankruptcies | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 on Hard |
 
-**Gate before the core PR merges.** The same seeds on the final rule, buying and sailing, on Normal, Hard and Easy: 40 merchants by minute 40 on Normal, a Hard median near year 7.6, and no bankruptcies. If money at minute 15 is above $8,000 or a gate fails, the bonus goes down to $1 a house before anything else changes.
+**Towns that get stuck.** Most of the towns that never reach 40 merchants only buy their beer, before and after this change. The market sells 3 a season, houses rise with their first beer, find no more and fall back. The limit stays: it is the reason to sail. That the game says nothing when it happens is #715.
+
+**Gate before the core PR merges.** The same seeds on the final rule, buying and sailing, on Normal, Hard and Easy: no more stalled Hard towns than before, 40 merchants by minute 40 on Normal, mean money at minute 15 at or below $8,000 on Normal, and no bankruptcies.
 
 **The way to the first load** no longer waits for a library either: see D14.
 
-Island games already started ask at their next tick if they have citizens and never asked. Other games stay as they are. The save gets no new field.
+Island games already started ask at their next tick if they have three houses of citizens and never asked. Other games stay as they are. The save gets no new field.
 
 ### D12. A neighbour orders only what a ship can bring
 

@@ -143,7 +143,7 @@ While a port has a home route, its callout SHALL show a line that names the good
 - **THEN** the main button reads "Bring wood home too", although no ship is free
 
 ### Requirement: A port leads past what stands in the way
-When something stands in the way of a port's first home route, its callout SHALL say so in plain text on the callout's own ground, not in the colours of a problem, and SHALL offer the next step as its main button. Without a port at home: "<home island> needs a port first." and "Show me", which moves the camera home to a free port site and opens the build tray at the port. Without a free ship: a line that says what the ship is busy with, that all ships are, or that there is no ship yet, and "Show me a place for a shipyard", which does the same for a shipyard. Without a way by sea: "No way by sea from here.", with no button.
+When something stands in the way of a port's first home route, its callout SHALL say so in plain text on the callout's own ground, not in the colours of a problem, and SHALL offer the next step as its main button. Without a port at home: "<home island> needs a port first." and "Show me", which moves the camera home to a free port site and opens the build tray at the port. Without a free ship and no shipyard: a line that says what the ship is busy with, that all ships are, or that there is no ship yet, and "Show me a place for a shipyard", which does the same for a shipyard. Without a way by sea: "No way by sea from here.", with no button.
 
 #### Scenario: A busy ship is no error
 - **WHEN** the player's only ship brings hops from Kelpwall and the player taps a port on Stillwick
@@ -211,34 +211,42 @@ The "Ships & islands" list SHALL have three sections: the open wish of "A house 
 - **THEN** the island's name in the top row is no button and no menu offers the list
 
 ### Requirement: A house asks for the luxury
-In an island game, when a house of the player on an island where the luxury's crop does not grow is a house of citizens, the game SHALL show one banner, once per game. It SHALL say that the first citizens want their luxury, that with it they pay more tax and can move up later, and that its crop does not grow here but does on the colony island, by name, another island of the player's.
+In an island game, when the player has three inhabited houses of citizens or higher and one of citizens stands on an island where the luxury's crop does not grow, the game SHALL show one banner, once per game. It SHALL say that the first citizens want their luxury, that with it they pay more tax and can move up later, and that its crop does not grow here but does on the colony island, by name, another island of the player's.
 
 "Show me <island>" SHALL move the camera as "Show me lands where a port can stand" says and start the sailing steps. "Not now" SHALL close the banner. The banner SHALL close by itself after 20 seconds, which counts as "Not now". It SHALL NOT pause the game or take the focus.
 
 Afterwards the wish SHALL stay at the top of the "Ships & islands" list, with the same "Show me" button, until the player has brought that good or its raw good home by ship. That the question was asked SHALL persist with the save. It SHALL NOT be asked once a ship sails a route that brings that good or its raw good home, or has brought it.
 
 #### Scenario: The house asks once
-- **WHEN** the first house at home becomes citizens, the player taps "Not now", and a second house becomes citizens
-- **THEN** the banner is shown for the first house, and none for the second, in this session or after a save and load
+- **WHEN** the third house at home becomes citizens, the player taps "Not now", and a fourth house becomes citizens
+- **THEN** the banner is shown once, and none for the fourth, in this session or after a save and load
+
+#### Scenario: A small town does not ask yet
+- **WHEN** the player has two inhabited houses of citizens, an empty one, and a rival has more
+- **THEN** no banner is shown
+
+#### Scenario: The wish stays when houses are lost
+- **WHEN** a house has asked, and the town then falls below three houses of citizens and grows again
+- **THEN** the wish stays in "Ships & islands" all along, and no second banner is shown
 
 #### Scenario: Not now leaves a way back
 - **WHEN** the player has tapped "Not now" and opens "Ships & islands"
 - **THEN** the wish is its first row and offers "Show me Kelpwall"
 
 #### Scenario: A house that lacks more asks too
-- **WHEN** a house of citizens has room for a resident and its store holds no bread, tools, cloth or beer
+- **WHEN** the third house of citizens is there, the first has room for a resident, and its store holds no bread, tools, cloth or beer
 - **THEN** the banner is shown
 
 #### Scenario: Sailors are not asked
-- **WHEN** a route already brings hops home and the first house becomes citizens
+- **WHEN** a route already brings hops home and the third house becomes citizens
 - **THEN** no banner is shown
 
 #### Scenario: Nobody asks in other games
-- **WHEN** a house becomes citizens in a single-island game
+- **WHEN** three houses are citizens in a single-island game
 - **THEN** no banner is shown
 
 ### Requirement: Sailing steps
-After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once such a route has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. The screen SHALL make the same room for it as for the guide: notices, the touch hint, the event chip and the minimap. Tapping an open step SHALL do what "A step opens the build tray" says, and "Show me" SHALL do the same for the first open step on the colony. ✕ SHALL close the card, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
+After "Show me" a "Set sail" card SHALL take the place of the First steps guide, with four steps: build a port on the colony, by name; plant 2 of the culture's gardens beside it, on the same island; build a port and the luxury's workshop at home; bring the raw luxury home. Only the player's operational buildings SHALL count. The last step SHALL be met while a ship sails a route that brings that good or the finished one home, and for good once such a route has landed it there. Each step SHALL be met by itself, in any order, as the world stands, also by what was built before the card appeared or before the game was loaded, and SHALL then stay met for the session. The card SHALL follow the First steps guide in its collapsed form, its place and its yielding to panels. The screen SHALL make the same room for it as for the guide: notices, the touch hint, the event chip and the minimap. Tapping an open step SHALL do what "A step opens the build tray" says, and "Show me" SHALL do the same for the first open step on the colony. The card's arrow SHALL fold it into its capsule, the menu's "Hide Set Sail" SHALL close it, and "Show me" in the "Ships & islands" list SHALL bring it back. The card SHALL leave when all four steps are met. Without "Show me" it SHALL NOT appear.
 
 #### Scenario: The steps wait for Show me
 - **WHEN** the house has asked and the player tapped "Not now"
@@ -284,11 +292,15 @@ Tapping an open step of the "Set sail" card SHALL move the camera to the island 
 - **THEN** Kelpwall's port is selected, with the button "Bring hops home"
 
 ### Requirement: The house card says what the luxury brings
-In an island game, the card of a player's house of citizens SHALL say, below the line for its next tier, that its luxury would bring $2 more tax, or that it has the luxury and pays that much more.
+In an island game, the card of a player's house of citizens SHALL say, below the line for its next tier, that its luxury would bring $2 more tax, or that it has the luxury and pays that much more. The first of the two SHALL wait until a house has asked or a ship has brought the luxury or its raw good home.
 
 #### Scenario: The house card says what a beer brings
-- **WHEN** a house of citizens without beer is selected, and gets a beer
+- **WHEN** a house has asked, a house of citizens without beer is selected, and it gets a beer
 - **THEN** its card reads "Beer would bring $2 more tax", and then "Has beer: $2 more tax"
+
+#### Scenario: The house card waits for the question
+- **WHEN** a house of citizens without beer is selected before any house has asked
+- **THEN** its card says nothing about beer beyond the line for its next tier
 
 ### Requirement: The first luxury after sailing
 In an island game, the first time a house on the home island gets a unit of its culture's luxury to keep, or moves up to merchants, after a ship has brought that luxury or its raw good home, a banner SHALL say so: the good is there thanks to that ship, the island it came from, by name, and that the family now pays more tax. A landing SHALL count only when the ship's route loads that good on an island other than home, and that island SHALL be the one named; other cargo counts for nothing, and the next trip that does load it gets the credit. It SHALL show once per game.
@@ -321,7 +333,7 @@ In an island game, when the player has a ship and no route has existed by the en
 - **THEN** the banner is not shown
 
 #### Scenario: The house still asks
-- **WHEN** the idle ship's banner was shown and the first house becomes citizens later
+- **WHEN** the idle ship's banner was shown and the third house becomes citizens later
 - **THEN** the house's question is shown
 
 #### Scenario: The ship's row says what is missing

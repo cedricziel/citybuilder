@@ -52,8 +52,8 @@ struct TVMapOverlay: View {
 }
 
 /// In the HUD and the inspector callout the focus engine owns the remote:
-/// Back closes an open drawer or returns to the map, and Play/Pause
-/// returns to the map.
+/// Back closes the market or an open drawer, or returns to the map, and
+/// Play/Pause returns to the map, closing the market.
 struct TVHUDCommands: ViewModifier {
     let root: CityRootView
     var isInspector = false
@@ -70,13 +70,17 @@ struct TVHUDCommands: ViewModifier {
         content
             .disabled(isDisabled)
             .onExitCommand {
-                if root.session.buildRail.openDrawer != nil {
+                if root.session.marketVisit != nil {
+                    root.session.closeMarket()
+                } else if root.session.buildRail.openDrawer != nil {
                     root.session.buildRail.close()
                 } else {
                     root.tvRemote?.send(.back, at: CACurrentMediaTime())
                 }
             }
             .onPlayPauseCommand {
+                // The map would stay dimmed behind a panel the remote can't reach from there.
+                root.session.closeMarket()
                 let now = CACurrentMediaTime()
                 root.tvRemote?.send(.playPauseDown, at: now)
                 root.tvRemote?.send(.playPauseUp, at: now)

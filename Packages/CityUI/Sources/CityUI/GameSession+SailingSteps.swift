@@ -29,9 +29,8 @@ extension GameSession {
         if sailing.card != nil { expandFirstSteps() }
     }
 
-    /// The card's close button, or First steps' while that shows.
-    func hideGuideCard() {
-        guard sailing.card != nil else { return hideFirstSteps() }
+    /// The menu's "Hide Set Sail".
+    func hideSailingCard() {
         sailing.isCardUp = false
         refreshSailingCard()
         refreshFirstSteps()

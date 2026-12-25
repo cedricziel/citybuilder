@@ -18,12 +18,27 @@
   color: var(--cb-secondary-label);
 }
 
-.cb-first-steps__hide {
+/* A 44px target round a 32px face, reaching into the card's padding. */
+.cb-first-steps__fold {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px -6px 0;
   padding: 0;
   border: 0;
   background: none;
   color: inherit;
   cursor: pointer;
+}
+
+.cb-first-steps__fold-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
 }
 
 /* `.quaternary.opacity(0.5)` on an 8pt rounded rectangle. */

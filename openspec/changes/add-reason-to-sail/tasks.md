@@ -147,9 +147,9 @@ Starts only when the gate in design "Performance" is met and the owner agrees.
 New: `World+CitizensLuxury.swift`. Changed: `World+Population.swift`, `World+LuxuryWish.swift`, `World+CultureSignatures.swift`. Design D11.
 
 - [ ] 11.1 Tests-first: translate the scenarios of "Citizens keep one of their luxury" and "A kept luxury pays and counts", and the changed ones of "A house asks for the luxury" and "The first luxury after sailing", into failing tests. Verify: they fail.
-- [ ] 11.2 Implement to green: the first house of citizens asks; a house takes one unit after the merchants and the ready houses; it pays for it and moves up with it.
+- [ ] 11.2 Implement to green: a house asks once the player has three of citizens; a house takes one unit after the merchants and the ready houses; it pays for it and moves up with it.
 - [ ] 11.3 The scripted player buys the import as soon as a house has asked. Verify: the gates of D6 hold, and the table of D11 is repeated with the final code.
-- [ ] 11.4 Verify: 1.1 is green, so other games are untouched, and an island save from before this change asks at the next tick.
+- [ ] 11.4 Verify: 1.1 is green, so other games are untouched, and an island save from before this change asks at the next tick if it has three houses of citizens.
 
 ## 12. PR 12 — The words for it (CityUI, about 80 lines)
 
