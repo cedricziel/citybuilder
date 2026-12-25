@@ -463,9 +463,9 @@ result.
 
 ## iCloud sync
 
-Saves sync through the CloudKit private database of container `iCloud.com.cedricziel.citybuilder`. The production client is `CloudKitDatabaseClient` (`Packages/CityPersistence/Sources/CityPersistence/CloudKitDatabaseClient.swift`). Nothing in the apps calls it yet; turning sync on is a later change.
+Saves sync through the CloudKit private database of container `iCloud.com.cedricziel.citybuilder`. The production client is `CloudKitDatabaseClient` (`Packages/CityPersistence/Sources/CityPersistence/CloudKitDatabaseClient.swift`). Only the Apple TV app syncs.
 
-Each game is one `CitySave` record named after its game ID, with fields `gameID` (String), `body` (Asset), and `currentDevice` (String). `recordName` must be queryable. The full schema and deploy steps are in [`Packages/CityPersistence/CloudKitSchema.md`](Packages/CityPersistence/CloudKitSchema.md). Deploy the schema to the production environment in the CloudKit console before TestFlight or App Store builds can sync.
+Each game is one `CitySave` record named after its game ID. It holds the save, the town's name and origin, and when the town was deleted. `recordName` must be queryable. The full schema and deploy steps are in [`Packages/CityPersistence/CloudKitSchema.md`](Packages/CityPersistence/CloudKitSchema.md). Deploy the schema to the production environment in the CloudKit console before TestFlight or App Store builds can sync; the steps for the owner are in [the Apple TV tasks](openspec/changes/add-tvos-port/tasks.md).
 
 Unit tests use the in-memory fake `InMemoryCloudKitClient` and need no iCloud account.
 
