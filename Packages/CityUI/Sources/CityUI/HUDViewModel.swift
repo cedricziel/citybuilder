@@ -30,12 +30,15 @@ public final class HUDViewModel {
         didSet {
             guard !isStocksTrayOpen else { return }
             showsAllGoods = false
+            stocksPageGood = nil
             goodsInUse = []
         }
     }
 
     /// Whether the iPhone's stocks panel lists every good.
     var showsAllGoods = false
+    /// The good whose page the panel shows.
+    private(set) var stocksPageGood: Good?
     /// The goods someone on `currentIsland` needs or takes in, while the iPhone's panel is open.
     private(set) var goodsInUse: Set<Good> = []
     /// The stocks tray and the banners but the message one as laid out, in full-screen
@@ -108,7 +111,7 @@ public final class HUDViewModel {
     }
 
     public var formattedMoney: String {
-        formattedMoney(locale: .current)
+        Self.formatMoney(money)
     }
 
     /// Money with locale-grouped digits, e.g. "$1,000" in `en_US`.
@@ -185,6 +188,14 @@ public final class HUDViewModel {
         barsSwappedAt = now
     }
 
+    func openStocksPage(_ good: Good) {
+        stocksPageGood = good
+    }
+
+    func closeStocksPage() {
+        stocksPageGood = nil
+    }
+
     func closeStocksTray() {
         isStocksTrayOpen = false
     }
@@ -215,11 +226,17 @@ public final class HUDViewModel {
     private func chips(alsoListing extra: Set<Good>) -> [HUDGoodChip] {
         guard let island = currentIsland, currentIslandRival == nil else { return [] }
         return Good.allCases.compactMap { good in
-            let stock = island.stockpile[good] ?? 0
+            let chip = chip(for: good)
             let capacity = island.capacity[good] ?? 0
-            guard stock > 0 || capacity > 0 || extra.contains(good) else { return nil }
-            return HUDGoodChip(good: good, count: stock, isShort: stock == 0 && goodsInUse.contains(good))
+            guard chip.count >= 1 || capacity > 0 || extra.contains(good) else { return nil }
+            return chip
         }
+    }
+
+    /// What the current island holds of `good`, listed or not.
+    func chip(for good: Good) -> HUDGoodChip {
+        let stock = currentIsland?.stockpile[good] ?? 0
+        return HUDGoodChip(good: good, count: stock, isShort: stock == 0 && goodsInUse.contains(good))
     }
 
     /// The goods the island holds, and those it has run out of.

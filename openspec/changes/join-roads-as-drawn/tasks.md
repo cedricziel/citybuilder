@@ -11,8 +11,8 @@ Each section is one PR. Neither depends on the other. "D" numbers point to `desi
 
 ## 2. M2 — UI: a drag stays joined (about 130 lines)
 
-- [ ] 2.1 Tests-first: turn the scenarios of "A road drag stays joined" and "A stopped road drag says why" into failing tests against `GameSession`, without a scene.
-- [ ] 2.2 Implement to green: the stroke type and `handleDrag` (D3). Verify: the undo pill still counts one step, and demolish drags are unchanged.
-- [ ] 2.3 Check the Apple TV remote's painting, which also calls the session: it either gains the same rule or is named in the PR as untouched.
-- [ ] 2.4 `design/web`: no component changes. Say "none" in the PR with that reason.
-- [ ] 2.5 Refactor under a green bar, and verify `make test-scenarios` is clean for this milestone's requirements.
+- [x] 2.1 Tests-first: turn the scenarios of "A road drag stays joined" and "A stopped road drag says why" into failing tests against `GameSession`, without a scene.
+- [x] 2.2 Implement to green: the stroke type and `handleDrag` (D3). Verify: the undo pill still counts one step, and demolish drags are unchanged.
+- [x] 2.3 Check the Apple TV remote's painting, which also calls the session: it either gains the same rule or is named in the PR as untouched.
+- [x] 2.4 `design/web`: no component changes. Say "none" in the PR with that reason.
+- [x] 2.5 Refactor under a green bar, and verify `make test-scenarios` is clean for this milestone's requirements.

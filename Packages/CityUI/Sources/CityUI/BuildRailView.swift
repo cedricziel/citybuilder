@@ -25,7 +25,7 @@ struct BuildRailView: View {
                     hotkey: category.hotkey,
                     isOn: rail.highlightedCategory(armed: session.selectedTool) == category
                         && session.selectedTool != .place(.road)
-                ) { rail.toggle(category) }
+                ) { session.pressRailItem(.category(category)) }
             }
             separator
             item(
@@ -33,13 +33,13 @@ struct BuildRailView: View {
                 art: .building(.road),
                 hotkey: BuildRailModel.roadHotkey,
                 isOn: session.selectedTool == .place(.road)
-            ) { rail.armPathTool(.place(.road), in: session) }
+            ) { session.pressRailItem(.road) }
             item(
                 label: GameText.string("tool.demolish"),
                 art: .symbol("xmark", .red),
                 hotkey: BuildRailModel.demolishHotkey,
                 isOn: session.selectedTool == .demolish
-            ) { rail.armPathTool(.demolish, in: session) }
+            ) { session.pressRailItem(.demolish) }
         }
         .padding(4)
         .disabled(session.isGameOver)
@@ -259,5 +259,18 @@ struct BuildDrawerTileFramesKey: PreferenceKey {
 
     static func reduce(value: inout [BuildingKind: CGRect], nextValue: () -> [BuildingKind: CGRect]) {
         value.merge(nextValue()) { _, new in new }
+    }
+}
+
+extension GameSession {
+    /// What the rail's button and its key do: as the thumb bar, but a category also closes on
+    /// its second press.
+    func pressRailItem(_ item: ThumbBarItem) {
+        guard !isThumbBarItemDisabled(item) else { return }
+        if case let .category(category) = item {
+            withBuildRail { $0.toggle(category) }
+        } else {
+            tapThumbBar(item, holdsEarlyTaps: false)
+        }
     }
 }

@@ -26,11 +26,11 @@ public struct DemolishRequest: Equatable, Sendable {
 
 extension GameSession {
     /// The confirmation a demolish at `tile` needs: one for the player's
-    /// standing buildings other than a road. Roads, ruins and a burning
-    /// building go at once.
+    /// standing buildings, and on iPhone for their roads. Other roads, ruins
+    /// and a burning building go at once.
     func demolishConfirmation(at tile: TileCoordinate) -> DemolishRequest? {
         guard let id = world.occupiedTiles[tile], let building = world.buildings[id], building.owner == .player,
-              building.kind != .road, building.kind != .ruins, building.state != .burning
+              building.kind != .road || confirmsRoadDemolish, building.kind != .ruins, building.state != .burning
         else { return nil }
         return DemolishRequest(tiles: [tile], kind: building.kind, refund: World.demolitionRefund(for: building))
     }

@@ -1401,7 +1401,7 @@ Selecting a building SHALL show the inspector as a callout next to it: 14 points
 - **THEN** Details, Actions and Demolish each take taps in an area of at least 44 by 44 points, and no two areas overlap
 
 #### Scenario: A Demolish that does not ask stays inside the card
-- **WHEN** the callout shows a road, ruins or a burning building
+- **WHEN** the callout shows ruins or a burning building, or a road away from iPhone
 - **THEN** Demolish takes no tap outside the card, in an area 44 points tall in one row and about 30 in two
 
 #### Scenario: A warning does not move the callout's buttons
@@ -1483,7 +1483,7 @@ For a house with a `.runningShort(good, intervals:, grace:)` issue, the inspecto
 
 ### Requirement: Demolish asks first
 
-Demolishing one of the player's standing buildings other than a road SHALL ask for a confirmation before any command is enqueued: the demolish tool's tap or click, the tile menu's Demolish, the inspector callout's Demolish and the Apple TV remote's select all go through it. The confirmation SHALL be titled "Demolish <building>?" and say "You get <refund> back.", or "You get nothing back." when the refund is $0, with a destructive Demolish button and Cancel. Confirming SHALL enqueue the demolish command for the tile; cancelling SHALL enqueue nothing. A tap on a road, ruins or a burning building SHALL demolish it at once, without a confirmation. Dragging the demolish tool SHALL demolish only what needs no confirmation, except that on iPhone a drag MUST NOT remove a road before the player confirms: the road tiles it crosses are outlined as a threatened area, and when the finger lifts one confirmation titled "Demolish <count> road tiles?" ("Demolish Road?" for one tile) names the refund for the whole stretch. Confirming SHALL enqueue a demolish command for each tile. A drag that a second finger or the system takes away SHALL drop the marks and ask nothing. Ruins and burning buildings under a drag go at once on every platform. While the confirmation is open on Apple TV, the remote SHALL belong to it, and SHALL return to the map when it closes.
+Demolishing one of the player's standing buildings other than a road SHALL ask for a confirmation before any command is enqueued: the demolish tool's tap or click, the tile menu's Demolish, the inspector callout's Demolish and the Apple TV remote's select all go through it. The confirmation SHALL be titled "Demolish <building>?" and say "You get <refund> back.", or "You get nothing back." when the refund is $0, with a destructive Demolish button and Cancel. Confirming SHALL enqueue the demolish command for the tile; cancelling SHALL enqueue nothing. A tap on a road, ruins or a burning building SHALL demolish it at once, without a confirmation, except that on iPhone demolishing the player's own road by a tap, the tile menu or the inspector callout SHALL ask like a drag of one tile. Dragging the demolish tool SHALL demolish only what needs no confirmation, except that on iPhone a drag MUST NOT remove a road before the player confirms: the road tiles it crosses are outlined as a threatened area, and when the finger lifts one confirmation titled "Demolish <count> road tiles?" ("Demolish Road?" for one tile) names the refund for the whole stretch. Confirming SHALL enqueue a demolish command for each tile. A drag that a second finger or the system takes away SHALL drop the marks and ask nothing. Ruins and burning buildings under a drag go at once on every platform. While the confirmation is open on Apple TV, the remote SHALL belong to it, and SHALL return to the map when it closes.
 
 On iPad, Mac and Apple TV the confirmation SHALL be a system dialog. On iPhone it SHALL be a card that takes the place of the tool strip and the thumb bar, 372 points wide at the bottom right in landscape, with Cancel and Demolish side by side, or stacked where they do not fit. The map MUST NOT be dimmed, and it SHALL pan so that the card covers none of the marked tiles; a stretch taller than the free screen keeps the tile marked last in view. Until the question is answered no other control or map input SHALL act, and VoiceOver SHALL move to the question when it opens. Its text SHALL follow Dynamic Type without a cap, scrolling where it does not fit.
 
@@ -1509,8 +1509,13 @@ On iPad, Mac and Apple TV the confirmation SHALL be a system dialog. On iPhone i
 
 #### Scenario: Roads, ruins and burning buildings go at once
 
-- **WHEN** the player taps a road, ruins or a burning building with the demolish tool
+- **WHEN** the player taps ruins or a burning building with the demolish tool, or a road on the Mac, iPad or Apple TV
 - **THEN** a demolish command for the tile is enqueued without a confirmation
+
+#### Scenario: A tap on a road asks on iPhone
+
+- **WHEN** on iPhone the player taps their road with the demolish tool
+- **THEN** no command is enqueued, the tile is outlined and the card reads "Demolish Road?" with the refund
 
 #### Scenario: Dragging the demolish tool skips standing buildings
 

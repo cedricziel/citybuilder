@@ -8,14 +8,70 @@ struct OrderCardView: View {
     let session: GameSession
     let isTV: Bool
 
+    private var isClosed: Bool {
+        card.closedNote != nil
+    }
+
+    /// A closed card's icon and dot.
+    private var markOpacity: Double {
+        isClosed ? 0.45 : 1
+    }
+
+    /// A closed card's order, still 3:1 or better on the board: the player has to read which it was.
+    private var textOpacity: Double {
+        isClosed ? 0.8 : 1
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                if card.isFestival {
-                    Image(systemName: "party.popper.fill").font(.caption).foregroundStyle(.orange)
-                } else {
-                    Circle().fill(Color(hex: card.issuerColourHex)).frame(width: 10, height: 10)
+            summary
+            // The note stands over the hidden status and buttons: the card keeps its height,
+            // and no card below it moves.
+            ZStack(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(card.status).font(.caption).foregroundStyle(.secondary)
+                    buttons
                 }
+                .opacity(isClosed ? 0 : 1)
+                .disabled(isClosed)
+                .accessibilityHidden(isClosed)
+                if let note = card.closedNote {
+                    Text(note).font(.subheadline.weight(.semibold))
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(
+            card.isFestival && !isClosed ? Color.orange.opacity(0.12) : Color.primary.opacity(isClosed ? 0.03 : 0.06),
+            in: RoundedRectangle(cornerRadius: 10)
+        )
+        .overlay {
+            if card.isAccepted, !isClosed {
+                RoundedRectangle(cornerRadius: 10).stroke(Color.accentColor, lineWidth: 1.5)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(
+            [
+                "\(card.issuerName): \(card.title), \(card.quantity) \(card.goodName), \(card.deadline), \(card.reward)",
+                card.closedNote
+            ].compactMap(\.self).joined(separator: ", ")
+        )
+    }
+
+    /// Who asks, for what and for how much.
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Group {
+                    if card.isFestival {
+                        Image(systemName: "party.popper.fill").font(.caption).foregroundStyle(.orange)
+                    } else {
+                        Circle().fill(Color(hex: card.issuerColourHex)).frame(width: 10, height: 10)
+                    }
+                }
+                .opacity(markOpacity)
                 Text(card.issuerName).font(.caption).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
                 Text(card.deadline).font(.caption).foregroundStyle(.secondary)
@@ -25,64 +81,86 @@ struct OrderCardView: View {
                     .resizable()
                     .interpolation(GoodIconLoader.interpolation)
                     .frame(width: 32, height: 32)
+                    .opacity(markOpacity)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.title).font(.headline)
                     Text(verbatim: "\(card.quantity) \(GameText.inSentence(card.goodName))")
                         .font(.system(.subheadline, design: .monospaced))
                 }
+                .opacity(textOpacity)
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(card.reward).font(.system(.headline, design: .monospaced))
+                    Text(card.reward).font(.system(.headline, design: .monospaced)).opacity(textOpacity)
+                    // Its space stays, so the card keeps its height.
                     Text(card.favour).font(.caption2).foregroundStyle(.secondary)
+                        .opacity(card.showsFavour ? 1 : 0)
+                        .accessibilityHidden(!card.showsFavour)
                 }
             }
-            if card.isAccepted {
-                ProgressView(value: card.progress).tint(.green)
-            }
-            Text(card.status).font(.caption).foregroundStyle(.secondary)
-            buttons
+            // An offer keeps the bar's space, so accepting it moves no card below.
+            ProgressView(value: card.progress).tint(.green)
+                .opacity(card.isAccepted && !isClosed ? 1 : 0)
+                .accessibilityHidden(!card.isAccepted || isClosed)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(
-            card.isFestival ? Color.orange.opacity(0.12) : Color.primary.opacity(0.06),
-            in: RoundedRectangle(cornerRadius: 10)
-        )
-        .overlay {
-            if card.isAccepted {
-                RoundedRectangle(cornerRadius: 10).stroke(Color.accentColor, lineWidth: 1.5)
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(
-            String("\(card.issuerName): \(card.title), \(card.quantity) \(card.goodName), \(card.deadline), \(card.reward)")
-        )
     }
 
     private var buttons: some View {
-        HStack(spacing: 8) {
+        OrderButtonRow {
             if card.isAccepted {
                 if !card.byShip {
-                    Button(GameText.string("orders.send")) { session.sendOrder(card.id) }
+                    Button { session.sendOrder(card.id) } label: { label("orders.send", height: Self.borderedLabelHeight) }
                         .buttonStyle(.borderedProminent)
                         .disabled(!card.canSend)
                 } else {
                     Label(GameText.string("orders.unloadAtPort"), systemImage: "ferry.fill")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                if card.canAbandon {
-                    Button(GameText.string("orders.abandon"), role: .destructive) { session.abandonOrder(card.id) }
-                        .buttonStyle(.borderless)
+                // Its space stays once something is delivered, so the card keeps its height.
+                Button(role: .destructive) { session.abandonOrder(card.id) } label: {
+                    label("orders.abandon", height: Self.plainLabelHeight)
                 }
+                .buttonStyle(.borderless)
+                .opacity(card.canAbandon ? 1 : 0)
+                .disabled(!card.canAbandon)
+                .accessibilityHidden(!card.canAbandon)
             } else {
-                Button(GameText.string("orders.accept")) { session.acceptOrder(card.id) }
+                Button { session.acceptOrder(card.id) } label: { label("orders.accept", height: Self.borderedLabelHeight) }
                     .buttonStyle(.borderedProminent)
                     .disabled(!card.canAccept)
-                Button(GameText.string("orders.decline")) { session.declineOrder(card.id) }
+                Button { session.declineOrder(card.id) } label: { label("orders.decline", height: Self.borderedLabelHeight) }
                     .buttonStyle(.bordered)
             }
         }
-        .controlSize(isTV ? .large : .small)
+        .controlSize(isTV ? .large : Self.controlSize)
+    }
+
+    private func label(_ key: String, height: CGFloat?) -> some View {
+        Text(GameText.string(key)).frame(minHeight: height)
+    }
+
+    // Touch screens need 44 points: a bordered button adds 7 above and below its label.
+    #if os(iOS)
+    private static let borderedLabelHeight: CGFloat? = 30
+    private static let plainLabelHeight: CGFloat? = 44
+    private static let controlSize = ControlSize.regular
+    #else
+    private static let borderedLabelHeight: CGFloat? = nil
+    private static let plainLabelHeight: CGFloat? = nil
+    private static let controlSize = ControlSize.small
+    #endif
+}
+
+/// A card's buttons, each at its own width: side by side where they fit, stacked where they
+/// don't, as at the largest text sizes.
+struct OrderButtonRow<Buttons: View>: View {
+    @ViewBuilder let buttons: Buttons
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { buttons }.fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 6) { buttons }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -156,7 +234,7 @@ struct OrdersBoardColumn: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(GameText.string("orders.close"))
-                .cancelActionHotkey()
+                .panelCancelHotkey()
             }
             OrdersBoardContent(session: session, isTV: isTV)
         }
@@ -184,6 +262,15 @@ struct OrdersBoardSheet: View {
                     }
                 }
         }
+        .coversTheGame(of: session)
+    }
+}
+
+extension View {
+    /// Tells the session that this sheet, which a panel presents itself, covers the game.
+    func coversTheGame(of session: GameSession) -> some View {
+        onAppear { session.isUnderPanelSheet = true }
+            .onDisappear { session.isUnderPanelSheet = false }
     }
 }
 

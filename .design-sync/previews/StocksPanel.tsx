@@ -27,3 +27,36 @@ export const AllGoods = () => (
     </div>
   </WorldBackdrop>
 );
+
+const planks = {
+  good: "planks" as const,
+  count: 0,
+  short: true,
+  columns: ["This season", "Last season"],
+  sections: [
+    {
+      title: "Came in",
+      rows: [
+        { label: "Made", figures: [0, 14] },
+        { label: "Bought", figures: [10, 0] },
+      ],
+    },
+    {
+      title: "Used by",
+      rows: [
+        { label: "Houses", figures: [17, 16] },
+        { label: "Building sites", figures: [0, 4] },
+      ],
+    },
+  ],
+  waiting: { text: "1 building site waits for 4 planks", building: "house" as const },
+  allIslands: true,
+};
+
+export const WhoUsedAGood = () => (
+  <WorldBackdrop width={390} height={420} zoom={2}>
+    <div style={{ padding: 8 }}>
+      <StocksPanel island="Greenhold" stocks={stocks} page={planks} />
+    </div>
+  </WorldBackdrop>
+);

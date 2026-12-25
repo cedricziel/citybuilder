@@ -31,6 +31,17 @@ extension View {
         #endif
     }
 
+    /// Esc for a panel that lies in the game window. The Mac steps back through `MacMapInputHost`
+    /// alone, so that one press closes one thing wherever the keyboard focus is.
+    @ViewBuilder
+    func panelCancelHotkey() -> some View {
+        #if os(macOS)
+        self
+        #else
+        cancelActionHotkey()
+        #endif
+    }
+
     @ViewBuilder
     func defaultActionHotkey() -> some View {
         #if os(tvOS)

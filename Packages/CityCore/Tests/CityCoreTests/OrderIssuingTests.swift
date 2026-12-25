@@ -344,3 +344,15 @@ func scenarioAnOfferLapsesAtTheEndOfItsSeason() {
     #expect(fixture.orders.filter { $0.state == .fulfilled }.count == OrderRules.closedOrdersKept)
     #expect(fixture.orders.contains { $0.state == .accepted })
 }
+
+@Test("the longest closed are trimmed first, however late they were issued")
+func theLongestClosedAreTrimmedFirst() {
+    var fixture = OrdersFixture()
+    let old = fixture.world.testAddOrder(state: .accepted, deadline: fixture.world.tickCount + 5)
+    for _ in 0 ..< OrderRules.closedOrdersKept {
+        fixture.world.testAddOrder(state: .expired)
+    }
+    fixture.run(to: fixture.world.tickCount + 6)
+    #expect(fixture.world.order(old)?.wasMissed == true)
+    #expect(fixture.orders.filter { !$0.state.isOpen }.count == OrderRules.closedOrdersKept)
+}

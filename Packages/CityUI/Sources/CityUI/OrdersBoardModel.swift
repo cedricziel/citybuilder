@@ -31,6 +31,10 @@ public struct OrdersBoardModel: Equatable {
         public let canAccept: Bool
         public let canSend: Bool
         public let canAbandon: Bool
+        /// False on a missed or given-up card, whose note takes favour away.
+        public let showsFavour: Bool
+        /// Why the order is over, on a card that only holds its place; nil while it is open.
+        public let closedNote: String?
     }
 
     public struct FavourRow: Equatable, Identifiable {
@@ -51,13 +55,27 @@ public struct OrdersBoardModel: Equatable {
     /// The crown's colour on the board: gold, like the player's own.
     static let crownColourHex = RivalColour.playerHex
 
-    public init(world: World, locale: Locale = .current) {
+    /// `places` keeps an open board's cards where they were; nil for a board opened now.
+    init(world: World, places: BoardPlaces?, locale: Locale = Language.current.locale) {
         isLocked = world.isBankrupt
         acceptedCount = world.acceptedOrderCount
         let locked = isLocked
         let accepted = acceptedCount
-        cards = world.boardOrders.map { Self.card($0, in: world, locked: locked, accepted: accepted, locale: locale) }
+        cards = (places?.following(world) ?? Self.freshOrders(in: world))
+            .map { Self.card($0, in: world, locked: locked, accepted: accepted, locale: locale) }
         favour = Self.favourRows(in: world)
+    }
+
+    public init(world: World, locale: Locale = Language.current.locale) {
+        self.init(world: world, places: nil, locale: locale)
+    }
+
+    /// A newly opened board: the orders missed in the last season, then the open ones.
+    static func freshOrders(in world: World) -> [Order] {
+        let missed = world.orders.orders.filter { order in
+            order.wasMissed && world.tickCount < (order.closedTick ?? 0) + CalendarState.ticksPerSeason
+        }
+        return missed + world.boardOrders
     }
 
     static func name(of issuer: OrderIssuer, in world: World) -> String {
@@ -82,7 +100,9 @@ public struct OrdersBoardModel: Equatable {
     }
 
     private static func card(_ order: Order, in world: World, locked: Bool, accepted: Int, locale: Locale) -> Card {
-        let isAccepted = order.state == .accepted
+        // A closed card keeps the shape it had, so a failed or filled order stays an accepted one.
+        let isAccepted = [.accepted, .failed, .fulfilled].contains(order.state)
+        let isOpen = order.state.isOpen
         let byShip = !order.issuer.deliversToTownCenter
         let isFestival = !order.issuer.isBoardOrder
         let inTransit = world.orders.shipments.filter { $0.order == order.id }.reduce(0) { $0 + $1.amount }
@@ -125,10 +145,29 @@ public struct OrdersBoardModel: Equatable {
             isFestival: isFestival,
             progress: isAccepted ? min(1, progress) : 0,
             status: status,
-            canAccept: !locked && !isAccepted && (isFestival || accepted < OrderRules.maxAccepted),
-            canSend: !locked && canSend,
-            canAbandon: !locked && isAccepted && order.delivered == 0 && inTransit == 0
+            canAccept: !locked && order.state == .offered && (isFestival || accepted < OrderRules.maxAccepted),
+            canSend: !locked && isOpen && canSend,
+            canAbandon: !locked && order.state == .accepted && order.delivered == 0 && inTransit == 0,
+            showsFavour: order.state != .failed,
+            closedNote: closedNote(of: order)
         )
+    }
+
+    private static func closedNote(of order: Order) -> String? {
+        switch order.state {
+        case .offered, .accepted: nil
+        case .expired: GameText.string("orders.closed.expired")
+        case .declined: GameText.string("orders.closed.declined")
+        case .fulfilled: GameText.string("orders.closed.filled")
+        case .failed:
+            // The town's festival orders cost no favour.
+            switch (order.wasMissed, order.favourLoss > 0) {
+            case (true, true): GameText.string("orders.closed.missed", order.favourLoss)
+            case (true, false): GameText.string("orders.closed.missedTown")
+            case (false, true): GameText.string("orders.closed.abandoned", order.favourLoss)
+            case (false, false): GameText.string("orders.closed.abandonedTown")
+            }
+        }
     }
 
     private static func favourRows(in world: World) -> [FavourRow] {
@@ -153,6 +192,32 @@ public struct OrdersBoardModel: Equatable {
             ? GameText.string("orders.nextStep", OrderRules.stepThresholds[0], perks[1])
             : perks[step].prefix(1).uppercased() + perks[step].dropFirst()
         return FavourRow(id: id, name: name, colourHex: colourHex, value: value, step: step, perk: perk)
+    }
+}
+
+/// Where the open board's cards stand: none moves or goes while it is open, so a tap can't land on
+/// another order. Spec: `platform-shells` / Cards keep their places.
+struct BoardPlaces: Equatable {
+    /// The cards' orders, top to bottom, each as last seen: the world keeps only so many closed ones.
+    private var orders: [Order]
+    /// The number of the next order to be issued, which will stand below these.
+    private var nextID: OrderID
+
+    init(world: World) {
+        orders = OrdersBoardModel.freshOrders(in: world)
+        nextID = world.orders.nextOrderRaw
+    }
+
+    /// Takes in what has happened to the orders since it last did.
+    mutating func follow(_ world: World) {
+        orders = following(world)
+        nextID = world.orders.nextOrderRaw
+    }
+
+    /// The cards as they stand in `world`.
+    func following(_ world: World) -> [Order] {
+        orders.map { world.order($0.id) ?? $0 }
+            + world.orders.orders.filter { $0.id >= nextID }.sorted { $0.id < $1.id }
     }
 }
 
@@ -181,7 +246,7 @@ public struct OrdersChipModel: Equatable {
 
 public extension GameSession {
     var ordersBoard: OrdersBoardModel {
-        OrdersBoardModel(world: world)
+        OrdersBoardModel(world: world, places: boardPlaces)
     }
 
     var ordersChip: OrdersChipModel? {
