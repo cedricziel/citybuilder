@@ -38,6 +38,9 @@ public enum PlacementRejection: Hashable, Sendable {
     case insufficientMaterials([Good: Int])
     /// Too few footprint tiles of the building's required terrain.
     case needsTerrain(TerrainType)
+    /// A footprint tile is rock, kept for mines. Spec:
+    /// `buildings-and-construction` / Rock is kept for mines.
+    case rockKeptForMines
     /// The building's tech is not researched yet. Spec: `research`.
     case locked(Tech)
     /// A later tech replaced this building. Spec: `historical-ages` /
@@ -71,6 +74,7 @@ public enum PlacementRejection: Hashable, Sendable {
         case .shoreRequiresWaterTile: "shore_requires_water_tile"
         case .insufficientMaterials: "insufficient_materials"
         case .needsTerrain: "needs_terrain"
+        case .rockKeptForMines: "rock_kept_for_mines"
         case .locked: "locked"
         case .obsolete: "obsolete"
         case .wrongCulture: "wrong_culture"
