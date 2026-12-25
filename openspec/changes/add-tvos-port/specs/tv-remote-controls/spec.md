@@ -191,7 +191,7 @@ On Apple TV, while the game is running, Back SHALL undo the innermost state, one
 
 ### Requirement: Play/Pause moves focus between map and HUD
 
-On Apple TV, a press of Play/Pause shorter than 0.4 seconds SHALL move focus from the map to the HUD's build rail, and from anywhere in the HUD back to the map. Inside the HUD, the build rail, the top bar, the inspector callout and the route overlay SHALL be linked so that focus can move between them with directional input. Up from the build rail's top item, from an open drawer's top tile and from the inspector callout SHALL reach the top bar. Down from the top bar SHALL return focus to the control that Up left, even where another control, such as the First steps card's, lies below the focused one, and also after a panel opened from the bar was closed. The simulation is paused and resumed through the pause menu and the speed control.
+On Apple TV, a press of Play/Pause shorter than 0.4 seconds SHALL move focus from the map to the HUD's build rail, and from anywhere in the HUD back to the map. Inside the HUD, the build rail, the top bar, the inspector callout and the route overlay SHALL be linked so that focus can move between them with directional input. Up from the build rail's top item, from an open drawer's top tile and from the inspector callout's topmost control SHALL reach the top bar. Inside an open callout, Up and Down SHALL reach every control of its details, the town market's rows and buttons among them, and a row that takes focus SHALL scroll into view. Down from the top bar SHALL return focus to the control that Up left, even where another control, such as the First steps card's, lies below the focused one, and also after a panel opened from the bar was closed. The simulation is paused and resumed through the pause menu and the speed control.
 
 #### Scenario: Play/Pause enters the HUD
 
@@ -202,6 +202,12 @@ On Apple TV, a press of Play/Pause shorter than 0.4 seconds SHALL move focus fro
 
 - **WHEN** focus is on the Goals button and the player presses Play/Pause
 - **THEN** focus is on the map
+
+#### Scenario: The remote walks the market in a building's card
+
+- **GIVEN** the town center's callout is open with its details, and focus is on "Less"
+- **WHEN** the player presses Up until focus stops at the first market row, then Up once more
+- **THEN** focus moves through the market's controls and then reaches the top bar
 
 #### Scenario: Up from the build rail reaches the top bar
 
