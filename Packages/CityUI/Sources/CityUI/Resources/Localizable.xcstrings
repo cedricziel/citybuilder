@@ -14832,13 +14832,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Noch kein Zugang und kein Verbrauch"
+            "value" : "Diese und letzte Jahreszeit ohne Zugang und Verbrauch"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nothing came in or went out yet"
+            "value" : "Nothing came in or went out this season or last"
           }
         }
       }

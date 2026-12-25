@@ -40,7 +40,7 @@ The page counts the player's sites on the current island whose missing materials
 | `stocks.good.workshops` | Workshops | Werkstätten |
 | `stocks.good.sites` | Building sites | Baustellen |
 | `stocks.good.waiting.one` / `.many` | 1 building site waits for %@ / %1$lld building sites wait for %2$@ | 1 Baustelle wartet auf %@ / %1$lld Baustellen warten auf %2$@ |
-| `stocks.good.none` | Nothing came in or went out yet | Noch kein Zugang und kein Verbrauch |
+| `stocks.good.none` | Nothing came in or went out this season or last | Diese und letzte Jahreszeit ohne Zugang und Verbrauch |
 | `stocks.good.allIslands` | On all your islands | Auf allen deinen Inseln |
 | `stocks.good.back` | Back to all stocks | Zurück zu den Vorräten |
 

@@ -121,6 +121,9 @@ func nothingHappenedYet() {
     let page = page(.wine, in: world)
     #expect(page.sections.isEmpty)
     #expect(page.waiting == nil)
+    // The line names the two seasons it covers: the good may have moved before them.
+    #expect(GameText.string("stocks.good.none", in: .en) == "Nothing came in or went out this season or last")
+    #expect(GameText.string("stocks.good.none", in: .de) == "Diese und letzte Jahreszeit ohne Zugang und Verbrauch")
 }
 
 @Test("every flow has its row, grouped as came in, used by and sold")

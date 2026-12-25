@@ -12,7 +12,7 @@ export interface StockPage {
   short?: boolean;
   /** "This season", and "Last season" once one has ended. */
   columns: string[];
-  /** Groups of rows, a figure for each column. Empty -> "Nothing came in or went out yet". */
+  /** Groups of rows, a figure for each column. Empty -> "Nothing came in or went out this season or last". */
   sections: { title?: string; rows: { label: string; figures: number[] }[] }[];
   /** "1 building site waits for 4 planks", with the oldest waiting site's picture. */
   waiting?: { text: string; building: BuildingArt };
@@ -95,7 +95,7 @@ function StockPageView({ page, close, onBack }: { page: StockPage; close: ReactN
       </div>
       <div className="cb-stocks-panel__page">
         {page.sections.length === 0 ? (
-          <p className="cb-stocks-panel__note">Nothing came in or went out yet</p>
+          <p className="cb-stocks-panel__note">Nothing came in or went out this season or last</p>
         ) : (
           <table className="cb-stocks-panel__table">
             <thead>
