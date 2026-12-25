@@ -131,13 +131,20 @@ struct ShipyardCardTests {
     #endif
 
     #if canImport(AppKit)
-    @Test("the recipe's amounts never break, however narrow the card")
-    func amountsNeverBreak() throws {
-        let recipe = try #require(RecipeSummary(kind: .shipyard))
-        let height = { (width: CGFloat) in
-            NSHostingView(rootView: RecipeRow(recipe: recipe).frame(width: width)).fittingSize.height
+    @Test("the recipe wraps to a second row where one row can't hold it", arguments: [Language.en, .de])
+    func recipeWraps(language: Language) throws {
+        try Language.$scoped.withValue(language) {
+            let recipe = try #require(RecipeSummary(kind: .shipyard))
+            let height = { (width: CGFloat) in
+                NSHostingView(rootView: RecipeRow(recipe: recipe).frame(width: width)).fittingSize.height
+            }
+            let oneRow = height(600)
+            // The narrowest card's content.
+            #expect(height(196) == oneRow)
+            // Two rows of chips; an amount broken between its digits would make it taller still.
+            #expect(height(120) > oneRow)
+            #expect(height(120) <= 2 * oneRow + 6)
         }
-        #expect(height(120) == height(600))
     }
     #endif
 

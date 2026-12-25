@@ -65,6 +65,12 @@
   gap: 5px;
 }
 
+.cb-inspector__yield {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .cb-inspector__chip {
   display: inline-flex;
   align-items: center;
