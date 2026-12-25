@@ -23,7 +23,11 @@ struct SavedTownsView: View {
                 Button(GameText.string("towns.delete.keep"), role: .cancel) {}
                     .defaultActionHotkey()
             } message: {
+                #if os(tvOS)
+                Text(l10n: "towns.delete.messageTV")
+                #else
                 Text(l10n: "towns.delete.message")
+                #endif
             }
             .escapeDismisses($model.isConfirmingDelete)
             .navigationDestination(isPresented: Binding(

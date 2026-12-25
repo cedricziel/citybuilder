@@ -15336,6 +15336,24 @@
       },
       "comment" : "Below towns.delete.title."
     },
+    "towns.delete.messageTV" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stadt und ihre früheren Spielstände werden von diesem Apple TV, aus iCloud und von deinen anderen Apple TVs entfernt. Das lässt sich nicht rückgängig machen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This removes the town and its earlier saves from this Apple TV, from iCloud and from your other Apple TVs. You can’t undo it."
+          }
+        }
+      },
+      "comment" : "Below towns.delete.title on Apple TV, where the deletion also goes to iCloud."
+    },
     "towns.delete.title" : {
       "extractionState" : "manual",
       "localizations" : {
