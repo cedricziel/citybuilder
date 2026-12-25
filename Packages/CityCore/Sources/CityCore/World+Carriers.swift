@@ -434,7 +434,7 @@ extension World {
         return best
     }
 
-    func islandFor(
+    public func islandFor(
         building: Building,
         tileToIsland: [TileCoordinate: IslandID]
     ) -> IslandID? {
