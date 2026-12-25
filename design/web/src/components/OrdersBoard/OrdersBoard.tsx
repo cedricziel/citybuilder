@@ -116,7 +116,7 @@ function OrderCardView({ card }: { card: OrderCard }) {
         .filter(Boolean)
         .join(" ")}
     >
-      <div className="cb-orders__row">
+      <div className="cb-orders__row cb-orders__row--head">
         {card.festival ? (
           <Icon name="party.popper.fill" size={12} color="var(--cb-festival)" />
         ) : (
