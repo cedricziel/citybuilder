@@ -146,3 +146,23 @@ func scenarioTwoGoodsBoughtAtOneStopKeepTheirAmounts() {
         #expect(round.dock(at: 0)?.cargo == [:], "lap \(lap) at home")
     }
 }
+
+@Test("scenario: an unload of nothing is done at once, at either port", arguments: [0, 1])
+func scenarioAnUnloadOfNothingIsDoneAtOnce(stop: Int) {
+    let actions: [ManifestAction] = [.unloadUpTo(good: .planks, qty: 20), .loadUpTo(good: .food, qty: 20)]
+    var round = Round(home: stop == 0 ? actions : [], rival: stop == 1 ? actions : [])
+    round.restock(home: [.food: 40], rival: [.food: 80])
+    let ship = round.dock(at: stop)
+    #expect(ship?.cargo == [.food: 20])
+    #expect(ship?.state == .sailing)
+}
+
+@Test("scenario: an unload into a full port still waits")
+func scenarioAnUnloadIntoAFullPortStillWaits() {
+    var round = Round(home: [.unloadUpTo(good: .planks, qty: 20)], cargo: [.planks: 20])
+    round.restock(home: [.planks: BuildingKind.port.storagePerGood ?? 0], rival: [:])
+    let ship = round.dock(at: 0)
+    #expect(ship?.state == .docked)
+    #expect(ship?.dockedTicksWaited == 1)
+    #expect(ship?.cargo == [.planks: 20])
+}

@@ -3,7 +3,7 @@
 ### Requirement: Manifest actions
 A `ManifestAction` SHALL be exactly one of two cases: `.loadUpTo(good: Good, qty: Int)` or `.unloadUpTo(good: Good, qty: Int)`. Ships executing a manifest at a port MUST apply actions in declared order, each action MUST be capped by the ship's free capacity (for loads) or current cargo of that good (for unloads), and each action MUST further be capped by what the port's goods buffer can provide or, for that good, accept.
 
-A load SHALL fill the ship up to the amount the route wants on board, not add its quantity to what is there. That amount is the sum of the route's loads of the good since its last unload of it, up to and including this one, in the order the ship runs them; a route that never unloads the good counts from its first stop. The ship loads only that amount minus what it carries. When nothing is missing, the action is done at once. Home routes keep their own rule.
+A load SHALL fill the ship up to the amount the route wants on board, not add its quantity to what is there. That amount is the sum of the route's loads of the good since its last unload of it, up to and including this one, in the order the ship runs them; a route that never unloads the good counts from its first stop. The ship loads only that amount minus what it carries. When nothing is missing, the action is done at once. An unload of a good the ship has none of is done at once too: at any port, a ship waits to unload only while the port can't take what it carries. Home routes keep their own rule.
 
 #### Scenario: Load action up to ship capacity
 - **WHEN** a ship with 20 units of free capacity executes `.loadUpTo(wood, 50)` at a port holding 70 wood
@@ -32,3 +32,11 @@ A load SHALL fill the ship up to the amount the route wants on board, not add it
 #### Scenario: A load at the player's port fills up to the amount
 - **WHEN** a ship carrying 15 wood runs `.loadUpTo(wood, 20)` at a port holding 30 wood, on a route that unloads wood at another stop
 - **THEN** it loads 5 wood and the port keeps 25
+
+#### Scenario: An unload of nothing is done at once
+- **WHEN** a ship with no planks on board docks, at the player's port or a rival's, with `[.unloadUpTo(planks, 20), .loadUpTo(food, 20)]`
+- **THEN** it loads the food in the same docking turn
+
+#### Scenario: A full port still holds an unload
+- **WHEN** a ship carrying 20 planks docks at a port with no room for planks
+- **THEN** it waits under the dock timeout
