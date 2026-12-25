@@ -90,7 +90,7 @@ The name changes in `core.yaml`, and `spokenName` no longer needs its English ex
 
 - [Slice 2 grows past 500 lines] → Move the banner and closing rules (tasks 2.6 and 2.7) into a PR of their own, right after it. The sheet can merge first, because today's sheets hide messages in the same way.
 - [Two sheets from one root: a chapter card that opens while the market closes may be dropped] → Task 2.7 tests it by hand. If it is dropped, present the second one from the first one's `onDismiss`, as the pause sheet does.
-- [#637: nobody knows why the remote can't reach the market rows] → Slice 3 starts by finding the cause. The boards don't prove that a panel of its own cures it.
+- [A focus section of the HUD lies over the panel, as the left column's did over the card in #637] → #637 is fixed in a PR of its own that merges first. Slice 3 checks that no focus section overlaps the panel.
 - [#646 changes the same card to keep its buttons still] → Merge it before slice 1, or rebase on it; `CalloutHold` compares `bullets`, which D1 removes.
 - [`phone-thumb-bar` also modifies "Inspector callout beside the building", "Inspector callout width" and "Town center market panel"] → Its copies are older than the spec already. Whoever archives second copies the text from the spec first.
 - [Some texts are on no board] → They are marked "new" in the tables in `tasks.md`. They are short lines in places the boards show.

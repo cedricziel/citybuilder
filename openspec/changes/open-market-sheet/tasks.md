@@ -108,9 +108,9 @@ VoiceOver reads a row as "Beer, you have none, buy $32, sell $8", as a button th
 
 ## 3. M3 — PR 3: iPad, Mac and Apple TV
 
-Boards: `pad-en`, `pad-de`, `tv-card`, `tv-market`. New: `MarketPanelView.swift`. Changed: `MarketView.swift`, `InspectorCallout.swift`, `InspectorCalloutLayout.swift`, `CityRootView+Build.swift`, `CityRootView+Escape.swift`, `RegularDeliveryRow.swift`. Closes #637. Estimate: 300 lines, and about as many removed. No new texts.
+Boards: `pad-en`, `pad-de`, `tv-card`, `tv-market`. New: `MarketPanelView.swift`. Changed: `MarketView.swift`, `InspectorCallout.swift`, `InspectorCalloutLayout.swift`, `CityRootView+Build.swift`, `CityRootView+Escape.swift`, `RegularDeliveryRow.swift`. Merge the fix for #637 first; it is a PR of its own. Estimate: 300 lines, and about as many removed. No new texts.
 
-- [ ] 3.1 Find the cause of #637 first, with a UI test on today's card that fails for it, and write the cause into the issue. Verify: the test fails before any other change.
+- [ ] 3.1 Rebase on the fix for #637. Its cause: the HUD's left column had a focus section as tall as the screen, drawn over the card. Verify: no focus section of the HUD overlaps the new panel, and the remote reaches the market rows of today's card before any other change.
 - [ ] 3.2 Tests-first: turn every scenario of "The market panel on iPad and Mac" and "The market on Apple TV" into a failing test. Rewrite `testTownCenterMarketRowsTakeFocus`; it looks for the old sentences and for "Less". Verify: they fail for the missing behaviour.
 - [ ] 3.3 Implement to green: the panel in the card's place at 350 points on iPad and Mac, inside the free area, with a fixed top edge (D9). In a window too narrow for 350 points it takes the width between the margins. Verify: it matches `pad-en` and `pad-de`.
 - [ ] 3.4 Implement to green: Done, Esc and a map tap. `StepBackState` gets the market, before the inspector's details. Verify: one Esc per step, and a sheet over the panel takes its own Esc.

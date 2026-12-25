@@ -10,7 +10,7 @@ Three PRs, one after the other:
 
 1. **Clear cards.** Lines that only say that nothing is wrong go from every building's card. What is left is up front, in plain words. Only houses and ports keep a Details button. "Town Ctr." becomes "Town center".
 2. **The market sheet on iPhone.** The town center's card gets a Market button. It opens a parchment sheet: one row per good, the wanted good first and open, one amount switch, and one Buy and one Sell button that name amount and price, or say why they are grey. The delivery switch from #634 moves into the sheet.
-3. **iPad, Mac and Apple TV.** The same market as a panel in the card's place, with a working path for the Apple TV remote (#637).
+3. **iPad, Mac and Apple TV.** The same market as a panel in the card's place, which the Apple TV remote reaches in full. The fix for #637 comes first, in a PR of its own.
 
 - **BREAKING** (requirements, not saves): "Town center market panel", "Inspector callout beside the building", "Rival market in the inspector", "Signature inspector", "The inspector warns of a house about to decline", "Inspector uses culture tier names" and `rendering-2_5d` / "Road-access marker" change.
 - The open change `phone-thumb-bar` planned another market for iPhone in its section 6 ("Town market on iPhone", "The iPhone market starts short"). This change replaces those two requirements, and they are removed there.
