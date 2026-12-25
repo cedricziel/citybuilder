@@ -10,8 +10,8 @@ The rules and option A of the canvas are approved. Building starts after #626 is
 
 ## 2. PR 2: The switch (about 150 lines)
 
-- [ ] 2.1 Tests-first, against the approved option.
-- [ ] 2.2 The control in the market section, on iPhone, iPad, Mac and Apple TV, in English and German, as in design D6.
+- [x] 2.1 Tests-first, against the approved option.
+- [x] 2.2 The control in the market section, on iPhone, iPad, Mac and Apple TV, in English and German, as in design D6.
 - [ ] 2.3 `design/web`: the `MarketPanel` component and its preview.
 
 ## 3. PR 3: The gate (tests only)
