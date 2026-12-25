@@ -10,7 +10,8 @@ name: rival-sweep
 #   the Renaissance for the scripted town's mid-game kit; a measurement
 #   with no pass bar. With the order kit on as well (add-orders D11).
 # - Island games (add-reason-to-sail D6): the scripted player with and
-#   without a ship on Normal, seeds 0–4 over 15 years.
+#   without a ship on Normal, seeds 0–4 over 15 years. Also that a ship
+#   brings more than the regular delivery (add-regular-delivery D1).
 # Each sweep is its own job with its own artifact, so one that fails or
 # runs out of time doesn't lose the others'. Pacing, the longest, is one
 # job per difficulty.
