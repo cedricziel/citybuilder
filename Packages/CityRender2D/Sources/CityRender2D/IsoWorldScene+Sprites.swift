@@ -106,6 +106,7 @@ extension IsoWorldScene {
         for spec in buildingSpecs.subtracting(desired) {
             guard let node = presentSprites.removeValue(forKey: spec) else { continue }
             node.removeFromParent()
+            windowGlows.removeValue(forKey: spec)
             if buildingNodes[spec.coord] === node { buildingNodes.removeValue(forKey: spec.coord) }
         }
         for spec in desired.subtracting(buildingSpecs) {
