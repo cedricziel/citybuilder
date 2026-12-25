@@ -52,10 +52,19 @@ private func houseSpec(_ state: BuildingState) -> SpriteSpec {
     ))
 }
 
+/// A scene that knows the placeholder's roof line, so a fire lights at once.
+@MainActor
+private func sceneWithKnownRoof() -> IsoWorldScene {
+    let scene = IsoWorldScene()
+    scene.roofLines = RoofLines()
+    scene.roofLines.keep(1, for: SpriteAtlas.placeholderTexture)
+    return scene
+}
+
 @MainActor
 @Test("scenario: A burning house shows flames, and loses them when the fire is out")
 func burningHouseShowsFlames() throws {
-    let scene = IsoWorldScene()
+    let scene = sceneWithKnownRoof()
     let burning = try #require(scene.makeBuildingNode(for: houseSpec(.burning)) as? SKSpriteNode)
     let fire = try #require(burning.childNode(withName: FireEffect.nodeName))
     // A row along the ridge and a small one out of a window.
@@ -72,7 +81,7 @@ func burningHouseShowsFlames() throws {
 @MainActor
 @Test("scenario: the flames sort with their building, only the glow lights over the night")
 func flamesSortWithTheirBuilding() throws {
-    let scene = IsoWorldScene()
+    let scene = sceneWithKnownRoof()
     let burning = try #require(scene.makeBuildingNode(for: houseSpec(.burning)) as? SKSpriteNode)
     let fire = try #require(burning.childNode(withName: FireEffect.nodeName))
     let glow = try #require(burning.childNode(withName: FireEffect.glowName) as? SKSpriteNode)
@@ -93,7 +102,7 @@ private func stubbedFire(_ scene: IsoWorldScene) throws -> [SKNode] {
 @MainActor
 @Test("scenario: under Reduce Motion the flames hold still, and flicker again when it is off")
 func flamesHoldStillUnderReduceMotion() throws {
-    let scene = IsoWorldScene()
+    let scene = sceneWithKnownRoof()
     scene.reduceMotion = true
     defer { SpriteAtlas.stub([:]) }
     let flames = try stubbedFire(scene)
@@ -136,6 +145,6 @@ func fireWatchHasNoWindowFlame() throws {
         kind: .fireWatch, state: .burning, footprint: Footprint(width: 1, height: 1),
         constructionFrameIndex: nil, orientation: nil, isWaitingForMaterials: false
     ))
-    let tower = try #require(IsoWorldScene().makeBuildingNode(for: spec) as? SKSpriteNode)
+    let tower = try #require(sceneWithKnownRoof().makeBuildingNode(for: spec) as? SKSpriteNode)
     #expect(tower.childNode(withName: FireEffect.nodeName)?.children.count == 1)
 }

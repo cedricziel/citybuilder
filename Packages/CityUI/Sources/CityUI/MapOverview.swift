@@ -108,7 +108,7 @@ extension RemoteInputMapper {
             overviewSelectArmed = false
         case .back, .overview:
             session.closeOverview()
-        case .zoomAxis, .menu:
+        case .zoomAxis, .menu, .selectCancelled:
             break
         case .playPauseDown, .playPauseUp, .tick, .focusChanged:
             return nil

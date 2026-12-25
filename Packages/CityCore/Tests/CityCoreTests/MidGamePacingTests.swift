@@ -66,7 +66,7 @@ func midGamePacingAcrossSeeds(seed: UInt64, difficulty: Difficulty) {
                             layout: layout, difficulty: difficulty, tradesAtMarket: market, order: order, orders: useOrders, events: events
                         )
                         let run = World.midGameRun(arm, seed: seed, ticks: pacingTicks)
-                        print(
+                        printSweepLine(
                             "PACING_SWEEP seed=\(seed) difficulty=\(difficulty) layout=\(layout.rawValue) market=\(market) "
                                 + "order=\(order) orders=\(run.orders.map { "\($0.accepted)/\($0.fulfilled)/\($0.failed)" } ?? "off") "
                                 + "firstMerchant=\(MidGameMilestones.years(run.firstMerchant)) "

@@ -15,6 +15,9 @@ public final class TVRemoteController {
     /// and the reticle do not redraw on every frame's tick.
     public private(set) var focus: RemoteFocus = .map
     public private(set) var tooltipBuilding: EntityID?
+    /// A held select that would take the last placement back; the label's
+    /// ring fills meanwhile.
+    public private(set) var isHoldingForUndo = false
     /// True from a select on the selected building until the inspector
     /// callout holds focus; the rest of the HUD steps aside meanwhile.
     public private(set) var focusesInspector = false
@@ -110,6 +113,12 @@ public final class TVRemoteController {
         send(.overview, at: time)
     }
 
+    /// What Apple TV's label shows. In the HUD the focus engine owns select,
+    /// so there is nothing to hold.
+    var undoHoldOffer: UndoPill? {
+        focus == .map ? session.undoHoldOffer : nil
+    }
+
     /// The inspector callout holds focus, so the HUD can take part again.
     public func inspectorTookFocus() {
         focusesInspector = false
@@ -124,6 +133,10 @@ public final class TVRemoteController {
         }
         if mapper.focus != focus {
             focus = mapper.focus
+        }
+        let holding = mapper.undoHoldStep != nil
+        if holding != isHoldingForUndo {
+            isHoldingForUndo = holding
         }
         let tooltip = mapper.tooltipBuilding(at: time, session: session)
         if tooltip != tooltipBuilding {

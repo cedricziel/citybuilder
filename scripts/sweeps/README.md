@@ -48,4 +48,6 @@ The island games (`add-reason-to-sail`, `add-regular-delivery`) aren't either. `
 
 ## In CI
 
-`.github/workflows/rival-sweep.yml` runs the same tests weekly. It also sets `PACING_ORDERS=1` for pacing.
+`.github/workflows/rival-sweep.yml` runs the same tests weekly, one job per sweep. It also sets `PACING_ORDERS=1` for pacing, and runs pacing as one job per difficulty (`PACING_DIFFICULTIES`).
+
+Each job uploads an artifact named `rival-sweep-<job>` with the `.log` and `.txt` files, where `<job>` is `rivals`, `solvency`, `islands`, `pacing-easy`, `pacing-normal` or `pacing-hard`. A job whose sweep fails or runs past 150 minutes still uploads the lines it printed.

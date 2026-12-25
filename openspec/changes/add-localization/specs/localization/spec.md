@@ -72,6 +72,10 @@ Counts SHALL choose the catalog's plural form for the player's language. Numbers
 - **WHEN** the UI formats a fire's toll of 1 and of 3 buildings in English and German
 - **THEN** it reads "1 building", "3 buildings", "1 Gebäude" and "3 Gebäude"
 
+#### Scenario: A counted good takes its plural
+- **WHEN** the UI names 1 and 24 tools and 12 loaves of bread in German, and lists tools and bread without a count
+- **THEN** it reads "1 Werkzeug", "24 Werkzeuge" and "12 Brote", and the lists read "Werkzeug" and "Brot"
+
 #### Scenario: Numbers use the locale's grouping
 - **WHEN** the UI formats a balance of 1500 in German
 - **THEN** the digits read "1.500"
