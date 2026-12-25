@@ -4,13 +4,13 @@ Two PRs, one after the other. Read `design.md` first; "D" numbers point there.
 
 Changed: `Building.swift`, `Command.swift`, the command's handler, `World+Signatures.swift`, `Systems.swift`, `World+Supply.swift`, `World+HomeRoutes.swift`. Estimate: 80 lines in `Sources`, 180 in tests. Until PR 2 is in, a yard on `main` stops after one ship and only the command can order the next, so both go into the same release.
 
-- [ ] 1.1 Tests first: every scenario of `port-and-shipyard` in this change as a failing test. In `ShipManifestTests` and `PortAndShipyardTests`, adapt the tests that expect a second ship without an order. Verify: they fail for the missing behaviour, and the PR lists each expectation that changed and why.
-- [ ] 1.2 `awaitsShipOrder` with a default when decoding, set at the launch (D2, D6). Verify: a save written before the change loads, and its yard launches one ship and stops.
-- [ ] 1.3 `orderShip(EntityID, Bool)`: only the player's operational shipyard; anything else changes nothing (D2, D5). Verify: a save round trip with the command waiting keeps it.
-- [ ] 1.4 `activeRecipe(of:)` returns nothing while a yard awaits an order. Verify: no porter starts for it, it has no issue, and it is not in the statistics.
-- [ ] 1.5 The supply target of a shipyard is one recipe (D4). Verify: a sawmill still fills to twice its recipe.
-- [ ] 1.6 A query for the shipyard the callout leads to (D10).
-- [ ] 1.7 Run the whole suite and the determinism tests. Verify: every changed line in CityCore is run by a test, and no balance expectation changed.
+- [x] 1.1 Tests first: every scenario of `port-and-shipyard` in this change as a failing test. In `ShipManifestTests` and `PortAndShipyardTests`, adapt the tests that expect a second ship without an order. Verify: they fail for the missing behaviour, and the PR lists each expectation that changed and why.
+- [x] 1.2 `awaitsShipOrder` with a default when decoding, set at the launch (D2, D6). Verify: a save written before the change loads, and its yard launches one ship and stops.
+- [x] 1.3 `orderShip(EntityID, Bool)`: only the player's operational shipyard; anything else changes nothing (D2, D5). Verify: a save round trip with the command waiting keeps it.
+- [x] 1.4 `activeRecipe(of:)` returns nothing while a yard awaits an order. Verify: no porter starts for it, it has no issue, and it is not in the statistics.
+- [x] 1.5 The supply target of a shipyard is one recipe (D4). Verify: a sawmill still fills to twice its recipe.
+- [x] 1.6 A query for the shipyard the callout leads to (D10).
+- [x] 1.7 Run the whole suite and the determinism tests. Verify: every changed line in CityCore is run by a test, and no balance expectation changed.
 
 ## 2. PR 2: the card, the callout and the slipway
 
