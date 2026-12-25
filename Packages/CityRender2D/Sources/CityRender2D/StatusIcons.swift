@@ -124,12 +124,6 @@ enum StatusIcons {
         sprite.userData?[BuildingMotion.restKey] as? SKTexture ?? sprite.texture
     }
 
-    /// The roof line of `texture`, measured here and now when none is known: fire and smoke cannot wait.
-    @MainActor
-    static func contentTop(of texture: SKTexture?) -> CGFloat {
-        RoofLines.shared.topNow(of: texture)
-    }
-
     /// The height of a texture's topmost opaque row, as a fraction of its height (1 when it has
     /// no image to read, as in tests).
     static func measureContentTop(_ image: CGImage) -> CGFloat {

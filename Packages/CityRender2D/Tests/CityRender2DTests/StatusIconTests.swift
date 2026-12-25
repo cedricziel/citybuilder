@@ -59,7 +59,8 @@ private func render(_ snapshot: WorldSnapshot, reduceMotion: Bool = false) -> Is
     scene.dataSource = source
     scene.userData = ["source": source]
     // Without atlases every building shows the placeholder: with its roof line known, icons need not wait.
-    _ = scene.roofLines.topNow(of: SpriteAtlas.placeholderTexture)
+    scene.roofLines = RoofLines()
+    scene.roofLines.keep(1, for: SpriteAtlas.placeholderTexture)
     scene.update(0)
     return scene
 }
