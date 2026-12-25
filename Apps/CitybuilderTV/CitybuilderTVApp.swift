@@ -63,10 +63,6 @@ struct CitybuilderTVApp: App {
             }
     }
 
-    /// Debug launches with any `-uiTest…` flag (the walk-through UI tests pass `-uiTestResetSaves`)
-    /// get an empty save folder of their own, an empty pending-upload list and a signed-out,
-    /// in-memory iCloud: saves from iCloud or from manual runs cannot move the title's focus to
-    /// Continue, and nothing the test plays reaches the player's saves.
     /// Debug launches with a `-uiTest…` flag save into a folder of their own (`UITestSeed.saveDirectory`).
     private static var uiTestSaveDirectory: URL? {
         #if DEBUG
@@ -76,11 +72,17 @@ struct CitybuilderTVApp: App {
         #endif
     }
 
+    /// Debug launches with any `-uiTest…` flag get an empty pending-upload list and a signed-out,
+    /// in-memory iCloud, so saves from iCloud cannot move the title's focus to Continue and nothing
+    /// the test plays reaches the player's. `-uiTestResetSaves`, which the walk-throughs pass, also
+    /// empties their save folder; a relaunch without it finds what `-uiTestAutosave` saved there.
     private static func makeSaveSync(store: SaveStore) -> TVSaveSync {
         #if DEBUG
         if UITestSeed.isActive(fromArguments: ProcessInfo.processInfo.arguments) {
             let suite = "citybuilder.uiTests"
-            try? FileManager.default.removeItem(at: store.baseDirectory)
+            if ProcessInfo.processInfo.arguments.contains("-uiTestResetSaves") {
+                try? FileManager.default.removeItem(at: store.baseDirectory)
+            }
             UserDefaults().removePersistentDomain(forName: suite)
             return TVSaveSync(
                 store: store, client: InMemoryCloudKitClient(accountAvailable: false),

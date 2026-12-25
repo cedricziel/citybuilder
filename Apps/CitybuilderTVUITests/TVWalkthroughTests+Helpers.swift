@@ -2,11 +2,14 @@ import XCTest
 
 /// Launch, focus and screenshot helpers for the walk-throughs.
 extension TVWalkthroughTests {
+    /// The walk-throughs look up English labels, whatever the simulator speaks.
+    static let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+
     /// Launches with an empty save folder, so New Game is the primary
     /// button.
     func launch(seed: [String] = []) {
         continueAfterFailure = true
-        app.launchArguments = ["-uiTestResetSaves"] + seed
+        app.launchArguments = Self.english + ["-uiTestResetSaves"] + seed
         app.launch()
         let newGame = app.buttons["title.newGame"]
         XCTAssertTrue(newGame.waitForExistence(timeout: 10))
@@ -36,6 +39,19 @@ extension TVWalkthroughTests {
             remote.press(.playPause)
             waitForFocus(app.buttons["Town"])
         }
+    }
+
+    /// Selects the town center from the map, which shows its callout.
+    @discardableResult
+    func openTownCenterCallout() -> XCUIElement {
+        let callout = app.descendants(matching: .any)["inspector.callout"]
+        for step in [XCUIRemote.Button.left, .up, .up] where !callout.exists {
+            remote.press(.select)
+            if callout.waitForExistence(timeout: 2) { break }
+            remote.press(step)
+        }
+        XCTAssertTrue(callout.exists, "selecting the town center should show its callout")
+        return callout
     }
 
     /// Opens the screen behind `button`, checks that `content` shows,
