@@ -58,7 +58,7 @@ struct SessionBannerView: View {
             .padding(.bottom, padding.bottom)
             .parchmentPanel()
             .hudChromeTypeSize()
-            .measuringHUDPanel()
+            .measuringSessionBanner()
             .padding(.horizontal, 24)
             .panelTransition(.slide(.top))
             .accessibilityElement(children: onResume == nil ? .combine : .contain)

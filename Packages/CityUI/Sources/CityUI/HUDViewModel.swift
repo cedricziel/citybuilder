@@ -38,9 +38,11 @@ public final class HUDViewModel {
     var showsAllGoods = false
     /// The goods someone on `currentIsland` needs or takes in, while the iPhone's panel is open.
     private(set) var goodsInUse: Set<Good> = []
-    /// The stocks tray and banners as laid out, in full-screen coordinates:
-    /// the inspector callout stays clear of them.
+    /// The stocks tray and the banners but the message one as laid out, in full-screen
+    /// coordinates: the inspector callout stays clear of them.
     var panelFrames: [CGRect] = []
+    /// The message banner, which an open callout lets draw over it rather than move.
+    var messageBanner: SessionBannerFrame?
     /// The height of the dock and tool strip, or of the strip beside the
     /// rail: the placement buttons stay above it.
     var placementControlsHeight: CGFloat = 0

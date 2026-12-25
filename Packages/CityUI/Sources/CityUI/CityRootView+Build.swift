@@ -200,6 +200,7 @@ extension CityRootView {
         VStack {
             Spacer()
             sessionBanner
+                .bannerStandsAlongBottom()
                 .padding(.bottom, SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight))
         }
         .panelAnimation(presenceOf: session.banner)
@@ -433,6 +434,22 @@ struct HUDPanelFramesKey: PreferenceKey {
     }
 }
 
+/// The message banner as laid out. The inspector callout treats it apart from the other panels.
+struct SessionBannerFrame: Equatable, Sendable {
+    /// In full-screen coordinates.
+    var frame: CGRect
+    /// It stands over the bottom controls, not under the top bar.
+    var isAlongBottom = false
+}
+
+struct SessionBannerFrameKey: PreferenceKey {
+    static let defaultValue: SessionBannerFrame? = nil
+
+    static func reduce(value: inout SessionBannerFrame?, nextValue: () -> SessionBannerFrame?) {
+        value = value ?? nextValue()
+    }
+}
+
 extension View {
     /// Keeps what the HUD layer measured, for the views drawn over the map.
     func recordingHUDMeasurements(in hud: HUDViewModel) -> some View {
@@ -442,12 +459,26 @@ extension View {
         .onPreferenceChange(HUDPanelFramesKey.self) { frames in
             MainActor.assumeIsolated { hud.panelFrames = frames }
         }
+        .onPreferenceChange(SessionBannerFrameKey.self) { banner in
+            MainActor.assumeIsolated { hud.messageBanner = banner }
+        }
     }
 
     func measuringPlacementControls() -> some View {
         background(GeometryReader { proxy in
             Color.clear.preference(key: PlacementControlsHeightKey.self, value: proxy.size.height)
         })
+    }
+
+    func measuringSessionBanner() -> some View {
+        background(GeometryReader { proxy in
+            Color.clear.preference(key: SessionBannerFrameKey.self, value: SessionBannerFrame(frame: proxy.frame(in: .global)))
+        })
+    }
+
+    /// Says that the message banner in this view stands along the bottom.
+    func bannerStandsAlongBottom() -> some View {
+        transformPreference(SessionBannerFrameKey.self) { $0?.isAlongBottom = true }
     }
 
     func measuringHUDPanel() -> some View {
