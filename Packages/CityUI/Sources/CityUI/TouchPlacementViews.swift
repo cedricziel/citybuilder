@@ -82,7 +82,7 @@ private struct TouchPlacementDialogs: ViewModifier {
             }
             .overlay(alignment: .bottom) {
                 if hintVisible, !session.hidesTouchHint {
-                    CoachmarkView {
+                    CoachmarkView(idiom: session.panelIdiom) {
                         coachmarks.dismissTouchPlacementHint()
                         hintVisible = false
                     }
@@ -106,13 +106,14 @@ private struct TouchPlacementDialogs: ViewModifier {
 }
 
 private struct CoachmarkView: View {
+    let idiom: HUDIdiom
     let dismiss: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "hand.tap")
             // A sentence, not a HUD label: it wraps, where German is too long for a narrow phone.
-            Text(l10n: CoachmarkLayout.hintKey(idiom: HUDMetrics.idiom))
+            Text(l10n: CoachmarkLayout.hintKey(idiom: idiom))
                 .font(.callout)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
@@ -172,9 +173,9 @@ private struct PlacementHUDOverlay: View {
                 let layout = HUDMetrics.layout(for: safe.size)
                 if layout.isPhone {
                     // A demolish question is answered before the building moves on.
-                    if !session.asksDemolishInBar { barArrows(hud, insets: safe.safeAreaInsets, layout: layout) }
+                    if !session.asksDemolishInBar { barArrows(hud, insets: safe.hudInsets(for: layout), layout: layout) }
                 } else {
-                    overlay(hud, insets: safe.safeAreaInsets, layout: layout)
+                    overlay(hud, insets: safe.hudInsets(for: layout), layout: layout)
                 }
             }
             .task(id: [hold.taps, fingerDown ? 1 : 0]) {

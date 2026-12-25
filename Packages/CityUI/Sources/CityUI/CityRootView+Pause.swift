@@ -141,6 +141,8 @@ extension CityRootView {
                 .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
+        // Squeezed, the menu drops its face and leaves the symbol bare.
+        .fixedSize()
         .accessibilityLabel(Self.moreLabel(offerWaits: offerWaits))
         // The dot and the label stand in for the folded orders button.
         .overlay(alignment: .topTrailing) {

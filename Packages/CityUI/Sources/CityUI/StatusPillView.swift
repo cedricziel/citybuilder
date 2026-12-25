@@ -41,7 +41,7 @@ extension View {
     /// get a floor. Apple TV sheets get the TV width.
     func hudSheetDetents() -> some View {
         #if os(iOS)
-        presentationDetents(HUDMetrics.idiom == .phone ? [.fraction(0.62), .large] : [.large])
+        modifier(PhoneSheetDetents())
         #elseif os(tvOS)
         tvSheetWidth()
         #else
@@ -49,6 +49,21 @@ extension View {
         #endif
     }
 }
+
+extension EnvironmentValues {
+    /// The idiom that the HUD under a sheet lays out as. Nil outside a game, where the device's counts.
+    @Entry var hudSheetIdiom: HUDIdiom?
+}
+
+#if os(iOS)
+private struct PhoneSheetDetents: ViewModifier {
+    @Environment(\.hudSheetIdiom) private var idiom
+
+    func body(content: Content) -> some View {
+        content.presentationDetents((idiom ?? HUDMetrics.idiom) == .phone ? [.fraction(0.62), .large] : [.large])
+    }
+}
+#endif
 
 /// Date, money, population, island and speed in one capsule; on iPhone a row without
 /// controls. Spec: `platform-shells` / Status pill and stocks tray, Top row on iPhone.
@@ -341,12 +356,15 @@ struct GoodChipView: View {
     /// Hover text; the good's name when nil.
     var help: String?
 
+    nonisolated static let iconWidth: CGFloat = 16
+    nonisolated static let iconGap: CGFloat = 4
+
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: Self.iconGap) {
             GoodIconLoader.image(for: good)
                 .resizable()
                 .interpolation(GoodIconLoader.interpolation)
-                .frame(width: 16, height: 16)
+                .frame(width: Self.iconWidth, height: Self.iconWidth)
             Text(text)
                 .font(.system(.caption, design: .monospaced))
                 .fontWeight(.semibold)
