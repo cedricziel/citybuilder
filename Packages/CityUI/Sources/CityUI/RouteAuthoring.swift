@@ -85,6 +85,8 @@ public final class RouteAuthoringViewModel {
     /// Reason the most recent `commit()` was rejected, surfaced to
     /// the SwiftUI overlay as a validation banner.
     public private(set) var commitRejectionReason: CommitRejection?
+    /// Counts every refused Commit, also one for the reason already shown.
+    private(set) var refusals = 0
 
     public enum CommitRejection: String, Hashable, Sendable {
         case fewerThanTwoPorts = "fewer_than_two_ports"
@@ -159,19 +161,10 @@ public final class RouteAuthoringViewModel {
     @discardableResult
     public func commit() -> Bool {
         guard let snapshot else { return false }
-        guard portStops.count >= 2 else {
-            commitRejectionReason = .fewerThanTwoPorts
-            return false
-        }
+        guard portStops.count >= 2 else { return refuse(.fewerThanTwoPorts) }
         recomputeRedSegments(in: snapshot)
-        guard redSegments.isEmpty else {
-            commitRejectionReason = .landCrossingSegment
-            return false
-        }
-        guard !manifest.isEmpty else {
-            commitRejectionReason = .noGoods
-            return false
-        }
+        guard redSegments.isEmpty else { return refuse(.landCrossingSegment) }
+        guard !manifest.isEmpty else { return refuse(.noGoods) }
         commandSink(.createRoute(
             waypoints: inProgressWaypoints,
             manifest: manifest,
@@ -179,6 +172,12 @@ public final class RouteAuthoringViewModel {
         ))
         reset()
         return true
+    }
+
+    private func refuse(_ reason: CommitRejection) -> Bool {
+        commitRejectionReason = reason
+        refusals += 1
+        return false
     }
 
     public func cancel() {

@@ -48,8 +48,8 @@ struct RouteAuthoringOverlay: View {
             .onChange(of: [rows.count, isCompactHeight ? 1 : 0], initial: true) {
                 if rows.count > 1 { proxy.scrollTo(rows.count, anchor: .bottom) }
             }
-            .onChange(of: authoring.commitRejectionReason) { _, reason in
-                if reason != nil { proxy.scrollTo(Self.messageID, anchor: .top) }
+            .onChange(of: authoring.refusals) {
+                proxy.scrollTo(Self.messageID, anchor: .top)
             }
         }
         .padding(12)

@@ -67,6 +67,17 @@ func scenarioCommitWithoutGoodsIsRefused() throws {
     #expect(planner.isWarning)
 }
 
+/// The panel brings the message into view on each refusal, also for the reason it already shows.
+@MainActor
+@Test("A second refusal counts again")
+func aSecondRefusalCountsAgain() throws {
+    let fixture = try RouteFixture()
+    let planner = try fixture.plan()
+    fixture.session.commitRouteAuthoring()
+    fixture.session.commitRouteAuthoring()
+    #expect(planner.refusals == 2)
+}
+
 @MainActor
 @Test("scenario: saved goods clear the refusal")
 func scenarioSavedGoodsClearTheRefusal() throws {
