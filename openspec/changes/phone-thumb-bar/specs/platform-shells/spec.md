@@ -69,7 +69,7 @@ The build controls SHALL offer three categories, Town, Gather and Craft, followe
 
 ### Requirement: Town center market panel
 
-Selecting a player town center SHALL show a market section in the inspector's details. It SHALL list, in catalog order, every good the market sells (a non-zero buy limit) and every good with a non-zero limit that the island holds or produces or that the player traded this season, as "Wood — buy $6 (10 left) · sell $2 (20 left)", leaving out a side whose limit is 0. The other goods with a non-zero limit SHALL be collapsed under an "Other goods (N)" button, which shows them, in catalog order, when chosen. On iPhone in portrait the market SHALL take the form of "Town market on iPhone", with the same rows, order and rules. Elsewhere each row SHALL offer Buy 1, Buy 5, Sell 1 and Sell 5, each enqueueing the matching market command for that town center. A Buy button SHALL be disabled when nothing is left to buy, no storage on its island has room for the good, or the balance is below the price. A Sell button SHALL be disabled when nothing is left to sell or the island holds none of the good. Every button SHALL be disabled after the game is over. A rival's town center SHALL show no market.
+Selecting a player town center SHALL show a market section in the inspector's details. It SHALL list, in catalog order, every good the market sells (a non-zero buy limit) and every good with a non-zero limit that the island holds or produces or that the player traded this season, as "Wood — buy $6 (10 left) · sell $2 (20 left)", leaving out a side whose limit is 0. The other goods with a non-zero limit SHALL be collapsed under an "Other goods (N)" button, which shows them, in catalog order, when chosen. Each row SHALL offer Buy 1, Buy 5, Sell 1 and Sell 5, each enqueueing the matching market command for that town center. A Buy button SHALL be disabled when nothing is left to buy, no storage on its island has room for the good, or the balance is below the price. A Sell button SHALL be disabled when nothing is left to sell or the island holds none of the good. Every button SHALL be disabled after the game is over. A rival's town center SHALL show no market.
 
 #### Scenario: Town market rows
 - **WHEN** the player selects their town center at the start of a season with $1,000
@@ -642,7 +642,7 @@ While the game is paused on iPhone, the build tray, placing, roads, Demolish, th
 - **THEN** its building work has not started, and it starts once the game resumes
 
 ### Requirement: Docked callout on iPhone
-In portrait on iPhone the inspector callout SHALL dock above the thumb bar. It SHALL show the building's picture, name, tier, key lines and need chips, and three buttons: Details, Actions and Demolish. It SHALL take at most 60 percent of the screen's height; its content SHALL scroll and its buttons stay visible. A tap on empty ground or a VoiceOver escape SHALL close it.
+In portrait on iPhone the inspector callout SHALL dock above the thumb bar. It SHALL show the building's picture, name, tier, lines and need chips, and its buttons: Details for a house or a port, Actions and Demolish. The market opens as in the change `open-market-sheet`. It SHALL take at most 60 percent of the screen's height; its content SHALL scroll and its buttons stay visible. A tap on empty ground or a VoiceOver escape SHALL close it.
 
 #### Scenario: A house docks above the bar
 - **WHEN** the player selects a house on a phone in portrait
@@ -662,25 +662,3 @@ When the docked callout would cover the selected building, the map SHALL move by
 #### Scenario: A building in view leaves the map alone
 - **WHEN** the player selects a house above the docked callout's place
 - **THEN** the map does not move
-
-### Requirement: Town market on iPhone
-On iPhone in portrait, selecting the player's town center SHALL open its market in the docked callout. Each row SHALL show the good, the number in stock, and one Buy and one Sell button with the price of the chosen quantity and the quantity left. A 1× or 5× switch SHALL set the quantity for every row, starting at 1×. A close button SHALL clear the selection.
-
-#### Scenario: The switch sets the quantity
-- **WHEN** the player chooses 5× and taps wood's Buy button, which reads 0
-- **THEN** a `marketBuy` command for that town center, wood and 5 is enqueued
-
-#### Scenario: Buttons name price and rest
-- **WHEN** the market opens at the start of a season
-- **THEN** wood's Buy button reads $6 and 10 left, and its Sell button $2 and 20 left
-
-### Requirement: The iPhone market starts short
-The iPhone market SHALL first show the first three rows, or two on a screen under 700 points tall. "More goods (N)" SHALL show the other goods the town center trades, N being their number, and the rows SHALL scroll. "Details" SHALL show the town center's other lines with the buttons Market, Actions and Demolish.
-
-#### Scenario: Two rows on a short phone
-- **WHEN** the market opens on 402 by 874 and 375 by 667 point phones
-- **THEN** it shows three rows and two rows, and N counts every tradable good that is not shown
-
-#### Scenario: Details lead back to the market
-- **WHEN** the player taps Details and then Market
-- **THEN** the market's rows show again

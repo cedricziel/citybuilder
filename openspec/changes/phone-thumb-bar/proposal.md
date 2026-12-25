@@ -17,7 +17,7 @@ Everything below is for iPhone only. iPad, Mac and Apple TV keep their layouts.
   - One panel is open at a time, and banners wait while a building is placed.
   - The date chip goes, because the date is in the top row.
 - **PR 4a, pause:** pausing shows a strip above the bar instead of the sheet, and the player can build while paused.
-- **PR 4b, callout and market:** in portrait both dock above the bar, with 44-point buttons.
+- **PR 4b, callout:** in portrait it docks above the bar, with 44-point buttons.
 - **PR 4c, map glide:** the map glides on after a swipe and stops at a touch.
 - **BREAKING** (`platform-shells`): changes the iPhone parts of "Adaptive HUD per idiom", "Status pill and stocks tray", "Build categories, rail and drawers", "Town center market panel", "Placement bar on iPhone", "HUD chrome caps Dynamic Type", "Inspector callout width", "Inspector callout beside the building", "Road callout keeps off neighbours" and "Parchment panels". Removes "Phone date chip".
 - **BREAKING** (`rendering-2_5d`): changes the iPhone parts of "Stocks row layout", "Palette-armed buildings route through pending placement on iOS" and "First-run coach mark for touch placement".
@@ -31,7 +31,7 @@ The arrows stay on iPhone. Removing them is a later decision that waits for a re
 - (none)
 
 ### Modified Capabilities
-- `platform-shells`: the iPhone HUD: thumb bar, top row, build tray, stocks, pause strip, docked callout and market.
+- `platform-shells`: the iPhone HUD: thumb bar, top row, build tray, stocks, pause strip, docked callout.
 - `rendering-2_5d`: the map glide, the iPhone stocks list and the iPhone first hint.
 - `simulation-core`: queued commands can apply while no tick runs.
 
