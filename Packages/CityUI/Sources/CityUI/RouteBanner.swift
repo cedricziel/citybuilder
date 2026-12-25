@@ -40,7 +40,10 @@ struct RouteBanner: Equatable {
             )
         }
         let reason = home.flatMap { home in
-            offer.obstacle.map { PortHomeSection.message(for: $0, home: home, busy: offer.busy, in: world) }
+            offer.obstacle.map { obstacle in
+                let yard = PortHomeSection.shipyard(past: obstacle, in: world)
+                return PortHomeSection.message(for: obstacle, home: home, busy: offer.busy, yard: yard, in: world)
+            }
         }
         return RouteBanner(
             title: GameText.string("routeBanner.failed.title"),

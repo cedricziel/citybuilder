@@ -82,6 +82,25 @@ struct NeedChipsView: View {
     }
 }
 
+/// How full a house is, or how far a building site.
+struct CalloutMeter: View {
+    let fill: Double
+    let label: String
+
+    var body: some View {
+        Capsule()
+            .fill(Parchment.ink.opacity(0.18))
+            .frame(height: 6)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule().fill(Parchment.meter).frame(width: proxy.size.width * fill)
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel(label)
+    }
+}
+
 /// What a producer takes in, an arrow, and what it makes, per cycle.
 struct RecipeRow: View {
     let recipe: RecipeSummary
@@ -93,6 +112,13 @@ struct RecipeRow: View {
                 Image(systemName: "arrow.right").font(.caption.weight(.semibold)).foregroundStyle(Parchment.edge)
             }
             amounts(recipe.outputs)
+            if recipe.ships > 0 {
+                Text(verbatim: GameText.string("count.ship", recipe.ships))
+                    .font(.caption)
+                    .fixedSize()
+                    .padding(.leading, 7)
+                    .modifier(RecipeChip())
+            }
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .ignore)
@@ -104,14 +130,23 @@ struct RecipeRow: View {
             ForEach(goods, id: \.good) { item in
                 HStack(spacing: 3) {
                     GoodIcon(good: item.good)
-                    Text(verbatim: "\(item.amount)").font(.caption.monospacedDigit())
+                    // Squeezed beside the ship, an amount would break between its digits.
+                    Text(verbatim: "\(item.amount)").font(.caption.monospacedDigit()).fixedSize()
                 }
                 .padding(.leading, 4)
-                .padding(.trailing, 7)
-                .padding(.vertical, 2)
-                .background(Parchment.sunk, in: Capsule())
+                .modifier(RecipeChip())
             }
         }
+    }
+}
+
+/// The pill around one thing of a recipe.
+private struct RecipeChip: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.trailing, 7)
+            .padding(.vertical, 2)
+            .background(Parchment.sunk, in: Capsule())
     }
 }
 
@@ -196,7 +231,8 @@ public extension GameSession {
     var inspector: InspectorViewModel {
         guard let selectedTile else { return InspectorViewModel() }
         return InspectorViewModel.make(
-            from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
+            from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:),
+            shipyard: { ShipyardCard(for: $0, in: world) }
         )
     }
 

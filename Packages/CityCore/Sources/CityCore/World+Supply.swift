@@ -182,8 +182,8 @@ extension World {
         return needs
     }
 
-    /// Whether `consumer` should get more `good`: below twice the amount it
-    /// uses at a time, counting units on their way, with room for one more.
+    /// Whether `consumer` should get more `good`: short of it (`shortfall`),
+    /// with room for one more porter.
     func needsSupply(_ consumer: EntityID, good: Good, amount: Int) -> Bool {
         supplyCarrierCount(to: consumer) < CarrierConfig.perProducerCap
             && shortfall(of: good, at: consumer, amount: amount) > 0
@@ -191,9 +191,10 @@ extension World {
 
     /// Units of `good` `consumer` could take now: what keeps it below twice
     /// `amount`, counting units on their way, and no more than its room
-    /// beyond what is already on its way to it.
+    /// beyond what is already on its way to it. A shipyard is supplied for
+    /// the one ship on order.
     func shortfall(of good: Good, at consumer: EntityID, amount: Int) -> Int {
-        shortfall(of: good, at: consumer, below: amount * 2)
+        shortfall(of: good, at: consumer, below: buildings[consumer]?.kind == .shipyard ? amount : amount * 2)
     }
 
     /// Units of `good` that would bring `building` up to `target`, counting
