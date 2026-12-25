@@ -111,6 +111,24 @@ public struct BuildRailModel: Equatable, Sendable {
         openTray(at: category, in: session)
     }
 
+    /// A resized iPad window turns its open drawer into the tray at the same category. An armed Road
+    /// or Demolish stays and the drawer closes instead: behind the tray it would act unseen.
+    @MainActor
+    public mutating func turnDrawerIntoTray(in session: GameSession) {
+        guard let openDrawer else { return }
+        if session.selectedTool == .demolish || session.selectedTool == .place(.road) {
+            close()
+        } else {
+            openTray(at: openDrawer, in: session)
+        }
+    }
+
+    /// And back: the drawer of the category that the tray highlighted.
+    public mutating func turnTrayIntoDrawer() {
+        if openDrawer != nil { openDrawer = highlightedCategory(armed: .inspect) }
+        leadingTile = nil
+    }
+
     @MainActor
     private mutating func openTray(at category: BuildCategory, in session: GameSession) {
         openDrawer = category

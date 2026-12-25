@@ -24,7 +24,7 @@ struct InspectorCalloutView<Actions: View>: View {
         // The safe area is read before it is ignored: inside, the insets
         // read zero, and on Apple TV the callout then ran under the top bar.
         GeometryReader { safe in
-            fullScreen(insets: safe.safeAreaInsets)
+            fullScreen(insets: safe.hudInsets(for: layout))
         }
     }
 
@@ -228,26 +228,45 @@ struct InspectorCalloutView<Actions: View>: View {
     /// Details or Less, the actions, and Demolish. A paid demolish such as
     /// "Clear ruins — $15" is too long to share the row on an iPad, so it
     /// moves to a row of its own rather than wrap.
+    /// Their touch areas grow downwards, past the card's edge, clear of the buttons among the
+    /// details. In two rows, Actions is above Demolish and grows upwards.
+    /// A Demolish that goes at once (roads, ruins, fires) stays inside the card instead, where a
+    /// near miss can't reach it. It grows upwards, over text: those have no buttons of their own.
     private var footer: some View {
-        ViewThatFits(in: .horizontal) {
+        let spacing = InspectorCalloutLayout.spacing
+        let inset = InspectorCalloutLayout.padding.height
+        let asks = session.demolishConfirmation(at: tile) != nil
+        let down = CalloutTouchReach(grows: .bottom, nearGap: spacing)
+        let oneRow = asks ? down : CalloutTouchReach(grows: .top, nearGap: inset)
+        let ownRow = asks
+            ? CalloutTouchReach(grows: .bottom, nearGap: spacing / 2)
+            : CalloutTouchReach(grows: .top, nearGap: inset, limit: spacing)
+        let aboveDemolish = CalloutTouchReach(grows: .top, nearGap: asks ? spacing / 2 : 0)
+        return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                footerToggleAndActions
+                toggleButton
+                Spacer(minLength: 0)
+                actions()
                 demolishButton
+                    .buttonStyle(CalloutFooterButtonStyle(reach: oneRow))
             }
-            VStack(alignment: .trailing, spacing: InspectorCalloutLayout.spacing) {
-                HStack(spacing: 8) { footerToggleAndActions }
+            VStack(alignment: .trailing, spacing: spacing) {
+                HStack(spacing: 8) {
+                    toggleButton
+                    Spacer(minLength: 0)
+                    actions()
+                        .buttonStyle(CalloutFooterButtonStyle(reach: aboveDemolish))
+                }
                 demolishButton
+                    .buttonStyle(CalloutFooterButtonStyle(reach: ownRow))
             }
         }
         .font(.caption.weight(.semibold))
-        .buttonStyle(CalloutButtonStyle())
+        .buttonStyle(CalloutFooterButtonStyle(reach: down))
     }
 
-    @ViewBuilder
-    private var footerToggleAndActions: some View {
+    private var toggleButton: some View {
         Button(isExpanded ? GameText.string("inspector.less") : GameText.string("inspector.details")) { isExpanded.toggle() }
-        Spacer(minLength: 0)
-        actions()
     }
 
     @ViewBuilder

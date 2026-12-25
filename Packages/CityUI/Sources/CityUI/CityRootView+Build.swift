@@ -15,7 +15,7 @@ extension CityRootView {
                 showsFirstSteps: session.guideCard != nil
             )
             : nil
-        let layout = boardFrame == nil ? hudLayout : hudLayout.withFirstStepsCollapsed
+        let layout = session.hudLayout(hudLayout, showsBoard: boardFrame != nil)
         let railInset = layout.railInset
         let guideCard = session.guideCard
         // The iPhone's tray stands beside the rail: what the left column shows moves over.
@@ -58,6 +58,7 @@ extension CityRootView {
                 .panelTransition(.slide(.bottom))
             } else {
                 bottomControls(screen: HUDScreen(size: worldViewSize, insets: insets, layout: layout), railInset: railInset)
+                    .narrowPadBuildKeys(session: session, layout: layout)
                     // A drawer animates on its category; the tray only as it opens and closes.
                     .panelAnimation(value: layout.isPhone ? nil : session.buildRail.openDrawer)
                     .panelAnimation(value: layout.isPhone && session.buildRail.openDrawer != nil)
@@ -159,19 +160,18 @@ extension CityRootView {
 
     /// What closes the drawer or the iPhone's tray, and the first hint that an open tray answers.
     func handlingBuildPanels(_ content: some View) -> some View {
-        let isPhone = HUDMetrics.idiom == .phone
-        return content
+        content
             .onChange(of: isAnySheetPresented) { _, presented in
                 session.isUnderSheet = presented
-                if presented { session.buildRail.sheetOpened(in: session, isPhone: isPhone) }
+                if presented { session.buildRail.sheetOpened(in: session, isPhone: session.showsPhonePanels) }
             }
             .onChange(of: session.isChoosingBuilding) { _, choosing in
                 if !choosing { session.buildRail.choosingEnded(in: session) }
             }
             .touchPlacementDialogs(
                 session: session,
-                isTrayOpen: isPhone && session.buildRail.openDrawer != nil,
-                hintInset: CoachmarkLayout.bottomInset(idiom: HUDMetrics.idiom, controlsHeight: bottomControlsHeight)
+                isTrayOpen: session.showsPhonePanels && session.buildRail.openDrawer != nil,
+                hintInset: CoachmarkLayout.bottomInset(idiom: session.panelIdiom, controlsHeight: bottomControlsHeight)
             )
     }
 
@@ -249,10 +249,10 @@ extension CityRootView {
         }
     }
 
-    /// The rejection banner sits directly above the tool strip. A new home
-    /// route's banner and the sailing notes share the stack, so nothing along
-    /// the bottom overlaps them.
-    private func bottomStack(layout: HUDLayout) -> some View {
+    /// The undo button sits directly above the tool strip, on every screen. The
+    /// banners stand above it, so they move neither, and nothing along the
+    /// bottom overlaps them.
+    func bottomStack(layout: HUDLayout) -> some View {
         VStack(spacing: 8) {
             PlacementRejectionBanner(hud: session.hud)
             if let banner = session.routeBanner {
@@ -262,6 +262,7 @@ extension CityRootView {
                 SailingNoteView(note: note) { session.acceptNote(animated: !reduceMotion) } onDismiss: { session.dismissNote() }
                     .panelTransition(.slide(.bottom))
             }
+            UndoPillView(session: session)
             #if os(tvOS)
             if let tvRemote { UndoHoldLabel(remote: tvRemote) }
             #endif
@@ -270,7 +271,6 @@ extension CityRootView {
                 showsGuide: session.firstStepsGuide != nil
             ) {
                 ToolStripView(session: session, idiom: layout.idiom)
-                    .frame(minWidth: session.stripWidthBesideUndoPill)
             }
         }
         .panelAnimation(value: session.routeBanner != nil || session.shownNote != nil)
@@ -300,7 +300,6 @@ extension CityRootView {
                 // the rejection banner stay left of it.
                 HStack(alignment: .bottom, spacing: 8) {
                     bottomStack(layout: layout).measuringPlacementControls().frame(maxWidth: .infinity)
-                    UndoPillView(session: session)
                     if layout.isPhone {
                         StocksPanelView(session: session, layout: layout).padding(.top, topBand)
                     }
@@ -315,8 +314,6 @@ extension CityRootView {
             VStack(spacing: 8) {
                 Spacer()
                 VStack(spacing: 8) {
-                    // Above everything at the bottom, so a warning moves it up instead of covering it.
-                    UndoPillView(session: session)
                     // The iPhone's strip sits above the tray, so arming a tool does not move the tray.
                     if layout.isPhone {
                         bottomStack(layout: layout)

@@ -9,6 +9,9 @@ name: rival-sweep
 # - Mid-game pacing (#186): years to the first merchant, 20 merchants and
 #   the Renaissance for the scripted town's mid-game kit; a measurement
 #   with no pass bar. With the order kit on as well (add-orders D11).
+# - Island games (add-reason-to-sail D6): the scripted player with and
+#   without a ship on Normal, seeds 0–4 over 15 years. In a job of its
+#   own, so the long sweeps can't use up its time.
 # To run the same sweeps locally, one at a time, use
 # scripts/sweeps/run-release-sweeps.sh (see scripts/sweeps/README.md).
 on:
@@ -26,6 +29,40 @@ env:
   XCODE_VERSION: "27.2"
 
 jobs:
+  islands:
+    name: island game sweep
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ env.XCODE_VERSION }}
+
+      - name: Run the island game sweep (release build)
+        env:
+          RIVAL_SWEEP: "1"
+        shell: bash
+        run: |
+          set -o pipefail
+          status=0
+          swift test -c release -Xswiftc -enable-testing --package-path Packages/CityCore \
+            --filter "scenarioAPlayerWhoNeverSailsStillAdvances|scenarioSailingSolvesTheWishForTheLuxury|scenarioSailingCostsNoMerchants" 2>&1 | tee island-sweep.log || status=$?
+          grep '^ISLAND_SWEEP' island-sweep.log > island-sweep.txt
+          exit "$status"
+
+      - name: Upload the sweep's per-game lines
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: island-sweep
+          path: island-sweep.txt
+
   sweep:
     name: balance sweeps
     runs-on: xcode-27

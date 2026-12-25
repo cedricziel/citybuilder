@@ -36,16 +36,26 @@ private struct BarParts<Pill: View, Menus: View> {
     let width: CGFloat
 }
 
+/// The HUD as each app builds it: the Mac's has no settings button in a game.
+@MainActor
+private func barRoot(_ session: GameSession, idiom: HUDIdiom) -> CityRootView {
+    idiom == .mac
+        ? CityRootView(session: session, pauseMenu: nil)
+        : CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() })
+}
+
 /// The real pill and menu row of a town, and the width the HUD gives them.
 @MainActor
 private func barParts(
-    _ screen: CGSize, town: Town, idiom: HUDIdiom = .pad, date: String = "Herbst 1200"
+    _ screen: CGSize, town: Town, idiom: HUDIdiom = .pad, date: String = "Herbst 1200",
+    prepare: (GameSession) -> Void = { _ in }
 ) -> BarParts<some View, some View> {
     let session = padSession(island: town.island)
+    prepare(session)
     session.hud.money = town.money
     session.hud.dateText = date
     let layout = HUDLayout.make(size: screen, idiom: idiom)
-    let root = CityRootView(session: session, pauseMenu: nil, settings: { EmptyView() })
+    let root = barRoot(session, idiom: idiom)
     return BarParts(
         pill: StatusPillView(hud: session.hud, session: session, layout: layout) {},
         menus: root.menuButtons(layout: layout), width: screen.width - layout.margin * 2 - layout.railInset
@@ -70,8 +80,24 @@ private func barSize(
     }
 }
 
-@Test("scenario: the orders chip stays on one line and the menus on screen", arguments: pads, towns.indices)
 @MainActor
+@Test("an ipad window just past the iphone's layout holds the whole bar", arguments: [500.0, 514, 572], Language.shipped)
+private func narrowestPadBarFits(width: CGFloat, language: Language) {
+    let bar = barSize(CGSize(width: width, height: 1000), town: towns[0], language: language)
+    #expect(bar.size.width <= bar.width)
+    #expect(bar.size.height <= HUDLayout.make(size: CGSize(width: width, height: 1000), idiom: .pad).controlHeight)
+}
+
+@MainActor
+@Test("scenario: more keeps its face when the bar is short of room")
+private func moreKeepsItsFace() {
+    let root = barRoot(padSession(island: "Markgrund"), idiom: .pad)
+    let more = root.moreMenu(HUDMenu.allCases)
+    #expect(size(more, offered: 10) == size(more, offered: 400))
+}
+
+@MainActor
+@Test("scenario: the orders chip stays on one line and the menus on screen", arguments: pads, towns.indices)
 private func topBarFits(screen: CGSize, town: Int) {
     let row = HUDLayout.make(size: screen, idiom: .pad).controlHeight
     for language in Language.shipped {
@@ -208,6 +234,133 @@ private func macDateIsNeverCut(windowWidth: Double, town: Town) {
     }
 }
 
+/// The most the Mac's row holds: a ship brings the ferry, and a chapter its goals.
+@MainActor
+private func fillRow(_ session: GameSession) {
+    let ship = Ship(
+        id: EntityID(raw: 7), position: Fixed2D(x: Fixed(10), y: Fixed(10)), heading: .zero,
+        routeID: nil, waypointIdx: 0, cargo: [:], state: .idle, shipClass: .default
+    )
+    session.world.ships[ship.id] = ship
+    session.world.goals = [GoalState(goal: .treasury(1500))]
+}
+
+/// A Mac window's bar, its menus and the rows they can fold into.
+@MainActor
+private struct MacBar {
+    let width: CGFloat
+    let height: CGFloat
+    let pillMin: CGFloat
+    let menus: [HUDMenu]
+    let rows: [CGFloat]
+    let frames: (pill: CGRect, menus: CGRect)
+
+    init(window: Double, town: Town, date: String) {
+        let screen = CGSize(width: window, height: 842)
+        let parts = barParts(screen, town: town, idiom: .mac, date: date, prepare: fillRow)
+        let session = padSession(island: town.island)
+        fillRow(session)
+        let root = barRoot(session, idiom: .mac)
+        let layout = HUDLayout.make(size: screen, idiom: .mac)
+        let menus = root.hudMenus
+        self.menus = menus
+        width = parts.width
+        height = size(UnfoldedTopBar(idiom: .mac, pill: parts.pill, menus: parts.menus), offered: parts.width).height
+        pillMin = size(parts.pill, offered: 0).width
+        rows = (0 ... menus.count).map { size(root.menuRow(menus, showing: $0, layout: layout), offered: 10000).width }
+        frames = WideTopBar.frames(width: parts.width, shrinksPillFirst: true) {
+            size(parts.pill, offered: $0 ?? 10000)
+        } menus: {
+            size(parts.menus, offered: $0)
+        }
+    }
+}
+
+@Test("scenario: a 900 pt mac window keeps orders and the ferry in one row", arguments: Language.shipped)
+@MainActor
+private func narrowMacFolds(language: Language) throws {
+    try Language.$scoped.withValue(language) {
+        let date = language == .de ? "Frühling 1200" : "Spring 1200"
+        for town in [towns[0], rich, towns[2]] {
+            let bar = MacBar(window: 900, town: town, date: date)
+            #expect(bar.height <= 60, "\(bar.height) high")
+            let beside = bar.width - bar.pillMin - StatusPillView.islandNameFloor - WideTopBar.spacing
+            let shown = try #require(bar.rows.lastIndex { $0 <= beside })
+            #expect(shown < bar.menus.count, "nothing folded")
+            #expect(bar.menus.prefix(shown).contains(.orders) && bar.menus.prefix(shown).contains(.routes))
+            #expect(bar.frames.menus.width == bar.rows[shown], "folds only what the width demands")
+            #expect(bar.frames.pill.maxX <= bar.frames.menus.minX)
+        }
+    }
+}
+
+/// Two bars that differ in the island's name alone look alike only where the name is left out.
+@Test("scenario: a 900 pt mac window keeps the island's name", arguments: Language.shipped)
+@MainActor
+private func narrowMacKeepsTheName(language: Language) throws {
+    let names = [("Au", "Io"), ("Neu-Schwarzenberg-Hinterland", "Ober-Schwarzenberg-Hinterland")]
+    try Language.$scoped.withValue(language) {
+        let date = language == .de ? "Frühling 1200" : "Spring 1200"
+        for money: Int64 in [1000, 1_000_287] {
+            for (one, other) in names {
+                let bar = MacBar(window: 900, town: Town(money: money, island: one), date: date)
+                let images = try [one, other].map { name in
+                    try pillImage(Town(money: money, island: name), date: date, width: bar.frames.pill.width)
+                }
+                #expect(images[0] != images[1], "\(money) \(one): the name is left out")
+            }
+        }
+    }
+}
+
+/// The Mac's pill as drawn at `width`.
+@MainActor
+private func pillImage(_ town: Town, date: String, width: CGFloat) throws -> Data {
+    let parts = barParts(CGSize(width: 900, height: 842), town: town, idiom: .mac, date: date, prepare: fillRow)
+    let renderer = ImageRenderer(content: parts.pill.frame(width: width))
+    return try #require(renderer.nsImage?.tiffRepresentation)
+}
+
+/// At 1000 points the whole pill no longer fits beside the menus, and it gives way before they do.
+@Test("scenario: a wider mac window folds nothing", arguments: Language.shipped, [1000.0, 1200, 1440])
+@MainActor
+private func wideMacKeepsItsMenus(language: Language, window: Double) {
+    Language.$scoped.withValue(language) {
+        let date = language == .de ? "Frühling 1200" : "Spring 1200"
+        for town in [rich, towns[2]] {
+            let bar = MacBar(window: window, town: town, date: date)
+            #expect(bar.frames.menus.width == bar.rows[bar.menus.count], "\(town.island)")
+            #expect(bar.frames.menus.minY == 0)
+        }
+    }
+}
+
+/// A shortcut belongs to a button, which a folded entry no longer has.
+@Test("scenario: M still shows the minimap once it is folded into More", arguments: [1, 99])
+@MainActor
+private func foldedMinimapKeepsItsKey(shown: Int) throws {
+    let root = barRoot(padSession(island: "Au"), idiom: .mac)
+    let layout = HUDLayout.make(size: CGSize(width: 900, height: 842), idiom: .mac)
+    let menus = root.hudMenus
+    let host = NSHostingView(rootView: root.menuRow(menus, showing: min(shown, menus.count), layout: layout))
+    host.frame = CGRect(x: 0, y: 0, width: 400, height: 60)
+    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = host
+    defer { window.close() }
+    host.layoutSubtreeIfNeeded()
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+    let key = try #require(NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+        context: nil, characters: "m", charactersIgnoringModifiers: "m", isARepeat: false, keyCode: 46
+    ))
+    let before = root.showsMinimap
+    defer { root.showsMinimap = before }
+    #expect(window.performKeyEquivalent(with: key))
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
+    #expect(root.showsMinimap != before)
+}
+
 /// The width the menu row takes when the bar offers it `offered` points.
 @MainActor
 private func menusWidth(_ offered: CGFloat) -> CGFloat {
@@ -276,6 +429,20 @@ private func menusFoldBeforeThePillShrinks() {
     let frames = WideTopBar.frames(width: 700, pill: pill, menus: foldingMenus)
     #expect(frames.pill == CGRect(x: 0, y: 0, width: 500, height: 50))
     #expect(frames.menus == CGRect(x: 508, y: 0, width: 192, height: 36))
+}
+
+@Test("a mac's menus fold to keep the island's name")
+private func macMenusFoldForTheName() {
+    let frames = WideTopBar.frames(width: 600, shrinksPillFirst: true, pill: pill, menus: foldingMenus)
+    #expect(frames.menus.width == 600 - 350 - StatusPillView.islandNameFloor - WideTopBar.spacing)
+    #expect(frames.pill.width == 350 + StatusPillView.islandNameFloor)
+}
+
+@Test("a mac's name gives way only where More leaves no room for it")
+private func macNameGivesWayLast() {
+    let frames = WideTopBar.frames(width: 420, shrinksPillFirst: true, pill: pill, menus: foldingMenus)
+    #expect(frames.menus == CGRect(x: 376, y: 0, width: 44, height: 36))
+    #expect(frames.pill.width == 368)
 }
 
 #if canImport(AppKit)

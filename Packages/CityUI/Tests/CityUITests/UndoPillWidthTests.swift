@@ -28,33 +28,12 @@ struct LandscapePhone: CustomTestStringConvertible, Sendable {
     }
 
     static let se = LandscapePhone(name: "SE", size: CGSize(width: 667, height: 375))
-    static let iPhone17 = LandscapePhone(name: "iPhone 17", size: CGSize(width: 874, height: 402), side: 62)
 }
 
 /// The Mac's text styles are smaller, so the test names the iPhone's sizes.
 private let phoneFonts = UndoPillFonts(
     title: .system(size: 15, weight: .semibold), action: .system(size: 13, weight: .semibold)
 )
-
-/// Keeps the width the stand-in for the tool strip was given.
-private final class Width {
-    var value: CGFloat = 0
-
-    func record(_ width: CGFloat) -> Color {
-        value = width
-        return .clear
-    }
-}
-
-struct PillCase: CustomTestStringConvertible, Sendable {
-    let language: Language
-    let phone: LandscapePhone
-    let tier: UndoPillTier
-
-    var testDescription: String {
-        "\(language.rawValue), \(phone.name): \(tier)"
-    }
-}
 
 @MainActor
 private func makeSession() -> GameSession {
@@ -90,24 +69,11 @@ private func placedHut() -> GameSession {
     return session
 }
 
-/// What the pill takes of the bottom row as `CityRootView` lays it out: the
-/// tool strip, the pill, then the minimap.
+/// What the pill takes of a row that wide.
 @MainActor
-private func pillWidth(_ session: GameSession, on phone: LandscapePhone) -> CGFloat {
-    let minimap = MinimapLayout.cardSize(for: phone.layout).width
-    let strip = Width()
-    let row = HStack(alignment: .bottom, spacing: 8) {
-        GeometryReader { proxy in
-            strip.record(proxy.size.width)
-        }
-        .frame(minWidth: session.stripWidthBesideUndoPill, maxWidth: .infinity)
-        .frame(height: 48)
-        UndoPillView(session: session, fonts: phoneFonts)
-        Color.clear.frame(width: minimap, height: 80)
-    }
-    .frame(width: phone.rowWidth)
-    _ = ImageRenderer(content: row).cgImage
-    return phone.rowWidth - strip.value - minimap - 16
+private func pillWidth(_ session: GameSession, row: CGFloat) -> CGFloat {
+    NSHostingController(rootView: UndoPillView(session: session, fonts: phoneFonts))
+        .sizeThatFits(in: CGSize(width: row, height: 200)).width
 }
 
 @MainActor
@@ -118,37 +84,27 @@ private func width(of tier: UndoPillTier, for session: GameSession) throws -> CG
     return NSHostingController(rootView: content).sizeThatFits(in: CGSize(width: 1000, height: 200)).width
 }
 
-private let roadCases = [
-    PillCase(language: .de, phone: .iPhone17, tier: .short),
-    PillCase(language: .de, phone: .se, tier: .compact),
-    PillCase(language: .en, phone: .iPhone17, tier: .full),
-    PillCase(language: .en, phone: .se, tier: .short)
-]
-
 @MainActor
-@Test("scenario: a narrow pill shortens its text", arguments: roadCases)
-func aNarrowPillShortensItsText(_ test: PillCase) throws {
-    try Language.$scoped.withValue(test.language) {
+@Test("scenario: a narrow pill shortens its text", arguments: [Language.de, .en])
+func aNarrowPillShortensItsText(language: Language) throws {
+    try Language.$scoped.withValue(language) {
         let session = swipedRoad()
-        let expected = try width(of: test.tier, for: session)
-        #expect(abs(pillWidth(session, on: test.phone) - expected) < 1)
+        let full = try width(of: .full, for: session)
+        let short = try width(of: .short, for: session)
+        #expect(try abs(pillWidth(session, row: full + 1) - full) < 1)
+        #expect(try abs(pillWidth(session, row: full - 1) - short) < 1)
+        #expect(try abs(pillWidth(session, row: short - 1) - width(of: .compact, for: session)) < 1)
     }
 }
 
-private let hutCases = [
-    PillCase(language: .de, phone: .iPhone17, tier: .compact),
-    PillCase(language: .de, phone: .se, tier: .compact),
-    PillCase(language: .en, phone: .iPhone17, tier: .full),
-    PillCase(language: .en, phone: .se, tier: .compact)
-]
-
 @MainActor
-@Test("a single building has no count to drop", arguments: hutCases)
-func aSingleBuildingHasNoCountToDrop(_ test: PillCase) throws {
-    try Language.$scoped.withValue(test.language) {
+@Test("a single building has no count to drop", arguments: [Language.de, .en])
+func aSingleBuildingHasNoCountToDrop(language: Language) throws {
+    try Language.$scoped.withValue(language) {
         let session = placedHut()
-        let expected = try width(of: test.tier, for: session)
-        #expect(abs(pillWidth(session, on: test.phone) - expected) < 1)
+        let full = try width(of: .full, for: session)
+        #expect(try width(of: .short, for: session) == full)
+        #expect(try abs(pillWidth(session, row: full - 1) - width(of: .compact, for: session)) < 1)
     }
 }
 
@@ -160,7 +116,7 @@ func aWaitingPillShortensToo(language: Language) throws {
         session.isPaused = true
         session.undoLastPlacement()
         let expected = try width(of: .compact, for: session)
-        #expect(abs(pillWidth(session, on: .se) - expected) < 1)
+        #expect(abs(pillWidth(session, row: 200) - expected) < 1)
         #expect(expected <= 199)
     }
 }

@@ -31,6 +31,68 @@ The HUD SHALL adapt its layout to the shape of the screen on iPhone, iPad and Ma
 - **WHEN** the app runs on Mac
 - **THEN** primary actions are exposed both in the on-screen HUD and in the macOS menu bar
 
+### Requirement: A narrow iPad window uses the iPhone layout
+An iPad window narrower than 500 points SHALL lay out as an iPhone does: every rule that names iPhone applies to it, including the sheet heights, the first-run hint and the demolish question and road confirmation. An iPad window of 500 points or more, and an iPhone, SHALL NOT change. Resizing across that width MUST keep the armed tool, an open sheet or order board and a building waiting for confirmation, and MUST NOT place a building. An open drawer SHALL become the tray at the same category and back; an armed Road or Demolish SHALL instead stay and close the drawer, and no drawer SHALL open over a waiting building when the window widens. Choosing another kind for a waiting building ends when the window widens. With a hardware keyboard, 1, 2, 3, R and X SHALL keep working in the narrow window.
+
+#### Scenario: A narrow iPad window takes the iPhone layout
+- **WHEN** the HUD layout is made for an iPad view 499 points wide and for one 500 points wide
+- **THEN** the first is the iPhone's layout and the second the iPad's
+
+#### Scenario: An armed tool survives resizing
+- **WHEN** an iPad window with a tool armed is narrowed below 500 points and widened again
+- **THEN** the same tool is armed and nothing has been placed
+
+#### Scenario: A waiting building survives resizing
+- **WHEN** an iPad window with a building waiting for confirmation is narrowed below 500 points and widened again
+- **THEN** the building waits on the same tile and has not been placed
+
+#### Scenario: Widening ends choosing another building
+- **WHEN** a narrow window is widened while the tray is open to choose another kind for a waiting building
+- **THEN** the building keeps waiting and no drawer stays open for the choice
+
+#### Scenario: Widening with a waiting building keeps the drawer closed
+- **WHEN** a narrow window whose tray chose a waiting building is widened
+- **THEN** the building keeps waiting and no drawer opens over it
+
+#### Scenario: An open drawer becomes the tray
+- **WHEN** an iPad window with a category's drawer open is narrowed below 500 points and widened again
+- **THEN** the tray is open at that category while narrow and the drawer is open at it again afterwards
+
+#### Scenario: A scrolled tray becomes that category's drawer
+- **WHEN** a narrow window's tray is scrolled to another category and the window is widened
+- **THEN** that category's drawer is open
+
+#### Scenario: An open sheet survives resizing
+- **WHEN** an iPad window with the pause menu, Statistics or the order board open is resized across 500 points
+- **THEN** each is still open
+
+#### Scenario: Demolish and hint rules follow the layout
+- **WHEN** an iPad window is narrower than 500 points
+- **THEN** road demolish asks first and the first-run hint names the Build button, and neither holds once it is widened
+
+#### Scenario: The build keys work in a narrow window
+- **WHEN** 1, 2, 3, R or X is pressed on a hardware keyboard in a narrow window
+- **THEN** the category's tray opens or closes, or Road or Demolish is armed
+
+### Requirement: An iPad window's controls stay clear
+Where the system reports window controls in the top-leading corner of an iPad window of any width, the HUD SHALL start below them, and everything that keeps clear of the top bar (the order board, the minimap, the inspector callout and the placement buttons) SHALL move with it. Without reported controls, as in full screen, nothing SHALL move. On iPhone and iPad, while a building waits for confirmation, the First steps card SHALL show as its one-line capsule, so that it does not cover the building. On Apple TV the card SHALL stay open.
+
+#### Scenario: The window's controls do not cover the top row
+- **WHEN** the system reports window controls in the corner of an iPad window, narrow or wide
+- **THEN** the HUD starts below them, and it does not move when none are reported
+
+#### Scenario: What stands under the top bar moves with it
+- **WHEN** an iPad window with window controls shows the order board
+- **THEN** the board starts lower by the same room as the top bar
+
+#### Scenario: A waiting building keeps First steps a capsule
+- **WHEN** a narrow window with a waiting building is widened past the width where the card stands open
+- **THEN** First steps stays its capsule, and opens again as a card once nothing waits
+
+#### Scenario: Apple TV and the Mac keep First steps open while a building waits
+- **WHEN** a building waits for confirmation in an Apple TV or a Mac layout
+- **THEN** the First steps card stays as it was
+
 ### Requirement: Mac keyboard hotkeys
 On Mac, the system SHALL provide keyboard hotkeys for primary actions including: open build menu, select road tool, demolish tool, pause/resume, save, load, and camera controls.
 
@@ -640,7 +702,11 @@ Each port stop in the route-mode overlay SHALL open a manifest editor for that p
 
 ### Requirement: Top bar on iPad and Mac
 
-On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole: the row shows as many as fit beside it, in their usual order, More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. Only then SHALL the pill shrink. On an iPad the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol; on a Mac the pill closes up, the date keeps its words, the island name shortens, then the caption gives way. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
+On an iPad and on a Mac the menu buttons MUST keep their natural width, with their labels on one line. The status pill SHALL stay centred while there is room, then move toward the leading edge. On an iPad the menus SHALL then fold into More so that the pill stays whole, and only then SHALL the pill shrink. On a Mac the pill SHALL shrink first, down to a few letters of the island name, and the menus SHALL fold into More only where that pill does not fit beside them; the name is left out only where it does not fit beside More. On both, the row shows as many as fit, in their usual order (the ferry after orders and goals), More lists the rest, and while a folded orders entry has an offer waiting, More carries the offer mark and says to VoiceOver that an offer waits. A folded entry's keyboard shortcut SHALL keep working. On an iPad the date gives up its words for its symbol, then the island name shortens, then the population's caption gives way to a symbol; on a Mac the pill closes up, the date keeps its words, the population's caption gives way, then the island name shortens. Money and the population figure are never shortened, and the date's words are shown whole or not at all. A name with no room to be read SHALL be left out whole, keeping the control that opens the stocks tray. Where even the smallest pill does not fit beside the menus (on an iPad, beside More), the menus SHALL take a second row. Nothing in the bar may leave the screen.
+
+#### Scenario: More keeps its face when the bar is short of room
+- **WHEN** More is offered less room than it needs, as in an iPad window 514 points wide
+- **THEN** it keeps its size and its round background
 
 #### Scenario: The orders entry stays on one line
 - **WHEN** an iPad 744, 834 or 1210 points wide shows the orders entry, in German or English, with $999,800 and a long island name
@@ -653,6 +719,18 @@ On an iPad and on a Mac the menu buttons MUST keep their natural width, with the
 #### Scenario: A narrow Mac window keeps the whole date
 - **WHEN** a Mac window 900, 1200 or 1440 points wide shows $1,000,287 and the orders entry, in German or English
 - **THEN** the date's words show whole, and the island name shortens if anything must
+
+#### Scenario: A narrow Mac window folds menus into More
+- **WHEN** a Mac window 900 points wide shows the ferry, the orders entry and goals, in German or English
+- **THEN** the top bar is one row high, the island name shows, orders and the ferry keep their buttons, and More lists what does not fit
+
+#### Scenario: A wider Mac window folds nothing
+- **WHEN** a Mac window 1000, 1200 or 1440 points wide shows every menu button it can have
+- **THEN** every menu has its own button and the pill gives way instead
+
+#### Scenario: A folded minimap entry keeps its key
+- **WHEN** the minimap's entry is in More and the player presses M
+- **THEN** the minimap shows or hides
 
 #### Scenario: An iPad in portrait keeps season and year
 - **WHEN** an iPad 744 or 834 points wide shows the date, money, population and the island name, in German or English
@@ -784,11 +862,37 @@ The build controls SHALL offer three categories, Town, Gather and Craft, followe
 
 ### Requirement: Tool strip
 
-While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The placement rejection banner SHALL sit directly above the tool strip. On an iPhone the placement bar takes the strip's place while a building waits for confirmation. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
+While a build or demolish tool is armed, the HUD SHALL show a tool strip with the tool's name, its cost, a one-line hint naming the building, the material chips for the island under the camera when no tile is hovered, and a cancel button that returns to inspect. The undo button of the last placement SHALL sit directly above the tool strip on every device and in every orientation, and the placement rejection banner and the other banners above it. On an iPhone the placement bar takes the strip's place while a building waits for confirmation. The hint SHALL read "Tap or drag to place <building>" on touch devices and "Click or drag to place <building>" on the Mac, with the building's name in lower case, and for demolish "Tap a building to demolish" or "Click a building to demolish".
 
 #### Scenario: Tool strip chips without hover
 - **WHEN** the sawmill tool is armed, no tile is hovered, and the camera is on the starting island
 - **THEN** the armed cost breakdown lists 4 wood with 6 on hand and 1 plank with 5 on hand
+
+The strip MUST show the name and the price whole. The material chips stand beside them in one row where they fit; where they do not, they take a row of their own under the name and the hint, inside the same strip. Whether they fit SHALL be judged as if each stock had six digits, so that a stock changing while the tool stays armed neither adds nor removes a row. The strip SHALL stand in the middle of its row, beside the minimap where it shows, and SHALL neither move nor change rows when the undo button appears or goes. The button's text SHALL take the longest form that fits the row.
+
+#### Scenario: Two materials on a small iPhone
+- **WHEN** the granary is armed on a 375-point iPhone in portrait, in German or English
+- **THEN** the name and the price show whole, and the wood and plank chips sit on a second row
+
+#### Scenario: One material that fits
+- **WHEN** the house is armed on the same phone
+- **THEN** its plank chip sits beside the name in one row
+
+#### Scenario: A stock gains a digit
+- **WHEN** a stock goes from 999 to 1000 while a building is armed
+- **THEN** the strip keeps its height
+
+#### Scenario: Undo appears above the strip
+- **WHEN** the player places an armed building on an iPhone or iPad
+- **THEN** the undo button shows directly above the strip, and the strip keeps its place, width and height
+
+#### Scenario: A banner while the undo button shows
+- **WHEN** a placement is rejected or a banner shows while the undo button does
+- **THEN** the banner stands above the button, which stays directly above the strip
+
+#### Scenario: One material on a small iPhone held sideways
+- **WHEN** a building that takes one material is armed on a 667-point iPhone in landscape, with the minimap hidden, its default there
+- **THEN** its chip sits beside the name in one row
 
 #### Scenario: Tool strip hint
 - **WHEN** the tool strip hint is built for the house on a touch device and for demolish on the Mac
@@ -1286,11 +1390,19 @@ The inspector callout SHALL be 220 points wide on iPhone, iPad and Mac, and 520 
 
 ### Requirement: Inspector callout beside the building
 
-Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. It MUST also stay clear of the open stocks tray and a session banner wherever a part of that area below, above or beside them holds it; where none does, as with tray and banner together on a short landscape phone, they draw over it. In a free area under 260 points tall the header scrolls with the details, so the footer stays on screen. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. On iOS and iPadOS, a map tap while a town center's market shows SHALL close Details and then select as any map tap does. A button in the callout that is off SHALL be drawn clearly lighter than one that works, its text still readable on the paper. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
+Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. It MUST also stay clear of the open stocks tray and a session banner wherever a part of that area below, above or beside them holds it; where none does, as with tray and banner together on a short landscape phone, they draw over it. In a free area under 260 points tall the header scrolls with the details, so the footer stays on screen. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise state and road, followed by a "Problem:" line naming the building's issue when it has one, shown with a warning symbol. Details SHALL show every other inspector line and control, and stays open for the session once chosen. On iOS and iPadOS, a map tap while a town center's market shows SHALL close Details and then select as any map tap does. A button in the callout that is off SHALL be drawn clearly lighter than one that works, its text still readable on the paper. On iOS and iPadOS, Details, Actions and Demolish SHALL take taps, and give VoiceOver a frame, at least 44 points wide and tall, without changing how the callout looks and without one covering another's. A Demolish that demolishes without asking (see "Demolish asks first") MUST take no tap outside the card; in two rows it is then as tall as the card's padding and the gap between the rows allow, about 30 points. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
 
 #### Scenario: A button that is off is faded
 - **WHEN** a town center holds none of a good its market buys, or the treasury can't pay for "Clear ruins" or "Commission art"
 - **THEN** the button is drawn lighter than it is while it works
+
+#### Scenario: A callout button has a 44 point target
+- **WHEN** the callout's footer is in one row, or in two, and Demolish asks first
+- **THEN** Details, Actions and Demolish each take taps in an area of at least 44 by 44 points, and no two areas overlap
+
+#### Scenario: A Demolish that does not ask stays inside the card
+- **WHEN** the callout shows a road, ruins or a burning building
+- **THEN** Demolish takes no tap outside the card, in an area 44 points tall in one row and about 30 in two
 
 #### Scenario: Callout title and key lines
 - **WHEN** the player selects a peasant house with 2 of 4 residents

@@ -102,48 +102,82 @@ struct ToolStripView: View {
     var body: some View {
         let tool = session.selectedTool
         if tool != .inspect {
-            HStack(spacing: 10) {
+            ToolStripLayout {
+                Color.clear
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: HUDMetrics.cornerRadius, style: .continuous))
+                    .toolStripPart(.background)
                 art(tool)
-                VStack(alignment: .leading, spacing: 0) {
-                    title(tool)
-                    Text(ToolStripText.hint(
-                        for: tool, idiom: idiom, paintingRoad: session.isPaintingRoad,
-                        inReach: session.armedInReachCount(idiom: idiom), warning: session.armedGuideWarning(idiom: idiom)
-                    ))
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(Self.captionLines(idiom: idiom))
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .lineLimit(1)
+                    .accessibilityHidden(true)
+                    .toolStripPart(.art)
+                title(tool)
+                    .lineLimit(1)
+                    .accessibilityElement(children: .combine)
+                    .accessibilitySortPriority(3)
+                    .toolStripPart(.title)
+                Text(ToolStripText.hint(
+                    for: tool, idiom: idiom, paintingRoad: session.isPaintingRoad,
+                    inReach: session.armedInReachCount(idiom: idiom), warning: session.armedGuideWarning(idiom: idiom)
+                ))
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .lineLimit(Self.captionLines(idiom: idiom))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilitySortPriority(1)
+                .toolStripPart(.hint)
                 if let breakdown = session.armedCostBreakdown, !breakdown.isEmpty {
-                    Divider().frame(height: 28)
-                    ForEach(Good.allCases.filter { breakdown[$0] != nil }, id: \.self) { good in
-                        if let cost = breakdown[good] {
-                            GoodChipView(
-                                good: good,
-                                text: "\(cost.have)/\(cost.need)",
-                                color: Self.color(for: cost.status),
-                                help: Self.label(for: good, cost: cost)
-                            )
-                            .accessibilityLabel(Self.label(for: good, cost: cost))
-                        }
-                    }
+                    Rectangle()
+                        .fill(.separator)
+                        .toolStripPart(.separator)
+                    chips(breakdown)
+                        .accessibilityElement(children: .contain)
+                        .accessibilitySortPriority(2)
+                        .toolStripPart(.chips)
+                    reservedChips(breakdown)
+                        .hidden()
+                        .accessibilityHidden(true)
+                        .toolStripPart(.reservedChips)
                 }
                 Button(action: session.clearTool) {
                     Image(systemName: "xmark")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.secondary)
-                        .frame(width: 36, height: 36)
+                        .frame(width: ToolStripArrangement.cancelWidth, height: ToolStripArrangement.cancelWidth)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(GameText.string("tools.cancel"))
+                .toolStripPart(.cancel)
             }
-            .padding(.leading, 10)
-            .padding([.trailing, .vertical], 6)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: HUDMetrics.cornerRadius, style: .continuous))
+            .accessibilityElement(children: .contain)
             .hudChromeTypeSize()
+        }
+    }
+
+    private func chips(_ breakdown: [Good: GhostCost]) -> some View {
+        chipRow(breakdown) { good, cost in
+            GoodChipView(
+                good: good,
+                text: "\(cost.have)/\(cost.need)",
+                color: Self.color(for: cost.status),
+                help: Self.label(for: good, cost: cost)
+            )
+            .accessibilityLabel(Self.label(for: good, cost: cost))
+        }
+    }
+
+    /// The chips as wide as a six-digit stock makes them.
+    private func reservedChips(_ breakdown: [Good: GhostCost]) -> some View {
+        chipRow(breakdown) { good, cost in
+            GoodChipView(good: good, text: "999999/\(cost.need)")
+        }
+    }
+
+    private func chipRow(
+        _ breakdown: [Good: GhostCost], @ViewBuilder chip: @escaping (Good, GhostCost) -> some View
+    ) -> some View {
+        let costs = Good.allCases.compactMap { good in breakdown[good].map { (good: good, cost: $0) } }
+        return HStack(spacing: ToolStripArrangement.spacing) {
+            ForEach(costs, id: \.good) { chip($0.good, $0.cost) }
         }
     }
 
@@ -154,12 +188,12 @@ struct ToolStripView: View {
                 .resizable()
                 .interpolation(BuildingIconLoader.interpolation(for: kind))
                 .scaledToFit()
-                .frame(width: 32, height: 28)
+                .frame(width: ToolStripArrangement.artWidth, height: 28)
         } else {
             Image(systemName: "xmark")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.red)
-                .frame(width: 32, height: 28)
+                .frame(width: ToolStripArrangement.artWidth, height: 28)
         }
     }
 

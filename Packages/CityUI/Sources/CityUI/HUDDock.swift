@@ -37,11 +37,18 @@ public struct HUDLayout: Equatable, Sendable {
     public var isCompactHeight = false
     /// The order board is open, so the first-steps card shows as its capsule.
     public var forcesFirstStepsCollapsed = false
+    /// An iPad window as narrow as a phone, which takes the phone's layout (`idiom`).
+    public var isNarrowPad = false
+
+    /// Below this width an iPad window has no room for the iPad's HUD.
+    static let narrowPadWidth: CGFloat = 500
 
     public static func make(size: CGSize, idiom: HUDIdiom) -> HUDLayout {
-        HUDLayout(
-            placement: HUDDock.placement(for: size), idiom: idiom,
-            isCompactWidth: size.width < 600, isCompactHeight: size.height < 500
+        // A view not laid out yet has no width, and is not narrow.
+        let isNarrowPad = idiom == .pad && size.width > 0 && size.width < narrowPadWidth
+        return HUDLayout(
+            placement: HUDDock.placement(for: size), idiom: isNarrowPad ? .phone : idiom,
+            isCompactWidth: size.width < 600, isCompactHeight: size.height < 500, isNarrowPad: isNarrowPad
         )
     }
 

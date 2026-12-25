@@ -78,6 +78,9 @@ public protocol SaveStoreFacade: Sendable {
     func storedDetails(gameID: UUID) -> TownDetails?
     /// The town's details, read from its save if need be: call it off the main actor.
     func readTown(gameID: UUID) -> TownReading
+    /// What a town goes by when nothing is stored about it and it can't be
+    /// read. Call it off the main actor.
+    func defaultName(gameID: UUID) -> String?
     /// The player's own name for a town, nil for its original one. The save
     /// is left as it is.
     func renameTown(gameID: UUID, to name: String?) throws
