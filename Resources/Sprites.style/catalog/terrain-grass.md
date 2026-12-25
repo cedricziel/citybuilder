@@ -15,6 +15,7 @@ Painted by `scripts/art/ground.py`. A sunlit meadow of clumps and blade stipple,
 - `terrain-grass` — canonical static base
 - `terrain-grass-0` — animation frame 0 (slight blade flutter)
 - `terrain-grass-1` — animation frame 1 (blade flutter peak)
+- `terrain-grass-beach-t0` — patch of grass among beach corners
 - `terrain-grass-beach-t1` — transition, mask 1
 - `terrain-grass-beach-t2` — transition, mask 2
 - `terrain-grass-beach-t3` — transition, mask 3

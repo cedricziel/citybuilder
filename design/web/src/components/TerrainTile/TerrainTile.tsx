@@ -6,6 +6,8 @@ import { terrainObjectSprites, type terrainObjectSpritesKey } from "../../genera
  * A ground tile from `Resources/Kit.atlas` without the `terrain-` prefix:
  * `grass`, `grass-v2`, `grass-autumn`, `beach`, `water`, and the shore
  * transitions `grass-beach-t3`, `beach-water-t12` (corner mask N=1, E=2, S=4, W=8).
+ * Masks 0 and 15 are patch tiles, for a tile whose corners are all the other
+ * ground: `grass-beach-t0`, `beach-water-t0` (a sandbar), `beach-water-t15` (a pool).
  */
 export type TerrainArt = terrainSpritesKey;
 

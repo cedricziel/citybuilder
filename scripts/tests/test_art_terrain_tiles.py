@@ -17,10 +17,12 @@ needs_rsvg = pytest.mark.skipif(shutil.which("rsvg-convert") is None, reason="rs
 def test_both_transition_sets_are_complete() -> None:
     names = set(terrain_tiles.sources())
     for pair in ("grass-beach", "beach-water"):
-        for mask in range(1, 15):
+        for mask in range(0, 15):
             assert f"terrain-{pair}-t{mask}" in names
+    for season in terrain_tiles.SEASONS:
+        assert f"terrain-grass-beach-t0-{season}" in names
+    assert "terrain-beach-water-t15" in names
     assert "terrain-grass-beach-t15" not in names
-    assert "terrain-grass-beach-t0" not in names
 
 
 def test_boundary_meets_edges_at_midpoints() -> None:
@@ -31,6 +33,12 @@ def test_boundary_meets_edges_at_midpoints() -> None:
             for end in (curve[1], curve[-2]):  # first and last points inside the bleed
                 assert min(abs(end[0] - 0.5) + abs(end[1]), abs(end[0] - 1) + abs(end[1] - 0.5),
                            abs(end[0] - 0.5) + abs(end[1] - 1), abs(end[0]) + abs(end[1] - 0.5)) < 1e-9
+
+
+def test_a_patch_stays_clear_of_every_edge() -> None:
+    for pair, mask in (("grass-beach", 0), ("beach-water", 0), ("beach-water", 15)):
+        for u, v in terrain_tiles.patch_uv(terrain_tiles.rng_for(pair, mask)):
+            assert 0.1 < u < 0.9 and 0.1 < v < 0.9
 
 
 def test_generation_is_deterministic() -> None:
@@ -65,18 +73,26 @@ def seam_faults(west: Image.Image, east: Image.Image, offset: tuple[int, int]) -
     return gaps, jumps
 
 
+def is_patch(name: str) -> bool:
+    return name.split("-")[3:4] in (["t0"], ["t15"])
+
+
 def tile_sets() -> list[tuple[str, dict[int, list[str]]]]:
     """Per transition set, the tiles for each corner mask: 1..14 are the transitions, 0 and 15 the
-    full lower and upper tiles in every variant and frame, which must join them as well."""
+    full lower and upper tiles in every variant and frame and the patch tiles, which must join them as
+    well."""
     grass_looks = ["", *(f"-{season}" for season in terrain_tiles.SEASONS)]
     sets = []
     for look in grass_looks:
         grass = [f"terrain-grass{look}{variant}{frame}" for variant in ["", *(f"-v{n}" for n in range(1, ground.GRASS_VARIANTS))]
                  for frame in ("", "-0", "-1")]
         masks = {m: [f"terrain-grass-beach-t{m}{look}"] for m in range(1, 15)}
-        sets.append((f"grass-beach{look}", {0: ["terrain-beach", "terrain-beach-1"], 15: grass, **masks}))
+        bare = ["terrain-beach", "terrain-beach-1", f"terrain-grass-beach-t0{look}"]
+        sets.append((f"grass-beach{look}", {0: bare, 15: grass, **masks}))
     masks = {m: [f"terrain-beach-water-t{m}"] for m in range(1, 15)}
-    sets.append(("beach-water", {0: ["terrain-water", "terrain-water-2"], 15: ["terrain-beach", "terrain-beach-1"], **masks}))
+    sea = ["terrain-water", "terrain-water-2", "terrain-beach-water-t0"]
+    sand = ["terrain-beach", "terrain-beach-1", "terrain-beach-water-t15"]
+    sets.append(("beach-water", {0: sea, 15: sand, **masks}))
     return sets
 
 
@@ -91,8 +107,6 @@ def test_neighbouring_tiles_join_without_a_seam(tmp_path: Path) -> None:
     for label, by_mask in tile_sets():
         for here in range(16):
             for there in range(16):
-                if here in (0, 15) and there in (0, 15):
-                    continue  # two full tiles: no transition between them
                 for offset, corners in NEIGHBOURS.items():
                     if any(bool(here & mine) != bool(there & theirs) for mine, theirs in corners):
                         continue
@@ -100,6 +114,8 @@ def test_neighbouring_tiles_join_without_a_seam(tmp_path: Path) -> None:
                     crossed = len({bool(here & mine) for mine, _ in corners}) == 2
                     for west in by_mask[here]:
                         for east in by_mask[there]:
+                            if here in (0, 15) and there in (0, 15) and not (is_patch(west) or is_patch(east)):
+                                continue  # two full tiles: no transition between them
                             gaps, jumps = seam_faults(tiles[west], tiles[east], offset)
                             checked += 1
                             if gaps or jumps > (6 if crossed else 0):

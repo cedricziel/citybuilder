@@ -54,7 +54,10 @@ function sprite(names: string[]): terrainSpritesKey {
   return (names.find((name) => name in terrainSprites) ?? "water") as terrainSpritesKey;
 }
 
-/** The ground sprite of tile (x, y): a shore transition where its corners disagree, else its look. */
+/**
+ * The ground sprite of tile (x, y): a shore transition where its corners and its own ground disagree
+ * (a patch tile when all four corners are the other ground), else its look.
+ */
 export function groundSprite(x: number, y: number, at: (x: number, y: number) => Terrain, season: Season): terrainSpritesKey {
   const corners = [
     [0, 0],
@@ -62,8 +65,9 @@ export function groundSprite(x: number, y: number, at: (x: number, y: number) =>
     [1, 1],
     [0, 1],
   ].map(([dx, dy]) => vertexTerrain(x + dx, y + dy, at));
-  if (new Set(corners).size === 2) {
-    const [upper, lower] = corners.includes("grass") ? ["grass", "beach"] : ["beach", "water"];
+  const kinds = new Set([...corners, blendClass(at(x, y))]);
+  if (kinds.size === 2) {
+    const [upper, lower] = kinds.has("grass") ? ["grass", "beach"] : ["beach", "water"];
     const mask = corners.reduce((bits, corner, index) => (corner === upper ? bits | (1 << index) : bits), 0);
     const name = `${upper}-${lower}-t${mask}`;
     return sprite(upper === "grass" ? [seasonalName(name, season), name] : [name]);
