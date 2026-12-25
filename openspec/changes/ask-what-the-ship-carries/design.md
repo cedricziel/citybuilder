@@ -81,7 +81,12 @@ Three things that the canvas doesn't show:
 | `routes.line.sell` | Sell %lld %@ · %@ each | %lld %@ verkaufen · je %@ |
 | `routes.line.more` | and %lld more | und %lld weitere |
 
-`routes.rivalPort` names a rival's port as today. `routes.yourPort`, with the tile, stays for the route list. Two ports of the player on one island show their tile behind the island's name, as in #693's menu. VoiceOver reads "Goods, Your port on Ashford" for the button, with the hint `routes.editStopHint`.
+`routes.rivalPort` names a rival's port as today. `routes.yourPort`, with the tile, stays for the route list. Both colours on the panel's glass are chosen for 4.5:1 against the grey measured there on a phone:
+
+- "No goods yet" is #552E00 in light mode (about 4.6 to 5.7:1; the #8A4B00 of the canvas measured 2.7 to 3.3:1). The event chip shares it.
+- A warning keeps a red triangle and sets its words in the text colour, because red words measured about 1.5:1. This covers the land tap too.
+
+Two ports of the player on one island show their tile behind the island's name, as in #693's menu. VoiceOver reads "Goods, Your port on Ashford" for the button, with the hint `routes.editStopHint`.
 
 ## Determinism
 

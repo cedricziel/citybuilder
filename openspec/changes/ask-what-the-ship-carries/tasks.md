@@ -11,5 +11,6 @@ Option A is approved. Look at the canvas for comments of the owner first; a comm
 - [x] 1.5 Add the texts of D8. Verify: `make l10n-check` passes, and a test lays out the panel in German at 375 points. The largest text size is checked in the simulator, because the AppKit tests don't scale it.
 - [x] 1.6 `design/web`: `RoutePlanner` gets the rows in place of the chips, with previews of the question, the goods and the refusal. Verify: `npm run typecheck` and `npm run build` pass. Name it in the PR's `## Design system`.
 - [x] 1.7 Refactor under a green bar, and verify `make test-scenarios` is clean for this milestone's requirements.
+- [ ] 1.8 The two acceptance steps below that nobody has done yet: assign a ship to the new route and see it load, and reach every "Goods" button with the Apple TV remote.
 
 **Acceptance, in the simulator:** in an island game with a rival, start a route at the player's port and pick the rival's from "Ports". See the question, tap Commit and see the refusal. Set goods at both ports, commit, assign a ship and see it load. Before and after shots on a 375-point iPhone, in English and German; one shot in landscape with three ports, where the map must still take a tap. On Apple TV, reach every "Goods" button with the remote.
