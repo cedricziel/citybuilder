@@ -70,7 +70,7 @@ public struct CityRootView: View {
                     .padding(.top, hudInsets.top - insets.top)
                     .onChange(of: layout, initial: true) {
                         session.adopt(layout)
-                        session.showsUndoPill = layout.idiom.isTouch
+                        session.undoIdiom = layout.idiom
                     }
                     .ordersSheet(
                         session: session,

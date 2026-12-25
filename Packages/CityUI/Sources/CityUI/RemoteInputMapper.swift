@@ -14,6 +14,8 @@ public enum RemoteInput: Hashable, Sendable {
     case swipe(dx: Double, dy: Double)
     case click(RemoteDirection)
     case selectDown, selectUp
+    /// The system took the press away, so nothing was held.
+    case selectCancelled
     case playPauseDown, playPauseUp
     case back
     /// A controller's Menu button.
@@ -41,6 +43,9 @@ public enum RemoteEffect: Equatable, Sendable {
 public struct RemoteInputMapper {
     /// A press held this long is a hold rather than a click.
     public static let holdDuration: TimeInterval = 0.4
+    /// A select held this long takes the last placement back. Longer than
+    /// `holdDuration`, so that a slow click removes nothing.
+    public static let undoHoldDuration: TimeInterval = 1
     /// Zoom factor per controller update at full trigger.
     static let triggerZoomRate = 0.03
 
@@ -48,6 +53,9 @@ public struct RemoteInputMapper {
     private var playPauseDownAt: TimeInterval?
     var selectDownAt: TimeInterval?
     var selectHoldFired = false
+    /// The step the held select would take back: the one on offer when it
+    /// went down.
+    var undoHoldStep: UInt32?
     /// A select went down while the overview was open.
     var overviewSelectArmed = false
     var tooltip = HoverTooltipController()
@@ -56,6 +64,11 @@ public struct RemoteInputMapper {
 
     public mutating func handle(_ input: RemoteInput, at time: TimeInterval, session: GameSession) -> [RemoteEffect] {
         defer { updateTooltip(at: time, session: session) }
+        if input == .selectCancelled {
+            releaseSelect()
+            overviewSelectArmed = false
+            return []
+        }
         if let effects = handleOverview(input, session: session) {
             return effects
         }
@@ -66,7 +79,7 @@ public struct RemoteInputMapper {
         switch input {
         case let .focusChanged(newFocus):
             focus = newFocus
-            selectDownAt = nil
+            releaseSelect()
         case .playPauseDown:
             playPauseDownAt = time
         case .playPauseUp:
@@ -77,6 +90,7 @@ public struct RemoteInputMapper {
         case .selectDown where focus == .map:
             selectDownAt = time
             selectHoldFired = false
+            undoHoldStep = session.undoHoldOffer.flatMap { $0.isWaiting ? nil : $0.step }
         case .selectUp where focus == .map:
             return selectReleased(at: time, session: session)
         case let .swipe(dx, dy) where focus == .map:
@@ -116,7 +130,7 @@ public struct RemoteInputMapper {
         switch focus {
         case .map:
             focus = .hud
-            selectDownAt = nil
+            releaseSelect()
             return [.focusHUD]
         case .hud:
             focus = .map

@@ -93,6 +93,14 @@ extension PortHomeSection {
         return GameText.string(key, list(goods).capitalizedFirst, home)
     }
 
+    /// "40 hops, 20 planks"; nil when nothing is on board.
+    static func cargo(of ship: Ship) -> String? {
+        let aboard = Good.allCases.compactMap { good in
+            ship.cargo[good].flatMap { $0 > 0 ? amount($0, good) : nil }
+        }
+        return aboard.isEmpty ? nil : aboard.joined(separator: ", ")
+    }
+
     /// "40 hops", in a sentence.
     static func amount(_ count: Int, _ good: Good) -> String {
         "\(GameText.number(count)) \(GameText.inSentence(good.name(counting: count)))"
@@ -136,15 +144,11 @@ extension PortHomeSection {
         guard let first = voyage.goods.first, let ship = world.ships[voyage.ship] else { return nil }
         let fleet = world.ships.values.filter { $0.owner == .player }.map(\.id.raw).sorted()
         let number = (fleet.firstIndex(of: ship.id.raw) ?? 0) + 1
-        let aboard = Good.allCases.compactMap { good in
-            ship.cargo[good].flatMap { $0 > 0 ? amount($0, good) : nil }
-        }
+        let aboard = cargo(of: ship)
         return Voyage(
             good: first,
             title: sails(voyage.goods, to: home),
-            detail: aboard.isEmpty
-                ? GameText.string("home.shipEmpty", number)
-                : GameText.string("home.ship", number, aboard.joined(separator: ", ")),
+            detail: aboard.map { GameText.string("home.ship", number, $0) } ?? GameText.string("home.shipEmpty", number),
             route: voyage.route,
             isStopping: world.pendingCommands.contains(.deleteRoute(id: voyage.route)),
             stopSpoken: GameText.string("a11y.homeStop", list(voyage.goods), home)

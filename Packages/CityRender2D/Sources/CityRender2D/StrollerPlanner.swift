@@ -49,7 +49,8 @@ public enum StrollerPlanner {
         let footprint = house.footprint
         let xs = (house.anchor.x - reach) ... (house.anchor.x + footprint.width - 1 + reach)
         let ys = (house.anchor.y - reach) ... (house.anchor.y + footprint.height - 1 + reach)
-        let near = roads.filter { xs.contains($0.x) && ys.contains($0.y) }
+        // Only the tiles in reach are looked up, however long the town's roads are.
+        let near = Set(ys.flatMap { y in xs.map { TileCoordinate(x: $0, y: y) } }.filter(roads.contains))
         // Distance from the footprint, in tiles along each axis outside it.
         func gap(_ tile: TileCoordinate) -> Int {
             let dx = max(house.anchor.x - tile.x, 0, tile.x - (house.anchor.x + footprint.width - 1))
@@ -91,5 +92,31 @@ public enum StrollerPlanner {
         let fromIndex = forward ? index : Int(legs) - index
         let toIndex = forward ? fromIndex + 1 : fromIndex - 1
         return Stroller(house: house, slot: slot, from: route[fromIndex], to: route[toIndex], progress: progress)
+    }
+}
+
+/// The strollers of the latest snapshot. They follow its tick, buildings and households alone, so the
+/// frames between ticks reuse them: a snapshot field the planner reads belongs in `Inputs`.
+struct StrollerPlanCache {
+    private struct Inputs: Equatable {
+        let tick: UInt64
+        let buildings: [EntityID: Building]
+        let households: [EntityID: HousePopulation]
+    }
+
+    private var inputs: Inputs?
+    private var strollers: [StrollerPlanner.Stroller] = []
+    /// How many times the planner ran; for tests.
+    private(set) var computations = 0
+
+    mutating func strollers(in snapshot: WorldSnapshot) -> [StrollerPlanner.Stroller] {
+        let latest = Inputs(tick: snapshot.tickCount, buildings: snapshot.buildings, households: snapshot.housePopulations)
+        if latest != inputs {
+            strollers = StrollerPlanner.strollers(in: snapshot)
+            computations += 1
+        }
+        // Kept even when equal: collections that share storage compare without being walked.
+        inputs = latest
+        return strollers
     }
 }

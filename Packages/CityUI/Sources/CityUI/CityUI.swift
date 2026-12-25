@@ -167,8 +167,13 @@ public final class GameSession {
     public var onChapterAction: (@MainActor (ChapterAction) -> Void)?
     /// The Statistics sheet is open. Session state, never saved.
     public var isStatisticsPresented = false
-    /// The Routes sheet is open. Session state, never saved.
-    public var isRoutesPresented = false
+    /// "Ships & islands" is open. Session state, never saved.
+    public var isRoutesPresented = false {
+        didSet { refreshShipsList() }
+    }
+
+    /// What the open list shows (`GameSession+ShipsList.swift`).
+    var shipsList: ShipsList?
     /// Some sheet covers the game, so a note would not be read.
     var isUnderSheet = false
     /// The sailing steps' card (`GameSession+SailingSteps.swift`).
@@ -198,7 +203,9 @@ public final class GameSession {
 
     /// Apple TV road painting: select toggles it while the road tool is
     /// armed. Design D6.
-    public var isPaintingRoad = false
+    public var isPaintingRoad = false {
+        didSet { paintingRoadChanged(from: oldValue) }
+    }
 
     /// The tool taps and drags act with: inspect once the game is over.
     var activeTool: BuildTool {
@@ -270,7 +277,8 @@ public final class GameSession {
 
     /// The layout is an iPhone's, where panels share one place. The root view sets it.
     var showsPhonePanels = false
-    var showsUndoPill = false
+    /// Picks the undo control: a pill on touch, a held select on Apple TV.
+    var undoIdiom: HUDIdiom?
 
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
