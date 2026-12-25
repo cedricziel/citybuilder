@@ -300,7 +300,7 @@ items:
   - kind: Building
     id: town-center
     effect: code
-    name: Town Ctr.
+    name: Town center
     legacyIds: [town_center]         # saves written before the rename
     footprint: [3, 3]
     cost: 0
