@@ -16,6 +16,12 @@ const ports = [
   { name: "Bay of Knives", colour: "#2E6DB4" },
 ];
 
+const germanPorts = [
+  { name: "Eschenfurt" },
+  { name: "Moosburg", colour: "#B03A2E" },
+  { name: "Messerbucht", colour: "#2E6DB4" },
+];
+
 export const PortsByName = () => (
   <WorldBackdrop width={402} height={460} zoom={2}>
     <div style={{ position: "absolute", left: 12, right: 12, bottom: 12 }}>
@@ -43,7 +49,7 @@ export const German = () => (
         words={german}
         stops={["Dein Hafen (26, 73)"]}
         message="Tippe auf Häfen und Wasser, um Halte zu setzen."
-        ports={ports}
+        ports={germanPorts}
         portsOpen
       />
     </div>
