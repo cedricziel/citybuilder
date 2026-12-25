@@ -138,15 +138,15 @@ struct OrderCardView: View {
         Text(GameText.string(key)).frame(minHeight: height)
     }
 
-    /// Touch screens need 44 points: a bordered button adds 7 above and below its label.
+    // Touch screens need 44 points: a bordered button adds 7 above and below its label.
     #if os(iOS)
-        private static let borderedLabelHeight: CGFloat? = 30
-        private static let plainLabelHeight: CGFloat? = 44
-        private static let controlSize = ControlSize.regular
+    private static let borderedLabelHeight: CGFloat? = 30
+    private static let plainLabelHeight: CGFloat? = 44
+    private static let controlSize = ControlSize.regular
     #else
-        private static let borderedLabelHeight: CGFloat? = nil
-        private static let plainLabelHeight: CGFloat? = nil
-        private static let controlSize = ControlSize.small
+    private static let borderedLabelHeight: CGFloat? = nil
+    private static let plainLabelHeight: CGFloat? = nil
+    private static let controlSize = ControlSize.small
     #endif
 }
 
