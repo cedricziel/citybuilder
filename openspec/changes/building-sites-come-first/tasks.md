@@ -1,10 +1,10 @@
 Each section is one PR. "D" numbers point to `design.md`. Build after `join-roads-as-drawn`, so its balance numbers are the baseline.
 
-## 1. M1 — Core: waiting sites draw on the stores, first (about 120 lines)
+## 1. M1 — Core: waiting sites draw on the stores, first (about 150 lines)
 
-- [ ] 1.1 Tests-first: turn the scenarios of both `buildings-and-construction` requirements into failing tests. Verify: they fail because the site stays at 0.
+- [ ] 1.1 Tests-first: turn the scenarios of the three `buildings-and-construction` requirements into failing tests. Verify: they fail because the site stays at 0.
 - [ ] 1.2 Record the numbers of 1.5 on `main` before changing anything.
-- [ ] 1.3 Implement to green: `serveWaitingSites` (D1, D2).
+- [ ] 1.3 Implement to green: `serveWaitingSites` (D1, D2), and `findWaitingSiteOnIsland` takes the oldest site instead of the closest (D2).
 - [ ] 1.4 Test undo and demolition of a site that drew goods, and the ledger: materials count as used by construction once, when the building is finished.
 - [ ] 1.5 Balance checks, before and after in the PR:
   - the determinism gate; move the fingerprint baselines and say why;
@@ -17,7 +17,7 @@ Each section is one PR. "D" numbers point to `design.md`. Build after `join-road
 
 ## 2. M2 — UI: the card and the bar say it (about 260 lines)
 
-Wait for the approval of the canvas before starting. The texts are true only after PR 1.
+Option A is approved for card and bar. Look at the canvas for comments of the owner first; a comment overrides the approval. The texts are true only after PR 1.
 
 - [ ] 2.1 Tests-first: turn the scenarios of the three `platform-shells` requirements into failing tests.
 - [ ] 2.2 Implement to green: the lines and the sentence on the card, and `openMarket` for a good without a selected town center (D5).

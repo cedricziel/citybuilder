@@ -29,4 +29,4 @@ Not in this change: warnings before a good runs out (#295), rates in the list (#
 - **design/web:** `StocksPanel`.
 - **Dependencies, build tools:** none.
 - **Size:** one UI PR of about 230 lines, plus tests. No core PR, no balance checks.
-- **Canvas:** [Citybuilder first hour fixes](https://claude.ai/artifact/Qq9F8deEzXtXGaUnfTjLbu), option A recommended, approval pending.
+- **Canvas:** [Citybuilder first hour fixes](https://claude.ai/artifact/Qq9F8deEzXtXGaUnfTjLbu), option A, approved by the orchestrator on 2026-12-25.

@@ -2,7 +2,7 @@ One PR. "D" numbers point to `design.md`. It can be built before or after `build
 
 ## 1. M1 — UI: the good's page (about 230 lines)
 
-Wait for the approval of the canvas before starting.
+Option A is approved. Look at the canvas for comments of the owner first; a comment overrides the approval.
 
 - [ ] 1.1 Tests-first: turn the scenarios of the three `platform-shells` requirements into failing tests, against a snapshot with a filled `StatisticsHistory`.
 - [ ] 1.2 Implement to green: the page's model and view (D1, D2, D3).

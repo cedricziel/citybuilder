@@ -21,7 +21,11 @@ Placement already takes goods from the stores at once and without a road. The la
 
 ### D2: Sites before workshops and houses
 
-A site needs a few units once. A workshop and a house need them for ever, so whoever comes after them never gets any. The oldest site comes first; a second site gets what is left.
+A site needs a few units once. A workshop and a house need them for ever, so whoever comes after them never gets any. 
+
+The oldest site is served first and completely, good by good. Two sites never share a short good, so one of them finishes. A younger site still gets a good the older one no longer needs. "Oldest" is entity order, which is the order of placement.
+
+Producers' carriers need the same rule. `findWaitingSiteOnIsland` picks the closest site today and ignores what is already on its way, so with two sites it would split the planks again. It changes to the first site in entity order that its road reaches and that still needs the good after inbound carriers. A site the producer's road doesn't reach is skipped; it is still first in line at the stores.
 
 A site can delay a house's next planks by its own cost, 4 planks for a house. Houses have a grace of several intervals, so this alone does not make residents leave. The checks in `tasks.md` measure it.
 
@@ -42,6 +46,7 @@ Under the progress bar stands an amber line with the good's icon, one line per m
 |---|---|---|
 | line (`site.waits`) | Waiting for %1$@: %2$lld of %3$lld | Wartet auf %1$@: %2$lld von %3$lld |
 | made here (`site.madeHere`) | Made on this island. The next delivery comes here first. | Wird auf dieser Insel hergestellt. Die nächste Lieferung kommt zuerst hierher. |
+| made here, an older site waits for it too (`site.olderFirst`) | Made on this island. An older building site is served first. | Wird auf dieser Insel hergestellt. Eine ältere Baustelle ist zuerst dran. |
 | not made here (`site.notMadeHere`) | Not made on this island. Buy it at the market, or build: %@. | Wird auf dieser Insel nicht hergestellt. Kauf es am Markt, oder baue: %@. |
 | button (`site.toMarket`) | To the market | Zum Markt |
 

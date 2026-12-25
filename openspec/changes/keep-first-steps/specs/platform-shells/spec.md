@@ -104,6 +104,17 @@ The guide's card SHALL have a button at least 44 points wide and tall that folds
 - **WHEN** the game screen is 844 by 390 points
 - **THEN** the guide shows as its one-line form
 
+### Requirement: The capsule is seen to take the guide
+When the player folds the guide, the card SHALL shrink and fade toward the place of its capsule over 0.3 seconds while the capsule fades in there, so the player sees where it went. Opening SHALL run the same way back. With Reduce Motion on, card and capsule SHALL only cross-fade, over 0.15 seconds. Taps SHALL work during the motion, and the numbers in card and capsule MUST NOT animate.
+
+#### Scenario: The first fold shows where the guide went
+- **WHEN** the player folds the guide for the first time with Reduce Motion off
+- **THEN** the card shrinks toward the capsule's place over 0.3 seconds and the capsule is there when it ends
+
+#### Scenario: Folding under Reduce Motion
+- **WHEN** the player folds the guide with Reduce Motion on
+- **THEN** card and capsule cross-fade over 0.15 seconds and nothing moves
+
 ### Requirement: The open guide stays on screen
 
 The open guide SHALL stay on screen, scrolling where it is taller than the room under the top bar. Where the minimap sits in the bottom corner, the minimap SHALL step aside until the guide folds.

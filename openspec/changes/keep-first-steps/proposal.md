@@ -27,5 +27,5 @@ Not in this change: a guided first game (#416) and the card's layout (#616, #618
 - **CityUI:** `FirstStepsCardView.swift`, `FirstStepsGuide.swift`, `GameSession+SailingSteps.swift`, `CityRootView+Pause.swift`, the `HUDMenu` type, `SessionBanner.swift`, 5 texts in English and German.
 - **design/web:** `FirstStepsCard`, `SailingSteps`, `GameScreen`.
 - **Dependencies, build tools:** none.
-- **Size:** one UI PR of about 180 lines, plus tests. No core PR, no balance checks.
-- **Canvas:** [Citybuilder first hour fixes](https://claude.ai/artifact/Qq9F8deEzXtXGaUnfTjLbu), option A recommended, approval pending.
+- **Size:** one UI PR of about 200 lines, plus tests. No core PR, no balance checks.
+- **Canvas:** [Citybuilder first hour fixes](https://claude.ai/artifact/Qq9F8deEzXtXGaUnfTjLbu), option A, approved by the orchestrator on 2026-12-25.

@@ -14,6 +14,8 @@
 
 The button in the card's corner folds the card. An arrow, not an X, because an X promises that something goes away. The capsule and the card's fold gesture stay as they are. iPad, Mac and Apple TV get the capsule too; there the card starts open, as today.
 
+The capsule is seen to take the card: the card shrinks and fades toward the capsule's place. It uses `PanelMotion` as it is, the 0.3-second spring and the 0.15-second fade under Reduce Motion, so there is no new motion style. It runs at every fold, not only the first: no state to keep, and the card never just disappears. The scale's anchor is the capsule's place in the layout, which differs between phone and wide screens.
+
 - *Option B: the X hides, and a banner says where the guide went.* The banner is read once, and the guide is still gone. Rejected.
 - *Option C: the X asks "Hide" or "Keep it small".* A question for something that is easy to undo. Rejected.
 

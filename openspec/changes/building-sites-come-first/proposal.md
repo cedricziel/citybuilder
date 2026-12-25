@@ -8,7 +8,7 @@ The same rule cost the player a $60 fire watch. They bought 2 wood for it severa
 
 ## What Changes
 
-- **BREAKING (balance):** a waiting building site takes the materials it still needs from the island's stores, each tick, before workshops, exports and houses are served. A bought plank goes to the site first.
+- **BREAKING (balance):** a waiting building site takes the materials it still needs from the island's stores, each tick, before workshops, exports and houses are served. A bought plank goes to the site first. Of several sites the oldest is served first and completely, by the stores and by producers' carriers.
 - The site's card says "Waiting for planks: 0 of 4" and what helps: the good is made here and the next delivery comes here first, or it is not made here, with a button to the market.
 - The placement bar says before the tap that the building can start and what it will wait for. The count is amber then. Red stays for what stops the player.
 
@@ -31,5 +31,5 @@ Not in this change: who used a good (`show-who-uses-a-good`), and placing a buil
 - **CityUI:** `InspectorView.swift`, `InspectorCalloutParts.swift`, `PlacementBar.swift`, `PlacementBarView.swift`, `MarketVisit.swift`, 5 texts in English and German.
 - **design/web:** `Inspector`, `PlacementBar`.
 - **Dependencies, build tools:** none.
-- **Sizes:** core PR about 120 lines, UI PR about 260 lines, plus tests.
-- **Canvas:** [Citybuilder first hour fixes](https://claude.ai/artifact/Qq9F8deEzXtXGaUnfTjLbu), option A recommended for card and bar, approval pending.
+- **Sizes:** core PR about 150 lines, UI PR about 260 lines, plus tests.
+- **Canvas:** [Citybuilder first hour fixes](https://claude.ai/artifact/Qq9F8deEzXtXGaUnfTjLbu), option A for card and bar, approved by the orchestrator on 2026-12-25.

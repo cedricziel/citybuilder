@@ -16,7 +16,7 @@ The card of the player's building site that waits for materials SHALL show, unde
 - **THEN** its card shows the progress bar only
 
 ### Requirement: A waiting site's card says what helps
-Under the missing goods the card SHALL say for the first one whether it is made on the island. If it is, the card SHALL say that the next delivery comes here first. If not, it SHALL name a building that makes it and, where the island's market sells the good, have a "To the market" button at least 44 points tall that opens the market with that good first and open.
+Under the missing goods the card SHALL say for the first one whether it is made on the island. If it is, the card SHALL say that the next delivery comes here first, or that an older site is served first when one waits for the same good. If not, it SHALL name a building that makes it and, where the island's market sells the good, have a "To the market" button at least 44 points tall that opens the market with that good first and open.
 
 #### Scenario: Nobody makes planks
 - **WHEN** a house waits for planks on an island with a town center and no sawmill
@@ -25,6 +25,10 @@ Under the missing goods the card SHALL say for the first one whether it is made 
 #### Scenario: A sawmill stands on the island
 - **WHEN** a house waits for planks and the island has an operational sawmill
 - **THEN** the card reads "Made on this island. The next delivery comes here first." and has no button
+
+#### Scenario: An older site waits for the same good
+- **WHEN** two houses wait for planks on an island with an operational sawmill and the player selects the one placed second
+- **THEN** the card reads "Made on this island. An older building site is served first."
 
 ### Requirement: The placement bar says that a site will wait
 When a building may be placed but its island is short of a material, the placement bar SHALL say before the confirmation that the building can start and which amounts it will wait for. That line and the short count SHALL be amber. Red SHALL be used only when the placement is refused. The buttons MUST NOT move when the line appears.
