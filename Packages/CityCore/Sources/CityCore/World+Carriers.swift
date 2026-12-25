@@ -297,7 +297,7 @@ extension World {
                       footprint: building.footprint
                   ),
                   candidates.components.labels[consumerRoad] == component,
-                  let path = PathFinder.path(from: road, to: consumerRoad, in: roadGraph)
+                  let path = roadGraph.shortestPath(from: road, to: consumerRoad)
             else { continue }
             if best.map({ path.count < $0.path.count }) ?? true {
                 best = ShortConsumer(id: building.id, path: path, amount: consumer.amount)
@@ -425,7 +425,7 @@ extension World {
             }
             let footprint = site.footprint
             guard let siteRoad = anyAdjacentRoad(anchor: site.anchor, footprint: footprint),
-                  let path = PathFinder.path(from: start, to: siteRoad, in: roadGraph)
+                  let path = roadGraph.shortestPath(from: start, to: siteRoad)
             else { continue }
             if best == nil || path.count < best!.1.count {
                 best = (id, path)

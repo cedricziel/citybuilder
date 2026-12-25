@@ -122,7 +122,7 @@ extension SaveStore {
     /// The default name of a town that has none stored. Towns in the same
     /// state are named together, so the order they are read in doesn't matter.
     /// A player's own names don't count: renaming one town never moves another.
-    private func defaultName(for gameID: UUID) -> String {
+    public func defaultName(for gameID: UUID) -> String {
         var taken: Set<String> = []
         var unnamed = [gameID]
         for other in savedTownIDs() where other != gameID {

@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.2.19](https://github.com/cedricziel/citybuilder/compare/v0.2.18...v0.2.19) (2026-12-25)
+
+
+### Features
+
+* **cityui:** ask about the luxury and thank the ship ([cf2021c](https://github.com/cedricziel/citybuilder/commit/cf2021c9680b7bff94948de2f72655fbcd48c4a0))
+
+
+### Bug Fixes
+
+* **cityui:** fold the Mac's menus into More in a narrow window ([ffcafc2](https://github.com/cedricziel/citybuilder/commit/ffcafc27d1108718a6022e2474f143b7f21cc584))
+* **cityui:** keep name and price whole on the tool strip ([0641f58](https://github.com/cedricziel/citybuilder/commit/0641f582ec56743ba7b902fe10629d676859e9a1))
+* **cityui:** put the undo button above the tool strip everywhere ([10c5254](https://github.com/cedricziel/citybuilder/commit/10c5254422580137cb813bf960d9890afd6f69fa))
+* **saves:** give a town with no stored name its default name ([d158389](https://github.com/cedricziel/citybuilder/commit/d158389e7ea58924c3059b2fd1e865742436eb0b))
+* **cityui:** give the callout's footer buttons a 44 pt target ([3cfb16d](https://github.com/cedricziel/citybuilder/commit/3cfb16dea0c241d655ecd34ccd5c6a0859bfb6be))
+* **cityui:** keep the callout's buttons still when its lines change ([89b668f](https://github.com/cedricziel/citybuilder/commit/89b668fa38559b2e9024a4b3332801762eaed11a))
+* **citycore:** name the road when a house's road reaches no market ([277634f](https://github.com/cedricziel/citybuilder/commit/277634f0f414647178c358041b42f812725b9538))
+* **ui:** lay out a narrow iPad window as an iPhone ([a98cd06](https://github.com/cedricziel/citybuilder/commit/a98cd06b34fb8a03cc11ff579d079a76b5c9a703))
+
+
+### Performance
+
+* **citycore:** search a road path once until a road changes ([bd296c5](https://github.com/cedricziel/citybuilder/commit/bd296c538b4f14d5333540a011ee665a1833f2bb))
+
 ## [0.2.18](https://github.com/cedricziel/citybuilder/compare/v0.2.17...v0.2.18) (2026-12-24)
 
 

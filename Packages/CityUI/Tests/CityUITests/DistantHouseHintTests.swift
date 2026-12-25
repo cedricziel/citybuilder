@@ -63,6 +63,26 @@ func houseOutOfReachRaisesTheHintInsteadOfTheProblem() {
 }
 
 @MainActor
+@Test("scenario: A house whose road reaches no market raises no market banner")
+func houseOffTheMarketsRoadRaisesNoBanner() {
+    var (world, _) = marketStrip()
+    let tile = TileCoordinate(x: 20, y: 7)
+    placeOperational(.road, at: tile, in: &world)
+    world.roadGraph.addRoad(at: tile)
+    placeOperational(.house, at: TileCoordinate(x: 20, y: 5), residents: 2, in: &world)
+    let session = GameSession(world: world)
+    session.hideFirstSteps()
+    let problem = InspectorViewModel.problemText(.noRoadToMarket)
+
+    for _ in 0 ..< Int(GameSession.problemHintDelayTicks) + 50 where !session.hintedProblems.contains(problem) {
+        session.step()
+    }
+
+    #expect(!session.hintedDistantHouses)
+    #expect(session.hintedProblems.contains(problem))
+}
+
+@MainActor
 @Test("a hint raised only by a house near the edge leaves a later out-of-reach house to the problem hint")
 func nearEdgeHintLeavesTheOutOfReachProblemHint() {
     let session = session(houseAt: 15)
