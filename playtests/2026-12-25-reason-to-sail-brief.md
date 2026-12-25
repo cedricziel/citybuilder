@@ -82,7 +82,7 @@ One run at a time, 60 minutes each. This overrides the 30 to 45 minutes in the p
 
 **Note the minute the house asks in run A,** and how many houses of citizens the town had in each season before. The rule needs three lived-in ones at the same time. The newcomer on 0.2.21 had that only in some seasons from 1204 on, about minute 16, because their houses kept losing their planks. If the question comes after minute 25, report it with those numbers: the rule may need two houses.
 
-If A never gets three houses of citizens, or gets them and no house asks for beer, stop and fix that before B. Look in the save before you say so: players don't always know that the red-roofed houses are their citizens.
+If A never gets three houses of citizens, stop and fix that before B. Do the same if A gets them, no ship route brings hops or beer home yet, and no house asks for beer. With such a route no house asks, and that is right. Look in the save before you say so: players don't always know that the red-roofed houses are their citizens.
 
 B says little about whether players find the ship by themselves, because the trader is told to look for ships. Only A answers that.
 
@@ -142,7 +142,7 @@ Question 10 has no pass or fail. The Printing Press got dearer so that the towns
 | What happened | Try this |
 |---|---|
 | No place for a mine was left | Look at what surrounds the rock. Building on it is no longer possible (#492) |
-| A town has three lived-in houses of citizens and no house has asked | That is a bug in the second build. Stop the round and report it |
+| A town has three lived-in houses of citizens, no ship route brings hops or beer home, and no house has asked | That is a bug in the second build. Stop the round and report it |
 | The banner was missed; it stays for 20 seconds | Keep it until it is tapped |
 | They were lost for 10 minutes after "Show me" | Let an open step also open the build tray at its building |
 | The delivery was switched on early, so the question came late | Show the switch only after a house has asked |

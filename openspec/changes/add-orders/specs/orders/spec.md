@@ -93,7 +93,7 @@ A rival SHALL issue no order while no ship could deliver it: the player needs an
 
 #### Scenario: A rival asks only when a ship can deliver
 
-- **WHEN** a short rival reaches its slot while the player has no port, or no ship, or the rival has no port, and all three exist at its next slot
+- **WHEN** a short rival that can pay and has no open order reaches its slot while the player has no port, or no ship, or the rival has no port, and all three exist at its next slot
 - **THEN** it issues nothing at the first slot, and an order at the second
 
 #### Scenario: A rival that cannot pay posts nothing
