@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.2.21](https://github.com/cedricziel/citybuilder/compare/v0.2.20...v0.2.21) (2026-12-25)
+
+
+### Features
+
+* **cityui:** show only what the player can use on building cards ([137c989](https://github.com/cedricziel/citybuilder/commit/137c9896ded9cb4a5aae7e9471dd2a70d0eca93b))
+* clearer building cards, rock kept for mines, Apple TV market rows ([31d83ce](https://github.com/cedricziel/citybuilder/commit/31d83cefa2cf7d0182beee7d16ecbdc87bddea20))
+* **core:** name the town center in full ([b3cc0ae](https://github.com/cedricziel/citybuilder/commit/b3cc0ae57f5e84a5ced27c9ebe722b5b666e9b8e))
+* **design:** bring the web Inspector in step with the clear cards ([afc6a16](https://github.com/cedricziel/citybuilder/commit/afc6a16c90dc546512039bf35d34078f79cd8fc2))
+* ships and islands, regular delivery, and Apple TV autosave ([fb58bb1](https://github.com/cedricziel/citybuilder/commit/fb58bb12816ea299b3f1e72cd66c135a2a3f701a))
+
+
+### Bug Fixes
+
+* **balance:** open the Renaissance later, once a town keeps its merchants ([d5d6aba](https://github.com/cedricziel/citybuilder/commit/d5d6abafcc86e794855bb7116d788c1f01d34488))
+* **cityui:** let the Apple TV remote reach the market in a building's card ([a0f6c5f](https://github.com/cedricziel/citybuilder/commit/a0f6c5f081fe3f7886cd602e3f9c659d9164f6b4)), closes [#637](https://github.com/cedricziel/citybuilder/issues/637)
+* **cityui:** say why a building can't stand on rock ([ac122d4](https://github.com/cedricziel/citybuilder/commit/ac122d4ad9f3d9ef79c3c8b6c059b23f8c6de330))
+* **cityui:** show a missing road only on the player's cards ([13d96ba](https://github.com/cedricziel/citybuilder/commit/13d96baed653a52064be9d124f1d7cea0142debe))
+* **core:** keep rock for mines; buildings there stay but can't be rebuilt ([ff3e3db](https://github.com/cedricziel/citybuilder/commit/ff3e3db632f510f673e164cc3c00a9b375973ed5))
+
 ## [0.2.20](https://github.com/cedricziel/citybuilder/compare/v0.2.19...v0.2.20) (2026-12-25)
 
 
