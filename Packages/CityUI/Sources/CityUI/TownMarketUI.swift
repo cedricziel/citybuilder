@@ -4,21 +4,93 @@ import SwiftUI
 /// The market section of a player town center's inspector. Spec:
 /// `platform-shells` / Town center market panel (design D6).
 public struct TownMarketSection: Equatable, Sendable {
-    /// One good: its prices and what is left, and whether Buy and Sell
-    /// would move anything.
+    /// Why one side of a row trades nothing, each side's in the order it is checked.
+    public enum Block: String, Sendable {
+        case gameOver, notSold, soldOut, storesFull, noMoney, notWanted, noStock, noMoreWanted
+    }
+
+    /// One good: its prices, what is left and what one trade can move.
     public struct Row: Equatable, Sendable, Identifiable {
         public let good: Good
-        /// "Wood — buy $6 (10 left) · sell $2 (20 left)"; a side whose
-        /// limit is 0 is left out.
-        public let text: String
+        public let buyPrice, sellPrice: Int64
+        public let buyLeft, sellLeft: Int
+        /// The units on the island.
+        public let stock: Int
         /// The market sells this good at all, so the row offers Buy.
-        public let isBuyable: Bool
-        public let isSellable: Bool
-        public let canBuy: Bool
-        public let canSell: Bool
+        public let isBuyable, isSellable: Bool
+        public let buyBlock, sellBlock: Block?
+        /// The most one trade moves now: the season's limit, and the money and the room or the stock.
+        private let buyMost, sellMost: Int
 
         public var id: Good {
             good
+        }
+
+        public var canBuy: Bool {
+            buyBlock == nil
+        }
+
+        public var canSell: Bool {
+            sellBlock == nil
+        }
+
+        /// "Wood — buy $6 (10 left) · sell $2 (20 left)"; a side whose
+        /// limit is 0 is left out.
+        public var text: String {
+            let sides = [
+                isBuyable ? GameText.string("market.buyQuote", buyPrice, buyLeft) : nil,
+                isSellable ? GameText.string("market.sellQuote", sellPrice, sellLeft) : nil
+            ].compactMap(\.self)
+            return good.displayName + " — " + sides.joined(separator: " · ")
+        }
+
+        public func block(_ direction: TradeDirection) -> Block? {
+            direction == .bought ? buyBlock : sellBlock
+        }
+
+        public func price(_ direction: TradeDirection) -> Int64 {
+            direction == .bought ? buyPrice : sellPrice
+        }
+
+        /// What a Buy or Sell of `choice` moves; 0 when it is blocked.
+        public func amount(_ direction: TradeDirection, _ choice: MarketAmount) -> Int {
+            min(choice.most, direction == .bought ? buyMost : sellMost)
+        }
+
+        init(_ quote: MarketQuote, reach: MarketReach, balance: Int64, isGameOver: Bool) {
+            let room = reach.room[quote.good, default: 0]
+            let affordable = Int(max(0, balance) / max(1, quote.buyPrice))
+            good = quote.good
+            (buyPrice, sellPrice) = (quote.buyPrice, quote.sellPrice)
+            (buyLeft, sellLeft) = (quote.buyLeft, quote.sellLeft)
+            stock = reach.stock[quote.good, default: 0]
+            (isBuyable, isSellable) = (quote.buyLimit > 0, quote.sellLimit > 0)
+            buyBlock = if isGameOver {
+                .gameOver
+            } else if quote.buyLimit <= 0 {
+                .notSold
+            } else if quote.buyLeft <= 0 {
+                .soldOut
+            } else if room <= 0 {
+                .storesFull
+            } else if affordable <= 0 {
+                .noMoney
+            } else {
+                nil
+            }
+            sellBlock = if isGameOver {
+                .gameOver
+            } else if quote.sellLimit <= 0 {
+                .notWanted
+            } else if stock <= 0 {
+                .noStock
+            } else if quote.sellLeft <= 0 {
+                .noMoreWanted
+            } else {
+                nil
+            }
+            buyMost = buyBlock == nil ? min(quote.buyLeft, room, affordable) : 0
+            sellMost = sellBlock == nil ? min(quote.sellLeft, stock) : 0
         }
     }
 
@@ -31,33 +103,33 @@ public struct TownMarketSection: Equatable, Sendable {
     /// Goods the market only buys and the island can do nothing with,
     /// such as another culture's luxuries; collapsed under "Other goods".
     public let otherRows: [Row]
+    /// The player's money.
+    public let balance: Int64
+
+    var allRows: [Row] {
+        rows + otherRows
+    }
+
+    func row(_ good: Good) -> Row? {
+        allRows.first { $0.good == good }
+    }
+
+    static func otherGoodsTitle(isShown: Bool, count: Int) -> String {
+        isShown ? GameText.string("market.hideOtherGoods") : GameText.string("market.otherGoods", count)
+    }
 
     init(quotes: [MarketQuote], reach: MarketReach, balance: Int64, isGameOver: Bool, produced: Set<Good> = []) {
-        let all = quotes.map { quote in
-            let buyable = quote.buyLimit > 0
-            let sellable = quote.sellLimit > 0
-            let sides = [
-                buyable ? GameText.string("market.buyQuote", quote.buyPrice, quote.buyLeft) : nil,
-                sellable ? GameText.string("market.sellQuote", quote.sellPrice, quote.sellLeft) : nil
-            ].compactMap(\.self)
-            return Row(
-                good: quote.good,
-                text: quote.good.displayName + " — " + sides.joined(separator: " · "),
-                isBuyable: buyable,
-                isSellable: sellable,
-                canBuy: !isGameOver && quote.buyLeft > 0 && reach.room[quote.good, default: 0] > 0 && balance >= quote.buyPrice,
-                canSell: !isGameOver && quote.sellLeft > 0 && reach.stock[quote.good, default: 0] > 0
-            )
-        }
+        let all = quotes.map { Row($0, reach: reach, balance: balance, isGameOver: isGameOver) }
         let tradedThisSeason = Set(quotes.filter {
             $0.buyLeft < $0.buyLimit || $0.sellLeft < $0.sellLimit
         }.map(\.good))
         let isUsable = { (row: Row) in
-            row.isBuyable || reach.stock[row.good, default: 0] > 0 || produced.contains(row.good)
+            row.isBuyable || row.stock > 0 || produced.contains(row.good)
                 || tradedThisSeason.contains(row.good)
         }
         rows = all.filter(isUsable)
         otherRows = all.filter { !isUsable($0) }
+        self.balance = balance
     }
 }
 
@@ -117,9 +189,7 @@ struct TownMarketView: View {
                 Button {
                     showsOtherGoods.toggle()
                 } label: {
-                    Text(verbatim: showsOtherGoods
-                        ? GameText.string("market.hideOtherGoods")
-                        : GameText.string("market.otherGoods", market.otherRows.count))
+                    Text(verbatim: TownMarketSection.otherGoodsTitle(isShown: showsOtherGoods, count: market.otherRows.count))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.caption.weight(.semibold))
