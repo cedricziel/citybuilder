@@ -71,7 +71,7 @@ Quit to Title ignores a failed save today. It will ask: "The town couldn't be sa
 
 **A player's name can be lost.** It is only in the info file, because the save doesn't hold it, and we accept losing it with that file. Writes are atomic, so a crash can't leave half a file, and what would be lost is a name, not play.
 
-**Over iCloud.** Until M7 only the save syncs, which is on Apple TV. A second device derives the same default name from the same ID, doesn't show the rename, and lists a scenario town under free play. The system can also purge the info with the save, and until M7 that loses a rename. From M7 the record carries the name and origin (D11): a second device shows them, and a device that lost its info takes them back from the record. A rebuilt info has no rename date, so it never wins over a rename.
+**Over iCloud.** Until M7 only the save syncs, which is on Apple TV. A second device derives the same default name from the same ID, doesn't show the rename, and lists a scenario town under free play. The system can also purge the info with the save, and until M7 that loses a rename. From M7 the record carries the name, default name and origin (D11): a second device shows them, and a device that lost its info takes them back from the record. A rebuilt info has no rename date, so it never wins over a rename.
 
 Rejected: fields in `SaveFile`, because a rename would rewrite the town and move it to the top of the list, and the save format would change; one index file for all towns, because one damaged file would then affect every town; and a second copy of the name beside the first, because the same purge or disk fault takes both.
 
@@ -116,11 +116,28 @@ Each town keeps at most five older files:
 
 Rejected: the current prompt with two choices, because either choice destroys a town and the player can't see which is better.
 
+**The second town's name** is the first one's with the next free number: "Saltmere 2". A town already called "Saltmere 2" gives "Saltmere 3". A scenario or chapter town with no name of its own takes none, because the list numbers those. Rejected: "Saltmere (this Apple TV)", which is wrong on the other Apple TV once names sync.
+
+**The banner** ([canvas](https://claude.ai/artifact/USdzSZxYsiy45SjdQRCuSf), option A) sits over the title screen with one OK button.
+
+- OK takes the focus, but a press already under way for Continue doesn't close the banner unread. Closing it focuses Continue.
+- Several towns in conflict get one banner: "3 towns are kept twice".
+- During play it takes no focus and goes after 10 seconds. A player who didn't see it for that long sees it once more on the title screen.
+- VoiceOver reads it in both places.
+
 ### D11. Names and deletions sync with the record
 
-The record gains `name`, `renamedAt`, `origin`, `summary` and `deletedAt`. The later rename wins.
+The record gains `name`, `renamedAt`, `defaultName`, `origin` and `deletedAt`. The later rename wins.
+
+- `defaultName` is in the record because a kept town's "Saltmere 2" is its default name. Without the field, another Apple TV would derive an unrelated name from the copy's ID.
+- The record has no `summary`. Every Apple TV downloads the save and reads the summary from it, so the field would have no reader, and a production record type keeps its fields for good.
+- A rename changes the record, not the save. A changed record whose save is the one last synced is therefore not a conflict, and the local save and backup stay as they are.
 
 A deletion sets `deletedAt` and removes the body, conditional on the change tag. The marker is needed because another Apple TV with a local copy would otherwise upload the town again. If another device played the town after the deleting device last synced it, the deletion is dropped and the town comes back. A device that has unsynced play on a deleted town uploads it, which clears the marker. A deletion made offline waits in the pending list.
+
+A device carries out another's deletion only at launch, so a town being played stays, and its next save brings it back.
+
+The next save writes 1 January 1970 as `deletedAt` rather than removing the field, which the server may not do for a field the save never fetched. An upload whose saved record still carries a deletion date counts as failed: taken as synced, the next launch would delete the town.
 
 A missing local file never counts as a deletion, because the system purges Caches.
 

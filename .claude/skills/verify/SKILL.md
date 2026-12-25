@@ -136,6 +136,8 @@ The tvOS simulator runtime is a separate download of several GB. Check `xcrun si
    - Each test launches with `-uiTestResetSaves`, which the Debug app honours by deleting its save folder and swapping in an empty pending-upload list and a signed-out, in-memory iCloud, so saves from manual runs (step 6) or from iCloud do not move the title's focus to Continue.
    - The test creates the screenshot folder and fails when it cannot write a screenshot.
    - `-uiTestSeedPort` (Debug only) starts a Renaissance game with a player port under the camera, for the Routes and manifest-editor walks.
+   - `-uiTestKeptTwice` (Debug only) changes a town both on the device and in the in-memory iCloud before the launch sync, so the title shows the "Both towns are kept" banner.
+   - `-uiTestKeptInPlay` (Debug only) changes a synced town in the in-memory iCloud after the launch sync: Continue, then Save Game in the pause menu, shows the banner during play.
    - The test class is `@MainActor` and has no `setUp`, because Swift 6 isolation rejects an override there.
    - With an older Xcode that still has Simulator.app, choose I/O > Show Apple TV Remote, or use the keyboard with the simulator window focused (arrow keys move, Return selects, Escape is Back, Space is Play/Pause).
 

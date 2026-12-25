@@ -88,45 +88,12 @@ func savesRestoredAtLaunchShowInTheContinueRow() async {
     #expect(model.mostRecentSave == restored)
 }
 
-private actor ResolutionLog {
-    var calls: [(gameID: UUID, keepICloud: Bool)] = []
-
-    func record(_ gameID: UUID, _ keepICloud: Bool) -> SaveConflictResolution {
-        calls.append((gameID, keepICloud))
-        return .resolved
-    }
-}
-
-@MainActor
-@Test("A newer iCloud save prompts before anything is overwritten")
-func newerICloudSavePromptsBeforeOverwriting() async {
-    let conflicted = UUID()
-    let log = ResolutionLog()
-    let model = viewModel(cloudSync: TitleScreenCloudSync(
-        restoreSaves: { [conflicted] },
-        isAccountAvailable: { true },
-        resolveConflict: { await log.record($0, $1) }
-    ))
-
-    await model.prepareCloudSaves()
-    #expect(model.saveConflicts == [conflicted])
-    #expect(await log.calls.isEmpty)
-
-    await model.resolveSaveConflict(keepICloud: true)
-
-    #expect(model.saveConflicts.isEmpty)
-    #expect(model.saveConflictFailure == nil)
-    let calls = await log.calls
-    #expect(calls.map(\.gameID) == [conflicted])
-    #expect(calls.map(\.keepICloud) == [true])
-}
-
 /// Holds `restoreSaves` until the test releases it.
 private actor HeldRestore {
     private var held: CheckedContinuation<Void, Never>?
     private var arrival: CheckedContinuation<Void, Never>?
 
-    func restore() async -> [UUID] {
+    func restore() async -> [TownKeptTwice] {
         await withCheckedContinuation { continuation in
             held = continuation
             arrival?.resume()
@@ -178,38 +145,4 @@ func titleScreenWithoutCloudSyncIsNeverPreparing() {
     let model = TitleScreenViewModel(saveStore: RestoringSaveFacade(), sessionFactory: { GameSession(world: $0) })
 
     #expect(!model.isPreparingCloudSaves)
-}
-
-@MainActor
-@Test("A conflict whose resolution fails stays and shows an error")
-func aConflictWhoseResolutionFailsStaysAndShowsAnError() async {
-    let conflicted = UUID()
-    let model = viewModel(cloudSync: TitleScreenCloudSync(
-        restoreSaves: { [conflicted] },
-        isAccountAvailable: { true },
-        resolveConflict: { _, _ in .unreachable }
-    ))
-    await model.prepareCloudSaves()
-
-    await model.resolveSaveConflict(keepICloud: true)
-
-    #expect(model.saveConflicts == [conflicted])
-    #expect(model.saveConflictFailure != nil)
-}
-
-@MainActor
-@Test("A conflict whose iCloud copy changed meanwhile asks again")
-func aConflictWhoseICloudCopyChangedMeanwhileAsksAgain() async {
-    let conflicted = UUID()
-    let model = viewModel(cloudSync: TitleScreenCloudSync(
-        restoreSaves: { [conflicted] },
-        isAccountAvailable: { true },
-        resolveConflict: { _, _ in .superseded }
-    ))
-    await model.prepareCloudSaves()
-
-    await model.resolveSaveConflict(keepICloud: false)
-
-    #expect(model.saveConflicts == [conflicted])
-    #expect(model.saveConflictFailure == TitleScreenViewModel.saveConflictSupersededText)
 }

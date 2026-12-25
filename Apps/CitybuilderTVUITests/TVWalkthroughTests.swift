@@ -16,6 +16,52 @@ final class TVWalkthroughTests: XCTestCase {
         XCTAssertTrue(app.buttons["title.newGame"].hasFocus, "New Game should hold the initial focus")
     }
 
+    func testKeptTwiceBannerTakesFocusAndHandsItToContinue() {
+        // In English whatever the simulator speaks: the button is found by its words.
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-uiTestResetSaves", "-uiTestKeptTwice"]
+        app.launch()
+        let ok = app.buttons["OK"]
+        XCTAssertTrue(ok.waitForExistence(timeout: 10), "the banner should say a town is kept twice")
+        waitForFocus(ok)
+        snapshot("title-kept-twice")
+        // A press at once could have been meant for Continue, and leaves the banner up.
+        sleep(1)
+        remote.press(.select)
+        XCTAssertTrue(waitUntilGone(ok), "OK should close the banner")
+        waitForFocus(app.buttons["title.continue"])
+        snapshot("title-kept-twice-closed")
+    }
+
+    func testKeptTwiceBannerInGerman() {
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-uiTestResetSaves", "-uiTestKeptTwice"]
+        app.launch()
+        let ok = app.buttons["OK"]
+        XCTAssertTrue(ok.waitForExistence(timeout: 10))
+        waitForFocus(ok)
+        snapshot("title-kept-twice-de")
+    }
+
+    func testAConflictDuringPlayShowsABannerThatGoesByItself() {
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-uiTestResetSaves", "-uiTestKeptInPlay"]
+        app.launch()
+        let continueGame = app.buttons["title.continue"]
+        XCTAssertTrue(continueGame.waitForExistence(timeout: 10))
+        waitForFocus(continueGame)
+        remote.press(.select)
+        // Back pauses once the map is up.
+        XCTAssertTrue(app.descendants(matching: .any)["tv.reticle"].waitForExistence(timeout: 10))
+        remote.press(.menu)
+        let save = app.buttons["pause.saveGame"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5))
+        choose(save)
+        focus(app.buttons["pause.resume"])
+        remote.press(.select)
+        let banner = app.staticTexts["Both towns are kept"]
+        XCTAssertTrue(banner.waitForExistence(timeout: 10), "the save should find the town changed elsewhere")
+        snapshot("in-game-kept-twice")
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 15), "the banner should go after 10 seconds")
+    }
+
     func testNewGameDialogFocusesStartAndBackCancels() {
         launch()
         remote.press(.select)

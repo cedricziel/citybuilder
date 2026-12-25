@@ -24,10 +24,9 @@ func anUploadThatCommittedAfterTimingOutIsNotAConflict() async throws {
     let result = await relaunched.launch()
     await relaunched.settle()
 
-    #expect(result.conflicts.isEmpty)
+    #expect(result.keptTwice.isEmpty)
     #expect(await relaunched.pendingUploads.isEmpty)
-    let remote = try #require(await harness.client.records[id])
-    #expect(try abs(harness.localWriteDate(of: id).timeIntervalSince(remote.modificationDate)) < 1)
+    #expect(try await harness.client.records[id]?.body == harness.bytes(of: id))
 }
 
 @Test("A save written while an identical iCloud copy downloads is still uploaded")
@@ -47,32 +46,28 @@ func aSaveWrittenWhileAnIdenticalICloudCopyDownloadsIsStillUploaded() async thro
     let result = await relaunched.launch()
     await relaunched.settle()
 
-    #expect(result.conflicts.isEmpty)
+    #expect(result.keptTwice.isEmpty)
     let remote = try #require(await harness.client.records[id])
     #expect(try harness.store.decode(remote.body) == world(seed: 9))
     #expect(await relaunched.pendingUploads.isEmpty)
 }
 
-@Test("A known conflict is not downloaded again on every pass")
+@Test("A conflict an upload finds is not downloaded again on every pass")
 func aKnownConflictIsNotDownloadedAgainOnEveryPass() async throws {
     let harness = Harness()
     let client = ScriptedClient(inner: harness.client)
     let id = UUID()
     try harness.store.save(world(seed: 1), gameID: id)
-    try backdateLocalSave(harness, gameID: id)
-    await harness.client.setAccountAvailable(false)
-    await harness.launchSync().didSave(gameID: id)
-    await harness.client.setAccountAvailable(true)
-    _ = try await harness.client.upload(gameID: id, body: saveBytes(world(seed: 2)), deviceID: "Mac")
     let sync = harness.launchSync(client: client)
-    #expect(await sync.launch().conflicts == [id])
-    await sync.settle()
-    let fetchesAfterLaunch = await client.fetchCalls
+    await sync.didSave(gameID: id)
+    _ = try await harness.client.upload(gameID: id, body: saveBytes(world(seed: 2)), deviceID: "Mac")
+    try harness.store.save(world(seed: 3), gameID: id)
 
-    await sync.retryPendingUploads()
+    await sync.didSave(gameID: id)
+    await sync.didSave(gameID: id)
 
-    #expect(fetchesAfterLaunch == 1)
     #expect(await client.fetchCalls == 1)
+    #expect(await sync.pendingUploads == [id])
 }
 
 @Test("An upload does not replace a record another device saved after the listing")
@@ -90,27 +85,6 @@ func anUploadDoesNotReplaceARecordAnotherDeviceSavedAfterTheListing() async thro
 
     #expect(await harness.client.records[id]?.body == other)
     #expect(await harness.launchSync().pendingUploads == [id])
-}
-
-@Test("Keeping this save is superseded by a record saved after the listing")
-func keepingThisSaveIsSupersededByARecordSavedAfterTheListing() async throws {
-    let harness = Harness()
-    let client = ScriptedClient(inner: harness.client)
-    let id = UUID()
-    try harness.store.save(world(seed: 1), gameID: id)
-    _ = try await harness.client.upload(gameID: id, body: saveBytes(world(seed: 2)), deviceID: "iPad")
-    try await setLocalWriteDate(harness, gameID: id, offset: -60)
-    let sync = harness.launchSync(client: client)
-    #expect(await sync.launch().conflicts == [id])
-    await sync.settle()
-    let unseen = try saveBytes(world(seed: 3))
-    let inner = harness.client
-    await client.configure(beforeUpload: { _ = try? await inner.upload(gameID: id, body: unseen, deviceID: "Mac") })
-
-    let resolution = await sync.resolveConflict(gameID: id, keepICloud: false)
-
-    #expect(resolution == .superseded)
-    #expect(await harness.client.records[id]?.body == unseen)
 }
 
 @Test("In-memory upload refuses a record that does not meet its expectation")

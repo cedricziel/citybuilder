@@ -153,11 +153,19 @@ func scenarioSaveUploadedAsRecordWithAsset() async throws {
 }
 
 @Test("scenario: background triggers upload")
-func scenarioBackgroundTriggersUpload() {
-    // SyncDecision.uploadLocal is what the app produces when a background
-    // event fires with newer local data and no remote.
-    let decision = ConflictPolicy.decide(local: Date(), remote: nil)
-    #expect(decision == .uploadLocal)
+func scenarioBackgroundTriggersUpload() async throws {
+    let harness = Harness()
+    let id = UUID()
+    try harness.store.save(world(), gameID: id)
+    await harness.client.setAccountAvailable(false)
+    await harness.launchSync().didSave(gameID: id)
+    await harness.client.setAccountAvailable(true)
+    let sync = harness.launchSync()
+    _ = await sync.launch()
+
+    await sync.retryPendingUploads()
+
+    #expect(try await harness.client.records[id]?.body == harness.bytes(of: id))
 }
 
 @Test("scenario: launch pulls latest")
@@ -170,19 +178,16 @@ func scenarioLaunchPullsLatest() async throws {
 }
 
 @Test("scenario: newer local overwrites older remote")
-func scenarioNewerLocalOverwritesOlderRemote() {
-    let now = Date()
-    let earlier = now.addingTimeInterval(-100)
-    let decision = ConflictPolicy.decide(local: now, remote: earlier)
-    #expect(decision == .uploadLocal)
-}
+func scenarioNewerLocalOverwritesOlderRemote() async throws {
+    let harness = Harness()
+    let id = UUID()
+    try harness.store.save(world(seed: 1), gameID: id)
+    await harness.launchSync().didSave(gameID: id)
+    try harness.store.save(world(seed: 2), gameID: id)
 
-@Test("scenario: newer remote presented to user")
-func scenarioNewerRemotePresentedToUser() {
-    let now = Date()
-    let later = now.addingTimeInterval(100)
-    let decision = ConflictPolicy.decide(local: now, remote: later)
-    #expect(decision == .acceptRemote(askUser: true))
+    await harness.launchSync().didSave(gameID: id)
+
+    #expect(try await harness.client.records[id]?.body == harness.bytes(of: id))
 }
 
 @Test("scenario: other-device warning shown")

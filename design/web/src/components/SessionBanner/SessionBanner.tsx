@@ -14,6 +14,8 @@ export interface SessionBannerProps {
    * a leather Resume button under the caption.
    */
   onResume?: () => void;
+  /** The button's words, when it isn't Resume: "OK" on a notice to close. */
+  resumeLabel?: string;
 }
 
 /**
@@ -22,14 +24,14 @@ export interface SessionBannerProps {
  * brown ink on cream with a 2px leather edge. The game's only non-system
  * surface; keep it for in-world announcements.
  */
-export function SessionBanner({ title, description, onResume }: SessionBannerProps) {
+export function SessionBanner({ title, description, onResume, resumeLabel = "Resume" }: SessionBannerProps) {
   return (
     <div className="cb-session-banner" role="status">
       <div className="cb-session-banner__title">{title}</div>
       <div className="cb-session-banner__text">{description}</div>
       {onResume ? (
         <button type="button" className="cb-session-banner__resume" onClick={onResume}>
-          Resume
+          {resumeLabel}
         </button>
       ) : null}
     </div>

@@ -29,10 +29,11 @@ extension GameSession {
         present(bannerQueue.removeFirst())
     }
 
-    /// On iPhone a timed banner would cover the ground a building is being placed on. Spec:
+    /// The kept-twice banner has the slot until it was read. On iPhone a timed banner
+    /// would also cover the ground a building is being placed on. Spec:
     /// `platform-shells` / Banners wait while a building is placed.
     var holdsTimedBanners: Bool {
-        showsPhonePanels && pendingPlacement != nil
+        keptNotice != nil || showsPhonePanels && pendingPlacement != nil
     }
 
     /// A placement began or ended.

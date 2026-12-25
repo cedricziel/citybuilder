@@ -35,8 +35,7 @@ extension CityRootView {
                 // rail too and Up from the rail reaches the top bar.
                 topBar(layout: hudLayout, barWidth: hudWidth - railInset)
                     .padding(.leading, railInset)
-                    .tvFocusSection()
-                    .tvReturnsFocusBelowBar()
+                    .tvTopBarFocusSection()
                 if bannerGoesUnder {
                     NoticeUnderGuide(hasNotice: session.banner != nil) { row($0, false) } notice: { sessionBanner }
                         .frame(maxHeight: .infinity, alignment: .top)
@@ -74,6 +73,7 @@ extension CityRootView {
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
         .recordingHUDMeasurements(in: session.hud)
         .announcingBanners(session.banner)
+        .timingKeptNotice(of: session)
     }
 
     /// What stands under the top bar: the left column beside the trailing one.
@@ -208,7 +208,8 @@ extension CityRootView {
     private var sessionBanner: some View {
         SessionBannerView(
             banner: session.banner,
-            onResume: session.heldCard == nil ? nil : { session.dismissHeldCard() }
+            onResume: session.heldCard == nil ? nil : { session.dismissHeldCard() },
+            isLarge: session.isShowingKeptNotice
         )
     }
 

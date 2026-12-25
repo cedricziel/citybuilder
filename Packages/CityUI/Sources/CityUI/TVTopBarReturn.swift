@@ -1,11 +1,11 @@
 import SwiftUI
 
 extension View {
-    /// Sends Down from the top bar back to the control that Up left. A focus section alone takes
-    /// whatever lies below, such as the First steps card under the far end of the bar.
-    func tvReturnsFocusBelowBar() -> some View {
+    /// The top bar's focus section, with Down sent back to the control that Up left. A section
+    /// alone takes whatever lies below, such as the First steps card under the far end of the bar.
+    func tvTopBarFocusSection() -> some View {
         #if os(tvOS)
-        background(alignment: .bottom) {
+        tvFocusSection().background(alignment: .bottom) {
             TVTopBarReturn().frame(height: 2).offset(y: 2)
         }
         #else

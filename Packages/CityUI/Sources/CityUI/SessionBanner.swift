@@ -30,6 +30,7 @@ extension GameSession {
         // A chapter's lost card says it instead; one card, not two.
         if isGameOver { return chapterCard == nil ? Self.gameOverBanner : nil }
         if let deficitHint { return deficitHint }
+        if let keptNotice { return keptNotice.banner }
         guard let state = bannerState, world.tickCount < state.hidesAtTick else { return nil }
         return state.banner
     }

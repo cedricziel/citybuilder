@@ -4,8 +4,7 @@ import Testing
 @testable import CityPersistence
 
 // Tests for spec `icloud-sync` — Apple TV keeps saves in iCloud: time
-// limits, overlapping passes and conflicts that change while the player
-// decides.
+// limits and overlapping passes.
 
 @Test("scenario: unanswered iCloud call does not hold the title screen")
 func scenarioUnansweredICloudCallDoesNotHoldTheTitleScreen() async {
@@ -74,29 +73,6 @@ func launchDoesNotOverwriteASaveWrittenWhileItDownloads() async throws {
     #expect(try harness.store.load(gameID: id) == world(seed: 1))
 }
 
-@Test("scenario: keeping the local save after a newer iCloud save arrived asks again")
-func scenarioKeepingTheLocalSaveAfterANewerICloudSaveArrivedAsksAgain() async throws {
-    let harness = Harness()
-    let id = UUID()
-    try harness.store.save(world(seed: 1), gameID: id)
-    _ = try await harness.client.upload(gameID: id, body: saveBytes(world(seed: 2)), deviceID: "iPad")
-    try await setLocalWriteDate(harness, gameID: id, offset: -60)
-    let sync = harness.launchSync()
-    #expect(await sync.launch().conflicts == [id])
-    let unseen = try saveBytes(world(seed: 3))
-    _ = try await harness.client.upload(gameID: id, body: unseen, deviceID: "Mac")
-
-    let first = await sync.resolveConflict(gameID: id, keepICloud: false)
-
-    #expect(first == .superseded)
-    #expect(await harness.client.records[id]?.body == unseen)
-
-    let second = await sync.resolveConflict(gameID: id, keepICloud: false)
-
-    #expect(second == .resolved)
-    #expect(try await harness.client.records[id]?.body == harness.bytes(of: id))
-}
-
 @Test("Another Apple TV's upload right after this one's sync is not taken for it")
 func anotherAppleTVsUploadRightAfterThisOnesSyncIsNotTakenForIt() async throws {
     let harness = Harness()
@@ -112,7 +88,7 @@ func anotherAppleTVsUploadRightAfterThisOnesSyncIsNotTakenForIt() async throws {
     await sync.didSave(gameID: id)
 
     #expect(await harness.client.records[id]?.body == otherTV)
-    #expect(await sync.launch().conflicts == [id])
+    #expect(await sync.launch().keptTwice.map(\.original) == [id])
 }
 
 @Test("Launch and a save running at once both settle")
@@ -131,7 +107,7 @@ func launchAndASaveRunningAtOnceBothSettle() async throws {
     await sync.settle()
 
     #expect(result.restored == [remoteOnly])
-    #expect(result.conflicts.isEmpty)
+    #expect(result.keptTwice.isEmpty)
     #expect(try await harness.client.records[saved]?.body == harness.bytes(of: saved))
     #expect(await sync.pendingUploads.isEmpty)
     #expect(await harness.launchSync().launch() == TVLaunchSyncResult())

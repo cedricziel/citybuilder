@@ -22,7 +22,8 @@ private final class NamedShelf: SaveStoreFacade, @unchecked Sendable {
     /// Runs while a read is under way, after it has taken the town's details.
     var whileReading: ((UUID) -> Void)?
 
-    func renameTown(gameID: UUID, to name: String?) throws {
+    /// Also called by a test while the list reads off the main actor.
+    nonisolated func renameTown(gameID: UUID, to name: String?) throws {
         if renameFails { throw CocoaError(.fileWriteOutOfSpace) }
         renames.append(name)
         details[gameID]?.name = name
