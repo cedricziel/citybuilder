@@ -52,7 +52,7 @@ struct OrderCardViewTests {
     /// narrower, as the largest text sizes make it.
     private func buttonRow(width: CGFloat) -> CGSize {
         NSHostingView(
-            rootView: OrderButtonRow {
+            rootView: FittingButtonRow {
                 Button("Liefern") {}.buttonStyle(.borderedProminent)
                 Button("Aufgeben") {}.buttonStyle(.borderless)
             }
@@ -66,6 +66,58 @@ struct OrderCardViewTests {
         let side = buttonRow(width: 327).height
         #expect(buttonRow(width: 600).height == side)
         #expect(buttonRow(width: 100).height > side * 1.5, "stacked, not squeezed")
+    }
+
+    private func size(of view: some View, width: CGFloat) -> CGSize {
+        NSHostingView(rootView: view.frame(width: width).fixedSize(horizontal: false, vertical: true)).fittingSize
+    }
+
+    /// Short parts, so that only the layout decides the height.
+    private func summary(width: CGFloat, reward: String = "$540") -> CGFloat {
+        size(
+            of: OrderSummaryRow {
+                Color.red.frame(width: 32, height: 32)
+            } title: {
+                Text(verbatim: "Holz").font(.headline)
+            } amount: {
+                Text(verbatim: "5 Holz").font(.system(.subheadline, design: .monospaced))
+            } reward: {
+                Text(verbatim: reward).font(.system(.headline, design: .monospaced))
+            } favour: {
+                Text(verbatim: "+2 Gunst").font(.caption2)
+            },
+            width: width
+        ).height
+    }
+
+    @Test("the reward stays on one line, however narrow the card")
+    func theRewardNeverBreaks() {
+        #expect(summary(width: 100, reward: "$540000000") == summary(width: 100, reward: "$5"))
+    }
+
+    @Test("the order's parts stack only where they don't fit side by side")
+    func theSummaryStacksOnlyWhereItMust() {
+        #expect(summary(width: 268) == summary(width: 600))
+        #expect(summary(width: 150) > summary(width: 268) * 1.4)
+    }
+
+    private func header(width: CGFloat) -> CGFloat {
+        size(
+            of: OrderHeaderRow {
+                Text(verbatim: "Die Gezeitenfahrer").font(.caption)
+            } deadline: {
+                Text(verbatim: "bis Herbst 1203").font(.caption)
+            },
+            width: width
+        ).height
+    }
+
+    @Test("the deadline goes below the issuer where both don't fit")
+    func theHeaderStacks() {
+        let oneLine = header(width: 600)
+        #expect(header(width: 268) == oneLine)
+        #expect(header(width: 110) > oneLine * 1.8)
+        #expect(header(width: 110) < oneLine * 2.5, "two lines, neither broken")
     }
 
     @Test("the board's sheet covers the game while it is up")
