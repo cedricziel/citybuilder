@@ -32,9 +32,7 @@ extension World {
                 stockpile.quantity(of: good) + amount <= stockpile.capacity - stockpile.totalStored + stockpile.quantity(of: good)
             }
             // Stall: missing inputs.
-            let hasInputs = recipe.inputs.allSatisfy { good, amount in
-                stockpile.quantity(of: good) >= amount
-            }
+            let hasInputs = recipe.isSupplied(by: stockpile)
             // Lumberjack: forest harvested from the world rather than the
             // stockpile, so we accept "no inputs needed" + grass-adjacency
             // proxy by checking adjacent forest tiles.

@@ -333,6 +333,24 @@ func calloutShipyardPrefersAnOrder() throws {
     #expect(town.world.calloutShipyard() == nil)
 }
 
+@Test("an order that waits counts, as it does while the game is paused")
+func waitingOrderCounts() throws {
+    var town = try Town()
+    let first = town.yard
+    let second = try place(.shipyard, at: TileCoordinate(x: 7, y: 5), in: &town.world)
+    town.world.buildings[first]?.awaitsShipOrder = true
+    town.world.buildings[second]?.awaitsShipOrder = true
+    #expect(!town.world.isShipOnOrder(at: first))
+
+    town.world.enqueue(.orderShip(second, true))
+    #expect(town.world.isShipOnOrder(at: second))
+    #expect(town.world.calloutShipyard()?.id == second)
+
+    town.world.enqueue(.orderShip(second, false))
+    #expect(!town.world.isShipOnOrder(at: second))
+    #expect(town.world.calloutShipyard()?.id == first)
+}
+
 // MARK: - Rivals
 
 /// The new key is written only once a launch has set it, and rivals have no
