@@ -87,8 +87,12 @@ extension CityRootView {
                 layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: session.guideCard != nil,
                 showsBanner: shows.banner
             )
-            // The event chip is the column's one control: Left and Right reach it.
-            .tvFocusSection()
+            // The event chip is the column's one control: Left and Right reach it, the section
+            // being as tall as the screen. Under a building's card it ends with the column's
+            // content: the remote cannot reach what a section lies over, such as the market.
+            .frame(maxHeight: inspectedTile == nil ? .infinity : nil, alignment: .top)
+            .hudFocusSection(.leftColumn)
+            .frame(maxHeight: .infinity, alignment: .top)
             .panelAnimation(presenceOf: session.banner)
             rightColumn(layout: layout, worldViewSize: worldViewSize, boardFrame: boardFrame, showsGuide: shows.guide)
         }
@@ -117,7 +121,6 @@ extension CityRootView {
                 sessionBanner.padding(.top, 4)
             }
             PerfOverlayView(session: session)
-            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity)
     }
@@ -297,7 +300,7 @@ extension CityRootView {
                 // reaches the top of the screen leaves no top bar above it for
                 // Up to go to, and one that reaches across takes Up from the
                 // building's card.
-                .buildRailFocusSection()
+                .hudFocusSection(.buildRail)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
             VStack {
@@ -370,18 +373,23 @@ extension CityRootView {
         #endif
     }
 
+    /// The tile whose building the inspector callout shows.
+    var inspectedTile: TileCoordinate? {
+        session.selectedTool == .inspect ? session.selectedTile : nil
+    }
+
     /// The inspector callout for the selected building, while inspecting.
     /// It rises in, and glides when another tile is inspected; its text swaps at once.
     var inspectorCallout: some View {
         ZStack { inspectorCalloutContent }
-            .panelAnimation(value: session.selectedTool == .inspect ? session.selectedTile : nil)
+            .panelAnimation(value: inspectedTile)
     }
 
     @ViewBuilder
     private var inspectorCalloutContent: some View {
-        if session.routeAuthoring == nil, session.selectedTool == .inspect, let tile = session.selectedTile {
+        if session.routeAuthoring == nil, let tile = inspectedTile {
             let inspector = session.inspector
-            if !inspector.bullets.isEmpty {
+            if inspector.title != nil {
                 GeometryReader { proxy in
                     InspectorCalloutView(
                         session: session,
@@ -411,22 +419,25 @@ struct BottomControlsHeightKey: PreferenceKey {
     }
 }
 
-/// The frame of the build rail's focus section.
-struct BuildRailFocusFrameKey: PreferenceKey {
-    static let defaultValue: CGRect = .zero
+/// The HUD's focus sections that a test measures.
+enum HUDFocusSection {
+    case buildRail, leftColumn
+}
 
-    static func reduce(value: inout CGRect, nextValue: () -> CGRect) {
-        if value == .zero {
-            value = nextValue()
-        }
+/// Their frames.
+struct HUDFocusSectionFramesKey: PreferenceKey {
+    static let defaultValue: [HUDFocusSection: CGRect] = [:]
+
+    static func reduce(value: inout [HUDFocusSection: CGRect], nextValue: () -> [HUDFocusSection: CGRect]) {
+        value.merge(nextValue()) { first, _ in first }
     }
 }
 
 extension View {
-    /// The build rail's focus section, measured so a test can keep it under the top bar.
-    func buildRailFocusSection() -> some View {
+    /// A focus section, measured so a test can keep it out of the way of what lies around it.
+    func hudFocusSection(_ section: HUDFocusSection) -> some View {
         tvFocusSection().background(GeometryReader { proxy in
-            Color.clear.preference(key: BuildRailFocusFrameKey.self, value: proxy.frame(in: .global))
+            Color.clear.preference(key: HUDFocusSectionFramesKey.self, value: [section: proxy.frame(in: .global)])
         })
     }
 

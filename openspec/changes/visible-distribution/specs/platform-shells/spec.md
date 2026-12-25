@@ -2,27 +2,27 @@
 
 ### Requirement: Market lines in the inspector
 
-The inspector SHALL show how the market serves a house and how a market hub serves its houses. A house's details and callout SHALL list a line `Stock: ` with each need of its tier as `<good> <units>/<capacity>`, and, when a hub serves it, a line `Market: <hub>, <n> road tiles`. An operational town center or marketplace SHALL list `Serves: <n> houses within <radius> road tiles` and `Porters: <out> of <cap> out`, where the cap is the porters the hub keeps for the houses it serves. These lines SHALL show in the callout as well as the details, and a callout line SHALL wrap at word gaps rather than truncate, so a merchant house's stock of six goods reads in full at phone width.
+The inspector SHALL show how the market serves a house and how a market hub serves its houses. A house's Details SHALL list a line `Stock: ` with each need of its tier as `<good> <units>/<capacity>`, and, when a hub serves it, a line `Market: <hub>, <n> road tiles`. An operational town center or marketplace SHALL list `Supplies <n> houses, up to <radius> road tiles away` and `Porters: <out> of <cap> out` on its callout without Details, where the cap is the porters the hub keeps for the houses it serves. A line SHALL wrap at word gaps rather than truncate, so a merchant house's stock of six goods reads in full at phone width.
 
 #### Scenario: A house names its stock and its market
 
 - **WHEN** the player taps a house of 2 peasants 8 road tiles from the town center, holding 2 food
-- **THEN** its callout lists "Stock: food 2/2" and "Market: town center, 8 road tiles"
+- **THEN** its details list "Stock: food 2/2" and "Market: town center, 8 road tiles"
 
 #### Scenario: A house out of reach names no market
 
 - **WHEN** the player taps a house that no market reaches
-- **THEN** its callout lists no `Market:` line and names the problem "No market in reach: build a marketplace near it"
+- **THEN** its details list no `Market:` line and its callout names the problem "No market in reach: build a marketplace near it"
 
 #### Scenario: A merchant house's stock reads in full on a phone
 
-- **WHEN** the player taps a merchant house on a phone
+- **WHEN** the player opens the details of a merchant house on a phone
 - **THEN** its callout shows the whole stock line, wrapped, with every good of the tier
 
 #### Scenario: A town center names its reach and its porters
 
 - **WHEN** the player taps a town center serving 5 houses with 1 porter out
-- **THEN** its callout lists "Serves: 5 houses within 18 road tiles" and "Porters: 1 of 2 out"
+- **THEN** its callout lists "Supplies 5 houses, up to 18 road tiles away" and "Porters: 1 of 2 out"
 
 ### Requirement: Distant-house market hint
 

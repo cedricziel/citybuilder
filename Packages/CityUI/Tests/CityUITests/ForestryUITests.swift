@@ -41,23 +41,20 @@ private func blockedAnchor(for kind: BuildingKind, in world: World) throws -> Ti
 @Test("scenario: hut key lines show trees in reach")
 func scenarioHutKeyLinesShowTreesInReach() throws {
     let inspector = try inspector(for: .lumberjackHut, inReach: 7)
-    #expect(inspector.keyLines.count >= 3)
-    #expect(inspector.keyLines.first?.hasPrefix("State:") == true)
-    #expect(inspector.keyLines.dropFirst().first?.hasPrefix("Road:") == true)
-    #expect(inspector.keyLines.dropFirst(2).first == "Trees in reach: 7")
+    #expect(inspector.frontLines == ["Trees in reach: 7"])
 }
 
 @Test("scenario: forester key lines show open grass")
 func scenarioForesterKeyLinesShowOpenGrass() throws {
     let inspector = try inspector(for: .forester, inReach: 12)
-    #expect(inspector.keyLines.contains("Open grass in reach: 12"))
-    #expect(!inspector.keyLines.contains { $0.hasPrefix("Trees in reach:") })
+    #expect(inspector.frontLines.contains("Open grass in reach: 12"))
+    #expect(!inspector.frontLines.contains { $0.hasPrefix("Trees in reach:") })
 }
 
 @Test("other buildings show nothing in reach")
 func otherBuildingsShowNothingInReach() throws {
     let inspector = try inspector(for: .farm, inReach: 5)
-    #expect(!inspector.bullets.contains { $0.contains("in reach") })
+    #expect(!(inspector.frontLines + inspector.detailLines).contains { $0.contains("in reach") })
 }
 
 @MainActor

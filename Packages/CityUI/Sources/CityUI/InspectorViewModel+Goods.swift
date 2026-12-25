@@ -52,13 +52,3 @@ public struct RecipeSummary: Equatable, Sendable {
             : GameText.string("inspector.recipe.makesFrom", made, used)
     }
 }
-
-public extension InspectorViewModel {
-    /// The key lines the callout lists as text: the need chips take the
-    /// place of the "Needs:" line.
-    var calloutKeyLines: [String] {
-        guard !needChips.isEmpty else { return keyLines }
-        let needs = Self.marker("inspector.needs")
-        return keyLines.filter { !$0.hasPrefix(needs) }
-    }
-}

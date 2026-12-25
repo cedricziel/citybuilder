@@ -45,8 +45,8 @@ func needChipsReplaceTheNeedsKeyLine() throws {
     population.population = 2
     let inspector = try inspector(for: .house, population: population)
     #expect(!inspector.needChips.isEmpty)
-    #expect(!inspector.calloutKeyLines.contains { $0.hasPrefix("Needs:") })
-    #expect(inspector.calloutKeyLines.first == "Residents: 2/4")
+    #expect(!inspector.frontLines.contains { $0.hasPrefix("Needs:") })
+    #expect(inspector.frontLines.first == "Residents: 2/4")
 }
 
 @Test("scenario: recipe for a bakery")

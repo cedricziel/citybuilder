@@ -1,0 +1,68 @@
+import CityCore
+import CityPersistence
+import Foundation
+func now() -> UInt64 { clock_gettime_nsec_np(CLOCK_UPTIME_RAW) }
+func cpu() -> UInt64 { clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) }
+func ms(_ n: UInt64) -> String { String(format: "%.2f", Double(n) / 1e6) }
+func stat(_ a: [UInt64]) -> String {
+    let s = a.sorted(); return "median \(ms(s[s.count/2])) p95 \(ms(s[s.count*95/100])) p99 \(ms(s[s.count*99/100])) max \(ms(s.last!)) ms n=\(s.count)"
+}
+func footprint() -> Double {
+    var info = task_vm_info_data_t(); var c = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / 4)
+    _ = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(c)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &c) } }
+    return Double(info.phys_footprint) / 1048576
+}
+func site(_ k: BuildingKind, _ w: World, _ c: TileCoordinate, _ r0: Int, _ r1: Int) -> TileCoordinate? {
+    for r in r0..<r1 { for dy in -r...r { for dx in -r...r where max(abs(dx), abs(dy)) == r {
+        let t = TileCoordinate(x: c.x+dx, y: c.y+dy)
+        if case .allowed = w.canPlace(k, at: t) { return t } } } }
+    return nil
+}
+func count(_ w: World) -> String {
+    let p = w.buildings.values.filter { $0.owner == .player }, o = w.buildings.values.filter { $0.owner != .player }
+    return "player \(p.filter{$0.kind != .road}.count)+\(p.filter{$0.kind == .road}.count) roads, others \(o.filter{$0.kind != .road}.count)+\(o.filter{$0.kind == .road}.count) roads, ships \(w.ships.count), islands \(w.islands.count), rivals \(w.rivals.count), pop \(w.populations.count), year/tick \(w.tickCount)"
+}
+/// About `n` player buildings on a street grid round the town center, then `ticks` of play.
+func town(_ layout: WorldLayout, n: Int, ticks: Int) -> World {
+    var w = World.newGame(layout: layout, seed: 0)
+    w.seedUnlimitedTestInventory(); w.seedTestFunds()
+    let cam = w.camera
+    let c = TileCoordinate(x: Int(cam.centerX), y: Int(cam.centerY))
+    for dy in -16...16 { for dx in -16...16 where dx % 5 == 0 || dy % 5 == 0 {
+        let t = TileCoordinate(x: c.x+dx, y: c.y+dy)
+        if case .allowed = w.canPlace(.road, at: t) { w.enqueue(.place(.road, at: t)) } } }
+    _ = w.tick()
+    let want: [(BuildingKind, Int)] = [(.house, 50), (.farm, 8)]
+    var placed = 0
+    func add(_ k: BuildingKind) { if let s = site(k, w, c, 2, 30) { w.enqueue(.place(k, at: s)); _ = w.tick(); placed += 1 } }
+    let trades = BuildingKind.allCases.filter { ![.road, .house, .farm, .townCenter, .ruins].contains($0) }
+    for k in trades { add(k) }
+    for (k, m) in want { for _ in 0..<m { add(k) } }
+    var i = 0
+    while placed < n, i < 300 { add(trades[i % trades.count]); i += 1 }
+    for i in 0..<ticks { if i % 600 == 0 { w.seedTestFunds() }; _ = w.tick() }
+    w.camera = cam
+    return w
+}
+func measure(_ name: String, _ w0: World) throws {
+    print("== \(name): \(count(w0))")
+    var w = w0; var t: [UInt64] = [], s: [UInt64] = [], changed = 0; var g = w.terrainGrid; var issues = 0
+    for _ in 0..<3000 {
+        let a = cpu(); _ = w.tick(); let b = cpu(); let snap = w.snapshot(); let d = cpu()
+        t.append(b-a); s.append(d-b); issues += snap.buildingIssues.count
+        if g != w.terrainGrid { changed += 1; g = w.terrainGrid }
+    }
+    print("tick     \(stat(t))"); print("snapshot \(stat(s))"); print("terrain changed in \(changed) of 3000 ticks")
+    let dir = URL(fileURLWithPath: CommandLine.arguments[1]); let store = SaveStore(baseDirectory: dir.appendingPathComponent(name))
+    let id = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+    var sv: [UInt64] = []; for _ in 0..<12 { let a = now(); _ = try store.save(w0, gameID: id); sv.append(now()-a) }
+    var ld: [UInt64] = []; for _ in 0..<5 { let a = now(); _ = try store.load(gameID: id); ld.append(now()-a) }
+    let size = try Data(contentsOf: store.url(for: id)).count
+    print("save \(stat(sv)); size \(size/1024) KiB; load \(stat(ld))"); print(String(format: "footprint %.0f MB", footprint()))
+}
+for (l, n) in [(WorldLayout.singleIsland, "single"), (.archipelago, "arch")] {
+    var v: [UInt64] = []; for _ in 0..<8 { let a = now(); let w = World.newGame(layout: l, seed: 0); v.append(now()-a); _ = w }
+    print("newGame \(n) \(stat(v))")
+    try measure("\(n)-fresh", World.newGame(layout: l, seed: 0))
+    try measure("\(n)-town", town(l, n: 100, ticks: 12000))
+}

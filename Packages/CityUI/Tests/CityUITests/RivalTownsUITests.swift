@@ -111,7 +111,7 @@ func scenarioRivalInspector() {
     let inspector = InspectorViewModel.make(from: world.snapshot(), tile: tile, buildings: world.buildings)
     #expect(inspector.rival?.name == "Ravenshore")
     #expect(inspector.rival?.colour == .crimson)
-    #expect(inspector.bullets.contains("Tier: Plebeians"))
+    #expect(inspector.tier == "Plebeians")
     let menu = TileMenuViewModel(tile: tile, world: world, money: 10000)
     #expect(!menu.items.contains(.demolish))
 }

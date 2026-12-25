@@ -39,6 +39,7 @@ func inspectorListsTheCultureLuxuryAmongMerchantsNeeds() throws {
     pop.setSatisfied(.food, true)
     pop.setSatisfied(.tea, true)
     let snapshot = withHousePopulations(world.snapshot(), [house: pop], culture: .eastAsian)
-    let lines = InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings).bullets
-    #expect(lines.contains("Needs: food ✓ · planks ✓ · bread ✗ · tools ✗ · cloth ✗ · tea ✓"))
+    let chips = InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings).needChips
+    #expect(chips.map(\.good) == [.food, .planks, .bread, .tools, .cloth, .tea])
+    #expect(chips.map(\.isMet) == [true, true, false, false, false, true])
 }
