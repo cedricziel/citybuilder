@@ -1,13 +1,12 @@
 import CityCore
 import CityRender2D
-import SpriteKit
 import SwiftUI
 
-/// Building sprites for the build rail, drawer and tool strip, read from the
-/// atlas the sprite routes to (`SpriteAtlasRouting`). Art-kit renders scale
-/// smoothly; legacy pixel art keeps the good icons' crisp interpolation.
-/// Falls back to an SF Symbol when the atlas lacks the texture, which is
-/// always the case in package tests.
+/// Building sprites for the build rail, drawer and tool strip, shipped as
+/// images (`SpriteData`): reading them back from the atlas texture can crash
+/// (#652). Art-kit renders scale smoothly; legacy pixel art keeps the good
+/// icons' crisp interpolation. Falls back to an SF Symbol when a sprite has
+/// no image.
 public enum BuildingIconLoader {
     /// Port and shipyard ship one sprite per facing; the rail shows the
     /// south-facing one.
@@ -16,10 +15,6 @@ public enum BuildingIconLoader {
         case .port, .shipyard: "building-\(kind.rawValue)-s"
         default: "building-\(kind.rawValue)"
         }
-    }
-
-    static func atlasName(for kind: BuildingKind) -> String? {
-        SpriteAtlasRouting.atlasName(for: textureName(for: kind))
     }
 
     /// Smooth for linearly filtered kit renders, which nearest scaling turns jaggy; crisp for pixel art.
@@ -57,11 +52,8 @@ public enum BuildingIconLoader {
 
     @MainActor
     private static func loadImage(named name: String, interpolation: Image.Interpolation, fallback: String) -> Image {
-        guard let atlasName = SpriteAtlasRouting.atlasName(for: name) else { return Image(systemName: fallback) }
-        let atlas = SKTextureAtlas(named: atlasName)
-        let names = Set(atlas.textureNames)
-        guard names.contains(name) || names.contains(name + ".png") else { return Image(systemName: fallback) }
-        return Image(decorative: croppedToBuilding(readBack(atlas.textureNamed(name))), scale: 1).interpolation(interpolation)
+        guard let art = SpriteData.icon(name) else { return Image(systemName: fallback) }
+        return Image(decorative: croppedToBuilding(art), scale: 1).interpolation(interpolation)
     }
 
     /// The lowest alpha of a building pixel. The baked shadow is translucent (the rig's shadow colour

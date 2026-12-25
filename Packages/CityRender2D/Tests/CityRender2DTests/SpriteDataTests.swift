@@ -1,3 +1,4 @@
+import CityCore
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -5,8 +6,8 @@ import SpriteKit
 import Testing
 @testable import CityRender2D
 
-// #652: the roof lines and ground tiles ship as data, so no texture is read back. These keep the data
-// equal to the atlas sprites. `make sprite-data` rewrites it.
+// #652: the roof lines, ground tiles and HUD icons ship as data, so no texture is read back. These keep the
+// data equal to the atlas sprites. `make sprite-data` rewrites it.
 
 private let package = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -101,6 +102,32 @@ func groundTilesMatchTheSprites() throws {
     }
     let kept = try ["1x", "2x"].flatMap { try FileManager.default.contentsOfDirectory(atPath: tiles.appendingPathComponent($0).path) }
     #expect(kept.count == wanted.count, "run `make sprite-data`: a bundled tile is no longer in the atlas")
+}
+
+@Test("the bundled HUD icons are copies of the @2x atlas sprites")
+func iconArtMatchesTheSprites() throws {
+    // Port and shipyard have one sprite per facing; the HUD shows the south-facing one.
+    let buildings = BuildingKind.allCases.map { "building-\($0.rawValue)" + ($0 == .port || $0 == .shipyard ? "-s" : "") }
+    let wanted = buildings + Good.allCases.map { "good-\($0.rawValue)" } + ["ship-e-0"]
+    let icons = shipped.appendingPathComponent("IconArt")
+    if rewrites {
+        try? FileManager.default.removeItem(at: icons)
+        try FileManager.default.createDirectory(at: icons, withIntermediateDirectories: true)
+        for name in wanted {
+            try FileManager.default.copyItem(
+                at: atlas.appendingPathComponent("\(name)@2x.png"), to: icons.appendingPathComponent("\(name).png")
+            )
+        }
+        return
+    }
+    for name in wanted {
+        let copy = icons.appendingPathComponent("\(name).png")
+        let sprite = try Data(contentsOf: atlas.appendingPathComponent("\(name)@2x.png"))
+        #expect((try? Data(contentsOf: copy)) == sprite, "run `make sprite-data`: \(name)")
+        #expect(SpriteData.icon(name) != nil, "\(name) is not in the bundle")
+    }
+    let kept = try FileManager.default.contentsOfDirectory(atPath: icons.path)
+    #expect(kept.count == wanted.count, "run `make sprite-data`: a bundled icon is no longer used")
 }
 
 @MainActor

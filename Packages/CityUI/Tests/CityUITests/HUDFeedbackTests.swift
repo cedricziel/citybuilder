@@ -1,12 +1,6 @@
 import Foundation
-import SpriteKit
 import Testing
 @testable import CityCore
-#if canImport(UIKit)
-import UIKit
-#else
-import AppKit
-#endif
 @testable import CityUI
 
 // Scenarios from openspec/changes/fix-playable-foundation/specs/platform-shells.
@@ -83,33 +77,10 @@ func tappingAnUnaffordableBuildingShowsFeedback() {
 
 // MARK: - Atlas-backed good icons
 
-/// A 4×4 opaque image in the platform type SKTextureAtlas(dictionary:)
-/// accepts.
-private func tinyImage() throws -> Any {
-    let context = try #require(CGContext(
-        data: nil, width: 4, height: 4, bitsPerComponent: 8, bytesPerRow: 16,
-        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-    ))
-    context.setFillColor(red: 0.4, green: 0.3, blue: 0.2, alpha: 1)
-    context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
-    let cgImage = try #require(context.makeImage())
-    #if canImport(UIKit)
-    return UIImage(cgImage: cgImage)
-    #else
-    return NSImage(cgImage: cgImage, size: NSSize(width: 4, height: 4))
-    #endif
-}
-
-@Test("scenario: bundled good icon resolves from the compiled atlas")
-func scenarioBundledGoodIconResolvesFromTheCompiledAtlas() throws {
-    let atlas = try SKTextureAtlas(dictionary: ["good-wood": tinyImage()])
-    #expect(GoodIconLoader.origin(for: .wood, atlas: atlas) == .atlas(name: GoodIconLoader.atlasName))
-}
-
-@Test("scenario: missing good icon falls back to the symbol")
-func scenarioMissingGoodIconFallsBackToTheSymbol() {
-    let atlas = SKTextureAtlas(dictionary: [String: Any]())
-    #expect(GoodIconLoader.origin(for: .food, atlas: atlas) == .fallback)
+@Test("scenario: every good has its shipped icon")
+func scenarioEveryGoodHasItsShippedIcon() {
+    let missing = Good.allCases.filter { GoodIconLoader.art(for: $0) == nil }
+    #expect(missing.isEmpty, "\(missing)")
 }
 
 // MARK: - Compact labels
@@ -126,13 +97,6 @@ func scenarioCompactLayoutLimitsLabelsToOneLine() {
     #expect(labels.statValueLineLimit == 1)
     #expect(labels.statCaptionLineLimit == 1)
     #expect(labels.paletteLabelLineLimit == 1)
-}
-
-@Test("compiled atlas texture names carry the png extension")
-func compiledAtlasNamesWithExtensionResolve() throws {
-    // Xcode's compiled Kit.atlasc lists `good-planks.png`, not `good-planks`.
-    let atlas = try SKTextureAtlas(dictionary: ["good-planks.png": tinyImage()])
-    #expect(GoodIconLoader.origin(for: .planks, atlas: atlas) == .atlas(name: GoodIconLoader.atlasName))
 }
 
 @Test("scenario: palette omits the town center")
