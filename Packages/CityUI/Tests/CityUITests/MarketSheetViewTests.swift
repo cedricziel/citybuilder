@@ -93,6 +93,23 @@ func largestTextStacksBuyAndSell() throws {
 }
 
 @MainActor
+@Test("The amounts stay on one line at the largest text, in German")
+func theAmountsStayOnOneLine() throws {
+    try Language.$scoped.withValue(.de) {
+        let (session, _) = try beerWishSession()
+        session.openMarket()
+        // Callout at accessibility5 on a phone; the Mac ignores Dynamic Type.
+        var metrics = MarketMetrics.regular
+        metrics.amount = .system(size: 51, weight: .semibold)
+        let sheet = MarketSheet(session: session).environment(\.marketMetrics, metrics).dynamicTypeSize(.accessibility5)
+        let frames = TargetHost(sheet, size: CGSize(width: 350, height: 700)).frames()
+        let one = try #require(frames[.amount(.one)])
+        let max = try #require(frames[.amount(.max)])
+        #expect(abs(max.height - one.height) < 1, "\(max.size) beside \(one.size)")
+    }
+}
+
+@MainActor
 @Test("scenario: What is left this season")
 func anOpenGoodSaysWhatIsLeft() throws {
     let (session, _) = try marketSession()

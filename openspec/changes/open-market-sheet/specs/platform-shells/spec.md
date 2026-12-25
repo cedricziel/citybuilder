@@ -336,7 +336,7 @@ The market SHALL close with Done, and before anything that stops the game shows:
 - **THEN** the market closes and the card with its Resume button is visible
 
 ### Requirement: The market panel on iPad and Mac
-On iPad and Mac the market SHALL replace the town center's card with a panel 350 points wide that stays inside the area the bars leave free and scrolls when it is taller. Done and Esc SHALL return to the card. A tap on the map SHALL close the market and then select as any map tap does. Arming a build tool or starting a route SHALL close it, as both hide the card. The panel's top edge MUST NOT move while it is open. An iPad window too narrow for the panel uses the iPhone layout, and so its sheet.
+On iPad and Mac the market SHALL replace the town center's card with a panel 350 points wide that stays inside the area the bars leave free and scrolls when it is taller. Done and Esc SHALL return to the card. A tap on the map SHALL close the market and then select as any map tap does. Arming a build tool or starting a route SHALL close it, as both hide the card. At accessibility text sizes the panel SHALL open at the top of the free area. The panel's top edge MUST NOT move while it is open. An iPad window too narrow for the panel uses the iPhone layout, and so its sheet.
 
 #### Scenario: Esc steps back once
 - **WHEN** the market is open on the Mac and the player presses Esc twice

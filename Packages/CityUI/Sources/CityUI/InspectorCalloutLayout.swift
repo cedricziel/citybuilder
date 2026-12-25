@@ -110,17 +110,19 @@ public enum InspectorCalloutLayout {
     static let marketPanelMinHeight: CGFloat = 360
 
     /// Where the market's panel opens in place of the `card`: at its top, or higher where less than
-    /// the least height would be left below it.
+    /// the least height would be left below it. A `tall` one, for the largest text, takes the free
+    /// area's whole height.
     /// Left of its building it keeps the card's right edge, so that it grows away from it. On Apple TV
     /// it stands at the top right, wherever the card was.
     static func marketPanelOrigin(
-        card: CGRect, side: Side, width: CGFloat, area: CGRect, idiom: HUDIdiom = .pad
+        card: CGRect, side: Side, width: CGFloat, area: CGRect, idiom: HUDIdiom = .pad, tall: Bool = false
     ) -> CGPoint {
         if idiom == .tv { return CGPoint(x: max(area.minX, area.maxX - width), y: area.minY) }
         let x = side == .leading ? card.maxX - width : card.minX
         return CGPoint(
             x: clamp(x, length: width, from: area.minX, to: area.maxX),
-            y: clamp(card.minY, length: min(marketPanelMinHeight, area.height), from: area.minY, to: area.maxY)
+            y: tall ? area.minY
+                : clamp(card.minY, length: min(marketPanelMinHeight, area.height), from: area.minY, to: area.maxY)
         )
     }
 

@@ -9,23 +9,27 @@ import Testing
 
 /// The selection's card, or the panel in its place, hosted in a window of `size`.
 @MainActor
-private func cardHost(_ session: GameSession, idiom: HUDIdiom, size: CGSize) -> TargetHost {
+private func cardHost(
+    _ session: GameSession, idiom: HUDIdiom, size: CGSize, typeSize: DynamicTypeSize = .large
+) -> TargetHost {
     let layout = HUDLayout.make(size: size, idiom: idiom)
     session.adopt(layout)
     let card = InspectorCalloutView(
         session: session, viewModel: session.inspector, tile: session.selectedTile ?? TileCoordinate(x: 0, y: 0),
         layout: layout, showsMinimap: false, isExpanded: .constant(false)
     ) { EmptyView() }
-    return TargetHost(card, size: size)
+    return TargetHost(card.dynamicTypeSize(typeSize), size: size)
 }
 
 private let padSize = CGSize(width: 820, height: 1180)
 
 /// An iPad with the town center's card settled, then its market open.
 @MainActor
-private func openedPanel(idiom: HUDIdiom = .pad, size: CGSize = padSize) throws -> (GameSession, TargetHost) {
+private func openedPanel(
+    idiom: HUDIdiom = .pad, size: CGSize = padSize, typeSize: DynamicTypeSize = .large
+) throws -> (GameSession, TargetHost) {
     let (session, _) = try marketSession()
-    let host = cardHost(session, idiom: idiom, size: size)
+    let host = cardHost(session, idiom: idiom, size: size, typeSize: typeSize)
     _ = host.frames()
     #expect(abs(host.record.card.width - InspectorCalloutLayout.width(for: idiom)) < 1, "the card first")
     session.openMarket()
@@ -49,6 +53,14 @@ func thePanelTakesTheCardsPlace(idiom: HUDIdiom, size: CGSize) throws {
     session.closeMarket()
     _ = host.frames()
     #expect(abs(host.record.card.width - InspectorCalloutLayout.width) < 1, "back to the card")
+}
+
+@MainActor
+@Test("At the largest text the open panel starts higher than at the normal size")
+func theLargestTextPanelStartsHigher() throws {
+    let (_, regular) = try openedPanel()
+    let (_, large) = try openedPanel(typeSize: .accessibility5)
+    #expect(large.record.card.minY < regular.record.card.minY, "\(large.record.card) \(regular.record.card)")
 }
 
 @MainActor
@@ -123,6 +135,15 @@ func thePanelsOrigin() {
     #expect(origin(cardY: 900) == CGPoint(x: 100, y: area.maxY - InspectorCalloutLayout.marketPanelMinHeight))
     let short = CGRect(x: 16, y: 80, width: 788, height: 300)
     #expect(origin(cardY: 200, in: short) == CGPoint(x: 100, y: 80))
+}
+
+@MainActor
+@Test("At accessibility text sizes the panel takes the free area's whole height")
+func theLargestTextGetsTheWholeHeight() {
+    let origin = InspectorCalloutLayout.marketPanelOrigin(
+        card: CGRect(x: 100, y: 600, width: 220, height: 200), side: .trailing, width: 350, area: area, tall: true
+    )
+    #expect(origin == CGPoint(x: 100, y: area.minY))
 }
 
 @Test("A panel left of its building keeps the card's right edge, and stays in the free area")

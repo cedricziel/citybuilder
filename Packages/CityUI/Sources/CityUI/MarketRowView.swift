@@ -153,8 +153,12 @@ struct MarketRowView: View {
                 } label: {
                     Text(amount == .max ? GameText.string("market.amount.max") : String(amount.most))
                         .font(metrics.amount)
+                        // At the largest text "Max." takes its width from the others rather than break.
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 4)
                         .foregroundStyle(isChosen ? Parchment.raised : Parchment.ink)
-                        .frame(maxWidth: .infinity, minHeight: metrics.amountHeight)
+                        .frame(maxWidth: .infinity, minHeight: metrics.amountHeight, maxHeight: .infinity)
                         .background(isChosen ? Parchment.ink : .clear, in: shape)
                         .contentShape(shape)
                 }
@@ -163,6 +167,7 @@ struct MarketRowView: View {
                 .marketTarget(.amount(amount))
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(2)
         .background(Parchment.edge.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .contain)

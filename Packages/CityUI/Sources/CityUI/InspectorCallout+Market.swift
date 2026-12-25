@@ -33,7 +33,7 @@ extension InspectorCalloutView {
             session: session,
             opening: InspectorCalloutLayout.marketPanelOrigin(
                 card: CGRect(origin: placed.origin, size: size), side: placed.side, width: width, area: open,
-                idiom: layout.idiom
+                idiom: layout.idiom, tall: typeSize.isAccessibilitySize
             ),
             canvas: proxy.size, bottom: bounds.maxY, width: min(width, open.width)
         )

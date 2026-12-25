@@ -4,7 +4,9 @@ import SwiftUI
 /// the board `tv-market` (open-market-sheet, design D9).
 struct MarketMetrics {
     let title, money, done, wish, columnHead, name, detail, price, chevron: Font
-    let amount, trade, tradeDetail, left, otherGoods, deliveryName, deliveryDetail: Font
+    /// Settable, so that a test on the Mac, whose text does not scale, can stand in the largest size.
+    var amount: Font
+    let trade, tradeDetail, left, otherGoods, deliveryName, deliveryDetail: Font
     let deliveryInset, deliveryPadding, deliveryHeight, knobScale: CGFloat
     let priceWidth, chevronSide, chevronGap, icon, iconGap: CGFloat
     let rowHeight, rowInset, rowPadding, amountHeight, tradeHeight, tradeRadius: CGFloat

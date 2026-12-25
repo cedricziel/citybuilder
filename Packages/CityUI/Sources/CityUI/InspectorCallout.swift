@@ -24,6 +24,7 @@ struct InspectorCalloutView<Actions: View>: View {
     @State private var hold: CalloutHold?
     @Environment(\.calloutTouchMinimum) private var touchMinimum
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) var typeSize
 
     var body: some View {
         // The safe area is read before it is ignored: inside, the insets
