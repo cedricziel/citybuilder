@@ -48,24 +48,34 @@ func scenarioAShortDeliverySaysWhy() throws {
     #expect(short.detail == "2 of 7 came: treasury stays above $500")
 }
 
-private let states: [(DeliveryReport, String, String)] = [
-    (report(7), "7 beer came this season", "7 Bier kamen in dieser Jahreszeit"),
-    (report(1, of: 1), "1 beer came this season", "1 Bier kam in dieser Jahreszeit"),
-    (report(2, .treasury), "2 of 7 came: treasury stays above $500", "2 von 7: Kasse bleibt über $500"),
-    (report(0, .treasury), "None came: treasury stays above $500", "Keine: Kasse bleibt über $500"),
-    (report(2, .storesHadEnough), "2 of 7 came: the stores had enough", "2 von 7: Die Lager hatten genug"),
-    (report(0, .storesHadEnough), "None came: the stores had enough", "Keine: Die Lager hatten genug"),
-    (report(2, .marketHadNoMore), "2 of 7 came: the market had no more", "2 von 7: Der Markt hatte nichts mehr"),
-    (report(0, .marketHadNoMore), "None came: the market had no more", "Keine: Der Markt hatte nichts mehr")
+private struct Line: Sendable {
+    let last: DeliveryReport
+    let english: String
+    let german: String
+
+    init(_ last: DeliveryReport, _ english: String, _ german: String) {
+        (self.last, self.english, self.german) = (last, english, german)
+    }
+}
+
+private let lines: [Line] = [
+    Line(report(7), "7 beer came this season", "7 Bier kamen in dieser Jahreszeit"),
+    Line(report(1, of: 1), "1 beer came this season", "1 Bier kam in dieser Jahreszeit"),
+    Line(report(2, .treasury), "2 of 7 came: treasury stays above $500", "2 von 7: Kasse bleibt über $500"),
+    Line(report(0, .treasury), "None came: treasury stays above $500", "Keine: Kasse bleibt über $500"),
+    Line(report(2, .storesHadEnough), "2 of 7 came: the stores had enough", "2 von 7: Die Lager hatten genug"),
+    Line(report(0, .storesHadEnough), "None came: the stores had enough", "Keine: Die Lager hatten genug"),
+    Line(report(2, .marketHadNoMore), "2 of 7 came: the market had no more", "2 von 7: Der Markt hatte nichts mehr"),
+    Line(report(0, .marketHadNoMore), "None came: the market had no more", "Keine: Der Markt hatte nichts mehr")
 ]
 
 @MainActor
-@Test("the line says what came and why not more", arguments: states)
-private func theLineSaysWhatCame(last: DeliveryReport, english: String, german: String) throws {
-    let session = try deliverySession(age: .renaissance, last: last)
-    #expect(try delivery(in: session).detail == english)
+@Test("the line says what came and why not more", arguments: lines)
+private func theLineSaysWhatCame(line: Line) throws {
+    let session = try deliverySession(age: .renaissance, last: line.last)
+    #expect(try delivery(in: session).detail == line.english)
     let inGerman = try Language.$scoped.withValue(.de) { try delivery(in: session) }
-    #expect(inGerman.detail == german)
+    #expect(inGerman.detail == line.german)
 }
 
 @MainActor
