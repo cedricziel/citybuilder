@@ -10,14 +10,15 @@ func scenarioInspectorReportsRoadAccess() {
     world.enqueue(.place(.house, at: anchor))
     world.tick()
     let snapshot = world.snapshot()
-    let lines = InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings).bullets
-    #expect(lines.contains("Road: none"))
+    let card = InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings)
+    #expect(card.problem == "No road: connect it to a road")
 
     world.enqueue(.place(.road, at: TileCoordinate(x: 1, y: 2)))
     world.tick()
     let connected = world.snapshot()
-    #expect(InspectorViewModel.make(from: connected, tile: anchor, buildings: connected.buildings).bullets
-        .contains("Road: connected"))
+    let after = InspectorViewModel.make(from: connected, tile: anchor, buildings: connected.buildings)
+    #expect(after.problem != "No road: connect it to a road")
+    #expect(!(after.frontLines + after.detailLines).contains { $0.hasPrefix("Road:") })
 }
 
 @Test("inspector shows a house's tier, residents and needs")
@@ -35,8 +36,9 @@ func inspectorShowsHouseTierAndNeeds() throws {
     pop.setSatisfied(.food, true)
     pop.setSatisfied(.planks, false)
     let snapshot = withHousePopulations(world.snapshot(), [house: pop])
-    let lines = InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings).bullets
-    #expect(lines.contains("Tier: Citizens"))
-    #expect(lines.contains("Residents: 3/6"))
-    #expect(lines.contains("Needs: food ✓ · planks ✗"))
+    let card = InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings)
+    #expect(card.tier == "Citizens")
+    #expect(card.frontLines.contains("Residents: 3/6"))
+    #expect(card.needChips.map(\.isMet) == [true, false])
+    #expect(!(card.frontLines + card.detailLines).contains { $0.hasPrefix("Tier:") || $0.hasPrefix("Needs:") })
 }

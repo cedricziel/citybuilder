@@ -36,7 +36,7 @@ func scenarioCommissionButton() throws {
     session.step()
     let running = try #require(session.inspector.commission)
     #expect(!running.isEnabled)
-    #expect(session.inspector.bullets.contains("Commission ends in 2:00"))
+    #expect(session.inspector.frontLines.contains("Commission ends in 2:00"))
 }
 
 @MainActor
@@ -63,8 +63,8 @@ func scenarioSmokyHouseNote() {
     world.buildings[engine]?.fuelled = true
     let session = GameSession(world: world)
     session.selectedTile = TileCoordinate(x: 4, y: 4)
-    #expect(session.inspector.bullets.contains("Smoky: −2 residents"))
-    #expect(session.inspector.bullets.contains("Residents: 8/6"))
+    #expect(session.inspector.detailLines.contains("Smoky: −2 residents"))
+    #expect(session.inspector.frontLines.contains("Residents: 8/6"))
 }
 
 @MainActor
@@ -80,7 +80,7 @@ func signatureInspectorLines() {
     let session = GameSession(world: world)
     func lines(at tile: TileCoordinate) -> [String] {
         session.selectedTile = tile
-        return session.inspector.bullets
+        return session.inspector.frontLines
     }
     #expect(lines(at: TileCoordinate(x: 2, y: 2)).contains("Stage 12 of 25"))
     #expect(lines(at: TileCoordinate(x: 2, y: 10)).contains("Speeds up 1 workshop"))
@@ -88,7 +88,7 @@ func signatureInspectorLines() {
     #expect(lines(at: TileCoordinate(x: 20, y: 20)).contains("Out of charcoal"))
     session.world.buildings[engine]?.fuelled = true
     session.world.buildings[monument]?.projectStages = 25
-    #expect(lines(at: TileCoordinate(x: 20, y: 2)).contains("Fuelled"))
+    #expect(!lines(at: TileCoordinate(x: 20, y: 2)).contains("Fuelled"))
     #expect(lines(at: TileCoordinate(x: 20, y: 2)).contains("Speeds up 0 workshops · smokes 0 houses"))
     #expect(lines(at: TileCoordinate(x: 2, y: 2)).contains("Complete: taxes +10%"))
 }

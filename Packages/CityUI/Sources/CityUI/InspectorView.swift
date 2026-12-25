@@ -2,10 +2,15 @@ import CityCore
 import SwiftUI
 
 /// Headless-testable inspector model. Given a world snapshot and a
-/// selected EntityID (or tile), returns the human-readable bullets the
-/// SwiftUI inspector renders.
+/// selected EntityID (or tile), returns what the card shows. Spec:
+/// `platform-shells` / A card shows what the player can use.
 public struct InspectorViewModel: Sendable {
-    public let bullets: [String]
+    /// The lines every card shows.
+    public let frontLines: [String]
+    /// The lines under a house's Details.
+    public let detailLines: [String]
+    /// The share of a building site's work that is done, nil once it stands.
+    public let buildProgress: Double?
     /// The building's name, such as "House"; nil for an empty tile.
     public let title: String?
     /// A house's tier name, nil for other buildings.
@@ -31,13 +36,15 @@ public struct InspectorViewModel: Sendable {
     /// What a producer takes in and makes per cycle, nil for other buildings.
     public let recipe: RecipeSummary?
 
-    /// Whether Details list a control of the building's own.
-    var hasListButtons: Bool {
-        commission != nil || exportPicker != nil || routeStartPort != nil
+    /// Whether the card lists a control of the building's own without Details.
+    var hasControls: Bool {
+        commission != nil || exportPicker != nil
     }
 
     public init(
-        bullets: [String],
+        frontLines: [String] = [],
+        detailLines: [String] = [],
+        buildProgress: Double? = nil,
         title: String? = nil,
         tier: String? = nil,
         residentsFill: Double? = nil,
@@ -51,7 +58,9 @@ public struct InspectorViewModel: Sendable {
         needChips: [NeedChip] = [],
         recipe: RecipeSummary? = nil
     ) {
-        self.bullets = bullets
+        self.frontLines = frontLines
+        self.detailLines = detailLines
+        self.buildProgress = buildProgress
         self.title = title
         self.tier = tier
         self.residentsFill = residentsFill
@@ -76,49 +85,41 @@ public struct InspectorViewModel: Sendable {
     ) -> InspectorViewModel {
         guard let entityID = snapshot.occupiedTiles[tile],
               let building = buildings[entityID]
-        else { return InspectorViewModel(bullets: []) }
+        else { return InspectorViewModel() }
 
-        let spec = BuildingCatalog.spec(for: building.kind)
-        let buildProgress = if building.state == .operational {
-            GameText.string("inspector.ready")
-        } else {
-            GameText.string("inspector.buildTicks", building.ticksSincePlacement, spec.buildDurationTicks)
-        }
         let rival = building.owner.rivalID.flatMap(snapshot.rival)
         let culture = snapshot.culture(for: building.owner)
         let issue = snapshot.buildingIssues[entityID]
         var houseLines: [String] = []
+        var houseDetails: [String] = []
         var tier: String?
         var residentsFill: Double?
         var needChips: [NeedChip] = []
         if let pop = snapshot.housePopulations[entityID] {
-            let capacity = (snapshot.houseModifiers[entityID] ?? .none).capacity(of: pop.tier)
+            let modifiers = snapshot.houseModifiers[entityID]
+            let capacity = (modifiers ?? .none).capacity(of: pop.tier)
             tier = pop.tier.displayName(in: culture)
             residentsFill = capacity > 0 ? min(1, Double(pop.population) / Double(capacity)) : 0
             needChips = NeedChip.chips(for: pop, in: culture)
-            let needs = pop.tier.needs(in: culture).map { "\(Self.goodName($0)) \(pop.isSatisfied($0) ? "✓" : "✗")" }
-            let modifiers = snapshot.houseModifiers[entityID]
-            houseLines = [
-                GameText.string("inspector.tier", pop.tier.displayName(in: culture)),
-                GameText.string("inspector.residents", pop.population, (modifiers ?? .none).capacity(of: pop.tier)),
-                GameText.string("inspector.needs", needs.joined(separator: " · "))
-            ] + Self.nextTierLine(after: pop.tier, in: culture) + houseNotes(modifiers)
+            houseLines = [GameText.string("inspector.residents", pop.population, capacity)]
+                + Self.nextTierLine(after: pop.tier, in: culture)
+            houseDetails = houseNotes(modifiers)
                 + houseMarketLines(house: entityID, population: pop, culture: culture, in: snapshot)
-                + residentLines(house: entityID, population: pop, culture: culture) + shortageLine(issue)
+                + residentLines(house: entityID, population: pop, culture: culture)
+                + leavingLine(issue, tick: snapshot.tickCount)
         }
+        // The map marks every building without a road, so the card says why.
         let problem = issue.map(problemText)
-        let basics = basicLines(
-            for: building, buildProgress: buildProgress, hasRoad: !snapshot.roadDisconnectedBuildings.contains(entityID)
-        )
+            ?? (snapshot.roadDisconnectedBuildings.contains(entityID) ? GameText.string("problem.noRoad") : nil)
         let reach = inReachLine(for: building.kind, count: snapshot.catchments[entityID]) + hubLines(for: building, in: snapshot)
         let signature = signatureLines(for: building, in: snapshot)
-        let problemLines = problem.map { [GameText.string("inspector.problem", $0)] } ?? []
-        let fire = fireLines(for: building, in: snapshot) + seasonalEventLines(for: building, in: snapshot)
+        let events = fireLines(for: building, in: snapshot) + seasonalEventLines(for: building, in: snapshot)
             + fireWatchLines(for: building, covering: fireWatchCover(building), in: snapshot)
             + physicianLines(for: building, in: snapshot)
-        let bullets: [String] = fire + basics + reach + signature + houseLines + problemLines
         return InspectorViewModel(
-            bullets: bullets,
+            frontLines: houseLines + reach + signature + events,
+            detailLines: houseDetails,
+            buildProgress: buildProgress(of: building),
             title: title(of: building),
             tier: tier,
             residentsFill: residentsFill,
@@ -135,17 +136,10 @@ public struct InspectorViewModel: Sendable {
         )
     }
 
-    /// Kind, anchor, footprint, state, build progress and road: the Details lines every building has.
-    static func basicLines(for building: Building, buildProgress: String, hasRoad: Bool) -> [String] {
-        let road = hasRoad ? GameText.string("inspector.road.connected") : GameText.string("inspector.road.none")
-        return [
-            GameText.string("inspector.kind", building.kind.displayName),
-            GameText.string("inspector.anchor", "\(building.anchor.x)", "\(building.anchor.y)"),
-            GameText.string("inspector.footprint", building.footprint.width, building.footprint.height),
-            GameText.string("inspector.state", stateName(of: building)),
-            GameText.string("inspector.build", buildProgress),
-            GameText.string("inspector.road", road)
-        ]
+    private static func buildProgress(of building: Building) -> Double? {
+        guard building.state == .planned || building.state == .constructing else { return nil }
+        let ticks = max(1, BuildingCatalog.spec(for: building.kind).buildDurationTicks)
+        return min(1, Double(building.ticksSincePlacement) / Double(ticks))
     }
 
     /// Spec: `platform-shells` / Inspector names what stops a building.
@@ -169,11 +163,23 @@ public struct InspectorViewModel: Sendable {
         }
     }
 
-    /// How long a house has been short of a need out of the intervals it may wait. Spec:
+    /// The time until a house short of a need loses residents, until it starts to. Spec:
     /// `platform-shells` / The inspector warns of a house about to decline.
-    static func shortageLine(_ issue: BuildingIssue?) -> [String] {
-        guard case let .runningShort(good, intervals, grace)? = issue else { return [] }
-        return [GameText.string("inspector.shortage", GameText.inSentence(good.dativeName), min(intervals, grace), grace)]
+    static func leavingLine(_ issue: BuildingIssue?, tick: UInt64) -> [String] {
+        guard case let .runningShort(_, intervals, grace)? = issue, intervals < grace else { return [] }
+        let interval = HousePopulation.consumptionIntervalTicks
+        let left = UInt64(grace - intervals) * interval - tick % interval
+        return [GameText.string("inspector.leavesIn", clock(ticks: UInt32(left)))]
+    }
+
+    /// What a building site's progress bar reads to VoiceOver.
+    var buildProgressLabel: String? {
+        buildProgress.map { GameText.string("a11y.beingBuilt", Int(($0 * 100).rounded())) }
+    }
+
+    /// Details holds a house's lines, a port's market and route, and, until it has a sheet, the town market.
+    func showsDetails(with townMarket: TownMarketSection?) -> Bool {
+        !detailLines.isEmpty || routeStartPort != nil || townMarket != nil
     }
 }
 
@@ -186,15 +192,15 @@ public struct InspectorView: View {
     let onMarketTrade: (TradeDirection, Good, Int) -> Void
     let stacksDelivery: Bool
     let onDelivery: (Bool) -> Void
-    /// The lines to list; nil lists every bullet.
-    let lines: [String]?
+    /// Controls always show; the detail lines, markets and route only with Details.
+    let showsDetails: Bool
     let isFramed: Bool
     /// A player town center's market, shown with the details.
     let townMarket: TownMarketSection?
 
     public init(
         viewModel: InspectorViewModel,
-        lines: [String]? = nil,
+        showsDetails: Bool = true,
         isFramed: Bool = true,
         townMarket: TownMarketSection? = nil,
         onCommission: @escaping () -> Void = {},
@@ -205,7 +211,7 @@ public struct InspectorView: View {
         onDelivery: @escaping (Bool) -> Void = { _ in }
     ) {
         self.viewModel = viewModel
-        self.lines = lines
+        self.showsDetails = showsDetails
         self.isFramed = isFramed
         self.townMarket = townMarket
         self.onCommission = onCommission
@@ -217,7 +223,7 @@ public struct InspectorView: View {
     }
 
     public var body: some View {
-        if viewModel.bullets.isEmpty {
+        if viewModel.title == nil {
             EmptyView()
         } else {
             VStack(alignment: .leading, spacing: 4) {
@@ -228,28 +234,10 @@ public struct InspectorView: View {
                         Circle().fill(Color(hex: rival.colour.hex)).frame(width: 10, height: 10)
                     }
                 }
-                ForEach(lines ?? viewModel.bullets, id: \.self) { line in
-                    Text(line).font(.caption.monospaced())
-                }
                 if let commission = viewModel.commission {
                     Button(commission.title, action: onCommission)
                         .font(.caption)
                         .disabled(!commission.isEnabled)
-                }
-                if let market = viewModel.market {
-                    marketSection(market)
-                }
-                if let townMarket {
-                    TownMarketView(
-                        market: townMarket, stacksDelivery: stacksDelivery, onDelivery: onDelivery, onTrade: onMarketTrade
-                    )
-                }
-                if let port = viewModel.routeStartPort {
-                    Button(GameText.string("inspector.routeFromHere"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
-                        onStartRoute(port)
-                    }
-                    .font(.caption)
-                    .buttonStyle(.bordered)
                 }
                 if let picker = viewModel.exportPicker {
                     Picker(GameText.string("inspector.export"), selection: Binding(get: { picker.selected }, set: { onPickExport($0) })) {
@@ -261,6 +249,9 @@ public struct InspectorView: View {
                     // A menu, not a button to fade: it keeps the system's style.
                     .buttonStyle(.automatic)
                 }
+                if showsDetails {
+                    details
+                }
             }
             .padding(isFramed ? 12 : 0)
             .background(
@@ -270,58 +261,26 @@ public struct InspectorView: View {
         }
     }
 
-    private func marketSection(_ market: RivalMarketSection) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(l10n: "market.title").font(.caption.bold())
-            Text(l10n: "market.sells").font(.caption2.bold())
-            ForEach(market.sells, id: \.self) { Text($0).font(.caption.monospaced()) }
-            Text(l10n: "market.buys").font(.caption2.bold())
-            ForEach(market.buys, id: \.self) { Text($0).font(.caption.monospaced()) }
+    @ViewBuilder
+    private var details: some View {
+        ForEach(viewModel.detailLines, id: \.self) { InspectorKeyLine(line: $0) }
+        if let market = viewModel.market {
+            RivalMarketView(market: market)
+        }
+        if let townMarket {
+            TownMarketView(market: townMarket, stacksDelivery: stacksDelivery, onDelivery: onDelivery, onTrade: onMarketTrade)
+        }
+        if let port = viewModel.routeStartPort {
+            Button(GameText.string("inspector.routeFromHere"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
+                onStartRoute(port)
+            }
+            .font(.caption)
+            .buttonStyle(.bordered)
         }
     }
 }
 
 extension InspectorViewModel {
-    /// The lines the callout shows before Details: residents, needs and
-    /// market for a house, otherwise state, road and a hub's reach. Spec:
-    /// `platform-shells` / Inspector callout.
-    public var keyLines: [String] {
-        let keys = (tier == nil ? Self.buildingMarkerKeys : Self.houseMarkerKeys) + Self.sharedMarkerKeys
-        return keys.map { Self.marker($0) }.compactMap { marker in bullets.first { $0.hasPrefix(marker) } }
-    }
-
-    private static let buildingMarkerKeys = [
-        "inspector.state", "inspector.road", "inspector.inReach.trees", "inspector.inReach.grass", "inspector.serves",
-        "inspector.porters"
-    ]
-    private static let houseMarkerKeys = ["inspector.residents", "inspector.needs", "inspector.next", "inspector.stock", "inspector.market"]
-    private static let sharedMarkerKeys = [
-        "inspector.burning", "inspector.burntDown", "inspector.blighted", "inspector.fever", "inspector.fireWatch.covers",
-        "inspector.watchman",
-        "inspector.physician.keeps", "inspector.physician.burns", "inspector.problem"
-    ]
-    static var markerKeys: [String] {
-        buildingMarkerKeys + houseMarkerKeys + sharedMarkerKeys
-    }
-
-    /// A line's marker: its template's text before the first placeholder,
-    /// in the player's language, so the callout finds the line in any language.
-    static func marker(_ key: String, in language: Language = .current) -> String {
-        let template = GameText.string(key, in: language)
-        return String(template[..<(template.firstIndex(of: "%") ?? template.endIndex)])
-    }
-
-    /// The state the inspector names, ruins counting as their own.
-    static func stateName(of building: Building) -> String {
-        if building.kind == .ruins { return GameText.string("inspector.stateName.ruins") }
-        return switch building.state {
-        case .planned: GameText.string("inspector.stateName.planned")
-        case .constructing: GameText.string("inspector.stateName.constructing")
-        case .operational: GameText.string("inspector.stateName.operational")
-        case .burning: GameText.string("inspector.stateName.burning")
-        }
-    }
-
     /// What the next tier wants beyond this one's needs, below the top
     /// tier. Spec: `platform-shells` / Inspector callout.
     static func nextTierLine(after tier: HouseTier, in culture: Culture) -> [String] {

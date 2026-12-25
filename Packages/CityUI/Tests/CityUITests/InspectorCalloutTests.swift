@@ -33,19 +33,20 @@ func scenarioCalloutTitleAndKeyLines() throws {
     #expect(inspector.tier == "Peasants")
     let fill = try #require(inspector.residentsFill)
     #expect(abs(fill - 0.5) < 0.0001)
-    #expect(inspector.keyLines.first == "Residents: 2/4")
-    #expect(inspector.keyLines.dropFirst().first?.hasPrefix("Needs:") == true)
+    #expect(inspector.frontLines.first == "Residents: 2/4")
+    #expect(inspector.needChips.contains { $0.good == .food })
+    #expect(!inspector.frontLines.contains { $0.hasPrefix("Needs:") })
 }
 
 @Test("scenario: callout names the next tier's needs")
 func scenarioCalloutNamesTheNextTiersNeeds() throws {
     let citizens = try inspector(for: .house, residents: 6, tier: .citizens)
     // A Northern European town: its merchants' luxury is beer.
-    #expect(citizens.keyLines.contains("Next: Merchants need bread, tools, cloth, beer"))
+    #expect(citizens.frontLines.contains("Next: Merchants need bread, tools, cloth, beer"))
     let peasants = try inspector(for: .house, residents: 2)
-    #expect(peasants.keyLines.contains("Next: Citizens need planks"))
+    #expect(peasants.frontLines.contains("Next: Citizens need planks"))
     let merchants = try inspector(for: .house, residents: 8, tier: .merchants)
-    #expect(!merchants.keyLines.contains { $0.hasPrefix("Next:") })
+    #expect(!merchants.frontLines.contains { $0.hasPrefix("Next:") })
 }
 
 @Test("the next-tier line uses the town's tier names and luxury")
@@ -58,9 +59,8 @@ func nextTierLineFollowsTheCulture() {
 @Test("scenario: callout key lines for other buildings")
 func scenarioCalloutKeyLinesForOtherBuildings() throws {
     let inspector = try inspector(for: .lumberjackHut)
-    #expect(inspector.keyLines.count == 4)
-    #expect(inspector.keyLines.first?.hasPrefix("State:") == true)
-    #expect(inspector.keyLines.dropFirst().first?.hasPrefix("Road:") == true)
+    #expect(inspector.frontLines == ["Trees in reach: 0"])
+    #expect(inspector.detailLines.isEmpty)
     #expect(inspector.tier == nil)
     #expect(inspector.residentsFill == nil)
 }
@@ -69,7 +69,7 @@ func scenarioCalloutKeyLinesForOtherBuildings() throws {
 func scenarioCalloutNamesWhatStopsABuilding() throws {
     let inspector = try inspector(for: .farm)
     #expect(inspector.problem == "No road: connect it to a road")
-    #expect(inspector.keyLines.last == "Problem: No road: connect it to a road")
+    #expect(!inspector.frontLines.contains { $0.contains("road") })
 }
 
 @Test("scenario: problem text for every building issue")

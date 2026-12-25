@@ -65,7 +65,7 @@ extension InspectorViewModel {
         let burnt = InspectorViewModel.goodName(fuel.good, counting: fuel.amount)
         return [
             GameText.string("inspector.physician.keeps", GameText.string("count.house", houses), World.physicianReach),
-            GameText.string("inspector.physician.burns", fuel.amount, burnt, fuel.intervalTicks)
+            GameText.string("inspector.physician.burns", fuel.amount, burnt, fuel.intervalTicks / 10)
         ]
     }
 

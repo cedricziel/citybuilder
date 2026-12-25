@@ -17,7 +17,7 @@ func houseNamesItsStockAndMarket() {
     var (world, _) = marketStrip()
     let home = placeOperational(.house, at: TileCoordinate(x: 10, y: 4), residents: 2, in: &world)
     world.populations[home]?.addStock(.food, amount: 2)
-    let lines = inspect(home, in: world).keyLines
+    let lines = inspect(home, in: world).detailLines
     #expect(lines.contains("Stock: food 2/2"))
     #expect(lines.contains("Market: town center, 8 road tiles"))
 }
@@ -26,9 +26,9 @@ func houseNamesItsStockAndMarket() {
 func houseOutOfReachNamesNoMarket() {
     var (world, _) = marketStrip()
     let home = placeOperational(.house, at: TileCoordinate(x: 40, y: 4), residents: 2, in: &world)
-    let lines = inspect(home, in: world).keyLines
-    #expect(!lines.contains { $0.hasPrefix("Market:") })
-    #expect(lines.contains("Problem: No market in reach: build a marketplace near it"))
+    let card = inspect(home, in: world)
+    #expect(!card.detailLines.contains { $0.hasPrefix("Market:") })
+    #expect(card.problem == "No market in reach: build a marketplace near it")
 }
 
 @Test("scenario: A town center names its reach and its porters")
@@ -39,24 +39,23 @@ func townCenterNamesItsReachAndPorters() {
     }
     let home = EntityID(raw: world.nextEntityRaw - 1)
     world.porters = [Porter(id: EntityID(raw: 9999), hub: hub, house: home, path: [], basket: [])]
-    let lines = inspect(hub, in: world).keyLines
-    #expect(lines.contains("Serves: 5 houses within 18 road tiles"))
-    #expect(lines.contains("Porters: 1 of 2 out"))
+    let lines = inspect(hub, in: world).frontLines
+    #expect(lines == ["Supplies 5 houses, up to 18 road tiles away", "Porters: 1 of 2 out"])
 }
 
 @Test("a hub under construction lists no market lines")
 func hubUnderConstructionListsNoMarketLines() {
     var (world, hub) = marketStrip()
     world.buildings[hub]?.state = .constructing
-    #expect(!inspect(hub, in: world).bullets.contains { $0.hasPrefix("Serves:") })
+    #expect(!inspect(hub, in: world).frontLines.contains { $0.hasPrefix("Supplies") })
 }
 
 @Test("a hub serving one house says house")
 func hubServingOneHouseSaysHouse() {
     var (world, hub) = marketStrip()
     placeOperational(.house, at: TileCoordinate(x: 3, y: 4), residents: 2, in: &world)
-    let lines = inspect(hub, in: world).bullets
-    #expect(lines.contains("Serves: 1 house within 18 road tiles"))
+    let lines = inspect(hub, in: world).frontLines
+    #expect(lines.contains("Supplies 1 house, up to 18 road tiles away"))
 }
 
 @MainActor
@@ -65,7 +64,7 @@ func merchantStockLineWrapsOnAPhone() throws {
     var (world, _) = marketStrip()
     let home = placeOperational(.house, at: TileCoordinate(x: 10, y: 4), residents: 8, in: &world)
     world.populations[home]?.tier = .merchants
-    let stock = try #require(inspect(home, in: world).keyLines.first { $0.hasPrefix("Stock:") })
+    let stock = try #require(inspect(home, in: world).detailLines.first { $0.hasPrefix("Stock:") })
     let width = InspectorCalloutLayout.width(for: .phone) - 2 * InspectorCalloutLayout.padding.width
     func size(_ line: String) throws -> CGSize {
         let renderer = ImageRenderer(content: InspectorKeyLine(line: line))

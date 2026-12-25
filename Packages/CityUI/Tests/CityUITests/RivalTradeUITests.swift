@@ -42,9 +42,9 @@ func scenarioMarketRows() throws {
     let snapshot = world.snapshot()
     let anchor = try #require(world.buildings[port]).anchor
     let market = try #require(InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings).market)
-    #expect(market.sells == ["Wood — $5 — 12 available"])
-    #expect(market.buys.contains("Tools — $22 — wants 20"))
-    #expect(!market.buys.contains { $0.hasPrefix("Wood") })
+    #expect(market.sells == [RivalMarketRow(good: .wood, amount: "12 available", price: "$5")])
+    #expect(market.buys.contains(RivalMarketRow(good: .tools, amount: "wants 20", price: "$22")))
+    #expect(!market.buys.contains { $0.good == .wood })
 }
 
 @Test("an empty market reads nothing for sale")
@@ -53,8 +53,10 @@ func emptyMarketRows() throws {
     let snapshot = world.snapshot()
     let anchor = try #require(world.buildings[port]).anchor
     let market = try #require(InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings).market)
-    #expect(market.sells == ["Nothing for sale"])
-    #expect(market.buys == ["Buying nothing"])
+    #expect(market.sells.isEmpty)
+    #expect(market.sellsNothing == "Nothing for sale")
+    #expect(market.buys.isEmpty)
+    #expect(market.buysNothing == "Buying nothing")
 }
 
 @Test("only a rival's port has a market")

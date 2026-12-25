@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "a11y.beingBuilt" : {
+      "comment" : "How far a building site is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Bau, %lld Prozent"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Being built, %lld percent"
+          }
+        }
+      }
+    },
     "a11y.cantPlace" : {
       "comment" : "%@ is the reason.",
       "extractionState" : "manual",
@@ -5646,26 +5664,8 @@
         }
       }
     },
-    "inspector.anchor" : {
-      "comment" : "The building's anchor tile; passed as text so digits are never grouped.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anker: (%1$@, %2$@)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anchor: (%1$@, %2$@)"
-          }
-        }
-      }
-    },
     "inspector.blighted" : {
-      "comment" : "%@ is when the blight ends, such as \"End of Summer 1202\"; also the callout's marker.",
+      "comment" : "%@ is when the blight ends, such as \"End of Summer 1202\".",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5682,44 +5682,8 @@
         }
       }
     },
-    "inspector.build" : {
-      "comment" : "Build progress.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bau: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Build: %@"
-          }
-        }
-      }
-    },
-    "inspector.buildTicks" : {
-      "comment" : "Build progress in ticks.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld/%2$lld Ticks"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld/%2$lld ticks"
-          }
-        }
-      }
-    },
     "inspector.burning" : {
-      "comment" : "A burning building; also the callout's marker.",
+      "comment" : "A burning building.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5737,7 +5701,7 @@
       }
     },
     "inspector.burntDown" : {
-      "comment" : "%@ is the season; also the callout's marker.",
+      "comment" : "%@ is the season.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5881,7 +5845,7 @@
       }
     },
     "inspector.fever" : {
-      "comment" : "A house a fever holds back; %lld is the physician's reach in tiles; also the callout's marker.",
+      "comment" : "A house a fever holds back; %lld is the physician's reach in tiles.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5899,7 +5863,7 @@
       }
     },
     "inspector.fireWatch.covers" : {
-      "comment" : "Buildings a fire watch reaches; also the callout's marker.",
+      "comment" : "Buildings a fire watch reaches.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -5912,24 +5876,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Covers %1$@ within %2$lld tiles by road"
-          }
-        }
-      }
-    },
-    "inspector.footprint" : {
-      "comment" : "Width and height in tiles.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grundfläche: %1$lld×%2$lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Footprint: %1$lld×%2$lld"
           }
         }
       }
@@ -5970,26 +5916,8 @@
         }
       }
     },
-    "inspector.fuelled" : {
-      "comment" : "A fuelled building.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Brennstoff"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fuelled"
-          }
-        }
-      }
-    },
     "inspector.inReach.grass" : {
-      "comment" : "Grass a forester can plant; also the callout's marker.",
+      "comment" : "Grass a forester can plant.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6007,7 +5935,7 @@
       }
     },
     "inspector.inReach.trees" : {
-      "comment" : "Trees a lumberjack hut can fell; also the callout's marker.",
+      "comment" : "Trees a lumberjack hut can fell.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6042,24 +5970,6 @@
         }
       }
     },
-    "inspector.kind" : {
-      "comment" : "The building's catalog id.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Art: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kind: %@"
-          }
-        }
-      }
-    },
     "inspector.lastCaravan" : {
       "comment" : "Goods sold and revenue.",
       "extractionState" : "manual",
@@ -6074,6 +5984,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Last caravan: %1$@ for $%2$lld"
+          }
+        }
+      }
+    },
+    "inspector.leavesIn" : {
+      "comment" : "Minutes and seconds until a house short of a need loses residents.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einwohner ziehen fort in %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Residents leave in %@"
           }
         }
       }
@@ -6097,7 +6025,7 @@
       }
     },
     "inspector.market" : {
-      "comment" : "Serving market and its distance; also the callout's marker.",
+      "comment" : "Serving market and its distance.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6240,26 +6168,8 @@
         }
       }
     },
-    "inspector.needs" : {
-      "comment" : "A house's needs; also the callout's marker.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedarf: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Needs: %@"
-          }
-        }
-      }
-    },
     "inspector.next" : {
-      "comment" : "Next tier and what it adds; also the callout's marker.",
+      "comment" : "Next tier and what it adds.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6331,25 +6241,25 @@
       }
     },
     "inspector.physician.burns" : {
-      "comment" : "Amount, good, interval; also the callout's marker.",
+      "comment" : "Amount, good, seconds.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbraucht %1$lld %2$@ alle %3$lld Ticks, nur solange Fieber droht oder umgeht"
+            "value" : "Verbraucht %1$lld %2$@ alle %3$lld Sekunden, nur solange Fieber droht oder umgeht"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Burns %1$lld %2$@ every %3$lld ticks, only while a fever is warned or under way"
+            "value" : "Burns %1$lld %2$@ every %3$lld seconds, only while a fever is warned or under way"
           }
         }
       }
     },
     "inspector.physician.keeps" : {
-      "comment" : "Houses a physician protects; also the callout's marker.",
+      "comment" : "Houses a physician protects.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6367,7 +6277,7 @@
       }
     },
     "inspector.porters" : {
-      "comment" : "Porters out of those kept; also the callout's marker.",
+      "comment" : "Porters out of those kept.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6402,24 +6312,6 @@
         }
       }
     },
-    "inspector.problem" : {
-      "comment" : "What stops a building; also the callout's marker.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problem: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Problem: %@"
-          }
-        }
-      }
-    },
     "inspector.pullDown" : {
       "comment" : "Button; %@ is the fee.",
       "extractionState" : "manual",
@@ -6434,24 +6326,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pull down — %@"
-          }
-        }
-      }
-    },
-    "inspector.ready" : {
-      "comment" : "Build progress of a finished building.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ready"
           }
         }
       }
@@ -6493,7 +6367,7 @@
       }
     },
     "inspector.residents" : {
-      "comment" : "Residents of capacity; also the callout's marker.",
+      "comment" : "Residents of capacity.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6506,60 +6380,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Residents: %1$lld/%2$lld"
-          }
-        }
-      }
-    },
-    "inspector.road" : {
-      "comment" : "Road connection; also the callout's marker.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Straße: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Road: %@"
-          }
-        }
-      }
-    },
-    "inspector.road.connected" : {
-      "comment" : "Connected to a road.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "angeschlossen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "connected"
-          }
-        }
-      }
-    },
-    "inspector.road.none" : {
-      "comment" : "No road connection.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "keine"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "none"
           }
         }
       }
@@ -6601,19 +6421,19 @@
       }
     },
     "inspector.serves" : {
-      "comment" : "Houses served and reach; also the callout's marker.",
+      "comment" : "Houses supplied and reach.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Versorgt: %1$@ im Umkreis von %2$lld Straßenfeldern"
+            "value" : "Versorgt %1$@, bis zu %2$lld Straßenfelder weit"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serves: %1$@ within %2$lld road tiles"
+            "value" : "Supplies %1$@, up to %2$lld road tiles away"
           }
         }
       }
@@ -6632,24 +6452,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serving %@"
-          }
-        }
-      }
-    },
-    "inspector.shortage" : {
-      "comment" : "Good, intervals short, intervals allowed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mangel an %1$@: %2$lld von %3$lld Intervallen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Short of %1$@: %2$lld of %3$lld intervals"
           }
         }
       }
@@ -6690,114 +6492,6 @@
         }
       }
     },
-    "inspector.state" : {
-      "comment" : "The building's state; also the callout's marker.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zustand: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "State: %@"
-          }
-        }
-      }
-    },
-    "inspector.stateName.burning" : {
-      "comment" : "Building state.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "brennt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "burning"
-          }
-        }
-      }
-    },
-    "inspector.stateName.constructing" : {
-      "comment" : "Building state.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "im Bau"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "constructing"
-          }
-        }
-      }
-    },
-    "inspector.stateName.operational" : {
-      "comment" : "Building state.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in Betrieb"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "operational"
-          }
-        }
-      }
-    },
-    "inspector.stateName.planned" : {
-      "comment" : "Building state.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "geplant"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "planned"
-          }
-        }
-      }
-    },
-    "inspector.stateName.ruins" : {
-      "comment" : "Building state.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ruine"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ruins"
-          }
-        }
-      }
-    },
     "inspector.steam" : {
       "comment" : "Workshops sped up, houses smoked.",
       "extractionState" : "manual",
@@ -6817,7 +6511,7 @@
       }
     },
     "inspector.stock" : {
-      "comment" : "A house's stock; also the callout's marker.",
+      "comment" : "A house's stock.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6870,24 +6564,6 @@
         }
       }
     },
-    "inspector.tier" : {
-      "comment" : "A house's tier.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stand: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tier: %@"
-          }
-        }
-      }
-    },
     "inspector.untitled" : {
       "comment" : "Inspector title of a building without a name.",
       "extractionState" : "manual",
@@ -6925,7 +6601,7 @@
       }
     },
     "inspector.watchman" : {
-      "comment" : "The fire watch's watchman; also the callout's marker.",
+      "comment" : "The fire watch's watchman.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -10002,6 +9678,24 @@
         }
       }
     },
+    "rivalMarket.available" : {
+      "comment" : "How much a rival sells.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld available"
+          }
+        }
+      }
+    },
     "rivalMarket.buyingNothing" : {
       "comment" : "Rival buys nothing.",
       "extractionState" : "manual",
@@ -10016,24 +9710,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buying nothing"
-          }
-        }
-      }
-    },
-    "rivalMarket.buys" : {
-      "comment" : "Good, price, quantity.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ — $%2$lld — sucht %3$lld"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ — $%2$lld — wants %3$lld"
           }
         }
       }
@@ -10056,20 +9732,20 @@
         }
       }
     },
-    "rivalMarket.sells" : {
-      "comment" : "Good, price, quantity.",
+    "rivalMarket.wants" : {
+      "comment" : "How much a rival buys.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ — $%2$lld — %3$lld verfügbar"
+            "value" : "sucht %lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ — $%2$lld — %3$lld available"
+            "value" : "wants %lld"
           }
         }
       }

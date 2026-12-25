@@ -149,10 +149,10 @@ func selectingNeedsNoSnapshot() {
     session.enqueue(.place(.road, at: tile))
     session.step()
     session.isPaused = true
-    #expect(session.inspector.bullets.isEmpty)
+    #expect(session.inspector.title == nil)
     let taken = session.snapshotsTaken
     session.handleTap(at: tile)
-    #expect(!session.inspector.bullets.isEmpty)
+    #expect(session.inspector.title != nil)
     #expect(session.snapshotsTaken == taken)
 }
 

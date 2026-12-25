@@ -13,9 +13,8 @@ private func german<T>(_ body: () -> T) -> T {
 func shortageNamesItsGoodInTheDative() {
     let issue = { (good: Good) in BuildingIssue.runningShort(good, intervals: 1, grace: 3) }
     #expect(german { InspectorViewModel.problemText(issue(.planks)) }.hasPrefix("Mangel an Brettern:"))
-    #expect(german { InspectorViewModel.shortageLine(issue(.planks)) } == ["Mangel an Brettern: 1 von 3 Intervallen"])
     #expect(german { InspectorViewModel.problemText(issue(.food)) }.hasPrefix("Mangel an Nahrung:"))
-    #expect(InspectorViewModel.shortageLine(issue(.planks)) == ["Short of planks: 1 of 3 intervals"])
+    #expect(InspectorViewModel.problemText(issue(.planks)).hasPrefix("Short of planks:"))
 }
 
 @Test("a recipe counts one good in the singular, and its inputs in the dative")
