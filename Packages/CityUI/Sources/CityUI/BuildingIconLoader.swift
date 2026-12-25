@@ -47,17 +47,21 @@ public enum BuildingIconLoader {
         return image
     }
 
+    /// The ship heading east, for a list's row.
+    @MainActor static let ship = loadImage(named: "ship-e-0", interpolation: .high, fallback: "ferry.fill")
+
     @MainActor
     private static func loadImage(for kind: BuildingKind) -> Image {
-        let name = textureName(for: kind)
-        guard let atlasName = atlasName(for: kind) else { return Image(systemName: fallbackSymbolName(for: kind)) }
+        loadImage(named: textureName(for: kind), interpolation: interpolation(for: kind), fallback: fallbackSymbolName(for: kind))
+    }
+
+    @MainActor
+    private static func loadImage(named name: String, interpolation: Image.Interpolation, fallback: String) -> Image {
+        guard let atlasName = SpriteAtlasRouting.atlasName(for: name) else { return Image(systemName: fallback) }
         let atlas = SKTextureAtlas(named: atlasName)
         let names = Set(atlas.textureNames)
-        guard names.contains(name) || names.contains(name + ".png") else {
-            return Image(systemName: fallbackSymbolName(for: kind))
-        }
-        let cgImage = atlas.textureNamed(name).cgImage()
-        return Image(decorative: croppedToBuilding(cgImage), scale: 1).interpolation(interpolation(for: kind))
+        guard names.contains(name) || names.contains(name + ".png") else { return Image(systemName: fallback) }
+        return Image(decorative: croppedToBuilding(atlas.textureNamed(name).cgImage()), scale: 1).interpolation(interpolation)
     }
 
     /// The lowest alpha of a building pixel. The baked shadow is translucent (the rig's shadow colour

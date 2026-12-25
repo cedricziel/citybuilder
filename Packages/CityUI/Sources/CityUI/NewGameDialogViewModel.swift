@@ -48,6 +48,15 @@ public final class NewGameDialogViewModel {
     /// The camera's zoom when the game starts; a phone starts further out.
     private let startZoom: Double
 
+    /// The line under the World picker; a scenario brings its own world.
+    /// Spec: `platform-shells` / New Game offers rival towns.
+    var layoutLine: String? {
+        guard mode == .sandbox else { return nil }
+        return layout == .archipelago
+            ? GameText.string("newGame.islandsLine")
+            : GameText.string("newGame.oneIslandLine")
+    }
+
     /// The "Rival towns" toggle shows for a sandbox archipelago only.
     public var showsRivalToggle: Bool {
         mode == .sandbox && layout == .archipelago
@@ -99,7 +108,7 @@ public final class NewGameDialogViewModel {
         case .sandbox:
             World.newGame(
                 layout: layout, seed: seed, culture: culture, age: age, difficulty: difficulty, rivals: rivalTowns,
-                seasonalEvents: seasonalEvents
+                seasonalEvents: seasonalEvents, islandGame: layout == .archipelago
             )
         case .scenario:
             World.newGame(layout: layout, seed: seed, culture: culture, scenario: scenario, seasonalEvents: seasonalEvents)

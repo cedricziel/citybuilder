@@ -22,6 +22,9 @@ public struct TownMarketSection: Equatable, Sendable {
         }
     }
 
+    /// Only the home town center of an island game has it; under the luxury's row.
+    public var delivery: Delivery?
+
     /// The goods the market sells, the goods the island holds or
     /// produces, and any good traded this season, in catalog order.
     public let rows: [Row]
@@ -71,10 +74,22 @@ public extension GameSession {
         let produced = tileToIsland[anchor].map { island in
             Set(Good.allCases.filter { world.producesGood(onIsland: island, good: $0, tileToIsland: tileToIsland) })
         } ?? []
-        return TownMarketSection(
+        var section = TownMarketSection(
             quotes: world.marketQuotes, reach: reach, balance: world.economy.balance, isGameOver: isGameOver,
             produced: produced
         )
+        if let offer = world.regularDelivery, offer.townCenter == id {
+            let pending = world.pendingCommands.compactMap { command in
+                if case let .setRegularDelivery(on) = command { on } else { nil }
+            }.last
+            section.delivery = TownMarketSection.Delivery(offer, pending: pending, isGameOver: isGameOver)
+        }
+        return section
+    }
+
+    func setRegularDelivery(_ on: Bool) {
+        guard !isGameOver else { return }
+        enqueue(.setRegularDelivery(on))
     }
 
     /// Buy or sell `quantity` of `good` at the selected town center.
@@ -88,6 +103,8 @@ public extension GameSession {
 /// they take focus on Apple TV.
 struct TownMarketView: View {
     let market: TownMarketSection
+    var stacksDelivery = false
+    var onDelivery: (Bool) -> Void = { _ in }
     let onTrade: (TradeDirection, Good, Int) -> Void
     @State private var showsOtherGoods = false
 
@@ -131,6 +148,9 @@ struct TownMarketView: View {
                         HStack(spacing: 10) { buttons(row, only: .sold) }
                     }
                 }
+            }
+            if let delivery = market.delivery, delivery.good == row.good {
+                RegularDeliveryRow(delivery: delivery, isStacked: stacksDelivery) { onDelivery(!delivery.isOn) }
             }
         }
     }

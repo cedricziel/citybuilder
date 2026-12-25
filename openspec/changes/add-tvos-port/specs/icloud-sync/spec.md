@@ -18,11 +18,11 @@ When no iCloud account is signed in, the system SHALL fall back to local-only pe
 
 ### Requirement: Apple TV keeps saves in iCloud
 
-On Apple TV, every save the game writes, manual or autosave, SHALL be uploaded through iCloud sync as soon as it is written and iCloud is reachable. A save that could not be uploaded MUST be retried at the next save, at launch, and when the app becomes active. At launch, before the title screen lists saved games, the Apple TV app SHALL list the user's save records, download every game that has no local copy, and upload every game that has no remote copy. A game with both copies is compared and synced as `safe-town-saves` says (`icloud-sync` / A conflict keeps both towns, Names and deletions sync). A pending upload MUST NOT replace a record that changed since this device last synced it. The title screen MUST NOT start or continue a game until the launch listing and downloads have finished; uploads continue after that. Every iCloud call MUST give up after a time limit, so an unanswered call cannot hold the title screen. A local save written while its iCloud copy downloads MUST NOT be overwritten.
+On Apple TV, every save the game writes, manual or autosave, SHALL be uploaded through iCloud sync once iCloud is reachable: at once, except that autosaves made during play upload at most once every five minutes per town, as `safe-town-saves` says (`icloud-sync` / Apple TV limits autosave uploads). A save that could not be uploaded MUST be retried at the next save, at launch, and when the app becomes active. At launch, before the title screen lists saved games, the Apple TV app SHALL list the user's save records, download every game that has no local copy, and upload every game that has no remote copy. A game with both copies is compared and synced as `safe-town-saves` says (`icloud-sync` / A conflict keeps both towns, Names and deletions sync). A pending upload MUST NOT replace a record that changed since this device last synced it. The title screen MUST NOT start or continue a game until the launch listing and downloads have finished; uploads continue after that. Every iCloud call MUST give up after a time limit, so an unanswered call cannot hold the title screen. A local save written while its iCloud copy downloads MUST NOT be overwritten.
 
 #### Scenario: Autosave on Apple TV is uploaded
 
-- **WHEN** the Apple TV app autosaves game G while iCloud is reachable
+- **WHEN** the Apple TV app autosaves game G, last uploaded more than five minutes ago, while iCloud is reachable
 - **THEN** game G's save is uploaded
 
 #### Scenario: Failed upload is retried at launch

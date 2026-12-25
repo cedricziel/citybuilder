@@ -75,7 +75,8 @@ extension CityRootView {
     @ViewBuilder
     func phoneMenus(layout: HUDLayout, barWidth: CGFloat) -> some View {
         if layout.foldsMenus {
-            moreMenu(hudMenus)
+            // The island's name in the top row opens the list instead.
+            moreMenu(hudMenus.filter { $0 != .routes || !session.islandNameOpensList })
         } else {
             let split = HUDMenuRow.split(hudMenus, width: HUDMenuRow.freeWidth(barWidth: barWidth))
             HStack(spacing: HUDMenuRow.spacing) {
@@ -167,7 +168,7 @@ extension CityRootView {
         case .statistics:
             Button(GameText.string("stats.title"), systemImage: "chart.xyaxis.line") { session.isStatisticsPresented = true }
         case .routes:
-            Button(GameText.string("routes.title"), systemImage: "ferry.fill") { session.isRoutesPresented = true }
+            Button(GameText.string("ships.title"), systemImage: "ferry.fill") { session.isRoutesPresented = true }
         case .minimap:
             Button(showsMinimap ? GameText.string("hud.hideMinimap") : GameText.string("hud.showMinimap"), systemImage: "map") {
                 showsMinimap.toggle()

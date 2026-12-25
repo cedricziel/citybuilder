@@ -43,6 +43,11 @@ public actor TVSaveSync {
     let deviceID: String
     let defaults: UserDefaults
     private let callTimeout: Duration
+    let clock: any AutosaveClock
+    /// When each town last uploaded, this run of the app.
+    var uploadedAt: [UUID: Date] = [:]
+    /// Towns saved at a moment that can't wait for the autosave interval.
+    var urgent: Set<UUID> = []
     private var lastPass: Task<Void, Never>?
     private var hasLaunched = false
     private var moveTownInPlay: (@MainActor @Sendable (UUID) -> UUID?)?
@@ -56,19 +61,15 @@ public actor TVSaveSync {
         client: CloudKitClient,
         deviceID: String,
         defaultsSuite: String? = nil,
-        callTimeout: Duration = .seconds(30)
+        callTimeout: Duration = .seconds(30),
+        clock: any AutosaveClock = SystemAutosaveClock()
     ) {
         self.store = store
         self.client = client
         self.deviceID = deviceID
         self.callTimeout = callTimeout
+        self.clock = clock
         defaults = defaultsSuite.flatMap(UserDefaults.init(suiteName:)) ?? .standard
-    }
-
-    /// Call after every save the game writes, and after a rename.
-    public func didSave(gameID: UUID) async {
-        addPendingUploads([gameID])
-        await serialized { await $0.uploadPass() }
     }
 
     /// Uploads every pending save whose iCloud copy hasn't changed. Saves in
@@ -225,7 +226,7 @@ public actor TVSaveSync {
     private func uploadPending(remote: [UUID: CloudRecordSummary]) async -> Set<UUID> {
         var settled = Set<UUID>()
         var refused = Set<UUID>()
-        for gameID in pendingUploads.sorted() {
+        for gameID in pendingUploads.sorted() where !waitsForInterval(gameID) {
             switch await upload(gameID: gameID, remote: remote[gameID]) {
             case .settled: settled.insert(gameID)
             case .refused: refused.insert(gameID)
@@ -252,6 +253,8 @@ public actor TVSaveSync {
         // The local file is gone, so there is nothing left to upload.
         guard store.exists(gameID: gameID) else { return .settled }
         guard let body = try? store.writer.read(from: store.url(for: gameID)) else { return .pending }
+        // This upload carries all that was saved so far.
+        urgent.remove(gameID)
         let digest = SaveStore.digest(body)
         switch step(gameID: gameID, local: digest, remote: remote) {
         case .bothChanged:
@@ -274,13 +277,14 @@ public actor TVSaveSync {
             record = try await call {
                 try await $0.upload(gameID: gameID, body: body, label: label, deviceID: deviceID, expecting: expecting)
             }
-        } catch SyncError.recordChanged {
-            return .refused
         } catch {
-            return .pending
+            // The next pass may try again at once.
+            uploadedAt[gameID] = nil
+            return error as? SyncError == .recordChanged ? .refused : .pending
         }
         // The marker stayed. Taken as synced, the next launch would delete the town.
         guard record.deletedAt == nil else { return .pending }
+        uploadedAt[gameID] = clock.now()
         setSynced(record.modificationDate, changeTag: record.changeTag, digest: digest, for: gameID)
         return store.digest(gameID: gameID) == digest && store.label(gameID: gameID) == label ? .settled : .pending
     }

@@ -4,6 +4,11 @@ import CityCore
 /// home. Spec: `platform-shells` / Bring home from a port, A port shows and
 /// stops its home route, A port leads past what stands in the way.
 struct PortHomeSection: Equatable {
+    /// Whether the section offers anything to tap.
+    var hasButtons: Bool {
+        voyage != nil || showMe != nil || main != nil
+    }
+
     /// A good that can sail.
     struct Choice: Equatable, Identifiable {
         let good: Good

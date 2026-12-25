@@ -31,6 +31,11 @@ public struct InspectorViewModel: Sendable {
     /// What a producer takes in and makes per cycle, nil for other buildings.
     public let recipe: RecipeSummary?
 
+    /// Whether Details list a control of the building's own.
+    var hasListButtons: Bool {
+        commission != nil || exportPicker != nil || routeStartPort != nil
+    }
+
     public init(
         bullets: [String],
         title: String? = nil,
@@ -179,6 +184,8 @@ public struct InspectorView: View {
     let onPickExport: (Good?) -> Void
     let onStartRoute: (EntityID) -> Void
     let onMarketTrade: (TradeDirection, Good, Int) -> Void
+    let stacksDelivery: Bool
+    let onDelivery: (Bool) -> Void
     /// The lines to list; nil lists every bullet.
     let lines: [String]?
     let isFramed: Bool
@@ -193,7 +200,9 @@ public struct InspectorView: View {
         onCommission: @escaping () -> Void = {},
         onPickExport: @escaping (Good?) -> Void = { _ in },
         onStartRoute: @escaping (EntityID) -> Void = { _ in },
-        onMarketTrade: @escaping (TradeDirection, Good, Int) -> Void = { _, _, _ in }
+        onMarketTrade: @escaping (TradeDirection, Good, Int) -> Void = { _, _, _ in },
+        stacksDelivery: Bool = false,
+        onDelivery: @escaping (Bool) -> Void = { _ in }
     ) {
         self.viewModel = viewModel
         self.lines = lines
@@ -203,6 +212,8 @@ public struct InspectorView: View {
         self.onPickExport = onPickExport
         self.onStartRoute = onStartRoute
         self.onMarketTrade = onMarketTrade
+        self.stacksDelivery = stacksDelivery
+        self.onDelivery = onDelivery
     }
 
     public var body: some View {
@@ -229,7 +240,9 @@ public struct InspectorView: View {
                     marketSection(market)
                 }
                 if let townMarket {
-                    TownMarketView(market: townMarket, onTrade: onMarketTrade)
+                    TownMarketView(
+                        market: townMarket, stacksDelivery: stacksDelivery, onDelivery: onDelivery, onTrade: onMarketTrade
+                    )
                 }
                 if let port = viewModel.routeStartPort {
                     Button(GameText.string("inspector.routeFromHere"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {

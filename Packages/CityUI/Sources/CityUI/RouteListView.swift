@@ -1,50 +1,9 @@
 import CityCore
 import SwiftUI
 
-/// The route list sheet. Spec: `platform-shells` / Routes button and
-/// route list, Assigning a ship to a route.
-struct RouteListView: View {
-    let session: GameSession
-    let done: () -> Void
-
-    private var list: RouteListViewModel {
-        session.routeList
-    }
-
-    var body: some View {
-        let rows = list.rows
-        let idleShips = list.idleShipCount
-        return NavigationStack {
-            List {
-                Section {
-                    Button(GameText.string("routes.newRoute"), systemImage: "plus") {
-                        done()
-                        session.beginRouteAuthoring()
-                    }
-                    .disabled(session.isGameOver)
-                } footer: {
-                    Text(l10n: "routes.idleShips", idleShips)
-                }
-                Section(GameText.string("routes.title")) {
-                    if rows.isEmpty {
-                        Text(l10n: "routes.empty").foregroundStyle(.secondary)
-                    }
-                    ForEach(rows) { row in
-                        RouteRowView(row: row, list: list, isSelected: list.selectedRouteID == row.id, canAssignShip: idleShips > 0)
-                            .disabled(session.isGameOver)
-                    }
-                }
-            }
-            .navigationTitle(GameText.string("routes.title"))
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(GameText.string("common.done"), action: done).cancelActionHotkey() }
-            }
-        }
-        .presentationDetents([.medium, .large])
-    }
-}
-
-private struct RouteRowView: View {
+/// A route's row in "Ships & islands". Spec: `platform-shells` / Routes button
+/// and route list, Assigning a ship to a route.
+struct RouteRowView: View {
     let row: RouteListRow
     let list: RouteListViewModel
     let isSelected: Bool
@@ -102,14 +61,14 @@ extension CityRootView {
                 .hudRoundButtonFace()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(GameText.string("routes.title"))
+        .accessibilityLabel(GameText.string("ships.title"))
     }
 }
 
 extension View {
     func routesSheet(session: GameSession, isPresented: Binding<Bool>) -> some View {
         sheet(isPresented: isPresented) {
-            RouteListView(session: session) { isPresented.wrappedValue = false }
+            ShipsListView(session: session) { isPresented.wrappedValue = false }
                 .tvSheetWidth()
         }
     }
