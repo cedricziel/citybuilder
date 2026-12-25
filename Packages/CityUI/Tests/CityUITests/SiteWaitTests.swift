@@ -30,6 +30,44 @@ private func selecting(_ id: EntityID, in world: World) -> GameSession {
 
 private let first = TileCoordinate(x: 3, y: 4)
 private let second = TileCoordinate(x: 6, y: 4)
+/// Away from the strip's road along y = 3.
+private let offRoad = TileCoordinate(x: 20, y: 6)
+
+/// The ways a maker's work stops until the player changes something.
+enum Stoppage: CaseIterable, Sendable {
+    case noRoad, noRouteToStorage, noTreesInReach
+
+    var issue: BuildingIssue {
+        switch self {
+        case .noRoad: .noRoad
+        case .noRouteToStorage: .noRouteToStorage
+        case .noTreesInReach: .noTreesInReach
+        }
+    }
+
+    var maker: BuildingKind {
+        self == .noTreesInReach ? .lumberjackHut : .sawmill
+    }
+
+    /// The site that waits and the maker of what it misses.
+    fileprivate func build(in world: inout World) -> (EntityID, EntityID) {
+        switch self {
+        case .noRoad:
+            let maker = placeOperational(.sawmill, at: offRoad, in: &world)
+            return (waitingSite(.house, at: first, in: &world), maker)
+        case .noRouteToStorage:
+            let maker = placeOperational(.sawmill, at: offRoad, in: &world)
+            let road = TileCoordinate(x: offRoad.x, y: offRoad.y - 1)
+            placeOperational(.road, at: road, in: &world)
+            world.roadGraph.addRoad(at: road)
+            return (waitingSite(.house, at: first, in: &world), maker)
+        case .noTreesInReach:
+            // The strip is all grass; a physician with its planks waits for wood.
+            let maker = placeOperational(.lumberjackHut, at: second, in: &world)
+            return (waitingSite(.physician, at: first, delivered: [.planks: 3], in: &world), maker)
+        }
+    }
+}
 
 @MainActor
 struct SiteWaitCardTests {
@@ -71,7 +109,7 @@ struct SiteWaitCardTests {
         let site = waitingSite(.house, at: first, in: &world)
         let session = selecting(site, in: world)
         let wait = try #require(session.inspector.siteWait)
-        #expect(wait.help == "Not made on this island. Buy it at the market, or build: Sawmill.")
+        #expect(wait.help == "Not made on this island. Buy some at the market, or build: Sawmill.")
         #expect(wait.market == hub)
 
         session.openMarket(at: hub, first: .planks)
@@ -143,6 +181,67 @@ struct SiteWaitCardTests {
         #expect(wait?.market == nil)
     }
 
+    @Test("scenario: The only maker has stopped", arguments: Stoppage.allCases)
+    func makerStopped(stoppage: Stoppage) throws {
+        var (world, hub) = marketStrip()
+        let (site, maker) = stoppage.build(in: &world)
+        let session = selecting(site, in: world)
+        #expect(session.snapshot.buildingIssues[maker] == stoppage.issue)
+        let wait = try #require(session.inspector.siteWait)
+        #expect(wait.help == "Made on this island, but the work has stopped. Check: \(stoppage.maker.displayName).")
+        #expect(wait.market == hub)
+    }
+
+    @Test("one sawmill at work keeps the next delivery, though another has stopped")
+    func oneStoppedOneWorking() {
+        var (world, _) = marketStrip()
+        placeOperational(.sawmill, at: offRoad, in: &world)
+        let working = placeOperational(.sawmill, at: second, in: &world)
+        let site = waitingSite(.house, at: first, in: &world)
+        let session = selecting(site, in: world)
+        // Missing wood doesn't stop it: the text would flicker.
+        #expect(session.snapshot.buildingIssues[working] == .missingInputs([.wood]))
+        #expect(session.inspector.siteWait?.help == "Made on this island. The next delivery comes here first.")
+        #expect(session.inspector.siteWait?.market == nil)
+    }
+
+    @Test("a stopped sawmill comes before an older site")
+    func stoppedBeforeOlder() {
+        var (world, _) = marketStrip()
+        placeOperational(.sawmill, at: offRoad, in: &world)
+        waitingSite(.house, at: first, in: &world)
+        let younger = waitingSite(.house, at: second, in: &world)
+        #expect(selecting(younger, in: world).inspector.siteWait?.help
+            == "Made on this island, but the work has stopped. Check: Sawmill.")
+    }
+
+    @Test("a stopped maker of a good no market sells names it without a button")
+    func stoppedWithoutMarket() {
+        var (world, hub) = marketStrip()
+        world.buildings[hub]?.state = .constructing
+        placeOperational(.sawmill, at: offRoad, in: &world)
+        let site = waitingSite(.house, at: first, in: &world)
+        let wait = selecting(site, in: world).inspector.siteWait
+        #expect(wait?.help == "Made on this island, but the work has stopped. Check: Sawmill.")
+        #expect(wait?.market == nil)
+    }
+
+    @Test("the German sentences name the good in full")
+    func german() {
+        Language.$scoped.withValue(.de) {
+            #expect(GameText.string("site.madeHere")
+                == "Das wird auf dieser Insel hergestellt. Die nächste Lieferung kommt zuerst hierher.")
+            #expect(GameText.string("site.olderFirst")
+                == "Das wird auf dieser Insel hergestellt. Eine ältere Baustelle ist zuerst dran.")
+            #expect(GameText.string("site.makerStopped", "X")
+                == "Das wird auf dieser Insel hergestellt, aber die Arbeit steht still. Sieh nach: X.")
+            #expect(GameText.string("site.notMadeHere", "X")
+                == "Das wird auf dieser Insel nicht hergestellt. Kauf die Ware am Markt oder baue: X.")
+            #expect(GameText.string("site.notMadeHere.noMarket", "X")
+                == "Das wird auf dieser Insel nicht hergestellt. Baue: X.")
+        }
+    }
+
     @Test("every site's card breaks no word at the narrowest card's width", arguments: Language.shipped)
     func nothingIsCutOff(language: Language) throws {
         try Language.$scoped.withValue(language) {
@@ -152,15 +251,31 @@ struct SiteWaitCardTests {
                 renderer.proposedSize = ProposedViewSize(width: width, height: nil)
                 return try #require(renderer.cgImage.map { CGSize(width: $0.width, height: $0.height) })
             }
+            @MainActor func check(_ wait: SiteWait, _ name: String) throws {
+                for word in wait.texts.flatMap({ $0.split(separator: " ") }) {
+                    let fits = try size(Text(verbatim: String(word)).font(.caption.weight(.semibold)), width: nil).width
+                    #expect(fits <= width - SiteWaitView.lineInset, "\(name): \(word)")
+                }
+                #expect(try size(SiteWaitView(wait: wait) { _, _ in }, width: width).width <= width, "\(name)")
+            }
             for spec in BuildingCatalog.all where !spec.materialCost.isEmpty {
                 var (world, _) = marketStrip()
                 let site = waitingSite(spec.kind, at: first, in: &world)
+                try check(#require(selecting(site, in: world).inspector.siteWait), "\(spec.kind)")
+            }
+            // The stopped sentence with every material's maker.
+            let materials = Set(BuildingCatalog.all.flatMap(\.materialCost.keys))
+            for maker in BuildingCatalog.all {
+                let outputs = ProductionCatalog.recipe(for: maker.kind)?.outputs ?? [:]
+                guard let good = outputs.keys.first(where: materials.contains) else { continue }
+                var (world, _) = marketStrip()
+                let buyer = try #require(BuildingCatalog.all.first { $0.materialCost[good] != nil })
+                placeOperational(maker.kind, at: offRoad, in: &world)
+                let delivered = buyer.materialCost.filter { $0.key != good }
+                let site = waitingSite(buyer.kind, at: first, delivered: delivered, in: &world)
                 let wait = try #require(selecting(site, in: world).inspector.siteWait)
-                for word in wait.texts.flatMap({ $0.split(separator: " ") }) {
-                    let fits = try size(Text(verbatim: String(word)).font(.caption.weight(.semibold)), width: nil).width
-                    #expect(fits <= width - SiteWaitView.lineInset, "\(spec.kind): \(word)")
-                }
-                #expect(try size(SiteWaitView(wait: wait) { _, _ in }, width: width).width <= width, "\(spec.kind)")
+                #expect(wait.help?.contains(maker.kind.displayName) == true, "\(maker.kind)")
+                try check(wait, "stopped \(maker.kind)")
             }
         }
     }

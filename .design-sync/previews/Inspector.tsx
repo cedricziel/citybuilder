@@ -46,7 +46,7 @@ export const SiteWaiting = () => (
       progress={0}
       wait={{
         missing: [{ good: "planks", have: 0, need: 4 }],
-        help: "Not made on this island. Buy it at the market, or build: Sawmill.",
+        help: "Not made on this island. Buy some at the market, or build: Sawmill.",
         toMarket: true,
       }}
       lines={[]}

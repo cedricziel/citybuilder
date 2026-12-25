@@ -13524,13 +13524,31 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird auf dieser Insel hergestellt. Die nächste Lieferung kommt zuerst hierher."
+            "value" : "Das wird auf dieser Insel hergestellt. Die nächste Lieferung kommt zuerst hierher."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Made on this island. The next delivery comes here first."
+          }
+        }
+      }
+    },
+    "site.makerStopped" : {
+      "comment" : "A waiting building site: every building on the island that makes the good has stopped. %@ is one of them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wird auf dieser Insel hergestellt, aber die Arbeit steht still. Sieh nach: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on this island, but the work has stopped. Check: %@."
           }
         }
       }
@@ -13542,13 +13560,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird auf dieser Insel nicht hergestellt. Kauf es am Markt, oder baue: %@."
+            "value" : "Das wird auf dieser Insel nicht hergestellt. Kauf die Ware am Markt oder baue: %@."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not made on this island. Buy it at the market, or build: %@."
+            "value" : "Not made on this island. Buy some at the market, or build: %@."
           }
         }
       }
@@ -13560,7 +13578,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird auf dieser Insel nicht hergestellt. Baue: %@."
+            "value" : "Das wird auf dieser Insel nicht hergestellt. Baue: %@."
           }
         },
         "en" : {
@@ -13578,7 +13596,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wird auf dieser Insel hergestellt. Eine ältere Baustelle ist zuerst dran."
+            "value" : "Das wird auf dieser Insel hergestellt. Eine ältere Baustelle ist zuerst dran."
           }
         },
         "en" : {

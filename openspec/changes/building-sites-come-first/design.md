@@ -45,13 +45,14 @@ Under the progress bar stands an amber line with the good's icon, one line per m
 | Case | English | German |
 |---|---|---|
 | line (`site.waits`) | Waiting for %1$@: %2$lld of %3$lld | Wartet auf %1$@: %2$lld von %3$lld |
-| made here (`site.madeHere`) | Made on this island. The next delivery comes here first. | Wird auf dieser Insel hergestellt. Die nächste Lieferung kommt zuerst hierher. |
-| made here, an older site waits for it too (`site.olderFirst`) | Made on this island. An older building site is served first. | Wird auf dieser Insel hergestellt. Eine ältere Baustelle ist zuerst dran. |
-| not made here (`site.notMadeHere`) | Not made on this island. Buy it at the market, or build: %@. | Wird auf dieser Insel nicht hergestellt. Kauf es am Markt, oder baue: %@. |
-| not made here and no market on the island sells it (`site.notMadeHere.noMarket`) | Not made on this island. Build: %@. | Wird auf dieser Insel nicht hergestellt. Baue: %@. |
+| made here, but every maker has stopped (`site.makerStopped`) | Made on this island, but the work has stopped. Check: %@. | Das wird auf dieser Insel hergestellt, aber die Arbeit steht still. Sieh nach: %@. |
+| made here (`site.madeHere`) | Made on this island. The next delivery comes here first. | Das wird auf dieser Insel hergestellt. Die nächste Lieferung kommt zuerst hierher. |
+| made here, an older site waits for it too (`site.olderFirst`) | Made on this island. An older building site is served first. | Das wird auf dieser Insel hergestellt. Eine ältere Baustelle ist zuerst dran. |
+| not made here (`site.notMadeHere`) | Not made on this island. Buy some at the market, or build: %@. | Das wird auf dieser Insel nicht hergestellt. Kauf die Ware am Markt oder baue: %@. |
+| not made here and no market on the island sells it (`site.notMadeHere.noMarket`) | Not made on this island. Build: %@. | Das wird auf dieser Insel nicht hergestellt. Baue: %@. |
 | button (`site.toMarket`) | To the market | Zum Markt |
 
-"Made here" means an operational producer of the good on the island (`producesGood`). The building named is the first in catalog order that makes the good and is unlocked. The button shows only if the island has a town center whose market sells the good. It opens the market with that good first and open. The sentences avoid articles, so they fit every good and building in German.
+"Made here" means an operational producer of the good on the island (`producesGood`). The makers have stopped when every one of them reports `noRoad`, `noRouteToStorage` or `noTreesInReach`; `missingInputs` comes and goes, so it doesn't count. That case comes before the older site, names the oldest maker and keeps the market button. The building named is the first in catalog order that makes the good and is unlocked. The button shows only if the island has a town center whose market sells the good. It opens the market with that good first and open. The sentences put no article before a good or a building, so they fit all of them in German.
 
 ### D6: The bar
 

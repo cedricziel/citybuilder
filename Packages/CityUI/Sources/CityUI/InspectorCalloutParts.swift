@@ -199,7 +199,9 @@ public extension GameSession {
             from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
         )
         if let id = world.occupiedTiles[selectedTile], let building = world.buildings[id] {
-            model.siteWait = SiteWait(site: building, world: world, isLocked: isLocked)
+            model.siteWait = SiteWait(
+                site: building, world: world, issues: snapshot.buildingIssues, isLocked: isLocked
+            )
         }
         return model
     }
