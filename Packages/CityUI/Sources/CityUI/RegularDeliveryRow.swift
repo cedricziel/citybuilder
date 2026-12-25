@@ -82,6 +82,7 @@ struct RegularDeliveryRow: View {
     private var button: some View {
         #if os(tvOS)
         Button(action: toggle) { content }
+            .buttonStyle(TVDeliveryButtonStyle())
         #else
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
         Button(action: toggle) {
@@ -150,3 +151,33 @@ struct RegularDeliveryRow: View {
             }
     }
 }
+
+#if os(tvOS)
+/// The row's own paper, so that its ink stays readable with and without the remote's focus.
+private struct TVDeliveryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        TVDeliveryButtonBody(configuration: configuration)
+    }
+}
+
+private struct TVDeliveryButtonBody: View {
+    let configuration: ButtonStyle.Configuration
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        configuration.label
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity)
+            .background(isFocused ? Color.white : Parchment.raised, in: shape)
+            .overlay(shape.strokeBorder(
+                isFocused ? PortButtonStyle.green : Parchment.edge.opacity(0.55),
+                lineWidth: isFocused ? 4 : 1
+            ))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.65 : 1) : CalloutButtonStyle.offOpacity)
+            .scaleEffect(isFocused ? 1.05 : 1)
+    }
+}
+#endif
