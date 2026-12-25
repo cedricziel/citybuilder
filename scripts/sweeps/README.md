@@ -48,6 +48,10 @@ The island games (`add-reason-to-sail`, `add-regular-delivery`) aren't either. `
 
 ## In CI
 
-`.github/workflows/rival-sweep.yml` runs the same tests weekly, one job per sweep. It also sets `PACING_ORDERS=1` for pacing, and runs pacing as one job per difficulty (`PACING_DIFFICULTIES`).
+`.github/workflows/rival-sweep.yml` runs the same tests weekly, one job per sweep. It also sets `PACING_ORDERS=1` for pacing, and runs pacing as one job per difficulty (`PACING_DIFFICULTIES`). A run started by hand with the `careful_only` input plays the careful bot order alone and leaves out the order-kit arm:
+
+```sh
+gh workflow run rival-sweep.yml --ref <branch> -f careful_only=true
+```
 
 Each job uploads an artifact named `rival-sweep-<job>` with the `.log` and `.txt` files, where `<job>` is `rivals`, `solvency`, `islands`, `pacing-easy`, `pacing-normal` or `pacing-hard`. A job whose sweep fails or runs past 150 minutes still uploads the lines it printed.

@@ -19,6 +19,12 @@ name: rival-sweep
 # scripts/sweeps/run-release-sweeps.sh (see scripts/sweeps/README.md).
 on:
   workflow_dispatch:
+    inputs:
+      # A sixth of the pacing games, for a quick check of a branch.
+      careful_only:
+        description: Pacing with the careful bot order alone and without the order kit
+        type: boolean
+        default: false
   schedule:
     # Mondays 04:00 UTC.
     - cron: "0 4 * * 1"
@@ -82,7 +88,8 @@ jobs:
         env:
           RIVAL_SWEEP: "1"
           PACING_RETENTION: "1"
-          PACING_ORDERS: "1"
+          PACING_ORDERS: ${{ inputs.careful_only && '0' || '1' }}
+          PACING_CAREFUL_ONLY: ${{ inputs.careful_only && '1' || '0' }}
           PACING_DIFFICULTIES: ${{ matrix.difficulty }}
           FILTER: ${{ matrix.filter }}
         shell: bash
