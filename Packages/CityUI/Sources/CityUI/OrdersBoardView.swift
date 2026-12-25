@@ -154,16 +154,20 @@ struct FavourPillsView: View {
     let rows: [OrdersBoardModel.FavourRow]
 
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 6, alignment: .leading)], alignment: .leading, spacing: 6) {
+        // Each chip is as wide as its name, so a name is never cut to fit a column.
+        FlowLayout {
             ForEach(rows) { row in
                 HStack(spacing: 5) {
                     Circle().fill(Color(hex: row.colourHex)).frame(width: 9, height: 9)
-                    Text(row.name.replacingOccurrences(of: "The ", with: "")).font(.caption).lineLimit(1)
+                    Text(row.name.replacingOccurrences(of: "The ", with: ""))
+                        .font(.caption)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: "\(row.value)").font(.system(.caption, design: .monospaced)).fontWeight(.semibold)
                 }
                 .padding(.horizontal, 9)
                 .padding(.vertical, 3)
-                .background(Color.primary.opacity(0.06), in: Capsule())
+                // A capsule on one line, and still a tidy shape on two.
+                .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
                 .help(row.perk)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(GameText.string("orders.a11y.favour", row.name, row.value))

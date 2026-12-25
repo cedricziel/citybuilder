@@ -176,7 +176,8 @@ struct InspectorKeyLine: View {
     }
 }
 
-/// Lays chips out in rows, wrapping to the next row when one is full.
+/// Lays chips out in rows, wrapping to the next row when one is full. A chip
+/// wider than a row gets the row's width, to wrap its text in.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
 
@@ -192,13 +193,18 @@ struct FlowLayout: Layout {
         for row in rows(for: subviews, width: bounds.width) {
             var x = bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                let size = size(of: subviews[index], in: bounds.width)
                 let centred = y + (row.height - size.height) / 2
                 subviews[index].place(at: CGPoint(x: x, y: centred), proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }
             y += row.height + spacing
         }
+    }
+
+    private func size(of chip: LayoutSubview, in width: CGFloat) -> CGSize {
+        let ideal = chip.sizeThatFits(.unspecified)
+        return ideal.width <= width ? ideal : chip.sizeThatFits(ProposedViewSize(width: width, height: nil))
     }
 
     private struct Row {
@@ -210,7 +216,7 @@ struct FlowLayout: Layout {
     private func rows(for subviews: Subviews, width: CGFloat) -> [Row] {
         var rows: [Row] = [Row()]
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            let size = size(of: subviews[index], in: width)
             let needed = rows[rows.count - 1].indices.isEmpty ? size.width : rows[rows.count - 1].width + spacing + size.width
             if needed > width, !rows[rows.count - 1].indices.isEmpty {
                 rows.append(Row())
