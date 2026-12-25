@@ -216,7 +216,8 @@ struct BuildDrawerView: View {
             }
             .padding(.vertical, 6)
             .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity)
+            // A two-line caption makes its whole row that tall.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .parchmentTile(isArmed: isArmed)
             .overlay(alignment: .topTrailing) {
                 if let good = Self.badge(for: kind) {
@@ -230,6 +231,9 @@ struct BuildDrawerView: View {
         .disabled(locked)
         .accessibilityLabel(accessibility.label)
         .accessibilityValue(accessibility.value)
+        .background(GeometryReader { proxy in
+            Color.clear.preference(key: BuildDrawerTileFramesKey.self, value: [kind: proxy.frame(in: .global)])
+        })
     }
 
     /// The good a building makes, shown in its tile's corner; nil without
@@ -246,5 +250,14 @@ struct BuildDrawerView: View {
         let name = BuildTool.place(kind).displayName
         let value = session.islandElsewhere(for: kind).map { GameText.string("placement.onIsland.spoken", $0) }
         return (session.isLocked(kind) ? "\(name), locked" : name, value ?? session.drawerCaption(for: kind))
+    }
+}
+
+/// Where the drawer's tiles lie, for its layout test.
+struct BuildDrawerTileFramesKey: PreferenceKey {
+    static let defaultValue: [BuildingKind: CGRect] = [:]
+
+    static func reduce(value: inout [BuildingKind: CGRect], nextValue: () -> [BuildingKind: CGRect]) {
+        value.merge(nextValue()) { _, new in new }
     }
 }

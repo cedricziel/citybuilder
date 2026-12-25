@@ -92,6 +92,40 @@ func theButtonKeepsTheRowsSize(screen: Double) {
     #expect(size.height == 44)
 }
 
+/// The Mac scales no fonts with the text size, so the height tells where "Stop" sits.
+@MainActor
+@Test("At accessibility text sizes a ship's Stop sits under its text, not beside it")
+func stopSitsUnderTheTextAtAccessibilitySizes() {
+    let ship = ShipsList.Vessel(
+        id: EntityID(raw: 1), title: "Ship 2", detail: "At anchor",
+        stop: ShipsList.Stop(route: EntityID(raw: 2), isStopping: false, spoken: "Stop")
+    )
+    func height(_ typeSize: DynamicTypeSize) -> CGFloat {
+        let row = ShipRow(ship: ship, isGameOver: false, follow: {}, stop: { _ in })
+            .environment(\.dynamicTypeSize, typeSize)
+        return NSHostingController(rootView: row).sizeThatFits(in: CGSize(width: 343, height: 600)).height
+    }
+    #expect(height(.xxxLarge) < 88)
+    // Two targets of 44 points, one over the other.
+    #expect(height(.accessibility1) >= 88)
+}
+
+/// The Mac scales no fonts with the text size, so the height tells where "Show" sits.
+@MainActor
+@Test("At accessibility text sizes the wish's Show sits under its text, not beside it")
+func showSitsUnderTheTextAtAccessibilitySizes() {
+    let wish = ShipsList.Wish(
+        islandID: 1, good: .beer, title: "Your citizens want beer", detail: "Hops grow\non another\nisland",
+        spoken: "Show"
+    )
+    func height(_ typeSize: DynamicTypeSize) -> CGFloat {
+        let row = WishRow(wish: wish) {}.environment(\.dynamicTypeSize, typeSize)
+        return NSHostingController(rootView: row).sizeThatFits(in: CGSize(width: 343, height: 600)).height
+    }
+    // A line of its own is some 17 points.
+    #expect(height(.accessibility1) >= height(.xxxLarge) + 12)
+}
+
 /// A Mac sheet sizes to its content, and a `List` has none.
 @MainActor
 @Test("On the Mac the sheet has room for its list")
