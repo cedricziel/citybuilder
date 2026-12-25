@@ -115,6 +115,7 @@ struct RecipeRow: View {
             if recipe.ships > 0 {
                 Text(verbatim: GameText.string("count.ship", recipe.ships))
                     .font(.caption)
+                    .fixedSize()
                     .padding(.leading, 7)
                     .modifier(RecipeChip())
             }
@@ -129,7 +130,8 @@ struct RecipeRow: View {
             ForEach(goods, id: \.good) { item in
                 HStack(spacing: 3) {
                     GoodIcon(good: item.good)
-                    Text(verbatim: "\(item.amount)").font(.caption.monospacedDigit())
+                    // Squeezed beside the ship, an amount would break between its digits.
+                    Text(verbatim: "\(item.amount)").font(.caption.monospacedDigit()).fixedSize()
                 }
                 .padding(.leading, 4)
                 .modifier(RecipeChip())

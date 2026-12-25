@@ -130,6 +130,17 @@ struct ShipyardCardTests {
     }
     #endif
 
+    #if canImport(AppKit)
+    @Test("the recipe's amounts never break, however narrow the card")
+    func amountsNeverBreak() throws {
+        let recipe = try #require(RecipeSummary(kind: .shipyard))
+        let height = { (width: CGFloat) in
+            NSHostingView(rootView: RecipeRow(recipe: recipe).frame(width: width)).fittingSize.height
+        }
+        #expect(height(120) == height(600))
+    }
+    #endif
+
     @Test("the card in German")
     func german() {
         Language.$scoped.withValue(.de) {
