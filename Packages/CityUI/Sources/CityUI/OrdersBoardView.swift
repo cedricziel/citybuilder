@@ -8,7 +8,50 @@ struct OrderCardView: View {
     let session: GameSession
     let isTV: Bool
 
+    private var isClosed: Bool {
+        card.closedNote != nil
+    }
+
     var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            summary.opacity(isClosed ? 0.45 : 1)
+            // The note stands over the hidden status and buttons: the card keeps its height,
+            // and no card below it moves.
+            ZStack(alignment: .topLeading) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(card.status).font(.caption).foregroundStyle(.secondary)
+                    buttons
+                }
+                .opacity(isClosed ? 0 : 1)
+                .disabled(isClosed)
+                .accessibilityHidden(isClosed)
+                if let note = card.closedNote {
+                    Text(note).font(.subheadline.weight(.semibold))
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(
+            card.isFestival && !isClosed ? Color.orange.opacity(0.12) : Color.primary.opacity(isClosed ? 0.03 : 0.06),
+            in: RoundedRectangle(cornerRadius: 10)
+        )
+        .overlay {
+            if card.isAccepted, !isClosed {
+                RoundedRectangle(cornerRadius: 10).stroke(Color.accentColor, lineWidth: 1.5)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(
+            [
+                "\(card.issuerName): \(card.title), \(card.quantity) \(card.goodName), \(card.deadline), \(card.reward)",
+                card.closedNote
+            ].compactMap(\.self).joined(separator: ", ")
+        )
+    }
+
+    /// Who asks, for what and for how much.
+    private var summary: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 if card.isFestival {
@@ -37,26 +80,9 @@ struct OrderCardView: View {
                 }
             }
             if card.isAccepted {
-                ProgressView(value: card.progress).tint(.green)
-            }
-            Text(card.status).font(.caption).foregroundStyle(.secondary)
-            buttons
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(
-            card.isFestival ? Color.orange.opacity(0.12) : Color.primary.opacity(0.06),
-            in: RoundedRectangle(cornerRadius: 10)
-        )
-        .overlay {
-            if card.isAccepted {
-                RoundedRectangle(cornerRadius: 10).stroke(Color.accentColor, lineWidth: 1.5)
+                ProgressView(value: card.progress).tint(.green).opacity(isClosed ? 0 : 1)
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(
-            String("\(card.issuerName): \(card.title), \(card.quantity) \(card.goodName), \(card.deadline), \(card.reward)")
-        )
     }
 
     private var buttons: some View {
@@ -184,6 +210,15 @@ struct OrdersBoardSheet: View {
                     }
                 }
         }
+        .coversTheGame(of: session)
+    }
+}
+
+extension View {
+    /// Tells the session that this sheet, which a panel presents itself, covers the game.
+    func coversTheGame(of session: GameSession) -> some View {
+        onAppear { session.isUnderPanelSheet = true }
+            .onDisappear { session.isUnderPanelSheet = false }
     }
 }
 

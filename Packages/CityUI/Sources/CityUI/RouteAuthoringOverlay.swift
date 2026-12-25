@@ -41,6 +41,7 @@ struct RouteAuthoringOverlay: View {
                 authoring.setManifest(actions, forPort: target.id)
             }
             .tvSheetWidth()
+            .coversTheGame(of: session)
         }
     }
 
