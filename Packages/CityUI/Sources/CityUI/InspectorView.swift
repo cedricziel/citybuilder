@@ -103,6 +103,7 @@ public struct InspectorViewModel: Sendable {
             needChips = NeedChip.chips(for: pop, in: culture)
             houseLines = [GameText.string("inspector.residents", pop.population, capacity)]
                 + Self.nextTierLine(after: pop.tier, in: culture)
+                + (building.owner == .player ? Self.luxuryLine(pop, in: culture, tax: snapshot.citizensLuxuryTax) : [])
             houseDetails = houseNotes(modifiers)
                 + houseMarketLines(house: entityID, population: pop, culture: culture, in: snapshot)
                 + residentLines(house: entityID, population: pop, culture: culture)
@@ -289,6 +290,15 @@ extension InspectorViewModel {
         let added = next.needs(in: culture).filter { !current.contains($0) }.map(goodName)
         guard !added.isEmpty else { return [] }
         return [GameText.string("inspector.next", next.displayName(in: culture), added.joined(separator: ", "))]
+    }
+
+    /// What the luxury brings a citizens' house of an island game. Spec:
+    /// `platform-shells` / The house card says what the luxury brings.
+    static func luxuryLine(_ population: HousePopulation, in culture: Culture, tax: Int64) -> [String] {
+        guard tax > 0, population.tier == .citizens else { return [] }
+        return population.stock(of: culture.luxury) > 0
+            ? [GameText.string("inspector.luxury.has", GameText.inSentence(goodName(culture.luxury)), tax)]
+            : [GameText.string("inspector.luxury.wants", goodName(culture.luxury), tax)]
     }
 
     /// Trees in reach of a hut, or open grass in reach of a forester.

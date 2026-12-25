@@ -6024,6 +6024,42 @@
         }
       }
     },
+    "inspector.luxury.has" : {
+      "comment" : "House card of citizens; %1$@ is the luxury they keep.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat %1$@: $%2$lld mehr Steuern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has %1$@: $%2$lld more tax"
+          }
+        }
+      }
+    },
+    "inspector.luxury.wants" : {
+      "comment" : "House card of citizens; %1$@ is the luxury they want.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ brächte $%2$lld mehr Steuern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ would bring $%2$lld more tax"
+          }
+        }
+      }
+    },
     "inspector.market" : {
       "comment" : "Serving market and its distance.",
       "extractionState" : "manual",
@@ -12042,91 +12078,91 @@
       }
     },
     "sailing.question.text.coffee-grove" : {
-      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "comment" : "The text of the house that asks; %@ is an island.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie würden %1$@, aber es fehlt Kaffee. Kaffee wächst hier nicht, aber auf %2$@, einer deiner Inseln."
+            "value" : "Mit Kaffee zahlen sie mehr Steuern und können später aufsteigen. Kaffee wächst hier nicht, aber auf %@, einer deiner Inseln."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They would become %1$@, but there is no coffee. Coffee doesn't grow here, but it does on %2$@, another island of yours."
+            "value" : "With coffee they pay more tax, and later they can move up. Coffee doesn't grow here, but it does on %@, another island of yours."
           }
         }
       }
     },
     "sailing.question.text.hop-garden" : {
-      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "comment" : "The text of the house that asks; %@ is an island.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie würden %1$@, aber es fehlt Bier. Hopfen wächst hier nicht, aber auf %2$@, einer deiner Inseln."
+            "value" : "Mit Bier zahlen sie mehr Steuern und können später aufsteigen. Hopfen wächst hier nicht, aber auf %@, einer deiner Inseln."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They would become %1$@, but there is no beer. Hops don't grow here, but they do on %2$@, another island of yours."
+            "value" : "With beer they pay more tax, and later they can move up. Hops don't grow here, but they do on %@, another island of yours."
           }
         }
       }
     },
     "sailing.question.text.tea-garden" : {
-      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "comment" : "The text of the house that asks; %@ is an island.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie würden %1$@, aber es fehlt Tee. Tee wächst hier nicht, aber auf %2$@, einer deiner Inseln."
+            "value" : "Mit Tee zahlen sie mehr Steuern und können später aufsteigen. Tee wächst hier nicht, aber auf %@, einer deiner Inseln."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They would become %1$@, but there is no tea. Tea doesn't grow here, but it does on %2$@, another island of yours."
+            "value" : "With tea they pay more tax, and later they can move up. Tea doesn't grow here, but it does on %@, another island of yours."
           }
         }
       }
     },
     "sailing.question.text.vineyard" : {
-      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "comment" : "The text of the house that asks; %@ is an island.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie würden %1$@, aber es fehlt Wein. Trauben wachsen hier nicht, aber auf %2$@, einer deiner Inseln."
+            "value" : "Mit Wein zahlen sie mehr Steuern und können später aufsteigen. Trauben wachsen hier nicht, aber auf %@, einer deiner Inseln."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They would become %1$@, but there is no wine. Grapes don't grow here, but they do on %2$@, another island of yours."
+            "value" : "With wine they pay more tax, and later they can move up. Grapes don't grow here, but they do on %@, another island of yours."
           }
         }
       }
     },
     "sailing.question.title" : {
-      "comment" : "Banner of the house that asks.",
+      "comment" : "Banner of the house that asks; %1$@ is the tier, %2$@ the luxury.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Familie will aufsteigen"
+            "value" : "Deine ersten %1$@ wollen %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A family wants to move up"
+            "value" : "Your first %1$@ want %2$@"
           }
         }
       }
@@ -12606,13 +12642,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der erste Kaffee aus den Kaffeekirschen von %@ ist da. Eine Familie ist aufgestiegen."
+            "value" : "Der erste Kaffee aus den Kaffeekirschen von %@ ist da. Diese Familie zahlt jetzt mehr Steuern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first coffee from %@'s coffee cherries is here. A family has moved up."
+            "value" : "The first coffee from %@'s coffee cherries is here. This family now pays more tax."
           }
         }
       }
@@ -12624,13 +12660,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das erste Bier aus dem Hopfen von %@ ist da. Eine Familie ist aufgestiegen."
+            "value" : "Das erste Bier aus dem Hopfen von %@ ist da. Diese Familie zahlt jetzt mehr Steuern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first beer from %@'s hops is here. A family has moved up."
+            "value" : "The first beer from %@'s hops is here. This family now pays more tax."
           }
         }
       }
@@ -12642,13 +12678,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der erste Tee aus den Teeblättern von %@ ist da. Eine Familie ist aufgestiegen."
+            "value" : "Der erste Tee aus den Teeblättern von %@ ist da. Diese Familie zahlt jetzt mehr Steuern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first tea from %@'s tea leaves is here. A family has moved up."
+            "value" : "The first tea from %@'s tea leaves is here. This family now pays more tax."
           }
         }
       }
@@ -12660,19 +12696,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der erste Wein aus den Trauben von %@ ist da. Eine Familie ist aufgestiegen."
+            "value" : "Der erste Wein aus den Trauben von %@ ist da. Diese Familie zahlt jetzt mehr Steuern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first wine from %@'s grapes is here. A family has moved up."
+            "value" : "The first wine from %@'s grapes is here. This family now pays more tax."
           }
         }
       }
     },
     "sailing.thanks.title" : {
-      "comment" : "Banner; %@ is the tier.",
+      "comment" : "Banner; %@ is the luxury.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

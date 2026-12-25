@@ -6,7 +6,7 @@ import "../RouteBanner/RouteBanner.css";
 import "./SailingNote.css";
 
 export interface SailingNoteProps {
-  /** "question": a house asks for the luxury. "thanks": the first merchants. "idle": the ship never sailed. */
+  /** "question": the first citizens ask for the luxury. "thanks": the first beer a ship brought. "idle": the ship never sailed. */
   kind: "question" | "thanks" | "idle";
   title: string;
   text: string;

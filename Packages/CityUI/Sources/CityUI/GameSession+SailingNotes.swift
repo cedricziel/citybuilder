@@ -62,7 +62,7 @@ struct SailingNotes {
     var countdown = BannerCountdown()
 }
 
-/// Spec: `platform-shells` / A house asks for the luxury, The first merchants
+/// Spec: `platform-shells` / A house asks for the luxury, The first luxury
 /// after sailing, A ship that waits too long.
 extension GameSession {
     /// The written note, while nothing else has the player's attention.
@@ -113,7 +113,7 @@ extension GameSession {
             let island = islandName(wish.islandID)
             return SailingNote(
                 kind: .question(wish.islandID, name: island),
-                title: GameText.string("sailing.question.title"),
+                title: SailingWords.questionTitle(world.culture),
                 text: SailingWords.question(world.culture, island: island)
             )
         case let .thanks(house, from):

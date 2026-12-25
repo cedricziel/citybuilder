@@ -78,6 +78,9 @@ public struct WorldSnapshot: Hashable, Sendable {
     /// The market serving each house in reach of one. Spec:
     /// `platform-shells` / Market lines in the inspector.
     public let marketServing: [EntityID: MarketServing]
+    /// What a citizens' house of the player's pays on top while it keeps its
+    /// luxury; 0 when it is not an island game.
+    public let citizensLuxuryTax: Int64
     /// Spec: `calendar-and-events` / The world has a date.
     public let date: GameDate
     /// Spec: `cultures` / Snapshot carries the culture.
@@ -139,6 +142,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         catchments: [EntityID: Int] = [:],
         housePopulations: [EntityID: HousePopulation] = [:],
         marketServing: [EntityID: MarketServing] = [:],
+        citizensLuxuryTax: Int64 = 0,
         date: GameDate = GameDate(year: 1200, season: .spring),
         culture: Culture = .northernEuropean,
         age: Age = .medieval,
@@ -177,6 +181,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         self.catchments = catchments
         self.housePopulations = housePopulations
         self.marketServing = marketServing
+        self.citizensLuxuryTax = citizensLuxuryTax
         self.date = date
         self.culture = culture
         self.age = age
@@ -298,6 +303,7 @@ public extension World {
             catchments: catchmentCounts(tileToIsland: tileToIsland),
             housePopulations: populations,
             marketServing: service.hubOf.mapValues(\.market),
+            citizensLuxuryTax: isIslandGame ? Self.citizensLuxuryTax : 0,
             date: date,
             culture: culture,
             age: age,

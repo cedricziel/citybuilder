@@ -7,18 +7,20 @@ enum SailingWords {
     /// Goods the idle ship's banner names at most.
     static let idleGoods = 3
 
-    static func tier(_ culture: Culture) -> String {
-        GameText.string(culture.tierNameKey(.merchants))
-    }
-
-    static func question(_ culture: Culture, island: String) -> String {
+    static func questionTitle(_ culture: Culture) -> String {
         GameText.string(
-            "sailing.question.text.\(culture.luxuryChain.garden.rawValue)", GameText.inSentence(tier(culture)), island
+            "sailing.question.title",
+            GameText.inSentence(GameText.string(culture.tierNameKey(.citizens))),
+            GameText.inSentence(culture.luxury.displayName)
         )
     }
 
+    static func question(_ culture: Culture, island: String) -> String {
+        GameText.string("sailing.question.text.\(culture.luxuryChain.garden.rawValue)", island)
+    }
+
     static func thanksTitle(_ culture: Culture) -> String {
-        GameText.string("sailing.thanks.title", tier(culture))
+        GameText.string("sailing.thanks.title", culture.luxury.displayName)
     }
 
     static func thanks(_ culture: Culture, island: String) -> String {

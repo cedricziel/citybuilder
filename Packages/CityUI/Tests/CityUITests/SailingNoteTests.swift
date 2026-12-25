@@ -3,7 +3,7 @@ import Testing
 @testable import CityCore
 @testable import CityUI
 
-// Spec: `platform-shells` / A house asks for the luxury, The first merchants
+// Spec: `platform-shells` / A house asks for the luxury, The first luxury
 // after sailing, A ship that waits too long. CityCore's tests say when each
 // comes; these say what the player sees.
 
@@ -15,8 +15,8 @@ struct SailingNoteTests {
         let camera = town.session.world.camera
         town.askForLuxury()
         let note = try #require(town.session.shownNote)
-        #expect(note.title == "A family wants to move up")
-        #expect(note.text == "They would become merchants, but there is no beer. "
+        #expect(note.title == "Your first citizens want beer")
+        #expect(note.text == "With beer they pay more tax, and later they can move up. "
             + "Hops don't grow here, but they do on \(town.colonyName), another island of yours.")
         #expect(note.action == "Show me \(town.colonyName)")
         #expect(note.dismiss == "Not now")
@@ -124,8 +124,8 @@ struct SailingNoteTests {
         // Moving up a tier takes its time.
         town.step(200)
         let note = try #require(town.session.shownNote)
-        #expect(note.title == "Merchants, thanks to your ship")
-        #expect(note.text == "The first beer from \(town.colonyName)'s hops is here. A family has moved up.")
+        #expect(note.title == "Beer, thanks to your ship")
+        #expect(note.text == "The first beer from \(town.colonyName)'s hops is here. This family now pays more tax.")
         #expect(note.action == "Go to the house")
         #expect(note.dismiss == nil)
 
@@ -182,7 +182,7 @@ struct SailingNoteTests {
         town.askForLuxury()
         town.session.dismissNote()
         town.fire(1)
-        #expect(town.session.shownNote?.title == "A family wants to move up")
+        #expect(town.session.shownNote?.title == "Your first citizens want beer")
     }
 
     @Test("a route set in Ships & islands takes the idle ship's note with it")
@@ -227,5 +227,25 @@ struct SailingNoteTests {
         town.session.isUnderSheet = false
         town.fire(1)
         #expect(town.session.shownNote?.text == "Goods wait on \(town.colonyName): 40 wood, 20 planks.")
+    }
+
+    @Test("scenario: the house card says what a beer brings")
+    func houseCard() throws {
+        let town = PortTown.islandGame()
+        let house = town.addCitizens()
+        func lines() throws -> [String] {
+            let anchor = try #require(town.session.world.buildings[house]?.anchor)
+            return InspectorViewModel.make(
+                from: town.session.world.snapshot(), tile: anchor, buildings: town.session.world.buildings
+            ).frontLines
+        }
+        #expect(try lines().contains("Beer would bring $2 more tax"))
+        town.session.world.populations[house]?.addStock(.beer, amount: 1)
+        #expect(try lines().contains("Has beer: $2 more tax"))
+        Language.$scoped.withValue(.de) {
+            #expect((try? lines())?.contains("Hat Bier: $2 mehr Steuern") == true)
+        }
+        town.session.world.islandGame = nil
+        #expect(try !lines().contains { $0.contains("more tax") })
     }
 }
