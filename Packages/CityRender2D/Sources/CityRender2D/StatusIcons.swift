@@ -7,6 +7,8 @@ import SpriteKit
 /// https://claude.ai/artifact/JMuRyVB1tHAFthEbFxdE2F (option A, "Disc").
 enum StatusIcons {
     static let nodeName = "status-icon"
+    /// The icon's `userData` entry holding the roof line it stands on.
+    static let roofKey = "roof"
     static let bobKey = "bob"
 
     // The disc's diameter in points at zoom 1.
@@ -111,23 +113,25 @@ enum StatusIcons {
     }
 
     /// Over the roof: the top of the sprite's opaque pixels, since a render's cell leaves headroom.
-    static func restPosition(on sprite: SKSpriteNode, scale: CGFloat) -> CGPoint {
-        CGPoint(x: 0, y: sprite.size.height * contentTop(of: sprite.texture) + lift * scale)
+    static func restPosition(on sprite: SKSpriteNode, roof: CGFloat, scale: CGFloat) -> CGPoint {
+        CGPoint(x: 0, y: sprite.size.height * roof + lift * scale)
     }
 
-    private nonisolated(unsafe) static var contentTops: [ObjectIdentifier: CGFloat] = [:]
+    /// The texture a building's icon stands over: the one it rests on, so an animation's frames are not
+    /// new looks.
+    @MainActor
+    static func restingTexture(of sprite: SKSpriteNode) -> SKTexture? {
+        sprite.userData?[BuildingMotion.restKey] as? SKTexture ?? sprite.texture
+    }
+
+    /// The roof line of `texture`, measured here and now when none is known: fire and smoke cannot wait.
+    @MainActor
+    static func contentTop(of texture: SKTexture?) -> CGFloat {
+        RoofLines.shared.topNow(of: texture)
+    }
 
     /// The height of a texture's topmost opaque row, as a fraction of its height (1 when it has
-    /// no image to read, as in tests), measured once per texture.
-    static func contentTop(of texture: SKTexture?) -> CGFloat {
-        guard let texture else { return 1 }
-        let key = ObjectIdentifier(texture)
-        if let top = contentTops[key] { return top }
-        let top = measureContentTop(texture.cgImage())
-        contentTops[key] = top
-        return top
-    }
-
+    /// no image to read, as in tests).
     static func measureContentTop(_ image: CGImage) -> CGFloat {
         let width = image.width, height = image.height
         guard width > 0, height > 0,
@@ -148,15 +152,15 @@ enum StatusIcons {
         return 1
     }
 
-    static func make(named name: String, on sprite: SKSpriteNode, id: EntityID, zoom: Double, reduceMotion: Bool) -> SKSpriteNode {
+    /// An icon standing on `roof`, faded in; `settle` puts it there.
+    static func make(named name: String, roof: CGFloat) -> SKSpriteNode {
         let icon = SKSpriteNode(texture: SpriteAtlas.textureOrPlaceholder(named: name), size: CGSize(width: side, height: side))
         icon.name = nodeName
-        icon.userData = [IsoWorldScene.textureNameKey: name]
+        icon.userData = [IsoWorldScene.textureNameKey: name, roofKey: roof]
         icon.anchorPoint = CGPoint(x: 0.5, y: 0)
         icon.zPosition = 100 // over the night shade (95), like the construction badge
         icon.alpha = 0
         icon.run(.fadeIn(withDuration: 0.2))
-        settle(icon, on: sprite, id: id, scale: scale(zoom: zoom), reduceMotion: reduceMotion)
         return icon
     }
 
@@ -164,7 +168,7 @@ enum StatusIcons {
     static func settle(_ icon: SKSpriteNode, on sprite: SKSpriteNode, id: EntityID, scale: CGFloat, reduceMotion: Bool) {
         icon.removeAction(forKey: bobKey)
         icon.setScale(scale)
-        icon.position = restPosition(on: sprite, scale: scale)
+        icon.position = restPosition(on: sprite, roof: icon.userData?[roofKey] as? CGFloat ?? 1, scale: scale)
         if !reduceMotion { icon.run(bob(for: id, scale: scale), withKey: bobKey) }
     }
 }
@@ -186,7 +190,10 @@ extension IsoWorldScene {
         for (id, name) in wanted {
             guard let building = snapshot.buildings[id], let sprite = buildingNodes[building.anchor] else { continue }
             guard let icon = statusIcons[id] else {
-                let icon = StatusIcons.make(named: name, on: sprite, id: id, zoom: snapshot.camera.zoom, reduceMotion: reduceMotion)
+                // An icon appears once, in its final place: until its building's roof line is known, it waits.
+                guard let roof = roofLines.top(of: StatusIcons.restingTexture(of: sprite)) else { continue }
+                let icon = StatusIcons.make(named: name, roof: roof)
+                StatusIcons.settle(icon, on: sprite, id: id, scale: scale, reduceMotion: reduceMotion)
                 sprite.addChild(icon)
                 statusIcons[id] = icon
                 continue

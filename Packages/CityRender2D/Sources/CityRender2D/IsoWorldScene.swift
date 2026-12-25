@@ -149,6 +149,8 @@ public final class IsoWorldScene: SKScene {
     /// Status icons on screen, by building. Spec: `rendering-2_5d` / Buildings show a status icon
     /// while something is wrong.
     var statusIcons: [EntityID: SKSpriteNode] = [:]
+    /// Where the icons find a building's roof; tests give a scene its own.
+    var roofLines = RoofLines.shared
     /// Residents on the town center plazas. Spec: `rendering-2_5d`
     /// / Residents gather on the plaza.
     var plazaNodes: [PlazaFigureKey: (node: SKSpriteNode, pose: PlazaPose)] = [:]
