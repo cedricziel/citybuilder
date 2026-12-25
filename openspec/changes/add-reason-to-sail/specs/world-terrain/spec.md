@@ -136,4 +136,4 @@ A new island game SHALL start with the technologies researched that unlock the p
 
 #### Scenario: The first load needs no library
 - **WHEN** an island game of any culture is created and the player builds no library
-- **THEN** a port and the culture's garden can be placed on the colony, a port and its workshop at home, and nothing that makes their wood and planks is locked
+- **THEN** a port and the culture's garden can be placed on the colony and its workshop at home, a free port site lies at home, and neither the port nor the lumberjack and the sawmill are locked
