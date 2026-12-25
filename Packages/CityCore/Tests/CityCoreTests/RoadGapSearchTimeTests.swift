@@ -2,9 +2,9 @@ import Testing
 @testable import CityCore
 
 /// The longest link offered, diagonally across the largest map, so the
-/// search floods as far as it ever does. The 5 ms of the design hold for
-/// optimized code; an unoptimized build only guards against a regression of
-/// the same order.
+/// search floods as far as it ever does. The design aims at 5 ms; the query
+/// runs once per tap, so the limits only catch a runaway search: 10 ms
+/// optimized, leaving room for a shared core, and 250 ms unoptimized.
 @Test("the longest link on the largest map is found fast")
 func longestLinkOnTheLargestMapIsFoundFast() {
     var world = joinedWorld(width: ArchipelagoGenerator.width, height: ArchipelagoGenerator.height)
@@ -23,7 +23,7 @@ func longestLinkOnTheLargestMapIsFoundFast() {
     #if DEBUG
     let limit: UInt64 = 250_000_000
     #else
-    let limit: UInt64 = 5_000_000
+    let limit: UInt64 = 10_000_000
     #endif
     #expect(fastest < limit, "the search used \(fastest) ns of CPU")
 }

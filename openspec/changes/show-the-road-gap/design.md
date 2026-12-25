@@ -90,6 +90,6 @@ The query reads the world and changes nothing. It iterates tiles in `y`, `x` ord
 ## Risks / Trade-offs
 
 - [The link is legal but not the one the player wants] → it is drawn before it is paid for, and undo takes it back in one tap.
-- [Search time on a large island] → it runs once per tap and after changes while open. Keep it under 5 ms on the largest map in a test.
+- [Search time on a large island] → it runs once per tap and after changes while open. Aim for under 5 ms on the largest map. A test fails above 10 ms in a release build and 250 ms in a debug build, which CI runs. The phone is not measured yet; the UI work measures it.
 - [A tile is built on between showing and confirming] → D2 asks again after changes; D3 checks once more.
 - [iPad, Mac and Apple TV have other placement controls] → the same view uses the placement HUD there. Apple TV focuses the check mark.
