@@ -248,10 +248,7 @@ extension View {
     /// The board as a sheet where it has no column. Spec: `platform-shells`
     /// / Order board layout.
     func ordersSheet(session: GameSession, presentation: OrderBoardLayout.Presentation) -> some View {
-        sheet(isPresented: Binding(
-            get: { session.isOrdersPresented && presentation == .sheet },
-            set: { if !$0 { session.isOrdersPresented = false } }
-        )) {
+        sheet(isPresented: session.ordersSheetBinding(presentation: presentation)) {
             OrdersBoardSheet(session: session).hudSheetDetents()
         }
     }
