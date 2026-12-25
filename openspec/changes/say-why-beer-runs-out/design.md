@@ -13,7 +13,7 @@ A house of merchants drinks one beer every 100 ticks, so 6 a season. Steam power
 | Market | "Sold out this season" | When more comes. That the town drinks more than is sold |
 | Regular delivery | "None came: the market had no more" | The same |
 | "Ships & islands" | "Your citizens want beer. Hops grow on Kelpwall" | Nothing links it to the family that just fell back |
-| Research | "Requires: Printing press, 40 merchants" | How many there are |
+| Research | "Requires: Printing Press, 40 merchants" | How many there are |
 
 So every part is somewhere, and nothing puts them together. A player who only looks at the houses learns that beer is short, and buys more, which the market does not sell.
 
@@ -54,7 +54,7 @@ The second line stands there before the beer runs out, too. 24 next to 10 is the
 
 ### D3. Research counts the residents
 
-"Requires: Printing press, 40 merchants (you have 23)" / "Benötigt: Buchdruck, 40 Kaufleute (du hast 23)". Only the technology that opens the next age counts. It is the place where a player looks who wonders why the next age does not come, and it helps in every game.
+"Requires: Printing Press, 40 merchants (you have 23)" / "Benötigt: Buchdruck, 40 Kaufleute (du hast 23)". Only the technology that opens the next age counts. It is the place where a player looks who wonders why the next age does not come, and it helps in every game.
 
 ### D4. The rule stays
 

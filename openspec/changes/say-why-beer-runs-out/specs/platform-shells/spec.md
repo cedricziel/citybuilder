@@ -43,8 +43,8 @@ The technology that opens the next age SHALL say how many residents of the neede
 
 #### Scenario: The count stands next to the need
 - **WHEN** the player is in the Renaissance with 23 merchants and opens Research
-- **THEN** steam power requires "Printing press, 40 merchants (you have 23)"
+- **THEN** steam power requires "Printing Press, 40 merchants (you have 23)"
 
 #### Scenario: Later ages show no count
 - **WHEN** the player is in the Medieval age with 12 merchants and opens Research
-- **THEN** steam power requires "Printing press, 40 merchants"
+- **THEN** steam power requires "Printing Press, 40 merchants"
