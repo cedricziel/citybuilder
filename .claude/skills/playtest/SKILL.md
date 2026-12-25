@@ -9,7 +9,7 @@ You play the real app, in the iOS Simulator, through the simulator control tool 
 
 Never use computer use or desktop screen control. Never read the game's source code to decide how to play. A player cannot, and the point is to judge what a player sees. The UI auditor may read code for VoiceOver labels and Mac input handling only.
 
-Load the `verify` skill too. It has the build and launch recipes this skill leans on.
+Load the `verify` skill too, for the build and launch recipes, unless you were told not to: it describes features that some rounds want a tester to find alone. When someone hands you a game that is already running, that device is yours for the session. Skip steps 3 to 6 below, and don't shut the device down.
 
 ## Start a session
 
@@ -65,7 +65,7 @@ Find a UDID by name: `xcrun simctl list devices available | grep '<name>'`.
 - **A stale screenshot is a lie.** Compare the status-bar clock in the screenshot with `date +%R`. If it is minutes behind, the host is starved and the simulator is not redrawing: stop, check `uptime` and `ps -Ao pcpu,pid,etime,args -r | head`, and wait. Do not play on frames you cannot trust. A hung test run from another session is the usual cause; tell the orchestrator and do not kill it.
 - **Check the orientation first.** A device keeps the orientation it had when it last shut down, and the app follows it: a screenshot wider than tall is landscape. `rotate` is slow and sometimes needs two tries; after it, wait a few seconds and take two screenshots before you tap.
 - **Coordinates are device points**, origin top-left. The screenshot you see may be scaled: its note says "displayed at W×H". Point = pixel × (device width in points ÷ displayed width). For a 750-px-wide SE screenshot that is × 0.5.
-- **Know the tile pitch.** At zoom 1 one tile step in x is about (+32.5, +16) points. Tap a building with no tool armed and the inspector shows its anchor; from two such points you can work out where any tile is.
+- **Know the tile pitch.** At zoom 1 one tile step in x is about (+32, +16) points on the screen, and one step in y about (−32, +16). The game shows no tile positions, so count steps from something you can see, such as the town center.
 - **Pan** with `swipe` on empty map. **Zoom** with `touch2_path` (a pinch). Start swipes more than 4 points from a screen edge, or they become the system edge gestures.
 - **Build:** tap a rail button (Town, Gather, Craft, Road, Demolish), tap a drawer tile, then tap the map. On iPhone and iPad a building that is not a road waits for a confirmation in the placement HUD before it commits.
 - **Quote the screen.** When something confuses you, copy the on-screen text exactly into the report and name the screen it is on. Do not paraphrase a hint.
@@ -88,8 +88,6 @@ Every `-uiTest…` flag works in Debug builds only. A launch with any `-uiTest�
 | `-uiTestSeedPort` | A Renaissance game with a player port. |
 | `-uiTestSeedShore` | A port, a shipyard and a ship. |
 | `-uiTestSeedArchipelago` | A new archipelago game on the largest map. |
-| `-uiTestIslandGame` | An island game on seed 0, where the culture's luxury grows only away from home. A new game as it is: no extra stock or funds. With `-uiTestCulture`, and `-uiTestFirstSteps` for the guide. |
-| `-uiTestSeedWish` | The same island game with one full citizen house at home that lacks only the luxury, so the family's question shows as the game starts. With `-uiTestCulture`. |
 | `-uiTestSeasons n` | Runs the seeded game `n` more seasons first, for a history. |
 | `-uiTestSeason`, `-uiTestCulture`, `-uiTestAge` | Season, culture and age of a town seed. |
 | `-uiTestCamera x,y,zoom` | Puts the camera on a tile. |
@@ -97,11 +95,13 @@ Every `-uiTest…` flag works in Debug builds only. A launch with any `-uiTest�
 | `-uiTestFirstSteps` | Keeps the first-hour guide. |
 | `-uiTestShowStats` | Shows frame rate and node counts. |
 
+The `verify` skill lists a few more seeds, for features a fresh tester should find alone. Use one only when your brief names it.
+
 **Reserved for the UI auditor** (they reach a screen without playing): `-uiTestOpenStocks`, `-uiTestOpenStatistics`, `-uiTestShowcase`, `-uiTestPlace`, `-uiTestSelect`. A persona never uses them, because they do the player's work. The one exception is the veteran's Mac captures, where nobody can tap: there `-uiTestOpenStocks` and `-uiTestOpenStatistics` are allowed.
 
 ## The returning player's old save
 
-Old saves are fixtures in `Packages/CityPersistence/Tests/CityPersistenceTests/Fixtures/saves/` (`v1_single_island.json` to `v10_single_island.json`, plus `v8_archipelago.json`); the current version is 11. Copy one into the simulator's Continue slot, then launch with **no** `-uiTest…` flag, so the app reads the real save folder:
+Old saves are fixtures in `Packages/CityPersistence/Tests/CityPersistenceTests/Fixtures/saves/` (`v1_single_island.json` to `v10_single_island.json`, `v8_archipelago.json`, `v11_first_harvest.json` and two of version 12); the current version is 12. Most are small towns from tests. For a town that feels lived in, play one in the older release, in a simulator, and copy its save file. Copy one into the simulator's Continue slot, then launch with **no** `-uiTest…` flag, so the app reads the real save folder:
 
 ```bash
 DATA=$(xcrun simctl get_app_container <UDID> com.cedricziel.citybuilder data)

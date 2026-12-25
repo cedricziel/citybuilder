@@ -3,10 +3,9 @@ import CoreGraphics
 import SpriteKit
 
 /// A burning building: soot over its sprite, a row of flames along its roof, a small flame out of a
-/// window, and a glow. The soot is there from the first frame; flames and glow follow once the roof line
-/// is known. The smoke column comes from the ambient layer (`SmokeStyle.fireSmoke`). The building's node
-/// carries the fire, and a node is made per state, so the fire goes with the node on the tick it is out.
-/// Spec: `rendering-2_5d` / Seasonal events are drawn on the map. Design canvas:
+/// window, and a glow. The smoke column comes from the ambient layer (`SmokeStyle.fireSmoke`). The
+/// building's node carries it, and a node is made per state, so the fire goes with the node on the
+/// tick it is out. Spec: `rendering-2_5d` / Seasonal events are drawn on the map. Design canvas:
 /// https://claude.ai/artifact/NfTHPHsBMu4gKzjgvxYfz5 (Fire, option A).
 @MainActor
 enum FireEffect {
@@ -29,17 +28,12 @@ enum FireEffect {
         0.35 + 0.25 * CGFloat(max(footprint.width, footprint.height))
     }
 
-    /// Darkens `sprite` as burnt. Needs no roof line, so it shows at once.
-    static func scorch(_ sprite: SKSpriteNode) {
+    /// Dresses `sprite` as burning. Under Reduce Motion the flames hold their first frame.
+    static func dress(_ sprite: SKSpriteNode, footprint: Footprint, reduceMotion: Bool) {
         sprite.color = .black
         sprite.colorBlendFactor = soot
-    }
-
-    /// Lights flames and glow on `sprite`, whose roof is at `roofTop` of its height. Under Reduce Motion
-    /// the flames hold their first frame.
-    static func light(_ sprite: SKSpriteNode, footprint: Footprint, roofTop: CGFloat, reduceMotion: Bool) {
         let scale = scale(for: footprint)
-        let height = sprite.size.height * roofTop
+        let height = sprite.size.height * StatusIcons.contentTop(of: sprite.texture)
         // The row's middle sits on the ridge, a little under the sprite's opaque top.
         let ridge = CGPoint(x: 0, y: height - 22 * scale)
         let window = CGPoint(x: windowFlameSpot.x * sprite.size.width, y: windowFlameSpot.y * height)
@@ -86,29 +80,7 @@ enum FireEffect {
     }
 }
 
-/// A burning building that has its soot and waits for its flames.
-struct UnlitFire {
-    let sprite: SKSpriteNode
-    let footprint: Footprint
-}
-
 extension IsoWorldScene {
-    /// Dresses `sprite` as burning.
-    func setAblaze(_ sprite: SKSpriteNode, footprint: Footprint) {
-        FireEffect.scorch(sprite)
-        unlitFires.append(UnlitFire(sprite: sprite, footprint: footprint))
-        lightWaitingFires()
-    }
-
-    /// Lights every fire whose roof line is known. A building gone meanwhile is lit too, off screen.
-    func lightWaitingFires() {
-        unlitFires.removeAll { fire in
-            guard let roofTop = roofLines.top(of: StatusIcons.restingTexture(of: fire.sprite)) else { return false }
-            FireEffect.light(fire.sprite, footprint: fire.footprint, roofTop: roofTop, reduceMotion: reduceMotion)
-            return true
-        }
-    }
-
     /// Restyles every burning building on screen after a Reduce Motion change.
     func restyleFires() {
         for sprite in buildingNodes.values where sprite.childNode(withName: FireEffect.nodeName) != nil {

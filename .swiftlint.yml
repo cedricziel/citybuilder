@@ -94,4 +94,14 @@ custom_rules:
     included: '(Packages/(CityUI|CityAudio)/Sources|Apps)/.*\.swift'
     severity: error
 
+  texture_readback:
+    name: "texture_readback"
+    regex: '\.cgImage\(\)'
+    message: >-
+      SKTexture.cgImage() off the main thread crashes the renderer while it
+      draws (#652). Ship the data instead, or read through CityUI's
+      MainActor readBack(_:).
+    included: '(Packages/[^/]+/Sources|Apps|CLI|Tools)/.*\.swift'
+    severity: error
+
 reporter: "xcode"
