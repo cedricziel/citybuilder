@@ -110,9 +110,11 @@ Say tea, wine or coffee instead of beer if that is what the tester's people drin
 | The newcomer finds the ship | A | A route works within 60 minutes, and the answer to question 3 names what the town lacked | There is no route, or "the game told me to" |
 | The wish is understood | A, B | Within 3 minutes of the banner they tap "Show me", or say what is missing and where it grows | They miss the banner, or tap "Not now" without knowing what it was about |
 | Sailing is worth it | B | The route still runs at the end, and the answer to question 9 is the ship, with a reason of their own | The route was stopped, the ship felt pointless, or they still buy by hand every season |
-| Staying at home works | C | They get a house of merchants, see at most one banner about the ship after "Not now", and never say "stuck" | One of the three is missing |
+| Staying at home works | C | They never say "stuck", and see at most one banner about the ship after "Not now" | They say "stuck", or the ship comes up more often |
 | Old saves stay as they were | D | No ship, wish, regular delivery, market beer or banner about sailing that the save did not have | One of them appears |
 | The game stays open | all | It never closes by itself | It does, even once |
+
+Whether run C gets a house of merchants is reported on its own and decides nothing. Merchants also need bread, tools and cloth, which the market does not sell, and neither run A nor run D came near them. This replaces the script's "at least one house of merchants" for the player who stays at home.
 
 These changes are expected in old saves, and are no failure: the new building cards, "Ships & islands" in place of "Routes", rock that is kept for mines, and the dearer Printing Press.
 
