@@ -185,11 +185,11 @@ func peasantsConsumeNoPlanks() {
 func merchantsEatBreadFromTheirStock() {
     var world = strip()
     let home = house(at: 10, residents: 8, tier: .merchants, in: &world)
-    stock(home, [.food: 8, .planks: 2, .bread: 4], in: &world)
+    stock(home, [.food: 8, .planks: 2, .bread: 2], in: &world)
     consumeOnce(&world)
     #expect(world.populations[home]?.stock(of: .food) == 4)
     #expect(world.populations[home]?.stock(of: .planks) == 1)
-    #expect(world.populations[home]?.stock(of: .bread) == 2)
+    #expect(world.populations[home]?.stock(of: .bread) == 1)
 }
 
 @Test("scenario: Houses leave the stores alone")
@@ -230,7 +230,7 @@ func houseStockCapacityFollowsConsumption() {
     pop.population = 8
     #expect(pop.stockCapacity(of: .food) == 8)
     #expect(pop.stockCapacity(of: .planks) == 2)
-    #expect(pop.stockCapacity(of: .bread) == 4)
+    #expect(pop.stockCapacity(of: .bread) == 2)
     #expect(pop.addStock(.food, amount: 10) == 8)
 }
 
@@ -275,8 +275,8 @@ func basketHoldsOneConsumptionOfEachNeed() throws {
     run(&world, ticks: 1)
     let basket = try #require(world.porters.first?.basket)
     #expect(basket.map(\.good) == [.food, .planks, .bread, .tools])
-    // One consumption of each need, then the two units left top up food.
-    #expect(basket.map(\.units) == [6, 1, 2, 1])
+    // One consumption of each need, then the three units left top up food.
+    #expect(basket.map(\.units) == [7, 1, 1, 1])
 }
 
 @Test func aBasketStopsAtItsLimit() throws {

@@ -27,7 +27,7 @@ func scenarioMarketTradingTownsStaySolventAcrossSeeds(seed: UInt64) {
             )
             let bankrupt = world.economy.gameOver
             let counters = world.seasonalEvents.counters
-            print(
+            printSweepLine(
                 "SOLVENCY_SWEEP seed=\(seed) layout=\(layout.rawValue) market=true events=\(events) bankrupt=\(bankrupt) "
                     + "residents=\(world.population(of: .player)) lost=\(counters.buildingsLostToFire) "
                     + "left=\(counters.residentsLeftWithFever)"
@@ -52,7 +52,7 @@ private let controlSeeds = sweepSeeds(0 ..< 30)
 func scenarioTheMarketDoesNotMakeTownsWorseOff() async {
     let without = await controlRuns(tradesAtMarket: false)
     let with = await controlRuns(tradesAtMarket: true)
-    print(
+    printSweepLine(
         "SOLVENCY_SWEEP control seeds=\(seedSpan(controlSeeds)) layout=archipelago bankrupt_without=\(without.bankrupt) "
             + "bankrupt_with=\(with.bankrupt) residents_without=\(without.residents) residents_with=\(with.residents)"
     )
@@ -94,7 +94,7 @@ func scenarioGuidedHardStartStaysSolventAndGrows(seed: UInt64) {
             firstSteps: PlayerBot.guideSteps, ticks: 12000
         )
         let residents = world.population(of: .player)
-        print("GUIDE_SWEEP seed=\(seed) layout=\(layout.rawValue) bankrupt=\(world.economy.gameOver) residents=\(residents)")
+        printSweepLine("GUIDE_SWEEP seed=\(seed) layout=\(layout.rawValue) bankrupt=\(world.economy.gameOver) residents=\(residents)")
         #expect(!world.economy.gameOver, "\(layout) seed \(seed)")
         #expect(residents >= 25, "\(layout) seed \(seed): \(residents) residents")
     }
@@ -109,7 +109,7 @@ func scenarioGuidedHardStartStaysSolventAndGrows(seed: UInt64) {
 func scenarioUnguidedHardStartGoesBankrupt(seed: UInt64) {
     for layout in [WorldLayout.singleIsland, .archipelago] {
         let world = World.botGame(layout: layout, seed: seed, difficulty: .hard, tradesAtMarket: false, ticks: 12000)
-        print("GUIDE_SWEEP seed=\(seed) layout=\(layout.rawValue) unguided bankrupt=\(world.economy.gameOver)")
+        printSweepLine("GUIDE_SWEEP seed=\(seed) layout=\(layout.rawValue) unguided bankrupt=\(world.economy.gameOver)")
         #expect(world.economy.gameOver, "\(layout) seed \(seed)")
     }
 }

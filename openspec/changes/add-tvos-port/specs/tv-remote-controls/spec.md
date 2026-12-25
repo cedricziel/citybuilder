@@ -81,7 +81,7 @@ On Apple TV the HUD SHALL offer zoom-in and zoom-out buttons that multiply the z
 
 ### Requirement: Select and hold on the map
 
-While the map has focus, a press of select released within 0.4 seconds SHALL act as a tap on the reticle tile. A press held for at least 0.4 seconds SHALL open the tile menu for the reticle tile, the same menu that a long-press opens on iOS, when the inspect tool is active, no placement is pending and the game is not in route mode. Otherwise, holding select SHALL do nothing. Select on the building that is already selected SHALL move focus into its inspector callout. In route mode, select SHALL add the reticle tile as a stop under the route-mode rules.
+While the map has focus, a press of select released within 0.4 seconds SHALL act as a tap on the reticle tile. A press held for at least 0.4 seconds SHALL open the tile menu for the reticle tile, the same menu that a long-press opens on iOS, when the inspect tool is active, no placement is pending and the game is not in route mode. Otherwise, holding select SHALL do nothing, but for the undo hold of `add-placement-undo`. Select on the building that is already selected SHALL move focus into its inspector callout. In route mode, select SHALL add the reticle tile as a stop under the route-mode rules.
 
 #### Scenario: Short select taps the reticle tile
 

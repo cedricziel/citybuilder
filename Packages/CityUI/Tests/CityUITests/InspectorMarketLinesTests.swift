@@ -74,7 +74,7 @@ func merchantStockLineWrapsOnAPhone() throws {
     }
     let oneLine = try size("Stock: food 2/2").height
     let wrapped = try size(stock)
-    #expect(stock == "Stock: food 0/8 · planks 0/2 · bread 0/4 · tools 0/2 · cloth 0/2 · beer 0/2")
+    #expect(stock == "Stock: food 0/8 · planks 0/2 · bread 0/2 · tools 0/2 · cloth 0/2 · beer 0/2")
     #expect(wrapped.width <= width)
     #expect(wrapped.height >= 2 * oneLine)
 }

@@ -61,9 +61,26 @@ func scenarioToolsmithForgesToolsFromIronAndPlanks() throws {
     world.stockpiles[id]?.deposit(.iron, amount: 1)
     world.stockpiles[id]?.deposit(.planks, amount: 1)
     run(&world, ticks: 60)
-    #expect(world.stockpiles[id]?.quantity(of: .tools) == 1)
+    #expect(world.stockpiles[id]?.quantity(of: .tools) == 2)
     #expect(world.stockpiles[id]?.quantity(of: .iron) == 0)
     #expect(world.stockpiles[id]?.quantity(of: .planks) == 0)
+}
+
+/// A save holds stores and progress, never recipes, so a running town
+/// plays on with the numbers of the build that loads it.
+@Test("scenario: a saved town keeps its stores")
+func scenarioASavedTownKeepsItsStores() throws {
+    var world = grass()
+    let id = try operational(.toolsmith, in: &world, at: TileCoordinate(x: 1, y: 1))
+    world.stockpiles[id]?.deposit(.iron, amount: 1)
+    world.stockpiles[id]?.deposit(.planks, amount: 1)
+    run(&world, ticks: 30)
+    var loaded = try JSONDecoder().decode(World.self, from: JSONEncoder().encode(world))
+    #expect(loaded.stockpiles == world.stockpiles)
+    #expect(loaded.populations == world.populations)
+    #expect(loaded.productions[id]?.ticksThisCycle == 30)
+    run(&loaded, ticks: 30)
+    #expect(loaded.stockpiles[id]?.quantity(of: .tools) == 2)
 }
 
 @Test("mine and charcoal burner produce their goods")

@@ -264,6 +264,9 @@ extension CityRootView {
                     .panelTransition(.slide(.bottom))
             }
             UndoPillView(session: session)
+            #if os(tvOS)
+            if let tvRemote { UndoHoldLabel(remote: tvRemote) }
+            #endif
             if BuildTrayLayout.showsToolStrip(
                 drawerOpen: session.buildRail.openDrawer != nil, isPhone: layout.isPhone,
                 showsGuide: session.firstStepsGuide != nil

@@ -68,8 +68,9 @@ extension View {
         return foregroundStyle(Parchment.ink)
             .tint(Parchment.edge)
             .environment(\.colorScheme, .light)
-            .background(Parchment.paper, in: shape)
+            // On the paper alone: on the whole panel the shadow would fall
+            // from everything written on it too, and blur it.
+            .background(shape.fill(Parchment.paper).shadow(color: .black.opacity(0.3), radius: 9, y: 4))
             .overlay(shape.strokeBorder(Parchment.edge, lineWidth: Parchment.edgeWidth))
-            .shadow(color: .black.opacity(0.3), radius: 9, y: 4)
     }
 }

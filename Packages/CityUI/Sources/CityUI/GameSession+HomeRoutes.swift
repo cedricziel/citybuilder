@@ -195,8 +195,13 @@ extension GameSession {
 
     // MARK: - Follow ship
 
+    /// The banner's "Follow ship".
     func followShip(now: TimeInterval = CACurrentMediaTime()) {
         guard let ship = homeRoutes.banner?.ship else { return }
+        follow(ship, now: now)
+    }
+
+    func follow(_ ship: EntityID, now: TimeInterval) {
         homeRoutes.banner = nil
         cameraGlide = nil
         shipFollow = ShipFollow(ship: ship, endsAt: now + ShipFollow.duration, lastFrame: now)
