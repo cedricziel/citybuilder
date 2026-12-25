@@ -351,6 +351,12 @@ func waitingOrderCounts() throws {
     #expect(town.world.calloutShipyard()?.id == first)
 }
 
+@Test("a producer without a store is not supplied")
+func noStoreIsNotSupplied() throws {
+    let shipyard = try #require(ProductionCatalog.recipe(for: .shipyard))
+    #expect(!shipyard.isSupplied(by: nil))
+}
+
 // MARK: - Rivals
 
 /// The new key is written only once a launch has set it, and rivals have no
