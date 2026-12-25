@@ -54,8 +54,8 @@ struct MarketView: View {
         }
         .marketButtonStyle(radius: 10)
         .focused($focus, equals: .done)
-        // A hardware keyboard's Esc on iPad; the Mac steps back before this sees it.
-        .cancelActionHotkey()
+        // A hardware keyboard's Esc on iPad.
+        .panelCancelHotkey()
         // VoiceOver reads title, money, Done, though Done's target reaches higher than the title.
         .accessibilitySortPriority(1)
         .marketTarget(.done)

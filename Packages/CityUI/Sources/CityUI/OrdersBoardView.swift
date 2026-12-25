@@ -156,7 +156,7 @@ struct OrdersBoardColumn: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(GameText.string("orders.close"))
-                .cancelActionHotkey()
+                .panelCancelHotkey()
             }
             OrdersBoardContent(session: session, isTV: isTV)
         }

@@ -325,4 +325,66 @@ struct MacHUDKeyTests {
         #expect(session.buildRail.openDrawer == nil)
     }
 }
+
+/// A panel in the game window has no Esc of its own on the Mac: the step back chain closes it, so
+/// that one press closes one thing wherever the keyboard focus is.
+@MainActor
+@Suite("One Esc closes one thing on the Mac")
+struct MacPanelEscapeTests {
+    /// Whether a button in `view` answers Esc through its shortcut.
+    private func takesEscape(_ view: some View) -> Bool {
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 360, height: 600), styleMask: [.titled], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: view)
+        window.contentView?.layoutSubtreeIfNeeded()
+        let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+            context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53
+        )
+        guard let event else { return false }
+        return window.performKeyEquivalent(with: event)
+    }
+
+    private func openMarket() -> GameSession {
+        let session = GameSession(world: marketStrip().0)
+        session.selectedTile = TileCoordinate(x: 0, y: 0)
+        session.openMarket()
+        return session
+    }
+
+    @Test("a button with a cancel shortcut answers Esc in this window")
+    func control() {
+        #expect(takesEscape(Button("Close") {}.cancelActionHotkey()))
+    }
+
+    @Test("the market panel leaves Esc to the step back chain")
+    func marketPanel() {
+        let session = openMarket()
+        #expect(session.marketVisit != nil)
+        #expect(!takesEscape(MarketView(session: session, hugsContent: true)))
+        #expect(session.marketVisit != nil)
+    }
+
+    @Test("the order board's column leaves Esc to the step back chain")
+    func orderColumn() {
+        let session = openMarket()
+        session.isOrdersPresented = true
+        let column = OrdersBoardColumn(session: session, frame: CGRect(x: 0, y: 0, width: 320, height: 600), isTV: false)
+        #expect(!takesEscape(column))
+        #expect(session.isOrdersPresented)
+    }
+
+    @Test("Esc closes the order board on its own")
+    func stepBackClosesTheBoard() {
+        let session = openMarket()
+        session.isOrdersPresented = true
+        var state = StepBackState()
+        CityRootView.stepBack(session: session, state: &state)
+        #expect(!session.isOrdersPresented)
+        #expect(session.marketVisit != nil)
+        #expect(!session.isPaused)
+    }
+}
 #endif

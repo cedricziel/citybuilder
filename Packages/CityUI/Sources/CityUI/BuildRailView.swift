@@ -263,14 +263,14 @@ struct BuildDrawerTileFramesKey: PreferenceKey {
 }
 
 extension GameSession {
-    /// What the rail's button and its key do. Nothing is built once the game is over.
+    /// What the rail's button and its key do: as the thumb bar, but a category also closes on
+    /// its second press.
     func pressRailItem(_ item: ThumbBarItem) {
-        guard !isGameOver else { return }
-        switch item {
-        case let .category(category): withBuildRail { $0.toggle(category) }
-        case .road: withBuildRail { $0.armPathTool(.place(.road), in: self) }
-        case .demolish: withBuildRail { $0.armPathTool(.demolish, in: self) }
-        case .build, .stocks, .done, .pause, .speed: break
+        guard !isThumbBarItemDisabled(item) else { return }
+        if case let .category(category) = item {
+            withBuildRail { $0.toggle(category) }
+        } else {
+            tapThumbBar(item, holdsEarlyTaps: false)
         }
     }
 }
