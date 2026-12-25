@@ -3445,6 +3445,192 @@
         }
       }
     },
+    "delivery.came" : {
+      "comment" : "All of it came; %1$lld units of the good %2$@.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld %2$@ kam in dieser Jahreszeit"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld %2$@ kamen in dieser Jahreszeit"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld %2$@ came this season"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld %2$@ came this season"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "delivery.name" : {
+      "comment" : "Switch under the luxury in the town center market.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regelmäßige Lieferung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regular delivery"
+          }
+        }
+      }
+    },
+    "delivery.none.market" : {
+      "comment" : "Nothing came.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine: Der Markt hatte nichts mehr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None came: the market had no more"
+          }
+        }
+      }
+    },
+    "delivery.none.stores" : {
+      "comment" : "Nothing came.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine: Die Lager hatten genug"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None came: the stores had enough"
+          }
+        }
+      }
+    },
+    "delivery.none.treasury" : {
+      "comment" : "Nothing came; the money that stays.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine: Kasse bleibt über $%lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None came: treasury stays above $%lld"
+          }
+        }
+      }
+    },
+    "delivery.offer" : {
+      "comment" : "Its line while off; units a season, price of one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu %lld je Jahreszeit, je $%lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %lld each season, $%lld each"
+          }
+        }
+      }
+    },
+    "delivery.part.market" : {
+      "comment" : "Came, of what a delivery brings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld: Der Markt hatte nichts mehr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld came: the market had no more"
+          }
+        }
+      }
+    },
+    "delivery.part.stores" : {
+      "comment" : "Came, of what a delivery brings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld: Die Lager hatten genug"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld came: the stores had enough"
+          }
+        }
+      }
+    },
+    "delivery.part.treasury" : {
+      "comment" : "Came, of what a delivery brings; the money that stays.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld: Kasse bleibt über $%3$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld came: treasury stays above $%3$lld"
+          }
+        }
+      }
+    },
     "demolish.confirm.noRefund" : {
       "comment" : "Demolish confirmation message when nothing is refunded.",
       "extractionState" : "manual",

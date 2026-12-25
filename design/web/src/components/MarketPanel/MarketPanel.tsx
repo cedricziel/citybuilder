@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Glass } from "../Glass/Glass";
 import type { Good } from "../GoodIcon/GoodIcon";
 import "./MarketPanel.css";
@@ -15,6 +15,16 @@ export interface MarketRow {
   canBuy?: boolean;
   /** Sell is possible now (stock left, the island holds some). Default true. */
   canSell?: boolean;
+  /** The regular delivery's switch under this row: the luxury at the home town center of an island game. */
+  delivery?: RegularDelivery;
+}
+
+export interface RegularDelivery {
+  on: boolean;
+  /** "Up to 3 each season, $32 each", or what came: "2 of 7 came: treasury stays above $500". */
+  detail: string;
+  /** After the game is over. */
+  disabled?: boolean;
 }
 
 export interface MarketPanelProps {
@@ -26,20 +36,26 @@ export interface MarketPanelProps {
   showOtherGoods?: boolean;
   /** Draw it on its own glass card; inside the inspector callout it sits bare. Default true. */
   framed?: boolean;
+  /** The 220pt callout of iPad and Mac: the delivery's line takes the full width under its name. */
+  narrow?: boolean;
   onTrade?: (direction: "buy" | "sell", good: Good, quantity: 1 | 5) => void;
+  onDelivery?: (on: boolean) => void;
 }
 
 /**
  * The town center's market, in the inspector callout: each good's prices
  * and what is left this season, with Buy 1, Buy 5, Sell 1 and Sell 5.
  */
-export function MarketPanel({ rows, otherRows = [], showOtherGoods = false, framed = true, onTrade }: MarketPanelProps) {
+export function MarketPanel({ rows, otherRows = [], showOtherGoods = false, framed = true, narrow = false, onTrade, onDelivery }: MarketPanelProps) {
   const [others, setOthers] = useState(showOtherGoods);
   const body = (
     <div className="cb-market">
       <div className="cb-market__header">Market</div>
       {rows.map((row) => (
-        <Row key={row.good} row={row} onTrade={onTrade} />
+        <Fragment key={row.good}>
+          <Row row={row} onTrade={onTrade} />
+          {row.delivery ? <DeliverySwitch delivery={row.delivery} narrow={narrow} onDelivery={onDelivery} /> : null}
+        </Fragment>
       ))}
       {otherRows.length > 0 ? (
         <button type="button" className="cb-market__others" aria-expanded={others} onClick={() => setOthers(!others)}>
@@ -55,6 +71,24 @@ export function MarketPanel({ rows, otherRows = [], showOtherGoods = false, fram
     </Glass>
   ) : (
     body
+  );
+}
+
+/** The whole row is the switch. */
+function DeliverySwitch({ delivery, narrow, onDelivery }: { delivery: RegularDelivery; narrow: boolean; onDelivery?: MarketPanelProps["onDelivery"] }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={delivery.on}
+      disabled={delivery.disabled}
+      className={narrow ? "cb-market__delivery cb-market__delivery--narrow" : "cb-market__delivery"}
+      onClick={() => onDelivery?.(!delivery.on)}
+    >
+      <span className="cb-market__delivery-name">Regular delivery</span>
+      <span className="cb-market__delivery-detail">{delivery.detail}</span>
+      <span className="cb-market__switch" />
+    </button>
   );
 }
 
