@@ -26,7 +26,7 @@ The inspector SHALL show how the market serves a house and how a market hub serv
 
 ### Requirement: Distant-house market hint
 
-The first time this session one of the player's houses stands within 4 road tiles of the edge of its market's reach, or out of every market's reach, the session SHALL show a banner titled "Your town is outgrowing its market" saying that porters carry goods only so many road tiles from the town center or a marketplace and that a marketplace near the outer houses serves them, once no other banner shows. When it showed because a house stood out of every market's reach, the building-problem hint SHALL NOT name "No market in reach" again this session; when it showed only for a house near the edge, a house that later falls out of reach SHALL still raise the building-problem hint.
+The first time this session one of the player's houses stands within 4 road tiles of the edge of its market's reach, or out of every market's reach on a road that leads to a market, the session SHALL show a banner titled "Your town is outgrowing its market" saying that porters carry goods only so many road tiles from the town center or a marketplace and that a marketplace near the outer houses serves them, once no other banner shows. When it showed because a house stood out of every market's reach, the building-problem hint SHALL NOT name "No market in reach" again this session; when it showed only for a house near the edge, a house that later falls out of reach SHALL still raise the building-problem hint.
 
 #### Scenario: A house near the edge of the reach raises the hint
 
@@ -37,6 +37,11 @@ The first time this session one of the player's houses stands within 4 road tile
 
 - **WHEN** the hint showed for a house near the edge of the reach, and later a house stands out of every market's reach
 - **THEN** the building-problem hint still names "No market in reach"
+
+#### Scenario: A house whose road reaches no market raises no market banner
+
+- **WHEN** a player house stands on a road that reaches no town center or marketplace
+- **THEN** no market banner shows, and the building-problem hint names the road
 
 #### Scenario: Houses close to the market raise no hint
 
