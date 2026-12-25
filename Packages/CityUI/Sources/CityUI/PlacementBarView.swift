@@ -9,6 +9,7 @@ struct PlacementBarView: View, Equatable {
     let confirm: () -> Void
     let cancel: () -> Void
     let chooseAnother: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     private static let cancelTint = Color(rgb: 0xC9281E)
     private static let confirmFill = Color(rgb: 0x1F7A37)
@@ -23,6 +24,9 @@ struct PlacementBarView: View, Equatable {
         VStack(spacing: 0) {
             if let reason = content.reason {
                 reasonStrip(reason)
+                    .transition(.opacity.animation(.easeIn(duration: 0.15)))
+            } else if let line = content.waitLine {
+                waitStrip(line)
                     .transition(.opacity.animation(.easeIn(duration: 0.15)))
             }
             HStack(spacing: PlacementBarLayout.gap) {
@@ -44,20 +48,31 @@ struct PlacementBarView: View, Equatable {
     }
 
     private func reasonStrip(_ reason: String) -> some View {
+        strip(reason, icon: "exclamationmark.triangle.fill", ink: Parchment.onAlert, fill: Parchment.alert)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(GameText.string("a11y.cantPlace", reason))
+    }
+
+    private func waitStrip(_ line: String) -> some View {
+        strip(line, icon: "clock", ink: Parchment.onWaits, fill: Parchment.waits)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(line)
+    }
+
+    /// A line on top of the bar.
+    private func strip(_ text: String, icon: String, ink: Color, fill: Color) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "exclamationmark.triangle.fill")
-            Text(reason)
+            Image(systemName: icon)
+            Text(text)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .font(.caption.weight(.semibold))
-        .foregroundStyle(Parchment.onAlert)
+        .foregroundStyle(ink)
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
         .frame(maxWidth: .infinity, minHeight: PlacementBarLayout.reasonHeight)
-        .background(Parchment.alert)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(GameText.string("a11y.cantPlace", reason))
+        .background(fill)
     }
 
     /// The picture and the text, read by VoiceOver as one element that also places, cancels and
@@ -124,12 +139,20 @@ struct PlacementBarView: View, Equatable {
                         .frame(width: compact ? 14 : 18, height: compact ? 14 : 18)
                     Text(compact ? material.compactText : material.text)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(material.isShort ? Color.red : Color.primary)
+                        .foregroundStyle(color(of: material))
                 }
             }
         }
         .lineLimit(1)
         .fixedSize()
+    }
+
+    /// Red only when the placement is refused.
+    private func color(of material: PlacementBarContent.Material) -> Color {
+        if material.isWaited {
+            return colorScheme == .dark ? Parchment.waits : Parchment.waitsInk
+        }
+        return material.isShort ? .red : .primary
     }
 
     private var cancelButton: some View {

@@ -20,6 +20,16 @@ export interface InspectorRecipe {
   outputs: { good: Good; amount: number }[];
 }
 
+/** A building site short of materials. */
+export interface InspectorWait {
+  /** One line per missing good: "Waiting for planks: 0 of 4". */
+  missing: { good: Good; have: number; need: number }[];
+  /** What helps with the first one: "Made on this island. The next delivery comes here first." */
+  help?: string;
+  /** The island's market sells the first one: the green "To the market" button. */
+  toMarket?: boolean;
+}
+
 export interface InspectorPort {
   /** What sails from this port already, with its Stop button. */
   voyage?: {
@@ -65,6 +75,8 @@ export interface InspectorProps {
   problem?: string;
   /** A building site's share of work done, 0 to 1: a bar like the residents' meter. */
   progress?: number;
+  /** What the site waits for, under its bar. */
+  wait?: InspectorWait;
   /**
    * The lines every card shows, in caption type: "Trees in reach: 9",
    * "Next: Citizens need planks". What stops the building goes in `problem`.
@@ -91,6 +103,7 @@ export interface InspectorProps {
   onShowMe?: () => void;
   onOtherGoods?: () => void;
   onMarket?: () => void;
+  onToMarket?: () => void;
 }
 
 /** The inspector callout beside the selected building, on parchment. */
@@ -105,6 +118,7 @@ export function Inspector({
   recipe,
   problem,
   progress,
+  wait,
   lines,
   details,
   expanded,
@@ -119,6 +133,7 @@ export function Inspector({
   onShowMe,
   onOtherGoods,
   onMarket,
+  onToMarket,
 }: InspectorProps) {
   if (lines.length === 0 && !title) return null;
   return (
@@ -142,6 +157,20 @@ export function Inspector({
         <div className="cb-inspector__meter" role="img" aria-label={`Being built, ${Math.round(progress * 100)} percent`}>
           <i style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
+      ) : null}
+      {wait?.missing.map((item) => (
+        <div key={item.good} className="cb-inspector__wait">
+          <GoodIcon good={item.good} size={22} />
+          <span>
+            Waiting for {goodName(item.good).toLowerCase()}: {item.have} of {item.need}
+          </span>
+        </div>
+      ))}
+      {wait?.help ? <div className="cb-inspector__line">{wait.help}</div> : null}
+      {wait?.toMarket ? (
+        <PortButton primary onClick={onToMarket}>
+          To the market
+        </PortButton>
       ) : null}
       {needs && needs.length > 0 ? (
         <div className="cb-inspector__chips">

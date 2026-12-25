@@ -258,6 +258,13 @@ public extension Building {
     }
 }
 
+public extension Building {
+    /// A site that can't be built on until it has its materials.
+    var isWaitingForMaterials: Bool {
+        state == .constructing && constructionState == .waitingForMaterials
+    }
+}
+
 extension Building {
     /// The materials delivered so far cover its kind's material cost.
     var hasAllMaterials: Bool {

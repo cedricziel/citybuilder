@@ -57,6 +57,19 @@
   background: #5c7a2e;
 }
 
+.cb-inspector__wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #f2c063;
+  color: #2a1700;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
 .cb-inspector__chips,
 .cb-inspector__recipe {
   display: flex;

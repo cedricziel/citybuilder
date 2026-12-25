@@ -9083,6 +9083,24 @@
         }
       }
     },
+    "placement.bar.waits" : {
+      "comment" : "The placement bar, before a building that will wait for materials. %@ lists what is missing, as \"4 planks\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst anfangen. Es wartet auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can start. It waits for %@"
+          }
+        }
+      }
+    },
     "placement.closed" : {
       "comment" : "Why a building can't go here.",
       "extractionState" : "manual",
@@ -13495,6 +13513,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frame and tick times over the map, for testing. Frames are counted over the last 10 seconds."
+          }
+        }
+      }
+    },
+    "site.madeHere" : {
+      "comment" : "A waiting building site whose missing good is made on the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird auf dieser Insel hergestellt. Die nächste Lieferung kommt zuerst hierher."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on this island. The next delivery comes here first."
+          }
+        }
+      }
+    },
+    "site.notMadeHere" : {
+      "comment" : "A waiting building site, the good is sold at the market. %@ is a building that makes it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird auf dieser Insel nicht hergestellt. Kauf es am Markt, oder baue: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not made on this island. Buy it at the market, or build: %@."
+          }
+        }
+      }
+    },
+    "site.notMadeHere.noMarket" : {
+      "comment" : "A waiting building site where no market sells the good. %@ is a building that makes it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird auf dieser Insel nicht hergestellt. Baue: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not made on this island. Build: %@."
+          }
+        }
+      }
+    },
+    "site.olderFirst" : {
+      "comment" : "A waiting building site behind an older one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird auf dieser Insel hergestellt. Eine ältere Baustelle ist zuerst dran."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on this island. An older building site is served first."
+          }
+        }
+      }
+    },
+    "site.toMarket" : {
+      "comment" : "Button on a waiting building site's card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Markt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To the market"
+          }
+        }
+      }
+    },
+    "site.waits" : {
+      "comment" : "A waiting building site's missing good: the good, what the site has, what it needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf %1$@: %2$lld von %3$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for %1$@: %2$lld of %3$lld"
           }
         }
       }

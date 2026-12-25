@@ -118,12 +118,19 @@ public struct TownMarketSection: Equatable, Sendable {
 }
 
 public extension GameSession {
-    /// The market of the selected town center; nil unless it is the
+    /// The town center whose market is open, else the selected building.
+    internal var marketCenter: EntityID? {
+        marketVisit?.townCenter ?? selectedTile.flatMap { world.occupiedTiles[$0] }
+    }
+
+    /// The market of the open or selected town center; nil unless it is the
     /// player's and operational.
     var townMarket: TownMarketSection? {
-        guard let tile = selectedTile, let id = world.occupiedTiles[tile], let reach = world.marketReach(at: id),
-              let anchor = world.buildings[id]?.anchor
-        else {
+        marketCenter.flatMap(market(at:))
+    }
+
+    internal func market(at id: EntityID) -> TownMarketSection? {
+        guard let reach = world.marketReach(at: id), let anchor = world.buildings[id]?.anchor else {
             return nil
         }
         let tileToIsland = world.tileToIslandMap()
@@ -148,9 +155,9 @@ public extension GameSession {
         enqueue(.setRegularDelivery(on))
     }
 
-    /// Buy or sell `quantity` of `good` at the selected town center.
+    /// Buy or sell `quantity` of `good` at the open or selected town center.
     func tradeAtMarket(_ direction: TradeDirection, _ good: Good, _ quantity: Int) {
-        guard let tile = selectedTile, let id = world.occupiedTiles[tile], world.hasMarket(at: id) else { return }
+        guard let id = marketCenter, world.hasMarket(at: id) else { return }
         enqueue(direction == .bought ? .marketBuy(id, good, quantity) : .marketSell(id, good, quantity))
     }
 }

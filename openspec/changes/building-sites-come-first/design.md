@@ -48,6 +48,7 @@ Under the progress bar stands an amber line with the good's icon, one line per m
 | made here (`site.madeHere`) | Made on this island. The next delivery comes here first. | Wird auf dieser Insel hergestellt. Die nächste Lieferung kommt zuerst hierher. |
 | made here, an older site waits for it too (`site.olderFirst`) | Made on this island. An older building site is served first. | Wird auf dieser Insel hergestellt. Eine ältere Baustelle ist zuerst dran. |
 | not made here (`site.notMadeHere`) | Not made on this island. Buy it at the market, or build: %@. | Wird auf dieser Insel nicht hergestellt. Kauf es am Markt, oder baue: %@. |
+| not made here and no market on the island sells it (`site.notMadeHere.noMarket`) | Not made on this island. Build: %@. | Wird auf dieser Insel nicht hergestellt. Baue: %@. |
 | button (`site.toMarket`) | To the market | Zum Markt |
 
 "Made here" means an operational producer of the good on the island (`producesGood`). The building named is the first in catalog order that makes the good and is unlocked. The button shows only if the island has a town center whose market sells the good. It opens the market with that good first and open. The sentences avoid articles, so they fit every good and building in German.

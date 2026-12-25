@@ -28,6 +28,7 @@ export type IconName =
   | "leaf.fill"
   | "snowflake"
   | "arrow.right"
+  | "clock"
   | "exclamationmark.triangle.fill"
   | "arrow.up.right"
   | "arrow.down.right"
@@ -260,6 +261,12 @@ const glyphs: Record<IconName, ReactElement> = {
     <g {...stroke} strokeWidth={1.9}>
       <path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5" />
       <path d="m9.5 4.2 2.5 2 2.5-2M9.5 19.8l2.5-2 2.5 2" />
+    </g>
+  ),
+  clock: (
+    <g {...stroke} strokeWidth={2.4}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5.5l3.5 2" />
     </g>
   ),
   "arrow.right": (
