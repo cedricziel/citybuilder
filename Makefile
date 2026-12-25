@@ -148,9 +148,9 @@ sprites:
 	cd $(SPRITES_PIPELINE_DIR) && ../$(SPRITES_PY) -m art.finalize $(ART_DIR)/raw $(CURDIR)/Resources
 	$(MAKE) sprite-data
 
-# What the renderer ships instead of reading textures back: roof lines and ground tiles, from the atlas.
+# What ships instead of reading textures back: roof lines, ground tiles and HUD icons, from the atlas.
 sprite-data:
-	UPDATE_SPRITE_DATA=1 $(SWIFT) test --package-path Packages/CityRender2D --filter 'roofLinesMatchTheSprites|groundTilesMatchTheSprites'
+	UPDATE_SPRITE_DATA=1 $(SWIFT) test --package-path Packages/CityRender2D --filter 'roofLinesMatchTheSprites|groundTilesMatchTheSprites|iconArtMatchesTheSprites'
 
 # Re-render the migrated entries and compare each raw render with its committed (indexed)
 # atlas PNG within the design-D5 tolerance. GPU renders and quantization never match byte for

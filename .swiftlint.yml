@@ -98,9 +98,8 @@ custom_rules:
     name: "texture_readback"
     regex: '\.cgImage\(\)'
     message: >-
-      SKTexture.cgImage() off the main thread crashes the renderer while it
-      draws (#652). Ship the data instead, or read through CityUI's
-      MainActor readBack(_:).
+      SKTexture.cgImage() can crash the renderer while it draws (#652).
+      Ship the data as a file instead (SpriteData).
     included: '(Packages/[^/]+/Sources|Apps|CLI|Tools)/.*\.swift'
     severity: error
 
