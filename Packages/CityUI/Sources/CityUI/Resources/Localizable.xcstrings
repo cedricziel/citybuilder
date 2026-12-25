@@ -9390,6 +9390,24 @@
         }
       }
     },
+    "placement.rockKeptForMines" : {
+      "comment" : "Why a building can't go here.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fels ist für Minen reserviert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rock is kept for mines"
+          }
+        }
+      }
+    },
     "placement.water" : {
       "comment" : "Why a building can't go here.",
       "extractionState" : "manual",
