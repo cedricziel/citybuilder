@@ -2,6 +2,8 @@
 
 **Verdict: keep "Single Island" as the default for now.** An archipelago town stutters, and most of the stutter comes from one piece of repeated work that a small change can remove. After that change, a reading on the owner's iPhone decides.
 
+> **Measured before #499.** That change keeps the ground when a tree falls, which is change A below and the largest cost found here. The figures and the verdict describe `6ea06885`, not today's game. Whether the archipelago is smooth enough is decided by readings on an iPhone, on a release that holds #499 and #545.
+
 All figures come from an M1 Pro Mac and its iPhone 17 simulator. **They do not prove iPhone speed.** They show which work is wasteful and how the two maps compare.
 
 ## Setup
