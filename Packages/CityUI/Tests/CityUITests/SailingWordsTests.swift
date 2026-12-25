@@ -90,7 +90,10 @@ private let cards = [
         gardens: ("Lege daneben 2 Teegärten an", "Ihre Teeblätter kommen direkt in den Hafen."),
         home: ("Baue Hafen und Teehaus in Ashford", "Das Teehaus macht aus Teeblättern Tee."),
         bring: "Hol die Teeblätter heim",
-        thanks: ("Tee, dank deinem Schiff", "Der erste Tee aus den Teeblättern von Kelpwall ist da. Diese Familie zahlt jetzt mehr Steuern.")
+        thanks: (
+            "Tee, dank deinem Schiff",
+            "Der erste Tee aus den Teeblättern von Kelpwall ist da. Diese Familie zahlt jetzt mehr Steuern."
+        )
     ),
     Words(
         culture: .middleEastern, language: .en,
