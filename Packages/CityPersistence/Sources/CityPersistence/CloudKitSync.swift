@@ -5,10 +5,12 @@ import Foundation
 /// production talks to the real CKContainer. Per design D13, real CloudKit
 /// tests are gated behind CITYBUILDER_CLOUDKIT_TESTS=1.
 public protocol CloudKitClient: Sendable {
-    /// Saves `body` as the record of `gameID`. Throws
-    /// `SyncError.recordChanged`, and saves nothing, when the record does
-    /// not meet `expecting`.
-    func upload(gameID: UUID, body: Data, deviceID: String, expecting: UploadExpectation) async throws -> CloudRecord
+    /// Saves `body` as the record of `gameID`, with `label` in place of the
+    /// record's, which a nil one keeps. Throws `SyncError.recordChanged`, and
+    /// saves nothing, when the record does not meet `expecting`.
+    func upload(
+        gameID: UUID, body: Data, label: TownLabel?, deviceID: String, expecting: UploadExpectation
+    ) async throws -> CloudRecord
     func fetchLatest(gameID: UUID) async throws -> CloudRecord?
     /// Every save record in the user's private database, sorted by game ID.
     func listGames() async throws -> [CloudRecordSummary]
@@ -16,9 +18,11 @@ public protocol CloudKitClient: Sendable {
 }
 
 public extension CloudKitClient {
-    /// Saves `body` whatever record is there.
-    func upload(gameID: UUID, body: Data, deviceID: String) async throws -> CloudRecord {
-        try await upload(gameID: gameID, body: body, deviceID: deviceID, expecting: .anyRecord)
+    /// Saves `body` and leaves the record's label as it is.
+    func upload(
+        gameID: UUID, body: Data, deviceID: String, expecting: UploadExpectation = .anyRecord
+    ) async throws -> CloudRecord {
+        try await upload(gameID: gameID, body: body, label: nil, deviceID: deviceID, expecting: expecting)
     }
 }
 
@@ -44,33 +48,43 @@ public enum UploadExpectation: Equatable, Sendable {
 
 /// `changeTag` identifies one version of a record: it changes on every
 /// save, so two records with equal tags are the same upload.
-public struct CloudRecord: Hashable, Sendable {
+public struct CloudRecord: Equatable, Sendable {
     public let gameID: UUID
     public let body: Data
     public let modificationDate: Date
     public let currentDevice: String
     public let changeTag: String?
+    public let label: TownLabel?
 
-    public init(gameID: UUID, body: Data, modificationDate: Date, currentDevice: String, changeTag: String? = nil) {
+    public init(
+        gameID: UUID, body: Data, modificationDate: Date, currentDevice: String, changeTag: String? = nil,
+        label: TownLabel? = nil
+    ) {
         self.gameID = gameID
         self.body = body
         self.modificationDate = modificationDate
         self.currentDevice = currentDevice
         self.changeTag = changeTag
+        self.label = label
     }
 }
 
-public struct CloudRecordSummary: Hashable, Sendable {
+public struct CloudRecordSummary: Equatable, Sendable {
     public let gameID: UUID
     public let modificationDate: Date
     public let currentDevice: String
     public let changeTag: String?
+    /// Nil for a record saved without one.
+    public let label: TownLabel?
 
-    public init(gameID: UUID, modificationDate: Date, currentDevice: String, changeTag: String? = nil) {
+    public init(
+        gameID: UUID, modificationDate: Date, currentDevice: String, changeTag: String? = nil, label: TownLabel? = nil
+    ) {
         self.gameID = gameID
         self.modificationDate = modificationDate
         self.currentDevice = currentDevice
         self.changeTag = changeTag
+        self.label = label
     }
 }
 
@@ -105,6 +119,7 @@ public actor InMemoryCloudKitClient: CloudKitClient {
     public func upload(
         gameID: UUID,
         body: Data,
+        label: TownLabel?,
         deviceID: String,
         expecting: UploadExpectation
     ) async throws -> CloudRecord {
@@ -115,7 +130,8 @@ public actor InMemoryCloudKitClient: CloudKitClient {
             body: body,
             modificationDate: Date(),
             currentDevice: deviceID,
-            changeTag: UUID().uuidString
+            changeTag: UUID().uuidString,
+            label: label ?? records[gameID]?.label
         )
         records[gameID] = record
         return record
@@ -134,7 +150,8 @@ public actor InMemoryCloudKitClient: CloudKitClient {
                     gameID: $0.gameID,
                     modificationDate: $0.modificationDate,
                     currentDevice: $0.currentDevice,
-                    changeTag: $0.changeTag
+                    changeTag: $0.changeTag,
+                    label: $0.label
                 )
             }
             .sortedByGameID()

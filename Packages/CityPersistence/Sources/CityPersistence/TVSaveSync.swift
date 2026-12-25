@@ -32,21 +32,15 @@ public struct TVLaunchSyncResult: Equatable, Sendable {
 /// both changed, neither replaces the other: iCloud's copy keeps the ID and
 /// this device's becomes a second town. That happens at launch, and at once
 /// for the town being played; an upload that meets any other such game leaves
-/// it pending until the next launch. Sync passes run one at a time, in call
+/// it pending until the next launch. A town's label (its name and origin) syncs
+/// beside its save, and the later rename wins. Sync passes run one at a time, in call
 /// order, and every CloudKit call gives up after `callTimeout`.
 /// Spec: `icloud-sync` / Apple TV keeps saves in iCloud.
 public actor TVSaveSync {
-    static let pendingUploadsKey = "tvSaveSync.pendingUploads"
-    static let syncedDatesKey = "tvSaveSync.syncedDates"
-    static let syncedChangeTagsKey = "tvSaveSync.syncedChangeTags"
-    static let syncedDigestsKey = "tvSaveSync.syncedDigests"
-    /// Towns kept twice that the player hasn't seen, copy to original.
-    static let unseenKeptTownsKey = "tvSaveSync.unseenKeptTowns"
-
-    private let store: SaveStore
+    let store: SaveStore
     private let client: CloudKitClient
     private let deviceID: String
-    private let defaults: UserDefaults
+    let defaults: UserDefaults
     private let callTimeout: Duration
     private var lastPass: Task<Void, Never>?
     private var hasLaunched = false
@@ -70,11 +64,7 @@ public actor TVSaveSync {
         defaults = defaultsSuite.flatMap(UserDefaults.init(suiteName:)) ?? .standard
     }
 
-    public var pendingUploads: Set<UUID> {
-        Set((defaults.stringArray(forKey: Self.pendingUploadsKey) ?? []).compactMap(UUID.init(uuidString:)))
-    }
-
-    /// Call after every save the game writes.
+    /// Call after every save the game writes, and after a rename.
     public func didSave(gameID: UUID) async {
         addPendingUploads([gameID])
         await serialized { await $0.uploadPass() }
@@ -103,15 +93,6 @@ public actor TVSaveSync {
     /// writes the town no more. Nil when that town isn't being played.
     public func onConflictInPlay(_ move: @escaping @MainActor @Sendable (UUID) -> UUID?) {
         moveTownInPlay = move
-    }
-
-    /// The player saw that these towns were kept twice.
-    public func keptTownsSeen(_ towns: [KeptTown]) {
-        var unseen = unseenKeptTowns
-        for town in towns {
-            unseen[town.copy.uuidString] = nil
-        }
-        defaults.set(unseen, forKey: Self.unseenKeptTownsKey)
     }
 
     public func isAccountAvailable() async -> Bool {
@@ -166,49 +147,51 @@ public actor TVSaveSync {
         var result = TVLaunchSyncResult()
         var newerLocal: [UUID] = []
         for gameID in Set(remote.keys).union(local).sorted() {
-            let digest = store.digest(gameID: gameID)
-            switch step(gameID: gameID, local: digest, remote: remote[gameID]) {
-            case .download:
-                if await restore(gameID: gameID, replacing: digest) {
-                    result.restored.append(gameID)
-                }
-            case .bothChanged:
-                switch await keepBoth(gameID: gameID) {
-                case let .twice(copy): noteKeptTwice(KeptTown(original: gameID, copy: copy))
-                case .replaced: result.restored.append(gameID)
-                case .alike: break
-                case .later: conflictVersions[gameID] = remote[gameID]
-                }
-            case .upload:
-                newerLocal.append(gameID)
-            case .nothing:
-                break
-            }
+            let needsUpload = await settleAtLaunch(gameID: gameID, remote: remote[gameID], into: &result)
+            if needsUpload { newerLocal.append(gameID) }
         }
         addPendingUploads(newerLocal)
         result.keptTwice = keptTownsToShow()
         return result
     }
 
-    private var unseenKeptTowns: [String: String] {
-        defaults.dictionary(forKey: Self.unseenKeptTownsKey) as? [String: String] ?? [:]
+    /// Takes the record's label into this device's town. True when the town
+    /// then says something the record doesn't, so it needs an upload.
+    private func takeLabel(of gameID: UUID, from record: CloudRecordSummary?) -> Bool {
+        guard let record, store.exists(gameID: gameID) else { return false }
+        let label = store.takeLabel(record.label, gameID: gameID)
+        return label != nil && label != record.label
     }
 
-    private func noteKeptTwice(_ town: KeptTown) {
-        var unseen = unseenKeptTowns
-        unseen[town.copy.uuidString] = town.original.uuidString
-        defaults.set(unseen, forKey: Self.unseenKeptTownsKey)
-    }
-
-    /// The unseen ones whose two towns are both still here.
-    private func keptTownsToShow() -> [KeptTown] {
-        unseenKeptTowns.compactMap { copy, original in
-            guard let copy = UUID(uuidString: copy), let original = UUID(uuidString: original),
-                  store.exists(gameID: copy), store.exists(gameID: original)
-            else { return nil }
-            return KeptTown(original: original, copy: copy)
+    /// Brings this device's save of one game up to iCloud's. True when the
+    /// game then has something for iCloud.
+    private func settleAtLaunch(
+        gameID: UUID, remote: CloudRecordSummary?, into result: inout TVLaunchSyncResult
+    ) async -> Bool {
+        let digest = store.digest(gameID: gameID)
+        var needsUpload = false
+        switch step(gameID: gameID, local: digest, remote: remote) {
+        case .download:
+            if await restore(gameID: gameID, replacing: digest) {
+                result.restored.append(gameID)
+            }
+        case .bothChanged:
+            switch await keepBoth(gameID: gameID) {
+            case let .twice(copy): noteKeptTwice(KeptTown(original: gameID, copy: copy))
+            case .replaced: result.restored.append(gameID)
+            case .alike: break
+            case .onlyOurs: needsUpload = true
+            case .later:
+                conflictVersions[gameID] = remote
+                return false
+            }
+        case .upload:
+            needsUpload = true
+        case .nothing:
+            break
         }
-        .sorted { $0.original.uuidString < $1.original.uuidString }
+        // Names go both ways, whatever happened to the save.
+        return takeLabel(of: gameID, from: remote) || needsUpload
     }
 
     private func uploadPass() async {
@@ -254,31 +237,47 @@ public actor TVSaveSync {
         let digest = SaveStore.digest(body)
         switch step(gameID: gameID, local: digest, remote: remote) {
         case .bothChanged:
-            if !isKnownConflict(gameID: gameID, remote: remote) {
-                switch await adoptIfIdentical(gameID: gameID) {
-                case .synced: return .settled
-                case .savedSince: return .pending
-                case .notOurs: break
-                }
-            }
-            conflictVersions[gameID] = remote
-            return await movePlayAside(gameID) ? .settled : .pending
-        // Only iCloud changed: the next launch downloads it.
-        case .nothing, .download: return .settled
+            if let outcome = await settleBothChanged(gameID: gameID, remote: remote) { return outcome }
+        // Only iCloud's save changed: the next launch downloads it, and then
+        // uploads a name given here.
+        case .download: return takeLabel(of: gameID, from: remote) ? .pending : .settled
+        case .nothing:
+            guard takeLabel(of: gameID, from: remote) else { return .settled }
         case .upload: break
         }
         let deviceID = deviceID
         let expecting = Self.expectation(replacing: remote)
+        // Taken in first, so an upload never undoes a name given elsewhere.
+        let label = store.takeLabel(remote?.label, gameID: gameID)
         let record: CloudRecord
         do {
-            record = try await call { try await $0.upload(gameID: gameID, body: body, deviceID: deviceID, expecting: expecting) }
+            record = try await call {
+                try await $0.upload(gameID: gameID, body: body, label: label, deviceID: deviceID, expecting: expecting)
+            }
         } catch SyncError.recordChanged {
             return .refused
         } catch {
             return .pending
         }
         setSynced(record.modificationDate, changeTag: record.changeTag, digest: digest, for: gameID)
-        return store.digest(gameID: gameID) == digest ? .settled : .pending
+        return store.digest(gameID: gameID) == digest && store.label(gameID: gameID) == label ? .settled : .pending
+    }
+
+    /// Play moves aside when this is the town being played; any other town in
+    /// conflict waits for the next launch. Nil when it is no conflict after
+    /// all, and this device's save goes up.
+    private func settleBothChanged(gameID: UUID, remote: CloudRecordSummary?) async -> UploadOutcome? {
+        if !isKnownConflict(gameID: gameID, remote: remote) {
+            switch await adoptIfIdentical(gameID: gameID) {
+            case .synced: return .settled
+            case .savedSince: return .pending
+            case .onlyOurs: return nil
+            case .notOurs: break
+            }
+        }
+        conflictVersions[gameID] = remote
+        guard await movePlayAside(gameID) else { return .pending }
+        return takeLabel(of: gameID, from: remote) ? .pending : .settled
     }
 
     /// Play goes on in a copy of the town, and iCloud's save takes its place.
@@ -312,17 +311,27 @@ public actor TVSaveSync {
         /// The iCloud copy is this device's save, but a newer save was
         /// written during the download and still needs an upload.
         case savedSince
+        /// The iCloud save is the one last synced: only its label changed.
+        case onlyOurs
     }
 
-    /// An iCloud copy that changed may be this device's own upload that
-    /// timed out but still committed. If its bytes equal the local save,
-    /// takes that record as the last synced one.
     private func adoptIfIdentical(gameID: UUID) async -> Adoption {
         guard let local = try? store.writer.read(from: store.url(for: gameID)),
-              let record = try? await call({ try await $0.fetchLatest(gameID: gameID) }),
-              record.body == local
+              let record = try? await call({ try await $0.fetchLatest(gameID: gameID) })
         else { return .notOurs }
-        return adopt(record, for: gameID)
+        return adoptIfNoConflict(record, local: local, for: gameID)
+    }
+
+    /// An iCloud record that changed may hold this device's own upload that
+    /// timed out but still committed, or the save it last synced under a new
+    /// label. Either way it isn't a conflict, and is taken as the last synced
+    /// one.
+    private func adoptIfNoConflict(_ record: CloudRecord, local: Data, for gameID: UUID) -> Adoption {
+        if record.body == local { return adopt(record, for: gameID) }
+        let digest = SaveStore.digest(record.body)
+        guard digest == syncedDigests[gameID.uuidString] else { return .notOurs }
+        setSynced(record.modificationDate, changeTag: record.changeTag, digest: digest, for: gameID)
+        return .onlyOurs
     }
 
     private func adopt(_ record: CloudRecord, for gameID: UUID) -> Adoption {
@@ -345,6 +354,8 @@ public actor TVSaveSync {
         case replaced
         /// The two were the same save after all.
         case alike
+        /// Only iCloud's label changed, so this device's save goes up.
+        case onlyOurs
         /// Nothing local changed: iCloud, or room on the disk, was missing.
         case later
     }
@@ -355,9 +366,10 @@ public actor TVSaveSync {
         guard let local = try? store.writer.read(from: store.url(for: gameID)),
               let record = try? await call({ try await $0.fetchLatest(gameID: gameID) })
         else { return .later }
-        if record.body == local {
-            _ = adopt(record, for: gameID)
-            return .alike
+        switch adoptIfNoConflict(record, local: local, for: gameID) {
+        case .synced, .savedSince: return .alike
+        case .onlyOurs: return .onlyOurs
+        case .notOurs: break
         }
         guard (try? store.decode(record.body)) != nil else { return .later }
         let digest = SaveStore.digest(local)
@@ -374,10 +386,16 @@ public actor TVSaveSync {
     /// Downloads the iCloud copy over the save with digest `local`, nil for
     /// none. A save written during the download is kept instead.
     private func restore(gameID: UUID, replacing local: String?) async -> Bool {
-        guard let record = try? await call({ try await $0.fetchLatest(gameID: gameID) }),
-              (try? store.decode(record.body)) != nil
-        else { return false }
-        return apply(record, to: gameID, replacing: local)
+        guard let record = try? await call({ try await $0.fetchLatest(gameID: gameID) }) else { return false }
+        // Only its label changed: the save stays as it is, and so does the backup.
+        if SaveStore.digest(record.body) == local {
+            _ = adopt(record, for: gameID)
+            return false
+        }
+        guard let world = try? store.decode(record.body), apply(record, to: gameID, replacing: local) else { return false }
+        // Stored now, so the label doesn't read the save again for them.
+        _ = store.townInfo(gameID: gameID, loaded: world)
+        return true
     }
 
     private func apply(_ record: CloudRecord, to gameID: UUID, replacing local: String?) -> Bool {
@@ -427,43 +445,5 @@ public actor TVSaveSync {
     /// within a second of each other count as the same write.
     private static func matches(_ lhs: Date, _ rhs: Date) -> Bool {
         abs(lhs.timeIntervalSince(rhs)) < 1
-    }
-
-    /// The record date of each game's last upload or download on this device.
-    private var syncedDates: [String: Date] {
-        defaults.dictionary(forKey: Self.syncedDatesKey) as? [String: Date] ?? [:]
-    }
-
-    /// The record change tag of each game's last upload or download.
-    private var syncedChangeTags: [String: String] {
-        defaults.dictionary(forKey: Self.syncedChangeTagsKey) as? [String: String] ?? [:]
-    }
-
-    /// The digest of each game's save at its last upload or download.
-    private var syncedDigests: [String: String] {
-        defaults.dictionary(forKey: Self.syncedDigestsKey) as? [String: String] ?? [:]
-    }
-
-    private func setSynced(_ date: Date, changeTag: String?, digest: String?, for gameID: UUID) {
-        var dates = syncedDates
-        dates[gameID.uuidString] = date
-        defaults.set(dates, forKey: Self.syncedDatesKey)
-        var tags = syncedChangeTags
-        tags[gameID.uuidString] = changeTag
-        defaults.set(tags, forKey: Self.syncedChangeTagsKey)
-        // Last: stopped before this, the next pass compares again. The other
-        // way round it would download over a backup.
-        var digests = syncedDigests
-        digests[gameID.uuidString] = digest
-        defaults.set(digests, forKey: Self.syncedDigestsKey)
-    }
-
-    private func addPendingUploads(_ ids: [UUID]) {
-        guard !ids.isEmpty else { return }
-        setPendingUploads(pendingUploads.union(ids))
-    }
-
-    private func setPendingUploads(_ ids: Set<UUID>) {
-        defaults.set(ids.map(\.uuidString).sorted(), forKey: Self.pendingUploadsKey)
     }
 }

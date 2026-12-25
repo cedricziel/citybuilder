@@ -52,16 +52,16 @@ public extension SaveStore {
     /// Writes the details alone, never the save, so a town that can't be
     /// opened keeps its save as it is. Throws when there are no details to
     /// write into.
-    func rename(gameID: UUID, to name: String?) throws {
+    func rename(gameID: UUID, to name: String?, at date: Date = Date()) throws {
         try fileLock.withLock {
-            let url = infoURL(for: gameID)
-            let data = try writer.read(from: url)
-            _ = try JSONDecoder().decode(TownInfo.self, from: data)
-            // Edited as plain JSON, so that fields a newer version wrote survive.
-            guard var fields = try JSONSerialization.jsonObject(with: data) as? [String: Any]
-            else { throw SaveError.ioFailed(reason: "details are not an object") }
-            fields["name"] = name
-            try writer.write(JSONSerialization.data(withJSONObject: fields), to: url)
+            try editInfo(gameID: gameID) { fields in
+                // Confirming the name a town has isn't a rename, or it would
+                // win over one given elsewhere.
+                guard fields["name"] as? String != name else { return }
+                fields["name"] = name
+                // Whole seconds come back from CloudKit as they went.
+                fields["renamedAt"] = date.timeIntervalSinceReferenceDate.rounded(.down)
+            }
         }
     }
 
@@ -73,6 +73,18 @@ public extension SaveStore {
 }
 
 extension SaveStore {
+    /// Call with the file lock held. Edited as plain JSON, so that fields a
+    /// newer version wrote survive.
+    func editInfo(gameID: UUID, _ edit: (inout [String: Any]) -> Void) throws {
+        let url = infoURL(for: gameID)
+        let data = try writer.read(from: url)
+        _ = try JSONDecoder().decode(TownInfo.self, from: data)
+        guard var fields = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { throw SaveError.ioFailed(reason: "details are not an object") }
+        edit(&fields)
+        try writer.write(JSONSerialization.data(withJSONObject: fields), to: url)
+    }
+
     /// Stores the details of `world`, unless the save changed meanwhile.
     private func rebuild(from world: World, gameID: UUID, save: TownInfo.Stamp) -> TownInfo {
         fileLock.withLock {
@@ -103,6 +115,7 @@ extension SaveStore {
             ?? .freePlay
         return TownInfo(
             name: stored?.name,
+            renamedAt: stored?.renamedAt,
             defaultName: stored?.defaultName ?? defaultName(for: gameID),
             origin: origin,
             created: stored?.created ?? save.modified,

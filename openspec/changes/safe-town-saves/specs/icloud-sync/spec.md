@@ -28,7 +28,24 @@ Sync SHALL compare the local save and the iCloud record of a game with their sta
 
 ### Requirement: Names and deletions sync
 
-A town's name, origin and deletion SHALL sync with its record. The later rename SHALL win. A deletion SHALL leave a marker so that another device does not upload the town again. Play that the deleting device had not seen MUST win over the deletion. A missing local file MUST NOT be treated as a deletion.
+A town's name, origin and deletion SHALL sync with its record. The later rename SHALL win.
+
+The default name SHALL sync too, for a town kept twice. A rename alone MUST NOT count as a change of the save. A deletion SHALL leave a marker so that another device does not upload the town again. Play that the deleting device had not seen MUST win over the deletion. A missing local file MUST NOT be treated as a deletion.
+
+#### Scenario: A rename alone
+
+- **WHEN** Apple TV 1 renames a town and Apple TV 2, with an unchanged copy, syncs
+- **THEN** Apple TV 2 shows the new name, and its save and backup are as they were
+
+#### Scenario: Newer play keeps a name
+
+- **WHEN** Apple TV 2 uploads newer play of a town that Apple TV 1 renamed after Apple TV 2 last synced it
+- **THEN** the town keeps the new name and no second town is made
+
+#### Scenario: The later rename wins
+
+- **WHEN** both Apple TVs renamed a town and both have synced
+- **THEN** both show the later name
 
 #### Scenario: A deleted town goes away on the other device
 

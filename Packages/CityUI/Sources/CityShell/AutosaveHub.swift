@@ -27,7 +27,7 @@ public final class AutosaveHub {
 
     /// `isEnabled` is false on Apple TV, and for UI-test and screenshot
     /// launches, whose seeded worlds are not saved unasked. `didSave` runs
-    /// after every save (Apple TV uploads it to iCloud).
+    /// after every save and rename (Apple TV uploads them to iCloud).
     public init(
         store: SaveStore, isEnabled: Bool = true,
         terminationNotification: Notification.Name? = AutosaveHub.terminationNotification,
@@ -152,6 +152,10 @@ public final class AutosaveHub {
         }
         session.noteSaveSucceeded()
         didSave(session.gameID)
+    }
+
+    func noteRenamed(_ gameID: UUID) {
+        didSave(gameID)
     }
 
     /// Moves the game on screen off `gameID`, which another device changed,

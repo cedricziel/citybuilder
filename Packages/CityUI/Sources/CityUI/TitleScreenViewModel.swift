@@ -80,7 +80,7 @@ public protocol SaveStoreFacade: Sendable {
     func readTown(gameID: UUID) -> TownReading
     /// The player's own name for a town, nil for its original one. The save
     /// is left as it is.
-    func renameTown(gameID: UUID, to name: String?) throws
+    @MainActor func renameTown(gameID: UUID, to name: String?) throws
     /// Removes the town and every file kept for it. A game still held can't
     /// save it back.
     func deleteTown(gameID: UUID) throws

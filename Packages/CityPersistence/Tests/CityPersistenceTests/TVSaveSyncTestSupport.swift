@@ -48,7 +48,9 @@ actor HeldUploadClient: CloudKitClient {
         self.inner = inner
     }
 
-    func upload(gameID: UUID, body: Data, deviceID: String, expecting: UploadExpectation) async throws -> CloudRecord {
+    func upload(
+        gameID: UUID, body: Data, label: TownLabel?, deviceID: String, expecting: UploadExpectation
+    ) async throws -> CloudRecord {
         uploadCalls += 1
         if isHolding {
             isHolding = false
@@ -58,7 +60,7 @@ actor HeldUploadClient: CloudKitClient {
                 heldArrival = nil
             }
         }
-        return try await inner.upload(gameID: gameID, body: body, deviceID: deviceID, expecting: expecting)
+        return try await inner.upload(gameID: gameID, body: body, label: label, deviceID: deviceID, expecting: expecting)
     }
 
     /// Returns once the first upload is being held.
@@ -148,10 +150,14 @@ actor ScriptedClient: CloudKitClient {
         await hung.wait()
     }
 
-    func upload(gameID: UUID, body: Data, deviceID: String, expecting: UploadExpectation) async throws -> CloudRecord {
+    func upload(
+        gameID: UUID, body: Data, label: TownLabel?, deviceID: String, expecting: UploadExpectation
+    ) async throws -> CloudRecord {
         if hangsUploads { await hang() }
         await beforeUpload?()
-        let record = try await inner.upload(gameID: gameID, body: body, deviceID: deviceID, expecting: expecting)
+        let record = try await inner.upload(
+            gameID: gameID, body: body, label: label, deviceID: deviceID, expecting: expecting
+        )
         if hangsAfterUpload { await hang() }
         return record
     }

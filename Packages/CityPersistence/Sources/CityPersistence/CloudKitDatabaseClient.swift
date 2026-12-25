@@ -12,6 +12,12 @@ public struct CloudKitDatabaseClient: CloudKitClient {
         static let gameID = "gameID"
         static let body = "body"
         static let currentDevice = "currentDevice"
+        static let name = "name"
+        static let renamedAt = "renamedAt"
+        static let defaultName = "defaultName"
+        static let origin = "origin"
+        /// What a listing reads of a record: everything but its save.
+        static let listed = [gameID, currentDevice, name, renamedAt, defaultName, origin]
     }
 
     private static let logger = Logger(subsystem: "com.cedricziel.citybuilder", category: "CloudKit")
@@ -29,6 +35,7 @@ public struct CloudKitDatabaseClient: CloudKitClient {
     public func upload(
         gameID: UUID,
         body: Data,
+        label: TownLabel?,
         deviceID: String,
         expecting: UploadExpectation
     ) async throws -> CloudRecord {
@@ -39,7 +46,7 @@ public struct CloudKitDatabaseClient: CloudKitClient {
         do {
             try body.write(to: bodyURL)
             let record = try await recordToSave(gameID: gameID, expecting: expecting)
-            Self.setFields(on: record, gameID: gameID, bodyURL: bodyURL, deviceID: deviceID)
+            Self.setFields(on: record, gameID: gameID, bodyURL: bodyURL, label: label, deviceID: deviceID)
             // With an expectation, the server refuses the save if the record
             // changed since it was read (serverRecordChanged).
             let (saveResults, _) = try await database.modifyRecords(
@@ -56,7 +63,8 @@ public struct CloudKitDatabaseClient: CloudKitClient {
                 body: body,
                 modificationDate: summary.modificationDate,
                 currentDevice: summary.currentDevice,
-                changeTag: summary.changeTag
+                changeTag: summary.changeTag,
+                label: summary.label
             )
         } catch {
             throw Self.syncError(from: error)
@@ -95,7 +103,7 @@ public struct CloudKitDatabaseClient: CloudKitClient {
     }
 
     public func listGames() async throws -> [CloudRecordSummary] {
-        let desiredKeys = [Field.gameID, Field.currentDevice]
+        let desiredKeys = Field.listed
         let query = CKQuery(recordType: Field.recordType, predicate: NSPredicate(value: true))
         do {
             var results: [Result<CKRecord, Error>] = []
@@ -132,10 +140,44 @@ public struct CloudKitDatabaseClient: CloudKitClient {
         CKRecord.ID(recordName: gameID.uuidString, zoneID: CKRecordZone.default().zoneID)
     }
 
-    static func setFields(on record: CKRecord, gameID: UUID, bodyURL: URL, deviceID: String) {
+    static func setFields(on record: CKRecord, gameID: UUID, bodyURL: URL, label: TownLabel?, deviceID: String) {
         record[Field.gameID] = gameID.uuidString
         record[Field.body] = CKAsset(fileURL: bodyURL)
         record[Field.currentDevice] = deviceID
+        guard let label else { return }
+        // Empty rather than removed: a save into a record fetched without its
+        // fields must still take the name away.
+        record[Field.name] = label.name ?? ""
+        record[Field.renamedAt] = label.renamedAt
+        record[Field.defaultName] = label.defaultName
+        record[Field.origin] = originValue(label.origin)
+    }
+
+    private static func originValue(_ origin: TownInfo.Origin) -> String {
+        switch origin {
+        case .freePlay: "freePlay"
+        case let .scenario(id): "scenario:\(id)"
+        case let .chapter(id): "chapter:\(id)"
+        }
+    }
+
+    static func label(of record: CKRecord) -> TownLabel? {
+        guard let defaultName = record[Field.defaultName] as? String,
+              let value = record[Field.origin] as? String
+        else { return nil }
+        let parts = value.split(separator: ":", maxSplits: 1).map(String.init)
+        let origin: TownInfo.Origin = switch (parts.first, parts.count) {
+        case ("scenario", 2): .scenario(parts[1])
+        case ("chapter", 2): .chapter(parts[1])
+        default: .freePlay
+        }
+        let name = record[Field.name] as? String
+        return TownLabel(
+            name: name?.isEmpty == false ? name : nil,
+            renamedAt: record[Field.renamedAt] as? Date,
+            defaultName: defaultName,
+            origin: origin
+        )
     }
 
     static func summary(from record: CKRecord) throws -> CloudRecordSummary {
@@ -159,7 +201,8 @@ public struct CloudKitDatabaseClient: CloudKitClient {
             gameID: gameID,
             modificationDate: modificationDate,
             currentDevice: currentDevice,
-            changeTag: record.recordChangeTag
+            changeTag: record.recordChangeTag,
+            label: label(of: record)
         )
     }
 
@@ -193,7 +236,8 @@ public struct CloudKitDatabaseClient: CloudKitClient {
             body: Data(contentsOf: fileURL),
             modificationDate: summary.modificationDate,
             currentDevice: summary.currentDevice,
-            changeTag: summary.changeTag
+            changeTag: summary.changeTag,
+            label: summary.label
         )
     }
 

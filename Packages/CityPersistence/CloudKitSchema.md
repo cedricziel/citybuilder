@@ -11,6 +11,12 @@ The client keeps one record for each game. The record name is the game ID as an 
 | `gameID`        | String | The game ID as a UUID string. It matches the record name. |
 | `body`          | Asset  | The encoded save file.                                    |
 | `currentDevice` | String | The device that uploaded the record last.                 |
+| `name`          | String | The player's name for the town. Empty without one.        |
+| `renamedAt`     | Date   | When the player last renamed the town. The later wins.    |
+| `defaultName`   | String | The name the town has without one of the player's.        |
+| `origin`        | String | `freePlay`, `scenario:<id>` or `chapter:<id>`.            |
+
+A record saved before the last four fields were added has none of them. The next launch of a device that holds the town adds them.
 
 The client reads the modification date from the record's system field. The record type has no field of its own for it.
 

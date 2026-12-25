@@ -71,7 +71,7 @@ Quit to Title ignores a failed save today. It will ask: "The town couldn't be sa
 
 **A player's name can be lost.** It is only in the info file, because the save doesn't hold it, and we accept losing it with that file. Writes are atomic, so a crash can't leave half a file, and what would be lost is a name, not play.
 
-**Over iCloud.** Until M7 only the save syncs, which is on Apple TV. A second device derives the same default name from the same ID, doesn't show the rename, and lists a scenario town under free play. The system can also purge the info with the save, and until M7 that loses a rename. From M7 the record carries the name and origin (D11): a second device shows them, and a device that lost its info takes them back from the record. A rebuilt info has no rename date, so it never wins over a rename.
+**Over iCloud.** Until M7 only the save syncs, which is on Apple TV. A second device derives the same default name from the same ID, doesn't show the rename, and lists a scenario town under free play. The system can also purge the info with the save, and until M7 that loses a rename. From M7 the record carries the name, default name and origin (D11): a second device shows them, and a device that lost its info takes them back from the record. A rebuilt info has no rename date, so it never wins over a rename.
 
 Rejected: fields in `SaveFile`, because a rename would rewrite the town and move it to the top of the list, and the save format would change; one index file for all towns, because one damaged file would then affect every town; and a second copy of the name beside the first, because the same purge or disk fault takes both.
 
@@ -127,7 +127,11 @@ Rejected: the current prompt with two choices, because either choice destroys a 
 
 ### D11. Names and deletions sync with the record
 
-The record gains `name`, `renamedAt`, `origin`, `summary` and `deletedAt`. The later rename wins.
+The record gains `name`, `renamedAt`, `defaultName`, `origin` and `deletedAt`. The later rename wins.
+
+- `defaultName` is in the record because a kept town's "Saltmere 2" is its default name. Without the field, another Apple TV would derive an unrelated name from the copy's ID.
+- The record has no `summary`. Every Apple TV downloads the save and reads the summary from it, so the field would have no reader, and a production record type keeps its fields for good.
+- A rename changes the record, not the save. A changed record whose save is the one last synced is therefore not a conflict, and the local save and backup stay as they are.
 
 A deletion sets `deletedAt` and removes the body, conditional on the change tag. The marker is needed because another Apple TV with a local copy would otherwise upload the town again. If another device played the town after the deleting device last synced it, the deletion is dropped and the town comes back. A device that has unsynced play on a deleted town uploads it, which clears the marker. A deletion made offline waits in the pending list.
 
