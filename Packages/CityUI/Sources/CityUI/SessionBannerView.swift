@@ -5,6 +5,10 @@ import SwiftUI
 struct SessionBannerView: View {
     let banner: SessionBanner?
     var onResume: (() -> Void)?
+    /// What the button says, "Resume" when nil.
+    var buttonTitle: String?
+    /// For a screen read from across the room with no game under it.
+    var isLarge = false
     @FocusState private var resumeFocused: Bool
     #if os(macOS)
     @Environment(\.appearsActive) private var appearsActive
@@ -22,27 +26,36 @@ struct SessionBannerView: View {
         #endif
     }
 
+    /// More below than above under a large banner's button: focused, it
+    /// grows, and then looks as far from the edge as the title does.
+    var padding: (top: CGFloat, bottom: CGFloat) {
+        guard isLarge else { return (8, 8) }
+        return (24, onResume == nil ? 24 : 40)
+    }
+
     var body: some View {
         if let banner {
-            VStack(spacing: 2) {
+            VStack(spacing: isLarge ? 8 : 2) {
                 Text(banner.title)
-                    .font(.headline)
+                    .font(isLarge ? .title3.bold() : .headline)
                 Text(banner.description)
-                    .font(.caption)
+                    .font(isLarge ? .body : .caption)
                     .multilineTextAlignment(.center)
                 if let onResume {
                     Button(action: onResume) {
-                        Text(GameText.string("pause.resume")).foregroundStyle(resumeInk)
+                        Text(buttonTitle ?? GameText.string("pause.resume")).foregroundStyle(resumeInk)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Parchment.edge)
-                    .padding(.top, 4)
+                    // A focused button grows: a large banner leaves it room.
+                    .padding(.top, isLarge ? 20 : 4)
                     .focused($resumeFocused)
                     .onAppear { resumeFocused = true }
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
+            .padding(.horizontal, isLarge ? 40 : 14)
+            .padding(.top, padding.top)
+            .padding(.bottom, padding.bottom)
             .parchmentPanel()
             .hudChromeTypeSize()
             .measuringHUDPanel()

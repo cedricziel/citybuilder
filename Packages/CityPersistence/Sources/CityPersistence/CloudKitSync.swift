@@ -5,20 +5,28 @@ import Foundation
 /// production talks to the real CKContainer. Per design D13, real CloudKit
 /// tests are gated behind CITYBUILDER_CLOUDKIT_TESTS=1.
 public protocol CloudKitClient: Sendable {
-    /// Saves `body` as the record of `gameID`. Throws
-    /// `SyncError.recordChanged`, and saves nothing, when the record does
-    /// not meet `expecting`.
-    func upload(gameID: UUID, body: Data, deviceID: String, expecting: UploadExpectation) async throws -> CloudRecord
+    /// Saves `body` as the record of `gameID`, with `label` in place of the
+    /// record's, which a nil one keeps. Throws `SyncError.recordChanged`, and
+    /// saves nothing, when the record does not meet `expecting`.
+    func upload(
+        gameID: UUID, body: Data, label: TownLabel?, deviceID: String, expecting: UploadExpectation
+    ) async throws -> CloudRecord
+    /// Nil when there is no record, or a deletion's marker.
     func fetchLatest(gameID: UUID) async throws -> CloudRecord?
-    /// Every save record in the user's private database, sorted by game ID.
+    /// Turns the record of `gameID` into a marker without a save, which the
+    /// next upload clears. Throws like `upload`.
+    func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws
+    /// Every record in the user's private database, markers too, sorted by game ID.
     func listGames() async throws -> [CloudRecordSummary]
     func isAccountAvailable() async -> Bool
 }
 
 public extension CloudKitClient {
-    /// Saves `body` whatever record is there.
-    func upload(gameID: UUID, body: Data, deviceID: String) async throws -> CloudRecord {
-        try await upload(gameID: gameID, body: body, deviceID: deviceID, expecting: .anyRecord)
+    /// Saves `body` and leaves the record's label as it is.
+    func upload(
+        gameID: UUID, body: Data, deviceID: String, expecting: UploadExpectation = .anyRecord
+    ) async throws -> CloudRecord {
+        try await upload(gameID: gameID, body: body, label: nil, deviceID: deviceID, expecting: expecting)
     }
 }
 
@@ -44,33 +52,50 @@ public enum UploadExpectation: Equatable, Sendable {
 
 /// `changeTag` identifies one version of a record: it changes on every
 /// save, so two records with equal tags are the same upload.
-public struct CloudRecord: Hashable, Sendable {
+public struct CloudRecord: Equatable, Sendable {
     public let gameID: UUID
     public let body: Data
     public let modificationDate: Date
     public let currentDevice: String
     public let changeTag: String?
+    public let label: TownLabel?
+    /// Set on the marker a deletion leaves, which has no save.
+    public let deletedAt: Date?
 
-    public init(gameID: UUID, body: Data, modificationDate: Date, currentDevice: String, changeTag: String? = nil) {
+    public init(
+        gameID: UUID, body: Data, modificationDate: Date, currentDevice: String, changeTag: String? = nil,
+        label: TownLabel? = nil, deletedAt: Date? = nil
+    ) {
+        self.deletedAt = deletedAt
         self.gameID = gameID
         self.body = body
         self.modificationDate = modificationDate
         self.currentDevice = currentDevice
         self.changeTag = changeTag
+        self.label = label
     }
 }
 
-public struct CloudRecordSummary: Hashable, Sendable {
+public struct CloudRecordSummary: Equatable, Sendable {
     public let gameID: UUID
     public let modificationDate: Date
     public let currentDevice: String
     public let changeTag: String?
+    /// Nil for a record saved without one.
+    public let label: TownLabel?
+    /// Set on the marker a deletion leaves, which has no save.
+    public let deletedAt: Date?
 
-    public init(gameID: UUID, modificationDate: Date, currentDevice: String, changeTag: String? = nil) {
+    public init(
+        gameID: UUID, modificationDate: Date, currentDevice: String, changeTag: String? = nil, label: TownLabel? = nil,
+        deletedAt: Date? = nil
+    ) {
+        self.deletedAt = deletedAt
         self.gameID = gameID
         self.modificationDate = modificationDate
         self.currentDevice = currentDevice
         self.changeTag = changeTag
+        self.label = label
     }
 }
 
@@ -89,31 +114,6 @@ public enum SyncError: Error, Equatable, Sendable {
     case failed(String)
 }
 
-public enum SyncDecision: Equatable, Sendable {
-    case uploadLocal
-    case acceptRemote(askUser: Bool)
-    case noOp
-}
-
-public enum ConflictPolicy {
-    /// Pick a decision given local + remote modification dates. Mirrors
-    /// the LWW policy with a UI prompt when overwrite direction differs.
-    public static func decide(local: Date?, remote: Date?) -> SyncDecision {
-        switch (local, remote) {
-        case (.none, .none):
-            return .noOp
-        case (.some, .none):
-            return .uploadLocal
-        case (.none, .some):
-            return .acceptRemote(askUser: false)
-        case let (.some(localDate), .some(remoteDate)):
-            if localDate > remoteDate { return .uploadLocal }
-            if remoteDate > localDate { return .acceptRemote(askUser: true) }
-            return .noOp
-        }
-    }
-}
-
 /// In-memory fake used by unit tests.
 public actor InMemoryCloudKitClient: CloudKitClient {
     public private(set) var records: [UUID: CloudRecord] = [:]
@@ -130,6 +130,7 @@ public actor InMemoryCloudKitClient: CloudKitClient {
     public func upload(
         gameID: UUID,
         body: Data,
+        label: TownLabel?,
         deviceID: String,
         expecting: UploadExpectation
     ) async throws -> CloudRecord {
@@ -140,7 +141,8 @@ public actor InMemoryCloudKitClient: CloudKitClient {
             body: body,
             modificationDate: Date(),
             currentDevice: deviceID,
-            changeTag: UUID().uuidString
+            changeTag: UUID().uuidString,
+            label: label ?? records[gameID]?.label
         )
         records[gameID] = record
         return record
@@ -148,7 +150,21 @@ public actor InMemoryCloudKitClient: CloudKitClient {
 
     public func fetchLatest(gameID: UUID) async throws -> CloudRecord? {
         guard accountAvailable else { throw SyncError.notSignedIn }
-        return records[gameID]
+        return records[gameID].flatMap { $0.deletedAt == nil ? $0 : nil }
+    }
+
+    public func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws {
+        guard accountAvailable else { throw SyncError.notSignedIn }
+        guard expecting.allows(records[gameID]?.changeTag) else { throw SyncError.recordChanged }
+        records[gameID] = CloudRecord(
+            gameID: gameID,
+            body: Data(),
+            modificationDate: Date(),
+            currentDevice: deviceID,
+            changeTag: UUID().uuidString,
+            label: records[gameID]?.label,
+            deletedAt: Date()
+        )
     }
 
     public func listGames() async throws -> [CloudRecordSummary] {
@@ -159,7 +175,9 @@ public actor InMemoryCloudKitClient: CloudKitClient {
                     gameID: $0.gameID,
                     modificationDate: $0.modificationDate,
                     currentDevice: $0.currentDevice,
-                    changeTag: $0.changeTag
+                    changeTag: $0.changeTag,
+                    label: $0.label,
+                    deletedAt: $0.deletedAt
                 )
             }
             .sortedByGameID()

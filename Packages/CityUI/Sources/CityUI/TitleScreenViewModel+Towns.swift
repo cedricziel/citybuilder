@@ -56,7 +56,7 @@ extension TitleScreenViewModel {
         continueTown = continueText(details, gameID: save.gameID)
     }
 
-    private func readTowns(_ gameIDs: [UUID]) async -> [UUID: TownDetails] {
+    func readTowns(_ gameIDs: [UUID]) async -> [UUID: TownDetails] {
         let saveStore = saveStore
         var found: [UUID: TownDetails] = [:]
         for gameID in gameIDs where !Task.isCancelled {

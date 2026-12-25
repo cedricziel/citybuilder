@@ -53,3 +53,9 @@ export const Monument = () => (
     <SessionBanner title="The monument is complete" description="Taxes rise by 10%." />
   </OnMap>
 );
+
+export const KeptTwiceDuringPlay = () => (
+  <OnMap>
+    <SessionBanner title="Both towns are kept" description="Another Apple TV played Saltmere. You go on in “Saltmere 2”." />
+  </OnMap>
+);

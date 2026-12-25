@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { Button } from "../Button/Button";
+import { SessionBanner } from "../SessionBanner/SessionBanner";
 import "./TitleScreen.css";
 
 export interface TitleScreenProps {
@@ -11,7 +12,13 @@ export interface TitleScreenProps {
   showQuit?: boolean;
   /** Show "Campaigns" under "New Game…", which the game does once a chapter can be played. Default false. */
   showCampaigns?: boolean;
+  /**
+   * Apple TV, after sync kept both sides of a town: the banner over the
+   * buttons, until OK.
+   */
+  keptTwice?: { title: string; description: string };
   style?: CSSProperties;
+  onKeptTwiceClose?: () => void;
   onContinue?: () => void;
   onTowns?: () => void;
   onNewGame?: () => void;
@@ -21,11 +28,12 @@ export interface TitleScreenProps {
 }
 
 /** The launch screen: serif "Citybuilder" wordmark over a column of 280px buttons. Fills its parent and scrolls when the buttons don't fit. */
-export function TitleScreen({ continueSave, showTowns, showQuit, showCampaigns, style, onContinue, onTowns, onNewGame, onCampaigns, onSettings, onQuit }: TitleScreenProps) {
+export function TitleScreen({ continueSave, showTowns, showQuit, showCampaigns, keptTwice, style, onKeptTwiceClose, onContinue, onTowns, onNewGame, onCampaigns, onSettings, onQuit }: TitleScreenProps) {
   return (
     <div className="cb-title-screen" style={style}>
       <h1 className="cb-title-screen__wordmark">Citybuilder</h1>
       <div className="cb-title-screen__buttons">
+        {keptTwice ? <SessionBanner {...keptTwice} resumeLabel="OK" onResume={onKeptTwiceClose ?? (() => {})} /> : null}
         {continueSave ? (
           <button type="button" className="cb-title-screen__continue" onClick={onContinue}>
             <span className="cb-title-screen__continue-title">Continue</span>

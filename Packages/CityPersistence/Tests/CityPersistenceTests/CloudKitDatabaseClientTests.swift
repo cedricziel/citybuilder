@@ -35,7 +35,7 @@ func uploadRecordIsKeyedByGameID() throws {
     let gameID = UUID()
     let bodyURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     let record = CKRecord(recordType: "CitySave", recordID: CloudKitDatabaseClient.recordID(for: gameID))
-    CloudKitDatabaseClient.setFields(on: record, gameID: gameID, bodyURL: bodyURL, deviceID: "iPad")
+    CloudKitDatabaseClient.setFields(on: record, gameID: gameID, bodyURL: bodyURL, label: nil, deviceID: "iPad")
 
     #expect(record.recordType == "CitySave")
     #expect(record.recordID.recordName == gameID.uuidString)
@@ -44,6 +44,54 @@ func uploadRecordIsKeyedByGameID() throws {
     #expect(record["currentDevice"] as? String == "iPad")
     let asset = try #require(record["body"] as? CKAsset)
     #expect(asset.fileURL == bodyURL)
+}
+
+private func labelled(_ label: TownLabel?) throws -> CKRecord {
+    let gameID = UUID()
+    let record = CKRecord(recordType: "CitySave", recordID: CloudKitDatabaseClient.recordID(for: gameID))
+    CloudKitDatabaseClient.setFields(
+        on: record, gameID: gameID, bodyURL: URL(fileURLWithPath: "/tmp/body"), label: label, deviceID: "Apple TV"
+    )
+    return record
+}
+
+@Test("a town's label is stored in its own fields and read back", arguments: [
+    TownLabel(defaultName: "Saltmere"),
+    TownLabel(name: "Eastwick", renamedAt: Date(timeIntervalSinceReferenceDate: 800_000_000), defaultName: "Saltmere"),
+    TownLabel(renamedAt: Date(timeIntervalSinceReferenceDate: 800_000_000), defaultName: "A", origin: .scenario("coastal")),
+    TownLabel(defaultName: "A", origin: .chapter("c1:2"))
+])
+func labelRoundTrips(label: TownLabel) throws {
+    #expect(try CloudKitDatabaseClient.label(of: labelled(label)) == label)
+}
+
+@Test("a name taken away is stored as empty, so the old one can't stay")
+func clearedNameIsStored() throws {
+    let record = try labelled(TownLabel(defaultName: "Saltmere"))
+    #expect(record["name"] as? String == "")
+}
+
+@Test("a record saved without a label has none")
+func recordWithoutLabel() throws {
+    #expect(try CloudKitDatabaseClient.label(of: labelled(nil)) == nil)
+}
+
+@Test("a deletion's marker drops the save, and the next upload clears the marker")
+func deletionMarkerFields() {
+    let gameID = UUID()
+    let record = CKRecord(recordType: "CitySave", recordID: CloudKitDatabaseClient.recordID(for: gameID))
+
+    CloudKitDatabaseClient.setDeletion(on: record, gameID: gameID, deviceID: "Apple TV", at: Date())
+    #expect(CloudKitDatabaseClient.deletedAt(of: record) != nil)
+    // Listed among the changes, so the server drops the field.
+    #expect(record.changedKeys().contains("body"))
+
+    CloudKitDatabaseClient.setFields(
+        on: record, gameID: gameID, bodyURL: URL(fileURLWithPath: "/tmp/body"), label: nil, deviceID: "Apple TV"
+    )
+    // A value rather than a removed field, so the server has something to apply.
+    #expect(record["deletedAt"] as? Date == Date(timeIntervalSince1970: 0))
+    #expect(CloudKitDatabaseClient.deletedAt(of: record) == nil)
 }
 
 @Test("record without a modification date is rejected")

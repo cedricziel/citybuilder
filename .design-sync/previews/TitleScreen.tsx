@@ -24,6 +24,19 @@ export const WithCampaigns = () => (
   </div>
 );
 
+export const KeptTwice = () => (
+  <div style={{ width: 800, height: 720 }}>
+    <TitleScreen
+      continueSave="Saltmere · 498 BC"
+      showTowns
+      keptTwice={{
+        title: "Both towns are kept",
+        description: "Saltmere was played on two Apple TVs. The one from this Apple TV is now “Saltmere 2”.",
+      }}
+    />
+  </div>
+);
+
 export const WithTowns = () => (
   <div style={{ width: 800, height: 600 }}>
     <TitleScreen continueSave="Greenhold · 1206" showTowns />

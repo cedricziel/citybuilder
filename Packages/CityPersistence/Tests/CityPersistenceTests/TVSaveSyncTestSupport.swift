@@ -33,10 +33,6 @@ struct Harness {
     func bytes(of gameID: UUID) throws -> Data {
         try store.writer.read(from: store.url(for: gameID))
     }
-
-    func localWriteDate(of gameID: UUID) throws -> Date {
-        try #require(store.writeDate(gameID: gameID))
-    }
 }
 
 /// Holds the first upload until the test releases it, so a test can act
@@ -52,7 +48,9 @@ actor HeldUploadClient: CloudKitClient {
         self.inner = inner
     }
 
-    func upload(gameID: UUID, body: Data, deviceID: String, expecting: UploadExpectation) async throws -> CloudRecord {
+    func upload(
+        gameID: UUID, body: Data, label: TownLabel?, deviceID: String, expecting: UploadExpectation
+    ) async throws -> CloudRecord {
         uploadCalls += 1
         if isHolding {
             isHolding = false
@@ -62,7 +60,7 @@ actor HeldUploadClient: CloudKitClient {
                 heldArrival = nil
             }
         }
-        return try await inner.upload(gameID: gameID, body: body, deviceID: deviceID, expecting: expecting)
+        return try await inner.upload(gameID: gameID, body: body, label: label, deviceID: deviceID, expecting: expecting)
     }
 
     /// Returns once the first upload is being held.
@@ -78,6 +76,10 @@ actor HeldUploadClient: CloudKitClient {
 
     func fetchLatest(gameID: UUID) async throws -> CloudRecord? {
         try await inner.fetchLatest(gameID: gameID)
+    }
+
+    func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws {
+        try await inner.markDeleted(gameID: gameID, deviceID: deviceID, expecting: expecting)
     }
 
     func listGames() async throws -> [CloudRecordSummary] {
@@ -152,10 +154,14 @@ actor ScriptedClient: CloudKitClient {
         await hung.wait()
     }
 
-    func upload(gameID: UUID, body: Data, deviceID: String, expecting: UploadExpectation) async throws -> CloudRecord {
+    func upload(
+        gameID: UUID, body: Data, label: TownLabel?, deviceID: String, expecting: UploadExpectation
+    ) async throws -> CloudRecord {
         if hangsUploads { await hang() }
         await beforeUpload?()
-        let record = try await inner.upload(gameID: gameID, body: body, deviceID: deviceID, expecting: expecting)
+        let record = try await inner.upload(
+            gameID: gameID, body: body, label: label, deviceID: deviceID, expecting: expecting
+        )
         if hangsAfterUpload { await hang() }
         return record
     }
@@ -164,6 +170,10 @@ actor ScriptedClient: CloudKitClient {
         fetchCalls += 1
         beforeFetch?()
         return try await inner.fetchLatest(gameID: gameID)
+    }
+
+    func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws {
+        try await inner.markDeleted(gameID: gameID, deviceID: deviceID, expecting: expecting)
     }
 
     func listGames() async throws -> [CloudRecordSummary] {
@@ -223,4 +233,11 @@ func backdateLocalSave(_ harness: Harness, gameID: UUID, by seconds: TimeInterva
         [.modificationDate: Date(timeIntervalSinceNow: -seconds)],
         ofItemAtPath: harness.store.url(for: gameID).path
     )
+}
+
+extension SaveStore {
+    /// The date of `gameID`'s save file.
+    func writeDate(gameID: UUID) -> Date? {
+        try? url(for: gameID).resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+    }
 }
