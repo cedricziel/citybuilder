@@ -34,3 +34,14 @@ func snapshotLeavesAnUnservedHouseOut() {
     #expect(snapshot.marketServing[far] == nil)
     #expect(snapshot.buildingIssues[far] == .noMarketInReach)
 }
+
+@Test("the snapshot names the markets that serve a merchants' house")
+func snapshotNamesTheMarketsWithMerchants() {
+    var (world, hub) = strip()
+    let near = addOperational(.house, at: TileCoordinate(x: 10, y: 4), residents: 2, in: &world)
+    let far = addOperational(.house, at: TileCoordinate(x: 40, y: 4), residents: 2, in: &world)
+    world.populations[far]?.tier = .merchants
+    #expect(world.snapshot().marketsWithMerchants.isEmpty)
+    world.populations[near]?.tier = .merchants
+    #expect(world.snapshot().marketsWithMerchants == [hub])
+}

@@ -2,7 +2,7 @@ import Foundation
 
 /// The player's culture, chosen at new game and fixed for the whole
 /// game. Spec: `cultures`. Cases and values are generated from the packs.
-extension Culture {
+public extension Culture {
     /// The good this culture's merchants want on top of the shared
     /// needs. Spec: `culture-content` / Each culture has a luxury.
     var luxury: Good {

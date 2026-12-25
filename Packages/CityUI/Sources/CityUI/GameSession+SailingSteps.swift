@@ -10,7 +10,7 @@ struct SailingState {
     var card: SailingCard?
 }
 
-/// Spec: `platform-shells` / Sailing steps.
+/// Spec: `platform-shells` / Sailing steps, A step opens the build tray.
 extension GameSession {
     var sailingCard: SailingCard? {
         sailing.card
@@ -29,6 +29,17 @@ extension GameSession {
         if sailing.card != nil { expandFirstSteps() }
     }
 
+    /// "Show me <colony>": the card goes up, and the first open step on that
+    /// island is done as if tapped.
+    func setSail(to island: IslandID, animated: Bool) {
+        showSailingSteps()
+        let there: [SailingSteps.Step] = [.port, .gardens, .bringHome]
+        guard sailing.card != nil, let step = there.first(where: { !sailing.met.contains($0) }) else {
+            return showHarbour(on: island, animated: animated)
+        }
+        showSailingStep(step, animated: animated)
+    }
+
     /// The menu's "Hide Set Sail".
     func hideSailingCard() {
         sailing.isCardUp = false
@@ -36,10 +47,34 @@ extension GameSession {
         refreshFirstSteps()
     }
 
-    /// A tap on an open step goes to the island it names.
+    /// A tap on an open step goes to the island it names and opens the tray
+    /// at what is missing there, or the port whose card brings the crop home.
     func showSailingStep(_ step: SailingSteps.Step, animated: Bool) {
         guard let steps = world.sailingSteps else { return }
-        showHarbour(on: step == .homePortAndWorkshop ? steps.homeIslandID : steps.islandID, animated: animated)
+        let island = step == .homePortAndWorkshop ? steps.homeIslandID : steps.islandID
+        guard let site = world.harbour(on: island) else { return }
+        if let kind = missingKind(for: step, on: island, chain: steps.chain) {
+            openTray(at: kind, over: site, animated: animated)
+            return
+        }
+        showHarbour(on: island, animated: animated)
+        if step == .bringHome { selectedTile = site }
+    }
+
+    /// What `step` still needs on `island`; nil once all of it is at least
+    /// being built.
+    private func missingKind(for step: SailingSteps.Step, on island: IslandID, chain: LuxuryChain) -> BuildingKind? {
+        let map = world.tileToIslandMap()
+        func count(_ kind: BuildingKind) -> Int {
+            world.buildings.values.count {
+                $0.kind == kind && $0.owner == .player && world.islandFor(building: $0, tileToIsland: map) == island
+            }
+        }
+        return switch step {
+        case .port, .bringHome: count(.port) == 0 ? .port : nil
+        case .gardens: count(chain.garden) < SailingSteps.gardenCount ? chain.garden : nil
+        case .homePortAndWorkshop: [.port, chain.producer].first { count($0) == 0 }
+        }
     }
 
     /// Reads the steps again while the card is up, which looks at every

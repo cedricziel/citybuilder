@@ -143,11 +143,23 @@ extension GameSession {
     /// "Show me": the camera goes to the free site and the build tray opens
     /// at the missing building. For a building that stands there, its card opens.
     func showSite(_ showMe: PortHomeSection.ShowMe, animated: Bool) {
-        selectedTile = showMe.isBuilt ? showMe.site : nil
+        guard showMe.isBuilt else { return openTray(at: showMe.kind, over: showMe.site, animated: animated) }
+        selectedTile = showMe.site
         centerCamera(onX: Double(showMe.site.x), y: Double(showMe.site.y), animated: animated)
-        if !showMe.isBuilt {
-            withBuildRail { $0.reveal(showMe.kind, in: self) }
+    }
+
+    /// The closest zoom at which an iPhone's open tray leaves the whole plot
+    /// of a port at the map's centre free, upright and on its side.
+    static let zoomBesideTray = 1.5
+
+    /// The camera goes to `site` and the build tray opens at `kind`.
+    func openTray(at kind: BuildingKind, over site: TileCoordinate, animated: Bool) {
+        selectedTile = nil
+        if showsPhonePanels, world.camera.zoom > Self.zoomBesideTray {
+            updateCamera { $0.setZoom(Self.zoomBesideTray) }
         }
+        centerCamera(onX: Double(site.x), y: Double(site.y), animated: animated)
+        withBuildRail { $0.reveal(kind, in: self) }
     }
 
     /// Spec: `platform-shells` / Show me lands where a port can stand.
