@@ -661,6 +661,11 @@ The player SHALL enter route mode from New Route in the route list, or from Rout
 - **WHEN** route mode is on and the player long-presses a tile
 - **THEN** no tile menu is requested
 
+#### Scenario: The overlay's buttons are not broken
+
+- **WHEN** Undo, Cancel and Commit do not fit on one line, as in German on a narrow phone
+- **THEN** Undo takes a line of its own and no label breaks inside a word
+
 #### Scenario: Commit message for a lone port
 
 - **WHEN** the player commits a route with one port stop

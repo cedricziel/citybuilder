@@ -12,13 +12,23 @@
   gap: 8px;
 }
 
+.cb-orders__grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* As in the game, parts that don't fit side by side go below one another. */
+.cb-orders__row--head,
+.cb-orders__row--body {
+  flex-wrap: wrap;
+}
+
 .cb-orders__row--body {
   gap: 10px;
 }
 
-.cb-orders__grow {
-  flex: 1 1 auto;
-  min-width: 0;
+.cb-orders__row--body > .cb-orders__grow {
+  flex-basis: 100px;
 }
 
 .cb-orders__close {
@@ -126,6 +136,11 @@
 
 .cb-orders__reward {
   text-align: right;
+}
+
+/* A sum never breaks: part of it would read as the whole. */
+.cb-orders__reward > :first-child {
+  white-space: nowrap;
 }
 
 .cb-orders__progress {
