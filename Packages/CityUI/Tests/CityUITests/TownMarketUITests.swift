@@ -6,7 +6,7 @@ import Testing
 
 /// A new Normal game with $1,000 and the player's town center selected.
 @MainActor
-private func marketSession(_ change: (inout World, EntityID) -> Void = { _, _ in }) throws -> (GameSession, EntityID) {
+func marketSession(_ change: (inout World, EntityID) -> Void = { _, _ in }) throws -> (GameSession, EntityID) {
     var world = World.newGame()
     world.economy.balance = 1000
     let center = try #require(world.goodsBuffers(of: .player).first { $0.kind == .townCenter })
