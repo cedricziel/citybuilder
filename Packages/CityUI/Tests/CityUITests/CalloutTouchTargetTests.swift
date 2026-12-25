@@ -80,7 +80,7 @@ private func footer(
     let session = selection(kind, state)
     _ = callout(session, actions: actions, minimum: minimum, scale: scale, record: record)
     var footer = record.footer
-    footer.hasDetails = session.inspector.showsDetails(with: session.townMarket)
+    footer.hasDetails = session.inspector.hasDetails
     return footer
 }
 
@@ -285,7 +285,7 @@ func footerStaysOnScreen(kind: BuildingKind, language: Language) {
         for screen in phones {
             let session = selection(kind, .operational)
             let targets = phoneTargets(session, on: screen)
-            let buttons = session.inspector.showsDetails(with: session.townMarket) ? 3 : 2
+            let buttons = session.inspector.hasDetails ? 3 : 2
             #expect(targets.count == buttons, "Details where there are any, Actions and Demolish \(screen)")
             for target in targets {
                 #expect(CGRect(origin: .zero, size: screen).contains(target), "\(target) leaves \(screen)")

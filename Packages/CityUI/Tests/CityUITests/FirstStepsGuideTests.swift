@@ -11,7 +11,7 @@ private let anchors = (0 ..< 8).map { TileCoordinate(x: 2 + ($0 % 4) * 4, y: 2 +
 
 /// A grass world with money and `owner`'s operational `kinds`, one per
 /// anchor. Houses get residents.
-private func town(_ kinds: [BuildingKind], difficulty: Difficulty = .normal, owner: Owner = .player) -> World {
+func town(_ kinds: [BuildingKind], difficulty: Difficulty = .normal, owner: Owner = .player) -> World {
     var world = World.fixtureWithTerrain(width: 30, height: 30, fill: .grass, seed: 1)
     world.difficulty = difficulty
     world.economy.credit(10000)
@@ -22,7 +22,7 @@ private func town(_ kinds: [BuildingKind], difficulty: Difficulty = .normal, own
 }
 
 @discardableResult
-private func insert(_ kind: BuildingKind, at anchor: TileCoordinate, owner: Owner = .player, in world: inout World) -> EntityID {
+func insert(_ kind: BuildingKind, at anchor: TileCoordinate, owner: Owner = .player, in world: inout World) -> EntityID {
     let id = EntityID(raw: world.nextEntityRaw)
     world.nextEntityRaw &+= 1
     world.buildings[id] = Building(id: id, kind: kind, anchor: anchor, state: .operational, owner: owner)
@@ -40,7 +40,7 @@ private func insert(_ kind: BuildingKind, at anchor: TileCoordinate, owner: Owne
 
 /// `count` houses in a row at y = 20 with a road along y = 22, placed
 /// through the real road command; `owner` owns the houses.
-private func addHousesOnRoad(_ count: Int, owner: Owner = .player, in world: inout World) {
+func addHousesOnRoad(_ count: Int, owner: Owner = .player, in world: inout World) {
     for index in 0 ..< count {
         insert(.house, at: TileCoordinate(x: 2 + index * 2, y: 20), owner: owner, in: &world)
     }

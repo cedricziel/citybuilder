@@ -16,6 +16,13 @@ func marketSession(_ change: (inout World, EntityID) -> Void = { _, _ in }) thro
     return (session, center.id)
 }
 
+private extension TownMarketSection.Row {
+    /// The buy price and what is left to buy, then the same for selling.
+    var quote: [Int] {
+        [Int(buyPrice), buyLeft, Int(sellPrice), sellLeft]
+    }
+}
+
 @MainActor
 func marketRow(_ good: Good, in session: GameSession) throws -> TownMarketSection.Row {
     try #require(session.townMarket?.row(good))
@@ -26,8 +33,10 @@ func marketRow(_ good: Good, in session: GameSession) throws -> TownMarketSectio
 func townMarketRows() throws {
     let (session, _) = try marketSession()
     let market = try #require(session.townMarket)
-    #expect(market.rows.first?.text == "Wood — buy $6 (10 left) · sell $2 (20 left)")
-    #expect(try marketRow(.tools, in: session).text == "Tools — sell $15 (20 left)")
+    let wood = try #require(market.rows.first)
+    #expect(wood.good == .wood && wood.quote == [6, 10, 2, 20])
+    let tools = try marketRow(.tools, in: session)
+    #expect(!tools.isBuyable && tools.sellPrice == 15 && tools.sellLeft == 20)
     #expect(Set((market.rows + market.otherRows).map(\.good)) == Set(session.world.marketQuotes.map(\.good)))
     #expect(market.rows.count + market.otherRows.count == session.world.marketQuotes.count)
 }
@@ -43,7 +52,7 @@ func luxuryImportRow() throws {
     session.selectedTile = center.anchor
     let market = try #require(session.townMarket)
     let beer = try #require(market.rows.first { $0.good == .beer })
-    #expect(beer.text == "Beer — buy $32 (3 left) · sell $8 (20 left)")
+    #expect(beer.quote == [32, 3, 8, 20])
     #expect(beer.isBuyable && beer.canBuy)
     #expect(!market.otherRows.contains { $0.isBuyable })
 }

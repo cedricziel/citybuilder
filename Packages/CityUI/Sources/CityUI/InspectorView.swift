@@ -35,10 +35,12 @@ public struct InspectorViewModel: Sendable {
     public let needChips: [NeedChip]
     /// What a producer takes in and makes per cycle, nil for other buildings.
     public let recipe: RecipeSummary?
+    /// The shipyard's line and button, nil for other buildings.
+    public let shipyard: ShipyardCard?
 
     /// Whether the card lists a control of the building's own without Details.
     var hasControls: Bool {
-        commission != nil || exportPicker != nil
+        commission != nil || exportPicker != nil || shipyard != nil
     }
 
     public init(
@@ -56,7 +58,8 @@ public struct InspectorViewModel: Sendable {
         problem: String? = nil,
         demolish: DemolishButton? = nil,
         needChips: [NeedChip] = [],
-        recipe: RecipeSummary? = nil
+        recipe: RecipeSummary? = nil,
+        shipyard: ShipyardCard? = nil
     ) {
         self.frontLines = frontLines
         self.detailLines = detailLines
@@ -73,6 +76,7 @@ public struct InspectorViewModel: Sendable {
         self.demolish = demolish
         self.needChips = needChips
         self.recipe = recipe
+        self.shipyard = shipyard
     }
 
     /// Build an inspector model from a snapshot + a target tile. Returns
@@ -81,7 +85,8 @@ public struct InspectorViewModel: Sendable {
     /// alone can't, so without it a watch covers nothing.
     public static func make(
         from snapshot: WorldSnapshot, tile: TileCoordinate, buildings: [EntityID: Building],
-        fireWatchCover: (Building) -> Int = { _ in 0 }
+        fireWatchCover: (Building) -> Int = { _ in 0 },
+        shipyard: (Building) -> ShipyardCard? = { _ in nil }
     ) -> InspectorViewModel {
         guard let entityID = snapshot.occupiedTiles[tile],
               let building = buildings[entityID]
@@ -117,8 +122,9 @@ public struct InspectorViewModel: Sendable {
         let events = fireLines(for: building, in: snapshot) + seasonalEventLines(for: building, in: snapshot)
             + fireWatchLines(for: building, covering: fireWatchCover(building), in: snapshot)
             + physicianLines(for: building, in: snapshot)
+        let yard = shipyard(building)
         return InspectorViewModel(
-            frontLines: houseLines + reach + signature + events,
+            frontLines: houseLines + reach + signature + events + [yard?.line].compactMap(\.self),
             detailLines: houseDetails,
             buildProgress: buildProgress(of: building),
             title: title(of: building),
@@ -133,7 +139,8 @@ public struct InspectorViewModel: Sendable {
             problem: problem,
             demolish: rival == nil ? demolishButton(for: building, balance: snapshot.economy.balance) : nil,
             needChips: needChips,
-            recipe: RecipeSummary(kind: building.kind)
+            recipe: RecipeSummary(kind: building.kind),
+            shipyard: yard
         )
     }
 
@@ -178,9 +185,9 @@ public struct InspectorViewModel: Sendable {
         buildProgress.map { GameText.string("a11y.beingBuilt", Int(($0 * 100).rounded())) }
     }
 
-    /// Details holds a house's lines, a port's market and route, and, on Apple TV, the town market.
-    func showsDetails(with townMarket: TownMarketSection?) -> Bool {
-        !detailLines.isEmpty || routeStartPort != nil || townMarket != nil
+    /// Details holds a house's lines and a port's market and route.
+    var hasDetails: Bool {
+        !detailLines.isEmpty || routeStartPort != nil
     }
 }
 
@@ -189,38 +196,28 @@ public struct InspectorView: View {
     public let viewModel: InspectorViewModel
     let onCommission: () -> Void
     let onPickExport: (Good?) -> Void
+    let onOrderShip: (Bool) -> Void
     let onStartRoute: (EntityID) -> Void
-    let onMarketTrade: (TradeDirection, Good, Int) -> Void
-    let stacksDelivery: Bool
-    let onDelivery: (Bool) -> Void
     /// Controls always show; the detail lines, markets and route only with Details.
     let showsDetails: Bool
     let isFramed: Bool
-    /// A player town center's market, shown with the details.
-    let townMarket: TownMarketSection?
 
     public init(
         viewModel: InspectorViewModel,
         showsDetails: Bool = true,
         isFramed: Bool = true,
-        townMarket: TownMarketSection? = nil,
         onCommission: @escaping () -> Void = {},
         onPickExport: @escaping (Good?) -> Void = { _ in },
-        onStartRoute: @escaping (EntityID) -> Void = { _ in },
-        onMarketTrade: @escaping (TradeDirection, Good, Int) -> Void = { _, _, _ in },
-        stacksDelivery: Bool = false,
-        onDelivery: @escaping (Bool) -> Void = { _ in }
+        onOrderShip: @escaping (Bool) -> Void = { _ in },
+        onStartRoute: @escaping (EntityID) -> Void = { _ in }
     ) {
         self.viewModel = viewModel
         self.showsDetails = showsDetails
         self.isFramed = isFramed
-        self.townMarket = townMarket
         self.onCommission = onCommission
         self.onPickExport = onPickExport
+        self.onOrderShip = onOrderShip
         self.onStartRoute = onStartRoute
-        self.onMarketTrade = onMarketTrade
-        self.stacksDelivery = stacksDelivery
-        self.onDelivery = onDelivery
     }
 
     public var body: some View {
@@ -250,6 +247,9 @@ public struct InspectorView: View {
                     // A menu, not a button to fade: it keeps the system's style.
                     .buttonStyle(.automatic)
                 }
+                if let shipyard = viewModel.shipyard {
+                    ShipyardButton(card: shipyard, onTap: onOrderShip)
+                }
                 if showsDetails {
                     details
                 }
@@ -267,9 +267,6 @@ public struct InspectorView: View {
         ForEach(viewModel.detailLines, id: \.self) { InspectorKeyLine(line: $0) }
         if let market = viewModel.market {
             RivalMarketView(market: market)
-        }
-        if let townMarket {
-            TownMarketView(market: townMarket, stacksDelivery: stacksDelivery, onDelivery: onDelivery, onTrade: onMarketTrade)
         }
         if let port = viewModel.routeStartPort {
             Button(GameText.string("inspector.routeFromHere"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {

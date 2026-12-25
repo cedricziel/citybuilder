@@ -88,11 +88,11 @@ struct SailingCardTests {
         #expect(shown(town) == [true, false, true, false])
     }
 
-    @Test("the close button takes the card down, and First steps comes back")
+    @Test("hiding Set sail takes the card down, and First steps comes back")
     func closes() {
         let town = PortTown.islandGame()
         town.session.showSailingSteps()
-        town.session.hideGuideCard()
+        town.session.hideSailingCard()
         #expect(town.session.sailingCard == nil)
         #expect(town.session.firstStepsGuide != nil)
         town.step()

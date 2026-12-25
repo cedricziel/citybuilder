@@ -1,11 +1,18 @@
 import { GoodIcon, goodName, type Good } from "../GoodIcon/GoodIcon";
 import { Icon } from "../Icon/Icon";
-import type { RegularDelivery } from "../MarketPanel/MarketPanel";
 import { Parchment } from "../Parchment/Parchment";
 import { SessionBanner } from "../SessionBanner/SessionBanner";
 import "./MarketSheet.css";
 
 export type MarketAmount = 1 | 5 | "max";
+
+export interface RegularDelivery {
+  on: boolean;
+  /** "Up to 3 each season, $32 each", or what came: "2 of 7 came: treasury stays above $500". */
+  detail: string;
+  /** After the game is over. */
+  disabled?: boolean;
+}
 
 /** A Buy or Sell button: what it moves and costs, or why it moves nothing. */
 export type MarketTrade =
@@ -49,9 +56,12 @@ export const marketWords = {
 export interface MarketSheetProps {
   /**
    * `sheet` fills the foot of an iPhone. `panel` is the 350px panel that takes the town center
-   * card's place on iPad and Mac, no taller than its rows.
+   * card's place on iPad and Mac, no taller than its rows. `tv` is Apple TV's 820px panel at the
+   * right edge, over a dimmed map.
    */
-  variant?: "sheet" | "panel";
+  variant?: "sheet" | "panel" | "tv";
+  /** The button under the remote's focus, on Apple TV. */
+  focused?: "buy" | "sell";
   /** The player's money, "$999,259". */
   money: string;
   /** "Your citizens want beer", while they do. */
@@ -73,12 +83,13 @@ export interface MarketSheetProps {
 }
 
 /**
- * The town center's market, a parchment sheet on iPhone and a panel on iPad and Mac, with its title,
- * the money and Done always on top while the rows scroll. A row opens to the amounts 1, 5 and Max.,
- * one Buy and one Sell.
+ * The town center's market, a parchment sheet on iPhone and a panel on iPad, Mac and Apple TV, with
+ * its title, the money and Done always on top while the rows scroll. A row opens to the amounts 1, 5
+ * and Max., one Buy and one Sell.
  */
 export function MarketSheet({
   variant = "sheet",
+  focused,
   money,
   wish,
   rows,
@@ -95,8 +106,14 @@ export function MarketSheet({
   const say = { ...marketWords, ...words };
   return (
     <Parchment
-      radius={variant === "panel" ? 10 : 14}
-      className={`cb-market-sheet${variant === "panel" ? " cb-market-sheet--panel" : ""}`}
+      radius={variant === "sheet" ? 14 : 10}
+      className={[
+        "cb-market-sheet",
+        variant === "sheet" ? "" : `cb-market-sheet--${variant}`,
+        focused ? `cb-market-sheet--focus-${focused}` : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       style={{ height }}
     >
       <div className="cb-market-sheet__bar">

@@ -141,9 +141,11 @@ extension GameSession {
     }
 
     /// "Show me": the camera goes to the free site and the build tray opens
-    /// at the missing building.
+    /// at the missing building. For a building that stands there, its card opens.
     func showSite(_ showMe: PortHomeSection.ShowMe, animated: Bool) {
-        openTray(at: showMe.kind, over: showMe.site, animated: animated)
+        guard showMe.isBuilt else { return openTray(at: showMe.kind, over: showMe.site, animated: animated) }
+        selectedTile = showMe.site
+        centerCamera(onX: Double(showMe.site.x), y: Double(showMe.site.y), animated: animated)
     }
 
     /// The closest zoom at which an iPhone's open tray leaves the whole plot

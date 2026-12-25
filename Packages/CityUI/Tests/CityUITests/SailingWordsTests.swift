@@ -163,7 +163,6 @@ struct SailingWordsTests {
             #expect(GuideCard.sailing(card).title == "Segel setzen")
             #expect(GuideCard.sailing(card).collapsedText == "Segel setzen 0/4")
             #expect(GuideCard.sailing(card).spokenCollapsed == "Segel setzen, 0 von 4 erledigt")
-            #expect(GuideCard.sailing(card).hideLabel == "Segelschritte ausblenden")
             #expect(GameText.string("sailing.question.show", "Kelpwall") == "Kelpwall zeigen")
             #expect(GameText.string("sailing.question.notNow") == "Nicht jetzt")
             #expect(GameText.string("sailing.thanks.button") == "Zum Haus")
