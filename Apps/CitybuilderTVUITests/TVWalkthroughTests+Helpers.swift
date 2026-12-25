@@ -41,6 +41,19 @@ extension TVWalkthroughTests {
         }
     }
 
+    /// Selects the town center from the map, which shows its callout.
+    @discardableResult
+    func openTownCenterCallout() -> XCUIElement {
+        let callout = app.descendants(matching: .any)["inspector.callout"]
+        for step in [XCUIRemote.Button.left, .up, .up] where !callout.exists {
+            remote.press(.select)
+            if callout.waitForExistence(timeout: 2) { break }
+            remote.press(step)
+        }
+        XCTAssertTrue(callout.exists, "selecting the town center should show its callout")
+        return callout
+    }
+
     /// Opens the screen behind `button`, checks that `content` shows,
     /// and that one Back returns to `button`.
     func openAndGoBack(_ button: XCUIElement, expecting content: XCUIElement, snapshot name: String) {
