@@ -33,13 +33,14 @@ public struct TVLaunchSyncResult: Equatable, Sendable {
 /// this device's becomes a second town. That happens at launch, and at once
 /// for the town being played; an upload that meets any other such game leaves
 /// it pending until the next launch. A town's label (its name and origin) syncs
-/// beside its save, and the later rename wins. Sync passes run one at a time, in call
-/// order, and every CloudKit call gives up after `callTimeout`.
+/// beside its save, and the later rename wins. A deletion syncs as a marker on
+/// the record. Sync passes run one at a time, in call order, and every CloudKit
+/// call gives up after `callTimeout`.
 /// Spec: `icloud-sync` / Apple TV keeps saves in iCloud.
 public actor TVSaveSync {
     let store: SaveStore
     private let client: CloudKitClient
-    private let deviceID: String
+    let deviceID: String
     let defaults: UserDefaults
     private let callTimeout: Duration
     private var lastPass: Task<Void, Never>?
@@ -118,7 +119,7 @@ public actor TVSaveSync {
         return pass
     }
 
-    private func serialized<T: Sendable>(_ work: @escaping @Sendable (isolated TVSaveSync) async -> T) async -> T {
+    func serialized<T: Sendable>(_ work: @escaping @Sendable (isolated TVSaveSync) async -> T) async -> T {
         await enqueue(work).value
     }
 
@@ -129,10 +130,17 @@ public actor TVSaveSync {
         case upload
         case download
         case bothChanged
+        /// Deleted elsewhere, and nothing here is newer.
+        case delete
     }
 
     private func step(gameID: UUID, local: String?, remote: CloudRecordSummary?) -> Step {
         guard let remote else { return local == nil ? .nothing : .upload }
+        if remote.deletedAt != nil {
+            guard let local else { return .nothing }
+            // Play the deleting device never saw goes up and clears the marker.
+            return local == syncedDigests[gameID.uuidString] ? .delete : .upload
+        }
         guard let local else { return .download }
         let localChanged = local != syncedDigests[gameID.uuidString]
         if isLastSynced(remote) {
@@ -146,7 +154,8 @@ public actor TVSaveSync {
         let local = ((try? store.listSaves()) ?? []).map(\.gameID)
         var result = TVLaunchSyncResult()
         var newerLocal: [UUID] = []
-        for gameID in Set(remote.keys).union(local).sorted() {
+        for gameID in Set(remote.keys).union(local).union(pendingDeletions).sorted() {
+            if await settleDeletion(gameID: gameID, remote: remote[gameID]) { continue }
             let needsUpload = await settleAtLaunch(gameID: gameID, remote: remote[gameID], into: &result)
             if needsUpload { newerLocal.append(gameID) }
         }
@@ -189,13 +198,22 @@ public actor TVSaveSync {
             needsUpload = true
         case .nothing:
             break
+        case .delete:
+            // Sync deleted it, so sync may download it again.
+            try? store.delete(gameID: gameID)
+            store.revive(gameID: gameID)
+            return false
         }
         // Names go both ways, whatever happened to the save.
         return takeLabel(of: gameID, from: remote) || needsUpload
     }
 
-    private func uploadPass() async {
-        guard !pendingUploads.isEmpty, let remote = try? await remoteRecords() else { return }
+    func uploadPass() async {
+        guard !pendingUploads.isEmpty || !pendingDeletions.isEmpty, let remote = try? await remoteRecords()
+        else { return }
+        for gameID in pendingDeletions.sorted() {
+            _ = await settleDeletion(gameID: gameID, remote: remote[gameID])
+        }
         await uploadPending(remote: remote)
     }
 
@@ -243,6 +261,8 @@ public actor TVSaveSync {
         case .download: return takeLabel(of: gameID, from: remote) ? .pending : .settled
         case .nothing:
             guard takeLabel(of: gameID, from: remote) else { return .settled }
+        // Only a launch removes it, never under a game being played.
+        case .delete: return .settled
         case .upload: break
         }
         let deviceID = deviceID
@@ -291,7 +311,7 @@ public actor TVSaveSync {
         return await restore(gameID: gameID, replacing: store.digest(gameID: gameID))
     }
 
-    private static func expectation(replacing remote: CloudRecordSummary?) -> UploadExpectation {
+    static func expectation(replacing remote: CloudRecordSummary?) -> UploadExpectation {
         guard let remote else { return .noRecord }
         return remote.changeTag.map(UploadExpectation.changeTag) ?? .anyRecord
     }
@@ -409,7 +429,7 @@ public actor TVSaveSync {
     /// Whether `remote` is the record this device last uploaded or
     /// downloaded. The change tag identifies it exactly; the date is a
     /// fallback for records synced before change tags were stored.
-    private func isLastSynced(_ remote: CloudRecordSummary) -> Bool {
+    func isLastSynced(_ remote: CloudRecordSummary) -> Bool {
         let key = remote.gameID.uuidString
         guard let date = syncedDates[key] else { return false }
         return Self.isSameVersion(date, syncedChangeTags[key], remote.modificationDate, remote.changeTag)
@@ -436,7 +456,7 @@ public actor TVSaveSync {
     }
 
     /// Runs one CloudKit call with `callTimeout`.
-    private func call<T: Sendable>(_ operation: @escaping @Sendable (CloudKitClient) async throws -> T) async throws -> T {
+    func call<T: Sendable>(_ operation: @escaping @Sendable (CloudKitClient) async throws -> T) async throws -> T {
         let client = client
         return try await withTimeout(callTimeout) { try await operation(client) }
     }

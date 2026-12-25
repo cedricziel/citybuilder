@@ -4,19 +4,20 @@ Container: `iCloud.com.cedricziel.citybuilder`. Database: private. Zone: the def
 
 ## Record type `CitySave`
 
-The client keeps one record for each game. The record name is the game ID as an uppercase UUID string, so a second upload for a game replaces the first record.
+The client keeps one record for each game. The record name is the game ID as an uppercase UUID string, so a second upload for a game replaces the first record. Deleting a town doesn't delete its record: it becomes a marker, so that another device doesn't upload the town again.
 
 | Field           | Type   | Notes                                                     |
 | --------------- | ------ | --------------------------------------------------------- |
 | `gameID`        | String | The game ID as a UUID string. It matches the record name. |
-| `body`          | Asset  | The encoded save file.                                    |
+| `body`          | Asset  | The encoded save file. A deletion marker has none.        |
 | `currentDevice` | String | The device that uploaded the record last.                 |
 | `name`          | String | The player's name for the town. Empty without one.        |
 | `renamedAt`     | Date   | When the player last renamed the town. The later wins.    |
 | `defaultName`   | String | The name the town has without one of the player's.        |
 | `origin`        | String | `freePlay`, `scenario:<id>` or `chapter:<id>`.            |
+| `deletedAt`     | Date   | When the town was deleted. Set only on a marker.          |
 
-A record saved before the last four fields were added has none of them. The next launch of a device that holds the town adds them.
+A record saved before `name`, `renamedAt`, `defaultName` and `origin` were added has none of them. The next launch of a device that holds the town adds them.
 
 The client reads the modification date from the record's system field. The record type has no field of its own for it.
 

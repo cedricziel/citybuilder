@@ -19,6 +19,7 @@ public final class AutosaveHub {
     private let store: SaveStore
     private let isEnabled: Bool
     private let didSave: @MainActor (UUID) -> Void
+    private let didDelete: @MainActor (UUID) -> Void
     private var coordinator: AutosaveCoordinator?
     /// Held until the game ends, so closing the Mac's window can't free it before the last save.
     private var session: GameSession?
@@ -27,11 +28,13 @@ public final class AutosaveHub {
 
     /// `isEnabled` is false on Apple TV, and for UI-test and screenshot
     /// launches, whose seeded worlds are not saved unasked. `didSave` runs
-    /// after every save and rename (Apple TV uploads them to iCloud).
+    /// after every save and rename (Apple TV uploads them to iCloud), and
+    /// `didDelete` after a town is deleted.
     public init(
         store: SaveStore, isEnabled: Bool = true,
         terminationNotification: Notification.Name? = AutosaveHub.terminationNotification,
-        didSave: @escaping @MainActor (UUID) -> Void = { _ in }
+        didSave: @escaping @MainActor (UUID) -> Void = { _ in },
+        didDelete: @escaping @MainActor (UUID) -> Void = { _ in }
     ) {
         // Before adoption, which would miss a legacy save left as a temporary file.
         store.recoverInterruptedSaves()
@@ -42,6 +45,7 @@ public final class AutosaveHub {
         self.store = store
         self.isEnabled = isEnabled
         self.didSave = didSave
+        self.didDelete = didDelete
         guard let terminationNotification else { return }
         // Posted on the main thread; handled before the post returns.
         NotificationCenter.default.addObserver(forName: terminationNotification, object: nil, queue: nil) { [weak self] _ in
@@ -156,6 +160,10 @@ public final class AutosaveHub {
 
     func noteRenamed(_ gameID: UUID) {
         didSave(gameID)
+    }
+
+    func noteDeleted(_ gameID: UUID) {
+        didDelete(gameID)
     }
 
     /// Moves the game on screen off `gameID`, which another device changed,

@@ -57,6 +57,11 @@ The default name SHALL sync too, for a town kept twice. A rename alone MUST NOT 
 - **WHEN** Apple TV 1 deletes a town that Apple TV 2 played and uploaded after Apple TV 1 last synced it
 - **THEN** the town stays in iCloud with Apple TV 2's save
 
+#### Scenario: A deletion during play
+
+- **WHEN** Apple TV 1 deletes a town that Apple TV 2 is playing
+- **THEN** play goes on, and Apple TV 2's next save brings the town back
+
 #### Scenario: An offline deletion waits
 
 - **WHEN** a town is deleted while iCloud is unreachable, and the app later launches with iCloud reachable

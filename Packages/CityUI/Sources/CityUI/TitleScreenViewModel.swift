@@ -83,7 +83,7 @@ public protocol SaveStoreFacade: Sendable {
     @MainActor func renameTown(gameID: UUID, to name: String?) throws
     /// Removes the town and every file kept for it. A game still held can't
     /// save it back.
-    func deleteTown(gameID: UUID) throws
+    @MainActor func deleteTown(gameID: UUID) throws
     /// The town's saves that open. Reads them all: call it off the main actor.
     func townHistory(gameID: UUID) -> TownHistory
     /// Makes a new town from `save` and leaves the town it came from as it is.

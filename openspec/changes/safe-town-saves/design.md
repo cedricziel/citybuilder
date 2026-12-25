@@ -135,6 +135,8 @@ The record gains `name`, `renamedAt`, `defaultName`, `origin` and `deletedAt`. T
 
 A deletion sets `deletedAt` and removes the body, conditional on the change tag. The marker is needed because another Apple TV with a local copy would otherwise upload the town again. If another device played the town after the deleting device last synced it, the deletion is dropped and the town comes back. A device that has unsynced play on a deleted town uploads it, which clears the marker. A deletion made offline waits in the pending list.
 
+A device carries out another's deletion only at launch, so a town being played stays, and its next save brings it back.
+
 A missing local file never counts as a deletion, because the system purges Caches.
 
 iCloud keeps only the latest save of each town. Earlier saves stay on the device and can be purged on Apple TV.

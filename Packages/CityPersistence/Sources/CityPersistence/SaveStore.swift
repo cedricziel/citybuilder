@@ -334,6 +334,11 @@ public final class SaveStore: @unchecked Sendable {
         fileLock.withLock { written[gameID] = takeTicket() }
     }
 
+    /// Lets a town whose deletion sync has settled be downloaded again.
+    func revive(gameID: UUID) {
+        fileLock.withLock { _ = deleted.remove(gameID) }
+    }
+
     /// Removes every file of a town. The save goes last, so after a failure
     /// the town is still listed and can be deleted again, and it keeps its
     /// details.

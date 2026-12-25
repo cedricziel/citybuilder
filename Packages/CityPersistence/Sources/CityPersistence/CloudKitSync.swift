@@ -11,8 +11,12 @@ public protocol CloudKitClient: Sendable {
     func upload(
         gameID: UUID, body: Data, label: TownLabel?, deviceID: String, expecting: UploadExpectation
     ) async throws -> CloudRecord
+    /// Nil when there is no record, or a deletion's marker.
     func fetchLatest(gameID: UUID) async throws -> CloudRecord?
-    /// Every save record in the user's private database, sorted by game ID.
+    /// Turns the record of `gameID` into a marker without a save, which the
+    /// next upload clears. Throws like `upload`.
+    func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws
+    /// Every record in the user's private database, markers too, sorted by game ID.
     func listGames() async throws -> [CloudRecordSummary]
     func isAccountAvailable() async -> Bool
 }
@@ -55,11 +59,14 @@ public struct CloudRecord: Equatable, Sendable {
     public let currentDevice: String
     public let changeTag: String?
     public let label: TownLabel?
+    /// Set on the marker a deletion leaves, which has no save.
+    public let deletedAt: Date?
 
     public init(
         gameID: UUID, body: Data, modificationDate: Date, currentDevice: String, changeTag: String? = nil,
-        label: TownLabel? = nil
+        label: TownLabel? = nil, deletedAt: Date? = nil
     ) {
+        self.deletedAt = deletedAt
         self.gameID = gameID
         self.body = body
         self.modificationDate = modificationDate
@@ -76,10 +83,14 @@ public struct CloudRecordSummary: Equatable, Sendable {
     public let changeTag: String?
     /// Nil for a record saved without one.
     public let label: TownLabel?
+    /// Set on the marker a deletion leaves, which has no save.
+    public let deletedAt: Date?
 
     public init(
-        gameID: UUID, modificationDate: Date, currentDevice: String, changeTag: String? = nil, label: TownLabel? = nil
+        gameID: UUID, modificationDate: Date, currentDevice: String, changeTag: String? = nil, label: TownLabel? = nil,
+        deletedAt: Date? = nil
     ) {
+        self.deletedAt = deletedAt
         self.gameID = gameID
         self.modificationDate = modificationDate
         self.currentDevice = currentDevice
@@ -139,7 +150,21 @@ public actor InMemoryCloudKitClient: CloudKitClient {
 
     public func fetchLatest(gameID: UUID) async throws -> CloudRecord? {
         guard accountAvailable else { throw SyncError.notSignedIn }
-        return records[gameID]
+        return records[gameID].flatMap { $0.deletedAt == nil ? $0 : nil }
+    }
+
+    public func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws {
+        guard accountAvailable else { throw SyncError.notSignedIn }
+        guard expecting.allows(records[gameID]?.changeTag) else { throw SyncError.recordChanged }
+        records[gameID] = CloudRecord(
+            gameID: gameID,
+            body: Data(),
+            modificationDate: Date(),
+            currentDevice: deviceID,
+            changeTag: UUID().uuidString,
+            label: records[gameID]?.label,
+            deletedAt: Date()
+        )
     }
 
     public func listGames() async throws -> [CloudRecordSummary] {
@@ -151,7 +176,8 @@ public actor InMemoryCloudKitClient: CloudKitClient {
                     modificationDate: $0.modificationDate,
                     currentDevice: $0.currentDevice,
                     changeTag: $0.changeTag,
-                    label: $0.label
+                    label: $0.label,
+                    deletedAt: $0.deletedAt
                 )
             }
             .sortedByGameID()

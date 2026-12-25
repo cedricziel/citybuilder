@@ -1,10 +1,11 @@
 import Foundation
 
 /// What `TVSaveSync` keeps in `UserDefaults`, which tvOS doesn't purge: the
-/// pending uploads, the towns kept twice and each game's state at its last
-/// sync.
+/// pending uploads and deletions, the towns kept twice and each game's state at
+/// its last sync.
 extension TVSaveSync {
     static let pendingUploadsKey = "tvSaveSync.pendingUploads"
+    static let pendingDeletionsKey = "tvSaveSync.pendingDeletions"
     static let syncedDatesKey = "tvSaveSync.syncedDates"
     static let syncedChangeTagsKey = "tvSaveSync.syncedChangeTags"
     static let syncedDigestsKey = "tvSaveSync.syncedDigests"
@@ -81,5 +82,14 @@ extension TVSaveSync {
 
     func setPendingUploads(_ ids: Set<UUID>) {
         defaults.set(ids.map(\.uuidString).sorted(), forKey: Self.pendingUploadsKey)
+    }
+
+    /// Towns deleted here whose records aren't marked yet.
+    var pendingDeletions: Set<UUID> {
+        Set((defaults.stringArray(forKey: Self.pendingDeletionsKey) ?? []).compactMap(UUID.init(uuidString:)))
+    }
+
+    func setPendingDeletions(_ ids: Set<UUID>) {
+        defaults.set(ids.map(\.uuidString).sorted(), forKey: Self.pendingDeletionsKey)
     }
 }

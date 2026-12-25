@@ -43,6 +43,7 @@ struct TitleSaveStore: SaveStoreFacade {
 
     func deleteTown(gameID: UUID) throws {
         try store.delete(gameID: gameID)
+        hub.noteDeleted(gameID)
     }
 
     func townHistory(gameID: UUID) -> TownHistory {

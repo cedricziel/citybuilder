@@ -78,6 +78,10 @@ actor HeldUploadClient: CloudKitClient {
         try await inner.fetchLatest(gameID: gameID)
     }
 
+    func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws {
+        try await inner.markDeleted(gameID: gameID, deviceID: deviceID, expecting: expecting)
+    }
+
     func listGames() async throws -> [CloudRecordSummary] {
         try await inner.listGames()
     }
@@ -166,6 +170,10 @@ actor ScriptedClient: CloudKitClient {
         fetchCalls += 1
         beforeFetch?()
         return try await inner.fetchLatest(gameID: gameID)
+    }
+
+    func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws {
+        try await inner.markDeleted(gameID: gameID, deviceID: deviceID, expecting: expecting)
     }
 
     func listGames() async throws -> [CloudRecordSummary] {

@@ -76,6 +76,23 @@ func recordWithoutLabel() throws {
     #expect(try CloudKitDatabaseClient.label(of: labelled(nil)) == nil)
 }
 
+@Test("a deletion's marker drops the save, and the next upload clears the marker")
+func deletionMarkerFields() {
+    let gameID = UUID()
+    let record = CKRecord(recordType: "CitySave", recordID: CloudKitDatabaseClient.recordID(for: gameID))
+
+    CloudKitDatabaseClient.setDeletion(on: record, gameID: gameID, deviceID: "Apple TV", at: Date())
+    #expect(record["deletedAt"] != nil)
+    // Listed among the changes, so the server drops the field.
+    #expect(record.changedKeys().contains("body"))
+
+    CloudKitDatabaseClient.setFields(
+        on: record, gameID: gameID, bodyURL: URL(fileURLWithPath: "/tmp/body"), label: nil, deviceID: "Apple TV"
+    )
+    #expect(record["deletedAt"] == nil)
+    #expect(record.changedKeys().contains("deletedAt"))
+}
+
 @Test("record without a modification date is rejected")
 func recordWithoutModificationDateIsRejected() {
     let gameID = UUID()

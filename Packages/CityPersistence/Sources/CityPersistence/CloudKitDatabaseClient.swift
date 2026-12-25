@@ -16,8 +16,9 @@ public struct CloudKitDatabaseClient: CloudKitClient {
         static let renamedAt = "renamedAt"
         static let defaultName = "defaultName"
         static let origin = "origin"
+        static let deletedAt = "deletedAt"
         /// What a listing reads of a record: everything but its save.
-        static let listed = [gameID, currentDevice, name, renamedAt, defaultName, origin]
+        static let listed = [gameID, currentDevice, name, renamedAt, defaultName, origin, deletedAt]
     }
 
     private static let logger = Logger(subsystem: "com.cedricziel.citybuilder", category: "CloudKit")
@@ -47,17 +48,7 @@ public struct CloudKitDatabaseClient: CloudKitClient {
             try body.write(to: bodyURL)
             let record = try await recordToSave(gameID: gameID, expecting: expecting)
             Self.setFields(on: record, gameID: gameID, bodyURL: bodyURL, label: label, deviceID: deviceID)
-            // With an expectation, the server refuses the save if the record
-            // changed since it was read (serverRecordChanged).
-            let (saveResults, _) = try await database.modifyRecords(
-                saving: [record],
-                deleting: [],
-                savePolicy: expecting == .anyRecord ? .allKeys : .ifServerRecordUnchanged
-            )
-            guard let result = saveResults[record.recordID] else {
-                throw SyncError.failed("CloudKit returned no result for \(record.recordID.recordName)")
-            }
-            let summary = try Self.summary(from: result.get())
+            let summary = try await save(record, expecting: expecting)
             return CloudRecord(
                 gameID: summary.gameID,
                 body: body,
@@ -66,6 +57,30 @@ public struct CloudKitDatabaseClient: CloudKitClient {
                 changeTag: summary.changeTag,
                 label: summary.label
             )
+        } catch {
+            throw Self.syncError(from: error)
+        }
+    }
+
+    private func save(_ record: CKRecord, expecting: UploadExpectation) async throws -> CloudRecordSummary {
+        // With an expectation, the server refuses the save if the record
+        // changed since it was read (serverRecordChanged).
+        let (saveResults, _) = try await database.modifyRecords(
+            saving: [record],
+            deleting: [],
+            savePolicy: expecting == .anyRecord ? .allKeys : .ifServerRecordUnchanged
+        )
+        guard let result = saveResults[record.recordID] else {
+            throw SyncError.failed("CloudKit returned no result for \(record.recordID.recordName)")
+        }
+        return try Self.summary(from: result.get())
+    }
+
+    public func markDeleted(gameID: UUID, deviceID: String, expecting: UploadExpectation) async throws {
+        do {
+            let record = try await recordToSave(gameID: gameID, expecting: expecting)
+            Self.setDeletion(on: record, gameID: gameID, deviceID: deviceID, at: Date())
+            _ = try await save(record, expecting: expecting)
         } catch {
             throw Self.syncError(from: error)
         }
@@ -94,6 +109,7 @@ public struct CloudKitDatabaseClient: CloudKitClient {
     public func fetchLatest(gameID: UUID) async throws -> CloudRecord? {
         do {
             let record = try await database.record(for: Self.recordID(for: gameID))
+            guard record[Field.deletedAt] == nil else { return nil }
             return try Self.cloudRecord(from: record)
         } catch let error as CKError where error.code == .unknownItem {
             return nil
@@ -144,6 +160,8 @@ public struct CloudKitDatabaseClient: CloudKitClient {
         record[Field.gameID] = gameID.uuidString
         record[Field.body] = CKAsset(fileURL: bodyURL)
         record[Field.currentDevice] = deviceID
+        // A save brings a deleted town back.
+        record[Field.deletedAt] = nil
         guard let label else { return }
         // Empty rather than removed: a save into a record fetched without its
         // fields must still take the name away.
@@ -151,6 +169,13 @@ public struct CloudKitDatabaseClient: CloudKitClient {
         record[Field.renamedAt] = label.renamedAt
         record[Field.defaultName] = label.defaultName
         record[Field.origin] = originValue(label.origin)
+    }
+
+    static func setDeletion(on record: CKRecord, gameID: UUID, deviceID: String, at date: Date) {
+        record[Field.gameID] = gameID.uuidString
+        record[Field.body] = nil
+        record[Field.currentDevice] = deviceID
+        record[Field.deletedAt] = date
     }
 
     private static func originValue(_ origin: TownInfo.Origin) -> String {
@@ -202,7 +227,8 @@ public struct CloudKitDatabaseClient: CloudKitClient {
             modificationDate: modificationDate,
             currentDevice: currentDevice,
             changeTag: record.recordChangeTag,
-            label: label(of: record)
+            label: label(of: record),
+            deletedAt: record[Field.deletedAt] as? Date
         )
     }
 

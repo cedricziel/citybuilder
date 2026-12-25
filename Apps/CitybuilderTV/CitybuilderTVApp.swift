@@ -27,7 +27,8 @@ struct CitybuilderTVApp: App {
         // Autosave stays off on Apple TV until its iCloud sync is ready for it.
         autosave = AutosaveHub(
             store: saveStore, isEnabled: false,
-            didSave: { gameID in Task { await saveSync.didSave(gameID: gameID) } }
+            didSave: { gameID in Task { await saveSync.didSave(gameID: gameID) } },
+            didDelete: { gameID in Task { await saveSync.didDelete(gameID: gameID) } }
         )
         let audio = AudioStack(cloudStore: UbiquitousAudioSettingsStore())
         self.audio = audio
