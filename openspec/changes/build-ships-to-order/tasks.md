@@ -20,7 +20,7 @@ Changed: `InspectorView.swift`, `InspectorCallout.swift`, `InspectorSignatureLin
 |---|---|---|
 | `shipyard.order` | Order a ship | Schiff bestellen |
 | no new key: the recipe's goods through `PortHomeSection.amount` | 20 wood, 10 planks | 20 Holz, 10 Bretter |
-| `shipyard.cancel` | Cancel the order | Bestellung stornieren |
+| `shipyard.cancel` | Cancel the order | Auftrag stornieren |
 | `shipyard.none` | No ship on order | Kein Schiff bestellt |
 | `shipyard.ordered` | Ship on order | Schiff bestellt |
 | `shipyard.readyIn` | Ship ready in %@ | Schiff fertig in %@ |
@@ -33,11 +33,11 @@ Changed: `InspectorView.swift`, `InspectorCallout.swift`, `InspectorSignatureLin
 | `home.noShip.yard` | You have no ship yet. Order one at your shipyard. | Du hast noch kein Schiff. Bestelle eins in deiner Werft. |
 | `home.noShip.ordered` | You have no ship yet. One is on order at your shipyard. | Du hast noch kein Schiff. Eins ist in deiner Werft bestellt. |
 
-- [ ] 2.1 Tests first: every scenario of `platform-shells` and `rendering-2_5d` in this change as a failing test.
-- [ ] 2.2 The line and the button (D9), in the styles of `MarketButton` and `PortButtonStyle(isPrimary: false)`, at least 44 points high. The cost is built from the recipe. A waiting command counts as done. VoiceOver reads the button as "Order a ship, 20 wood, 10 planks". The recipe row above has an arrow that leads to nothing, and VoiceOver reads it without a product: let both name a ship.
-- [ ] 2.3 The callout (D10). The cached answer of the callout must also depend on the yard's order.
-- [ ] 2.4 The slipway at rest (D11): the flag joins the sprite's key, so an order swaps the picture.
-- [ ] 2.5 The texts. Verify: `make l10n-check` passes.
-- [ ] 2.6 In `add-reason-to-sail`, "A port leads past what stands in the way": add "and no shipyard" to the case without a free ship. Its scenarios stay.
-- [ ] 2.7 `design/web`: `Inspector` gets the shipyard's line and button, with a preview for each state, and the port preview with "Show me the shipyard". Verify: `npm run typecheck` and `npm run build` in `design/web` pass.
+- [x] 2.1 Tests first: every scenario of `platform-shells` and `rendering-2_5d` in this change as a failing test.
+- [x] 2.2 The line and the button (D9), in the styles of `MarketButton` and `PortButtonStyle(isPrimary: false)`, at least 44 points high. The cost is built from the recipe. A waiting command counts as done. VoiceOver reads the button as "Order a ship, 20 wood, 10 planks". The recipe row above has an arrow that leads to nothing, and VoiceOver reads it without a product: let both name a ship.
+- [x] 2.3 The callout (D10). The cached answer of the callout must also depend on the yard's order.
+- [x] 2.4 The slipway at rest (D11): the flag joins the sprite's key, so an order swaps the picture.
+- [x] 2.5 The texts. Verify: `make l10n-check` passes.
+- [x] 2.6 In `add-reason-to-sail`, "A port leads past what stands in the way": add "and no shipyard" to the case without a free ship. Its scenarios stay.
+- [x] 2.7 `design/web`: `Inspector` gets the shipyard's line and button, with a preview for each state, and the port preview with "Show me the shipyard". Verify: `npm run typecheck` and `npm run build` in `design/web` pass.
 - [ ] 2.8 In the simulator, English and German, 402 by 874 and 375 by 667, iPad and Apple TV: place a shipyard, wait for its ship, order a second one, cancel it, and order again. Verify: one ship per order, nothing cut off, and the slipway is empty in between. Update the `verify` skill with these steps.
