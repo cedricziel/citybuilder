@@ -8,6 +8,8 @@ const german = {
   undo: "Rückgängig",
   cancel: "Abbrechen",
   commit: "Übernehmen",
+  goods: "Waren",
+  noGoods: "Noch keine Waren",
 };
 
 const ports = [
@@ -22,22 +24,44 @@ const germanPorts = [
   { name: "Messerbucht", colour: "#2E6DB4" },
 ];
 
+const yours = { name: "Your port on Ashford" };
+const rival = { name: "Mosshold's port" };
+
 export const PortsByName = () => (
   <WorldBackdrop width={402} height={460} zoom={2}>
     <div style={{ position: "absolute", left: 12, right: 12, bottom: 12 }}>
-      <RoutePlanner stops={["Your port (26, 73)"]} message="Tap ports and water to add stops." ports={ports} portsOpen />
+      <RoutePlanner stops={[yours]} message="Tap ports and water to add stops." ports={ports} portsOpen />
     </div>
   </WorldBackdrop>
 );
 
-export const AroundTheLand = () => (
-  <WorldBackdrop width={402} height={240} zoom={2}>
+export const AsksForGoods = () => (
+  <WorldBackdrop width={402} height={320} zoom={2}>
+    <div style={{ position: "absolute", left: 12, right: 12, bottom: 12 }}>
+      <RoutePlanner stops={[yours, rival]} message="What should the ship carry? Tap Goods." ports={ports} />
+    </div>
+  </WorldBackdrop>
+);
+
+export const GoodsChosen = () => (
+  <WorldBackdrop width={402} height={320} zoom={2}>
     <div style={{ position: "absolute", left: 12, right: 12, bottom: 12 }}>
       <RoutePlanner
-        stops={["Your port (26, 73)", "Sea", "Mosshold's port"]}
-        message="Tap ports and water to add stops."
-        ports={[ports[0]!, ports[2]!]}
+        stops={[
+          { ...yours, goods: ["Load 20 wood", "Unload 20 planks"] },
+          { ...rival, goods: ["Buy 20 planks · $10 each"] },
+        ]}
+        message="Ready. Tap ports and water to add more stops."
+        ports={ports}
       />
+    </div>
+  </WorldBackdrop>
+);
+
+export const CommitRefused = () => (
+  <WorldBackdrop width={402} height={320} zoom={2}>
+    <div style={{ position: "absolute", left: 12, right: 12, bottom: 12 }}>
+      <RoutePlanner stops={[yours, rival]} message="No goods yet: the ship would sail empty." warning ports={ports} />
     </div>
   </WorldBackdrop>
 );
@@ -47,10 +71,14 @@ export const German = () => (
     <div style={{ position: "absolute", left: 12, right: 12, bottom: 12 }}>
       <RoutePlanner
         words={german}
-        stops={["Dein Hafen (26, 73)"]}
-        message="Tippe auf Häfen und Wasser, um Halte zu setzen."
+        stops={[
+          { name: "Dein Hafen auf Eschenfurt", goods: ["20 Holz laden", "und 2 weitere"] },
+          { name: "Hafen von Moosburg", goods: ["20 Bretter kaufen · je $10"] },
+          { name: "Hafen von Messerbucht" },
+          { name: "Dein Hafen auf Eschenfurt" },
+        ]}
+        message="Was soll das Schiff laden? Tippe auf Waren."
         ports={germanPorts}
-        portsOpen
       />
     </div>
   </WorldBackdrop>

@@ -39,6 +39,9 @@ private func layOut(_ session: GameSession, on phone: CalloutPhone) -> (Record, 
             }
         }
         .environment(\.calloutTouchMinimum, 44)
+        // A phone's scroll bars take no width. A Mac that always shows them, as CI's does, narrows
+        // the card, and the parts in its scroll view are then reported where they are not drawn.
+        .scrollIndicators(.never)
         .frame(width: safe.width, height: safe.height)
     let host = NSHostingView(rootView: AnyView(view))
     host.frame = CGRect(origin: .zero, size: phone.size)

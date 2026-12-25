@@ -59,6 +59,10 @@ private struct SiteTown {
         world.stockpiles[center]?.quantity(of: good) ?? 0
     }
 
+    func olderSiteWaits(than site: EntityID) -> Bool {
+        world.buildings[site].map { world.olderSiteWaits(for: .planks, than: $0) } ?? false
+    }
+
     func isWaiting(_ site: EntityID) -> Bool {
         world.buildings[site]?.constructionState == .waitingForMaterials
     }
@@ -408,4 +412,59 @@ func aProducerLeavesAnotherIslandsSiteAlone() {
 
     #expect(town.delivered(.planks, to: abroad) == 0)
     #expect(town.stored(.planks) == 4)
+}
+
+@Test("an older site on the island that still misses the good is served first")
+func anOlderSiteIsServedFirst() {
+    var town = SiteTown()
+    let older = town.addSite(.house, x: 4)
+    let younger = town.addSite(.house, x: 7)
+
+    #expect(town.olderSiteWaits(than: younger))
+    #expect(!town.olderSiteWaits(than: older))
+}
+
+@Test("an older site on another island is not in the way")
+func anOlderSiteElsewhereIsNotInTheWay() {
+    var town = SiteTown(strait: true)
+    town.addSite(.house, x: 18)
+    let younger = town.addSite(.house, x: 4)
+
+    #expect(!town.olderSiteWaits(than: younger))
+}
+
+@Test("an older site counts only for what no carrier is bringing it", arguments: [(2, true), (3, false)])
+func whatIsOnItsWayIsNotMissed(delivered: Int, waits: Bool) {
+    var town = SiteTown()
+    let older = town.addSite(.house, x: 4, delivered: [.planks: delivered])
+    let younger = town.addSite(.house, x: 7)
+    town.send(.deliverToConstructionSite(good: .planks, amount: 1, fromProducer: town.center, toBuilding: older))
+
+    #expect(town.olderSiteWaits(than: younger) == waits)
+}
+
+@Test("a site on no island waits behind nobody")
+func aSiteOnNoIslandWaitsBehindNobody() {
+    var town = SiteTown(strait: true)
+    town.addSite(.house, x: 14, y: 0)
+    let younger = town.addSite(.house, x: 14, y: 6)
+
+    #expect(!town.olderSiteWaits(than: younger))
+}
+
+@Test("an island's makers of a good come oldest first")
+func makersComeOldestFirst() throws {
+    var town = SiteTown(strait: true)
+    func build(_ kind: BuildingKind, x: Int) -> EntityID {
+        SignatureFixture.inject(kind, at: TileCoordinate(x: x, y: 4), in: &town.world)
+    }
+    let older = build(.sawmill, x: 4)
+    _ = build(.sawmill, x: 18)
+    _ = build(.lumberjackHut, x: 10)
+    let younger = build(.sawmill, x: 7)
+
+    let map = town.world.tileToIslandMap()
+    let home = try #require(town.world.buildings[older].flatMap { town.world.islandFor(building: $0, tileToIsland: map) })
+
+    #expect(town.world.producers(of: .planks, onIsland: home, tileToIsland: map).map(\.id) == [older, younger])
 }
