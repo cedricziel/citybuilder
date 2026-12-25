@@ -57,14 +57,16 @@ func ageLuxuryImport() throws {
         let ages = Fixtures.ages.replacingOccurrences(of: "rivalResidents: 24 }", with: "rivalResidents: 24, luxuryImport: \(terms) }")
         return Fixtures.source([("core", Fixtures.core), ("ages", ages)])
     }
-    let data = try Fixtures.load(ages("{ limit: 3, price: 150 }")).get()
-    #expect(data.ages.map(\.luxuryImport) == [LuxuryImport(limit: 0, price: 200), LuxuryImport(limit: 3, price: 150)])
+    let data = try Fixtures.load(ages("{ limit: 3, price: 150, delivery: 2 }")).get()
+    #expect(data.ages.map(\.luxuryImport) == [LuxuryImport(limit: 0, price: 200), LuxuryImport(limit: 3, price: 150, delivery: 2)])
     let source = try #require(SwiftEmitter.emit(data)["Age+Generated.swift"])
-    #expect(source.contains("case .medieval: LuxuryImport(limit: 3, pricePercent: 150)"))
-    #expect(Fixtures.errors(ages("{ limit: -1, price: 200 }"))
+    #expect(source.contains("case .medieval: LuxuryImport(limit: 3, pricePercent: 150, delivery: 2)"))
+    #expect(Fixtures.errors(ages("{ limit: -1, price: 200, delivery: 0 }"))
         .contains { $0.contains("Age medieval") && $0.contains("`luxuryImport.limit`") })
-    #expect(Fixtures.errors(ages("{ limit: 3, price: 100 }"))
+    #expect(Fixtures.errors(ages("{ limit: 3, price: 100, delivery: 3 }"))
         .contains { $0.contains("Age medieval") && $0.contains("`luxuryImport.price`") })
+    #expect(Fixtures.errors(ages("{ limit: 3, price: 200, delivery: 4 }"))
+        .contains { $0.contains("Age medieval") && $0.contains("`luxuryImport.delivery`") })
     #expect(!Fixtures.errors(ages("{ limit: 3 }")).isEmpty)
 }
 

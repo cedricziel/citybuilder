@@ -27,6 +27,8 @@ public struct LuxuryImport: Equatable, Sendable {
     public let limit: Int
     /// The price in percent of the good's base price.
     public let pricePercent: Int
+    /// Units a season the regular delivery brings at most.
+    public let delivery: Int
 }
 
 /// Units the player bought and sold at the market this season, across

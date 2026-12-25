@@ -108,6 +108,10 @@ public enum Command: Codable, Equatable, Sendable {
     /// route. Spec: `sea-transport` / Take a good off a home route.
     case leaveHomeGood(port: EntityID, good: Good)
 
+    /// Switch the regular delivery of the luxury on or off. Spec:
+    /// `town-market` / Regular delivery of the luxury.
+    case setRegularDelivery(Bool)
+
     // MARK: - orders
 
     /// Take an offer on. Spec: `orders` / The player accepts, declines and

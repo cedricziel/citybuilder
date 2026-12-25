@@ -9,6 +9,16 @@ enum LuxuryPlan: String, CaseIterable {
     case sails
 }
 
+/// How the scripted player buys the luxury at the market (`town-market` /
+/// Regular delivery of the luxury).
+enum ImportHabit: String {
+    case byHand
+    /// Switches the regular delivery on and buys nothing by hand.
+    case delivery
+    /// Buys by hand until the first route sails, and nothing from then on.
+    case untilRoute
+}
+
 extension PlayerBot {
     /// Units of bread and of tools below which the town builds more of the chain.
     static let chainStore = 20
@@ -87,6 +97,7 @@ struct IslandKit {
     let home: Building
     let colony: Building
     let plan: LuxuryPlan
+    let importing: ImportHabit
     /// Taps on the market's "Buy 5" button, which buys what is left below 5.
     private(set) var importTaps: [Age: Int] = [:]
     private var savingTurns = 0
@@ -99,7 +110,7 @@ struct IslandKit {
     /// The import stops at this much luxury in the town center.
     static let luxuryInStore = 6
 
-    init?(_ world: World, plan: LuxuryPlan) {
+    init?(_ world: World, plan: LuxuryPlan, importing: ImportHabit = .byHand) {
         let map = world.tileToIslandMap()
         guard let homeID = world.homeIslandID(in: map), let colonyID = world.colonyIslandID,
               let home = world.townCenter(onIsland: homeID, tileToIsland: map),
@@ -108,6 +119,7 @@ struct IslandKit {
         self.home = home
         self.colony = colony
         self.plan = plan
+        self.importing = importing
     }
 
     /// Plays the kit's part of a turn; false when the town must wait for it.
@@ -128,6 +140,11 @@ struct IslandKit {
         guard let store = world.stockpiles[home.id], store.quantity(of: luxury) < Self.luxuryInStore,
               world.residents(atLeast: .merchants) > 0 || [Good.bread, .tools, .cloth].allSatisfy({ store.quantity(of: $0) > 0 })
         else { return }
+        if importing == .delivery {
+            if world.regularDelivery?.isOn == false { world.enqueue(.setRegularDelivery(true)) }
+            return
+        }
+        if importing == .untilRoute, !world.routes.isEmpty { return }
         let quote = world.marketQuote(luxury)
         let amount = min(quote.buyLeft, 8, Int(max(0, world.economy.balance - 100) / quote.buyPrice))
         guard amount > 0 else { return }

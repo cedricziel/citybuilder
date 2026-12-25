@@ -73,11 +73,11 @@ public enum Age: String, CaseIterable, Codable, Hashable, Sendable {
 
     public var luxuryImport: LuxuryImport {
         switch self {
-        case .antiquity: LuxuryImport(limit: 3, pricePercent: 200)
-        case .medieval: LuxuryImport(limit: 3, pricePercent: 200)
-        case .renaissance: LuxuryImport(limit: 10, pricePercent: 200)
-        case .industrial: LuxuryImport(limit: 24, pricePercent: 200)
-        case .modern: LuxuryImport(limit: 24, pricePercent: 200)
+        case .antiquity: LuxuryImport(limit: 3, pricePercent: 200, delivery: 3)
+        case .medieval: LuxuryImport(limit: 3, pricePercent: 200, delivery: 3)
+        case .renaissance: LuxuryImport(limit: 10, pricePercent: 200, delivery: 7)
+        case .industrial: LuxuryImport(limit: 24, pricePercent: 200, delivery: 7)
+        case .modern: LuxuryImport(limit: 24, pricePercent: 200, delivery: 7)
         }
     }
 }

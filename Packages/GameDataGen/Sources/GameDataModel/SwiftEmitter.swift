@@ -190,7 +190,8 @@ private struct Types {
             property("rivalResidents", "Int", all.map { ($0.id, "\($0.rivalResidents)") }),
             property("orderEvery", "Int", all.map { ($0.id, "\($0.orderEvery)") }),
             property("luxuryImport", "LuxuryImport", all.map {
-                ($0.id, "LuxuryImport(limit: \($0.luxuryImport.limit), pricePercent: \($0.luxuryImport.price))")
+                let terms = $0.luxuryImport
+                return ($0.id, "LuxuryImport(limit: \(terms.limit), pricePercent: \(terms.price), delivery: \(terms.delivery))")
             })
         ])
     }
