@@ -108,3 +108,17 @@ export const FestivalBesideTheLimit = () => (
     <OrdersBoard cards={[crownTimber, ravenmoorBread, festivalBread, festivalBeer]} favour={favour} height={560} />
   </OnMap>
 );
+
+export const CardsKeepTheirPlaces = () => (
+  <OnMap>
+    <OrdersBoard
+      cards={[
+        { ...crownTimber, closed: "Missed. Favour −2.", canAbandon: false },
+        { ...crownTools, closed: "This offer has ended." },
+        { ...crownTools, id: 6, canAccept: true },
+      ]}
+      favour={favour}
+      height={520}
+    />
+  </OnMap>
+);

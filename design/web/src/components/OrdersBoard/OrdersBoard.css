@@ -77,6 +77,32 @@
   box-shadow: inset 0 0 0 1.5px var(--cb-accent);
 }
 
+.cb-orders__card--closed {
+  background: color-mix(in srgb, var(--cb-fill-secondary) 50%, transparent);
+}
+
+.cb-orders__card--closed > .cb-orders__row {
+  opacity: 0.45;
+}
+
+.cb-orders__card--closed .cb-orders__progress,
+.cb-orders__card--closed .cb-orders__foot > :not(.cb-orders__note) {
+  visibility: hidden;
+}
+
+.cb-orders__foot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cb-orders__note {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
 .cb-orders__reward {
   text-align: right;
 }
