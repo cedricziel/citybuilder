@@ -4,7 +4,55 @@ This is the brief for task 9.4 of `add-reason-to-sail`: who plays what, in which
 
 **Start when** the build holds #638 (the world picker), #634 (the switch for the regular delivery), #637 (the market with the Apple TV remote), #492 (rock is kept for mines), #622 (the price of the Printing Press) and the fix for #652 (the game closes itself soon after a town opens).
 
-**Use one build for all four runs,** the state of 0.2.21. In it, the market is in the town center's details. If a later round has the market on a button of its own, the button's "Your citizens want beer" does not count as a message about ships.
+**Where the round stands.** Runs A and D were played on 0.2.21. [Run A](2026-12-25-newcomer-0.md) failed: the newcomer got no route, and no house ever asked for beer. Run D, the old saves, passed. A is repeated with a fresh newcomer on the second build, then B and C follow on the same build, and D's two saves get a short re-check.
+
+The market now has a button of its own in the town center's card. Its "Your citizens want beer" does not count as a message about ships.
+
+## The second build
+
+Before run A starts, compare this list with the build. Strike what did not get in, and drop its checks below.
+
+| Change | What the player should notice |
+|---|---|
+| The first citizens ask for beer (#687, #689) | The question comes with the first house of citizens, not after bread, tools and cloth. A citizens' house keeps one beer and pays $2 more tax. "Show me" also opens the build tray at the missing building. |
+| Cultivation is known from the start (#688) | Nothing between the question and the first beer needs research. New "Islands" games only. |
+| Neighbours order only what a ship can bring (#692) | No neighbour's order before there is a port and a ship. The offer says "By ship" before it is accepted. |
+| Ports by name (#693) | The route planner has a "Ports" button. |
+| Ships only to order (#679, #690) | A shipyard builds one ship, then waits for "Order a ship". |
+| Roads join as drawn (`join-roads-as-drawn`) | A drag leaves no holes. A dead stub no longer hides the road that works. |
+| The gap in a road is shown (`show-the-road-gap`) | "Show me" on the red road notice goes to the gap and offers to build the missing tiles. |
+| Building sites come first (`building-sites-come-first`) | Planks go to a waiting site before the houses take them. The card says "Waiting for planks: 0 of 4". |
+| First steps fold (#691) | An arrow folds the card. The menu hides it and brings it back. A banner says when all five are done. |
+| The market has its own sheet or panel (#669, #675) | "Market" on the town center's card. A grey button says why. |
+
+### What each run checks again
+
+Nobody asks the tester about these. Read them from the diary, the screenshots and the save. "Before" is what happened on 0.2.21.
+
+| Finding | Before | Run | Better when |
+|---|---|---|---|
+| Roads that look joined and aren't | A: about 16 minutes, one farm never joined | A, C | Under 5 minutes in all, and no building given up because of its road. Note whether they tap "Show me" on the notice. |
+| A frame that says nothing | A: 18 minutes. D: a port, 9 minutes | A, C | They can say what the site waits for the first time they open its card. |
+| Houses take the planks first | A: two farms burnt. D: four buildings burnt, two orders missed | A, C | Bought planks reach the site they were bought for. Count how often they buy planks for one building. |
+| Wood for the fire watch goes to the sawmill | A: four or five tries | A, C | One try. |
+| The guide is gone after one tap | A: in the first minute | A, C | They fold it, and find it again without help. |
+| Orders that need a ship | A: two accepted without a port, both missed | A, B | None is accepted before they know how to deliver it. |
+| The other port can't be found | A: gave up the route | A, B | They pick it by name, or find it within a minute. |
+| Cargo of a route they plan themselves | D: about 5 minutes to find, the first ship sailed empty | B | The first ship leaves with cargo. No change is planned for this yet, so expect it again. |
+| A ship keeps buying what home can't store | D: 100 planks on board, all paid for | B | Note the load after ten minutes on a buying route. No change is planned for this yet. |
+| The wrong order is accepted when one expires | D: $80 instead of $312 | B | Note it if it happens. |
+| An accepted order lapses unseen | D: three times. A saw "Order missed" once | A, B | They can say that they missed it, and why. |
+| Demolish takes a road tile without asking | D: every house cut off | C | Note it if it happens, and how long the repair took. |
+| Ships nobody ordered | D: a sixth ship, 20 wood and 10 planks | B, the re-check | No ship without a tap on "Order a ship", except the first of each shipyard. |
+
+### The re-check of D's saves
+
+The operator does this, without a tester, in about 15 minutes. Load each save twice, and play each town for five minutes.
+
+- Nothing about sailing, beer or a wish appears, as in the first run of D.
+- In the islands town the shipyard may finish the ship it is working on. After that it waits, so the 5 ships become 6 at most.
+- A building placed without planks fills up before the houses take the next ones.
+- First steps shows 4/5, folds, and comes back from the menu.
 
 ## Before each run
 
@@ -16,7 +64,10 @@ The one who runs the round, never the tester, does this:
 
    > The game is already open on your simulator, `<UDID>`. Do not build, install or start it, and do not set up a new game. Load the `playtest` skill, but not `verify`. Play for 60 minutes. If the game closes by itself, write down the time and what you did last, open it again, tap Continue and go on. If there is no Continue, stop and say so.
 
-4. Ask the questions yourself, after the hour.
+   The personas name a simulator control tool. Where a session does not have it, give the tester the commands that work there. Tell them not to read the screen as a list while the map shows, because that can hang; pictures and coordinates work.
+
+4. Watch from outside whether the game is still running, by its process. The Mac stops writing crash reports after 25 for one app, so an empty folder proves nothing.
+5. Ask the questions yourself, after the hour. Send 1 to 6 first and 7 to 10 only after the answers, because the later ones name beer and the ship.
 
 ## The four runs
 
@@ -29,7 +80,7 @@ One run at a time, 60 minutes each. This overrides the 30 to 45 minutes in the p
 | C | `playtester-builder` | iPad, portrait | "You do not like ships. Play for an hour without them." |
 | D | `playtester-returning` | iPhone Pro Max, portrait | "This is your town from the last version. Play on." in place of the script's text |
 
-If A never gets citizens, stop and fix that before B.
+If A never gets citizens, or gets them and no house asks for beer, stop and fix that before B. Look in the save before you say so: players don't always know that the red-roofed houses are their citizens.
 
 B says little about whether players find the ship by themselves, because the trader is told to look for ships. Only A answers that.
 
@@ -37,9 +88,9 @@ B says little about whether players find the ship by themselves, because the tra
 
 ### The saves for run D
 
-Two towns that were played in 0.2.20, both with houses, workshops and a market in use: one on a single island, one on an archipelago with a ship. They are made in a simulator for this round, never copied from someone's own games. The fixtures in the repo don't do: the two of the current save version, 12, are almost empty.
+Two towns that were played in 0.2.20, both with houses, workshops and a market in use: one on a single island, one on an archipelago with ships. They are made in a simulator for this round, never copied from someone's own games. The fixtures in the repo don't do: the two of the current save version, 12, are almost empty.
 
-Play the single island first, then the archipelago, half an hour each. Before the run, write down what each save held in 0.2.20: ships, routes, open messages, and whether the market sold beer.
+Play the single island first, then the archipelago, half an hour each. What they held in 0.2.20: the single island had no ship and no route; the archipelago had five idle ships and no route, with a fire warning open. In both, the market took beer for $8 and sold none.
 
 ## Questions asked last
 
@@ -74,7 +125,7 @@ Question 10 has no pass or fail. The Printing Press got dearer so that the towns
 | What happened | Try this |
 |---|---|
 | No place for a mine was left | Look at what surrounds the rock. Building on it is no longer possible (#492) |
-| No house had asked by minute 40 | Ask when the first house becomes citizens |
+| A town has citizens and no house has asked | That is a bug in the second build. Stop the round and report it |
 | The banner was missed; it stays for 20 seconds | Keep it until it is tapped |
 | They were lost for 10 minutes after "Show me" | Let an open step also open the build tray at its building |
 | The delivery was switched on early, so the question came late | Show the switch only after a house has asked |
