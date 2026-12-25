@@ -80,7 +80,7 @@ Needs M5 for `retire`, and M4 for names.
 
 Never merge it before M7.
 
-- [ ] 8.1 Tests-first: "Apple TV limits autosave uploads", with a test clock; confirm red
+- [x] 8.1 Tests-first: "Apple TV limits autosave uploads", with a test clock; confirm red
 - [ ] 8.2 Turn on the TV hub; limit uploads; ask for background time on leaving the foreground (D12)
 - [ ] 8.3 Show Delete on Apple TV
 - [ ] 8.4 Update "every save uploads as soon as it is written" in `add-tvos-port`
