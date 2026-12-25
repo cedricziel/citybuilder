@@ -20,21 +20,24 @@ enum KeptTwiceSeed {
         guard await iCloud.records.isEmpty else { return await sync.launch() }
         let inPlay = arguments.contains(inPlayFlag)
         let gameID = UUID()
+        // The other device's town has to differ: the same save uploaded again
+        // is no conflict.
+        _ = try? store.save(UITestSeed.townWorld(houses: 2), gameID: gameID)
+        let elsewhere = (try? Data(contentsOf: store.url(for: gameID))) ?? Data()
         _ = try? store.save(UITestSeed.townWorld(), gameID: gameID)
         await sync.didSave(gameID: gameID)
         if !inPlay {
-            await savedElsewhere(gameID, iCloud: iCloud)
+            await savedElsewhere(gameID, elsewhere, iCloud: iCloud)
             _ = try? store.save(UITestSeed.livedTownWorld(), gameID: gameID)
         }
         let result = await sync.launch()
-        if inPlay { await savedElsewhere(gameID, iCloud: iCloud) }
+        if inPlay { await savedElsewhere(gameID, elsewhere, iCloud: iCloud) }
         return result
     }
 
-    private static func savedElsewhere(_ gameID: UUID, iCloud: InMemoryCloudKitClient) async {
-        guard let synced = await iCloud.records[gameID] else { return }
+    private static func savedElsewhere(_ gameID: UUID, _ body: Data, iCloud: InMemoryCloudKitClient) async {
         _ = try? await iCloud.upload(
-            gameID: gameID, body: synced.body, deviceID: "Another Apple TV", expecting: .anyRecord
+            gameID: gameID, body: body, deviceID: "Another Apple TV", expecting: .anyRecord
         )
     }
 }

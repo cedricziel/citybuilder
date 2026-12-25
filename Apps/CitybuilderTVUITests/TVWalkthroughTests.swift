@@ -48,10 +48,9 @@ final class TVWalkthroughTests: XCTestCase {
         XCTAssertTrue(continueGame.waitForExistence(timeout: 10))
         waitForFocus(continueGame)
         remote.press(.select)
-        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 10))
-        remote.press(.playPause)
-        focus(app.buttons["Pause"])
-        remote.press(.select)
+        // Back pauses once the map is up.
+        XCTAssertTrue(app.descendants(matching: .any)["tv.reticle"].waitForExistence(timeout: 10))
+        remote.press(.menu)
         let save = app.buttons["pause.saveGame"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         choose(save)
