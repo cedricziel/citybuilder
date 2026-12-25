@@ -108,30 +108,6 @@ private struct TouchPlacementDialogs: ViewModifier {
     }
 }
 
-private struct CoachmarkView: View {
-    let idiom: HUDIdiom
-    let dismiss: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "hand.tap")
-            // A sentence, not a HUD label: it wraps, where German is too long for a narrow phone.
-            Text(l10n: CoachmarkLayout.hintKey(idiom: idiom))
-                .font(.callout)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
-            Button(action: dismiss) {
-                Text(l10n: "touch.gotIt").hudOneLine()
-            }
-            .buttonStyle(.borderedProminent)
-        }
-        .hudChromeTypeSize()
-        .padding(12)
-        .background(.thinMaterial, in: Capsule())
-        .padding(.horizontal, 16)
-    }
-}
-
 /// Why the checkmark is orange, under confirm and cancel while the ghost
 /// can't be placed. Styled like `PlacementRejectionBanner`.
 private struct PlacementReasonCapsule: View {

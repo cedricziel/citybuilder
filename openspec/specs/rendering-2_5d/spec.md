@@ -711,6 +711,11 @@ CityUI on iOS SHALL show a one-time coach mark "Long-press a tile to build" on f
 - **WHEN** the player launches the app on iOS with the stored coach-mark flag set to `true`
 - **THEN** the coach-mark overlay is not presented
 
+#### Scenario: The hint is whole at any text size
+
+- **WHEN** the coach mark shows at an accessibility text size on an iPhone 375 points wide
+- **THEN** its sentence wraps to as many lines as it needs, and its dismiss button stands below it, at least 44 points tall and with its whole title
+
 ### Requirement: Palette-armed buildings route through pending placement on iOS
 
 On iOS, when the player taps a world tile with a build tool armed via the `BuildPaletteView`, the tap SHALL enter pending-placement mode for that building kind at the tapped tile (matching the long-press → menu → pick flow), EXCEPT when the armed tool is `.place(.road)` or `.demolish`. Road and demolish MUST continue to commit immediately on tap / drag (paint behavior). A drag with a non-road building armed MUST NOT paint buildings, and a drag pans the camera in that case. While a placement is pending, a drag pans the camera whatever tool is armed, and pinch still zooms. On macOS, palette-armed taps MUST commit immediately on click for every kind, including non-road buildings.
