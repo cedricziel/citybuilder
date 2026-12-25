@@ -56,9 +56,10 @@ extension TVWalkthroughTests {
     /// new season, leaves the focus where the player put it.
     func testANewSeasonLeavesTheFocusOnTheCardsDemolish() {
         startGame(inHUD: false)
-        openTownCenterCallout()
+        let callout = openTownCenterCallout()
         remote.press(.select)
-        let demolish = app.buttons["Demolish"]
+        // The build rail has a Demolish too.
+        let demolish = callout.buttons["Demolish"]
         focus(demolish)
         let date = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Date: '")).firstMatch
         XCTAssertTrue(date.exists, "the top bar should show the date")

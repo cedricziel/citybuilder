@@ -130,10 +130,11 @@ func enoughRoomShowsEveryMenu() {
     #expect(wide.more.isEmpty)
 }
 
-@Test("the First steps capsule's target is 44 points tall on iPhone")
+@Test("the First steps capsule's target is 44 points tall on a touch screen")
 @MainActor
-func theCapsulesTargetIs44PointsOnPhone() {
+func theCapsulesTargetIs44PointsOnTouchScreens() {
     #expect(FirstStepsCardView.capsuleTargetHeight(layout: phone(402, 874)) == 44)
-    let pad = HUDLayout.make(size: CGSize(width: 820, height: 1180), idiom: .pad)
-    #expect(FirstStepsCardView.capsuleTargetHeight(layout: pad) == 32)
+    let size = CGSize(width: 820, height: 1180)
+    #expect(FirstStepsCardView.capsuleTargetHeight(layout: HUDLayout.make(size: size, idiom: .pad)) == 44)
+    #expect(FirstStepsCardView.capsuleTargetHeight(layout: HUDLayout.make(size: size, idiom: .mac)) == 32)
 }
