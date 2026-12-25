@@ -11,6 +11,14 @@ The card of every building of the player's with a road problem, whatever its kin
 - **WHEN** a port, a warehouse, a house, a fire watch or a building site of the player's has no road
 - **THEN** its card has the "Show me" button
 
+#### Scenario: A port cut off from the town has the button
+- **WHEN** a port's road doesn't reach the town center's road on the same island
+- **THEN** its card shows the road notice and the "Show me" button
+
+#### Scenario: Nothing to link to
+- **WHEN** a port without a road is the player's only building on a colony island
+- **THEN** its card shows "No road: connect it to a road" and no button
+
 #### Scenario: Other problems have no such button
 - **WHEN** a sawmill's problem is that it waits for wood
 - **THEN** its card has no "Show me" button

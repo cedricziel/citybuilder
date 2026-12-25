@@ -36,6 +36,16 @@ If no component beside a store exists yet (a town center without a road), the go
 - *Alternative: straight-line distance between the two nearest road tiles.* It runs through houses and water. Rejected.
 - *Alternative: carry the gap in every snapshot.* It would run each tick for a view that is seldom open. Rejected.
 
+### D1a: The cut-off port
+
+`buildingIssues` skips ports today, because they have no recipe. A port that is operational, has a road and shares its island with a town center, marketplace or warehouse of the player's reports `noRouteToStorage` when no road beside it is in the component of one of those. The text "Its road doesn't reach a warehouse, marketplace or the town center" already fits. The goal of its link is the nearest such component.
+
+A port without any road keeps the "No road" notice it has today. If its island holds no other store and no other road of the player's, there is nothing to link to, so the card shows no button.
+
+- *Alternative: report every port whose road reaches no other building.* Colony ports would raise false alarms. Rejected.
+
+The report also drives the status icon over the port and the one-time problem hint, which is wanted.
+
 ### D2: The gap view is a pending placement
 
 The session holds a `PendingRoadGap` in the place of a pending building, so the bar, its safe targets, the second-tap shield, the panels that step aside and the back gesture come for free. The arrows and the picture's tray don't show. The world goes on meanwhile. After each tick with a change to roads or buildings the session asks the query again. If the gap has closed, the view leaves without a word.
