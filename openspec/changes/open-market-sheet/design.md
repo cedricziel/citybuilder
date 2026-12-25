@@ -84,7 +84,7 @@ A game that pauses in place (`phone-thumb-bar` section 5) keeps the market usabl
 The panel takes the card's place at `portWidth` (350 points) on iPad and Mac, and stands at the right edge on Apple TV, 820 points wide. It is not a sheet, so the map and the bars stay usable. Its top edge stays where it was at opening; when the free area shrinks, only its height does. Done, Esc and the remote's Back return to the card.
 
 ### D10: No developer words, and "Town center" in full
-The name changes in `core.yaml`, and `spokenName` no longer needs its English exception. At 220 points the title may wrap to two lines; it is never scaled down.
+The name changes in `core.yaml`. `spokenName` keeps its English exception: other palette labels are still short ("Lumberjack", "Charcoal"), and a sentence names those buildings in full. At 220 points the title may wrap to two lines; it is never scaled down.
 
 ## Risks / Trade-offs
 
