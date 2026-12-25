@@ -395,3 +395,17 @@ func aProducerSkipsAnOlderSiteItCannotReach() {
 
     #expect([cutOff, reachable].map { town.delivered(.planks, to: $0) } == [0, 4])
 }
+
+@Test("a producer leaves a site on another island alone")
+func aProducerLeavesAnotherIslandsSiteAlone() {
+    var town = SiteTown(strait: true)
+    let abroad = town.addSite(.house, x: 18)
+    addSawmill(holding: 4, to: &town)
+
+    for _ in 0 ..< 100 {
+        town.world.tick()
+    }
+
+    #expect(town.delivered(.planks, to: abroad) == 0)
+    #expect(town.stored(.planks) == 4)
+}
