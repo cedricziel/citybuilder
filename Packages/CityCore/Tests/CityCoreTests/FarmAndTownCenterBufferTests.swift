@@ -132,7 +132,7 @@ func scenarioEquidistantBuffersTieBreakOnEntityID() throws {
 
     // Each warehouse's first adjacent road (row-major footprint scan)
     // is (1, 3) and (13, 3); from (7, 3) both are 6 steps away.
-    let pick = try #require(world.findRoadConnectedBuffer(fromRoad: TileCoordinate(x: 7, y: 3), good: .food))
+    let pick = try #require(world.findRoadConnectedBuffer(fromRoads: AccessRoads(TileCoordinate(x: 7, y: 3)), good: .food))
     #expect(pick.0 == right)
 }
 
@@ -210,7 +210,7 @@ func scenarioFullBufferRejectsDeposits() throws {
     placeRoad(in: &world, y: 3, xs: 0 ... 16)
     tick(&world, 2)
 
-    let pick = try #require(world.findRoadConnectedBuffer(fromRoad: TileCoordinate(x: 5, y: 3), good: .food))
+    let pick = try #require(world.findRoadConnectedBuffer(fromRoads: AccessRoads(TileCoordinate(x: 5, y: 3)), good: .food))
     #expect(pick.0 == far)
     #expect(pick.0 != near)
 }

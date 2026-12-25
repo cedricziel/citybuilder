@@ -25,8 +25,8 @@ private func granaryWorld() -> (world: World, granary: EntityID) {
 func granaryRefusesPlanks() {
     let (world, granary) = granaryWorld()
     let start = TileCoordinate(x: 0, y: 2)
-    #expect(world.findRoadConnectedBuffer(fromRoad: start, good: .planks) == nil)
-    let food = world.findRoadConnectedBuffer(fromRoad: start, good: .food)
+    #expect(world.findRoadConnectedBuffer(fromRoads: AccessRoads(start), good: .planks) == nil)
+    let food = world.findRoadConnectedBuffer(fromRoads: AccessRoads(start), good: .food)
     #expect(food?.0 == granary)
 }
 

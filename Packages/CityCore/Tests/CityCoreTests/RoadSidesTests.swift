@@ -26,23 +26,31 @@ func scenarioADeadStubDoesNotCutAProducerOff(stub: Bool) {
     #expect(world.held(.planks, in: sawmill) == 0)
 }
 
-@Test("scenario: the playtest's sawmill delivers over its joined road")
-func scenarioThePlaytestsSawmillDeliversOverItsJoinedRoad() {
-    // The tiles of the playtest's save, shifted by (-100, -155).
+/// The sawmill of the playtest's saves, shifted by (-100, -155): the dead
+/// road north of it and, as at tick 25200, the road from its east side with
+/// a hole at (112, 167) and (113, 167). `closed` fills the hole.
+private func playtestSawmill(closed: Bool) -> (world: World, sawmill: EntityID, center: EntityID) {
     var world = joinedWorld()
     let sawmill = SignatureFixture.inject(.sawmill, at: TileCoordinate(x: 6, y: 8), in: &world)
     world.stockpiles[sawmill]?.deposit(.wood, amount: 10)
     layRoads(column(5, 5 ... 7) + [TileCoordinate(x: 6, y: 7)], in: &world)
-    let joined = [
-        (8, 9), (9, 9), (9, 10), (10, 10), (10, 11), (11, 11), (11, 12), (12, 12), (13, 12), (13, 13), (13, 14),
-        (14, 14), (15, 14), (16, 14), (16, 15), (16, 16), (16, 17), (16, 18), (17, 18)
-    ]
-    layRoads(joined.map { TileCoordinate(x: $0.0, y: $0.1) }, in: &world)
+    let fromSawmill = [(8, 9), (8, 10), (9, 9), (9, 10), (9, 11), (10, 10), (10, 11), (11, 11), (11, 12)]
+    layRoads(fromSawmill.map { TileCoordinate(x: $0.0, y: $0.1) }, in: &world)
+    let toCenter = column(13, 13 ... 14) + column(14, 14 ... 16) + column(15, 14 ... 17) + column(16, 12 ... 18)
+        + column(17, 14 ... 16) + column(17, 18 ... 21) + row(18, 18 ... 20) + column(21, 18 ... 21)
+    layRoads(toCenter, in: &world)
+    if closed { layRoads(row(12, 12 ... 13), in: &world) }
     let center = SignatureFixture.inject(.townCenter, at: TileCoordinate(x: 18, y: 19), in: &world)
-    #expect(world.buildingIssues()[sawmill] == nil)
+    return (world, sawmill, center)
+}
+
+@Test("scenario: the playtest's sawmill delivers over its joined road", arguments: [false, true])
+func scenarioThePlaytestsSawmillDeliversOverItsJoinedRoad(closed: Bool) {
+    var (world, sawmill, center) = playtestSawmill(closed: closed)
+    #expect(world.buildingIssues()[sawmill] == (closed ? nil : .noRouteToStorage))
     world.run(3000)
-    #expect(world.held(.planks, in: center) == 10)
-    #expect(world.held(.planks, in: sawmill) == 0)
+    #expect(world.held(.planks, in: center) == (closed ? 10 : 0))
+    #expect(world.held(.planks, in: sawmill) == (closed ? 0 : 10))
 }
 
 /// A farm between two separate roads: north along y = 2, south along y = 5.

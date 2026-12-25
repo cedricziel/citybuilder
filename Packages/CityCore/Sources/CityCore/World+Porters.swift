@@ -206,7 +206,7 @@ extension World {
         let owner = buildings[porter.hub]?.owner ?? buildings[porter.house]?.owner ?? islandID(at: here).map(owner(ofIsland:))
         guard let owner,
               let (store, path) = findRoadConnectedBuffer(
-                  fromRoad: here, good: load.good,
+                  fromRoads: AccessRoads(here), good: load.good,
                   among: goodsBuffers(of: owner).filter { $0.state == .operational && $0.id != porter.hub }
               )
         else { return }

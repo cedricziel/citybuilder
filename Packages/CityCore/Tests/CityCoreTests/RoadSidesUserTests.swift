@@ -101,12 +101,12 @@ func stubbedPortGathers() {
     let port = put(.port, at: TileCoordinate(x: 3, y: 2), in: &world)
     let store = put(.warehouse, at: TileCoordinate(x: 14, y: 2), in: &world)
     world.stockpiles[store]?.deposit(.wood, amount: 20)
-    let route = RouteID(raw: 1)
+    let route = RouteID(raw: 500)
     world.routes[route] = Route(
-        id: route, waypoints: [.port(port)], manifest: [port: [.loadUpTo(.wood, 10)]], state: .active,
+        id: route, waypoints: [.port(id: port)], manifest: [port: [.loadUpTo(good: .wood, qty: 10)]], speed: Fixed(1), state: .active,
         isHomeRoute: true
     )
-    #expect(world.homeStores(of: port).map(\.id) == [port, store])
+    #expect(world.buildings[port].map { world.homeStores(of: $0).map(\.id) } == [port, store])
     var events: [WorldEvent] = []
     world.spawnHomeRouteCarriers(service: world.hubService(), events: &events)
     #expect(world.carriers.values.contains { $0.mission.destination == port })

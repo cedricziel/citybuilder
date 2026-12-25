@@ -40,14 +40,15 @@ extension World {
         let vehicle = CarrierConfig.vehicle(in: age(of: .player))
         let stores = goodsBuffers(of: .player).filter { $0.state == .operational && $0.kind != .port }
         for route in gathering {
-            guard case let .port(portID)? = route.waypoints.first, let port = buildings[portID], port.state == .operational,
-                  let road = anyAdjacentRoad(anchor: port.anchor, footprint: port.footprint)
+            guard case let .port(portID)? = route.waypoints.first, let port = buildings[portID], port.state == .operational
             else { continue }
+            let roads = accessRoads(of: port)
+            guard roads.first != nil else { continue }
             for case let .loadUpTo(good, amount) in route.manifest[portID] ?? [] {
                 let short = shortfall(of: good, at: portID, below: amount)
                 guard short > 0, inboundUnits(to: portID, good: good).ofGood == 0,
                       let (source, path) = nearestBuffer(
-                          holding: good, toRoad: road, among: stores.filter { spare(good, in: $0.id, reserves: reserves) > 0 }
+                          holding: good, toRoads: roads, among: stores.filter { spare(good, in: $0.id, reserves: reserves) > 0 }
                       )
                 else { continue }
                 let ready = min(short, spare(good, in: source, reserves: reserves))
