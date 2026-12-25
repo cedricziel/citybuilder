@@ -13,4 +13,4 @@
 
 ## 3. Follow-up
 
-- [ ] 3.1 `add-regular-delivery` takes the new import number, and its measurements are repeated
+- [x] 3.1 `add-regular-delivery` (#609) is measured again with these numbers. The delivery stays at 7, because at 10 it does as well as a ship
