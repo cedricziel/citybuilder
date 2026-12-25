@@ -144,8 +144,9 @@ final class AmbientLayerNode: SKNode {
 
 extension IsoWorldScene {
     /// Re-plans smoke when the tick, the visible tiles, the budget or
-    /// Reduce Motion change. Sprites sit still in the scene while the
-    /// camera pans, so a pan within the same tiles needs no work.
+    /// Reduce Motion change, and while a fire waits for its roof line. Sprites
+    /// sit still in the scene while the camera pans, so a pan within the same
+    /// tiles needs no work.
     func reconcileAmbient(with snapshot: WorldSnapshot) {
         if ambientLayer.parent == nil { addChild(ambientLayer) }
         let range = Culling.visibleTileRange(
@@ -155,11 +156,12 @@ extension IsoWorldScene {
             tick: snapshot.tickCount, xRange: range?.xRange, yRange: range?.yRange,
             budget: ChimneyPlanner.budget(zoom: snapshot.camera.zoom), reduceMotion: reduceMotion
         )
-        guard pass != lastAmbientPass else { return }
+        guard pass != lastAmbientPass || smokeAwaitsRoof else { return }
         if lastAmbientPass?.tick != pass.tick {
             smokeSources = ChimneyPlanner.sources(in: snapshot)
         }
         lastAmbientPass = pass
+        smokeAwaitsRoof = false
         guard let (xRange, yRange) = range else {
             ambientLayer.show([], reduceMotion: reduceMotion)
             return
@@ -169,8 +171,11 @@ extension IsoWorldScene {
             guard let node = buildingNodes[source.anchor] else { return nil }
             if source.isFire {
                 // From the flames on the roof, not a chimney.
-                let roof = node.size.height * StatusIcons.contentTop(of: node.texture)
-                return (source, CGPoint(x: node.position.x, y: node.position.y + roof))
+                guard let roofTop = roofLines.top(of: StatusIcons.restingTexture(of: node)) else {
+                    smokeAwaitsRoof = true
+                    return nil
+                }
+                return (source, CGPoint(x: node.position.x, y: node.position.y + node.size.height * roofTop))
             }
             let stem = (node.userData?[Self.textureNameKey] as? String).map(TextureFiltering.stem(of:))
                 ?? "building-\(source.kind.rawValue)"

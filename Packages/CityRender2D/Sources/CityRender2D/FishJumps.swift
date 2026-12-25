@@ -13,6 +13,9 @@ final class FishLayerNode: SKNode {
     static let gap: ClosedRange<Double> = 8 ... 15
     /// How far from land, in tiles, a fish may jump.
     static let reach = 4
+    /// The random tiles a jump tries before it is skipped. A visible range is thousands of tiles, too many
+    /// to test them all on a frame.
+    static let tries = 200
     private var rng = DeterministicRNG(seed: 0xF15B_0A75)
     private(set) var nextJumpAt: TimeInterval?
     private var still = false
@@ -21,20 +24,36 @@ final class FishLayerNode: SKNode {
         childNode(withName: Self.jumpName)
     }
 
-    /// Open water (water all round, so no shore tile) with land within
-    /// `reach` tiles, in reading order.
-    static func waters(in snapshot: WorldSnapshot, xRange: ClosedRange<Int>, yRange: ClosedRange<Int>) -> [TileCoordinate] {
+    /// Open water (water all round, so no shore tile) with land within `reach` tiles.
+    private static func isOpenWater(_ tile: TileCoordinate, in snapshot: WorldSnapshot) -> Bool {
         // Off the map counts as not water, so a tile at the edge is never open water.
         let isWater = { (x: Int, y: Int) in snapshot.terrain(at: TileCoordinate(x: x, y: y)) == .water }
-        return yRange.flatMap { row in xRange.map { TileCoordinate(x: $0, y: row) } }.filter { tile in
-            (-1 ... 1).allSatisfy { dy in (-1 ... 1).allSatisfy { dx in isWater(tile.x + dx, tile.y + dy) } }
-                && (-reach ... reach).contains { dy in
-                    (-reach ... reach).contains { dx in
-                        abs(dx) + abs(dy) <= reach
-                            && snapshot.terrain(at: TileCoordinate(x: tile.x + dx, y: tile.y + dy)).map { $0 != .water } ?? false
-                    }
+        return (-1 ... 1).allSatisfy { dy in (-1 ... 1).allSatisfy { dx in isWater(tile.x + dx, tile.y + dy) } }
+            && (-reach ... reach).contains { dy in
+                (-reach ... reach).contains { dx in
+                    abs(dx) + abs(dy) <= reach
+                        && snapshot.terrain(at: TileCoordinate(x: tile.x + dx, y: tile.y + dy)).map { $0 != .water } ?? false
                 }
+            }
+    }
+
+    /// Every tile of the range a fish may jump from, in reading order; for tests.
+    static func waters(in snapshot: WorldSnapshot, xRange: ClosedRange<Int>, yRange: ClosedRange<Int>) -> [TileCoordinate] {
+        yRange.flatMap { row in xRange.map { TileCoordinate(x: $0, y: row) } }.filter { isOpenWater($0, in: snapshot) }
+    }
+
+    /// A random tile of the range that `accepts`, or nil when `tries` of them did not.
+    static func pick(
+        xRange: ClosedRange<Int>, yRange: ClosedRange<Int>, rng: inout DeterministicRNG, accepts: (TileCoordinate) -> Bool
+    ) -> TileCoordinate? {
+        for _ in 0 ..< tries {
+            let tile = TileCoordinate(
+                x: xRange.lowerBound + Int(rng.next() % UInt64(xRange.count)),
+                y: yRange.lowerBound + Int(rng.next() % UInt64(yRange.count))
+            )
+            if accepts(tile) { return tile }
         }
+        return nil
     }
 
     func reconcile(snapshot: WorldSnapshot, viewSize: CGSize, reduceMotion: Bool, still: Bool, now: TimeInterval) {
@@ -60,9 +79,12 @@ final class FishLayerNode: SKNode {
             camera: snapshot.camera, viewSize: viewSize, mapWidth: snapshot.mapWidth, mapHeight: snapshot.mapHeight
         )
         else { return }
-        let waters = Self.waters(in: snapshot, xRange: range.xRange, yRange: range.yRange)
-        guard !waters.isEmpty else { return }
-        launch(at: IsoMath.screenPoint(forTile: waters[Int(rng.next() % UInt64(waters.count))]))
+        // Where water is scarce a jump is now and then skipped: the next one is already due.
+        guard let tile = Self.pick(
+            xRange: range.xRange, yRange: range.yRange, rng: &rng, accepts: { Self.isOpenWater($0, in: snapshot) }
+        )
+        else { return }
+        launch(at: IsoMath.screenPoint(forTile: tile))
     }
 
     private func uniform(_ range: ClosedRange<Double>) -> Double {
