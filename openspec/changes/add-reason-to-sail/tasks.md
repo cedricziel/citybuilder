@@ -153,7 +153,7 @@ New: `World+CitizensLuxury.swift`. Changed: `World+Population.swift`, `World+Lux
 
 ## 12. PR 12 — The words for it (CityUI, about 80 lines)
 
-Changed: `Localizable.xcstrings`, `SailingWords.swift`, `GuideCard.swift`, `InspectorView.swift`. No new view: the banner, the card and the house's card keep their approved looks.
+Changed: `Localizable.xcstrings`, `SailingWords.swift`, `GuideCard.swift`, `InspectorView.swift`, and one value in `WorldSnapshot.swift`. No new view: the banner, the card and the house's card keep their approved looks.
 
 - [ ] 12.1 Tests-first: the question, the thanks, "The steps name the missing research", and the house card's line, in both languages. Verify: they fail.
 - [ ] 12.2 Implement to green, with the words below for all four cultures. Verify: `make l10n-check` passes, and the longest German text fits the banner at 375 points.
@@ -166,8 +166,8 @@ Changed: `Localizable.xcstrings`, `SailingWords.swift`, `GuideCard.swift`, `Insp
 | Thanks, title | Beer, thanks to your ship | Bier, dank deinem Schiff |
 | Thanks, text | The first beer from Kelpwall's hops is here. This family now pays more tax. | Das erste Bier aus dem Hopfen von Kelpwall ist da. Diese Familie zahlt jetzt mehr Steuern. |
 | Steps 2 and 3, before the research | Research Cultivation first. | Erforsche zuerst Ackerbau. |
-| The house's card, without beer | Beer would bring $1 more tax a head | Bier brächte 1 $ mehr Steuern je Kopf |
-| The house's card, with it | Has beer: $1 more tax a head | Hat Bier: 1 $ mehr Steuern je Kopf |
+| The house's card, without beer | Beer would bring $2 more tax | Bier brächte $2 mehr Steuern |
+| The house's card, with it | Has beer: $2 more tax | Hat Bier: $2 mehr Steuern |
 
 "Citizens" and the good are the names of the player's culture.
 

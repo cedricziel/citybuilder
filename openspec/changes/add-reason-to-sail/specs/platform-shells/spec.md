@@ -268,6 +268,13 @@ After "Show me" a "Set sail" card SHALL take the place of the First steps guide,
 - **WHEN** the player closes the card and taps "Show me Kelpwall" in the list
 - **THEN** the card is shown with the steps already met
 
+### Requirement: The house card says what the luxury brings
+In an island game, the card of a player's house of citizens SHALL say, below the line for its next tier, that its luxury would bring $2 more tax, or that it has the luxury and pays that much more.
+
+#### Scenario: The house card says what a beer brings
+- **WHEN** a house of citizens without beer is selected, and gets a beer
+- **THEN** its card reads "Beer would bring $2 more tax", and then "Has beer: $2 more tax"
+
 ### Requirement: The first luxury after sailing
 In an island game, the first time a house on the home island gets a unit of its culture's luxury to keep, or moves up to merchants, after a ship has brought that luxury or its raw good home, a banner SHALL say so: the good is there thanks to that ship, the island it came from, by name, and that the family now pays more tax. A landing SHALL count only when the ship's route loads that good on an island other than home, and that island SHALL be the one named; other cargo counts for nothing, and the next trip that does load it gets the credit. It SHALL show once per game.
 

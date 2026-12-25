@@ -225,7 +225,49 @@ Making Islands the default is a two-line PR after everything else. It waits for 
 
 ### D11. The first citizens ask, and keep a beer
 
-@@D11@@
+In the first playtest a newcomer had citizens from minute 5 and 12 to 18 of them for most of the hour, and no house ever asked for beer. A house asked only when the luxury was the one thing it lacked for merchants, so bread, tools and cloth had to be in store first. The town never had any of them.
+
+**Decision.** Three rules, for the player's houses in an island game:
+
+1. **Ask.** The first house of citizens asks for the luxury, whatever else it lacks. The question comes once per game, as before.
+2. **Keep.** A house of citizens takes one unit from its hub and keeps it. It does not use it up. The hub gives citizens nothing while it serves a merchants' house, or a house of citizens that lacks nothing else to move up. So beer goes to merchants first, as today.
+3. **Pay.** While it keeps the unit, the house pays $2 more tax per collection: a full house pays $14, not $12. The unit counts as the luxury the house needs to become merchants, so nothing is lost by drinking early.
+
+**What the player sees.** The question, the wish and the sailing steps start with the first citizens. The first unit that reaches a house brings the thanks at once, with what it is worth. The house's card says "Beer would bring $2 more tax", then "Has beer: $2 more tax". The step for a missing Cultivation reads "Research Cultivation first."
+
+**What else follows the wish.** The market's heading, the delivery, the port's callout and "Bring hops home" already read the wish, so they start with it and need no rule of their own. The merchants' use of beer does not change.
+
+**What it costs.** No beer is used beyond today's: the unit a house keeps is the one it would have needed to move up. A $32 import pays for itself after 16 collections, 80 seconds or about one and a third seasons.
+
+**Not chosen**
+
+| Idea | Why not |
+|---|---|
+| Citizens drink regularly, like merchants | They would take the merchants' beer, and hops for them would become a duty |
+| More residents in a house with beer | They eat, so a town short of food would get worse for being thanked |
+| A one-off gift of money or a festival | Rewards the first unit only; the second house has no reason to want one |
+| Keep the unit, with no effect until the house moves up | This is today's gap: the first load leads to nothing |
+| $1 more for each resident ($12 to $18) | Measured, see below: the town gets rich far too early |
+| Every house of citizens takes a unit as soon as merchants have one each | Measured together with the row above: 2 of 10 towns never had 40 merchants |
+
+**Expected effect on the economy.** The scripted player played ten Normal towns, 15 years each, buying its beer. "First version" has the last two rows of the table above in it.
+
+| Mean of seeds 0 to 9 | Today, measured | First version, measured | This decision, estimated |
+|---|---|---|---|
+| The house asks, minute | 15.2 to 17.6 | 1.0 | 1.0 |
+| Money at minute 10 | $632 | $2,059 | about $1,100 |
+| Money at minute 15 | $5,158 | $12,275 | about $7,500 |
+| First merchant, minute | 16.8 | 16.1 | 16 to 17 |
+| 40 merchants by minute 40 | 10 of 10 | 8 of 10 | 10 of 10 |
+| Bankruptcies | 0 | 0 | 0 |
+
+The estimate takes a third of the measured extra income, because a full house pays $2 more and not $6. From about minute 15 the hubs serve merchants, and beer goes where it goes today. For a newcomer with two or three houses of citizens it is $4 to $6 more per collection.
+
+**Gate before the core PR merges.** The same seeds on the final rule, buying and sailing, on Normal, Hard and Easy: 40 merchants by minute 40 on Normal, a Hard median near year 7.6, and no bankruptcies. If money at minute 15 is above $8,000 or a gate fails, the bonus goes down to $1 a house before anything else changes.
+
+**Open: Cultivation.** Beer from hops needs Cultivation, 900 knowledge, which the script finishes at minute 13 to 16. The question now comes long before that, so the import is the only early answer and the first load has to wait. If the next playtests show that this wait loses people, let new island games start with Cultivation known, as they do with Seafaring. It is not part of this change, because it was not measured.
+
+Island games already started ask at their next tick if they have citizens and never asked. Other games stay as they are. The save gets no new field.
 
 ### D12. A neighbour orders only what a ship can bring
 
@@ -233,7 +275,7 @@ A neighbour's order can only be delivered by ship, at its port. The game never c
 
 **Decision.** A neighbour asks only when the player has a working port and a ship, and it has a working port of its own. Its offer then says "By ship to <town>." on the card and "By ship." in the banner, before the player accepts.
 
-**Why not offer it with the next step?** An offer lasts one season, a minute at 1×, and the order two to four seasons. A player without a port cannot make that, so every such offer is a trap or a miss. The tester did build a port because of these orders, but with D11 the pull to sail comes from their own people, and earlier. The orders then come as a second reason to sail, once a player can fill them.
+**Why not offer it with the next step?** An offer lasts one season, a minute at 1×, and the order about three. A player without a port cannot make that, so every such offer is a trap or a miss. The tester did build a port because of these orders, but with D11 the pull to sail comes from their own people, and earlier. The orders then come as a second reason to sail, once a player can fill them.
 
 The crown's orders go by road and stay as they are. The rule holds in every game with rivals, old saves too. An order that is already on the board stays there.
 

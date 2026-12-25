@@ -37,11 +37,11 @@ Rivals' houses, and every game that is not an island game, SHALL stay as they ar
 - **THEN** the houses take none and pay their usual tax
 
 ### Requirement: A kept luxury pays and counts
-While a house of citizens keeps a unit of the luxury, it SHALL pay $1 more tax for each resident, and the unit SHALL count as the luxury it needs to move up.
+While an inhabited house of citizens keeps a unit of the luxury, it SHALL pay $2 more tax per collection, and the unit SHALL count as the luxury it needs to move up.
 
 #### Scenario: A house that keeps a beer pays more
 - **WHEN** a full house of 6 citizens gets its beer
-- **THEN** its tax rises from $12 to $18 per collection
+- **THEN** its tax rises from $12 to $14 per collection
 
 #### Scenario: The beer it keeps takes the house up
 - **WHEN** a house that keeps a beer finds bread, tools and cloth in its hub, and the hub holds no beer
