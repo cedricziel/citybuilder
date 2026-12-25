@@ -27,7 +27,7 @@ The HUD SHALL show a "Ships & islands" button when the player owns a port, a shi
 
 ### Requirement: New Game offers rival towns
 
-The New Game dialog SHALL name the layouts "Islands" and "One island" under the title "World", with one line under the picker that says what the chosen one starts with. In Sandbox mode it SHALL open on "Islands", and starting with it SHALL create an island game (`world-terrain`). The seed, difficulty, culture and age SHALL keep their defaults. In Sandbox mode with the Archipelago layout, the dialog SHALL show a "Rival towns" toggle, on by default, and the committed world SHALL have rivals only when it is on. Selecting the Island Rivalry scenario SHALL set the layout to Archipelago and disable the layout picker.
+The New Game dialog SHALL name the layouts "Islands" and "One island" under the title "World". In Sandbox mode, one line under the picker SHALL say what the chosen one starts with; a scenario brings its own world and SHALL show no line. In Sandbox mode it SHALL open on "Islands", and starting with it SHALL create an island game (`world-terrain`). The seed, difficulty, culture and age SHALL keep their defaults. In Sandbox mode with the Archipelago layout, the dialog SHALL show a "Rival towns" toggle, on by default, and the committed world SHALL have rivals only when it is on. Selecting the Island Rivalry scenario SHALL set the layout to Archipelago and disable the layout picker.
 
 #### Scenario: Toggle reaches the world
 
@@ -43,6 +43,11 @@ The New Game dialog SHALL name the layouts "Islands" and "One island" under the 
 
 - **WHEN** the player opens New Game and starts without a change
 - **THEN** the committed world is an island game on Normal with two rivals
+
+#### Scenario: A scenario has no line
+
+- **WHEN** the player picks Scenario mode
+- **THEN** no line is shown under the "World" picker
 
 #### Scenario: One island is one tap away
 

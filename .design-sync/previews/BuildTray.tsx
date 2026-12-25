@@ -31,6 +31,19 @@ export const Locked = () => (
   </OnPhone>
 );
 
+// An island game at home: the hop garden names the island it grows on.
+export const GrowsElsewhere = () => (
+  <OnPhone>
+    <BuildTray
+      tileWidth={trayTileWidth(402)}
+      tiles={[
+        ...newTownTrayTiles.filter((tile) => tile.category === "Gather" && !tile.needs),
+        { category: "Gather", label: "Hop Garden", art: "hop-garden", cost: 60, makes: "hops", growsOn: "Kelpwall" },
+      ]}
+    />
+  </OnPhone>
+);
+
 export const Landscape = () => (
   <WorldBackdrop width={460} height={340} zoom={1.5}>
     <div style={{ position: "absolute", left: 16, top: 16, bottom: 16, display: "flex" }}>

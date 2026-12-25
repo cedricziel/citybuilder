@@ -106,7 +106,7 @@ struct BuildTrayView: View {
     }
 
     private func caption(_ tile: BuildTrayTile) -> some View {
-        let isPrice = !tile.isLocked
+        let isPrice = tile.showsPrice
         let fill = tile.isUnaffordable ? Parchment.alert : Parchment.ink
         let ink = tile.isUnaffordable ? Parchment.onAlert : Parchment.paper
         return Text(tile.caption)

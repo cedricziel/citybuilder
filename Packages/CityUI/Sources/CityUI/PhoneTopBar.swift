@@ -58,12 +58,12 @@ enum TopRowStat {
     }
 
     @MainActor
-    static func spokenLabel(for hud: HUDViewModel) -> String {
+    static func spokenLabel(for hud: HUDViewModel, namesIsland: Bool = true) -> String {
         var parts = [
             "\(GameText.string("hud.money")) \(hud.formattedMoney)",
             hud.formattedPopulation
         ]
-        if let name = hud.currentIslandName { parts.append("\(GameText.string("hud.island")) \(name)") }
+        if namesIsland, let name = hud.currentIslandName { parts.append("\(GameText.string("hud.island")) \(name)") }
         if !hud.dateText.isEmpty { parts.append(GameText.string("a11y.date", hud.dateText)) }
         return parts.joined(separator: ", ")
     }
@@ -81,8 +81,49 @@ extension StatusPillView {
         .frame(minWidth: width, maxWidth: width ?? .infinity)
         .frame(height: layout.controlHeight)
         .background(.thinMaterial, in: Capsule())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(TopRowStat.spokenLabel(for: hud))
+        .modifier(SpokenTopRow(label: opensList ? nil : TopRowStat.spokenLabel(for: hud)))
+    }
+
+    /// Only in portrait: in landscape the list has a button of its own.
+    private var opensList: Bool {
+        layout.foldsMenus && session.islandNameOpensList
+    }
+
+    private func openList() {
+        session.isRoutesPresented = true
+    }
+
+    /// The whole height of the row is the button's.
+    private func listButton(valueSize: CGFloat) -> some View {
+        Button(action: openList) {
+            HStack(spacing: 4) {
+                stat(GameText.string("hud.island"), Text(hud.currentIslandName ?? ""), valueSize: valueSize)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .frame(height: layout.controlHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(GameText.string("ships.title"))
+        .accessibilityValue(hud.currentIslandName ?? "")
+    }
+
+    /// Where the name is a button, the money's element reads the other figures, so
+    /// that the button's element stays on the name.
+    @ViewBuilder
+    private func spokenStat(_ item: TopRowStat, valueSize: CGFloat) -> some View {
+        let stat = phoneStat(item, valueSize: valueSize)
+        if !opensList || item == .island {
+            stat
+        } else if item == .money {
+            stat
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(TopRowStat.spokenLabel(for: hud, namesIsland: false))
+        } else {
+            stat.accessibilityHidden(true)
+        }
     }
 
     /// The captions share a baseline, whatever a shrunk name's height.
@@ -91,7 +132,7 @@ extension StatusPillView {
         return HStack(alignment: .firstTextBaseline, spacing: 0) {
             ForEach(stats, id: \.self) { item in
                 if item != stats.first { Spacer(minLength: 8) }
-                phoneStat(item, valueSize: valueSize).layoutPriority(item == .island ? 1 : 2)
+                spokenStat(item, valueSize: valueSize).layoutPriority(item == .island ? 1 : 2)
             }
         }
         .padding(.horizontal, padding)
@@ -105,9 +146,26 @@ extension StatusPillView {
         case .population:
             stat(GameText.string("hud.population"), Text(verbatim: "\(hud.population)").monospaced(), valueSize: valueSize)
         case .island:
-            stat(GameText.string("hud.island"), Text(hud.currentIslandName ?? ""), valueSize: valueSize)
+            if opensList {
+                listButton(valueSize: valueSize)
+            } else {
+                stat(GameText.string("hud.island"), Text(hud.currentIslandName ?? ""), valueSize: valueSize)
+            }
         case .date:
             stat(GameText.string("hud.date"), Text(hud.dateText), valueSize: valueSize)
+        }
+    }
+}
+
+/// One label for the whole row. Without one, the row's own elements are read.
+private struct SpokenTopRow: ViewModifier {
+    let label: String?
+
+    func body(content: Content) -> some View {
+        if let label {
+            content.accessibilityRepresentation { Text(label) }
+        } else {
+            content
         }
     }
 }

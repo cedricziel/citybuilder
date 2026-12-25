@@ -502,11 +502,15 @@ Tapping Road or Demolish on the thumb bar SHALL arm that tool, highlight the but
 - **THEN** the road tool is armed after the first tap and no tool is armed after the second
 
 ### Requirement: Top row on iPhone
-On iPhone the status pill SHALL be a row 44 points tall that shows money, population, the island's name and the date, and has no controls. When the row is too narrow, the island's name SHALL shorten first and money SHALL never shorten. From the `accessibility1` text size the date SHALL hide from the row but stay in its VoiceOver label.
+On iPhone the status pill SHALL be a row 44 points tall that shows money, population, the island's name and the date. It has no controls but one: in portrait, while "Ships & islands" is offered, the island's name is a button the height of the row that opens that list. When the row is too narrow, the island's name SHALL shorten first and money SHALL never shorten. From the `accessibility1` text size the date SHALL hide from the row but stay in its VoiceOver label.
 
 #### Scenario: The top row holds no controls
-- **WHEN** the top row is laid out on a phone
+- **WHEN** the top row is laid out on a phone whose player has nothing to list in "Ships & islands"
 - **THEN** it shows money, population, island and date, and nothing in it is a button
+
+#### Scenario: The island's name opens the list
+- **WHEN** a phone in portrait offers "Ships & islands" and the top row names an island
+- **THEN** the name is a button that opens the list, and More has no entry for it
 
 #### Scenario: Money keeps its digits
 - **WHEN** the treasury holds $999,085 on a phone 375 points wide

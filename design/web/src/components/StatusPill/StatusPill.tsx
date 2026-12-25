@@ -32,6 +32,11 @@ export interface StatusPillProps {
    * never shrink. Default false.
    */
   tight?: boolean;
+  /**
+   * A phone in portrait with something to list: the island's name is a button,
+   * with a chevron, that opens "Ships & islands".
+   */
+  onOpenIslands?: () => void;
   onTogglePause?: () => void;
   onSpeed?: (speed: GameSpeed) => void;
   onToggleStocks?: () => void;
@@ -42,7 +47,7 @@ const symbols = { dawn: "sunrise.fill", day: "sun.max.fill", dusk: "sunset.fill"
 /**
  * Date, money, population, island and game speed in one thin-material capsule at the
  * top of the game screen; the island opens the stocks tray. On a phone it is a row of
- * figures without controls.
+ * figures, where the island's name can open "Ships & islands".
  */
 export function StatusPill({
   date,
@@ -55,6 +60,7 @@ export function StatusPill({
   speed = 1,
   device = "pad",
   tight = false,
+  onOpenIslands,
   onTogglePause,
   onSpeed,
   onToggleStocks,
@@ -64,7 +70,16 @@ export function StatusPill({
       <div className="cb-status-pill cb-status-pill--phone">
         <Stat label="Money" value={money} mono />
         <Stat label="Pop." value={population} mono />
-        {island ? (
+        {island && onOpenIslands ? (
+          <button type="button" className="cb-status-pill__islands" aria-label={`Ships & islands, ${island}`} onClick={onOpenIslands}>
+            <span className="cb-status-pill__island-name">
+              <Stat label="Island" value={island} />
+            </span>
+            <span className="cb-status-pill__chevron">
+              <Icon name="chevron.down" size={11} />
+            </span>
+          </button>
+        ) : island ? (
           <span className="cb-status-pill__island-name">
             <Stat label="Island" value={island} />
           </span>

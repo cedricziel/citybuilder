@@ -41,3 +41,9 @@ export const Phone = () => (
     <StatusPill device="phone" date="Spring 1203" money="$1,250" population="84" island="Greenhold" />
   </OnMap>
 );
+
+export const PhoneOpensIslands = () => (
+  <OnMap>
+    <StatusPill device="phone" date="Spring 1206" money="$2,265" population="64" island="Ashford" onOpenIslands={() => {}} />
+  </OnMap>
+);

@@ -186,13 +186,18 @@ public struct NewGameDialogView: View {
     private var layoutSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(l10n: "newGame.worldLayout").font(.headline)
-            Picker(GameText.string("newGame.layout"), selection: $viewModel.layout) {
-                Text(l10n: "newGame.singleIsland").tag(WorldLayout.singleIsland)
+            Picker(GameText.string("newGame.worldLayout"), selection: $viewModel.layout) {
                 Text(l10n: "newGame.archipelago").tag(WorldLayout.archipelago)
+                Text(l10n: "newGame.singleIsland").tag(WorldLayout.singleIsland)
             }
             .pickerStyle(.segmented)
             .disabled(viewModel.isLayoutLocked)
             .accessibilityIdentifier("newGame.layout")
+            if let line = viewModel.layoutLine {
+                Text(line)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
             if viewModel.showsRivalToggle {
                 Toggle(GameText.string("newGame.rivalTowns"), isOn: $viewModel.rivalTowns)
                     .accessibilityIdentifier("newGame.rivalTowns")
