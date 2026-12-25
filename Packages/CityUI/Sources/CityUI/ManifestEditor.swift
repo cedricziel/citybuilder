@@ -42,7 +42,7 @@ public extension ManifestEditorModel {
     }
 
     private func line(_ verb: ManifestVerb, good: Good, quantity: Int) -> String {
-        let text = "\(label(for: verb)) \(quantity) \(good.displayName)"
+        let text = "\(label(for: verb)) \(quantity) \(good.name(counting: quantity))"
         guard rival != nil else { return text }
         return "\(text) — \(Self.price(of: good, verb))"
     }

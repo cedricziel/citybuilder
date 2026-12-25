@@ -10,6 +10,7 @@ public struct OrdersBoardModel: Equatable {
         public let issuerColourHex: String
         public let title: String
         public let good: Good
+        /// Follows `quantity`.
         public let goodName: String
         public let quantity: Int
         /// "by Autumn 1203".
@@ -112,7 +113,7 @@ public struct OrdersBoardModel: Equatable {
             issuerColourHex: colourHex(of: order.issuer, in: world),
             title: order.template.title,
             good: order.good,
-            goodName: order.good.displayName,
+            goodName: order.good.name(counting: order.quantity),
             quantity: order.quantity,
             deadline: deadlineText(order, in: world),
             reward: isFestival ? GameText.string("orders.festivalReward") : HUDViewModel.formatMoney(order.reward, locale: locale),
