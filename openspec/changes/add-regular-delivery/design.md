@@ -1,39 +1,46 @@
 ## Context
 
-The import sells 3 units a season before the Renaissance, 7 in it and 24 from the Industrial age on. The limits are that high so that a player without a ship is never stuck: steam power asks for 40 merchants at one moment, and electricity for 60.
+The import sells 3 units a season before the Renaissance, 10 in it and 24 from the Industrial age on. The limits are that high so that a player without a ship is never stuck: steam power asks for 40 merchants at one moment, and electricity for 60.
+
+All numbers below are measured with the toolsmith, the bread and the import of `steady-the-merchants` (#626).
 
 ## Decisions
 
 ### D1. The delivery is smaller than the import
 
-What each way brings when beer is the only limit (food, planks, bread, tools and cloth always in store; seeds 0 to 4, Normal, average merchants from year 6 to 8):
+It brings 3 units a season before the Renaissance and 7 from then on. It does not follow the import up to 10, because at 10 a player without a ship does as well as one who sails.
 
-| How the town gets its beer | No ship | With a ship and two gardens |
+Average merchants from year 6 to 8, Normal, one scripted player each. "Normal games" are seeds 0 to 9 over eight years. In "only beer is short", food, planks, bread, tools and cloth are always in store, seeds 0 to 4:
+
+| How the town gets its beer | Normal games | Only beer is short |
 |---|---|---|
-| Nothing bought | not measured | 58 |
-| Delivery of 7 | **35** | **93** |
-| Delivery of 12 | 54 | not measured |
-| By hand, everything the market has, every other season | 56 | not measured |
-| Everything the market has, every season | 98 | 145 |
+| **Delivery of 7, no ship** | **26.8** | **35.0** |
+| Delivery of 8, no ship | 28.9 | 40.0 |
+| Delivery of 10, no ship | 32.3 | 45.8 |
+| Delivery of 12, no ship | not measured | 54.5 |
+| **Ship, nothing bought** | **30.7** | **57.9** |
+| Ship and a delivery of 7 | 36.1 | 92.5 |
+| Ship and a delivery of 10 | 36.8 | 104.0 |
+| By hand, everything the market has, every other season, no ship | 27.3 | not measured |
+| By hand, everything the market has, every season, no ship | 39.2 | 98.9 |
 
-- A delivery of 24 would bring 98 merchants without a ship, more than a ship alone brings (58). Buying would be the better way.
-- A delivery of 12 is level with a ship alone. The player would have no reason to sail.
-- A delivery of 7 stays clearly below a ship (35 against 58). Together they bring 93, so the delivery does not replace the ship, and a sailor is glad of it too.
+- **7 stays below a ship in both.** In normal games the ship is ahead by 15% on average and on 7 of 10 seeds. When only beer is short, it is ahead by 65%.
+- **8 is almost level** with a ship in normal games (6% behind), and **10 passes it**. The player would have no reason to sail.
+- A ship and the delivery together bring more than either alone, so a sailor is glad of it too.
 
-**In normal games the difference does not show yet.** There tools and bread hold most towns back before beer does (#598). Normal, seeds 0 to 9, eight years, one scripted player each:
+A player who buys everything by hand every season still has more merchants than one who only sails. That is the import's job and was so before. The delivery must not do that work for them.
 
-| How the town gets its beer | Merchants, years 6 to 8 | Reaches 40 | Reaches 60 | Beer bought in eight years |
-|---|---|---|---|---|
-| Delivery of 7, no ship | 21.5 | 9 of 10 | 2 of 10 | 92 |
-| By hand, every other season, no ship | 22.0 | 9 of 10 | 6 of 10 | 114 |
-| By hand, every season, no ship | 24.3 | 10 of 10 | 9 of 10 | 311 |
-| Ship, nothing bought | 21.8 | 10 of 10 | 5 of 10 | 0 |
+How many of the ten normal games reach what research asks for within eight years:
 
-The averages are level: a delivery alone feeds today's town as well as a ship alone does. What a ship does change here is the way to 60 merchants, which electricity asks for. So the promise "sailing is the better way" holds for a town that has its tools and bread, and players will feel it once #598 is solved. The delivery is not what hides it: buying by hand is level with a ship too.
+| How the town gets its beer | 40 merchants, steam power | 60 merchants, electricity |
+|---|---|---|
+| Delivery of 7, no ship | 7 | 2 |
+| Delivery of 10, no ship | 10 | 7 |
+| Ship, nothing bought | 9 | 5 |
+| Ship and a delivery of 7 | 10 | 9 |
+| By hand, every season, no ship | 10 | 9 |
 
-7 is also the whole import of the Renaissance, and 3 the whole import before it. So the delivery ends the tapping completely up to the Industrial age. After that a player who wants more buys by hand or sails.
-
-**What a player without a ship should expect:** a small quarter of about 20 merchants that runs by itself, and up to 35 when tools and bread never run short. Steam power (40 merchants at one moment) came within reach in 9 of 10 normal games on the delivery alone. The tenth (seed 5) stopped at 37 and needs some beer bought by hand. Electricity (60) came in only 2 of 10, so there the player buys by hand for a while, or sails. The town falls back to the small quarter afterwards. A large quarter that stays needs a ship.
+**What a player without a ship should expect:** a quarter of about 25 merchants that runs by itself, and up to 35 when nothing else runs short. For steam power, some players buy the other 3 of the Renaissance by hand for a while. For electricity most do, with 17 a season left to buy, or they sail.
 
 ### D2. When it buys
 
@@ -75,9 +82,5 @@ Option A of the [canvas](https://claude.ai/artifact/Qcx3pKf1ugcuaj1adRJUfp): a s
 ## Risks / Trade-offs
 
 - **[A player thinks the delivery is all the market sells]** → The row still shows what is left to buy this season, next to the buttons.
-- **[The delivery is too small to notice]** 35 merchants are four to five houses, and 40 open steam power. → The number stands on each age in `packs/ages.yaml`; 9 or 10 can be tried without code. 12 is the upper bound (D1).
-- **[Tools and bread hide all of this]** In normal games they hold a town back before beer does ([#598](https://github.com/cedricziel/citybuilder/issues/598)). When that is solved, the table in D1 is what players feel, so the gate below uses such a town.
-
-## Open Questions
-
-- Whether the amount of 7 should be tried at 9 or 10 in the same sweep before it ships.
+- **[The delivery is too small to notice]** 7 beer a season keep three to four houses, and 40 merchants open steam power. → The amount stands on each age in `packs/ages.yaml` and can change without code, but 8 is already almost level with a ship (D1).
+- **[A change to the balance closes the gap]** In normal games the ship is only 15% ahead, and one seed can go either way. → The gate uses towns where only beer is short, because there the gap is clear. The table of normal games is measured again when the delivery is built.

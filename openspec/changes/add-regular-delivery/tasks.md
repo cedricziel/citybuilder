@@ -1,6 +1,6 @@
 # Tasks
 
-The rules and option A of the canvas are approved. Building starts after #598 is fixed.
+The rules and option A of the canvas are approved. Building starts after #626 is merged.
 
 ## 1. PR 1: The delivery in the core (about 150 lines)
 
@@ -17,4 +17,4 @@ The rules and option A of the canvas are approved. Building starts after #598 is
 ## 3. PR 3: The gate (tests only)
 
 - [ ] 3.1 The scripted player can use the delivery alone, and a ship alone.
-- [ ] 3.2 "A ship brings more than the delivery" in the weekly island sweep. Try 7, 9 and 10, and put the table in the PR.
+- [ ] 3.2 "A ship brings more than the delivery" in the weekly island sweep. Measure the normal games of design D1 again and put the table in the PR.
