@@ -97,36 +97,70 @@ struct OrderCardView: View {
                         .accessibilityHidden(!card.showsFavour)
                 }
             }
-            if card.isAccepted {
-                ProgressView(value: card.progress).tint(.green).opacity(isClosed ? 0 : 1)
-            }
+            // An offer keeps the bar's space, so accepting it moves no card below.
+            ProgressView(value: card.progress).tint(.green)
+                .opacity(card.isAccepted && !isClosed ? 1 : 0)
+                .accessibilityHidden(!card.isAccepted || isClosed)
         }
     }
 
     private var buttons: some View {
-        HStack(spacing: 8) {
+        OrderButtonRow {
             if card.isAccepted {
                 if !card.byShip {
-                    Button(GameText.string("orders.send")) { session.sendOrder(card.id) }
+                    Button { session.sendOrder(card.id) } label: { label("orders.send", height: Self.borderedLabelHeight) }
                         .buttonStyle(.borderedProminent)
                         .disabled(!card.canSend)
                 } else {
                     Label(GameText.string("orders.unloadAtPort"), systemImage: "ferry.fill")
                         .font(.caption).foregroundStyle(.secondary)
                 }
-                if card.canAbandon {
-                    Button(GameText.string("orders.abandon"), role: .destructive) { session.abandonOrder(card.id) }
-                        .buttonStyle(.borderless)
+                // Its space stays once something is delivered, so the card keeps its height.
+                Button(role: .destructive) { session.abandonOrder(card.id) } label: {
+                    label("orders.abandon", height: Self.plainLabelHeight)
                 }
+                .buttonStyle(.borderless)
+                .opacity(card.canAbandon ? 1 : 0)
+                .disabled(!card.canAbandon)
+                .accessibilityHidden(!card.canAbandon)
             } else {
-                Button(GameText.string("orders.accept")) { session.acceptOrder(card.id) }
+                Button { session.acceptOrder(card.id) } label: { label("orders.accept", height: Self.borderedLabelHeight) }
                     .buttonStyle(.borderedProminent)
                     .disabled(!card.canAccept)
-                Button(GameText.string("orders.decline")) { session.declineOrder(card.id) }
+                Button { session.declineOrder(card.id) } label: { label("orders.decline", height: Self.borderedLabelHeight) }
                     .buttonStyle(.bordered)
             }
         }
-        .controlSize(isTV ? .large : .small)
+        .controlSize(isTV ? .large : Self.controlSize)
+    }
+
+    private func label(_ key: String, height: CGFloat?) -> some View {
+        Text(GameText.string(key)).frame(minHeight: height)
+    }
+
+    /// Touch screens need 44 points: a bordered button adds 7 above and below its label.
+    #if os(iOS)
+        private static let borderedLabelHeight: CGFloat? = 30
+        private static let plainLabelHeight: CGFloat? = 44
+        private static let controlSize = ControlSize.regular
+    #else
+        private static let borderedLabelHeight: CGFloat? = nil
+        private static let plainLabelHeight: CGFloat? = nil
+        private static let controlSize = ControlSize.small
+    #endif
+}
+
+/// A card's buttons, each at its own width: side by side where they fit, stacked where they
+/// don't, as at the largest text sizes.
+struct OrderButtonRow<Buttons: View>: View {
+    @ViewBuilder let buttons: Buttons
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { buttons }.fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 6) { buttons }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
