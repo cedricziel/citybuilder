@@ -44,6 +44,7 @@ export * from "./components/CostBreakdown/CostBreakdown";
 export * from "./components/HintCapsule/HintCapsule";
 export * from "./components/RejectionBanner/RejectionBanner";
 export * from "./components/RouteBanner/RouteBanner";
+export * from "./components/RoutePlanner/RoutePlanner";
 export * from "./components/SailingNote/SailingNote";
 export * from "./components/SailingSteps/SailingSteps";
 export * from "./components/IslandList/IslandList";
