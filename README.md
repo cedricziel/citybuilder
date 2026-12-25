@@ -485,17 +485,19 @@ The `testflight` job then builds that tag on an `xcode-27` runner with the Xcode
 
 To re-upload an existing tag, run the release-please workflow manually and set the `tag` input (e.g. `v0.2.0`).
 
+A release never uploads Apple TV. To upload it, run the workflow manually with a `tag` and `platform` set to `tvos`. The tag must contain the Apple TV lane. Deploy the CloudKit schema to production first: tvOS may delete local saves, so iCloud holds the only lasting copy.
+
 The workflow needs these repository secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_CONTENT`, `MATCH_PASSWORD`, `MATCH_KEYCHAIN_PASSWORD`, `MATCH_DEPLOY_KEY` (read-only deploy key on `cedricziel/certificates`), and `RELEASE_PLEASE_TOKEN` (a PAT, so the release PR triggers CI).
 
 To run the lanes locally, use the Ruby version in `.ruby-version`, run `bundle install`, and copy `fastlane/.env.default` to `fastlane/.env` with the App Store Connect API key and match password filled in.
 
 ```sh
-bundle exec fastlane ios build          # signed build, no upload (same for mac)
-bundle exec fastlane ios release        # build + upload to TestFlight (same for mac)
+bundle exec fastlane ios build          # signed build, no upload (same for mac and appletvos)
+bundle exec fastlane ios release        # build + upload to TestFlight (same for mac and appletvos)
 bundle exec fastlane bootstrap_signing  # create/refresh match certs and profiles for iOS, tvOS, macOS
 ```
 
-`bootstrap_signing` writes to the certificates repo; pass `force:true` to regenerate. tvOS has a match profile and an App Store Connect platform, but no app target yet.
+`bootstrap_signing` writes to the certificates repo; pass `force:true` to regenerate.
 
 ## License
 
