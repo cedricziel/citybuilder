@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.2.20](https://github.com/cedricziel/citybuilder/compare/v0.2.19...v0.2.20) (2026-12-25)
+
+
+### Features
+
+* **cityui:** hold select to undo on Apple TV ([0713b57](https://github.com/cedricziel/citybuilder/commit/0713b57ee91c64ab96422469aa77a4b4fe0f1336))
+* **cityui:** read the rows of Ships & islands ([7c0a328](https://github.com/cedricziel/citybuilder/commit/7c0a328b48d82ef4ed7e291068c6fc91d9659fb6))
+* **core:** bring the luxury with a regular delivery each season ([faf4a0b](https://github.com/cedricziel/citybuilder/commit/faf4a0b4bdc387297916e25bc3795bd056b65010))
+* **core:** bring the luxury with a regular delivery each season ([7361593](https://github.com/cedricziel/citybuilder/commit/73615932b2606fa0d627b297b56b52dfd9d5f964))
+* **gamedata:** give each age its regular delivery of the luxury ([cad32a8](https://github.com/cedricziel/citybuilder/commit/cad32a8d4286909d62cd5231096617872b89eb06))
+* **sync:** keep towns safe between Apple TVs ([5a989a9](https://github.com/cedricziel/citybuilder/commit/5a989a97f47692682af7ef9ce443523d80cb2455))
+
+
+### Bug Fixes
+
+* **balance:** make two tools a cycle at the toolsmith ([0f02678](https://github.com/cedricziel/citybuilder/commit/0f02678954f10c073b2bf78ccca6a1a6846e0957))
+* **balance:** let a merchant house eat one bread instead of two ([a0b40c8](https://github.com/cedricziel/citybuilder/commit/a0b40c84daeca4907c494daed0afbfba0782e23e))
+* **balance:** import 10 of the luxury a season in the Renaissance ([d1aaeee](https://github.com/cedricziel/citybuilder/commit/d1aaeee327d9781b210cfb58a10b3c81569b9b2e))
+* **cityui:** keep the callout's buttons still under warnings and banners ([6e83983](https://github.com/cedricziel/citybuilder/commit/6e83983582f0bf4aef92ffac8ec80b6942536adb))
+* **cityui:** keep the text on parchment panels crisp ([e3e470e](https://github.com/cedricziel/citybuilder/commit/e3e470e5cad90ab4481c5cb301c1fe7b9d8a09dd))
+* **cityui:** let the Apple TV remote reach the top bar again ([20db069](https://github.com/cedricziel/citybuilder/commit/20db06931b6c5eff3267a176c68f11897eb7ed23))
+* **tv:** keep the Continue button's word on one line ([ddc25ce](https://github.com/cedricziel/citybuilder/commit/ddc25ceae5af66ad4ff2ac210ebb4af2400f9b50))
+* **l10n:** count German tools and loaves in the plural ([0abdaa3](https://github.com/cedricziel/citybuilder/commit/0abdaa3351694d6b7f9aa7539bf4802a001a9d15))
+
+
+### Performance
+
+* **cityrender2d:** plan strollers once per snapshot ([e1b1ac4](https://github.com/cedricziel/citybuilder/commit/e1b1ac45a42c8037286ce449bcea1f8ccf1439cd))
+* **cityrender2d:** light a fire once its roof line is known ([9eb6dca](https://github.com/cedricziel/citybuilder/commit/9eb6dca74415f4f6051951a1debd7e70af33d71d))
+* **cityrender2d:** remove the frame hitches from fish jumps and new status icons ([9b41138](https://github.com/cedricziel/citybuilder/commit/9b411387c26c38c5bb5ca3d094f78045f90f2c30))
+
 ## [0.2.19](https://github.com/cedricziel/citybuilder/compare/v0.2.18...v0.2.19) (2026-12-25)
 
 

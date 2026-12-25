@@ -18,7 +18,11 @@ struct InspectorCalloutView<Actions: View>: View {
     /// The scroll view's current height; the rest of `size` is the
     /// header, footer, spacing and padding.
     @State private var scrollHeight: CGFloat = 0
+    @State private var footerHeight: CGFloat = 0
+    /// The footer stands in two rows.
+    @State private var footerWraps = false
     @State private var hold: CalloutHold?
+    @Environment(\.calloutTouchMinimum) private var touchMinimum
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -39,19 +43,11 @@ struct InspectorCalloutView<Actions: View>: View {
         GeometryReader { proxy in
             let port = session.portHomeSection
             let (anchor, half) = projection(viewSize: proxy.size)
-            let bounds = InspectorCalloutLayout.freeArea(
-                size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
-                showsFirstSteps: session.guideCard != nil,
-                showsOrdersBoard: session.isOrdersPresented && OrderBoardLayout.presentation(
-                    in: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
-                    showsFirstSteps: session.guideCard != nil
-                ) == .column,
-                leadingChipsHeight: leadingChipsHeight,
-                panels: session.hud.panelFrames.map {
-                    $0.offsetBy(dx: -proxy.frame(in: .global).minX, dy: -proxy.frame(in: .global).minY)
-                },
-                calloutWidth: width(holding: port)
-            )
+            let banner = session.hud.messageBanner.map {
+                SessionBannerFrame(frame: local($0.frame, in: proxy), isAlongBottom: $0.isAlongBottom)
+            }
+            let open = freeArea(in: proxy, insets: insets, port: port, banner: nil)
+            let bounds = banner == nil ? open : freeArea(in: proxy, insets: insets, port: port, banner: banner?.frame)
             let neighbours = neighbourRects(viewSize: proxy.size)
             let roomAbove = InspectorCalloutLayout.roomAbove(viewModel)
             let fresh = { (size: CGSize) in
@@ -66,27 +62,81 @@ struct InspectorCalloutView<Actions: View>: View {
                 )
             }
             let key = CalloutHold.Key(tile: tile, anchor: anchor, canvas: proxy.size, isExpanded: isExpanded)
-            let settling = CalloutHold.Settling(key: key, size: size)
             let lines = viewModel.bullets
-            let placed = hold.flatMap { $0.key == key ? $0.placement(size: size, bounds: bounds) : nil } ?? fresh(size)
-            card(maxHeight: bounds.height, port: port)
+            // The card as it settled, while it still is that one, and the room its held footer leaves it.
+            let held = hold.flatMap { hold in
+                hold.key != key ? nil : (hold: hold, room: InspectorCalloutLayout.heldRoom(
+                    under: footer(of: hold, width: width(holding: port)), banner: banner, open: open, clearOfBanner: bounds
+                ))
+            }
+            let placed = held.map { $0.hold.placement(size: size, room: $0.room) } ?? fresh(size)
+            let scroll = scrolled(port: port, areaHeight: held?.room.area.height ?? bounds.height)
+            // The card's height with all of its list, whatever a held footer leaves of it now.
+            let hidden = scroll == .nothing ? 0 : max(0, detailsHeight - scrollHeight)
+            let full = CGSize(width: size.width, height: size.height + hidden)
+            card(maxHeight: held?.room.maxHeight ?? bounds.height, scroll: scroll, port: port)
                 .swapsContentAtOnce(on: tile)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("inspector.callout")
                 .anchorPreference(key: CalloutCardFrame.self, value: .bounds) { $0 }
                 .background(alignment: .topLeading) { pointer(side: placed.side, anchor: anchor, origin: placed.origin) }
                 .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
-                .onChange(of: settling, initial: true) {
-                    // Lines that came or went since the card settled leave its buttons where they are.
-                    guard hold?.key != key || hold?.lines == lines else { return }
-                    let settled = fresh(size)
+                .onChange(of: CalloutHold.Settling(key: key, size: full), initial: true) {
+                    // Lines and banners that came or went since the card settled leave its buttons where they are.
+                    guard hold?.key != key || (hold?.lines == lines && hold?.banner == banner) else { return }
+                    let fitted = CGSize(width: full.width, height: min(full.height, bounds.height))
+                    let settled = fresh(fitted)
                     hold = CalloutHold(
-                        key: key, lines: lines, side: settled.side, x: settled.origin.x, bottom: settled.origin.y + size.height
+                        key: key, lines: lines, banner: banner, side: settled.side,
+                        x: settled.origin.x, bottom: settled.origin.y + fitted.height
                     )
                 }
                 .offset(x: placed.origin.x, y: placed.origin.y)
         }
         .ignoresSafeArea()
+    }
+
+    /// The free area, clear of the HUD's panels and of the message `banner`.
+    private func freeArea(in proxy: GeometryProxy, insets: EdgeInsets, port: PortHomeSection?, banner: CGRect?) -> CGRect {
+        let showsFirstSteps = session.guideCard != nil
+        return InspectorCalloutLayout.freeArea(
+            size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
+            showsFirstSteps: showsFirstSteps,
+            showsOrdersBoard: session.isOrdersPresented && OrderBoardLayout.presentation(
+                in: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
+                showsFirstSteps: showsFirstSteps
+            ) == .column,
+            leadingChipsHeight: leadingChipsHeight,
+            panels: session.hud.panelFrames.map { local($0, in: proxy) } + [banner].compactMap(\.self),
+            calloutWidth: width(holding: port)
+        )
+    }
+
+    /// A measured frame in the callout's own coordinates.
+    private func local(_ frame: CGRect, in proxy: GeometryProxy) -> CGRect {
+        let origin = proxy.frame(in: .global).origin
+        return frame.offsetBy(dx: -origin.x, dy: -origin.y)
+    }
+
+    private func footer(of hold: CalloutHold, width: CGFloat) -> InspectorCalloutLayout.HeldFooter {
+        let height = footerHeight + InspectorCalloutLayout.padding.height
+        return InspectorCalloutLayout.HeldFooter(
+            frame: CGRect(x: hold.x, y: hold.bottom - height, width: width, height: height),
+            wraps: footerWraps, touchMinimum: touchMinimum
+        )
+    }
+
+    /// What of the card scrolls when it outgrows its room.
+    private enum Scrolled {
+        /// A port's section, with the header: its buttons can outgrow a short screen.
+        case port
+        case headerAndDetails, details, nothing
+    }
+
+    private func scrolled(port: PortHomeSection?, areaHeight: CGFloat) -> Scrolled {
+        if port != nil { return .port }
+        if areaHeight < InspectorCalloutLayout.unscrolledHeight { return .headerAndDetails }
+        return isExpanded ? .details : .nothing
     }
 
     private func width(holding port: PortHomeSection?) -> CGFloat {
@@ -134,15 +184,14 @@ struct InspectorCalloutView<Actions: View>: View {
     /// The details, such as the town center market, scroll when the
     /// callout would outgrow `maxHeight`, so Less and Demolish stay on
     /// screen. In a short free area the header scrolls with them.
-    private func card(maxHeight: CGFloat, port: PortHomeSection?) -> some View {
+    private func card(maxHeight: CGFloat, scroll: Scrolled, port: PortHomeSection?) -> some View {
         // A port that brings goods home keeps only its problem up front; the other lines go under Details.
         let problemLines = viewModel.calloutKeyLines.filter { $0.hasPrefix(InspectorViewModel.marker("inspector.problem")) }
         let keyLines = port == nil ? viewModel.keyLines : problemLines
         let rest = viewModel.bullets.filter { !keyLines.contains($0) && !$0.hasPrefix(InspectorViewModel.marker("inspector.kind")) }
-        let room = max(0, maxHeight - (size.height - scrollHeight))
+        let room = max(InspectorCalloutLayout.minListHeight, maxHeight - (size.height - scrollHeight))
         return VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
             if let port {
-                // Its buttons can outgrow a short screen, so they scroll with the header.
                 scrolling(room: room) {
                     VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
                         header(problemLines, place: port.place)
@@ -150,7 +199,7 @@ struct InspectorCalloutView<Actions: View>: View {
                         if isExpanded { details(rest) }
                     }
                 }
-            } else if maxHeight < InspectorCalloutLayout.unscrolledHeight {
+            } else if scroll == .headerAndDetails {
                 scrolling(room: room) {
                     VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
                         header(viewModel.calloutKeyLines)
@@ -159,13 +208,17 @@ struct InspectorCalloutView<Actions: View>: View {
                 }
             } else {
                 header(viewModel.calloutKeyLines)
-                if isExpanded {
+                if scroll == .details {
                     scrolling(room: room) { details(rest) }
                 } else {
                     details(rest)
                 }
             }
             footer
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { footerHeight = $0 }
+                .onPreferenceChange(CalloutFooterWraps.self) { wraps in
+                    MainActor.assumeIsolated { footerWraps = wraps }
+                }
         }
         .padding(.horizontal, InspectorCalloutLayout.padding.width)
         .padding(.vertical, InspectorCalloutLayout.padding.height)
@@ -279,6 +332,7 @@ struct InspectorCalloutView<Actions: View>: View {
                 demolishButton
                     .buttonStyle(CalloutFooterButtonStyle(reach: ownRow))
             }
+            .preference(key: CalloutFooterWraps.self, value: true)
         }
         .font(.caption.weight(.semibold))
         .buttonStyle(CalloutFooterButtonStyle(reach: down))
