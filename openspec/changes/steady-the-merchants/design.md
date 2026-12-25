@@ -79,6 +79,8 @@ The rule for the number: the smallest at which such a player has 40 merchants on
 | **10** | **10 of 10** | **26** |
 | 12 | 10 of 10 | 23 |
 
+**Since the Printing Press costs 9,000 (D7), the rule is minute 40.** The Renaissance opens later for everyone, and the larger import with it. A player who never sails still gets 40 merchants on all ten seeds, the slowest at minute 37. That is accepted: the player gets there, and sailing should be the quicker way. The minutes in the table are from before.
+
 So it is 10. The average merchants from year 6 to 8 are then 38.4 with a ship and 39.2 without, against 23.2 and 24.3 before. A ship brings no more merchants than buying does. What it brings is the luxury itself: it is what holds back 0 to 37% of the waiting houses with a ship and 59 to 100% without, and nobody has to buy it by hand.
 
 ### D6. Easy and Hard, rivals, solvency and orders
@@ -98,6 +100,22 @@ Island games with the final numbers, seeds 0 to 9, 15 years. The gates stay on N
 On Hard one player who never sails still doesn't get 40 merchants in 15 years. Before the change it was seed 8, now it is seed 3.
 
 The island gates, the rival sweep, the order kit and the solvency sweep all pass unchanged.
+
+### D7. The Printing Press costs 9,000
+
+The Renaissance came about a year after the first merchant, before a town could keep its merchants (#622). Its price is the one lever that moves it without touching anything else. Median year of 20 scripted games on each difficulty, measured together with "rock is kept for mines" (#492):
+
+| Printing Press | Easy | Normal | Hard |
+|---|---|---|---|
+| 4,500 | 4.3 | 5.35 | 6.3 |
+| **9,000** | **5.4** | **6.45** | **7.6** |
+
+- **First merchants come when they did** (Normal year 4.0), so a town has two and a half years with them instead of one.
+- **Nobody goes bankrupt**, and every game but one on Normal still reaches the Renaissance. That one is there at 4,500 too.
+- **The limit was year 8 on Hard.** Above it, 7,500 would have been the price.
+- **Sailing pays now.** In island games the import stays at 3 until the Renaissance. In years 6 to 8 the scripted sailor has 35 merchants on average and the player who only buys 25 (seeds 0 to 4). At 4,500 it was 39 against 37.
+
+The price is that the time before the Renaissance can feel quiet. The playtest asks about it.
 
 ## Risks / Trade-offs
 

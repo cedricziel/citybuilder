@@ -24,6 +24,7 @@ extension World {
         for tile in tiles {
             guard contains(tile) else { return .outOfBounds }
             if occupiedTiles[tile] != nil { return .tileOccupied }
+            if terrain(at: tile) == .mountain, !mayUseRock(kind) { return .rockKeptForMines }
             if terrain(at: tile) == .water {
                 guard spec.shorePlacement != nil else { return .terrainNotBuildable }
                 waterCount += 1
@@ -36,6 +37,14 @@ extension World {
             if waterCount < shore.minWaterTiles { return .shoreRequiresWaterTile }
         }
         return climateRejection(kind, tiles: tiles, tileToIsland: tileToIsland)
+    }
+
+    /// Rock near a town may be its only mine site, long before the player
+    /// knows about mines. Shore buildings may use it: a rocky coast may hold
+    /// the only port site.
+    private func mayUseRock(_ kind: BuildingKind) -> Bool {
+        let spec = BuildingCatalog.spec(for: kind)
+        return kind == .road || spec.shorePlacement != nil || spec.requiredTerrain?.terrain == .mountain
     }
 
     /// Rejects a building whose island can neither supply nor produce

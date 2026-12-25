@@ -85,7 +85,10 @@ func scenarioASavedTownKeepsItsStores() throws {
 
 @Test("mine and charcoal burner produce their goods")
 func mineAndCharcoalBurnerProduce() throws {
-    var world = World.fixtureWithTerrain(width: 8, height: 6, fill: .mountain, seed: 1)
+    var world = World.fixtureWithTerrain(width: 8, height: 6, fill: .grass, seed: 1)
+    for tile in BuildingCatalog.spec(for: .mine).footprint.tiles(anchor: TileCoordinate(x: 1, y: 1)) {
+        world.terrainGrid[tile.y * 8 + tile.x] = .mountain
+    }
     let mine = try operational(.mine, in: &world, at: TileCoordinate(x: 1, y: 1))
     let burner = try operational(.charcoalBurner, in: &world, at: TileCoordinate(x: 4, y: 1))
     world.stockpiles[burner]?.deposit(.wood, amount: 2)
@@ -133,6 +136,68 @@ func scenarioMineOnTheMountainsideIsAllowed() {
     world.terrainGrid[1 * 6 + 1] = .mountain
     world.terrainGrid[1 * 6 + 2] = .mountain
     #expect(world.canPlace(.mine, at: TileCoordinate(x: 1, y: 1)) == .allowed)
+}
+
+@Test("scenario: a house may not stand on rock")
+func scenarioAHouseMayNotStandOnRock() {
+    var world = grass()
+    world.terrainGrid[1 * 6 + 1] = .mountain
+    #expect(world.canPlace(.house, at: TileCoordinate(x: 1, y: 1)) == .rejected(.rockKeptForMines))
+    #expect(world.canPlace(.house, at: TileCoordinate(x: 3, y: 1)) == .allowed)
+    #expect(PlacementRejection.rockKeptForMines.code == "rock_kept_for_mines")
+}
+
+@Test("scenario: a road crosses rock")
+func scenarioARoadCrossesRock() {
+    var world = grass()
+    world.terrainGrid[1 * 6 + 1] = .mountain
+    #expect(world.canPlace(.road, at: TileCoordinate(x: 1, y: 1)) == .allowed)
+}
+
+@Test("scenario: a port stands on a rocky coast")
+func scenarioAPortStandsOnARockyCoast() {
+    var world = World.fixtureWithTerrain(width: 8, height: 8, fill: .water, seed: 1)
+    for tile in Footprint(width: 4, height: 8).tiles(anchor: TileCoordinate(x: 0, y: 0)) {
+        world.terrainGrid[tile.y * 8 + tile.x] = .mountain
+    }
+    world.research.markResearched(.seafaring)
+    let site = TileCoordinate(x: 3, y: 2)
+    #expect(world.siteRejection(.port, at: site, for: .player, tileToIsland: world.tileToIslandMap()) == nil)
+}
+
+@Test("inland, only mines and roads may use rock")
+func inlandOnlyMinesAndRoadsMayUseRock() {
+    var world = grass()
+    world.terrainGrid = world.terrainGrid.map { $0 == .grass ? .mountain : $0 }
+    let site = TileCoordinate(x: 1, y: 1)
+    let allowed = BuildingKind.allCases.filter { world.siteRejection($0, at: site, for: .player, tileToIsland: [:]) == nil }
+    #expect(Set(allowed) == [.mine, .road])
+}
+
+@Test("scenario: a building already on rock keeps working")
+func scenarioABuildingAlreadyOnRockKeepsWorking() throws {
+    var world = grass()
+    let id = try operational(.sheepFarm, in: &world, at: TileCoordinate(x: 1, y: 1))
+    for tile in Footprint(width: 2, height: 2).tiles(anchor: TileCoordinate(x: 1, y: 1)) {
+        world.terrainGrid[tile.y * 6 + tile.x] = .mountain
+    }
+    world = try JSONDecoder().decode(World.self, from: JSONEncoder().encode(world))
+    run(&world, ticks: 40)
+    #expect(world.buildings[id]?.state == .operational)
+    #expect(world.stockpiles[id]?.quantity(of: .wool) == 1)
+}
+
+@Test("scenario: a plot on rock is not built on again")
+func scenarioAPlotOnRockIsNotBuiltOnAgain() throws {
+    var world = grass()
+    let site = TileCoordinate(x: 1, y: 1)
+    let id = try operational(.house, in: &world, at: site)
+    world.terrainGrid[1 * 6 + 1] = .mountain
+    world.burnDown(id)
+    #expect(world.canPlace(.house, at: site) == .rejected(.tileOccupied))
+    world.enqueue(.demolish(at: site))
+    world.tick()
+    #expect(world.canPlace(.house, at: site) == .rejected(.rockKeptForMines))
 }
 
 // MARK: - Wool and cloth chain (openspec/changes/add-wool-cloth-chain)

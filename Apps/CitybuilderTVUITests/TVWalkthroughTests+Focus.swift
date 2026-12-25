@@ -52,7 +52,14 @@ extension TVWalkthroughTests {
         let less = app.buttons["Less"]
         XCTAssertTrue(less.waitForExistence(timeout: 5), "Details should open")
         waitForFocus(less)
-        upIntoTheTopBarAndBack(to: less)
+        // The open card's market lies between Less and the bar.
+        let firstRow = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'sell $'")).firstMatch
+        for _ in 0 ..< 20 where !firstRow.hasFocus {
+            remote.press(.up)
+        }
+        XCTAssertTrue(firstRow.hasFocus, "Up from Less should walk the market to its first row, not to \(focusedElement.label)")
+        snapshot("card-first-market-row")
+        upIntoTheTopBarAndBack(to: firstRow)
     }
 
     private func upIntoTheTopBarAndBack(to start: XCUIElement) {
