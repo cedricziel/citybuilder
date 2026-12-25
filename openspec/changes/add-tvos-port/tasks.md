@@ -67,3 +67,15 @@
 - [ ] 6.2 Measure fps on Apple TV HD and Apple TV 4K with a mid-game city — DEFERRED (requires Apple TV hardware)
 - [ ] 6.3 Full playthrough with only the Siri Remote, then with a game controller — DEFERRED (requires Apple TV hardware)
 - [ ] 6.4 Check that a city survives deleting and reinstalling the app with iCloud signed in — DEFERRED (requires Apple TV hardware and iCloud account)
+
+## 7. Owner steps before the first Apple TV build
+
+Do them in this order. The console labels and the steps in Xcode are unverified: nobody has run them for this app yet. A production record type keeps its fields for good.
+
+- [ ] 7.1 Merge the gates: Apple TV autosave (`safe-town-saves` M8, #640 and #642), top-bar focus (#627) and market rows (#637)
+- [ ] 7.2 Run `CitybuilderTV` from Xcode (Debug, no `-uiTest…` argument) on an Apple TV signed in to iCloud. Start a town, quit to the title, then rename it in Your Towns, so that the record gets `renamedAt`
+- [ ] 7.3 At icloud.developer.apple.com, open CloudKit Database, container `iCloud.com.cedricziel.citybuilder`, Development. Under Schema > Indexes, add a Queryable index on `recordName` of `CitySave`. Without it the app cannot list its saves
+- [ ] 7.4 Relaunch the app, quit to the title again, and send a screenshot of the `CitySave` record for us to check. Its fields are in `Packages/CityPersistence/CloudKitSchema.md`
+- [ ] 7.5 After the check, choose Deploy Schema Changes, read the list of changes, deploy, then switch to Production and check the record type and index
+- [ ] 7.6 Upload an Apple TV build: run the release-please workflow with a release tag and `platform: tvos`
+- [ ] 7.7 Check on two Apple TVs with one iCloud account (`safe-town-saves` task 7.8)
