@@ -139,10 +139,20 @@ struct InspectorCalloutView<Actions: View>: View {
         #if os(tvOS)
         return false
         #else
-        let hasMarket = session.world.occupiedTiles[tile].map { session.world.hasMarket(at: $0) } ?? false
-        let detailButtons = isExpanded && (viewModel.routeStartPort != nil || hasMarket)
+        let detailButtons = isExpanded && (viewModel.routeStartPort != nil || hasMarket && !session.showsPhonePanels)
         return !session.isGameOver && (port?.hasButtons == true || viewModel.hasControls || detailButtons)
         #endif
+    }
+
+    /// The selection is the player's town center.
+    private var hasMarket: Bool {
+        session.world.occupiedTiles[tile].map { session.world.hasMarket(at: $0) } ?? false
+    }
+
+    /// On iPhone the town center's market is a sheet: its card has the Market button in place of
+    /// Details. Spec: `platform-shells` / Market button on the town center's card.
+    private var hasMarketButton: Bool {
+        session.showsPhonePanels && hasMarket
     }
 
     /// What of the card scrolls when it outgrows its room.
@@ -229,6 +239,9 @@ struct InspectorCalloutView<Actions: View>: View {
                     details
                 }
             }
+            if hasMarketButton {
+                MarketButton(session: session)
+            }
             footer
                 .onGeometryChange(for: CGFloat.self, of: \.size.height) { footerHeight = $0 }
                 .onPreferenceChange(CalloutFooterWraps.self) { wraps in
@@ -301,7 +314,7 @@ struct InspectorCalloutView<Actions: View>: View {
             viewModel: viewModel,
             showsDetails: isExpanded,
             isFramed: false,
-            townMarket: session.townMarket,
+            townMarket: session.cardMarket,
             onCommission: session.commissionArt,
             onPickExport: session.pickExport,
             onStartRoute: { session.beginRouteAuthoring(from: $0) },
@@ -315,7 +328,7 @@ struct InspectorCalloutView<Actions: View>: View {
     }
 
     private var hasDetails: Bool {
-        viewModel.showsDetails(with: session.townMarket)
+        viewModel.showsDetails(with: session.cardMarket)
     }
 
     /// Details or Less, the actions, and Demolish. A paid demolish such as

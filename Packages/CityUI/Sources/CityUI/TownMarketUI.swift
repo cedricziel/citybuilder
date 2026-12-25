@@ -133,6 +133,13 @@ public struct TownMarketSection: Equatable, Sendable {
     }
 }
 
+extension GameSession {
+    /// The market the selection's card lists itself: none on iPhone, where it is a sheet.
+    var cardMarket: TownMarketSection? {
+        showsPhonePanels ? nil : townMarket
+    }
+}
+
 public extension GameSession {
     /// The market of the selected town center; nil unless it is the
     /// player's and operational.
