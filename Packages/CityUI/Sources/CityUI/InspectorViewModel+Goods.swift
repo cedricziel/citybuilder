@@ -29,14 +29,17 @@ public struct GoodAmount: Equatable, Hashable, Sendable {
 public struct RecipeSummary: Equatable, Sendable {
     public let inputs: [GoodAmount]
     public let outputs: [GoodAmount]
+    /// Ships a cycle launches; they are no good, so `outputs` leaves them out.
+    public let ships: Int
 
     init?(kind: BuildingKind) {
         guard let recipe = ProductionCatalog.recipe(for: kind) else { return nil }
         inputs = Self.ordered(recipe.inputs)
         outputs = Self.ordered(recipe.outputs)
+        ships = kind == .shipyard ? 1 : 0
     }
 
-    private static func ordered(_ goods: [Good: Int]) -> [GoodAmount] {
+    static func ordered(_ goods: [Good: Int]) -> [GoodAmount] {
         Good.allCases.compactMap { good in goods[good].map { GoodAmount(good: good, amount: $0) } }
     }
 
@@ -44,7 +47,7 @@ public struct RecipeSummary: Equatable, Sendable {
         let list = { (goods: [GoodAmount], name: (GoodAmount) -> String) in
             goods.map { "\($0.amount) \(GameText.inSentence(name($0)))" }.joined(separator: ", ")
         }
-        let made = list(outputs) { $0.good.name(counting: $0.amount) }
+        let made = ships > 0 ? GameText.string("count.ship", ships) : list(outputs) { $0.good.name(counting: $0.amount) }
         // The inputs follow "aus", which takes the dative.
         let used = list(inputs) { $0.amount == 1 ? $0.good.name(counting: 1) : $0.good.dativeName }
         return inputs.isEmpty

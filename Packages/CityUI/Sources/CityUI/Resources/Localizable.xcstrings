@@ -5154,6 +5154,42 @@
         }
       }
     },
+    "home.allBusy.ordered" : {
+      "comment" : "Port's callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Schiffe sind beschäftigt. Ein weiteres ist in deiner Werft bestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All ships are busy. Another one is on order at your shipyard."
+          }
+        }
+      }
+    },
+    "home.allBusy.yard" : {
+      "comment" : "Port's callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Schiffe sind beschäftigt. Bestelle ein weiteres in deiner Werft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All ships are busy. Order another one at your shipyard."
+          }
+        }
+      }
+    },
     "home.bring" : {
       "comment" : "Button; %@ is the good.",
       "extractionState" : "manual",
@@ -5204,6 +5240,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your ship is busy with the %1$@ from %2$@. A shipyard at home builds you another one."
+          }
+        }
+      }
+    },
+    "home.busy.ordered" : {
+      "comment" : "%1$@ are goods, %2$@ an island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schiff holt gerade %1$@ aus %2$@. Ein weiteres ist in deiner Werft bestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ship is busy with the %1$@ from %2$@. Another one is on order at your shipyard."
+          }
+        }
+      }
+    },
+    "home.busy.yard" : {
+      "comment" : "%1$@ are goods, %2$@ an island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schiff holt gerade %1$@ aus %2$@. Bestelle ein weiteres in deiner Werft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ship is busy with the %1$@ from %2$@. Order another one at your shipyard."
           }
         }
       }
@@ -5276,6 +5348,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You have no ship yet."
+          }
+        }
+      }
+    },
+    "home.noShip.ordered" : {
+      "comment" : "Port's callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast noch kein Schiff. Eins ist in deiner Werft bestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no ship yet. One is on order at your shipyard."
+          }
+        }
+      }
+    },
+    "home.noShip.yard" : {
+      "comment" : "Port's callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast noch kein Schiff. Bestelle eins in deiner Werft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no ship yet. Order one at your shipyard."
           }
         }
       }
@@ -5420,6 +5528,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show me a place for a shipyard"
+          }
+        }
+      }
+    },
+    "home.showYard" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werft zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me the shipyard"
           }
         }
       }
@@ -12721,6 +12847,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your %1$@ want %2$@"
+          }
+        }
+      }
+    },
+    "shipyard.cancel" : {
+      "comment" : "Button on a shipyard's card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auftrag stornieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the order"
+          }
+        }
+      }
+    },
+    "shipyard.none" : {
+      "comment" : "Line on a shipyard's card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Schiff bestellt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ship on order"
+          }
+        }
+      }
+    },
+    "shipyard.order" : {
+      "comment" : "Button on a shipyard's card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff bestellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order a ship"
+          }
+        }
+      }
+    },
+    "shipyard.ordered" : {
+      "comment" : "Line on a shipyard's card: materials are missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff bestellt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ship on order"
+          }
+        }
+      }
+    },
+    "shipyard.readyIn" : {
+      "comment" : "%@ is a time such as 0:14.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff fertig in %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ship ready in %@"
           }
         }
       }

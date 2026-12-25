@@ -35,10 +35,12 @@ public struct InspectorViewModel: Sendable {
     public let needChips: [NeedChip]
     /// What a producer takes in and makes per cycle, nil for other buildings.
     public let recipe: RecipeSummary?
+    /// The shipyard's line and button, nil for other buildings.
+    public let shipyard: ShipyardCard?
 
     /// Whether the card lists a control of the building's own without Details.
     var hasControls: Bool {
-        commission != nil || exportPicker != nil
+        commission != nil || exportPicker != nil || shipyard != nil
     }
 
     public init(
@@ -56,7 +58,8 @@ public struct InspectorViewModel: Sendable {
         problem: String? = nil,
         demolish: DemolishButton? = nil,
         needChips: [NeedChip] = [],
-        recipe: RecipeSummary? = nil
+        recipe: RecipeSummary? = nil,
+        shipyard: ShipyardCard? = nil
     ) {
         self.frontLines = frontLines
         self.detailLines = detailLines
@@ -73,6 +76,7 @@ public struct InspectorViewModel: Sendable {
         self.demolish = demolish
         self.needChips = needChips
         self.recipe = recipe
+        self.shipyard = shipyard
     }
 
     /// Build an inspector model from a snapshot + a target tile. Returns
@@ -81,7 +85,8 @@ public struct InspectorViewModel: Sendable {
     /// alone can't, so without it a watch covers nothing.
     public static func make(
         from snapshot: WorldSnapshot, tile: TileCoordinate, buildings: [EntityID: Building],
-        fireWatchCover: (Building) -> Int = { _ in 0 }
+        fireWatchCover: (Building) -> Int = { _ in 0 },
+        shipyard: (Building) -> ShipyardCard? = { _ in nil }
     ) -> InspectorViewModel {
         guard let entityID = snapshot.occupiedTiles[tile],
               let building = buildings[entityID]
@@ -116,8 +121,9 @@ public struct InspectorViewModel: Sendable {
         let events = fireLines(for: building, in: snapshot) + seasonalEventLines(for: building, in: snapshot)
             + fireWatchLines(for: building, covering: fireWatchCover(building), in: snapshot)
             + physicianLines(for: building, in: snapshot)
+        let yard = shipyard(building)
         return InspectorViewModel(
-            frontLines: houseLines + reach + signature + events,
+            frontLines: houseLines + reach + signature + events + [yard?.line].compactMap(\.self),
             detailLines: houseDetails,
             buildProgress: buildProgress(of: building),
             title: title(of: building),
@@ -132,7 +138,8 @@ public struct InspectorViewModel: Sendable {
             problem: problem,
             demolish: rival == nil ? demolishButton(for: building, balance: snapshot.economy.balance) : nil,
             needChips: needChips,
-            recipe: RecipeSummary(kind: building.kind)
+            recipe: RecipeSummary(kind: building.kind),
+            shipyard: yard
         )
     }
 
@@ -188,6 +195,7 @@ public struct InspectorView: View {
     public let viewModel: InspectorViewModel
     let onCommission: () -> Void
     let onPickExport: (Good?) -> Void
+    let onOrderShip: (Bool) -> Void
     let onStartRoute: (EntityID) -> Void
     let onMarketTrade: (TradeDirection, Good, Int) -> Void
     let stacksDelivery: Bool
@@ -205,6 +213,7 @@ public struct InspectorView: View {
         townMarket: TownMarketSection? = nil,
         onCommission: @escaping () -> Void = {},
         onPickExport: @escaping (Good?) -> Void = { _ in },
+        onOrderShip: @escaping (Bool) -> Void = { _ in },
         onStartRoute: @escaping (EntityID) -> Void = { _ in },
         onMarketTrade: @escaping (TradeDirection, Good, Int) -> Void = { _, _, _ in },
         stacksDelivery: Bool = false,
@@ -216,6 +225,7 @@ public struct InspectorView: View {
         self.townMarket = townMarket
         self.onCommission = onCommission
         self.onPickExport = onPickExport
+        self.onOrderShip = onOrderShip
         self.onStartRoute = onStartRoute
         self.onMarketTrade = onMarketTrade
         self.stacksDelivery = stacksDelivery
@@ -248,6 +258,9 @@ public struct InspectorView: View {
                     .font(.caption)
                     // A menu, not a button to fade: it keeps the system's style.
                     .buttonStyle(.automatic)
+                }
+                if let shipyard = viewModel.shipyard {
+                    ShipyardButton(card: shipyard, onTap: onOrderShip)
                 }
                 if showsDetails {
                     details

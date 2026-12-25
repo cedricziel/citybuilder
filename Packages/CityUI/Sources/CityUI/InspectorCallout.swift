@@ -319,6 +319,7 @@ struct InspectorCalloutView<Actions: View>: View {
             townMarket: session.cardMarket,
             onCommission: session.commissionArt,
             onPickExport: session.pickExport,
+            onOrderShip: session.orderShip,
             onStartRoute: { session.beginRouteAuthoring(from: $0) },
             onMarketTrade: session.tradeAtMarket,
             stacksDelivery: layout.idiom == .pad || layout.idiom == .mac,
