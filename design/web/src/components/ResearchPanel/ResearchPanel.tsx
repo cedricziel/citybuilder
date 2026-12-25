@@ -12,7 +12,10 @@ export interface ResearchRow {
   progress?: number;
   /** What it unlocks: "Windmill, Bakery" or "The Renaissance age". */
   unlocks: string;
-  /** Prerequisites: "Masonry, 40 citizens". Omit when there are none. */
+  /**
+   * Prerequisites: "Masonry, 40 citizens". The tech that opens the next age also says how many live there now:
+   * "40 citizens (you have 12)". Omit when there are none.
+   */
   requires?: string;
 }
 

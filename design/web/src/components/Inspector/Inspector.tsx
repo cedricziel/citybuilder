@@ -32,6 +32,16 @@ export interface InspectorWait {
   toMarket?: boolean;
 }
 
+/** A house without its luxury: its card says why and drops the next-tier and tax lines. */
+export interface InspectorShortage {
+  /** In bold, for citizens: "Only beer is missing to move up." */
+  lead?: string;
+  /** "The market is sold out until spring. Hops grow on Kelpwall." */
+  reason: string;
+  /** The green button below the card: "Show me Kelpwall" or "Go to the market". */
+  action?: string;
+}
+
 export interface InspectorPort {
   /** What sails from this port already, with its Stop button. */
   voyage?: {
@@ -92,6 +102,8 @@ export interface InspectorProps {
   showRoadGap?: string;
   /** A building site's share of work done, 0 to 1: a bar like the residents' meter. */
   progress?: number;
+  /** Why the house has no luxury, under what stops it. */
+  shortage?: InspectorShortage;
   /** What the site waits for, under its bar and what stops it. */
   wait?: InspectorWait;
   /**
@@ -123,6 +135,7 @@ export interface InspectorProps {
   onMarket?: () => void;
   onShipyard?: (order: boolean) => void;
   onToMarket?: () => void;
+  onShortage?: () => void;
 }
 
 /** The inspector callout beside the selected building, on parchment. */
@@ -138,6 +151,7 @@ export function Inspector({
   shipyard,
   problem,
   progress,
+  shortage,
   wait,
   lines,
   details,
@@ -157,6 +171,7 @@ export function Inspector({
   onMarket,
   onShipyard,
   onToMarket,
+  onShortage,
 }: InspectorProps) {
   if (lines.length === 0 && !title) return null;
   return (
@@ -191,6 +206,12 @@ export function Inspector({
         <Button variant="bordered" icon="eye" onClick={onShowRoadGap} style={{ alignSelf: "stretch", justifyContent: "center", minHeight: 44 }}>
           {showRoadGap}
         </Button>
+      ) : null}
+      {shortage ? (
+        <div className="cb-inspector__shortage">
+          {shortage.lead ? <b>{shortage.lead} </b> : null}
+          {shortage.reason}
+        </div>
       ) : null}
       {wait?.missing.map((item) => (
         <div key={item.good} className="cb-inspector__wait">
@@ -320,6 +341,11 @@ export function Inspector({
             </div>
           ))
         : null}
+      {shortage?.action ? (
+        <PortButton primary onClick={onShortage}>
+          {shortage.action}
+        </PortButton>
+      ) : null}
       {details ? (
         <Button variant="borderless" size="small" onClick={onToggleDetails} style={{ alignSelf: "flex-start" }}>
           {expanded ? "Less" : "Details"}

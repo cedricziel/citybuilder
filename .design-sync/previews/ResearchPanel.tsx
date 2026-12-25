@@ -10,7 +10,7 @@ export const Medieval = () => (
       { name: "Brewing", state: "available", cost: 50, unlocks: "Hop Garden, Brewery" },
       { name: "Metallurgy", state: "available", cost: 60, unlocks: "Smelter, Toolsmith", requires: "Masonry" },
       { name: "Feudal Order", state: "locked", cost: 80, unlocks: "Guild Hall", requires: "Metallurgy, 30 citizens" },
-      { name: "Printing Press", state: "locked", cost: 120, unlocks: "The Renaissance age", requires: "Feudal Order, 40 merchants" },
+      { name: "Printing Press", state: "locked", cost: 120, unlocks: "The Renaissance age", requires: "Feudal Order, 40 merchants (you have 12)" },
     ]}
   />
 );

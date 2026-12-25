@@ -16,6 +16,18 @@ export const BeerWished = () => (
   </Phone>
 );
 
+// With merchants in town, the luxury's row also says how much they drink.
+export const MerchantsDrink = () => (
+  <Phone>
+    <MarketSheet
+      height={762}
+      money="$999,259"
+      others={13}
+      rows={[{ ...beer, open: { ...open, thirst: "3 each season. Your merchants drink up to 8." } }, ...rest]}
+    />
+  </Phone>
+);
+
 export const AfterADelivery = () => (
   <Phone>
     <MarketSheet
