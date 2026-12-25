@@ -51,7 +51,7 @@ public struct OrdersBoardModel: Equatable {
     /// The crown's colour on the board: gold, like the player's own.
     static let crownColourHex = RivalColour.playerHex
 
-    public init(world: World, locale: Locale = .current) {
+    public init(world: World, locale: Locale = Language.current.locale) {
         isLocked = world.isBankrupt
         acceptedCount = world.acceptedOrderCount
         let locked = isLocked

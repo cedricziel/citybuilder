@@ -16,7 +16,7 @@ public struct StandingsPanelModel: Equatable {
 
     public let rows: [Row]
 
-    public init(world: World, locale: Locale = .current) {
+    public init(world: World, locale: Locale = Language.current.locale) {
         rows = world.standings().enumerated().map { index, standing in
             Row(
                 id: index,

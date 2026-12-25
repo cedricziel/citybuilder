@@ -27,7 +27,7 @@ struct FirstStepsLedger: Equatable {
     }
 
     static func money(_ amount: Int64) -> String {
-        HUDViewModel.formatMoney(amount, locale: .current)
+        HUDViewModel.formatMoney(amount)
     }
 
     /// "minus 24 dollars", for VoiceOver.

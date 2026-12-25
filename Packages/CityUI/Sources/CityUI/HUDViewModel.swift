@@ -108,7 +108,7 @@ public final class HUDViewModel {
     }
 
     public var formattedMoney: String {
-        formattedMoney(locale: .current)
+        Self.formatMoney(money)
     }
 
     /// Money with locale-grouped digits, e.g. "$1,000" in `en_US`.
