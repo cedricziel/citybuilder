@@ -57,6 +57,23 @@ func scenarioSailingCostsNoMerchants() async {
     #expect(sails >= 0.9 * buys, "sails \(sails / 5), buys \(buys / 5)")
 }
 
+@Test("scenario: a ship brings more than the delivery", .enabled(if: isFullSweep, "set RIVAL_SWEEP=1"))
+func scenarioAShipBringsMoreThanTheDelivery() async {
+    let runs = await withTaskGroup(of: IslandRun.self) { group in
+        for seed in UInt64(0) ..< 5 {
+            group.addTask { IslandRun(.buys, importing: .delivery, seed: seed, isFed: true) }
+            group.addTask { IslandRun(.sails, importing: .untilRoute, seed: seed, isFed: true) }
+        }
+        return await group.reduce(into: [IslandRun]()) { $0.append($1) }
+    }
+    for run in runs.sorted(by: { $0.seed < $1.seed }) {
+        print(run.line)
+    }
+    let ship = runs.filter { $0.plan == .sails }.reduce(0) { $0 + $1.settledMerchants }
+    let delivery = runs.filter { $0.plan == .buys }.reduce(0) { $0 + $1.settledMerchants }
+    #expect(ship >= 1.25 * delivery, "ship \(ship / 5), delivery \(delivery / 5)")
+}
+
 @Test(
     "island games across seeds and difficulties, a report",
     .enabled(if: isWide, "set ISLAND_WIDE=1"),

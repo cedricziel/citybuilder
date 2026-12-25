@@ -52,7 +52,7 @@ jobs:
           set -o pipefail
           status=0
           swift test -c release -Xswiftc -enable-testing --package-path Packages/CityCore \
-            --filter "scenarioAPlayerWhoNeverSailsStillAdvances|scenarioSailingSolvesTheWishForTheLuxury|scenarioSailingCostsNoMerchants" 2>&1 | tee island-sweep.log || status=$?
+            --filter "scenarioAPlayerWhoNeverSailsStillAdvances|scenarioSailingSolvesTheWishForTheLuxury|scenarioSailingCostsNoMerchants|scenarioAShipBringsMoreThanTheDelivery" 2>&1 | tee island-sweep.log || status=$?
           grep '^ISLAND_SWEEP' island-sweep.log > island-sweep.txt
           exit "$status"
 

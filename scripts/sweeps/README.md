@@ -44,7 +44,7 @@ Other environment variables pass through to the tests:
 
 The events sweeps (`guidedHardStartWithFireSeason`, `forcedFireFirstHour`; lines `GUIDE_SWEEP events` and `FIRE_SWEEP`) aren't in the script. Run them by hand with the same command and their `--filter`.
 
-The island games (`add-reason-to-sail`) aren't either. `--filter IslandGameSweepTests` runs their gates on seeds 0–4 on Normal. `ISLAND_WIDE=1 swift test ... --filter islandGamesReport` plays seeds 0–9 at every difficulty and prints one `ISLAND_SWEEP` line a game, with no gate.
+The island games (`add-reason-to-sail`, `add-regular-delivery`) aren't either. `--filter IslandGameSweepTests` runs their gates on seeds 0–4 on Normal. `ISLAND_WIDE=1 swift test ... --filter islandGamesReport` plays seeds 0–9 at every difficulty and prints one `ISLAND_SWEEP` line a game, with no gate.
 
 ## In CI
 
