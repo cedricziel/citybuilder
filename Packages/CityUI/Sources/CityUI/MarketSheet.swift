@@ -38,6 +38,8 @@ extension View {
 /// `platform-shells` / Market button on the town center's card.
 struct MarketButton: View {
     let session: GameSession
+    /// On Apple TV the card's first focus, so Back from the market comes back to it.
+    @FocusState private var isFocused: Bool
 
     private var wish: Good? {
         session.isGameOver ? nil : session.world.luxuryWish?.chain.good
@@ -69,7 +71,8 @@ struct MarketButton: View {
         }
         .buttonStyle(PortButtonStyle(isPrimary: true, saysWhyOff: true))
         .disabled(session.isGameOver)
-        .accessibilityIdentifier("market.button")
+        .focused($isFocused)
+        .tvFocusOnAppear($isFocused, true)
         .marketTarget(.open)
     }
 }

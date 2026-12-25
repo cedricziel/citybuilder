@@ -27,7 +27,7 @@ private func openedPanel(idiom: HUDIdiom = .pad, size: CGSize = padSize) throws 
     let (session, _) = try marketSession()
     let host = cardHost(session, idiom: idiom, size: size)
     _ = host.frames()
-    #expect(abs(host.record.card.width - InspectorCalloutLayout.width) < 1, "the card first")
+    #expect(abs(host.record.card.width - InspectorCalloutLayout.width(for: idiom)) < 1, "the card first")
     session.openMarket()
     _ = host.frames()
     return (session, host)
@@ -84,6 +84,32 @@ func aTopBannerLiesOverThePanel() throws {
     #expect(host.record.frames == rows)
 }
 
+@MainActor
+@Test("On Apple TV the panel stands 820 points wide at the right edge, whatever the card's side")
+func theTelevisionPanelStandsAtTheRightEdge() throws {
+    let size = CGSize(width: 1920, height: 1080)
+    let (session, host) = try openedPanel(idiom: .tv, size: size)
+    let beside = host.record.card
+    #expect(beside.maxX < size.width - FirstStepsCardView.width, "clear of the First steps card")
+    session.hideFirstSteps()
+    session.closeMarket()
+    _ = host.frames()
+    session.openMarket()
+    _ = host.frames()
+    let panel = host.record.card
+    let margin = HUDLayout.make(size: size, idiom: .tv).margin
+    #expect(abs(panel.width - 820) < 1)
+    #expect(abs(panel.maxX - (size.width - margin)) < 1)
+    #expect(panel.minY >= InspectorCalloutLayout.topBarBottom(topInset: 0, layout: HUDLayout.make(size: size, idiom: .tv)) - 1)
+    #expect(CGRect(origin: .zero, size: size).contains(panel))
+    session.toggleMarketGood(.wood)
+    _ = host.frames()
+    #expect(abs(host.record.card.minY - panel.minY) < 0.5)
+    session.closeMarket()
+    _ = host.frames()
+    #expect(abs(host.record.card.width - InspectorCalloutLayout.width(for: .tv)) < 1, "back to the card")
+}
+
 private let area = CGRect(x: 16, y: 80, width: 788, height: 1000)
 
 @Test("The panel opens at the card's top, or higher where the card sits low")
@@ -109,5 +135,12 @@ func thePanelsSide() {
     #expect(x(cardX: 400, side: .leading) == 270)
     #expect(x(cardX: 700, side: .trailing) == area.maxX - 350)
     #expect(x(cardX: 20, side: .leading) == area.minX)
+}
+
+@Test("On Apple TV the panel opens at the top right, wherever the card was")
+func theTelevisionPanelsOrigin() {
+    let card = CGRect(x: 100, y: 900, width: 520, height: 200)
+    let origin = InspectorCalloutLayout.marketPanelOrigin(card: card, side: .leading, width: 500, area: area, idiom: .tv)
+    #expect(origin == CGPoint(x: area.maxX - 500, y: area.minY))
 }
 #endif

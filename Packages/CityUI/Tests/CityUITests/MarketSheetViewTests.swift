@@ -146,7 +146,7 @@ func theCardOffersTheMarket() throws {
     let (pad, _) = try marketSession()
     #expect(marketButton(on: pad, idiom: .pad) != nil)
     let (television, _) = try marketSession()
-    #expect(marketButton(on: television, idiom: .tv) == nil, "Apple TV keeps the list under Details")
+    #expect(marketButton(on: television, idiom: .tv) != nil)
     let (over, _) = try marketSession { world, _ in world.economy.gameOver = true }
     #expect(marketButton(on: over, idiom: .phone) != nil, "off, and says why")
 }

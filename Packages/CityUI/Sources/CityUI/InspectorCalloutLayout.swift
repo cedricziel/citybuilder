@@ -101,13 +101,22 @@ public enum InspectorCalloutLayout {
         return HeldRoom(area: area, maxHeight: max(0, min(area.height, footer.maxY - ceiling)))
     }
 
+    /// The market's panel: as wide as a port's card, but for a TV's, read from across the room.
+    static func marketPanelWidth(for idiom: HUDIdiom) -> CGFloat {
+        idiom == .tv ? 820 : portWidth(for: idiom)
+    }
+
     /// The least height the market's panel opens with: its header, the heading and an open good.
     static let marketPanelMinHeight: CGFloat = 360
 
     /// Where the market's panel opens in place of the `card`: at its top, or higher where less than
     /// the least height would be left below it.
-    /// Left of its building it keeps the card's right edge, so that it grows away from it.
-    static func marketPanelOrigin(card: CGRect, side: Side, width: CGFloat, area: CGRect) -> CGPoint {
+    /// Left of its building it keeps the card's right edge, so that it grows away from it. On Apple TV
+    /// it stands at the top right, wherever the card was.
+    static func marketPanelOrigin(
+        card: CGRect, side: Side, width: CGFloat, area: CGRect, idiom: HUDIdiom = .pad
+    ) -> CGPoint {
+        if idiom == .tv { return CGPoint(x: max(area.minX, area.maxX - width), y: area.minY) }
         let x = side == .leading ? card.maxX - width : card.minX
         return CGPoint(
             x: clamp(x, length: width, from: area.minX, to: area.maxX),

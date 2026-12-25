@@ -49,24 +49,14 @@ extension TownMarketSection.Delivery {
     }
 }
 
-/// The whole row is the button, so that it takes Apple TV's focus between the beer's buttons and Less.
+/// The whole row is the button, so that it takes Apple TV's focus under the open good's buttons.
 struct RegularDeliveryRow: View {
     let delivery: TownMarketSection.Delivery
-    /// The callout of iPad and Mac is narrow, so the line takes its full width under the name.
+    /// At the largest text sizes the line takes the full width under the name.
     let isStacked: Bool
-    /// Inside the market sheet's open good it has no paper of its own.
-    var isBare = false
     let toggle: () -> Void
 
-    #if os(tvOS)
-    private static let scale: CGFloat = 1.7
-    private static let nameFont = Font.callout.weight(.semibold)
-    private static let detailFont = Font.body
-    #else
-    private static let scale: CGFloat = 1
-    private static let nameFont = Font.footnote.weight(.semibold)
-    private static let detailFont = Font.caption
-    #endif
+    @Environment(\.marketMetrics) private var metrics
 
     var body: some View {
         button
@@ -80,23 +70,20 @@ struct RegularDeliveryRow: View {
             }
     }
 
-    @ViewBuilder
     private var button: some View {
-        #if os(tvOS)
-        Button(action: toggle) { content }
-            .buttonStyle(TVDeliveryButtonStyle())
-        #else
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
-        Button(action: toggle) {
+        let shape = RoundedRectangle(cornerRadius: metrics.tradeRadius, style: .continuous)
+        let button = Button(action: toggle) {
             content
-                .padding(.horizontal, isStacked ? 8 : 10)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(isBare ? .clear : Parchment.raised, in: shape)
-                .overlay(shape.strokeBorder(Parchment.edge.opacity(isBare ? 0 : 0.55)))
+                .padding(.horizontal, isStacked ? 8 : metrics.deliveryInset)
+                .padding(.vertical, metrics.deliveryPadding)
+                .frame(maxWidth: .infinity, minHeight: metrics.deliveryHeight)
                 .contentShape(shape)
         }
-        .buttonStyle(CalloutButtonStyle())
+        #if os(tvOS)
+        return button.marketButtonStyle(radius: metrics.tradeRadius)
+            .opacity(delivery.isEnabled ? 1 : CalloutButtonStyle.offOpacity)
+        #else
+        return button.buttonStyle(CalloutButtonStyle())
         #endif
     }
 
@@ -126,7 +113,7 @@ struct RegularDeliveryRow: View {
 
     private var name: some View {
         Text(l10n: "delivery.name")
-            .font(Self.nameFont)
+            .font(metrics.deliveryName)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(Parchment.ink)
@@ -134,7 +121,7 @@ struct RegularDeliveryRow: View {
 
     private var detail: some View {
         Text(delivery.detail)
-            .font(Self.detailFont)
+            .font(metrics.deliveryDetail)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(Parchment.ink)
@@ -144,42 +131,12 @@ struct RegularDeliveryRow: View {
     private var knob: some View {
         Capsule()
             .fill(Color(rgb: delivery.isOn ? 0x1F7A37 : 0xA8946B))
-            .frame(width: 47 * Self.scale, height: 29 * Self.scale)
+            .frame(width: 47 * metrics.knobScale, height: 29 * metrics.knobScale)
             .overlay(alignment: delivery.isOn ? .trailing : .leading) {
                 Circle()
                     .fill(.white)
                     .shadow(color: .black.opacity(0.35), radius: 1.5, y: 1)
-                    .padding(2 * Self.scale)
+                    .padding(2 * metrics.knobScale)
             }
     }
 }
-
-#if os(tvOS)
-/// The row's own paper, so that its ink stays readable with and without the remote's focus.
-private struct TVDeliveryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        TVDeliveryButtonBody(configuration: configuration)
-    }
-}
-
-private struct TVDeliveryButtonBody: View {
-    let configuration: ButtonStyle.Configuration
-    @Environment(\.isFocused) private var isFocused
-    @Environment(\.isEnabled) private var isEnabled
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-        configuration.label
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity)
-            .background(isFocused ? Color.white : Parchment.raised, in: shape)
-            .overlay(shape.strokeBorder(
-                isFocused ? PortButtonStyle.green : Parchment.edge.opacity(0.55),
-                lineWidth: isFocused ? 4 : 1
-            ))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.65 : 1) : CalloutButtonStyle.offOpacity)
-            .scaleEffect(isFocused ? 1.05 : 1)
-    }
-}
-#endif
