@@ -12,7 +12,7 @@ import Testing
 /// (anchor (12, 4), docking at (12, 8), holding 42 wood). Tile (8, 2) is
 /// a lone grass tile for land taps.
 @MainActor
-private struct RouteFixture {
+struct RouteFixture {
     let session: GameSession
     let playerPort: EntityID
     let rivalPort: EntityID
@@ -319,11 +319,13 @@ func scenarioCommitLeavesRouteMode() throws {
     let fixture = try RouteFixture()
     fixture.session.beginRouteAuthoring(from: fixture.playerPort)
     fixture.session.handleTap(at: TileCoordinate(x: 12, y: 4))
+    let goods: [ManifestAction] = [.loadUpTo(good: .planks, qty: 20)]
+    fixture.authoring?.setManifest(goods, forPort: fixture.playerPort)
     fixture.session.commitRouteAuthoring()
     #expect(fixture.session.routeAuthoring == nil)
     #expect(fixture.session.world.pendingCommands == [.createRoute(
         waypoints: [.port(id: fixture.playerPort), .port(id: fixture.rivalPort)],
-        manifest: [:], speed: ShipClass.default.baseSpeed
+        manifest: [fixture.playerPort: goods], speed: ShipClass.default.baseSpeed
     )])
 }
 

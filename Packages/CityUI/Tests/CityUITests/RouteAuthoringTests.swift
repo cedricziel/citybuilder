@@ -155,6 +155,7 @@ func scenarioCommitIssuesCreateRouteCommand() {
     let (viewModel, captured) = makeViewModel(snapshot: snap)
     viewModel.tapHandler(target: .port(id: portA))
     viewModel.tapHandler(target: .port(id: portB))
+    viewModel.setManifest([.loadUpTo(good: .wood, qty: 10)], forPort: portA)
     viewModel.commit()
     let commands = captured()
     #expect(commands.count == 1)

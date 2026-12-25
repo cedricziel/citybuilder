@@ -122,7 +122,7 @@ public struct RouteListRow: Identifiable, Hashable, Sendable {
     }
 }
 
-/// How a route stop reads in the overlay and the route list.
+/// How a route stop reads in the route list, and in the planner for a port it has no name for.
 public enum RouteStopLabel {
     /// "Your port (3, 4)", "<rival>'s port" or "Sea".
     public static func text(for waypoint: Waypoint, in snapshot: WorldSnapshot) -> String {

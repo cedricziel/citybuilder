@@ -12035,6 +12035,24 @@
         }
       }
     },
+    "routes.askGoods" : {
+      "comment" : "The route has two ports and no goods.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was soll das Schiff laden? Tippe auf Waren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What should the ship carry? Tap Goods."
+          }
+        }
+      }
+    },
     "routes.assignShip" : {
       "comment" : "Gives a route an idle ship.",
       "extractionState" : "manual",
@@ -12125,6 +12143,42 @@
         }
       }
     },
+    "routes.goods" : {
+      "comment" : "Button on a port's row in the route planner.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goods"
+          }
+        }
+      }
+    },
+    "routes.goodsAt" : {
+      "comment" : "VoiceOver label of the Goods button on a port's row. %@ names the port.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waren, %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goods, %@"
+          }
+        }
+      }
+    },
     "routes.idleShips" : {
       "comment" : "%lld is the number of ships without a route.",
       "extractionState" : "manual",
@@ -12167,6 +12221,96 @@
         }
       }
     },
+    "routes.line.buy" : {
+      "comment" : "%lld how many, %@ the good, %@ the price of one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %@ kaufen · je %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy %lld %@ · %@ each"
+          }
+        }
+      }
+    },
+    "routes.line.load" : {
+      "comment" : "%lld how many, %@ the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %@ laden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load %lld %@"
+          }
+        }
+      }
+    },
+    "routes.line.more" : {
+      "comment" : "%lld is how many more actions a port has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "und %lld weitere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more"
+          }
+        }
+      }
+    },
+    "routes.line.sell" : {
+      "comment" : "%lld how many, %@ the good, %@ the price of one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %@ verkaufen · je %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sell %lld %@ · %@ each"
+          }
+        }
+      }
+    },
+    "routes.line.unload" : {
+      "comment" : "%lld how many, %@ the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %@ entladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unload %lld %@"
+          }
+        }
+      }
+    },
     "routes.missingPort" : {
       "comment" : "A stop whose port is gone.",
       "extractionState" : "manual",
@@ -12181,6 +12325,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missing port"
+          }
+        }
+      }
+    },
+    "routes.needsGoods" : {
+      "comment" : "Commit refused: no port has goods.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Waren: Das Schiff würde leer fahren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No goods yet: the ship would sail empty."
           }
         }
       }
@@ -12235,6 +12397,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New route"
+          }
+        }
+      }
+    },
+    "routes.noGoodsYet" : {
+      "comment" : "A port of the route where the ship does nothing yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Waren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No goods yet"
           }
         }
       }
@@ -12325,6 +12505,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ports"
+          }
+        }
+      }
+    },
+    "routes.ready" : {
+      "comment" : "Nothing is missing from the route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig. Tippe auf Häfen und Wasser für weitere Halte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready. Tap ports and water to add more stops."
           }
         }
       }
@@ -12437,24 +12635,6 @@
         }
       }
     },
-    "routes.stop" : {
-      "comment" : "A route stop with no name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop"
-          }
-        }
-      }
-    },
     "routes.title" : {
       "comment" : "Ship routes list title and button.",
       "extractionState" : "manual",
@@ -12487,6 +12667,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your port (%1$@, %2$@)"
+          }
+        }
+      }
+    },
+    "routes.yourPortOn" : {
+      "comment" : "%@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Hafen auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your port on %@"
           }
         }
       }

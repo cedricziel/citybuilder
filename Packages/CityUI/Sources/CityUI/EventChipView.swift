@@ -126,16 +126,11 @@ struct EventChipLabel: View {
                     .fixedSize()
             }
         }
-        .foregroundStyle(amber)
+        .foregroundStyle(Color.amberText(colorScheme))
         .padding(.leading, 4)
         .padding(.trailing, 10)
         .frame(height: EventChipLayout.height(layout: layout))
         .background(.thinMaterial, in: Capsule())
         .overlay(Capsule().stroke(Color.black.opacity(0.08), lineWidth: 1))
-    }
-
-    /// The canvas's #8a4b00, lifted for a dark material.
-    private var amber: Color {
-        colorScheme == .dark ? Color(red: 0.96, green: 0.65, blue: 0.29) : Color(red: 0.54, green: 0.29, blue: 0)
     }
 }

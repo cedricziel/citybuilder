@@ -85,10 +85,13 @@ public final class RouteAuthoringViewModel {
     /// Reason the most recent `commit()` was rejected, surfaced to
     /// the SwiftUI overlay as a validation banner.
     public private(set) var commitRejectionReason: CommitRejection?
+    /// Counts every refused Commit, also one for the reason already shown.
+    private(set) var refusals = 0
 
     public enum CommitRejection: String, Hashable, Sendable {
         case fewerThanTwoPorts = "fewer_than_two_ports"
         case landCrossingSegment = "land_crossing_segment"
+        case noGoods = "no_goods"
     }
 
     public init(commandSink: @escaping (Command) -> Void = { _ in }) {
@@ -121,6 +124,13 @@ public final class RouteAuthoringViewModel {
         ports.filter { inProgressWaypoints.last != .port(id: $0.id) }
     }
 
+    /// The ports the route stops at, in order.
+    var portStops: [EntityID] {
+        inProgressWaypoints.compactMap { waypoint in
+            if case let .port(id) = waypoint { id } else { nil }
+        }
+    }
+
     /// Adds a port picked by name behind the water stops that lead to it.
     func addPort(_ port: EntityID, after waterStops: [TileCoordinate]) {
         commitRejectionReason = nil
@@ -151,19 +161,10 @@ public final class RouteAuthoringViewModel {
     @discardableResult
     public func commit() -> Bool {
         guard let snapshot else { return false }
-        let portWaypoints = inProgressWaypoints.compactMap { waypoint -> EntityID? in
-            if case let .port(id) = waypoint { return id }
-            return nil
-        }
-        guard portWaypoints.count >= 2 else {
-            commitRejectionReason = .fewerThanTwoPorts
-            return false
-        }
+        guard portStops.count >= 2 else { return refuse(.fewerThanTwoPorts) }
         recomputeRedSegments(in: snapshot)
-        guard redSegments.isEmpty else {
-            commitRejectionReason = .landCrossingSegment
-            return false
-        }
+        guard redSegments.isEmpty else { return refuse(.landCrossingSegment) }
+        guard !manifest.isEmpty else { return refuse(.noGoods) }
         commandSink(.createRoute(
             waypoints: inProgressWaypoints,
             manifest: manifest,
@@ -171,6 +172,12 @@ public final class RouteAuthoringViewModel {
         ))
         reset()
         return true
+    }
+
+    private func refuse(_ reason: CommitRejection) -> Bool {
+        commitRejectionReason = reason
+        refusals += 1
+        return false
     }
 
     public func cancel() {
@@ -195,14 +202,20 @@ public final class RouteAuthoringViewModel {
         commitRejectionReason != nil || lastTapWasLand
     }
 
-    /// The overlay's one-line message. Spec: `platform-shells` / Route
-    /// mode.
+    /// Why Commit or the last tap was refused, else what is still missing.
+    /// Spec: `platform-shells` / The route planner says what comes next.
     public var message: String {
         switch commitRejectionReason {
         case .fewerThanTwoPorts: return GameText.string("routes.needsTwoPorts")
         case .landCrossingSegment: return GameText.string("routes.crossesLand")
-        case nil: return lastTapWasLand ? GameText.string("routes.noLandStops") : GameText.string("routes.addStops")
+        case .noGoods: return GameText.string("routes.needsGoods")
+        case nil: break
         }
+        if lastTapWasLand { return GameText.string("routes.noLandStops") }
+        if portStops.count < 2 { return GameText.string("routes.addStops") }
+        if manifest.isEmpty { return GameText.string("routes.askGoods") }
+        if !redSegments.isEmpty { return GameText.string("routes.crossesLand") }
+        return GameText.string("routes.ready")
     }
 
     private func reset() {
@@ -218,6 +231,7 @@ public final class RouteAuthoringViewModel {
     // MARK: - Manifest editing
 
     public func setManifest(_ actions: [ManifestAction], forPort port: EntityID) {
+        commitRejectionReason = nil
         if actions.isEmpty {
             manifest.removeValue(forKey: port)
         } else {
