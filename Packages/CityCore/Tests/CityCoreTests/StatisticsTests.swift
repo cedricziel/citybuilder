@@ -159,7 +159,7 @@ func scenarioHousesCountWhatTheyDrew() {
     pop.population = 8
     world.populations[house] = pop
     var stock = Stockpile(capacity: 40)
-    stock.deposit(.food, amount: 10)
+    stock.deposit(.food, amount: 3)
     stock.deposit(.planks, amount: 10)
     stock.deposit(.tools, amount: 10)
     stock.deposit(.bread, amount: 1)
@@ -168,8 +168,8 @@ func scenarioHousesCountWhatTheyDrew() {
     _ = world.testRun(ticks: interval)
     let goods = world.statistics.current.goods
     #expect(goods[.bread]?.usedByHouses == 1)
-    #expect(goods[.food]?.usedByHouses == 4)
-    #expect(world.populations[house]?.isShort(.bread) == true)
+    #expect(goods[.food]?.usedByHouses == 3)
+    #expect(world.populations[house]?.isShort(.food) == true)
 }
 
 @Test("a rival's house is not recorded and a drawn zero is not either")
