@@ -207,7 +207,7 @@ extension World {
     }
 
     /// Where `good` from `producer` goes, the road path there, and how: a
-    /// waiting construction site first, then a short consumer, then the
+    /// waiting construction site first, the oldest, then a short consumer, then the
     /// nearest goods buffer with room. A long hop or haul takes the owner's
     /// vehicle when enough is ready; a long haul to storage waits for a load
     /// (`storageHaul`).
@@ -219,8 +219,7 @@ extension World {
     ) -> Haul? {
         let islandID = islandFor(building: producer, tileToIsland: candidates.tileToIsland)
         if let (siteId, path) = findWaitingSiteOnIsland(
-            fromRoad: road, good: good, islandID: islandID,
-            tileToIsland: candidates.tileToIsland, among: candidates.waitingSites
+            fromRoad: road, good: good, islandID: islandID, among: candidates
         ) {
             let mission = Carrier.Mission.deliverToConstructionSite(good: good, amount: 1, fromProducer: producer.id, toBuilding: siteId)
             return Haul(mission: mission, path: path)
@@ -400,39 +399,29 @@ extension World {
         ))
     }
 
-    /// Closest road-connected site among the `waiting` construction sites
-    /// (in entity order) on `islandID`
-    /// that still needs `good` to complete its recipe. Returns nil if
-    /// no such site is reachable. Spec: `add-construction-stalls` /
-    /// `Producer prioritizes waiting construction sites`.
+    /// The first of the `waiting` sites (in entity order) on `islandID` that
+    /// the road reaches and that still needs `good` beyond what is `inbound`.
+    /// Spec: `buildings-and-construction` / The oldest waiting site is served
+    /// completely first.
     private func findWaitingSiteOnIsland(
         fromRoad start: TileCoordinate,
         good: Good,
         islandID: IslandID?,
-        tileToIsland: [TileCoordinate: IslandID],
-        among waiting: [Building]
+        among candidates: DestinationCandidates
     ) -> (EntityID, [TileCoordinate])? {
-        var best: (EntityID, [TileCoordinate])?
-        for site in waiting {
-            let id = site.id
+        for site in candidates.waitingSites {
             let cost = BuildingCatalog.spec(for: site.kind).materialCost
-            let needed = (cost[good] ?? 0) - (site.materialsDelivered[good] ?? 0)
-            guard needed > 0 else { continue }
-            if let islandID {
-                let onIsland = buildingIsOnIsland(
-                    site, islandID: islandID, tileToIsland: tileToIsland
-                )
-                if !onIsland { continue }
+            let onTheWay = (site.materialsDelivered[good] ?? 0) + candidates.inbound.count(of: good, to: site.id)
+            guard (cost[good] ?? 0) > onTheWay else { continue }
+            if let islandID, !buildingIsOnIsland(site, islandID: islandID, tileToIsland: candidates.tileToIsland) {
+                continue
             }
-            let footprint = site.footprint
-            guard let siteRoad = anyAdjacentRoad(anchor: site.anchor, footprint: footprint),
+            guard let siteRoad = anyAdjacentRoad(anchor: site.anchor, footprint: site.footprint),
                   let path = roadGraph.shortestPath(from: start, to: siteRoad)
             else { continue }
-            if best == nil || path.count < best!.1.count {
-                best = (id, path)
-            }
+            return (site.id, path)
         }
-        return best
+        return nil
     }
 
     func islandFor(

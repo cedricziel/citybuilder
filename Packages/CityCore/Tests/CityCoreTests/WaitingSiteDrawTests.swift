@@ -322,3 +322,76 @@ func aRivalsSiteDraws() throws {
 
     #expect(world.buildings[id]?.materialsDelivered[.wood] == 2)
 }
+
+/// A sawmill on the town's road, holding `planks` to ship.
+private func addSawmill(holding planks: Int, to town: inout SiteTown) {
+    let sawmill = SignatureFixture.inject(.sawmill, at: TileCoordinate(x: 9, y: 4), in: &town.world)
+    var output = Stockpile(capacity: 16)
+    _ = output.deposit(.planks, amount: planks)
+    town.world.stockpiles[sawmill] = output
+}
+
+@Test("scenario: two sites are not both left half supplied")
+func twoSitesAreNotBothLeftHalfSupplied() {
+    var town = SiteTown()
+    let older = town.addSite(.house, x: 4)
+    let newer = town.addSite(.house, x: 7)
+
+    town.store(2, of: .planks)
+    town.world.tick()
+    #expect([older, newer].map { town.delivered(.planks, to: $0) } == [2, 0])
+    town.store(2, of: .planks)
+    town.world.tick()
+    #expect([older, newer].map { town.delivered(.planks, to: $0) } == [4, 0])
+    #expect(!town.isWaiting(older))
+    town.store(2, of: .planks)
+    town.world.tick()
+    #expect([older, newer].map { town.delivered(.planks, to: $0) } == [4, 2])
+}
+
+@Test("scenario: a sawmill serves the older site, not the closer one")
+func aSawmillServesTheOlderSiteNotTheCloserOne() {
+    var town = SiteTown()
+    let older = town.addSite(.house, x: 2)
+    let closer = town.addSite(.house, x: 6)
+    addSawmill(holding: 8, to: &town)
+
+    for _ in 0 ..< 200 {
+        town.world.tick()
+        if town.delivered(.planks, to: closer) > 0 {
+            #expect(town.delivered(.planks, to: older) == 4)
+        }
+    }
+
+    #expect([older, closer].map { town.delivered(.planks, to: $0) } == [4, 4])
+}
+
+@Test("scenario: another good does not hold up the younger site")
+func anotherGoodDoesNotHoldUpTheYoungerSite() {
+    var town = SiteTown()
+    let older = town.addSite(.sawmill, x: 2, delivered: [.planks: 1])
+    let younger = town.addSite(.house, x: 6)
+    addSawmill(holding: 4, to: &town)
+
+    for _ in 0 ..< 100 {
+        town.world.tick()
+    }
+
+    #expect(town.delivered(.planks, to: younger) == 4)
+    #expect(town.delivered(.planks, to: older) == 1)
+    #expect(town.isWaiting(older))
+}
+
+@Test("a producer skips an older site its road does not reach")
+func aProducerSkipsAnOlderSiteItCannotReach() {
+    var town = SiteTown()
+    let cutOff = town.addSite(.house, x: 2, y: 7)
+    let reachable = town.addSite(.house, x: 6)
+    addSawmill(holding: 4, to: &town)
+
+    for _ in 0 ..< 100 {
+        town.world.tick()
+    }
+
+    #expect([cutOff, reachable].map { town.delivered(.planks, to: $0) } == [0, 4])
+}
