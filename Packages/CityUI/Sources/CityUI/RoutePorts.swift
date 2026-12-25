@@ -14,7 +14,7 @@ extension GameSession {
     /// islands maps the whole world, so not on every tick.
     func refreshRoutePorts() {
         guard let routeAuthoring else { return }
-        let buildings = world.buildings.values.filter { $0.kind == .port }.sorted { $0.id < $1.id }
+        let buildings = world.buildings.values.filter { $0.kind == .port }.sorted { $0.id.raw < $1.id.raw }
         guard Set(buildings.map(\.id)) != Set(routeAuthoring.ports.map(\.id)) else { return }
         var ports = buildings.map(routePort)
         let sharing = Dictionary(grouping: ports, by: \.name)
