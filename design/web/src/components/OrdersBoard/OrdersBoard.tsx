@@ -145,11 +145,14 @@ function OrderCardView({ card }: { card: OrderCard }) {
         <div className="cb-orders__progress" role="progressbar" aria-valuenow={Math.round((card.progress ?? 0) * 100)} aria-valuemax={100}>
           <div style={{ width: `${Math.min(100, (card.progress ?? 0) * 100)}%` }} />
         </div>
-      ) : null}
+      ) : (
+        // An offer keeps the bar's space, so accepting it moves no card below.
+        <div className="cb-orders__progress cb-orders__progress--reserved" aria-hidden="true" />
+      )}
       <div className="cb-orders__foot">
         {card.closed ? <div className="cb-orders__note cb-subheadline cb-semibold">{card.closed}</div> : null}
         <div className="cb-caption cb-secondary">{card.status}</div>
-        <div className="cb-orders__row">
+        <div className="cb-orders__row cb-orders__actions">
           {card.accepted ? (
             <>
               {card.byShip ? (
@@ -159,11 +162,11 @@ function OrderCardView({ card }: { card: OrderCard }) {
                   Send
                 </Button>
               )}
-              {card.canAbandon ? (
+              <span style={{ visibility: card.canAbandon ? 'visible' : 'hidden' }}>
                 <Button variant="borderless" size="small" role="destructive">
                   Abandon
                 </Button>
-              ) : null}
+              </span>
             </>
           ) : (
             <>

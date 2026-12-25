@@ -48,6 +48,16 @@ A game with an active calendar SHALL offer an order board from the HUD, on iPhon
 
 While the order board is open, no card SHALL change its place or its height or go away, so a tap cannot land on another order. An order that ends, is declined, is given up or is filled SHALL stay as a faded card without buttons that says which. Offers issued since SHALL stand below. A board opened again SHALL be sorted, without closed cards.
 
+#### Scenario: Accepting keeps the height
+
+- **WHEN** the player accepts an offer on the open board
+- **THEN** its card is as tall as before, and no card below it moves
+
+#### Scenario: The buttons are not cut
+
+- **WHEN** a card's buttons do not fit side by side, as at the largest text sizes
+- **THEN** they stack, each label whole, and on a touch screen each is 44 points tall
+
 #### Scenario: An offer ends under the open board
 
 - **WHEN** the board is open with offer A, and a tick ends A and issues B
