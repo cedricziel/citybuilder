@@ -35,7 +35,7 @@ export interface OrderCard {
   festival?: boolean;
   /** 0...1 of the quantity in the stores or delivered; accepted orders only. */
   progress?: number;
-  /** "In stores 38 of 54", "Delivered 8 of 24 by ship" or "Offer ends with spring". */
+  /** "In stores 38 of 54", "Delivered 8 of 24 by ship", "Offer ends with spring" or, from a neighbour, "By ship to Ravenmoor. Offer ends with spring". */
   status: string;
   canAccept?: boolean;
   canSend?: boolean;

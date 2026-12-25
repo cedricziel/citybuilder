@@ -126,10 +126,19 @@ extension World {
         if (season - OrderRules.firstSeason).isMultiple(of: every) {
             issueCrownOrder(events: &events)
         }
-        let slots = rivals.sorted { $0.id < $1.id }.filter { (season + Int($0.id)).isMultiple(of: OrderRules.rivalEverySeasons) }
+        let slots = rivals.sorted { $0.id < $1.id }
+            .filter { (season + Int($0.id)).isMultiple(of: OrderRules.rivalEverySeasons) && canShip(to: $0) }
         for rival in slots {
             issueRivalOrder(for: rival, events: &events)
         }
+    }
+
+    /// Whether the player could deliver to `rival`, which takes goods at its port only.
+    private func canShip(to rival: RivalTown) -> Bool {
+        func hasPort(_ owner: Owner) -> Bool {
+            buildings.values.contains { $0.kind == .port && $0.state == .operational && $0.owner == owner }
+        }
+        return ships.values.contains { $0.owner == .player } && hasPort(.player) && hasPort(rival.owner)
     }
 
     private var offerCount: Int {
