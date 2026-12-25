@@ -4,7 +4,7 @@ A route that buys 20 at a rival port and unloads 20 at home buys another 20 ever
 
 ## What Changes
 
-A load fills the ship up to what the route wants on board. When nothing is missing, the action is done at once, so the ship does not wait at the port. Home routes keep their own rule.
+A load fills the ship up to what the route wants on board. When nothing is missing, the action is done at once, so the ship does not wait at the port. An unload of a good the ship has none of is done at once too; before, the ship waited out the dock timeout. Home routes keep their own rule.
 
 ## Capabilities
 

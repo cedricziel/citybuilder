@@ -239,13 +239,19 @@ public extension World {
 
     // MARK: - Manifest execution
 
-    /// `action`, the ship's current one, as it runs now. A load fills the
-    /// ship up to what the route wants on board, so it asks only for what is
-    /// missing; nil when nothing is. Spec: `sea-transport` / Manifest actions.
+    /// `action`, the ship's current one, as it runs now; nil when there is
+    /// nothing to do. A load fills the ship up to what the route wants on
+    /// board, so it asks only for what is missing. An unload of a good the
+    /// ship has none of has nothing to wait for. Spec: `sea-transport` /
+    /// Manifest actions.
     private func due(_ action: ManifestAction, stop: Int, on route: Route, ship: Ship) -> ManifestAction? {
-        guard case let .loadUpTo(good, _) = action else { return action }
-        let missing = wanted(good, stop: stop, on: route, at: ship.dockedManifestIndex) - (ship.cargo[good] ?? 0)
-        return missing > 0 ? .loadUpTo(good: good, qty: missing) : nil
+        switch action {
+        case let .loadUpTo(good, _):
+            let missing = wanted(good, stop: stop, on: route, at: ship.dockedManifestIndex) - (ship.cargo[good] ?? 0)
+            return missing > 0 ? .loadUpTo(good: good, qty: missing) : nil
+        case let .unloadUpTo(good, _):
+            return ship.cargo[good] == nil ? nil : action
+        }
     }
 
     /// The units of `good` the route's loads ask for since its last unload
@@ -263,7 +269,7 @@ public extension World {
         }
         let since = (lap + before).contains(where: isUnload) ? Array(lap + before) : Array(before)
         return since.reversed().prefix { !isUnload($0) }.reduce(0) { sum, action in
-            if case let .loadUpTo(good, qty) = action { sum + qty } else { sum }
+            if case .loadUpTo(good, let qty) = action { sum + qty } else { sum }
         }
     }
 
