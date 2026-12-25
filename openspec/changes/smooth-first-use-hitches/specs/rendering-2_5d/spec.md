@@ -25,3 +25,11 @@ A status icon SHALL appear only once its building's roof line is known, already 
 #### Scenario: The first icon on a building look
 - **WHEN** a building whose look has not been measured needs a status icon
 - **THEN** no icon shows until the roof line is measured, and then it appears over the roof
+
+### Requirement: A fire lights once its roof line is known
+
+A burning building SHALL be darkened by soot from its first frame. Its flames, glow and smoke column SHALL appear only once its roof line is known, already at the roof, also while the game is paused. Measuring the roof line SHALL NOT hold up a frame.
+
+#### Scenario: The first fire on a building look
+- **WHEN** a building whose look has not been measured catches fire
+- **THEN** it is sooty at once, and flames, glow and smoke appear at its roof when the roof line is measured
