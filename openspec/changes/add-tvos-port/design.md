@@ -200,7 +200,7 @@ Decided during M4:
 
   The lanes go under fastlane's supported `platform :appletvos`, with `build` and `release` lanes like ios and mac.
 
-- **Release matrix:** a `tvos` row in `release-please.yml` with lane platform `appletvos`.
+- **Release matrix:** `release-please.yml` builds Apple TV, with lane platform `appletvos`, only on a manual run that gives a tag and picks `tvos`. A release tag uploads iOS and macOS only, until the CloudKit schema is deployed and two Apple TVs were checked.
 - **CI:** `ci.yml` builds `CitybuilderTV` against `generic/platform=tvOS Simulator`, after making sure the tvOS simulator runtime is installed on the runner (`xcodebuild -downloadPlatform tvOS` when missing). The job is added to `ci-ok`'s `needs`.
 - **Icon:** the generator writes `.brandassets` with 2–5-layer image stacks. Only the back layer is opaque; the front layers keep transparency for the parallax effect. Sizes:
   - App Icon 400×240 at @1x and @2x
@@ -228,7 +228,7 @@ CityCore gains only the `.tvOS(.v18)` platform entry. No source file changes, an
 
 ## Migration Plan
 
-The change is additive: a new target and new platform branches. iOS and Mac behaviour is unchanged. The guard narrowing compiles the same on iOS, and the `HUDLayout.make` idiom parameter maps one-to-one onto today's flags. To roll back, remove the `tvos` row from the release matrix.
+The change is additive: a new target and new platform branches. iOS and Mac behaviour is unchanged. The guard narrowing compiles the same on iOS, and the `HUDLayout.make` idiom parameter maps one-to-one onto today's flags. To roll back, remove the `tvos` choice from `release-please.yml`.
 
 ## Open Questions
 

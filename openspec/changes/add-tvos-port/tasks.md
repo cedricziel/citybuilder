@@ -56,10 +56,10 @@
 
 ## 5. M5 — TestFlight
 
-- [ ] 5.1 Add the `tv` entry to the Fastfile `TARGETS` (`target: "CitybuilderTV"`, match platform `tvos`, upload platform `appletvos`, `generic/platform=tvOS`, `.ipa`) and `build` and `release` lanes under `platform :appletvos` (design D12)
-- [ ] 5.2 Add a `tvos` row (lane platform `appletvos`, artifact `build/fastlane/*.ipa`) to the `release-please.yml` TestFlight matrix; update the README release section, including the line saying there is no tvOS app target yet
+- [x] 5.1 Add the `tv` entry to the Fastfile `TARGETS` (`target: "CitybuilderTV"`, match platform `tvos`, upload platform `appletvos`, `generic/platform=tvOS`, `.ipa`) and `build` and `release` lanes under `platform :appletvos` (design D12)
+- [x] 5.2 Add a manual-only `tvos` choice (lane platform `appletvos`, artifact `build/fastlane/*.ipa`) to the `release-please.yml` TestFlight job; update the README release section, including the line saying there is no tvOS app target yet
 - [ ] 5.3 Archive `CitybuilderTV` locally with fastlane (Homebrew Ruby on PATH) and run `xcrun altool --validate-app` on the `.ipa` before relying on CI
-- [ ] 5.4 Upload a tvOS build to internal TestFlight from a release tag and install it on an Apple TV — DEFERRED (requires TestFlight and Apple TV hardware)
+- [ ] 5.4 Upload a tvOS build to internal TestFlight by a manual run for a release tag and install it on an Apple TV — DEFERRED (requires TestFlight and Apple TV hardware)
 
 ## 6. M6 — Hardware checks
 
