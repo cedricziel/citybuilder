@@ -80,12 +80,12 @@ Needs M5 for `retire`, and M4 for names.
 
 Never merge it before M7.
 
-- [ ] 8.1 Tests-first: "Apple TV limits autosave uploads", with a test clock; confirm red
-- [ ] 8.2 Turn on the TV hub; limit uploads; ask for background time on leaving the foreground (D12)
-- [ ] 8.3 Show Delete on Apple TV
-- [ ] 8.4 Update "every save uploads as soon as it is written" in `add-tvos-port`
-- [ ] 8.5 Refactor under a green bar
-- [ ] 8.6 Verify `make test-scenarios` is clean for this milestone's scenarios
+- [x] 8.1 Tests-first: "Apple TV limits autosave uploads", with a test clock; confirm red
+- [x] 8.2 Turn on the TV hub; limit uploads; ask for background time on leaving the foreground (D12)
+- [x] 8.3 Show Delete on Apple TV
+- [x] 8.4 Update "every save uploads as soon as it is written" in `add-tvos-port`
+- [x] 8.5 Refactor under a green bar
+- [x] 8.6 Verify `make test-scenarios` is clean for this milestone's scenarios
 - [ ] 8.7 Check that the upload finishes after pressing the TV button, and that five minutes is a good interval — DEFERRED (requires Apple TV hardware and an iCloud account)
 
 ## 9. M9 — Split view on iPad and Mac (about 400 lines)

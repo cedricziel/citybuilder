@@ -90,10 +90,10 @@ What feeds what, the words in both languages and how to test it: `section-6-brie
 
 Boards: `p1-list`, `p1-lrun`, `l-list`, `s-list`.
 
-- [ ] 6.1 Tests-first: translate every scenario of "Ships and islands", the changed "Routes button and route list", and the three that section 5 left out into failing tests. Verify: they fail.
-- [ ] 6.2 Implement to green: the list's model from the snapshot, then the view in place of the Routes sheet, with the wish, the islands, the ships with Stop, today's route rows and "Plan a route yourself".
-- [ ] 6.3 Implement to green: the island's name in the iPhone's top row opens it, and a menu button elsewhere. This changes "Top row on iPhone" of `phone-thumb-bar`: if that change is archived by then, modify the requirement here; if not, change it there.
-- [ ] 6.4 Strings in both languages. `design/web`: new `IslandList`; change `StatusPill`. Verify: as in 4.5 and 4.6.
+- [x] 6.1 Tests-first: translate every scenario of "Ships and islands", the changed "Routes button and route list", and the three that section 5 left out into failing tests. Verify: they fail.
+- [x] 6.2 Implement to green: the list's model from the snapshot, then the view in place of the Routes sheet, with the wish, the islands, the ships with Stop, today's route rows and "Plan a route yourself".
+- [x] 6.3 Implement to green: the island's name in the iPhone's top row opens it, and a menu button elsewhere. This changes "Top row on iPhone" of `phone-thumb-bar`: if that change is archived by then, modify the requirement here; if not, change it there.
+- [x] 6.4 Strings in both languages. `design/web`: new `IslandList`; change `StatusPill`. Verify: as in 4.5 and 4.6.
 - [ ] 6.5 Verify at all four sizes, on an iPad, on the Mac and on Apple TV: the longest German names fit, and the list scrolls.
 
 ## 7. PR 7 — The import and a house's first luxury (about 200 lines)
@@ -123,9 +123,9 @@ Boards: `p1-new` for the dialog; `p1-tile`, `s-tile` and `p1-ways` for the garde
 
 **Saves count from here on.** Until this section, `IslandGame` may gain a field without a default, because no player has such a save. Once this section ships, every new field needs a default for saves without it, and a test that loads one.
 
-- [ ] 9.1 Tests-first: translate the scenarios of "New Game offers rival towns" except "A new game opens on Islands", and "The tile says where" and "Other games keep the price", into failing tests. Verify: they fail.
-- [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony ("On Kelpwall", "Auf Kelpwall") as plain text on the line where a locked tile names its technology, without the price's dark label. It keeps its colours, has no lock and can be picked. A long name shrinks to fit.
-- [ ] 9.3 Strings in both languages. `design/web`: `NewGameDialog`, `BuildTray`. Verify: as in 4.5 and 4.6.
+- [x] 9.1 Tests-first: translate the scenarios of "New Game offers rival towns" except "A new game opens on Islands", and "The tile says where" and "Other games keep the price", into failing tests. Verify: they fail.
+- [x] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony ("On Kelpwall", "Auf Kelpwall") as plain text on the line where a locked tile names its technology, without the price's dark label. It keeps its colours, has no lock and can be picked. A long name shrinks to fit.
+- [x] 9.3 Strings in both languages. `design/web`: `NewGameDialog`, `BuildTray`. Verify: as in 4.5 and 4.6.
 - [ ] 9.4 Run `playtests/2026-12-24-reason-to-sail-script.md` with the newcomer and the trader. Verify: the reports are in `playtests/`, and the orchestrator decides what to change before section 10.
   - **Open question: does sailing feel worth it?** A scripted player who buys beer by hand every season has more merchants than one who only sails: 39.2 against 30.7 on average in years 6 to 8, on Normal (`add-regular-delivery`, D1). That costs money and attention every season, so it stays for now. Watch whether testers with a working route go on buying by hand, ask which of the two they would rather do and why, and put the answers in the report. Ask it again in 10.3.
 

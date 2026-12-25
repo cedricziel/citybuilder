@@ -17,6 +17,11 @@ export interface DrawerTile {
    * half opacity, disabled, and the caption reads "Needs Mining" instead of the price.
    */
   needs?: string;
+  /**
+   * The island a garden grows on, when it cannot grow on the one in view: the caption reads
+   * "On Kelpwall" in place of the price, without its dark label. The tile can still be picked.
+   */
+  growsOn?: string;
   /** The good its recipe makes first, drawn as a badge in the top-trailing corner. Omit for no recipe (house, road, forester). */
   makes?: Good;
 }
@@ -36,9 +41,10 @@ export interface BuildDrawerProps {
   onClose?: () => void;
 }
 
-/** A drawer tile's caption: its price, or the tech it waits on. */
+/** A drawer tile's caption: its price, the tech it waits on, or where its garden grows. */
 export function drawerCaption(tile: DrawerTile): string {
-  return tile.needs ? `Needs ${tile.needs}` : `$${tile.cost.toLocaleString("en-US")}`;
+  if (tile.needs) return `Needs ${tile.needs}`;
+  return tile.growsOn ? `On ${tile.growsOn}` : `$${tile.cost.toLocaleString("en-US")}`;
 }
 
 /**
@@ -58,7 +64,13 @@ export function BuildDrawer({ category, tiles, armed, columns = 3, tileWidth = 9
       <div className="cb-drawer__grid" style={{ gridTemplateColumns: `repeat(${columns}, ${tileWidth}px)` }}>
         {tiles.map((tile) => {
           const locked = Boolean(tile.needs);
-          const classes = ["cb-drawer__tile", armed === tile.label ? "cb-drawer__tile--armed" : "", locked ? "cb-drawer__tile--locked" : ""]
+          const elsewhere = locked ? undefined : tile.growsOn;
+          const classes = [
+            "cb-drawer__tile",
+            armed === tile.label ? "cb-drawer__tile--armed" : "",
+            locked ? "cb-drawer__tile--locked" : "",
+            elsewhere ? "cb-drawer__tile--elsewhere" : "",
+          ]
             .filter(Boolean)
             .join(" ");
           return (
@@ -67,7 +79,7 @@ export function BuildDrawer({ category, tiles, armed, columns = 3, tileWidth = 9
               key={tile.label}
               className={classes}
               disabled={locked}
-              aria-label={locked ? `${tile.label}, locked` : tile.label}
+              aria-label={locked ? `${tile.label}, locked` : elsewhere ? `${tile.label}, on ${elsewhere}` : tile.label}
               onClick={() => onSelect?.(tile.label)}
             >
               {tile.makes ? (

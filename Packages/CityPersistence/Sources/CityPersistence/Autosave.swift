@@ -118,6 +118,15 @@ public final class AutosaveCoordinator {
         stop()
     }
 
+    /// Blocks until a running write is on disk; its result still comes
+    /// later, or not at all if a newer write overtakes it. True when there
+    /// was one.
+    public func finishRunningWrite() -> Bool {
+        guard inFlight != nil else { return false }
+        queue.sync {}
+        return true
+    }
+
     /// Later triggers do nothing, and a save still waiting is dropped.
     public func stop() {
         isStopped = true
@@ -164,14 +173,17 @@ public final class AutosaveCoordinator {
 
     private func startWrite() {
         guard let snapshot = snapshot() else { return }
-        let store = store, queue = queue
+        let store = store
+        let (outcomes, written) = AsyncStream.makeStream(of: Result<Bool, Error>.self)
+        // On the queue before this returns, so `finishRunningWrite` can wait for it.
+        queue.async {
+            written.yield(Self.write(snapshot, to: store))
+            written.finish()
+        }
         inFlight = Task { [weak self] in
-            let outcome: Result<Bool, Error> = await withCheckedContinuation { continuation in
-                queue.async {
-                    continuation.resume(returning: Self.write(snapshot, to: store))
-                }
+            for await outcome in outcomes {
+                self?.finish(outcome, of: snapshot)
             }
-            self?.finish(outcome, of: snapshot)
         }
     }
 

@@ -152,6 +152,9 @@
     },
     "SailingSteps": {
       "cardMode": "column"
+    },
+    "IslandList": {
+      "cardMode": "column"
     }
   },
   "readmeHeader": ".design-sync/conventions.md"

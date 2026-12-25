@@ -41,6 +41,47 @@
   color: var(--cb-secondary-label);
 }
 
+.cb-newgame__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cb-label);
+  font-family: var(--cb-font);
+  font-size: 17px;
+}
+
+.cb-newgame__switch {
+  position: relative;
+  width: 51px;
+  height: 31px;
+  border-radius: 999px;
+  background: var(--cb-separator);
+}
+
+.cb-newgame__switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.cb-newgame__toggle[aria-checked="true"] .cb-newgame__switch {
+  background: #34c759;
+}
+
+.cb-newgame__toggle[aria-checked="true"] .cb-newgame__switch::after {
+  left: 22px;
+}
+
 .cb-newgame__seed {
   display: flex;
   align-items: center;

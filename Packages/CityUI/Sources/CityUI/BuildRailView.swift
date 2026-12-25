@@ -183,6 +183,7 @@ struct BuildDrawerView: View {
 
     private func tile(_ kind: BuildingKind) -> some View {
         let locked = session.isLocked(kind)
+        let showsPrice = !locked && session.islandElsewhere(for: kind) == nil
         let isArmed = session.selectedTool == .place(kind)
         let name = BuildTool.place(kind).displayName
         let accessibility = Self.tileAccessibility(for: kind, in: session)
@@ -206,16 +207,17 @@ struct BuildDrawerView: View {
                 // and shrinks until the longer word fits the tile.
                 Text(session.drawerCaption(for: kind))
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(locked ? Parchment.ink : Parchment.paper)
+                    .foregroundStyle(showsPrice ? Parchment.paper : Parchment.ink)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .padding(.horizontal, 5)
-                    .background(locked ? Color.clear : Parchment.ink, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                    .background(showsPrice ? Parchment.ink : Color.clear, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
             }
             .padding(.vertical, 6)
             .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity)
+            // A two-line caption makes its whole row that tall.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .parchmentTile(isArmed: isArmed)
             .overlay(alignment: .topTrailing) {
                 if let good = Self.badge(for: kind) {
@@ -229,6 +231,9 @@ struct BuildDrawerView: View {
         .disabled(locked)
         .accessibilityLabel(accessibility.label)
         .accessibilityValue(accessibility.value)
+        .background(GeometryReader { proxy in
+            Color.clear.preference(key: BuildDrawerTileFramesKey.self, value: [kind: proxy.frame(in: .global)])
+        })
     }
 
     /// The good a building makes, shown in its tile's corner; nil without
@@ -238,11 +243,21 @@ struct BuildDrawerView: View {
     }
 
     /// What VoiceOver reads for a drawer tile: its name, marked when
-    /// locked, and the caption the tile shows. Spec: `platform-shells` /
+    /// locked, and the caption the tile shows, inside a sentence. Spec: `platform-shells` /
     /// Locked palette entries.
     @MainActor
     static func tileAccessibility(for kind: BuildingKind, in session: GameSession) -> (label: String, value: String) {
         let name = BuildTool.place(kind).displayName
-        return (session.isLocked(kind) ? "\(name), locked" : name, session.drawerCaption(for: kind))
+        let value = session.islandElsewhere(for: kind).map { GameText.string("placement.onIsland.spoken", $0) }
+        return (session.isLocked(kind) ? "\(name), locked" : name, value ?? session.drawerCaption(for: kind))
+    }
+}
+
+/// Where the drawer's tiles lie, for its layout test.
+struct BuildDrawerTileFramesKey: PreferenceKey {
+    static let defaultValue: [BuildingKind: CGRect] = [:]
+
+    static func reduce(value: inout [BuildingKind: CGRect], nextValue: () -> [BuildingKind: CGRect]) {
+        value.merge(nextValue()) { _, new in new }
     }
 }
