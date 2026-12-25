@@ -68,7 +68,7 @@ func scenarioSmokyHouseNote() {
 }
 
 @MainActor
-@Test("signature inspector lines")
+@Test("scenario: fuel shows only when it is missing")
 func signatureInspectorLines() {
     var world = grass()
     let monument = inject(.monument, at: TileCoordinate(x: 2, y: 2), in: &world)

@@ -140,7 +140,8 @@ struct BringHomeCalloutTests {
         #expect(section.showMe?.title == "Show me a place for a shipyard")
         #expect(section.showMe?.kind == .shipyard)
         #expect(section.main == nil)
-        #expect(town.session.inspector.problem == nil)
+        // The ship adds no error: the fixture's second port only has no road.
+        #expect(town.session.inspector.problem == "No road: connect it to a road")
     }
 
     @Test("all ships busy and no ship at all read differently")

@@ -58,6 +58,23 @@ func anEmptyTileHasNoCard() {
     #expect(card.title == nil)
 }
 
+@Test("scenario: a town center speaks plainly")
+func aTownCenterSpeaksPlainly() {
+    var (world, hub) = marketStrip()
+    for index in 0 ..< 5 {
+        placeOperational(.house, at: TileCoordinate(x: 4 + index * 3, y: 4), residents: 2, in: &world)
+    }
+    let house = EntityID(raw: world.nextEntityRaw - 1)
+    world.porters = [Porter(id: EntityID(raw: 9999), hub: hub, house: house, path: [], basket: [])]
+    #expect(inspect(hub, in: world).frontLines == ["Supplies 5 houses, up to 18 road tiles away", "Porters: 1 of 2 out"])
+}
+
+@Test("scenario: a physician names seconds")
+func aPhysicianNamesSeconds() {
+    let (world, id) = besideTheRoad(.physician)
+    #expect(inspect(id, in: world).frontLines.contains("Burns 1 herb every 10 seconds, only while a fever is warned or under way"))
+}
+
 @Test("a missing road is the problem on every card", arguments: [BuildingKind.warehouse, .monument, .townCenter])
 func aMissingRoadIsTheProblem(_ kind: BuildingKind) {
     let (world, id) = offTheRoad(kind)
