@@ -121,6 +121,26 @@ func whatClosesTheMarket(stop: Stop) throws {
 }
 
 @MainActor
+@Test("scenario: Bankrupt while trading")
+func bankruptcyClosesTheMarket() throws {
+    let (session, center) = try openPhoneMarket()
+    Stop.gameOver.happen(in: session, at: center)
+    #expect(session.marketVisit == nil)
+    #expect(session.banner == GameSession.gameOverBanner)
+    session.openMarket()
+    #expect(session.marketVisit == nil, "nothing can be traded")
+}
+
+@MainActor
+@Test("scenario: A deficit card")
+func theDeficitCardClosesTheMarket() throws {
+    let (session, center) = try openPhoneMarket()
+    Stop.deficit.happen(in: session, at: center)
+    #expect(session.marketVisit == nil)
+    #expect(session.heldCard != nil && session.heldCard == session.deficitHint)
+}
+
+@MainActor
 @Test("The market does not open over what stops the game")
 func theMarketDoesNotOpenOverACard() throws {
     let (session, _) = try marketSession()
