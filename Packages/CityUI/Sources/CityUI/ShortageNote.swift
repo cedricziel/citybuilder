@@ -28,8 +28,10 @@ public struct ShortageNote: Equatable, Sendable {
     }
 
     /// Nil when `house` lacks nothing but the luxury, or more than that.
-    init?(for house: Building, in world: World) {
-        guard let supply = world.luxuryShortage(of: house.id), let population = world.populations[house.id] else { return nil }
+    init?(for house: Building, servedBy hub: EntityID?, in world: World) {
+        guard let supply = world.luxuryShortage(of: house.id, servedBy: hub),
+              let population = world.populations[house.id]
+        else { return nil }
         lead = population.tier == .citizens ? ShortageWords.lead(world.culture) : nil
         reason = ShortageWords.reason(supply, culture: world.culture) { PortHomeSection.islandName($0, in: world) }
         action = if supply.soldOutUntil == nil {

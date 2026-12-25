@@ -73,6 +73,16 @@ private struct DryTown {
 
 // MARK: - The first family that loses the luxury is reported
 
+@Test("A card passes the house's hub from the snapshot and reads the same")
+func aCardPassesTheHousesHubFromTheSnapshot() {
+    var town = DryTown()
+    town.runUntilShort()
+    let world = town.sea.world
+    let hub = world.snapshot().marketServing[town.house]?.hub
+    #expect(world.luxuryShortage(of: town.house, servedBy: hub) != nil)
+    #expect(world.luxuryShortage(of: town.house, servedBy: hub) == world.luxuryShortage(of: town.house))
+}
+
 @Test("scenario: the first family that runs out of beer is reported")
 func scenarioTheFirstFamilyThatRunsOutOfBeerIsReported() {
     var town = DryTown()

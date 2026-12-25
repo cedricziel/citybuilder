@@ -31,16 +31,17 @@ public struct LuxurySupply: Equatable, Sendable {
 
 public extension World {
     /// Why `house` lacks the culture's luxury and nothing else; nil when it
-    /// lacks nothing, or more. Looks at every road and hub, so ask when a
-    /// player reads the answer, not every tick.
+    /// lacks nothing, or more. Works out the house's hub from every road and
+    /// hub: a caller with a snapshot passes it from `marketServing` instead.
     func luxuryShortage(of house: EntityID) -> LuxurySupply? {
+        luxuryShortage(of: house, servedBy: hubService().hubOf[house]?.hub)
+    }
+
+    /// `luxuryShortage(of:)` for a house that `hub` serves.
+    func luxuryShortage(of house: EntityID, servedBy hub: @autoclosure () -> EntityID?) -> LuxurySupply? {
         guard isIslandGame, let building = buildings[house], building.kind == .house, building.owner == .player,
-              building.state == .operational, let pop = populations[house], pop.tier >= .citizens, let hub = hubService().hubOf[house]?.hub,
-              !hubHolds(
-                  culture.luxury,
-                  hub
-              ),
-              lacksOnlyLuxury(pop, building: building, hub: hub)
+              building.state == .operational, let pop = populations[house], pop.tier >= .citizens,
+              let hub = hub(), !hubHolds(culture.luxury, hub), lacksOnlyLuxury(pop, building: building, hub: hub)
         else { return nil }
         return luxurySupply
     }

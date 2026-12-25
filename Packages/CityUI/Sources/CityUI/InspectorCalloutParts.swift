@@ -272,7 +272,8 @@ public extension GameSession {
         guard let selectedTile else { return InspectorViewModel() }
         var model = InspectorViewModel.make(
             from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:),
-            shipyard: { ShipyardCard(for: $0, in: world) }, shortage: { ShortageNote(for: $0, in: world) }
+            shipyard: { ShipyardCard(for: $0, in: world) },
+            shortage: { ShortageNote(for: $0, servedBy: snapshot.marketServing[$0.id]?.hub, in: world) }
         )
         if let id = world.occupiedTiles[selectedTile], let building = world.buildings[id] {
             model.siteWait = SiteWait(
