@@ -65,7 +65,7 @@ func roofLinesMatchTheSprites() throws {
     if rewrites {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .prettyPrinted]
-        try encoder.encode(measured).write(to: shipped.appendingPathComponent("RoofLines.json"))
+        try (encoder.encode(measured) + Data("\n".utf8)).write(to: shipped.appendingPathComponent("RoofLines.json"))
         return
     }
     let stale = Set(measured.keys).symmetricDifference(SpriteData.roofLines.keys)
