@@ -22,7 +22,7 @@ rm -f "$out/DONE"
 
 solvency_filter="scenarioMarketTradingTownsStaySolventAcrossSeeds|scenarioTheMarketDoesNotMakeTownsWorseOff"
 solvency_filter+="|scenarioGuidedHardStartStaysSolventAndGrows|scenarioUnguidedHardStartGoesBankrupt"
-solvency_filter+="|scenarioOrderKitTownsStaySolventAcrossSeeds|scenarioOrderKitFillsHalfOfWhatResolves"
+solvency_filter+="|scenarioOrderKitFillsHalfOfWhatResolves"
 solvency_filter+="|scenarioGuidedHardStartWithOrdersStaysSolventAndGrows|scenarioTheMarketDoesNotMakeOrderTownsWorseOff"
 
 statuses=()

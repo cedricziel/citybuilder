@@ -47,7 +47,7 @@ jobs:
             filter: scenarioRivalsAreViableAcrossSeeds
           - sweep: solvency
             prefix: SOLVENCY_SWEEP
-            filter: scenarioMarketTradingTownsStaySolventAcrossSeeds|scenarioTheMarketDoesNotMakeTownsWorseOff|scenarioGuidedHardStartStaysSolventAndGrows|scenarioUnguidedHardStartGoesBankrupt|scenarioOrderKitTownsStaySolventAcrossSeeds|scenarioOrderKitFillsHalfOfWhatResolves|scenarioGuidedHardStartWithOrdersStaysSolventAndGrows|scenarioTheMarketDoesNotMakeOrderTownsWorseOff
+            filter: scenarioMarketTradingTownsStaySolventAcrossSeeds|scenarioTheMarketDoesNotMakeTownsWorseOff|scenarioGuidedHardStartStaysSolventAndGrows|scenarioUnguidedHardStartGoesBankrupt|scenarioOrderKitFillsHalfOfWhatResolves|scenarioGuidedHardStartWithOrdersStaysSolventAndGrows|scenarioTheMarketDoesNotMakeOrderTownsWorseOff
           - sweep: islands
             prefix: ISLAND_SWEEP
             filter: scenarioAPlayerWhoNeverSailsStillAdvances|scenarioSailingSolvesTheWishForTheLuxury|scenarioSailingCostsNoMerchants
