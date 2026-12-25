@@ -10,6 +10,8 @@ import Testing
 private final class Shell {
     private(set) var saved: [UUID] = []
     private(set) var autosaved: [UUID] = []
+    /// Whether the town's save was on disk each time `didSave` ran.
+    private(set) var onDiskWhenSaved: [Bool] = []
     let clock = SteppingClock()
     let store: SaveStore
     private(set) var hub: AutosaveHub!
@@ -19,7 +21,10 @@ private final class Shell {
             .appendingPathComponent("shell-\(UUID().uuidString)"))
         hub = AutosaveHub(
             store: store, terminationNotification: nil, clock: clock,
-            didSave: { [unowned self] in saved.append($0) },
+            didSave: { [unowned self] in
+                saved.append($0)
+                onDiskWhenSaved.append(store.exists(gameID: $0))
+            },
             didAutosave: { [unowned self] in autosaved.append($0) }
         )
     }
@@ -36,9 +41,14 @@ private final class Shell {
 
     /// Plays past the autosave interval, so the town is written once.
     func playToAutosave(_ town: GameSession) async {
+        startAutosave(town)
+        await hub.waitUntilIdle()
+    }
+
+    /// The write is still running, or its result not yet in, when this returns.
+    func startAutosave(_ town: GameSession) {
         clock.advance(AutosaveCoordinator.defaultInterval)
         town.step()
-        await hub.waitUntilIdle()
     }
 }
 
@@ -118,6 +128,35 @@ struct AutosaveHubReportTests {
 
         #expect(shell.saved == [town.gameID])
         #expect(try Data(contentsOf: shell.store.url(for: town.gameID)) == written)
+    }
+
+    @Test("an autosave still being written when the app leaves is reported then, not only held")
+    func leavingDuringAWrite() async throws {
+        let shell = Shell()
+        let (_, town) = try shell.newGame()
+        shell.startAutosave(town)
+        // Lost meanwhile, so leaving has nothing of its own to write.
+        town.world.economy.gameOver = true
+
+        shell.hub.appLeftForeground()
+
+        #expect(shell.saved == [town.gameID])
+        #expect(shell.onDiskWhenSaved == [true])
+        await shell.hub.waitUntilIdle()
+        #expect(shell.saved == [town.gameID])
+    }
+
+    @Test("an autosave still being written when the player quits without saving is reported")
+    func quitDuringAWrite() throws {
+        let shell = Shell()
+        let (title, town) = try shell.newGame()
+        shell.startAutosave(town)
+
+        shell.hub.stopForQuit()
+        title.returnToTitle()
+
+        #expect(shell.saved == [town.gameID])
+        #expect(shell.onDiskWhenSaved == [true])
     }
 
     @Test("a town never autosaved and never written is not reported")

@@ -209,7 +209,7 @@ public final class AutosaveHub {
     /// The app went to the background or is about to terminate.
     public func appLeftForeground() {
         guard let coordinator, let session else { return }
-        leave(session) { coordinator.request(.leavingForeground) }
+        leave(session, coordinator) { coordinator.request(.leavingForeground) }
     }
 
     /// The player chose to quit without saving: no write at termination.
@@ -220,14 +220,16 @@ public final class AutosaveHub {
     /// Writes the game's last state and lets the session go.
     private func endAutosave() {
         guard let coordinator, let session else { return }
-        leave(session) { coordinator.end() }
+        leave(session, coordinator) { coordinator.end() }
         self.session = nil
     }
 
     /// The player leaves the game, or the app the foreground: written at once,
     /// and an autosave that may be held back is reported so that it goes out
     /// now, even when there was nothing new to write.
-    private func leave(_ session: GameSession, write: () -> Void) {
+    private func leave(_ session: GameSession, _ coordinator: AutosaveCoordinator, write: () -> Void) {
+        // A running write's result would come too late to count as leaving.
+        if coordinator.finishRunningWrite() { heldTown = session.gameID }
         isLeaving = true
         write()
         isLeaving = false
