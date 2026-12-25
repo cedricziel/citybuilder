@@ -89,7 +89,7 @@ Each step SHALL carry one line saying why it matters: farms feed residents, a ho
 
 ### Requirement: The guide folds into its capsule
 
-The guide's card SHALL have a button at least 44 points wide and tall that folds it into one line with the count of met steps and the net. Activating the line SHALL open the card. Neither SHALL hide the guide. On a screen narrower than 600 points or shorter than 500 points the guide SHALL start folded. Assistive technologies SHALL hear the line as the count and the net in words, and SHALL be able to open and fold it. The sailing steps' card SHALL fold the same way.
+The guide's card SHALL have a button at least 44 points wide and tall that folds it into one line with the count of met steps and the net. On iPhone and iPad the line's target SHALL be at least 44 points tall. Activating the line SHALL open the card. Neither SHALL hide the guide. On a screen narrower than 600 points or shorter than 500 points the guide SHALL start folded. Assistive technologies SHALL hear the line as the count and the net in words, and SHALL be able to open and fold it. The sailing steps' card SHALL fold the same way.
 
 #### Scenario: The corner button folds the card
 - **WHEN** the player taps the button in the corner of the open First steps card on an iPhone

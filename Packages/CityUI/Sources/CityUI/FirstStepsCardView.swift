@@ -20,9 +20,10 @@ struct FirstStepsCardView: View {
     /// The fold button's target.
     static let foldTarget: CGFloat = 44
 
-    /// On iPhone the capsule's target is 44 points around a 36-point face.
+    /// On a touch screen the capsule's target is 44 points, more than its face.
     static func capsuleTargetHeight(layout: HUDLayout) -> CGFloat {
-        layout.isPhone ? EventChipLayout.minimumTapSide : layout.focusableHeight(capsuleHeight)
+        layout.isPhone || layout.idiom == .pad
+            ? EventChipLayout.minimumTapSide : layout.focusableHeight(capsuleHeight)
     }
 
     /// The capsule beside an open stocks tray: the net, then the words, drop out to fit it.
