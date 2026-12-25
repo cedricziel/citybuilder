@@ -232,6 +232,22 @@ struct SailingNoteTests {
         #expect(town.session.shownNote?.text == "Goods wait on \(town.colonyName): 40 wood, 20 planks.")
     }
 
+    @Test("scenario: the house card promises no beer that merchants get")
+    func houseCardBesideMerchants() {
+        let town = PortTown.islandGame()
+        let spot = TileCoordinate(x: 20, y: 8)
+        let house = town.addCitizens(at: spot), neighbor = town.addCitizens(at: TileCoordinate(x: 22, y: 8))
+        town.askForLuxury()
+        func lines() -> [String] {
+            InspectorViewModel.make(from: town.session.world.snapshot(), tile: spot, buildings: town.session.world.buildings).frontLines
+        }
+        #expect(lines().contains("Beer would bring $2 more tax"))
+        town.session.world.populations[neighbor]?.tier = .merchants
+        #expect(!lines().contains { $0.contains("more tax") })
+        town.session.world.populations[house]?.addStock(.beer, amount: 1)
+        #expect(lines().contains("Has beer: $2 more tax"))
+    }
+
     @Test("scenario: the house card says what a beer brings")
     func houseCard() throws {
         let town = PortTown.islandGame()

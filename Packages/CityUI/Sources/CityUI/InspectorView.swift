@@ -108,7 +108,7 @@ public struct InspectorViewModel: Sendable {
             needChips = NeedChip.chips(for: pop, in: culture)
             houseLines = [GameText.string("inspector.residents", pop.population, capacity)]
                 + Self.nextTierLine(after: pop.tier, in: culture)
-                + (building.owner == .player ? Self.luxuryLine(pop, in: snapshot) : [])
+                + (building.owner == .player ? Self.luxuryLine(pop, house: entityID, in: snapshot) : [])
             houseDetails = houseNotes(modifiers)
                 + houseMarketLines(house: entityID, population: pop, culture: culture, in: snapshot)
                 + residentLines(house: entityID, population: pop, culture: culture)
@@ -291,14 +291,16 @@ extension InspectorViewModel {
 
     /// What the luxury brings a citizens' house of an island game. Spec:
     /// `platform-shells` / The house card says what the luxury brings.
-    static func luxuryLine(_ population: HousePopulation, in snapshot: WorldSnapshot) -> [String] {
+    static func luxuryLine(_ population: HousePopulation, house: EntityID, in snapshot: WorldSnapshot) -> [String] {
         let luxury = snapshot.culture.luxury, tax = snapshot.citizensLuxuryTax
         guard tax > 0, population.tier == .citizens else { return [] }
         if population.stock(of: luxury) > 0 {
             return [GameText.string("inspector.luxury.has", goodName(luxury), tax)]
         }
-        // A town too small to ask would only spend its first money on it.
-        return snapshot.isLuxuryKnown ? [GameText.string("inspector.luxury.wants", luxury.displayName, tax)] : []
+        // A town too small to ask would only spend its first money on it, and
+        // a market with merchants gives the citizens none.
+        let isForMerchants = snapshot.marketServing[house].map { snapshot.marketsWithMerchants.contains($0.hub) } ?? false
+        return snapshot.isLuxuryKnown && !isForMerchants ? [GameText.string("inspector.luxury.wants", luxury.displayName, tax)] : []
     }
 
     /// Trees in reach of a hut, or open grass in reach of a forester.

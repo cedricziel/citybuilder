@@ -78,6 +78,9 @@ public struct WorldSnapshot: Hashable, Sendable {
     /// The market serving each house in reach of one. Spec:
     /// `platform-shells` / Market lines in the inspector.
     public let marketServing: [EntityID: MarketServing]
+    /// The markets that serve a merchants' house, so their luxury is not for
+    /// citizens. Spec: `population-and-needs` / Citizens keep one of their luxury.
+    public let marketsWithMerchants: Set<EntityID>
     /// What a citizens' house of the player's pays on top while it keeps its
     /// luxury; 0 when it is not an island game.
     public let citizensLuxuryTax: Int64
@@ -144,6 +147,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         catchments: [EntityID: Int] = [:],
         housePopulations: [EntityID: HousePopulation] = [:],
         marketServing: [EntityID: MarketServing] = [:],
+        marketsWithMerchants: Set<EntityID> = [],
         citizensLuxuryTax: Int64 = 0,
         isLuxuryKnown: Bool = false,
         date: GameDate = GameDate(year: 1200, season: .spring),
@@ -184,6 +188,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         self.catchments = catchments
         self.housePopulations = housePopulations
         self.marketServing = marketServing
+        self.marketsWithMerchants = marketsWithMerchants
         self.citizensLuxuryTax = citizensLuxuryTax
         self.isLuxuryKnown = isLuxuryKnown
         self.date = date
@@ -307,6 +312,7 @@ public extension World {
             catchments: catchmentCounts(tileToIsland: tileToIsland),
             housePopulations: populations,
             marketServing: service.hubOf.mapValues(\.market),
+            marketsWithMerchants: Set(service.hubOf.filter { populations[$0.key]?.tier == .merchants }.values.map(\.hub)),
             citizensLuxuryTax: isIslandGame ? Self.citizensLuxuryTax : 0,
             isLuxuryKnown: (islandGame?.askedFrom ?? islandGame?.luxuryFrom) != nil,
             date: date,
