@@ -22,12 +22,12 @@ A is built here. C can follow on its own, with A's overlay.
 
 `World.roadGap(of: EntityID) -> RoadGap?` returns `tiles` (missing, in order from the building's side), `ownRoad` (the road the building is on, may be empty), `joinedRoad` (the network it has to reach), `target` (the store's or hub's ID and kind) and `cost`. It also returns `blocked`, the tiles of the way on which a road is refused, each with its `PlacementRejection`. It returns nil for a building without a road problem: one with a road issue, or one in `roadDisconnectedBuildings`, so a port, a warehouse, a fire watch and a building site count.
 
-A breadth-first search with two costs runs over the building's island:
+One search runs over the building's island, ordering ways by refused tiles, then missing tiles, then all tiles, so a way without refused tiles always comes first:
 
 - **Start:** every own road tile in the components beside the building, and, for `noRoad`, the free tiles around its footprint.
 - **Step:** an own road tile costs 0. A free tile where a road may be placed costs 1. Everything else is closed. Money is no part of the search.
-- **Closed way:** if the goal is out of reach, a second search lets the way cross refused tiles, at a cost higher than any free way. Its refused tiles are `blocked`. Another town's island is never crossed.
-- **Goal:** for producers, a road tile in a component with an operational store of the player. For houses, a road tile in a component with a market hub. For any other building without a road: the nearest component with another operational store of the player. If that component exists but the house would be out of the hub's radius, the notice after building is `noMarketInReach`, which has its own text.
+- **Closed way:** when no free way of 60 tiles or fewer exists, the way may cross refused tiles. They are `blocked`. Another town's island is never crossed.
+- **Goal:** for producers, a road tile in a component with an operational store of the player. For houses, a road tile in a component with a market hub. For any other building without a road: the nearest component with another operational store of the player. Only stores and hubs on the building's island count. Water has no island, so a way may name it as refused, but a channel that splits the land leaves the store on another island and nothing to link to. A roadless port counts only a town center, marketplace or warehouse, as in D1a. If that component exists but the house would be out of the hub's radius, the notice after building is `noMarketInReach`, which has its own text.
 - **Ties:** fewest missing tiles, then fewest road tiles in all, then the lowest `y`, then the lowest `x`.
 - **Limit:** 60 tiles. Beyond that the bar reads "Too far away".
 
@@ -40,7 +40,7 @@ If no component beside a store exists yet (a town center without a road), the go
 
 `buildingIssues` skips ports today, because they have no recipe. A port that is operational, has a road and shares its island with a town center, marketplace or warehouse of the player's reports `noRouteToStorage` when no road beside it is in the component of one of those. The text "Its road doesn't reach a warehouse, marketplace or the town center" already fits. The goal of its link is the nearest such component.
 
-A port without any road keeps the "No road" notice it has today. If its island holds no other store and no other road of the player's, there is nothing to link to, so the card shows no button.
+A port without any road keeps the "No road" notice it has today. If its island holds no such store, there is nothing to link to, so the card shows no button.
 
 - *Alternative: report every port whose road reaches no other building.* Colony ports would raise false alarms. Rejected.
 
