@@ -48,6 +48,13 @@ public extension World {
         return addShip(at: waterTile, owner: shipyard.owner)
     }
 
+    /// Spec: `port-and-shipyard` / Ships are built to order. A cancelled
+    /// order keeps the yard's goods and the work done.
+    internal mutating func applyOrderShip(_ order: Bool, at id: EntityID) {
+        guard playerBuilding(id, kind: .shipyard)?.state == .operational else { return }
+        buildings[id]?.awaitsShipOrder = !order
+    }
+
     /// An idle, empty ship of the default class on `tile`.
     @discardableResult
     internal mutating func addShip(at tile: TileCoordinate, owner: Owner) -> EntityID {
