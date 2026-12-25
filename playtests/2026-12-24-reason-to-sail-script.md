@@ -9,12 +9,12 @@ It is for playtester agents in the simulator and for the owner on a real iPhone.
 | | Playtester agent | Owner, or a guest, on an iPhone |
 |---|---|---|
 | Device | The persona's own (`playtest` skill). Newcomer: iPhone 17, portrait. | Your iPhone, portrait |
-| Start | Title screen, New Game, no launch flag | The same, in a TestFlight build |
-| Settings | Pick "Islands" if the dialog does not open on it. Change nothing else. | The same |
+| Start | Someone else starts the game: title screen, New Game, no launch flag. The tester takes over at the pause menu. | The same, in a TestFlight build. The owner may start it alone. |
+| Settings | Pick "Islands"; the dialog opens on "One island". Change nothing else. The tester must not see this choice, because it names the ship and the second island. | The same |
 | Speed | 1×, unless you find the speed button yourself. Then use what you like. | The same |
 | Time | 60 minutes on the clock, or your quit rule | 60 minutes; a break is fine, write it down |
 
-**Who counts as fresh.** Someone who has not seen this feature, this script's questions or the canvas. An agent counts as fresh in a new session that has read only its persona, the `playtest` and `verify` skills, and the part "What to tell the tester". An owner's run is useful, and does not count towards the five.
+**Who counts as fresh.** Someone who has not seen this feature, this script's questions or the canvas. An agent counts as fresh in a new session that has read only its persona, the `playtest` skill, and the part "What to tell the tester". It does not read `verify`, which describes this feature. An owner's run is useful, and does not count towards the five.
 
 **What to tell the tester**, and nothing more:
 
@@ -46,6 +46,7 @@ Also write down:
 - every tap that did nothing or did the wrong thing
 - how many taps moment 9 took, counted from the tap on the port
 - whether they opened "Plan a route yourself", and what for
+- every time the game closed by itself: the time, and what they did last
 - whether they stopped a route, and how long it took them to find Stop
 
 Do not help. If a tester is stuck for 15 minutes, stop, and count the run as not passed.
@@ -76,7 +77,7 @@ One tester gets this instead, on a new game: "You do not like ships. Play for an
 
 ## A third run: an old save
 
-Load an archipelago save and a single-island save from the last release. Hop gardens still stand and grow, the market sells no beer, no ship appears, and nobody asks for anything. In the archipelago save, "Bring … home" works from a port on another island.
+Load an archipelago save and a single-island save from the last release, both of towns that were played for a while. Hop gardens still stand and grow, the market sells no beer, no new ship appears, and no house asks for beer. New building cards, "Ships & islands" in place of "Routes", rock kept for mines and a dearer Printing Press are expected. In the archipelago save, "Bring … home" works from a port on another island.
 
 ## Smoothness, on a real iPhone only
 

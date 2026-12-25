@@ -1,8 +1,22 @@
 # Playtest round: a reason to sail (2026-12-25)
 
-This is the brief for task 9.4 of `add-reason-to-sail`: who plays what, in which order, and what counts as a pass. [The script](2026-12-24-reason-to-sail-script.md) stays as it is: setup, what testers are told, the moments to note, and questions 1 to 6.
+This is the brief for task 9.4 of `add-reason-to-sail`: who plays what, in which order, and what counts as a pass. [The script](2026-12-24-reason-to-sail-script.md) has the rest: setup, what testers are told, the moments to note, and questions 1 to 6. Testers read neither page, because both give the answer away.
 
-**Start when** the build holds #638 (the world picker), #634 (the switch for the regular delivery), #637 (the market with the Apple TV remote), #492 (rock is kept for mines) and #622 (the price of the Printing Press).
+**Start when** the build holds #638 (the world picker), #634 (the switch for the regular delivery), #637 (the market with the Apple TV remote), #492 (rock is kept for mines), #622 (the price of the Printing Press) and the fix for #652 (the game closes itself soon after a town opens).
+
+**Use one build for all four runs,** the state of 0.2.21. In it, the market is in the town center's details. If a later round has the market on a button of its own, the button's "Your citizens want beer" does not count as a message about ships.
+
+## Before each run
+
+The one who runs the round, never the tester, does this:
+
+1. Read the `playtest` and `verify` skills, boot the device and install the build.
+2. **Runs A to C:** start the new game as the script says, choose "Islands", and open the pause menu at once. The choice names the ship and the second island, so the tester must not see it. **Run D:** put the first save in place (see below) and leave the title screen open.
+3. Start a fresh session of the persona. Give it the script's "What to tell the tester", what the table below adds, and this:
+
+   > The game is already open on your simulator, `<UDID>`. Do not build, install or start it, and do not set up a new game. Load the `playtest` skill, but not `verify`. Play for 60 minutes. If the game closes by itself, write down the time and what you did last, open it again, tap Continue and go on. If there is no Continue, stop and say so.
+
+4. Ask the questions yourself, after the hour.
 
 ## The four runs
 
@@ -13,9 +27,19 @@ One run at a time, 60 minutes each. This overrides the 30 to 45 minutes in the p
 | A | `playtester-newcomer` | iPhone 17, portrait | nothing |
 | B | `playtester-trader` | iPhone 17, landscape | nothing |
 | C | `playtester-builder` | iPad, portrait | "You do not like ships. Play for an hour without them." |
-| D | `playtester-returning` | iPhone Pro Max, portrait | the old saves from the script's third run |
+| D | `playtester-returning` | iPhone Pro Max, portrait | "This is your town from the last version. Play on." in place of the script's text |
 
 If A never gets citizens, stop and fix that before B.
+
+B says little about whether players find the ship by themselves, because the trader is told to look for ships. Only A answers that.
+
+**Moment 2 (they look at another island):** note how they got there. The list "Ships & islands" opens from the island's name on an upright iPhone, and from the ferry button in landscape and on an iPad.
+
+### The saves for run D
+
+Two towns that were played in 0.2.20, both with houses, workshops and a market in use: one on a single island, one on an archipelago with a ship. They are made in a simulator for this round, never copied from someone's own games. The fixtures in the repo don't do: the two of the current save version, 12, are almost empty.
+
+Play the single island first, then the archipelago, half an hour each. Before the run, write down what each save held in 0.2.20: ships, routes, open messages, and whether the market sold beer.
 
 ## Questions asked last
 
@@ -36,9 +60,12 @@ Say tea, wine or coffee instead of beer if that is what the tester's people drin
 | The wish is understood | A, B | Within 3 minutes of the banner they tap "Show me", or say what is missing and where it grows | They miss the banner, or tap "Not now" without knowing what it was about |
 | Sailing is worth it | B | The route still runs at the end, and the answer to question 9 is the ship, with a reason of their own | The route was stopped, the ship felt pointless, or they still buy by hand every season |
 | Staying at home works | C | They get a house of merchants, see at most one banner about the ship after "Not now", and never say "stuck" | One of the three is missing |
-| Old saves stay as they were | D | Nothing new asks for anything or appears | Anything does |
+| Old saves stay as they were | D | No ship, wish, regular delivery, market beer or banner about sailing that the save did not have | One of them appears |
+| The game stays open | all | It never closes by itself | It does, even once |
 
-Task 9.4 passes when all five do. Report the result as it is.
+These changes are expected in old saves, and are no failure: the new building cards, "Ships & islands" in place of "Routes", rock that is kept for mines, and the dearer Printing Press.
+
+Task 9.4 passes when all six do. Report the result as it is.
 
 Question 10 has no pass or fail. The Printing Press got dearer so that the towns have time to settle, and that can leave quiet minutes before the Renaissance. Note the minutes the tester names, and what the town lacked at the time.
 
