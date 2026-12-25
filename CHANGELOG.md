@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.20](https://github.com/cedricziel/citybuilder/compare/v0.2.19...v0.2.20) (2026-12-25)
+
+
+### Features
+
+* **cityui:** read the rows of Ships & islands ([7c0a328](https://github.com/cedricziel/citybuilder/commit/7c0a328b48d82ef4ed7e291068c6fc91d9659fb6))
+* **core:** bring the luxury with a regular delivery each season ([faf4a0b](https://github.com/cedricziel/citybuilder/commit/faf4a0b4bdc387297916e25bc3795bd056b65010))
+* **core:** bring the luxury with a regular delivery each season ([7361593](https://github.com/cedricziel/citybuilder/commit/73615932b2606fa0d627b297b56b52dfd9d5f964))
+* **gamedata:** give each age its regular delivery of the luxury ([cad32a8](https://github.com/cedricziel/citybuilder/commit/cad32a8d4286909d62cd5231096617872b89eb06))
+* **sync:** keep towns safe between Apple TVs ([5a989a9](https://github.com/cedricziel/citybuilder/commit/5a989a97f47692682af7ef9ce443523d80cb2455))
+
+
+### Bug Fixes
+
+* **l10n:** count German tools and loaves in the plural ([0abdaa3](https://github.com/cedricziel/citybuilder/commit/0abdaa3351694d6b7f9aa7539bf4802a001a9d15))
+
+
+### Performance
+
+* **cityrender2d:** remove the frame hitches from fish jumps and new status icons ([9b41138](https://github.com/cedricziel/citybuilder/commit/9b411387c26c38c5bb5ca3d094f78045f90f2c30))
+
 ## [0.2.19](https://github.com/cedricziel/citybuilder/compare/v0.2.18...v0.2.19) (2026-12-25)
 
 
