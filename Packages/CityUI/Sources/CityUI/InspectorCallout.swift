@@ -18,6 +18,7 @@ struct InspectorCalloutView<Actions: View>: View {
     /// The scroll view's current height; the rest of `size` is the
     /// header, footer, spacing and padding.
     @State private var scrollHeight: CGFloat = 0
+    @State private var hold: CalloutHold?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -51,20 +52,38 @@ struct InspectorCalloutView<Actions: View>: View {
                 },
                 calloutWidth: width(holding: port)
             )
-            let placed = InspectorCalloutLayout.place(
-                anchor: anchor,
-                buildingHalfSize: half,
-                calloutSize: size,
-                bounds: bounds,
-                placement: layout.placement,
-                avoiding: neighbourRects(viewSize: proxy.size)
-            )
+            let neighbours = neighbourRects(viewSize: proxy.size)
+            let roomAbove = InspectorCalloutLayout.roomAbove(viewModel)
+            let fresh = { (size: CGSize) in
+                InspectorCalloutLayout.place(
+                    anchor: anchor,
+                    buildingHalfSize: half,
+                    calloutSize: size,
+                    bounds: bounds,
+                    placement: layout.placement,
+                    avoiding: neighbours,
+                    roomAbove: roomAbove
+                )
+            }
+            let key = CalloutHold.Key(tile: tile, anchor: anchor, canvas: proxy.size, isExpanded: isExpanded)
+            let settling = CalloutHold.Settling(key: key, size: size)
+            let lines = viewModel.bullets
+            let placed = hold.flatMap { $0.key == key ? $0.placement(size: size, bounds: bounds) : nil } ?? fresh(size)
             card(maxHeight: bounds.height, port: port)
                 .swapsContentAtOnce(on: tile)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("inspector.callout")
+                .anchorPreference(key: CalloutCardFrame.self, value: .bounds) { $0 }
                 .background(alignment: .topLeading) { pointer(side: placed.side, anchor: anchor, origin: placed.origin) }
                 .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+                .onChange(of: settling, initial: true) {
+                    // Lines that came or went since the card settled leave its buttons where they are.
+                    guard hold?.key != key || hold?.lines == lines else { return }
+                    let settled = fresh(size)
+                    hold = CalloutHold(
+                        key: key, lines: lines, side: settled.side, x: settled.origin.x, bottom: settled.origin.y + size.height
+                    )
+                }
                 .offset(x: placed.origin.x, y: placed.origin.y)
         }
         .ignoresSafeArea()
