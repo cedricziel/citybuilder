@@ -389,7 +389,7 @@ extension CityRootView {
     private var inspectorCalloutContent: some View {
         if session.routeAuthoring == nil, let tile = inspectedTile {
             let inspector = session.inspector
-            if !inspector.bullets.isEmpty {
+            if inspector.title != nil {
                 GeometryReader { proxy in
                     InspectorCalloutView(
                         session: session,

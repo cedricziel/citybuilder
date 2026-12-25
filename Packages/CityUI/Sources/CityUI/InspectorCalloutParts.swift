@@ -131,14 +131,14 @@ struct ProblemAlert: View {
     }
 }
 
-/// One key line of the callout. It wraps at word gaps as far as it needs, so a
+/// One line of the callout. It wraps at word gaps as far as it needs, so a
 /// merchant house's stock of six goods never truncates at the callout width.
 /// Spec: `platform-shells` / Market lines in the inspector.
 struct InspectorKeyLine: View {
     let line: String
 
     var body: some View {
-        Text(line).font(.caption.monospaced()).fixedSize(horizontal: false, vertical: true)
+        Text(line).font(.caption).fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -194,7 +194,7 @@ struct FlowLayout: Layout {
 public extension GameSession {
     /// Inspector model derived from the current snapshot + selection.
     var inspector: InspectorViewModel {
-        guard let selectedTile else { return InspectorViewModel(bullets: []) }
+        guard let selectedTile else { return InspectorViewModel() }
         return InspectorViewModel.make(
             from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
         )

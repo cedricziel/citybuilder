@@ -16,8 +16,28 @@
   font-weight: 700;
 }
 
-.cb-rival-market__line {
-  font-family: var(--cb-font-mono);
+.cb-rival-market__empty {
   font-size: 12px;
   line-height: 16px;
+}
+
+.cb-rival-market__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cb-rival-market__name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 120px;
+}
+
+.cb-rival-market__name > span {
+  font-size: 11px;
+  line-height: 13px;
 }

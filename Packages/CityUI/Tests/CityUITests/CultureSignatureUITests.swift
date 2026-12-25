@@ -33,7 +33,7 @@ private func house(_ tier: HouseTier, residents: UInt32, at anchor: TileCoordina
 @MainActor
 private func lines(at tile: TileCoordinate, in session: GameSession) -> [String] {
     session.selectedTile = tile
-    return session.inspector.bullets
+    return session.inspector.frontLines
 }
 
 // MARK: - Caravanserai

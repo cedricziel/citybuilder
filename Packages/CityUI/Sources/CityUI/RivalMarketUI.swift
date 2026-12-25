@@ -1,19 +1,73 @@
 import CityCore
 import Foundation
+import SwiftUI
+
+/// One good a rival sells or wants.
+public struct RivalMarketRow: Equatable, Sendable {
+    public let good: Good
+    /// "12 available" or "wants 20".
+    public let amount: String
+    /// "$5".
+    public let price: String
+}
 
 /// The Market section of a rival port's inspector. Spec:
 /// `platform-shells` / Rival market in the inspector.
 public struct RivalMarketSection: Equatable, Sendable {
-    /// "Wood — $5 — 12 available", or "Nothing for sale".
-    public let sells: [String]
-    /// "Tools — $22 — wants 20", or "Buying nothing".
-    public let buys: [String]
+    public let sells: [RivalMarketRow]
+    public let buys: [RivalMarketRow]
 
     init(_ rival: RivalSummary) {
-        let sells = rival.sellOffers.map { GameText.string("rivalMarket.sells", $0.good.displayName, $0.price, $0.quantity) }
-        let buys = rival.buyOffers.map { GameText.string("rivalMarket.buys", $0.good.displayName, $0.price, $0.quantity) }
-        self.sells = sells.isEmpty ? [GameText.string("rivalMarket.nothingForSale")] : sells
-        self.buys = buys.isEmpty ? [GameText.string("rivalMarket.buyingNothing")] : buys
+        sells = rival.sellOffers.map { offer in
+            RivalMarketRow(good: offer.good, amount: GameText.string("rivalMarket.available", offer.quantity), price: "$\(offer.price)")
+        }
+        buys = rival.buyOffers.map { offer in
+            RivalMarketRow(good: offer.good, amount: GameText.string("rivalMarket.wants", offer.quantity), price: "$\(offer.price)")
+        }
+    }
+
+    public var sellsNothing: String {
+        GameText.string("rivalMarket.nothingForSale")
+    }
+
+    public var buysNothing: String {
+        GameText.string("rivalMarket.buyingNothing")
+    }
+}
+
+/// The rival's offers as rows without buttons.
+struct RivalMarketView: View {
+    let market: RivalMarketSection
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(l10n: "market.title").font(.caption.bold())
+            Text(l10n: "market.sells").font(.caption2.bold())
+            list(market.sells, empty: market.sellsNothing)
+            Text(l10n: "market.buys").font(.caption2.bold())
+            list(market.buys, empty: market.buysNothing)
+        }
+    }
+
+    @ViewBuilder
+    private func list(_ rows: [RivalMarketRow], empty: String) -> some View {
+        if rows.isEmpty {
+            Text(empty).font(.caption)
+        }
+        ForEach(rows, id: \.good) { row in
+            HStack(spacing: 6) {
+                GoodIcon(good: row.good)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(row.good.displayName).fontWeight(.semibold)
+                    Text(row.amount).font(.caption2)
+                }
+                Spacer(minLength: 4)
+                Text(row.price).monospacedDigit()
+            }
+            .font(.caption)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 

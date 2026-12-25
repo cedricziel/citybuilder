@@ -18,6 +18,8 @@ private let scales: [CGFloat] = [1, 2]
 private struct Footer: Equatable {
     var labels: [CGRect] = []
     var targets: [CGRect] = []
+    /// A card without Details has two buttons.
+    var hasDetails = true
 }
 
 private final class Recorder {
@@ -75,8 +77,11 @@ private func footer(
     scale: CGFloat
 ) -> Footer {
     let record = Recorder()
-    _ = callout(selection(kind, state), actions: actions, minimum: minimum, scale: scale, record: record)
-    return record.footer
+    let session = selection(kind, state)
+    _ = callout(session, actions: actions, minimum: minimum, scale: scale, record: record)
+    var footer = record.footer
+    footer.hasDetails = session.inspector.showsDetails(with: session.townMarket)
+    return footer
 }
 
 /// Labels that share a line of the footer overlap in height, though one of two lines may sit off the
@@ -94,8 +99,8 @@ private func rows(_ footer: Footer) -> Int {
 }
 
 private func expectTargets(_ footer: Footer, demolishHeight: CGFloat = 44, _ what: String = "") {
-    #expect(footer.targets.count == 3, "Details, Actions and Demolish \(what)")
-    let heights: [CGFloat] = [44, 44, demolishHeight]
+    let heights: [CGFloat] = (footer.hasDetails ? [44] : []) + [44, demolishHeight]
+    #expect(footer.targets.count == heights.count, "Details where there are any, Actions and Demolish \(what)")
     for ((label, target), height) in zip(zip(footer.labels, footer.targets), heights) {
         #expect(target.width >= 44 && target.height >= height - 0.5, "\(what) \(target.size) around a label of \(label.size)")
         #expect(target.insetBy(dx: -0.5, dy: -0.5).contains(label), "\(what) \(target) misses its label \(label)")
@@ -172,9 +177,9 @@ func demolishAtOnceStaysInTheCard(scale: CGFloat) throws {
     #expect(rowCounts == [1, 2])
 }
 
-/// Action labels a letter at a time, from seven short of the break to seven past it: beside Details and
-/// "Clear ruins" the footer takes its second row at 15.
-private let aroundTheBreak = (8 ... 22).map { "A" + String(repeating: "i", count: $0) }
+/// Action labels a letter at a time, from seven short of the break to seven past it: beside
+/// "Clear ruins" the footer takes its second row at 30.
+private let aroundTheBreak = (23 ... 37).map { "A" + String(repeating: "i", count: $0) }
 
 @MainActor
 @Test("scenario: the larger targets don't change where the footer wraps", arguments: scales)

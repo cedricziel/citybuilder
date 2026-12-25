@@ -2,7 +2,7 @@
 
 ### Requirement: Road-access marker
 
-The world snapshot SHALL list every building, other than roads, that has no road tile orthogonally adjacent to its footprint. The renderer MUST show the no-road status icon ("Buildings show a status icon while something is wrong") above each listed building, and MUST remove it as soon as a road touches the building. The card of a listed building that has no other issue MUST name "No road: connect it to a road" as its problem. A road that is connected gets no line.
+The world snapshot SHALL list every building, other than roads, that has no road tile orthogonally adjacent to its footprint. The renderer MUST show the no-road status icon ("Buildings show a status icon while something is wrong") above each listed building, and MUST remove it as soon as a road touches the building. The card of a listed building of the player's that has no other issue MUST name "No road: connect it to a road" as its problem. A road that is connected gets no line.
 
 #### Scenario: Snapshot lists a building without an adjacent road
 
@@ -21,5 +21,10 @@ The world snapshot SHALL list every building, other than roads, that has no road
 
 #### Scenario: Inspector reports road access
 
-- **WHEN** the inspector is opened on a building listed as road-disconnected
+- **WHEN** the inspector is opened on a building of the player's listed as road-disconnected
 - **THEN** its problem is "No road: connect it to a road", also for a warehouse and a building site
+
+#### Scenario: A rival's missing road is not the player's problem
+
+- **WHEN** the inspector is opened on a rival's building listed as road-disconnected
+- **THEN** its card shows no road problem

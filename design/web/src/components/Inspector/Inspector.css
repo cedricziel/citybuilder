@@ -83,7 +83,6 @@
 }
 
 .cb-inspector__line {
-  font-family: var(--cb-font-mono);
   font-size: 12px;
   line-height: 16px;
 }

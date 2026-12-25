@@ -8,8 +8,11 @@ const OnMap = ({ children }: { children: React.ReactNode }) => (
 
 export const RivalPort = () => (
   <OnMap>
-    <Inspector lines={["Kind: port", "Owner: Ravenmoor", "State: operational"]} />
-    <RivalMarketPanel sells={["Wood — $5 — 12 available", "Grain — $4 — 20 available"]} buys={["Tools — $22 — wants 20"]} />
+    <Inspector title="Port" art="port-s" lines={[]} details={[]} expanded />
+    <RivalMarketPanel
+      sells={[{ good: "wood", amount: "12 available", price: "$5" }]}
+      buys={[{ good: "tools", amount: "wants 20", price: "$22" }]}
+    />
   </OnMap>
 );
 

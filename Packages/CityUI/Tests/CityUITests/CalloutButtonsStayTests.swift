@@ -209,7 +209,8 @@ private func expectButtonsStay(_ card: CalloutHost, _ issues: [BuildingIssue?], 
     try #require(opened.count >= 2, "\(what): Details and Demolish, got \(opened)")
     let openedCard = card.record.card
     let house = PlacementHUDLayout.viewPoint(forTile: plot, camera: card.session.world.camera, viewSize: card.size)
-    let isAbove = openedCard.midY < house.y && (openedCard.minX ... openedCard.maxX).contains(house.x)
+    // A card with no side that fits stands over its house, and counts as above it.
+    let isAbove = openedCard.midY < house.y && (openedCard.minX ... openedCard.maxX).contains(house.x) || openedCard.contains(house)
     let spare = openedCard.minY - freeArea(card.size, of: card.session).minY
     for issue in issues.dropFirst() {
         let after = card.buttons(issue: issue)
