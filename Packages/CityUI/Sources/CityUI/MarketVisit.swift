@@ -70,6 +70,13 @@ extension GameSession {
         world.luxuryWish == nil ? nil : marketVisit?.wished
     }
 
+    /// The urgent banner the market's sheet shows at its bottom. Spec: `platform-shells` / Messages
+    /// while the market sheet is open.
+    var marketBanner: SessionBanner? {
+        guard marketVisit != nil, isBannerShowing, let shown = bannerState, shown.queued.isUrgent else { return nil }
+        return shown.banner
+    }
+
     /// Opens the market of the selected town center.
     func openMarket() {
         guard let market = townMarket, let tile = selectedTile, let id = world.occupiedTiles[tile],

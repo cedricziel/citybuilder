@@ -1,17 +1,24 @@
 import CityCore
 import SwiftUI
 
-/// The market on iPhone: a parchment sheet over the full width. Spec: `platform-shells` / The
-/// market sheet on iPhone.
+/// The market on iPhone: a parchment sheet over the full width, with an urgent banner at its
+/// bottom. Spec: `platform-shells` / The market sheet on iPhone, Messages while the market sheet is
+/// open.
 struct MarketSheet: View {
     let session: GameSession
 
     var body: some View {
-        MarketView(session: session)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .tint(Parchment.edge)
-            .environment(\.colorScheme, .light)
-            .presentationBackground(Parchment.paper)
+        VStack(spacing: 0) {
+            MarketView(session: session)
+                .frame(maxHeight: .infinity, alignment: .top)
+            // The list gets shorter for it; nothing above moves.
+            SessionBannerView(banner: session.marketBanner)
+                .padding(.vertical, session.marketBanner == nil ? 0 : 8)
+        }
+        .panelAnimation(presenceOf: session.marketBanner)
+        .tint(Parchment.edge)
+        .environment(\.colorScheme, .light)
+        .presentationBackground(Parchment.paper)
     }
 }
 

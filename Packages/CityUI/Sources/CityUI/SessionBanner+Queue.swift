@@ -25,24 +25,22 @@ extension GameSession {
     func showNextBanner() {
         let free = bannerState.map { world.tickCount >= $0.hidesAtTick + Self.bannerGapTicks } ?? true
         bannerQueue.removeAll { $0.expiresAtTick.map { world.tickCount >= $0 } ?? false }
-        guard free, !holdsTimedBanners, !bannerQueue.isEmpty else { return }
-        present(bannerQueue.removeFirst())
+        guard free, let next = bannerQueue.firstIndex(where: { !holds($0) }) else { return }
+        present(bannerQueue.remove(at: next))
     }
 
-    /// The kept-twice banner has the slot until it was read. On iPhone a timed banner
-    /// would also cover the ground a building is being placed on. Spec:
-    /// `platform-shells` / Banners wait while a building is placed.
-    var holdsTimedBanners: Bool {
-        keptNotice != nil || showsPhonePanels && pendingPlacement != nil
+    /// Whether `banner` waits. The kept-twice banner has the slot until it was read. On iPhone a
+    /// timed banner would also cover the ground a building is being placed on, or run out behind the
+    /// market's sheet, where only an urgent one shows. Spec: `platform-shells` / Banners wait while a
+    /// building is placed, Messages while the market sheet is open.
+    func holds(_ banner: QueuedBanner) -> Bool {
+        keptNotice != nil || showsPhonePanels && (pendingPlacement != nil || marketVisit != nil && !banner.isUrgent)
     }
 
-    /// A placement began or ended.
+    /// A placement or a visit to the market began or ended.
     func holdOrShowBanners() {
-        if holdsTimedBanners {
-            requeueShownBanner()
-        } else {
-            showNextBanner()
-        }
+        if let shown = bannerState?.queued, holds(shown) { requeueShownBanner() }
+        if !isQueueingTickBanners { showNextBanner() }
     }
 
     /// Puts the banner on screen back at the front of the queue.
