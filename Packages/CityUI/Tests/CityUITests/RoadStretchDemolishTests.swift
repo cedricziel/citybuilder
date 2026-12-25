@@ -122,10 +122,38 @@ func aDragAwayFromIPhoneStillRemovesRoadsAtOnce() {
 }
 
 @MainActor
-@Test("a tap on a road still removes it at once on iphone")
-func aTapOnARoadStillRemovesItAtOnceOnIPhone() {
+@Test("scenario: a tap on a road on iphone asks before it demolishes")
+func scenarioATapOnARoadOnIPhoneAsks() throws {
     let session = session()
+
     session.handleTap(at: roads[0])
-    #expect(session.world.pendingCommands == [.demolish(at: roads[0])])
+
+    #expect(session.world.pendingCommands.isEmpty)
+    let request = try #require(session.demolishRequest)
+    #expect(request.tiles == [roads[0]])
+    #expect(request.title == "Demolish Road?")
+}
+
+@MainActor
+@Test("the callout's and the tile menu's demolish of a road ask on iphone too")
+func theOtherDemolishesOfARoadAskOnIPhone() {
+    let session = session()
+    session.selectedTool = .inspect
+    session.handleTap(at: roads[0])
+
+    session.demolishSelection()
+
+    #expect(session.world.pendingCommands.isEmpty)
+    #expect(session.demolishRequest?.tiles == [roads[0]])
+}
+
+@MainActor
+@Test("a tap on a road away from iphone, and on ruins anywhere, demolishes at once", arguments: [false, true])
+func aTapStillDemolishesAtOnce(onPhone: Bool) {
+    let session = session(onPhone: onPhone)
+
+    session.handleTap(at: onPhone ? ruinsTile : roads[0])
+
     #expect(session.demolishRequest == nil)
+    #expect(session.world.pendingCommands == [.demolish(at: onPhone ? ruinsTile : roads[0])])
 }

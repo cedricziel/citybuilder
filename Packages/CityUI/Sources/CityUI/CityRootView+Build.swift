@@ -82,7 +82,7 @@ extension CityRootView {
         shows: (guide: Bool, banner: Bool)
     ) -> some View {
         let trayInset = trayInset(layout: layout, screenWidth: worldViewSize.width)
-        return HStack(alignment: .top, spacing: 8) {
+        return HUDTopRow(isGuideFolded: shows.guide && layout.showsGuideCapsule(session.hud)) {
             leftColumn(
                 layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: session.guideCard != nil,
                 showsBanner: shows.banner
@@ -94,6 +94,7 @@ extension CityRootView {
             .hudFocusSection(.leftColumn)
             .frame(maxHeight: .infinity, alignment: .top)
             .panelAnimation(presenceOf: session.banner)
+        } right: {
             rightColumn(layout: layout, worldViewSize: worldViewSize, boardFrame: boardFrame, showsGuide: shows.guide)
         }
         .padding(.leading, layout.railInset + trayInset)
@@ -229,9 +230,11 @@ extension CityRootView {
                 FirstStepsCardView(
                     guide: card, layout: layout, hud: session.hud, onExpand: session.expandFirstSteps,
                     onStep: { session.showSailingStep($0, animated: !reduceMotion) },
-                    onHide: session.hideGuideCard
+                    onFold: session.hud.foldFirstSteps
                 )
-                .panelTransition(.fade)
+                // Folded, the card shrinks toward its capsule's corner.
+                .panelTransition(layout.showsGuideCapsule(session.hud) ? .fade : .fold)
+                .id(layout.showsGuideCapsule(session.hud))
             }
             if let boardFrame {
                 OrdersBoardColumn(session: session, frame: boardFrame, isTV: layout.idiom == .tv)
@@ -240,6 +243,7 @@ extension CityRootView {
         }
         .tvFocusSection()
         .panelAnimation(value: card == nil)
+        .panelAnimation(value: layout.showsGuideCapsule(session.hud))
         .panelAnimation(value: boardFrame != nil)
     }
 
@@ -401,7 +405,7 @@ extension CityRootView {
                         session: session,
                         viewModel: inspector,
                         tile: tile,
-                        layout: HUDMetrics.layout(for: proxy.size),
+                        layout: session.hudLayout(HUDMetrics.layout(for: proxy.size), showsBoard: false),
                         showsMinimap: showsCornerMinimap,
                         isExpanded: Bindable(session).inspectorExpanded
                     ) {
@@ -412,89 +416,5 @@ extension CityRootView {
                 .panelTransition(.rise)
             }
         }
-    }
-}
-
-/// The height of the controls along the bottom edge, which a full-width
-/// session banner sits above.
-struct BottomControlsHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
-    }
-}
-
-/// The HUD's focus sections that a test measures.
-enum HUDFocusSection {
-    case buildRail, leftColumn
-}
-
-/// Their frames.
-struct HUDFocusSectionFramesKey: PreferenceKey {
-    static let defaultValue: [HUDFocusSection: CGRect] = [:]
-
-    static func reduce(value: inout [HUDFocusSection: CGRect], nextValue: () -> [HUDFocusSection: CGRect]) {
-        value.merge(nextValue()) { first, _ in first }
-    }
-}
-
-extension View {
-    /// A focus section, measured so a test can keep it out of the way of what lies around it.
-    func hudFocusSection(_ section: HUDFocusSection) -> some View {
-        tvFocusSection().background(GeometryReader { proxy in
-            Color.clear.preference(key: HUDFocusSectionFramesKey.self, value: [section: proxy.frame(in: .global)])
-        })
-    }
-
-    func measuringBottomControls() -> some View {
-        background(GeometryReader { proxy in
-            Color.clear.preference(key: BottomControlsHeightKey.self, value: proxy.size.height)
-        })
-    }
-}
-
-/// The controls under the map that the placement buttons stay above.
-struct PlacementControlsHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
-    }
-}
-
-/// The frames of the panels that the inspector callout stays clear of.
-struct HUDPanelFramesKey: PreferenceKey {
-    static let defaultValue: [CGRect] = []
-
-    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
-        value += nextValue()
-    }
-}
-
-extension View {
-    /// Keeps what the HUD layer measured, for the views drawn over the map.
-    func recordingHUDMeasurements(in hud: HUDViewModel) -> some View {
-        onPreferenceChange(PlacementControlsHeightKey.self) { height in
-            MainActor.assumeIsolated { hud.placementControlsHeight = height }
-        }
-        .onPreferenceChange(HUDPanelFramesKey.self) { frames in
-            MainActor.assumeIsolated { hud.panelFrames = frames }
-        }
-        .onPreferenceChange(SessionBannerFrameKey.self) { banner in
-            MainActor.assumeIsolated { hud.messageBanner = banner }
-        }
-    }
-
-    func measuringPlacementControls() -> some View {
-        background(GeometryReader { proxy in
-            Color.clear.preference(key: PlacementControlsHeightKey.self, value: proxy.size.height)
-        })
-    }
-
-    func measuringHUDPanel() -> some View {
-        background(GeometryReader { proxy in
-            Color.clear.preference(key: HUDPanelFramesKey.self, value: [proxy.frame(in: .global)])
-        })
     }
 }

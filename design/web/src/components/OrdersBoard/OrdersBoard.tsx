@@ -40,6 +40,14 @@ export interface OrderCard {
   canAccept?: boolean;
   canSend?: boolean;
   canAbandon?: boolean;
+  /**
+   * The order is over: "This offer has ended.", "Declined", "Missed. Favour −2.",
+   * "Abandoned. Favour −2." or "Filled". The card fades, keeps its height and shows
+   * the note where its status and buttons were.
+   */
+  closed?: string;
+  /** Missed or given up: the favour to win is hidden, its space kept. */
+  favourGone?: boolean;
 }
 
 export interface FavourRow {
@@ -59,6 +67,10 @@ export interface OrdersBoardProps {
 }
 
 /**
+ * While the board is open every card keeps its place: one that ends stays as
+ * a closed card, and new offers go below. A newly opened board starts with the
+ * orders missed in the last season.
+ *
  * The order board: a glass column on the trailing edge, below the menu
  * buttons and above the minimap, never covering the minimap or the build
  * rail. Accepted orders first, then offers by deadline, each a card with the
@@ -95,9 +107,16 @@ export function OrdersBoard({ cards, favour, width = 340, height, onClose }: Ord
 function OrderCardView({ card }: { card: OrderCard }) {
   return (
     <div
-      className={`cb-orders__card ${card.accepted ? "cb-orders__card--accepted" : ""} ${card.festival ? "cb-orders__card--festival" : ""}`}
+      className={[
+        "cb-orders__card",
+        card.closed && "cb-orders__card--closed",
+        !card.closed && card.accepted && "cb-orders__card--accepted",
+        !card.closed && card.festival && "cb-orders__card--festival",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
-      <div className="cb-orders__row">
+      <div className="cb-orders__row cb-orders__row--head">
         {card.festival ? (
           <Icon name="party.popper.fill" size={12} color="var(--cb-festival)" />
         ) : (
@@ -117,41 +136,49 @@ function OrderCardView({ card }: { card: OrderCard }) {
         </div>
         <div className="cb-orders__reward">
           <div className="cb-headline cb-mono">{card.reward}</div>
-          <div className="cb-caption2 cb-secondary">{card.favour}</div>
+          <div className="cb-caption2 cb-secondary" style={card.favourGone ? { visibility: "hidden" } : undefined}>
+            {card.favour}
+          </div>
         </div>
       </div>
       {card.accepted ? (
         <div className="cb-orders__progress" role="progressbar" aria-valuenow={Math.round((card.progress ?? 0) * 100)} aria-valuemax={100}>
           <div style={{ width: `${Math.min(100, (card.progress ?? 0) * 100)}%` }} />
         </div>
-      ) : null}
-      <div className="cb-caption cb-secondary">{card.status}</div>
-      <div className="cb-orders__row">
-        {card.accepted ? (
-          <>
-            {card.byShip ? (
-              <span className="cb-caption cb-secondary">Unload at their port</span>
-            ) : (
-              <Button variant="borderedProminent" size="small" disabled={!card.canSend}>
-                Send
+      ) : (
+        // An offer keeps the bar's space, so accepting it moves no card below.
+        <div className="cb-orders__progress cb-orders__progress--reserved" aria-hidden="true" />
+      )}
+      <div className="cb-orders__foot">
+        {card.closed ? <div className="cb-orders__note cb-subheadline cb-semibold">{card.closed}</div> : null}
+        <div className="cb-caption cb-secondary">{card.status}</div>
+        <div className="cb-orders__row cb-orders__actions">
+          {card.accepted ? (
+            <>
+              {card.byShip ? (
+                <span className="cb-caption cb-secondary">Unload at their port</span>
+              ) : (
+                <Button variant="borderedProminent" size="small" disabled={!card.canSend}>
+                  Send
+                </Button>
+              )}
+              <span style={{ visibility: card.canAbandon ? 'visible' : 'hidden' }}>
+                <Button variant="borderless" size="small" role="destructive">
+                  Abandon
+                </Button>
+              </span>
+            </>
+          ) : (
+            <>
+              <Button variant="borderedProminent" size="small" disabled={!card.canAccept}>
+                Accept
               </Button>
-            )}
-            {card.canAbandon ? (
-              <Button variant="borderless" size="small" role="destructive">
-                Abandon
+              <Button variant="bordered" size="small">
+                Decline
               </Button>
-            ) : null}
-          </>
-        ) : (
-          <>
-            <Button variant="borderedProminent" size="small" disabled={!card.canAccept}>
-              Accept
-            </Button>
-            <Button variant="bordered" size="small">
-              Decline
-            </Button>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

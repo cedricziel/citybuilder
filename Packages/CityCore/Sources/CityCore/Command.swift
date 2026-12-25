@@ -79,6 +79,10 @@ public enum Command: Codable, Equatable, Sendable {
     /// Gallery commissions inspire houses.
     case commission(EntityID)
 
+    /// Order a ship at a shipyard, or cancel the order. Spec:
+    /// `port-and-shipyard` / Ships are built to order.
+    case orderShip(EntityID, Bool)
+
     /// Set or clear a caravanserai's export good. Spec:
     /// `culture-signatures` / The caravanserai exports a chosen good.
     case setExport(EntityID, Good?)

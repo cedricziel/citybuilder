@@ -260,4 +260,190 @@ struct MacGameMenuTests {
         #expect(!session.isPaused)
     }
 }
+
+@MainActor
+@Suite("The Mac's build and minimap keys")
+struct MacHUDKeyTests {
+    /// The monitor sees a key before the window hands it to whatever has the focus, so the keys
+    /// work after a click has left the map's view with it.
+    private func press(
+        _ characters: String, isRepeat: Bool = false, typing: Bool = false, in session: GameSession
+    ) -> (used: Bool, minimap: Int) {
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        let view = MacMapInputHost.MonitorView()
+        view.session = session
+        var minimap = 0
+        view.onMinimapKey = { minimap += 1 }
+        window.contentView?.addSubview(view)
+        if typing {
+            let field = NSTextView(frame: CGRect(x: 0, y: 0, width: 100, height: 20))
+            window.contentView?.addSubview(field)
+            window.makeFirstResponder(field)
+        }
+        defer { view.stopMonitoring() }
+        let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+            context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: isRepeat, keyCode: 0
+        )
+        guard let event else { return (false, minimap) }
+        return (view.handle(event) == nil, minimap)
+    }
+
+    @Test("the monitor swallows a key the map used and hands back any other")
+    func usedKeysAreSwallowed() throws {
+        let session = makeSession()
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        let view = MacMapInputHost.MonitorView()
+        view.session = session
+        nonisolated(unsafe) var installed: ((NSEvent) -> NSEvent?)?
+        view.addMonitor = { _, handler in
+            installed = handler
+            return nil
+        }
+        window.contentView?.addSubview(view)
+        let monitor = try #require(installed)
+        func reply(to characters: String) throws -> NSEvent? {
+            try monitor(#require(NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, characters: characters, charactersIgnoringModifiers: characters, isARepeat: false, keyCode: 0
+            )))
+        }
+
+        #expect(try reply(to: String(BuildCategory.town.hotkey)) == nil)
+        #expect(session.buildRail.openDrawer == .town)
+        #expect(try reply(to: "\u{1B}") == nil)
+        #expect(try reply(to: "j") != nil)
+    }
+
+    @Test("the rail's keys open the drawers and arm the tools")
+    func railKeys() {
+        let session = makeSession()
+        #expect(press(String(BuildCategory.town.hotkey), in: session).used)
+        #expect(session.buildRail.openDrawer == .town)
+        #expect(press(String(BuildRailModel.roadHotkey), in: session).used)
+        #expect(session.selectedTool == .place(.road))
+        #expect(press(String(BuildRailModel.demolishHotkey), in: session).used)
+        #expect(session.selectedTool == .demolish)
+    }
+
+    @Test("Return builds the gap view and is used up, so no focused button hears it")
+    func returnBuildsTheGapOnce() {
+        let session = gapViewSession()
+        #expect(press("\r", isRepeat: true, in: session).used)
+        #expect(session.pendingRoadGap != nil)
+        #expect(press("\r", in: session).used)
+        #expect(session.pendingRoadGap == nil)
+        #expect(gapTiles.allSatisfy { session.world.pendingCommands.contains(.place(.road, at: $0)) })
+        #expect(!press("\r", in: session).used)
+    }
+
+    enum NoRail: CaseIterable {
+        case planningARoute, gameOver
+    }
+
+    @Test("the rail's keys do nothing where there is no rail", arguments: NoRail.allCases)
+    func noRailNoRailKeys(state: NoRail) {
+        let session = makeSession()
+        switch state {
+        case .planningARoute: session.beginRouteAuthoring()
+        case .gameOver: session.world.economy.gameOver = true
+        }
+        let keys = [BuildCategory.town.hotkey, BuildRailModel.roadHotkey, BuildRailModel.demolishHotkey]
+        for key in keys {
+            #expect(press(String(key), in: session).used, "swallowed, so the Mac doesn't beep")
+        }
+        #expect(session.selectedTool == .inspect)
+        #expect(session.buildRail.openDrawer == nil)
+    }
+
+    @Test("M shows and hides the minimap")
+    func minimapKey() {
+        let session = makeSession()
+        let pressed = press(String(MinimapLayout.hotkey), in: session)
+        #expect(pressed.used)
+        #expect(pressed.minimap == 1)
+    }
+
+    @Test("a text field keeps the keys typed into it")
+    func typingKeepsItsKeys() {
+        let session = makeSession()
+        #expect(!press(String(BuildCategory.town.hotkey), typing: true, in: session).used)
+        #expect(session.buildRail.openDrawer == nil)
+    }
+
+    @Test("a held key does not flip its drawer again")
+    func repeatedKey() {
+        let session = makeSession()
+        #expect(press(String(BuildCategory.town.hotkey), isRepeat: true, in: session).used)
+        #expect(session.buildRail.openDrawer == nil)
+    }
+}
+
+/// A panel in the game window has no Esc of its own on the Mac: the step back chain closes it, so
+/// that one press closes one thing wherever the keyboard focus is.
+@MainActor
+@Suite("One Esc closes one thing on the Mac")
+struct MacPanelEscapeTests {
+    /// Whether a button in `view` answers Esc through its shortcut.
+    private func takesEscape(_ view: some View) -> Bool {
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 360, height: 600), styleMask: [.titled], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: view)
+        window.contentView?.layoutSubtreeIfNeeded()
+        let event = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+            context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53
+        )
+        guard let event else { return false }
+        return window.performKeyEquivalent(with: event)
+    }
+
+    private func openMarket() -> GameSession {
+        let session = GameSession(world: marketStrip().0)
+        session.selectedTile = TileCoordinate(x: 0, y: 0)
+        session.openMarket()
+        return session
+    }
+
+    @Test("a button with a cancel shortcut answers Esc in this window")
+    func control() {
+        #expect(takesEscape(Button("Close") {}.cancelActionHotkey()))
+    }
+
+    @Test("the market panel leaves Esc to the step back chain")
+    func marketPanel() {
+        let session = openMarket()
+        #expect(session.marketVisit != nil)
+        #expect(!takesEscape(MarketView(session: session, hugsContent: true)))
+        #expect(session.marketVisit != nil)
+    }
+
+    @Test("the order board's column leaves Esc to the step back chain")
+    func orderColumn() {
+        let session = openMarket()
+        session.isOrdersPresented = true
+        let column = OrdersBoardColumn(session: session, frame: CGRect(x: 0, y: 0, width: 320, height: 600), isTV: false)
+        #expect(!takesEscape(column))
+        #expect(session.isOrdersPresented)
+    }
+
+    @Test("Esc closes the order board on its own")
+    func stepBackClosesTheBoard() {
+        let session = openMarket()
+        session.isOrdersPresented = true
+        var state = StepBackState()
+        CityRootView.stepBack(session: session, state: &state)
+        #expect(!session.isOrdersPresented)
+        #expect(session.marketVisit != nil)
+        #expect(!session.isPaused)
+    }
+}
 #endif

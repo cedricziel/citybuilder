@@ -1,6 +1,6 @@
 Each numbered section is one PR. Read `design.md` and the boards it names before the first task.
 
-**Order.** The port fix goes first, in another thread: a port or shipyard whose corner lies over water is refused today. This change needs it merged before section 3. Then the sections follow in number order. Section 10 is the last.
+**Order.** The port fix goes first, in another thread: a port or shipyard whose corner lies over water is refused today. This change needs it merged before section 3. Then the sections follow in number order. Sections 11 to 15 came out of the first playtest and go before section 10, which stays the last.
 
 | Section | PR | Needs | Canvas | Sonnet |
 |---|---|---|---|---|
@@ -13,7 +13,11 @@ Each numbered section is one PR. Read `design.md` and the boards it names before
 | 7 | The import and a house's first luxury | 1 | no | yes |
 | 8 | A scripted player that sails | 2, 3, 7 | no | no, stronger model |
 | 9 | New Game offers Islands | all above | yes | yes |
-| 10 | Islands by default | 9, readings | yes | yes |
+| 10 | Islands by default | 9, 11 to 14, readings | yes | yes |
+| 11 | The first citizens ask and keep a beer, in CityCore | 9 | no | yes |
+| 12 | The words for it, and the research in the steps | 11 | no, words only | yes |
+| 13 | A neighbour orders only what a ship can bring | – | no, words only | yes |
+| 14 | Ports by name in the route planner | – | yes | yes |
 
 The canvas is approved (option A), so no section waits for it. A comment from the owner on the canvas overrides the approval, so read the comments before starting a section marked "yes". Section 1 can start at once, and so can section 3 up to the point where it needs the port fix. Section 7 can start as soon as section 1 is merged, side by side with section 2. No player reaches an island game before section 9; until then a debug launch flag starts one.
 
@@ -127,6 +131,7 @@ Boards: `p1-new` for the dialog; `p1-tile`, `s-tile` and `p1-ways` for the garde
 - [x] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony ("On Kelpwall", "Auf Kelpwall") as plain text on the line where a locked tile names its technology, without the price's dark label. It keeps its colours, has no lock and can be picked. A long name shrinks to fit.
 - [x] 9.3 Strings in both languages. `design/web`: `NewGameDialog`, `BuildTray`. Verify: as in 4.5 and 4.6.
 - [ ] 9.4 Run `playtests/2026-12-24-reason-to-sail-script.md` with the newcomer and the trader. Verify: the reports are in `playtests/`, and the orchestrator decides what to change before section 10.
+  - Run A (newcomer, iPhone, 0.2.21, 25 December 2026) failed: citizens from minute 5, no question in an hour, two neighbours' orders missed for want of a port, and a route given up because the rival's port could not be found. Sections 11 to 15 are the answer. A runs again and B and C start once 11, 12 and 15 are in the build.
   - **Open question: does sailing feel worth it?** A scripted player who buys beer by hand every season has more merchants than one who only sails: 39.2 against 30.7 on average in years 6 to 8, on Normal (`add-regular-delivery`, D1). That costs money and attention every season, so it stays for now. Watch whether testers with a working route go on buying by hand, ask which of the two they would rather do and why, and put the answers in the report. Ask it again in 10.3.
 
 ## 10. PR 10 — Islands by default (a few lines, last)
@@ -136,6 +141,59 @@ Starts only when the gate in design "Performance" is met and the owner agrees.
 - [ ] 10.1 The gate is met: the readings from the owner's iPhone, on a release that holds #499 and #545, are in the PR body — DEFERRED (requires an iPhone). Readings from before those two fixes don't count.
 - [ ] 10.2 Tests-first: "A new game opens on Islands". Implement to green: the dialog's default and `cancel()`.
 - [ ] 10.3 Run the playtest script with five fresh testers, on the default. Verify: at least four have a working route within an hour and can say why.
+
+## 11. PR 11 — The first citizens ask and keep a beer (CityCore, about 100 lines)
+
+New: `World+CitizensLuxury.swift`. Changed: `World+Population.swift`, `World+LuxuryWish.swift`, `World+CultureSignatures.swift`. Design D11.
+
+- [ ] 11.1 Tests-first: translate the scenarios of "Citizens keep one of their luxury" and "A kept luxury pays and counts", and the changed ones of "A house asks for the luxury" and "The first luxury after sailing", into failing tests. Verify: they fail.
+- [ ] 11.2 Implement to green: a house asks once the player has three of citizens; a house takes one unit after the merchants and the ready houses; it pays for it and moves up with it.
+- [ ] 11.3 The scripted player buys the import as soon as a house has asked. Verify: the gates of D6 hold, and the table of D11 is repeated with the final code.
+- [ ] 11.4 Verify: 1.1 is green, so other games are untouched, and an island save from before this change asks at the next tick if it has three houses of citizens.
+
+## 12. PR 12 — The words for it (CityUI, about 80 lines)
+
+Changed: `Localizable.xcstrings`, `SailingWords.swift`, `GameSession+SailingSteps.swift`, `GameSession+SailingNotes.swift`, `GameSession+ShipsList.swift`, `InspectorView.swift`, and one value in `WorldSnapshot.swift`. No new view: the banner, the card and the house's card keep their approved looks.
+
+- [ ] 12.1 Tests-first: the question, the thanks, "A step opens the build tray", and the house card's line, in both languages. Verify: they fail.
+- [ ] 12.2 Implement to green, with the words below for all four cultures. Verify: `make l10n-check` passes, and the longest German text fits the banner at 375 points.
+- [ ] 12.3 Implement to green: "Show me" and a tap on a step open the build tray at the missing building, with the port's own "Show me" (design D15).
+- [ ] 12.4 `design/web`: the texts in `SessionBanner`. Verify: as in 4.6.
+
+| Where | English | German |
+|---|---|---|
+| Question, title | Your first citizens want beer | Deine ersten Bürger wollen Bier |
+| Question, text | With beer they pay more tax, and later they can move up. Hops don't grow here, but they do on Kelpwall, another island of yours. | Mit Bier zahlen sie mehr Steuern und können später aufsteigen. Hopfen wächst hier nicht, aber auf Kelpwall, einer deiner Inseln. |
+| Thanks, title | Beer, thanks to your ship | Bier, dank deinem Schiff |
+| Thanks, text | The first beer from Kelpwall's hops is here. This family now pays more tax. | Das erste Bier aus dem Hopfen von Kelpwall ist da. Diese Familie zahlt jetzt mehr Steuern. |
+| The house's card, without beer | Beer would bring $2 more tax | Bier brächte $2 mehr Steuern |
+| The house's card, with it | Has beer: $2 more tax | Hat Bier: $2 mehr Steuern |
+
+"Citizens" and the good are the names of the player's culture.
+
+## 13. PR 13 — A neighbour orders only what a ship can bring (about 60 lines)
+
+Changed: `World+Orders.swift`, `OrdersBoardModel.swift`, `SessionBanner.swift`, `Localizable.xcstrings`. Design D12; the requirements are in `add-orders`.
+
+- [ ] 13.1 Tests-first: "A rival asks only when a ship can deliver" in CityCore, "A neighbour's offer says that it goes by ship" in CityUI. Verify: they fail.
+- [ ] 13.2 Implement to green. Verify: the determinism fixture and the order sweep, and say in the PR what moved.
+- [ ] 13.3 Words: "By ship to %@. Offer ends with %@" / "Per Schiff nach %@. Angebot gilt bis Ende %@", and in the banner "By ship." / "Per Schiff."
+
+## 14. PR 14 — Ports by name in the route planner (about 150 lines)
+
+Board: `p1-ports` on the canvas. Changed: `RouteAuthoring.swift`, `RouteAuthoringOverlay.swift`, `RouteSession.swift`. Design D13.
+
+- [ ] 14.1 Tests-first: "A rival's port is picked by name" and "A picked port brings its water stops". Verify: they fail.
+- [ ] 14.2 Implement to green: the list from the snapshot, the stops from `World.seaPath`, and an Undo that takes a picked port back whole.
+- [ ] 14.3 Words "Ports" / "Häfen". `design/web`: the planner's panel. Verify: as in 4.5 and 4.6, with buttons of at least 44 points at 375 points in German.
+
+## 15. PR 15 — The first load needs no library (CityCore, a few lines)
+
+Stands on 11 and merges with it. Changed: `IslandGame.swift`; the scripted player sails once a house has asked. Design D14.
+
+- [ ] 15.1 Tests-first: "The first load's technologies are known" and "The first load needs no library", for all four cultures. Verify: they fail.
+- [ ] 15.2 Implement to green: a new island game knows what unlocks its port, garden and workshop. Verify: 1.1 is green, so other games are untouched, and an island save keeps its research.
+- [ ] 15.3 One sweep with 11 on kramkiste: Normal, Hard and Easy, seeds 0 to 9, buying and sailing. If a gate of D11 fails, 11 alone. Verify: the measured numbers replace the estimates in D11 and D14 before either PR merges.
 
 ## Workflow follow-up
 

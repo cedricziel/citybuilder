@@ -47,6 +47,7 @@ public extension GameSession {
         guard !isGameOver else { return }
         cancelPendingPlacement()
         tileMenuRequest = nil
+        selectedTile = nil
         selectedTool = .inspect
         routeList.select(nil)
         let authoring = RouteAuthoringViewModel { [weak self] in self?.enqueue($0) }

@@ -82,35 +82,59 @@ struct NeedChipsView: View {
     }
 }
 
-/// What a producer takes in, an arrow, and what it makes, per cycle.
+/// How full a house is, or how far a building site.
+struct CalloutMeter: View {
+    let fill: Double
+    let label: String
+
+    var body: some View {
+        Capsule()
+            .fill(Parchment.ink.opacity(0.18))
+            .frame(height: 6)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule().fill(Parchment.meter).frame(width: proxy.size.width * fill)
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel(label)
+    }
+}
+
+/// What a producer takes in, an arrow, and what it makes, per cycle. A recipe too long for one row
+/// wraps before the arrow rather than shrinking.
 struct RecipeRow: View {
     let recipe: RecipeSummary
 
     var body: some View {
-        HStack(spacing: 6) {
-            amounts(recipe.inputs)
-            if !recipe.inputs.isEmpty {
-                Image(systemName: "arrow.right").font(.caption.weight(.semibold)).foregroundStyle(Parchment.edge)
+        FlowLayout(spacing: 5) {
+            chips(recipe.inputs)
+            // The arrow goes with what it points at.
+            HStack(spacing: 5) {
+                if !recipe.inputs.isEmpty {
+                    Image(systemName: "arrow.right").font(.caption.weight(.semibold)).foregroundStyle(Parchment.edge)
+                }
+                chips(recipe.outputs)
+                if recipe.ships > 0 {
+                    Text(verbatim: GameText.string("count.ship", recipe.ships))
+                        .font(.caption)
+                        .padding(.leading, 7)
+                        .modifier(RecipeChip())
+                }
             }
-            amounts(recipe.outputs)
-            Spacer(minLength: 0)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(recipe.spokenLabel)
     }
 
-    private func amounts(_ goods: [GoodAmount]) -> some View {
-        HStack(spacing: 4) {
-            ForEach(goods, id: \.good) { item in
-                HStack(spacing: 3) {
-                    GoodIcon(good: item.good)
-                    Text(verbatim: "\(item.amount)").font(.caption.monospacedDigit())
-                }
-                .padding(.leading, 4)
-                .padding(.trailing, 7)
-                .padding(.vertical, 2)
-                .background(Parchment.sunk, in: Capsule())
+    private func chips(_ goods: [GoodAmount]) -> some View {
+        ForEach(goods, id: \.good) { item in
+            HStack(spacing: 3) {
+                GoodIcon(good: item.good)
+                Text(verbatim: "\(item.amount)").font(.caption.monospacedDigit())
             }
+            .padding(.leading, 4)
+            .modifier(RecipeChip())
         }
     }
 }
@@ -127,6 +151,16 @@ struct RoadGapButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.bordered)
+    }
+}
+
+/// The pill around one thing of a recipe.
+private struct RecipeChip: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.trailing, 7)
+            .padding(.vertical, 2)
+            .background(Parchment.sunk, in: Capsule())
     }
 }
 
@@ -157,7 +191,8 @@ struct InspectorKeyLine: View {
     }
 }
 
-/// Lays chips out in rows, wrapping to the next row when one is full.
+/// Lays chips out in rows, wrapping to the next row when one is full. A chip
+/// wider than a row gets the row's width, to wrap its text in.
 struct FlowLayout: Layout {
     var spacing: CGFloat = 6
 
@@ -173,12 +208,18 @@ struct FlowLayout: Layout {
         for row in rows(for: subviews, width: bounds.width) {
             var x = bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
-                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                let size = size(of: subviews[index], in: bounds.width)
+                let centred = y + (row.height - size.height) / 2
+                subviews[index].place(at: CGPoint(x: x, y: centred), proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }
             y += row.height + spacing
         }
+    }
+
+    private func size(of chip: LayoutSubview, in width: CGFloat) -> CGSize {
+        let ideal = chip.sizeThatFits(.unspecified)
+        return ideal.width <= width ? ideal : chip.sizeThatFits(ProposedViewSize(width: width, height: nil))
     }
 
     private struct Row {
@@ -190,7 +231,7 @@ struct FlowLayout: Layout {
     private func rows(for subviews: Subviews, width: CGFloat) -> [Row] {
         var rows: [Row] = [Row()]
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            let size = size(of: subviews[index], in: width)
             let needed = rows[rows.count - 1].indices.isEmpty ? size.width : rows[rows.count - 1].width + spacing + size.width
             if needed > width, !rows[rows.count - 1].indices.isEmpty {
                 rows.append(Row())
@@ -211,7 +252,8 @@ public extension GameSession {
     var inspector: InspectorViewModel {
         guard let selectedTile else { return InspectorViewModel() }
         return InspectorViewModel.make(
-            from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:)
+            from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:),
+            shipyard: { ShipyardCard(for: $0, in: world) }
         )
     }
 

@@ -28,7 +28,7 @@ The page SHALL list, for the running season and the last finished one, what the 
 
 #### Scenario: Nothing happened yet
 - **WHEN** a good was neither made, bought, used nor sold in both seasons
-- **THEN** the page reads "Nothing came in or went out yet"
+- **THEN** the page reads "Nothing came in or went out this season or last"
 
 ### Requirement: The page names waiting building sites
 When building sites of the player's on the current island wait for the good, its page SHALL say how many wait and for how many units.

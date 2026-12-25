@@ -18,6 +18,8 @@ export interface InspectorRecipe {
   /** What the producer takes in per cycle; empty for a gatherer. */
   inputs: { good: Good; amount: number }[];
   outputs: { good: Good; amount: number }[];
+  /** The ships a shipyard makes, which are no good. */
+  ships?: number;
 }
 
 export interface InspectorPort {
@@ -41,6 +43,17 @@ export interface InspectorPort {
   otherGoods?: boolean;
 }
 
+export interface InspectorShipyard {
+  /** "No ship on order", "Ship on order" or "Ship ready in 0:14". */
+  line: string;
+  /** "Order a ship" in green, or "Cancel the order" on paper. */
+  button: string;
+  /** The cost under "Order a ship", or "The game is over". */
+  subtitle?: string;
+  order?: boolean;
+  enabled?: boolean;
+}
+
 export interface InspectorProps {
   /** The building's name: "House", "Bakery". Omit for a bare list of lines. */
   title?: string;
@@ -61,6 +74,8 @@ export interface InspectorProps {
   needs?: InspectorNeed[];
   /** A producer's recipe: inputs, an arrow, outputs. */
   recipe?: InspectorRecipe;
+  /** A shipyard's line, above the problem, and its button, below it. */
+  shipyard?: InspectorShipyard;
   /** What stops the building: "Output stuck: no room for bread", on a dark red band. */
   problem?: string;
   /** "Show me", under a road notice: opens the view of the missing road. */
@@ -94,6 +109,7 @@ export interface InspectorProps {
   onShowRoadGap?: () => void;
   onOtherGoods?: () => void;
   onMarket?: () => void;
+  onShipyard?: (order: boolean) => void;
 }
 
 /** The inspector callout beside the selected building, on parchment. */
@@ -106,6 +122,7 @@ export function Inspector({
   residentsFill,
   needs,
   recipe,
+  shipyard,
   problem,
   progress,
   lines,
@@ -124,6 +141,7 @@ export function Inspector({
   onShowRoadGap,
   onOtherGoods,
   onMarket,
+  onShipyard,
 }: InspectorProps) {
   if (lines.length === 0 && !title) return null;
   return (
@@ -172,13 +190,21 @@ export function Inspector({
               {item.amount}
             </span>
           ))}
-          {recipe.inputs.length > 0 ? <Icon name="arrow.right" size={12} color="var(--cb-parchment-edge)" /> : null}
-          {recipe.outputs.map((item) => (
-            <span key={item.good} className="cb-inspector__chip cb-mono">
-              <GoodIcon good={item.good} size={18} />
-              {item.amount}
-            </span>
-          ))}
+          {/* The arrow wraps together with what it points at. */}
+          <span className="cb-inspector__yield">
+            {recipe.inputs.length > 0 ? <Icon name="arrow.right" size={12} color="var(--cb-parchment-edge)" /> : null}
+            {recipe.outputs.map((item) => (
+              <span key={item.good} className="cb-inspector__chip cb-mono">
+                <GoodIcon good={item.good} size={18} />
+                {item.amount}
+              </span>
+            ))}
+            {recipe.ships ? (
+              <span className="cb-inspector__chip cb-mono">
+                {recipe.ships} {recipe.ships === 1 ? "ship" : "ships"}
+              </span>
+            ) : null}
+          </span>
         </div>
       ) : null}
       {lines.map((line) => (
@@ -186,6 +212,7 @@ export function Inspector({
           {line}
         </div>
       ))}
+      {shipyard ? <div className="cb-inspector__line">{shipyard.line}</div> : null}
       {problem ? (
         <div className="cb-inspector__problem">
           <Icon name="exclamationmark.triangle.fill" size={12} />
@@ -196,6 +223,20 @@ export function Inspector({
         <Button variant="bordered" icon="eye" onClick={onShowRoadGap} style={{ alignSelf: "stretch", justifyContent: "center", minHeight: 44 }}>
           {showRoadGap}
         </Button>
+      ) : null}
+      {shipyard ? (
+        <PortButton
+          primary={shipyard.order}
+          disabled={shipyard.enabled === false}
+          saysWhyOff
+          label={[shipyard.button, shipyard.subtitle].filter(Boolean).join(", ")}
+          onClick={() => onShipyard?.(shipyard.order === true)}
+        >
+          <span className="cb-inspector__shipyard">
+            {shipyard.button}
+            {shipyard.subtitle ? <small>{shipyard.subtitle}</small> : null}
+          </span>
+        </PortButton>
       ) : null}
       {port?.voyage ? (
         <div className="cb-inspector__voyage">

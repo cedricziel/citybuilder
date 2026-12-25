@@ -16,7 +16,7 @@ extension InspectorViewModel {
         let isRuins = building.kind == .ruins
         guard isRuins || building.state == .burning else { return nil }
         let fee = World.clearingFee(for: building)
-        let money = HUDViewModel.formatMoney(fee, locale: .current)
+        let money = HUDViewModel.formatMoney(fee)
         return DemolishButton(
             title: isRuins ? GameText.string("inspector.clearRuins", money) : GameText.string("inspector.pullDown", money),
             isEnabled: balance >= fee

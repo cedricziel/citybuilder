@@ -68,9 +68,9 @@ Cost: the town has water on one side, so there is less room. The scripted player
 
 ### D4. What the game starts with
 
-Seafaring known, one ship at anchor, and at least 40 wood and 20 planks on the colony.
+Seafaring and Cultivation known, one ship at anchor, and at least 40 wood and 20 planks on the colony.
 
-- **Seafaring** costs 60 research, which is a wait without a decision, on a tree the new player has not opened yet.
+- **Seafaring** (and since D14 Cultivation) is known. It costs 60 research, which is a wait without a decision, on a tree the new player has not opened yet.
 - **The ship** saves $350, 12 wood, 8 planks and then 20 wood and 10 planks for the hull. A shipyard also keeps building hulls and empties the town's stores, which a first-hour player should not meet.
 - **The colony's wood and planks** pay for the colony's port (8 wood, 6 planks) and two gardens (4 wood), and about 28 wood and 14 planks are left. The one-tap route offers them because it offers what the island has, so the ship has something to carry from the first port on.
 
@@ -211,7 +211,7 @@ So a ship adds about 47 merchants to a player who buys everything the market has
 
 ### D8. The house asks, once
 
-The house is the one that knows: a full citizen house that lacks only the luxury. The simulation decides when to ask and reports it as an event, so the interface needs no rule of its own. `World.luxuryWish` is a pure query. Which island's house asked is stored in the save, or a reload would ask again. The thanks to the ship and the idle ship's banner work the same way: an event, and what it needs in the save of an island game. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
+A house of citizens asks once the player has three (D11 says why it no longer waits until the luxury is all it lacks). The simulation decides when to ask and reports it as an event, so the interface needs no rule of its own. `World.luxuryWish` is a pure query. Which island's house asked is stored in the save, or a reload would ask again. The thanks to the ship and the idle ship's banner work the same way: an event, and what it needs in the save of an island game. "Not now", the close button and 20 seconds of silence are the same answer. The wish then stays as the first row of "Ships & islands", with the same button. There is no badge, and the question never comes back.
 
 The sailing steps replace the First steps card in the same place and reuse its view, so there is never a second card. They follow the world, like First steps, so a player who builds in another order is never told to undo it.
 
@@ -222,6 +222,128 @@ It takes the place of the Routes sheet: islands, then ships with their routes, t
 ### D10. The default comes last
 
 Making Islands the default is a two-line PR after everything else. It waits for the gate in "Performance".
+
+### D11. The first citizens ask, and keep a beer
+
+In the first playtest a newcomer had citizens from minute 5 and 12 to 18 of them for most of the hour, and no house ever asked for beer. A house asked only when the luxury was the one thing it lacked for merchants, so bread, tools and cloth had to be in store first. The town never had any of them.
+
+**Decision.** Three rules, for the player's houses in an island game:
+
+1. **Ask.** Once the player has three inhabited houses of citizens, one of them asks for the luxury, whatever else it lacks. The question comes once per game, as before, and the wish stays when houses are lost.
+2. **Keep.** A house of citizens takes one unit from its hub and keeps it. It does not use it up. The hub gives citizens nothing while it serves a merchants' house, or a house of citizens that lacks nothing else to move up. So beer goes to merchants first, as today.
+3. **Pay.** While it keeps the unit, the house pays $2 more tax per collection: a full house pays $14, not $12. The unit counts as the luxury the house needs to become merchants, so nothing is lost by drinking early.
+
+**What the player sees.** The question, the wish and the sailing steps start with the third house of citizens. The question's "Show me Kelpwall" leads on to the port in the build tray (D15). The first unit that reaches a house brings the thanks at once, with what it is worth. From the question on, the house's card says "Beer would bring $2 more tax", then "Has beer: $2 more tax". Before it, the card stays silent, or it would advise the early purchase that made Hard towns stall.
+
+**What else follows the wish.** The market's heading, the delivery, the port's callout and "Bring hops home" already read the wish, so they start with it and need no rule of their own. The merchants' use of beer does not change.
+
+**What it costs.** No beer is used beyond today's: the unit a house keeps is the one it would have needed to move up. A $32 import pays for itself after 16 collections, 80 seconds or about one and a third seasons.
+
+**Not chosen**
+
+| Idea | Why not |
+|---|---|
+| Citizens drink regularly, like merchants | They would take the merchants' beer, and hops for them would become a duty |
+| More residents in a house with beer | They eat, so a town short of food would get worse for being thanked |
+| A one-off gift of money or a festival | Rewards the first unit only; the second house has no reason to want one |
+| Keep the unit, with no effect until the house moves up | This is today's gap: the first load leads to nothing |
+| $1 more for each resident ($12 to $18) | Measured, see below: the town gets rich far too early |
+| Every house of citizens takes a unit as soon as merchants have one each | Measured together with the row above: 2 of 10 towns never had 40 merchants |
+
+**Why three houses.** The first version let the very first house ask. The scripted player then bought up to six units of beer while no citizens' house was left to drink them, and more Hard towns stalled. Six houses cured that, but the newcomer of run A never had more than three lived-in houses in the hour, so nobody would have asked them. In their save they had 18 citizens, three full houses, in some seasons from 1204 on, so with three houses the question comes at about minute 16 or later in such a game.
+
+**Measured.** The scripted player, seeds 0 to 9, buys as soon as a house asks. Two numbers in a cell: a town that only buys its beer / a town that also sails. D11, D12 and D14 are in all but the first column.
+
+| | Before | First house | Six houses | Three houses |
+|---|---|---|---|---|
+| Hard: towns that stall for more than 3 minutes | 2 / 2 | 5 / 6 | 2 / 2 | 2 / 2 |
+| Hard: 40 merchants by minute 40, of 10 | 6 / 6 | 6 / 5 | 7 / 8 | 6 / 8 |
+| Hard: a house asks, median minute | 21 / - | 1 / 1 | 12 / 12 | 6 / 6 |
+| Hard: median minute of 40 merchants | 34.1 / 36.2 | 37.3 / 39.5 | 35.6 / 36.2 | 33.5 / 36.0 |
+| Hard: towns that never have 40 merchants, of 10 | 2 / 0 | 1 / 0 | 2 / 1 | 2 / 1 |
+| Normal: 40 merchants by minute 40, of 10 | 10 / 10 | 9 / 10 | 9 / 10 | in the long sweep |
+| Normal: median minute of 40 merchants | 29.2 / 29.4 | 29.2 / 29.8 | 28.2 / 28.4 | in the long sweep |
+| Normal: mean money at minute 15 | $5,158 / $4,687 | $5,995 / $3,635 | $6,637 / $5,146 | in the long sweep |
+| Bankruptcies | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 on Hard |
+
+**Towns that get stuck.** Most of the towns that never reach 40 merchants only buy their beer, before and after this change. The market sells 3 a season, houses rise with their first beer, find no more and fall back. The limit stays: it is the reason to sail. That the game says nothing when it happens is #715.
+
+**Gate before the core PR merges.** The same seeds on the final rule, buying and sailing, on Normal, Hard and Easy: no more stalled Hard towns than before, 40 merchants by minute 40 on Normal, mean money at minute 15 at or below $8,000 on Normal, and no bankruptcies.
+
+**The way to the first load** no longer waits for a library either: see D14.
+
+Island games already started ask at their next tick if they have three houses of citizens and never asked. Other games stay as they are. The save gets no new field.
+
+### D12. A neighbour orders only what a ship can bring
+
+A neighbour's order can only be delivered by ship, at its port. The game never checked for either. In the first playtest it offered two orders to a player without a port. The card said "by ship" only once they were accepted, and both failed, which cost favour with that neighbour.
+
+**Decision.** A neighbour asks only when the player has a working port and a ship, and it has a working port of its own. Its offer then says "By ship to <town>." on the card and "By ship." in the banner, before the player accepts.
+
+**Why not offer it with the next step?** An offer lasts one season, a minute at 1×, and the order about three. A player without a port cannot make that, so every such offer is a trap or a miss. The tester did build a port because of these orders, but with D11 the pull to sail comes from their own people, and earlier. The orders then come as a second reason to sail, once a player can fill them.
+
+The crown's orders go by road and stay as they are. The rule holds in every game with rivals, old saves too. An order that is already on the board stays there.
+
+### D13. Ports by name in the route planner
+
+A route's stops are set by tapping the map. A rival's port is one small building on another island, and nothing says where. The tester started a route, could not find the port and gave up.
+
+**Decision.** The planner gets one button, "Ports", with a menu of every port by name: the player's own by island, the rivals' by town. Picking one adds the stop, brings the map there, and adds the water stops around land, which `World.seaPath` already finds for home routes. Tapping the map works as before.
+
+**Not chosen.** "Show me" on the accepted order moves the map to the port, but it helps only with orders, and the player still has to find the way back and set stops around the land. A second screen to build a route from lists is more than this needs.
+
+### D14. The first load needs no library
+
+Run A's tester opened the research at minute 18, built a library at minute 39 and spent the first 720 knowledge on Milling. Cultivation never came up. With D11 alone they would have heard "we want beer" at minute 5 and could not have grown any hops within the hour.
+
+**What the first load needs, from the wish to a beer in a house**
+
+| Step | What it needs | Locked by |
+|---|---|---|
+| Port on the colony, port at home | $250, 8 wood, 6 planks each | Seafaring, known since D4 |
+| Two gardens on the colony | $60, 2 wood each | **Cultivation** |
+| Brewery at home | $120, 3 wood, 3 planks; 2 hops make 1 beer | **Cultivation** |
+| Wood and planks | Lumberjack and sawmill; the colony starts with 40 and 20 | nothing |
+| Ship and route | The ship at anchor and "Bring hops home" | nothing |
+| The beer to the house | The town center's porters or the house itself (D11) | nothing |
+
+So Cultivation is the only thing missing. The other three cultures have the same chain with the same costs, and Cultivation unlocks theirs too.
+
+**Decision.** A new island game starts with every technology that its culture's first load needs: today Seafaring and Cultivation. The start reads them from the port, the garden and the workshop, so a change to the technology tree cannot lock the first load again.
+
+**Who is not touched.** Saved games keep the research they have, because only a new game sets it. "One island", an archipelago without the island game, and the campaign start as before. Rivals do not research, and their buildings never check the lock, so they need nothing for symmetry.
+
+**What it costs in tension.** A player no longer chooses between beer and tools for the first research. Money takes its place: both ports, two gardens and the brewery cost about $775 to $900 with their roads, and the ports and the brewery $3 per collection. The scripted player had $141 at minute 5 and $632 at minute 10, so early beer means fewer houses for a few minutes. The import stays the quick and dear answer.
+
+**What research still leads to.** Beer alone lifts nobody. Merchants also need tools (Mining and Metallurgy) and cloth (Weaving), 2,880 knowledge together, and bread, which Milling makes in quantity. So the library is still the way to merchants, to the Renaissance and beyond. Cultivation's 900 come off the way there.
+
+**Expected effect, estimated.** The first load can land when the money is there: for the script around minute 8 to 11 instead of 14 to 16, for a newcomer some minutes after the question instead of after the library. Weaving comes about two minutes earlier for the script, so the first merchants may too. The risk is a town that spends its first money on ports and stalls. The sweep measures D11 and D14 together, and D11 alone if a gate fails. If only D14 breaks a gate, D11 stays and the question names the market instead.
+
+**Not chosen**
+- *A cheaper Cultivation*: it still needs a library first, and that was the wall.
+- *Cultivation as a gift when the house asks*: a technology that appears by itself needs a banner to explain it.
+- *A line "Research Cultivation first." in the steps*: not needed in new games. In older saves the locked tile in the build tray names Cultivation already.
+
+### D15. "Show me" opens the build tray
+
+The question's banner has a button today, "Show me Kelpwall". It moves the map to a free port site and puts up the "Set sail" card. There it stops: the player has to know that a port is in the build tray, and under which group. The card's steps can be tapped, but they only move the map as well.
+
+**Decision.** No new button. "Show me Kelpwall", in the banner and in "Ships & islands", puts the card up and does what a tap on the first open step on Kelpwall does. When both of Kelpwall's first steps are met, that is the last one, and the port's card says what is still missing at home. A tap on an open step moves the map and opens the build tray at the building that is missing:
+
+| Step | The map goes to | Then |
+|---|---|---|
+| Port on the colony | A free port site there | The tray opens at the port |
+| Two gardens | The colony's port | The tray opens at the garden |
+| Port and brewery at home | A free port site at home, or the home port | The tray opens at the port, or at the brewery once the port stands |
+| Bring hops home | The colony's port | The port is selected, and its card has "Bring hops home" |
+
+Where everything a step needs is being built already, a tap only moves the map.
+
+The port's own "Show me" opens the tray in this way already, so this reuses it. No look changes.
+
+**The tray leaves the place free.** On a phone of 375 by 667 points the open tray begins 170 points from the bottom, or ends 168 points from the left edge when the phone lies on its side. A port's whole plot at the map's centre stays clear of both up to a zoom of 1.7. A map that is closer than 1.5 goes back to 1.5 first; the usual zoom is 1.
+
+**Buying a beer is not the button.** The market opens on the wished good already. A third button in the banner would offer the dear answer beside the one that leads to sea, and an iPhone's banner has no room for it.
 
 ## What was measured, and what is only an estimate
 
@@ -266,7 +388,7 @@ The archipelago map is 300 by 300 tiles against 96 by 96, almost ten times the a
 
 ## Risks / Trade-offs
 
-- **[A newcomer never gets to a ready citizen house]** Merchants also need bread, tools and cloth. → The question must not be the only way: the idle ship speaks up at the end of year 3, and wood and planks give the ship a first load, though the town does not need them (D4). If testers still arrive too late, ask when the first house becomes citizens.
+- **[A newcomer never gets to a ready citizen house]** Merchants also need bread, tools and cloth. → The question must not be the only way: the idle ship speaks up at the end of year 3, and wood and planks give the ship a first load, though the town does not need them (D4). That was not enough: in the first playtest no house ever asked, so now the first house of citizens asks (D11).
 - **[The mine site is built over]** The near mine site is a small rock that a player can build around or cover before Mining is known, and then there are no tools and no merchants. The scripted player did this on every seed until told not to. This is a risk today as well. → Not fixed here; it needs its own issue. The playtest notes it.
 - **[Rivals and sailing together are much for a first game]** Two rivals on Normal is today's default for the archipelago. → Keep it; they start on other islands and never attack. The playtest asks what the tester thought of them.
 - **[The import stops the wish]** A player who buys enough never sails. → At 3 a season it feeds about one house (D6), and the wish stays in the list. After the Renaissance the import can replace a route (D6).

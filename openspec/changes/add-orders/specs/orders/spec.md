@@ -74,6 +74,8 @@ Orders SHALL be issued at season boundaries (every 600 ticks) in games with an a
 
 At a season boundary from season 4, each rival whose ID plus the season number is even SHALL issue an order if it has no order open (offered or accepted) and some rival template, whose first age the player has reached, names a good the rival is short of by the rule of its standing offers (it buys that good: its stock is below 20) and is eligible. The rival's treasury SHALL pay for the whole quantity at its buy price. The order's issuer is the rival.
 
+A rival SHALL issue no order while no ship could deliver it: the player needs an operational port and a ship, and the rival an operational port.
+
 #### Scenario: A short rival posts an order
 
 - **WHEN** rival 1 holds 6 planks and $1,000 at season 5, and the player's town makes planks
@@ -88,6 +90,11 @@ At a season boundary from season 4, each rival whose ID plus the season number i
 
 - **WHEN** a rival's earlier order is still offered or accepted at its next slot
 - **THEN** it issues no new order
+
+#### Scenario: A rival asks only when a ship can deliver
+
+- **WHEN** a short rival reaches its slot while the player has no port, or no ship, or the rival has no port, and all three exist at its next slot
+- **THEN** it issues nothing at the first slot, and an order at the second
 
 #### Scenario: A rival that cannot pay posts nothing
 

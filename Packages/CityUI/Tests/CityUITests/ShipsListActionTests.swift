@@ -19,7 +19,7 @@ func theWishLeadsToTheIsland() throws {
     #expect(town.centre == town.session.world.harbour(on: town.colonyIsland))
     #expect(town.session.sailingCard?.met == [.port])
 
-    town.session.hideGuideCard()
+    town.session.hideSailingCard()
     #expect(town.session.sailingCard == nil)
     town.add(.port, at: PortTown.secondPortSpot)
     wish = try #require(town.openList().wish)

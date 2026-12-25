@@ -49,6 +49,10 @@ The arrow folds "Set sail" into its capsule. "Hide First Steps" reads "Hide Set 
 
 `firstSteps.collapse` ("Collapse", "Einklappen") names the arrow for VoiceOver. `firstSteps.hide` and `sailing.card.hide` go.
 
+### D7: The Mac's bar at 1000 points
+
+The menu entry is one more button in the iPad's and Mac's bar. In a Mac window 1000 points wide the bar then no longer holds every button, so More takes the last ones until the steps are done. "A wider Mac window folds nothing" says so; 1200 and 1440 points still fold nothing.
+
 ## Determinism
 
 Session and settings state only. CityCore stays untouched and framework-free.

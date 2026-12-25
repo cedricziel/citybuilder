@@ -36,7 +36,11 @@ private final class ReadOnlyFlags: FlagStoring {
 extension GameSession {
     /// The hints this game reads and marks; a scratch game marks none.
     func coachmarks(keptIn flags: any FlagStoring = UserDefaults.standard) -> CoachmarkStore {
-        CoachmarkStore(flags: isScratch ? ReadOnlyFlags(flags) : flags)
+        CoachmarkStore(flags: writable(flags))
+    }
+
+    func writable(_ flags: any FlagStoring) -> any FlagStoring {
+        isScratch ? ReadOnlyFlags(flags) : flags
     }
 }
 

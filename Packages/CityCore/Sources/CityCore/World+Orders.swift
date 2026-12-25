@@ -56,7 +56,7 @@ extension World {
 
     private mutating func fulfil(_ index: Int, events: inout [WorldEvent]) {
         let order = orders.orders[index]
-        orders.orders[index].state = .fulfilled
+        close(index, as: .fulfilled)
         economy.credit(order.reward)
         orders.favour.adjust(order.issuer, by: order.favourGain)
         if order.issuer.isBoardOrder {
@@ -68,7 +68,7 @@ extension World {
     /// Costs favour, never money; what was delivered was paid for already.
     mutating func fail(_ index: Int, events: inout [WorldEvent]) {
         let order = orders.orders[index]
-        orders.orders[index].state = .failed
+        close(index, as: .failed)
         orders.favour.adjust(order.issuer, by: -order.favourLoss)
         if order.issuer.isBoardOrder {
             orders.failedCount += 1
@@ -77,7 +77,7 @@ extension World {
     }
 
     mutating func expire(_ index: Int, events: inout [WorldEvent]) {
-        orders.orders[index].state = .expired
+        close(index, as: .expired)
         events.append(.orderExpired(order: orders.orders[index].id))
     }
 
@@ -86,8 +86,15 @@ extension World {
         let festival = Set(seasonalEvents.festival?.orders ?? [])
         let closed = orders.orders.filter { !$0.state.isOpen && !festival.contains($0.id) }
         guard closed.count > OrderRules.closedOrdersKept else { return }
-        let drop = Set(closed.prefix(closed.count - OrderRules.closedOrdersKept).map(\.id))
+        // The longest closed first, so what has just closed is still there to be shown.
+        let oldestFirst = closed.sorted { ($0.closedTick ?? 0, $0.id) < ($1.closedTick ?? 0, $1.id) }
+        let drop = Set(oldestFirst.prefix(closed.count - OrderRules.closedOrdersKept).map(\.id))
         orders.orders.removeAll { drop.contains($0.id) }
+    }
+
+    private mutating func close(_ index: Int, as state: OrderState) {
+        orders.orders[index].state = state
+        orders.orders[index].closedTick = tickCount
     }
 
     // MARK: - Commands
@@ -102,7 +109,7 @@ extension World {
 
     mutating func applyDeclineOrder(_ id: OrderID) {
         guard let index = orderIndex(id), orders.orders[index].state == .offered else { return }
-        orders.orders[index].state = .declined
+        close(index, as: .declined)
     }
 
     /// Only an accepted order with nothing sent or delivered can be given up.

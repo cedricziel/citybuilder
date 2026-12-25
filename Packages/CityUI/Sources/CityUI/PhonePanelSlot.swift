@@ -67,10 +67,13 @@ extension GameSession {
         hud.expandFirstSteps()
     }
 
-    /// The one-time touch hint waits while a building is pending or an opened guide card
-    /// could be under it. Spec: `rendering-2_5d` / First-run coach mark for touch placement.
+    /// The one-time touch hint waits while a building is pending, a route is planned or the
+    /// bar asks about a demolish, as their buttons stand where it would, and while an opened
+    /// guide card could be under it. Spec: `rendering-2_5d` / First-run coach mark for touch
+    /// placement.
     var hidesTouchHint: Bool {
-        isPlacementPending || (guideCard != nil && hud.isFirstStepsExpanded)
+        isPlacementPending || routeAuthoring != nil || asksDemolishInBar
+            || (guideCard != nil && hud.isFirstStepsExpanded)
     }
 
     /// The selection a card may stand for: none while a tool is armed or a route is drawn.

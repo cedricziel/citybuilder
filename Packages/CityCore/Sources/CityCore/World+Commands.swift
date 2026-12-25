@@ -31,6 +31,8 @@ extension World {
             applyLeaveHomeGood(port: port, good: good)
         case let .commission(gallery):
             applyCommission(gallery, events: &events)
+        case let .orderShip(shipyard, order):
+            applyOrderShip(order, at: shipyard)
         case let .setExport(caravanserai, good):
             applySetExport(caravanserai, good: good)
         case .marketBuy, .marketSell, .rivalMarketBuy, .rivalMarketSell:

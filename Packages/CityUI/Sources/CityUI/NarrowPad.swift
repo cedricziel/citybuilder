@@ -57,7 +57,7 @@ extension GameSession {
     /// that waits for confirmation may stand under the card: both leave First steps its capsule.
     func hudLayout(_ layout: HUDLayout, showsBoard: Bool) -> HUDLayout {
         let mayCoverBuilding = layout.idiom.isTouch && isPlacementPending
-        return showsBoard || mayCoverBuilding ? layout.withFirstStepsCollapsed : layout
+        return showsBoard || mayCoverBuilding || hud.isFirstStepsFolded ? layout.withFirstStepsCollapsed : layout
     }
 
     /// The orders sheet. A resize that turns it into the column takes it down, which is not a close.

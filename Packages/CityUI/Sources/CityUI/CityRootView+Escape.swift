@@ -36,6 +36,8 @@ extension CityRootView {
             session.clearTool()
         } else if session.routeAuthoring != nil {
             session.cancelRouteAuthoring()
+        } else if session.isOrdersPresented {
+            session.isOrdersPresented = false
         } else if session.marketVisit != nil {
             session.closeMarket()
         } else if session.selectedTile != nil {

@@ -24,10 +24,10 @@ struct RouteAuthoringOverlay: View {
                     }
                 }
             }
-            HStack {
+            SplitButtonRow {
                 Button(GameText.string("common.undo"), systemImage: "arrow.uturn.backward", action: authoring.removeLastWaypoint)
                     .disabled(authoring.inProgressWaypoints.isEmpty)
-                Spacer()
+            } trailing: {
                 Button(GameText.string("common.cancel"), role: .cancel, action: session.cancelRouteAuthoring)
                 Button(GameText.string("routes.commit"), action: session.commitRouteAuthoring)
                     .buttonStyle(.borderedProminent)
@@ -41,6 +41,7 @@ struct RouteAuthoringOverlay: View {
                 authoring.setManifest(actions, forPort: target.id)
             }
             .tvSheetWidth()
+            .coversTheGame(of: session)
         }
     }
 

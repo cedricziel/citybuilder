@@ -172,6 +172,50 @@ export const PortNoShip = () => (
   </OnMap>
 );
 
+export const PortShowShipyard = () => (
+  <OnMap h={260}>
+    <Inspector
+      {...port}
+      port={{
+        message: "Your ship is busy with the hops from Stillwick. Order another one at your shipyard.",
+        showMe: "Show me the shipyard",
+      }}
+    />
+  </OnMap>
+);
+
+const yard = {
+  title: "Shipyard",
+  art: "shipyard-s" as const,
+  recipe: { inputs: [{ good: "wood" as const, amount: 20 }, { good: "planks" as const, amount: 10 }], outputs: [], ships: 1 },
+  lines: [],
+};
+const orderShip = { button: "Order a ship", subtitle: "20 wood, 10 planks", order: true };
+
+export const ShipyardNoOrder = () => (
+  <OnMap h={280}>
+    <Inspector {...yard} shipyard={{ line: "No ship on order", ...orderShip }} />
+  </OnMap>
+);
+
+export const ShipyardWaiting = () => (
+  <OnMap h={300}>
+    <Inspector {...yard} shipyard={{ line: "Ship on order", button: "Cancel the order" }} problem="Waiting for wood" />
+  </OnMap>
+);
+
+export const ShipyardBuilding = () => (
+  <OnMap h={280}>
+    <Inspector {...yard} shipyard={{ line: "Ship ready in 0:14", button: "Cancel the order" }} />
+  </OnMap>
+);
+
+export const ShipyardGameOver = () => (
+  <OnMap h={280}>
+    <Inspector {...yard} shipyard={{ line: "No ship on order", ...orderShip, subtitle: "The game is over", enabled: false }} />
+  </OnMap>
+);
+
 // The town center's card has the Market button in place of Details.
 export const TownCenterMarket = () => (
   <OnMap h={260}>

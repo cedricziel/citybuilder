@@ -30,14 +30,16 @@ extension GameSession {
     }
 
     /// Whether `banner` waits. The kept-twice banner has the slot until it was read. On iPhone a
-    /// timed banner would also cover the ground a building is being placed on, or run out behind the
-    /// market's sheet, where only an urgent one shows. Spec: `platform-shells` / Banners wait while a
-    /// building is placed, Messages while the market sheet is open.
+    /// timed banner would also cover the ground a building is being placed on. Behind a sheet it
+    /// would run out unread; only the market's sheet shows an urgent one itself. Spec:
+    /// `platform-shells` / Banners wait while a building is placed, Banners wait behind sheets.
     func holds(_ banner: QueuedBanner) -> Bool {
-        keptNotice != nil || showsPhonePanels && (isPlacementPending || marketVisit != nil && !banner.isUrgent)
+        if keptNotice != nil || showsPhonePanels && isPlacementPending { return true }
+        if banner.isUrgent, showsMarketSheet { return false }
+        return isCovered || showsMarketSheet
     }
 
-    /// A placement or a visit to the market began or ended.
+    /// A placement, a visit to the market or a sheet began or ended.
     func holdOrShowBanners() {
         if let shown = bannerState?.queued, holds(shown) { requeueShownBanner() }
         if !isQueueingTickBanners { showNextBanner() }
