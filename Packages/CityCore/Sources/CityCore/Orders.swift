@@ -83,6 +83,8 @@ public struct Order: Codable, Hashable, Sendable, Identifiable {
     public internal(set) var state: OrderState
     /// Units that have reached the issuer.
     public internal(set) var delivered: Int
+    /// The tick the deadline was missed; nil for an order given up.
+    public internal(set) var missedTick: UInt64?
 
     init(
         id: OrderID, template: OrderTemplate, issuer: OrderIssuer, good: Good, quantity: Int, reward: Int64,

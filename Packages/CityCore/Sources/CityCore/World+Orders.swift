@@ -45,6 +45,7 @@ extension World {
                 fulfil(index, events: &events)
             case .accepted where tickCount > order.deadlineTick:
                 fail(index, events: &events)
+                orders.orders[index].missedTick = tickCount
             case .offered where tickCount >= order.offerEndsTick:
                 expire(index, events: &events)
             default:
