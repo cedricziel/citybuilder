@@ -49,6 +49,24 @@ extension TVWalkthroughTests {
         upIntoTheTopBarAndBack(to: market)
     }
 
+    /// The card's Market button takes the focus as it appears. A card that only refreshes, as at a
+    /// new season, leaves the focus where the player put it.
+    func testANewSeasonLeavesTheFocusOnTheCardsDemolish() {
+        startGame(inHUD: false)
+        openTownCenterCallout()
+        remote.press(.select)
+        let demolish = app.buttons["Demolish"]
+        focus(demolish)
+        let date = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Date: '")).firstMatch
+        XCTAssertTrue(date.exists, "the top bar should show the date")
+        let season = date.label
+        // A season lasts a minute of game time.
+        wait(for: [expectation(for: NSPredicate(format: "label != %@", season), evaluatedWith: date)], timeout: 90)
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(demolish.hasFocus, "the new season moved the focus to \(focusedElement.label)")
+        snapshot("card-after-a-new-season")
+    }
+
     private func upIntoTheTopBarAndBack(to start: XCUIElement) {
         let bar = app.buttons["Pause"].frame
         remote.press(.up)
