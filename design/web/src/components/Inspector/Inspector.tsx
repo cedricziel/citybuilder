@@ -215,6 +215,7 @@ export function Inspector({
         <PortButton
           primary={shipyard.order}
           disabled={shipyard.enabled === false}
+          saysWhyOff
           label={[shipyard.button, shipyard.subtitle].filter(Boolean).join(", ")}
           onClick={() => onShipyard?.(shipyard.order === true)}
         >

@@ -56,7 +56,7 @@ struct ShipyardButton: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(PortButtonStyle(isPrimary: card.orders))
+        .buttonStyle(PortButtonStyle(isPrimary: card.orders, saysWhyOff: true))
         .disabled(!card.isEnabled)
         .accessibilityLabel(card.spoken)
     }
