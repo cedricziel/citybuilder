@@ -7,7 +7,7 @@ import Testing
 // Issue #476: a season change copied every image back from the GPU once per cell.
 
 /// A 128 x 64 tile of noise, half of it see-through, so a wrong, missing or reordered image changes pixels.
-private func tileTexture(_ seed: UInt64) -> SKTexture {
+private func tileImage(_ seed: UInt64) -> CGImage {
     var state = seed
     var bytes = [UInt8](repeating: 0, count: 128 * 64 * 4)
     for index in stride(from: 0, to: bytes.count, by: 4) {
@@ -18,18 +18,24 @@ private func tileTexture(_ seed: UInt64) -> SKTexture {
             with: [UInt8(state >> 16 & 0xFF), UInt8(state >> 24 & 0xFF), UInt8(state >> 32 & 0xFF), 255]
         )
     }
-    return SKTexture(data: Data(bytes), size: CGSize(width: 128, height: 64))
+    let context = CGContext(
+        data: nil, width: 128, height: 64, bitsPerComponent: 8, bytesPerRow: 128 * 4,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    )!
+    context.data!.copyMemory(from: bytes, byteCount: bytes.count)
+    return context.makeImage()!
 }
+
+private let sampleNames = ["grass-0", "grass-1", "grass-2", "water-0", "water-1", "water-2"]
+private let sampleImages = Dictionary(uniqueKeysWithValues: sampleNames.enumerated().map { ($1, tileImage(UInt64($0 + 1))) })
 
 /// Two looks over three frames, sharing images between cells as the game's looks do.
 private func samplePlan() -> GroundLookStripPlan {
-    let names = ["grass-0", "grass-1", "grass-2", "water-0", "water-1", "water-2"]
-    let textures = Dictionary(uniqueKeysWithValues: names.enumerated().map { ($1, tileTexture(UInt64($0 + 1))) })
     let cells = [
         (0 ..< 3).map { (look: "grass-\($0)", base: "grass-0") },
         (0 ..< 3).map { (look: "water-\($0)", base: "water-\($0)") }
     ]
-    return GroundLookStripPlan(key: "sample", cells: cells, textures: textures)
+    return GroundLookStripPlan(key: "sample", cells: cells, scale: 2)
 }
 
 private func pixels(_ image: CGImage) throws -> [UInt8] {
@@ -44,19 +50,18 @@ private func pixels(_ image: CGImage) throws -> [UInt8] {
     return bytes
 }
 
-@Test("A look strip copies each image back only once")
-func lookStripCopiesEachImageOnce() {
-    let plan = samplePlan()
-    var reads: [ObjectIdentifier: Int] = [:]
-    _ = plan.draw { texture in
-        reads[ObjectIdentifier(texture), default: 0] += 1
-        return texture.cgImage()
+@Test("A look strip decodes each image only once")
+func lookStripDecodesEachImageOnce() {
+    var reads: [String: Int] = [:]
+    _ = samplePlan().draw { name, _ in
+        reads[name, default: 0] += 1
+        return sampleImages[name]
     }
-    #expect(reads.count == plan.textures.count)
+    #expect(reads.count == sampleNames.count)
     #expect(reads.values.allSatisfy { $0 == 1 }, "\(reads.values.sorted())")
 }
 
-@Test("A look strip has the pixels of one that copies its images again for every cell")
+@Test("A look strip has the pixels of one that draws every cell on its own")
 func lookStripKeepsItsPixels() throws {
     let plan = samplePlan()
     // Each cell drawn the plain way: the base image round it, the look in its middle.
@@ -71,14 +76,14 @@ func lookStripKeepsItsPixels() throws {
             context.clip(to: CGRect(x: column * 256, y: row * 128, width: 256, height: 128))
             for (dx, dy) in offsets {
                 let name = dx == 0 && dy == 0 ? cell.look : cell.base
-                let image = try #require(plan.textures[name]).cgImage()
+                let image = try #require(sampleImages[name])
                 context.draw(image, in: CGRect(x: column * 256 + 64 + dx * 64, y: row * 128 + 32 + dy * 32, width: 128, height: 64))
             }
             context.restoreGState()
         }
     }
     let expected = try #require(context.makeImage())
-    let drawn = try #require(plan.draw { $0.cgImage() })
+    let drawn = try #require(plan.draw { name, _ in sampleImages[name] })
     #expect(drawn.width == expected.width && drawn.height == expected.height)
     #expect(try pixels(drawn) == pixels(expected))
 }
@@ -96,11 +101,11 @@ private final class Reads: Sendable {
         onMain.withLock { $0.count { !$0 } }
     }
 
-    func read(_ texture: SKTexture) -> CGImage {
+    func read(_ name: String, _ scale: Int) -> CGImage? {
         let isMain = Thread.isMainThread
         if !isMain { gate.wait() }
         onMain.withLock { $0.append(isMain) }
-        return texture.cgImage()
+        return SpriteData.groundTile(name, scale)
     }
 }
 
@@ -139,7 +144,7 @@ private func shownLooks(_ scene: IsoWorldScene) throws -> SKTexture {
 @Test("scenario: The next season's ground is drawn ahead")
 func nextSeasonsGroundIsDrawnAhead() async throws {
     let (town, reads) = (Town(), Reads())
-    let strips = GroundLookStrips(read: { reads.read($0) })
+    let strips = GroundLookStrips(read: { reads.read($0, $1) })
     let scene = scene(town, strips)
     scene.update(100)
     let (spring, atStart) = try (shownLooks(scene), reads.main)
@@ -168,7 +173,7 @@ func nextSeasonsGroundIsDrawnAhead() async throws {
 @Test("Nothing is drawn ahead before the town has settled")
 func nothingIsDrawnAheadBeforeTheTownHasSettled() {
     let (town, reads) = (Town(), Reads())
-    let strips = GroundLookStrips(read: { reads.read($0) })
+    let strips = GroundLookStrips(read: { reads.read($0, $1) })
     let scene = scene(town, strips)
     town.season = .summer
     scene.update(100)
@@ -185,7 +190,7 @@ func nothingIsDrawnAheadBeforeTheTownHasSettled() {
 @Test("A season that arrives before its ground is drawn ahead is drawn at once")
 func seasonArrivingBeforeItsGroundIsDrawnAtOnce() async throws {
     let (town, reads) = (Town(), Reads())
-    let strips = GroundLookStrips(read: { reads.read($0) })
+    let strips = GroundLookStrips(read: { reads.read($0, $1) })
     let scene = scene(town, strips)
     scene.update(100)
     let (spring, atStart) = try (shownLooks(scene), reads.main)
@@ -212,7 +217,7 @@ func seasonArrivingBeforeItsGroundIsDrawnAtOnce() async throws {
 @Test("Drawing ahead keeps no town alive")
 func drawingAheadKeepsNoTownAlive() async throws {
     let reads = Reads()
-    let strips = GroundLookStrips(read: { reads.read($0) })
+    let strips = GroundLookStrips(read: { reads.read($0, $1) })
     reads.gate.enter()
     weak var left: IsoWorldScene?
     autoreleasepool {

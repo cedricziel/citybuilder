@@ -1,21 +1,22 @@
 import CoreGraphics
 import SpriteKit
-import Synchronization
 
-/// One season's look strip before it is drawn: the sprite in each cell and round it, and each of
-/// those sprites' textures once.
-/// SKTexture is not Sendable, but it never changes once made.
-struct GroundLookStripPlan: @unchecked Sendable {
+/// One season's look strip before it is drawn: the sprite in each cell and round it.
+struct GroundLookStripPlan: Sendable {
     /// The sprite names the strip shows: what it is cached under.
     let key: String
     /// Per look row and frame column: the sprite in the cell's middle, and the one round it.
     let cells: [[(look: String, base: String)]]
-    let textures: [String: SKTexture]
+    /// The sprites' pixels per point: 2 on a retina screen, 1 elsewhere.
+    let scale: Int
 
-    /// The strip, one row per look and one column per frame. `read` copies a texture back from the
-    /// GPU, which takes some 13 ms, and runs once per texture: the cells show each one many times.
-    func draw(read: (SKTexture) -> CGImage) -> CGImage? {
-        let images = textures.mapValues(read)
+    /// The strip, one row per look and one column per frame. `read` decodes a sprite's image and runs
+    /// once per sprite: the cells show each one many times.
+    func draw(read: (String, Int) -> CGImage?) -> CGImage? {
+        var images: [String: CGImage] = [:]
+        for name in Set(cells.joined().flatMap { [$0.look, $0.base] }) {
+            images[name] = read(name, scale)
+        }
         guard let columns = cells.first?.count, let first = cells.first?.first, let width = images[first.base]?.width else { return nil }
         let scale = CGFloat(width) / IsoMath.tileWidth
         let tile = CGSize(width: IsoMath.tileWidth * scale, height: IsoMath.tileHeight * scale)
@@ -49,12 +50,13 @@ struct GroundLookStripPlan: @unchecked Sendable {
     }
 }
 
-/// The look strips drawn so far, and the one being drawn ahead off the main thread.
+/// The look strips drawn so far, and the one being drawn ahead off the main thread. They are drawn
+/// from the bundled sprite images, never from textures, which crashes the renderer (#652).
 @MainActor
 final class GroundLookStrips {
-    typealias Read = @Sendable (SKTexture) -> CGImage
+    typealias Read = @Sendable (String, Int) -> CGImage?
 
-    /// The game's strips, by the sprite names they show: the atlas never changes while the app runs.
+    /// The game's strips, by the sprite names they show: the sprites never change while the app runs.
     static let shared = GroundLookStrips()
 
     private var drawn: [String: SKTexture] = [:]
@@ -62,16 +64,8 @@ final class GroundLookStrips {
     private(set) var preparation: Task<Void, Never>?
     private let read: Read
 
-    init(read: @escaping Read = GroundLookStrips.copy) {
+    init(read: @escaping Read = SpriteData.groundTile) {
         self.read = read
-    }
-
-    private nonisolated static let copying = Mutex(())
-
-    /// Copies a texture back from the GPU, one at a time: a season that arrives early wants the
-    /// images its preparation is still reading.
-    nonisolated static func copy(_ texture: SKTexture) -> CGImage {
-        copying.withLock { _ in texture.cgImage() }
     }
 
     func contains(_ key: String) -> Bool {

@@ -14,3 +14,8 @@
 ## 3. Follow-up
 
 - [x] 3.1 `add-regular-delivery` (#609) is measured again with these numbers. The delivery stays at 7, because at 10 it does as well as a ship
+
+## 4. The Renaissance comes later (#622)
+
+- [x] 4.1 The Printing Press at 9,000 in the pack; regenerate the catalogs
+- [x] 4.2 Pacing on every difficulty, the four island gates, 30 seeds of the player who never sails, and solvency (design D5, D7)
