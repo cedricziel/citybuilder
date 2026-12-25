@@ -38,7 +38,7 @@ Delete the keys nothing uses any more: `inspector.kind`, `.anchor`, `.footprint`
 - [x] 1.2 Update the tests that assert the old lines: `InspectorCalloutTests`, `InspectorTextTests`, `InspectorRoadTests`, `InspectorMarketLinesTests`, `ForestryUITests`, `UngroupedNumberTests`, `CountedTextTests`, `DeclineWarningTests`, `FireSeasonPolishTests`, `AgeSignatureUITests`, `CulturePickerTests`, `RivalTownsUITests`, `PackTextTests`. Verify: the PR lists each expectation that changed and why.
 - [x] 1.3 Implement to green: `frontLines` and `detailLines`, no lookup by a line's text, and `title == nil` for an empty selection (D1). Verify: a road, a warehouse and a park still show their card with Actions and Demolish.
 - [x] 1.4 Implement to green: Details only for houses, ports and, until PR 2 and 3, the town center (D2). A house without Details open is no taller than today.
-- [x] 1.5 Implement to green: the missing road as the problem on every card (D3). Verify: `buildingIssues` is untouched and no new banner appears.
+- [x] 1.5 Implement to green: the missing road as the problem on every card of the player's (D3). Verify: `buildingIssues` is untouched and no new banner appears.
 - [x] 1.6 Implement to green: times (D4), the progress bar in the style of the residents' meter, and lines in the normal caption font instead of the monospaced one.
 - [x] 1.7 Implement to green: the rival's rows, with the good's icon, name, amount and price.
 - [x] 1.8 Change the name in `core.yaml`, run `make gamedata`, and keep the English exception in `spokenName` (D10). The title wraps to two lines at 220 points and has no scale factor. Verify: `make gamedata-check` passes.

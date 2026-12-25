@@ -108,9 +108,9 @@ public struct InspectorViewModel: Sendable {
                 + residentLines(house: entityID, population: pop, culture: culture)
                 + leavingLine(issue, tick: snapshot.tickCount)
         }
-        // The map marks every building without a road, so the card says why.
-        let problem = issue.map(problemText)
-            ?? (snapshot.roadDisconnectedBuildings.contains(entityID) ? GameText.string("problem.noRoad") : nil)
+        // The map marks the player's buildings without a road, so their cards say why.
+        let lacksRoad = building.owner == .player && snapshot.roadDisconnectedBuildings.contains(entityID)
+        let problem = issue.map(problemText) ?? (lacksRoad ? GameText.string("problem.noRoad") : nil)
         let reach = inReachLine(for: building.kind, count: snapshot.catchments[entityID]) + hubLines(for: building, in: snapshot)
         let signature = signatureLines(for: building, in: snapshot)
         let events = fireLines(for: building, in: snapshot) + seasonalEventLines(for: building, in: snapshot)

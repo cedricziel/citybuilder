@@ -39,8 +39,8 @@ What the code does today:
 The button shows when `detailLines` is not empty or the building is a port. That is houses and ports. The commission button and the export picker move up front.
 Until slice 2 (iPhone) and slice 3 (iPad, Mac, Apple TV) the town center keeps Details for today's market, and it holds nothing else.
 
-### D3: A missing road is a problem on every card
-When the snapshot lists a building as road-disconnected and it has no other issue, `problem` is the existing text "No road: connect it to a road". This is in CityUI only: `buildingIssues` stays as it is, so no new banner appears. The card then explains the icon the map already shows.
+### D3: A missing road is a problem on every card of the player's
+When the snapshot lists a building of the player's as road-disconnected and it has no other issue, `problem` is the existing text "No road: connect it to a road". This is in CityUI only: `buildingIssues` stays as it is, so no new banner appears. The card then explains the icon the map already shows. A rival's building gets no line: the map marks only the player's, and the player cannot act on a rival's.
 
 ### D4: Times instead of ticks and intervals
 A tick is a tenth of a second at normal speed, and `clock(ticks:)` already turns ticks into minutes and seconds.

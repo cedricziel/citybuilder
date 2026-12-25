@@ -47,6 +47,20 @@ func scenarioMarketRows() throws {
     #expect(!market.buys.contains { $0.good == .wood })
 }
 
+@Test("scenario: only the player's buildings show a missing road")
+func onlyThePlayersBuildingsShowAMissingRoad() throws {
+    var (world, rivalPort) = try marketWorld(stock: [:])
+    let ownPort = add(.port, owner: .player, at: TileCoordinate(x: 20, y: 20), to: &world)
+    let snapshot = world.snapshot()
+    let problem = { (id: EntityID) throws -> String? in
+        let anchor = try #require(world.buildings[id]).anchor
+        #expect(snapshot.roadDisconnectedBuildings.contains(id))
+        return InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings).problem
+    }
+    #expect(try problem(rivalPort) == nil)
+    #expect(try problem(ownPort) == "No road: connect it to a road")
+}
+
 @Test("an empty market reads nothing for sale")
 func emptyMarketRows() throws {
     let (world, port) = try marketWorld(stock: [.wood: 25, .planks: 25, .food: 25, .bread: 25, .tools: 25])
