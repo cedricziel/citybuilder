@@ -11609,6 +11609,24 @@
         }
       }
     },
+    "routes.neighbourPorts" : {
+      "comment" : "Heading over the rival towns' ports in the route planner's menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachbarstädte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neighbours"
+          }
+        }
+      }
+    },
     "routes.newRouteTitle" : {
       "comment" : "Heading while drawing a ship route.",
       "extractionState" : "manual",
@@ -11695,6 +11713,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paused"
+          }
+        }
+      }
+    },
+    "routes.ports" : {
+      "comment" : "Button in the route planner: a menu of every port by name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ports"
           }
         }
       }
@@ -11857,6 +11893,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your port (%1$@, %2$@)"
+          }
+        }
+      }
+    },
+    "routes.yourPorts" : {
+      "comment" : "Heading over the player's ports in the route planner's menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Häfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ports"
           }
         }
       }

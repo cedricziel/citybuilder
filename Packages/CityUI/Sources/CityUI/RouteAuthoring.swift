@@ -58,6 +58,12 @@ public final class RouteAuthoringViewModel {
     /// Whether the last tap hit land; the overlay explains it.
     private var lastTapWasLand = false
 
+    /// Every port in the world by name, the player's first.
+    var ports: [RoutePort] = []
+
+    /// How many stops each tap or pick added, for Undo.
+    private var stepSizes: [Int] = []
+
     /// Per-port manifest the player has authored inside this mode.
     /// `commit()` packages it into the `CreateRoute` command.
     public private(set) var manifest: [PortID: [ManifestAction]] = [:]
@@ -96,12 +102,9 @@ public final class RouteAuthoringViewModel {
         lastTapWasLand = false
         switch target {
         case let .port(id):
-            inProgressWaypoints.append(.port(id: id))
-            recomputeRedSegments()
+            add([.port(id: id)])
         case let .water(tile):
-            let pos = Fixed2D(x: Fixed(Int32(tile.x)), y: Fixed(Int32(tile.y)))
-            inProgressWaypoints.append(.sea(position: pos))
-            recomputeRedSegments()
+            add([sea(tile)])
         case let .land(tile):
             lastTapWasLand = true
             // Land taps are rejected with a red-flash signal at the
@@ -111,6 +114,28 @@ public final class RouteAuthoringViewModel {
                 issuedAtTick: snapshot?.tickCount ?? 0
             )
         }
+    }
+
+    /// The ports to pick from: all but the one the route is at.
+    var portsToPick: [RoutePort] {
+        ports.filter { inProgressWaypoints.last != .port(id: $0.id) }
+    }
+
+    /// Adds a port picked by name behind the water stops that lead to it.
+    func addPort(_ port: EntityID, after waterStops: [TileCoordinate]) {
+        commitRejectionReason = nil
+        lastTapWasLand = false
+        add(waterStops.map(sea) + [.port(id: port)])
+    }
+
+    private func sea(_ tile: TileCoordinate) -> Waypoint {
+        .sea(position: Fixed2D(x: Fixed(Int32(tile.x)), y: Fixed(Int32(tile.y))))
+    }
+
+    private func add(_ stops: [Waypoint]) {
+        inProgressWaypoints += stops
+        stepSizes.append(stops.count)
+        recomputeRedSegments()
     }
 
     public func consumeRejectedTapFeedback() -> RejectedTapFeedback? {
@@ -152,10 +177,11 @@ public final class RouteAuthoringViewModel {
         reset()
     }
 
-    /// Undo: drops the last stop, and the manifest of a port that is no
-    /// longer a stop.
+    /// Undo: drops the last stop, with the water stops that came with a
+    /// picked port, and the manifest of a port that is no longer a stop.
     public func removeLastWaypoint() {
-        guard let removed = inProgressWaypoints.popLast() else { return }
+        guard let removed = inProgressWaypoints.last, let count = stepSizes.popLast() else { return }
+        inProgressWaypoints.removeLast(count)
         commitRejectionReason = nil
         lastTapWasLand = false
         if case let .port(id) = removed, !inProgressWaypoints.contains(.port(id: id)) {
@@ -181,6 +207,7 @@ public final class RouteAuthoringViewModel {
 
     private func reset() {
         inProgressWaypoints.removeAll()
+        stepSizes.removeAll()
         redSegments.removeAll()
         manifest.removeAll()
         commitRejectionReason = nil
