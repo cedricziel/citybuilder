@@ -64,13 +64,15 @@ struct MacEscapeTests {
     }
 
     @Test("scenario: Esc folds the market before closing the inspector")
-    func foldsDetailsThenClears() {
+    func closesTheMarketThenClears() {
         let session = makeSession()
         placeOperational(.townCenter, at: TileCoordinate(x: 3, y: 3), in: &session.world)
-        var state = StepBackState(inspectorExpanded: true)
+        var state = StepBackState()
         session.selectedTile = TileCoordinate(x: 3, y: 3)
+        session.openMarket()
+        #expect(session.marketVisit != nil)
         CityRootView.stepBack(session: session, state: &state)
-        #expect(!state.inspectorExpanded)
+        #expect(session.marketVisit == nil)
         #expect(session.selectedTile == TileCoordinate(x: 3, y: 3))
         CityRootView.stepBack(session: session, state: &state)
         #expect(session.selectedTile == nil)

@@ -101,6 +101,20 @@ public enum InspectorCalloutLayout {
         return HeldRoom(area: area, maxHeight: max(0, min(area.height, footer.maxY - ceiling)))
     }
 
+    /// The least height the market's panel opens with: its header, the heading and an open good.
+    static let marketPanelMinHeight: CGFloat = 360
+
+    /// Where the market's panel opens in place of the `card`: at its top, or higher where less than
+    /// the least height would be left below it.
+    /// Left of its building it keeps the card's right edge, so that it grows away from it.
+    static func marketPanelOrigin(card: CGRect, side: Side, width: CGFloat, area: CGRect) -> CGPoint {
+        let x = side == .leading ? card.maxX - width : card.minX
+        return CGPoint(
+            x: clamp(x, length: width, from: area.minX, to: area.maxX),
+            y: clamp(card.minY, length: min(marketPanelMinHeight, area.height), from: area.minY, to: area.maxY)
+        )
+    }
+
     /// Which side of the building the callout ended up on.
     public enum Side: Equatable, Sendable {
         case trailing, leading, below, above

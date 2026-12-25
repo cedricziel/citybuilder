@@ -7,13 +7,15 @@ import Testing
 
 // platform-shells / The market sheet on iPhone, A new season (openspec/changes/open-market-sheet).
 
-private final class Targets {
+final class Targets {
     var frames: [MarketTarget: CGRect] = [:]
+    /// The card, or the panel in its place.
+    var card: CGRect = .zero
 }
 
 /// A view hosted at a size, whose market targets can be read again after the game moves on.
 @MainActor
-private struct TargetHost {
+struct TargetHost {
     let record = Targets()
     let host: NSHostingView<AnyView>
     let window: NSWindow
@@ -25,6 +27,12 @@ private struct TargetHost {
                 GeometryReader { proxy in
                     let frames = anchors.mapValues { proxy[$0] }
                     Color.clear.onChange(of: frames, initial: true) { record.frames = frames }
+                }
+            }
+            .overlayPreferenceValue(CalloutCardFrame.self) { anchor in
+                GeometryReader { proxy in
+                    let frame = anchor.map { proxy[$0] } ?? .zero
+                    Color.clear.onChange(of: frame, initial: true) { record.card = frame }
                 }
             }
             .frame(width: size.width, height: size.height)
@@ -116,7 +124,7 @@ func aNewSeasonMovesNothing() throws {
     }
 }
 
-/// The Market button's frame on the card of the selection, on a phone or an iPad.
+/// The Market button's frame on the card of the selection.
 @MainActor
 private func marketButton(on session: GameSession, idiom: HUDIdiom) -> CGRect? {
     let size = idiom == .phone ? CGSize(width: 375, height: 667) : CGSize(width: 820, height: 1180)
@@ -130,13 +138,15 @@ private func marketButton(on session: GameSession, idiom: HUDIdiom) -> CGRect? {
 }
 
 @MainActor
-@Test("scenario: The town center's card has a Market button on an iPhone")
-func theCardOffersTheMarketOnAPhone() throws {
+@Test("scenario: The town center's card has a Market button")
+func theCardOffersTheMarket() throws {
     let (phone, _) = try marketSession()
     let button = try #require(marketButton(on: phone, idiom: .phone))
     #expect(button.height >= 44)
     let (pad, _) = try marketSession()
-    #expect(marketButton(on: pad, idiom: .pad) == nil, "iPad keeps the list under Details")
+    #expect(marketButton(on: pad, idiom: .pad) != nil)
+    let (television, _) = try marketSession()
+    #expect(marketButton(on: television, idiom: .tv) == nil, "Apple TV keeps the list under Details")
     let (over, _) = try marketSession { world, _ in world.economy.gameOver = true }
     #expect(marketButton(on: over, idiom: .phone) != nil, "off, and says why")
 }

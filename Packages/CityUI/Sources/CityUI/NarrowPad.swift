@@ -15,7 +15,8 @@ extension GameSession {
         } else {
             adoptPadPanels()
         }
-        if pendingPlacement != nil { holdOrShowBanners() }
+        // What the other layout holds back waits, and what it doesn't shows.
+        holdOrShowBanners()
     }
 
     /// The idiom whose panels, sheets and hints the HUD shows.

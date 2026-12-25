@@ -5,8 +5,8 @@ import Testing
 @testable import CityCore
 @testable import CityUI
 
-// Spec `platform-shells`: "A banner from the top lies over a list with buttons". The town center's
-// market and a port's card have buttons that act at once, so a banner must not move their rows.
+// Spec `platform-shells`: "A banner from the top lies over a list with buttons". A port's card has
+// buttons that act at once, so a banner must not move its rows. MarketPanelViewTests has the market.
 
 /// A scrolling list as it shows: its top on screen and how far it is scrolled.
 private struct CalloutList: Equatable {
@@ -14,8 +14,13 @@ private struct CalloutList: Equatable {
 }
 
 private extension CalloutHost {
-    init(_ kind: ListCard, on phone: CalloutPhone) throws {
-        try self.init(session: kind.session(), size: phone.size, isExpanded: true, scale: 2, phone: phone.insets)
+    /// A port that brings goods home: its card's list has buttons.
+    init(portOn phone: CalloutPhone) throws {
+        let town = PortTown()
+        town.store(12, .hops)
+        town.store(20, .wood)
+        town.session.selectedTile = PortTown.colonyPortSpot
+        try self.init(session: town.session, size: phone.size, isExpanded: true, scale: 2, phone: phone.insets)
     }
 
     var list: CalloutList? {
@@ -25,36 +30,14 @@ private extension CalloutHost {
     }
 }
 
-/// A card with buttons in its list: the town center's market, or a port that brings goods home.
-enum ListCard: CaseIterable, Sendable {
-    case market, port
-
-    @MainActor
-    func session() throws -> GameSession {
-        switch self {
-        case .port:
-            let town = PortTown()
-            town.store(12, .hops)
-            town.store(20, .wood)
-            town.session.selectedTile = PortTown.colonyPortSpot
-            return town.session
-        case .market:
-            return try marketSession { world, center in
-                world.camera.centerX = Double(world.buildings[center]?.anchor.x ?? 0)
-                world.camera.centerY = Double(world.buildings[center]?.anchor.y ?? 0)
-            }.0
-        }
-    }
-}
-
 @MainActor
 @Test(
     "scenario: a banner from the top leaves a list with buttons where it is",
-    arguments: CalloutPhone.all, ListCard.allCases
+    arguments: CalloutPhone.all
 )
-func bannerLeavesAListWithButtons(phone: CalloutPhone, kind: ListCard) throws {
+func bannerLeavesAListWithButtons(phone: CalloutPhone) throws {
     try Language.$scoped.withValue(.de) {
-        let card = try CalloutHost(kind, on: phone)
+        let card = try CalloutHost(portOn: phone)
         let opened = card.buttons(issue: nil)
         let top = card.record.card.minY
         let list = try #require(card.list, "no scrolling list")
@@ -71,11 +54,11 @@ func bannerLeavesAListWithButtons(phone: CalloutPhone, kind: ListCard) throws {
 @MainActor
 @Test(
     "scenario: a list with buttons opened under a banner stays when the banner leaves",
-    arguments: CalloutPhone.all, ListCard.allCases
+    arguments: CalloutPhone.all
 )
-func listOpenedUnderABannerStays(phone: CalloutPhone, kind: ListCard) throws {
+func listOpenedUnderABannerStays(phone: CalloutPhone) throws {
     try Language.$scoped.withValue(.de) {
-        let card = try CalloutHost(kind, on: phone)
+        let card = try CalloutHost(portOn: phone)
         let opened = card.buttons(issue: nil, banner: topBanner(phone))
         let top = card.record.card.minY
         let list = try #require(card.list, "no scrolling list")
