@@ -24,6 +24,8 @@ struct MarketVisit: Equatable, Sendable {
     private(set) var goods: [Good]
     private(set) var openGood: Good?
     var showsOtherGoods = false
+    /// Where Apple TV's remote starts: the wanted good's Buy, or the first row.
+    let firstFocus: MarketTarget
     private var amounts: [Good: MarketAmount] = [:]
 
     init(townCenter: EntityID, market: TownMarketSection, wished: Good?) {
@@ -33,6 +35,11 @@ struct MarketVisit: Equatable, Sendable {
         goods = market.rows.map(\.good)
         if let first = wished ?? market.delivery?.good, let index = goods.firstIndex(of: first) {
             goods.insert(goods.remove(at: index), at: 0)
+        }
+        firstFocus = if let wished, goods.first == wished, market.row(wished)?.canBuy == true {
+            .buy
+        } else {
+            goods.first.map(MarketTarget.row) ?? .done
         }
     }
 
@@ -65,7 +72,7 @@ struct MarketVisit: Equatable, Sendable {
 }
 
 extension GameSession {
-    /// On iPhone the open market is a sheet; on iPad and Mac it is a panel in the card's place.
+    /// On iPhone the open market is a sheet; elsewhere it is a panel.
     var showsMarketSheet: Bool {
         showsPhonePanels && marketVisit != nil
     }

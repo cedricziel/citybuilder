@@ -24,6 +24,7 @@ struct InspectorCalloutView<Actions: View>: View {
     @State private var hold: CalloutHold?
     @Environment(\.calloutTouchMinimum) private var touchMinimum
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) var typeSize
 
     var body: some View {
         // The safe area is read before it is ignored: inside, the insets
@@ -168,7 +169,7 @@ struct InspectorCalloutView<Actions: View>: View {
     private func scrolled(port: PortHomeSection?, areaHeight: CGFloat) -> Scrolled {
         if port != nil { return .port }
         if areaHeight < InspectorCalloutLayout.unscrolledHeight { return .headerAndDetails }
-        return isExpanded && hasDetails ? .details : .nothing
+        return isExpanded && viewModel.hasDetails ? .details : .nothing
     }
 
     private func width(holding port: PortHomeSection?) -> CGFloat {
@@ -317,21 +318,13 @@ struct InspectorCalloutView<Actions: View>: View {
             viewModel: viewModel,
             showsDetails: isExpanded,
             isFramed: false,
-            townMarket: session.cardMarket,
             onCommission: session.commissionArt,
             onPickExport: session.pickExport,
-            onStartRoute: { session.beginRouteAuthoring(from: $0) },
-            onMarketTrade: session.tradeAtMarket,
-            stacksDelivery: layout.idiom == .pad || layout.idiom == .mac,
-            onDelivery: session.setRegularDelivery
+            onStartRoute: { session.beginRouteAuthoring(from: $0) }
         )
         .disabled(session.isGameOver)
         .foregroundStyle(.primary.opacity(0.75))
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var hasDetails: Bool {
-        viewModel.showsDetails(with: session.cardMarket)
     }
 
     /// Details or Less, the actions, and Demolish. A paid demolish such as
@@ -377,7 +370,7 @@ struct InspectorCalloutView<Actions: View>: View {
 
     @ViewBuilder
     private var toggleButton: some View {
-        if hasDetails {
+        if viewModel.hasDetails {
             Button(isExpanded ? GameText.string("inspector.less") : GameText.string("inspector.details")) { isExpanded.toggle() }
         }
     }

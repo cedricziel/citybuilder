@@ -21,7 +21,7 @@ Placement already takes goods from the stores at once and without a road. The la
 
 ### D2: Sites before workshops and houses
 
-A site needs a few units once. A workshop and a house need them for ever, so whoever comes after them never gets any. 
+A site needs a few units once. A workshop and a house need them for ever, so whoever comes after them never gets any.
 
 The oldest site is served first and completely, good by good. Two sites never share a short good, so one of them finishes. A younger site still gets a good the older one no longer needs. "Oldest" is entity order, which is the order of placement.
 
