@@ -58,6 +58,12 @@ The canvas doesn't show the fifth. Without it the planner would say "Ready." for
 
 The rows scroll when they need more height than the panel has: about three rows in portrait and on wide screens, two on an iPhone in landscape. A new row scrolls into view, so the "Goods" button of the port just added is always visible. The map stays free above the panel for the next tap.
 
+Three things that the canvas doesn't show:
+
+- A list that scrolls ends part of the way into a row, so that it doesn't look complete.
+- The buttons under the rows stop growing with the text size where the top bar's do. At the largest sizes they would otherwise leave no room for a row.
+- On a short screen (an iPhone in landscape) the panel is 320 points wide and stands at the trailing edge. At full width, two rows and the question cover nearly the whole map.
+
 ### D8: Texts
 
 | Key | English | German |
@@ -67,6 +73,7 @@ The rows scroll when they need more height than the panel has: about three rows 
 | `routes.askGoods` | What should the ship carry? Tap Goods. | Was soll das Schiff laden? Tippe auf Waren. |
 | `routes.ready` | Ready. Tap ports and water to add more stops. | Fertig. Tippe auf Häfen und Wasser für weitere Halte. |
 | `routes.needsGoods` | No goods yet: the ship would sail empty. | Noch keine Waren: Das Schiff würde leer fahren. |
+| `routes.goodsAt` | Goods, %@ | Waren, %@ |
 | `routes.yourPortOn` | Your port on %@ | Dein Hafen auf %@ |
 | `routes.line.load` | Load %lld %@ | %lld %@ laden |
 | `routes.line.unload` | Unload %lld %@ | %lld %@ entladen |
