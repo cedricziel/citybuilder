@@ -281,6 +281,56 @@ struct SiteWaitCardTests {
     }
 }
 
+/// How the town center can stop trading while its market is open.
+enum CenterLoss: CaseIterable, Sendable {
+    case burns, demolished
+}
+
+/// The market opened from a site's card: the selection stays on the site, not the town center.
+@MainActor
+struct SiteWaitMarketTests {
+    private func openFromSite() throws -> (GameSession, EntityID) {
+        var (world, hub) = marketStrip()
+        world.testMaterialCredits = [:]
+        world.economy.balance = 1000
+        waitingSite(.house, at: first, in: &world)
+        let session = GameSession(world: world)
+        session.adopt(HUDLayout.make(size: CGSize(width: 375, height: 667), idiom: .phone))
+        session.selectedTile = first
+        session.openMarket(at: hub, first: .planks)
+        try #require(session.showsMarketSheet)
+        return (session, hub)
+    }
+
+    @Test("buying and closing leaves the site's card")
+    func buyAndClose() throws {
+        let (session, _) = try openFromSite()
+        session.trade(.bought, .planks, 4)
+        session.step()
+        #expect(session.showsMarketSheet, "a trade leaves the market open")
+        session.closeMarket()
+        #expect(session.cardTile == first)
+        #expect(session.inspector.title == BuildingKind.house.displayName)
+        #expect(session.inspector.siteWait == nil, "the planks reached the site")
+    }
+
+    @Test("a town center that stops trading shuts the market and leaves the site's card", arguments: CenterLoss.allCases)
+    func centerLost(loss: CenterLoss) throws {
+        let (session, hub) = try openFromSite()
+        switch loss {
+        case .burns: session.world.buildings[hub]?.state = .burning
+        case .demolished: session.enqueue(.demolish(at: TileCoordinate(x: 0, y: 0)))
+        }
+        session.step()
+        #expect((session.world.buildings[hub] == nil) == (loss == .demolished))
+        #expect(session.marketVisit == nil)
+        #expect(session.cardTile == first)
+        let wait = try #require(session.inspector.siteWait)
+        #expect(wait.market == nil)
+        #expect(wait.help == "Not made on this island. Build: Sawmill.")
+    }
+}
+
 @MainActor
 struct SiteWaitBarTests {
     private func pending(_ world: World) -> PlacementBarContent? {
