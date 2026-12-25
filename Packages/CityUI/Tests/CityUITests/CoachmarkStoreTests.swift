@@ -162,7 +162,7 @@ func onlyACardOnScreenHidesTheCoachMark() throws {
     #expect(showsHint(session), "grass has no card")
     session.selectedTile = try marketSession().0.selectedTile
     session.beginRouteAuthoring()
-    #expect(showsHint(session), "route mode shows no card")
+    #expect(!session.isBuildingCardOpen, "route mode shows no card")
 }
 
 @MainActor
@@ -183,4 +183,29 @@ func anAnsweredCoachMarkStaysAway() throws {
     #expect(!showsHint(session, isUnanswered: false))
     session.selectedTile = nil
     #expect(!showsHint(session, isUnanswered: false))
+}
+
+// The hint stands over whatever takes the build controls' place.
+
+@MainActor
+@Test("the touch hint waits while a route is planned, and comes back")
+func touchHintWaitsForTheRoute() {
+    let session = GameSession(world: World.newGame())
+    session.hideFirstSteps()
+    session.beginRouteAuthoring()
+    #expect(!showsHint(session))
+    session.cancelRouteAuthoring()
+    #expect(showsHint(session))
+}
+
+@MainActor
+@Test("the touch hint waits while the phone asks about a demolish in the bar")
+func touchHintWaitsForTheDemolishQuestion() {
+    let session = GameSession(world: World.newGame())
+    session.hideFirstSteps()
+    session.showsPhonePanels = true
+    session.demolishRequest = DemolishRequest(tiles: [TileCoordinate(x: 1, y: 1)], kind: .house, refund: 1)
+    #expect(session.hidesTouchHint)
+    session.cancelDemolish()
+    #expect(!session.hidesTouchHint)
 }
