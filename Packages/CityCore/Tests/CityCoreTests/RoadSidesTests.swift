@@ -184,3 +184,13 @@ func roadsBesideFollowRoadChanges() {
     world.roadGraph.removeRoad(at: north)
     #expect(beside() == [south])
 }
+
+@Test("the roads kept beside footprints stay within their limit")
+func keptFootprintsAreBounded() {
+    let world = joinedWorld()
+    let footprint = Footprint(width: 1, height: 1)
+    for x in 0 ... RoadSearches.besideLimit {
+        _ = world.accessRoads(anchor: TileCoordinate(x: x, y: 0), footprint: footprint)
+    }
+    #expect(world.roadGraph.searches.keptFootprints == 1)
+}

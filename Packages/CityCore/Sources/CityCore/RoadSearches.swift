@@ -23,6 +23,10 @@ final class RoadSearches: @unchecked Sendable {
     /// with 1,200 roads keeps about 900 paths, under 1 MB.
     static let pathLimit = 2048
 
+    /// Footprints whose roads are kept at most, then it starts over. A fire
+    /// watch's placement preview asks about spots that are never built.
+    static let besideLimit = 4096
+
     private struct Plot: Hashable {
         let anchor: TileCoordinate
         let footprint: Footprint
@@ -34,6 +38,11 @@ final class RoadSearches: @unchecked Sendable {
     private var labels: [TileCoordinate: Int]?
     private var besides: [Plot: AccessRoads] = [:]
     private var searched = 0
+
+    /// Footprints whose roads are kept, for tests.
+    var keptFootprints: Int {
+        lock.withLock { besides.count }
+    }
 
     /// Searches that ran because nothing was kept yet, for tests.
     var runs: Int {
@@ -75,7 +84,10 @@ final class RoadSearches: @unchecked Sendable {
         let plot = Plot(anchor: anchor, footprint: footprint)
         if let kept = lock.withLock({ besides[plot] }) { return kept }
         let found = scan()
-        lock.withLock { besides[plot] = found }
+        lock.withLock {
+            if besides.count >= Self.besideLimit { besides.removeAll(keepingCapacity: true) }
+            besides[plot] = found
+        }
         return found
     }
 
