@@ -6,6 +6,7 @@ export function PortButton({
   primary,
   label,
   disabled,
+  saysWhyOff,
   onClick,
   children,
 }: {
@@ -13,11 +14,13 @@ export function PortButton({
   /** What a screen reader says, when the visible title is not enough. */
   label?: string;
   disabled?: boolean;
+  /** Off, its label says why: grey with dark ink, where a faded label can't be read. */
+  saysWhyOff?: boolean;
   onClick?: () => void;
   children: ReactNode;
 }) {
   return (
-    <button type="button" className={`cb-port-button${primary ? " cb-port-button--primary" : ""}`} aria-label={label} disabled={disabled} onClick={onClick}>
+    <button type="button" className={`cb-port-button${primary ? " cb-port-button--primary" : ""}${saysWhyOff ? " cb-port-button--says-why" : ""}`} aria-label={label} disabled={disabled} onClick={onClick}>
       {children}
     </button>
   );

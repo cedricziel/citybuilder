@@ -65,6 +65,11 @@ struct MarketVisit: Equatable, Sendable {
 }
 
 extension GameSession {
+    /// On iPhone the open market is a sheet; on iPad and Mac it is a panel in the card's place.
+    var showsMarketSheet: Bool {
+        showsPhonePanels && marketVisit != nil
+    }
+
     /// The wish under the market's heading: the one it opened on, while that lasts.
     var marketWish: Good? {
         world.luxuryWish == nil ? nil : marketVisit?.wished
@@ -104,10 +109,12 @@ extension GameSession {
         tradeAtMarket(direction, good, amount)
     }
 
-    /// Whether the game has stopped for a card or a sheet, or the town center trades no more.
-    /// Spec: `platform-shells` / What closes the market.
+    /// Whether the game has stopped for a card or a sheet, the town center trades no more, or an
+    /// armed tool or a route has taken its card away. Spec: `platform-shells` / What closes the
+    /// market, The market panel on iPad and Mac.
     private func isMarketCovered(_ townCenter: EntityID) -> Bool {
         isGameOver || holdsForCard || chapterCard != nil || isWinSheetPresented || !world.hasMarket(at: townCenter)
+            || cardTile == nil
     }
 
     /// Closes the market before what covers it shows. The pause menu closes it as it opens.

@@ -12,7 +12,7 @@ struct InspectorCalloutView<Actions: View>: View {
     let showsMinimap: Bool
     @Binding var isExpanded: Bool
     @ViewBuilder let actions: () -> Actions
-    @State private var size = CGSize(width: InspectorCalloutLayout.width, height: 120)
+    @State var size = CGSize(width: InspectorCalloutLayout.width, height: 120)
     /// The scrolled content's full height, so its scroll view is no taller.
     @State private var detailsHeight: CGFloat = 0
     /// The scroll view's current height; the rest of `size` is the
@@ -46,8 +46,7 @@ struct InspectorCalloutView<Actions: View>: View {
             let banner = session.hud.messageBanner.map {
                 SessionBannerFrame(frame: local($0.frame, in: proxy), isAlongBottom: $0.isAlongBottom)
             }
-            let open = freeArea(in: proxy, insets: insets, port: port, banner: nil)
-            let bounds = banner == nil ? open : freeArea(in: proxy, insets: insets, port: port, banner: banner?.frame)
+            let (open, bounds) = freeAreas(in: proxy, insets: insets, width: width(holding: port), banner: banner?.frame)
             let neighbours = neighbourRects(viewSize: proxy.size)
             let roomAbove = InspectorCalloutLayout.roomAbove(viewModel)
             let fresh = { (size: CGSize) in
@@ -72,40 +71,53 @@ struct InspectorCalloutView<Actions: View>: View {
                 ))
             }
             let placed = held.map { $0.hold.placement(size: size, room: $0.room) } ?? fresh(size)
-            let scroll = scrolled(port: port, areaHeight: held?.room.area.height ?? bounds.height)
-            // The card's height with all of its list, whatever a held footer leaves of it now.
-            let hidden = scroll == .nothing ? 0 : max(0, detailsHeight - scrollHeight)
-            let full = CGSize(width: size.width, height: size.height + hidden)
-            card(maxHeight: held?.room.maxHeight ?? bounds.height, scroll: scroll, port: port)
-                // It sits over the map: at the larger sizes its footer left the screen.
-                .hudChromeTypeSize()
-                .swapsContentAtOnce(on: tile)
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("inspector.callout")
-                .anchorPreference(key: CalloutCardFrame.self, value: .bounds) { $0 }
-                .background(alignment: .topLeading) { pointer(side: placed.side, anchor: anchor, origin: placed.origin) }
-                .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
-                .onChange(of: CalloutHold.Settling(key: key, size: full), initial: true) {
-                    // Lines and banners that came or went since the card settled leave its buttons where they are.
-                    guard hold?.key != key || (hold?.lines == lines && hold?.banner == banner) else { return }
-                    let fitted = CGSize(width: full.width, height: min(full.height, bounds.height))
-                    let settled = fresh(fitted)
-                    // The card stands right under a banner from the top that was up as it settled.
-                    let underBanner = banner.map {
-                        !$0.isAlongBottom && abs(settled.origin.y - $0.frame.maxY - MinimapLayout.gap) < 1
-                    } ?? false
-                    hold = CalloutHold(
-                        key: key, lines: lines, banner: banner, side: settled.side, x: settled.origin.x,
-                        bottom: settled.origin.y + fitted.height, bannerTop: underBanner ? settled.origin.y : nil
-                    )
-                }
-                .offset(x: placed.origin.x, y: placed.origin.y)
+            if showsMarketPanel {
+                marketPanel(in: proxy, insets: insets, banner: banner, placed: placed)
+            } else {
+                let scroll = scrolled(port: port, areaHeight: held?.room.area.height ?? bounds.height)
+                // The card's height with all of its list, whatever a held footer leaves of it now.
+                let hidden = scroll == .nothing ? 0 : max(0, detailsHeight - scrollHeight)
+                let full = CGSize(width: size.width, height: size.height + hidden)
+                card(maxHeight: held?.room.maxHeight ?? bounds.height, scroll: scroll, port: port)
+                    // It sits over the map: at the larger sizes its footer left the screen.
+                    .hudChromeTypeSize()
+                    .swapsContentAtOnce(on: tile)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("inspector.callout")
+                    .anchorPreference(key: CalloutCardFrame.self, value: .bounds) { $0 }
+                    .background(alignment: .topLeading) { pointer(side: placed.side, anchor: anchor, origin: placed.origin) }
+                    .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
+                    .onChange(of: CalloutHold.Settling(key: key, size: full), initial: true) {
+                        // Lines and banners that came or went since the card settled leave its buttons where they are.
+                        guard hold?.key != key || (hold?.lines == lines && hold?.banner == banner) else { return }
+                        let fitted = CGSize(width: full.width, height: min(full.height, bounds.height))
+                        let settled = fresh(fitted)
+                        // The card stands right under a banner from the top that was up as it settled.
+                        let underBanner = banner.map {
+                            !$0.isAlongBottom && abs(settled.origin.y - $0.frame.maxY - MinimapLayout.gap) < 1
+                        } ?? false
+                        hold = CalloutHold(
+                            key: key, lines: lines, banner: banner, side: settled.side, x: settled.origin.x,
+                            bottom: settled.origin.y + fitted.height, bannerTop: underBanner ? settled.origin.y : nil
+                        )
+                    }
+                    .offset(x: placed.origin.x, y: placed.origin.y)
+            }
         }
         .ignoresSafeArea()
     }
 
-    /// The free area, clear of the HUD's panels and of the message `banner`.
-    private func freeArea(in proxy: GeometryProxy, insets: EdgeInsets, port: PortHomeSection?, banner: CGRect?) -> CGRect {
+    /// The free area for a card or panel `width` wide, without the message `banner` and clear of it.
+    func freeAreas(
+        in proxy: GeometryProxy, insets: EdgeInsets, width: CGFloat, banner: CGRect?
+    ) -> (open: CGRect, bounds: CGRect) {
+        let open = freeArea(in: proxy, insets: insets, width: width, banner: nil)
+        return (open, banner == nil ? open : freeArea(in: proxy, insets: insets, width: width, banner: banner))
+    }
+
+    /// The free area for a card or panel `width` wide, clear of the HUD's panels and of the message
+    /// `banner`.
+    private func freeArea(in proxy: GeometryProxy, insets: EdgeInsets, width: CGFloat, banner: CGRect?) -> CGRect {
         let showsFirstSteps = session.guideCard != nil
         return InspectorCalloutLayout.freeArea(
             size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
@@ -116,7 +128,7 @@ struct InspectorCalloutView<Actions: View>: View {
             ) == .column,
             leadingChipsHeight: leadingChipsHeight,
             panels: session.hud.panelFrames.map { local($0, in: proxy) } + [banner].compactMap(\.self),
-            calloutWidth: width(holding: port)
+            calloutWidth: width
         )
     }
 
@@ -141,20 +153,9 @@ struct InspectorCalloutView<Actions: View>: View {
         #if os(tvOS)
         return false
         #else
-        let detailButtons = isExpanded && (viewModel.routeStartPort != nil || hasMarket && !session.showsPhonePanels)
+        let detailButtons = isExpanded && viewModel.routeStartPort != nil
         return !session.isGameOver && (port?.hasButtons == true || viewModel.hasControls || detailButtons)
         #endif
-    }
-
-    /// The selection is the player's town center.
-    private var hasMarket: Bool {
-        session.world.occupiedTiles[tile].map { session.world.hasMarket(at: $0) } ?? false
-    }
-
-    /// On iPhone the town center's market is a sheet: its card has the Market button in place of
-    /// Details. Spec: `platform-shells` / Market button on the town center's card.
-    private var hasMarketButton: Bool {
-        session.showsPhonePanels && hasMarket
     }
 
     /// What of the card scrolls when it outgrows its room.

@@ -24,7 +24,11 @@ struct MarketSheet: View {
 
 extension View {
     func marketSheet(session: GameSession) -> some View {
-        sheet(isPresented: Binding(get: { session.marketVisit != nil }, set: { if !$0 { session.closeMarket() } })) {
+        // A window widened past the sheet takes it down, which is not a close: the panel takes over.
+        sheet(isPresented: Binding(
+            get: { session.showsMarketSheet },
+            set: { if !$0, session.showsPhonePanels { session.closeMarket() } }
+        )) {
             MarketSheet(session: session)
         }
     }
@@ -63,7 +67,7 @@ struct MarketButton: View {
             }
             .frame(minHeight: 40)
         }
-        .buttonStyle(PortButtonStyle(isPrimary: true))
+        .buttonStyle(PortButtonStyle(isPrimary: true, saysWhyOff: true))
         .disabled(session.isGameOver)
         .accessibilityIdentifier("market.button")
         .marketTarget(.open)

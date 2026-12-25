@@ -1,3 +1,5 @@
+import CityCore
+
 /// The panel in the one place iPhone panels share. Spec: `platform-shells` / One panel at a time
 /// on iPhone.
 enum PhonePanelSlot: Equatable {
@@ -71,9 +73,14 @@ extension GameSession {
         pendingPlacement != nil || (guideCard != nil && hud.isFirstStepsExpanded)
     }
 
+    /// The selection a card may stand for: none while a tool is armed or a route is drawn.
+    var cardTile: TileCoordinate? {
+        routeAuthoring == nil ? inspectedTile : nil
+    }
+
     /// The selection's card is up.
     var isBuildingCardOpen: Bool {
-        routeAuthoring == nil && inspectedTile != nil && inspector.title != nil
+        cardTile != nil && inspector.title != nil
     }
 
     /// A tile was selected: its callout takes the place.

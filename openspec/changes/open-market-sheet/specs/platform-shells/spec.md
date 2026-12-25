@@ -336,7 +336,7 @@ The market SHALL close with Done, and before anything that stops the game shows:
 - **THEN** the market closes and the card with its Resume button is visible
 
 ### Requirement: The market panel on iPad and Mac
-On iPad and Mac the market SHALL replace the town center's card with a panel 350 points wide that stays inside the area the bars leave free and scrolls when it is taller. Done and Esc SHALL return to the card. A tap on the map SHALL close the market and then select as any map tap does. The panel's top edge MUST NOT move while it is open.
+On iPad and Mac the market SHALL replace the town center's card with a panel 350 points wide that stays inside the area the bars leave free and scrolls when it is taller. Done and Esc SHALL return to the card. A tap on the map SHALL close the market and then select as any map tap does. Arming a build tool or starting a route SHALL close it, as both hide the card. The panel's top edge MUST NOT move while it is open. An iPad window too narrow for the panel uses the iPhone layout, and so its sheet.
 
 #### Scenario: Esc steps back once
 - **WHEN** the market is open on the Mac and the player presses Esc twice
@@ -347,8 +347,8 @@ On iPad and Mac the market SHALL replace the town center's card with a panel 350
 - **THEN** the market is closed, the house is selected and no command is enqueued
 
 #### Scenario: A narrow iPad window
-- **WHEN** an iPad window is 320 points wide
-- **THEN** the panel fits between the window's margins and no text is cut off
+- **WHEN** an iPad window is 320 points wide and the player presses Market
+- **THEN** the market opens as the iPhone's sheet and no text is cut off
 
 ### Requirement: The market on Apple TV
 On Apple TV the market SHALL open as a panel at the right edge. The focus SHALL start on the wanted good's Buy button, or on the first row when nothing is open or Buy is disabled. The remote SHALL reach Done, every row, every amount, every enabled button, the delivery and Other goods, and the list SHALL scroll with it. Back SHALL return to the card with the focus on Market.

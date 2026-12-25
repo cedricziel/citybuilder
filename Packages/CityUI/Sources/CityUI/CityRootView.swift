@@ -117,6 +117,6 @@ public struct CityRootView: View {
     var isAnySheetPresented: Bool {
         settingsPresented || researchPresented || goalsPresented || standingsPresented || session.isRoutesPresented
             || session.isStatisticsPresented || session.isPaused || session.isWinSheetPresented || session.chapterCard != nil
-            || session.marketVisit != nil
+            || session.showsMarketSheet
     }
 }
