@@ -9,7 +9,13 @@ export const Inspecting = () => (
     height={H}
     world={{ selected: { x: 3, y: 6 } }}
     inspector={{
-      lines: ["Kind: house", "State: operational", "Road: connected", "Tier: Peasants", "Residents: 4/6", "Needs: food ✓", "Next: Citizens need planks"],
+      title: "House",
+      art: "house",
+      tier: "Peasants",
+      residentsFill: 0.66,
+      needs: [{ good: "food", met: true }],
+      lines: ["Residents: 4/6", "Next: Citizens need planks"],
+      details: ["Stock: food 2/2"],
     }}
   />
 );

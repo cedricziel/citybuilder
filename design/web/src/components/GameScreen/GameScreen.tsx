@@ -284,7 +284,7 @@ export function GameScreen({
                 {openTray ? <BuildTray {...openTray} orientation="column" /> : null}
               </div>
               <div className="cb-game__bottom">
-                {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
+                {!tool && inspector ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
                 {bottomStack}
                 {stocksPanel}
                 {map}
@@ -292,7 +292,7 @@ export function GameScreen({
             </>
           ) : (
             <div className="cb-game__dock">
-              {!tool && inspector && inspector.lines.length > 0 ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
+              {!tool && inspector ? <InspectorBlock inspector={inspector} touch={touch} /> : null}
               {drawer && !openTray ? <BuildDrawer columns={4} tileWidth={phone ? 78 : 92} {...drawer} /> : null}
               {/* The phone's strip sits above its tray, so arming a tool does not move the tray. */}
               {phone ? bottomStack : null}

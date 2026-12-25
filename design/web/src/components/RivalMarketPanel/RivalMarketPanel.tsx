@@ -1,32 +1,51 @@
 import { Glass } from "../Glass/Glass";
+import { GoodIcon, goodName, type Good } from "../GoodIcon/GoodIcon";
 import "./RivalMarketPanel.css";
 
+export interface RivalOffer {
+  good: Good;
+  /** "12 available" or "wants 20". */
+  amount: string;
+  /** "$5". */
+  price: string;
+}
+
 export interface RivalMarketPanelProps {
-  /** "Wood — $5 — 12 available"; empty reads "Nothing for sale". */
-  sells: string[];
-  /** "Tools — $22 — wants 20"; empty reads "Buying nothing". */
-  buys: string[];
-  /** On its own glass card; in the inspector it sits under the port's lines. Default true. */
+  /** What the rival sells; empty reads "Nothing for sale". */
+  sells: RivalOffer[];
+  /** What the rival buys; empty reads "Buying nothing". */
+  buys: RivalOffer[];
+  /** On its own glass card; in the inspector it sits under the port's Details. Default true. */
   framed?: boolean;
 }
 
-/** The Market section of a rival port's inspector: what the rival sells and buys, at what price. */
+function Offers({ offers, empty }: { offers: RivalOffer[]; empty: string }) {
+  if (offers.length === 0) return <div className="cb-rival-market__empty">{empty}</div>;
+  return (
+    <>
+      {offers.map((offer) => (
+        <div key={offer.good} className="cb-rival-market__row">
+          <GoodIcon good={offer.good} size={18} />
+          <div className="cb-rival-market__name">
+            <b>{goodName(offer.good)}</b>
+            <span>{offer.amount}</span>
+          </div>
+          <span>{offer.price}</span>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** The Market section of a rival port's inspector: a row per good the rival sells or buys, without buttons. */
 export function RivalMarketPanel({ sells, buys, framed = true }: RivalMarketPanelProps) {
   const body = (
     <div className="cb-rival-market">
       <div className="cb-rival-market__header">Market</div>
       <div className="cb-rival-market__sub">Sells</div>
-      {(sells.length ? sells : ["Nothing for sale"]).map((line) => (
-        <div key={line} className="cb-rival-market__line">
-          {line}
-        </div>
-      ))}
+      <Offers offers={sells} empty="Nothing for sale" />
       <div className="cb-rival-market__sub">Buys</div>
-      {(buys.length ? buys : ["Buying nothing"]).map((line) => (
-        <div key={line} className="cb-rival-market__line">
-          {line}
-        </div>
-      ))}
+      <Offers offers={buys} empty="Buying nothing" />
     </div>
   );
   return framed ? (

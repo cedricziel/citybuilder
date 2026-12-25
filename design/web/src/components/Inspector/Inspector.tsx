@@ -63,12 +63,18 @@ export interface InspectorProps {
   recipe?: InspectorRecipe;
   /** What stops the building: "Output stuck: no room for bread", on a dark red band. */
   problem?: string;
+  /** A building site's share of work done, 0 to 1: a bar like the residents' meter. */
+  progress?: number;
   /**
-   * The other key lines, in caption monospaced: "State: operational",
-   * "Road: connected", "Next: Citizens need planks". The game replaces the
-   * "Needs:" line with `needs` and the "Problem:" line with `problem`.
+   * The lines every card shows, in caption type: "Trees in reach: 9",
+   * "Next: Citizens need planks". What stops the building goes in `problem`.
    */
   lines: string[];
+  /** A house's other lines, shown when `expanded`. Without it there is no Details button. */
+  details?: string[];
+  /** Details is open. */
+  expanded?: boolean;
+  onToggleDetails?: () => void;
   /** The gallery's commission button: its title and whether the city can afford it. */
   commission?: { title: string; enabled: boolean };
   /** The caravanserai's export picker: the options and the selected one. */
@@ -92,7 +98,11 @@ export function Inspector({
   needs,
   recipe,
   problem,
+  progress,
   lines,
+  details,
+  expanded,
+  onToggleDetails,
   commission,
   exportPicker,
   onCommission,
@@ -118,6 +128,11 @@ export function Inspector({
       {residentsFill !== undefined ? (
         <div className="cb-inspector__meter" role="img" aria-label={`Residents ${Math.round(residentsFill * 100)}%`}>
           <i style={{ width: `${Math.round(residentsFill * 100)}%` }} />
+        </div>
+      ) : null}
+      {progress !== undefined ? (
+        <div className="cb-inspector__meter" role="img" aria-label={`Being built, ${Math.round(progress * 100)} percent`}>
+          <i style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
       ) : null}
       {needs && needs.length > 0 ? (
@@ -200,6 +215,18 @@ export function Inspector({
       ) : null}
       {exportPicker ? (
         <MenuPicker label="Export" size="small" options={exportPicker.options} selected={exportPicker.selected} onChange={onPickExport} />
+      ) : null}
+      {expanded
+        ? details?.map((line) => (
+            <div key={line} className="cb-inspector__line">
+              {line}
+            </div>
+          ))
+        : null}
+      {details ? (
+        <Button variant="borderless" size="small" onClick={onToggleDetails} style={{ alignSelf: "flex-start" }}>
+          {expanded ? "Less" : "Details"}
+        </Button>
       ) : null}
     </Parchment>
   );
