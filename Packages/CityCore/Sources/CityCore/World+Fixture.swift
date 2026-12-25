@@ -298,9 +298,15 @@ public extension World {
         dispatchWatchmen()
     }
 
-    /// Test helper: a full citizen house at home that lacks only the culture's luxury, so a family
-    /// asks for it with the next ticks. For island games; nothing in the game calls it.
+    /// Test helper: full citizen houses at home that lack only the culture's luxury, as many as it
+    /// takes until one asks for it with the next ticks. For island games; nothing in the game calls it.
     mutating func seedLuxuryWish() {
+        for _ in 0 ..< Self.housesUntilTheWish {
+            seedCitizensHouse()
+        }
+    }
+
+    private mutating func seedCitizensHouse() {
         let map = tileToIslandMap()
         guard isIslandGame, let home = homeIslandID(in: map), let center = townCenter(onIsland: home, tileToIsland: map),
               let site = houseSite(beside: center, tileToIsland: map)

@@ -134,11 +134,12 @@ struct IslandKit {
 
     // MARK: - Import
 
-    /// Buys once the rest of what merchants need is there, or merchants are.
+    /// Buys once a house has asked, or the rest of what merchants need is there, or merchants are.
     private mutating func buyImport(in world: inout World) {
         let luxury = world.culture.luxury
         guard let store = world.stockpiles[home.id], store.quantity(of: luxury) < Self.luxuryInStore,
-              world.residents(atLeast: .merchants) > 0 || [Good.bread, .tools, .cloth].allSatisfy({ store.quantity(of: $0) > 0 })
+              world.luxuryWish != nil || world.residents(atLeast: .merchants) > 0
+              || [Good.bread, .tools, .cloth].allSatisfy({ store.quantity(of: $0) > 0 })
         else { return }
         if importing == .delivery {
             if world.regularDelivery?.isOn == false { world.enqueue(.setRegularDelivery(true)) }
@@ -194,11 +195,14 @@ struct IslandKit {
 
     // MARK: - Sailing
 
-    /// The next step toward the crop at home, from Cultivation on: the
-    /// colony's port, its gardens, the home port, then the route. False while
-    /// a step waits for money or materials.
+    /// The next step toward the crop at home, once a house has asked and the
+    /// town is big enough for the mid-game kit: the colony's port, its
+    /// gardens, the home port, then the route. False while a step waits for
+    /// money or materials.
     private func sail(in world: inout World) -> Bool {
-        guard world.research.isResearched(.cultivation), world.routes.isEmpty else { return true }
+        guard world.luxuryWish != nil, world.routes.isEmpty, world.research.isResearched(.cultivation),
+              world.buildings.values.count(where: { $0.kind == .house && $0.owner == .player }) >= PlayerBot.midGameHouses
+        else { return true }
         let map = world.tileToIslandMap()
         let garden = world.culture.luxuryChain.garden
         func owned(_ kind: BuildingKind, beside center: Building) -> [Building] {
