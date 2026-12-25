@@ -57,7 +57,8 @@
   line-height: 21px;
 }
 
-.cb-route-planner__message--warning {
+/* Red words on the glass read at about 1.5 to 1, so only the sign is red. */
+.cb-route-planner__message--warning svg {
   color: var(--cb-red);
 }
 
@@ -109,7 +110,7 @@
 }
 
 .cb-route-planner__no-goods {
-  color: #8a4b00;
+  color: #552e00;
   font-weight: 600;
 }
 
