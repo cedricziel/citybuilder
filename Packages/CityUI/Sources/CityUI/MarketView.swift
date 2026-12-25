@@ -2,10 +2,13 @@ import CityCore
 import SwiftUI
 
 /// A town center's market: the header stays, the rows scroll. Spec: `platform-shells` / The market
-/// sheet on iPhone (open-market-sheet, design D5).
+/// sheet on iPhone, The market panel on iPad and Mac (open-market-sheet, design D5).
 struct MarketView: View {
     let session: GameSession
+    /// The panel is no taller than its rows; the sheet fills the screen.
+    var hugsContent = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var rowsHeight: CGFloat?
 
     var body: some View {
         if let market = session.townMarket, let visit = session.marketVisit {
@@ -20,7 +23,9 @@ struct MarketView: View {
                     }
                     .padding(.horizontal, 12)
                     .padding(.bottom, 12)
+                    .onGeometryChange(for: CGFloat.self, of: \.size.height) { rowsHeight = $0 }
                 }
+                .frame(maxHeight: hugsContent ? rowsHeight : nil)
             }
             .foregroundStyle(Parchment.ink)
         }
@@ -29,9 +34,12 @@ struct MarketView: View {
     /// Title, money and Done; the money takes its own line where the three don't fit.
     private func header(_ balance: Int64) -> some View {
         let title = Text(l10n: "market.title").font(Parchment.title(.title3))
+            .accessibilityAddTraits(.isHeader)
+            .accessibilitySortPriority(3)
         let money = Text(HUDViewModel.formatMoney(balance))
             .font(.subheadline.weight(.semibold))
             .monospacedDigit()
+            .accessibilitySortPriority(2)
         let done = Button(action: session.closeMarket) {
             Text(l10n: "common.done")
                 .font(.callout.weight(.semibold))
@@ -41,6 +49,10 @@ struct MarketView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // A hardware keyboard's Esc on iPad; the Mac steps back before this sees it.
+        .cancelActionHotkey()
+        // VoiceOver reads title, money, Done, though Done's target reaches higher than the title.
+        .accessibilitySortPriority(1)
         .accessibilityIdentifier("market.done")
         .marketTarget(.done)
         return ViewThatFits(in: .horizontal) {
@@ -62,6 +74,7 @@ struct MarketView: View {
         .padding(.leading, 16)
         .padding(.trailing, 6)
         .frame(minHeight: 54)
+        .accessibilityElement(children: .contain)
     }
 
     /// It keeps its place once the wish is met, so no row moves.
