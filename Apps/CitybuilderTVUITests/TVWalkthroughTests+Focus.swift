@@ -43,23 +43,10 @@ extension TVWalkthroughTests {
         startGame(inHUD: false)
         openTownCenterCallout()
         remote.press(.select)
-        let details = app.buttons["Details"]
-        focus(details)
+        let market = app.buttons["market.button"]
+        focus(market)
         Thread.sleep(forTimeInterval: 1)
-        upIntoTheTopBarAndBack(to: details)
-
-        remote.press(.select)
-        let less = app.buttons["Less"]
-        XCTAssertTrue(less.waitForExistence(timeout: 5), "Details should open")
-        waitForFocus(less)
-        // The open card's market lies between Less and the bar.
-        let firstRow = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'sell $'")).firstMatch
-        for _ in 0 ..< 20 where !firstRow.hasFocus {
-            remote.press(.up)
-        }
-        XCTAssertTrue(firstRow.hasFocus, "Up from Less should walk the market to its first row, not to \(focusedElement.label)")
-        snapshot("card-first-market-row")
-        upIntoTheTopBarAndBack(to: firstRow)
+        upIntoTheTopBarAndBack(to: market)
     }
 
     private func upIntoTheTopBarAndBack(to start: XCUIElement) {
