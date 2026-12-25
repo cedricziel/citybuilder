@@ -46,6 +46,8 @@ export interface OrderCard {
    * the note where its status and buttons were.
    */
   closed?: string;
+  /** Missed or given up: the favour to win is hidden, its space kept. */
+  favourGone?: boolean;
 }
 
 export interface FavourRow {
@@ -134,7 +136,9 @@ function OrderCardView({ card }: { card: OrderCard }) {
         </div>
         <div className="cb-orders__reward">
           <div className="cb-headline cb-mono">{card.reward}</div>
-          <div className="cb-caption2 cb-secondary">{card.favour}</div>
+          <div className="cb-caption2 cb-secondary" style={card.favourGone ? { visibility: "hidden" } : undefined}>
+            {card.favour}
+          </div>
         </div>
       </div>
       {card.accepted ? (

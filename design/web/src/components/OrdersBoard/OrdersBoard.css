@@ -81,8 +81,15 @@
   background: color-mix(in srgb, var(--cb-fill-secondary) 50%, transparent);
 }
 
-.cb-orders__card--closed > .cb-orders__row {
+.cb-orders__card--closed .cb-orders__dot,
+.cb-orders__card--closed .cb-orders__row--body > :first-child {
   opacity: 0.45;
+}
+
+/* The order itself stays at 3:1 or better. */
+.cb-orders__card--closed .cb-orders__row--body .cb-orders__grow,
+.cb-orders__card--closed .cb-orders__reward > :first-child {
+  opacity: 0.8;
 }
 
 .cb-orders__card--closed .cb-orders__progress,

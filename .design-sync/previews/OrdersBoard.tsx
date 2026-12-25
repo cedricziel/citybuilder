@@ -113,7 +113,7 @@ export const CardsKeepTheirPlaces = () => (
   <OnMap>
     <OrdersBoard
       cards={[
-        { ...crownTimber, closed: "Missed. Favour −2.", canAbandon: false },
+        { ...crownTimber, closed: "Missed. Favour −2.", favourGone: true, canAbandon: false },
         { ...crownTools, closed: "This offer has ended." },
         { ...crownTools, id: 6, canAccept: true },
       ]}
