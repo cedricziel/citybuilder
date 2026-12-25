@@ -127,6 +127,7 @@ Boards: `p1-new` for the dialog; `p1-tile`, `s-tile` and `p1-ways` for the garde
 - [ ] 9.2 Implement to green: the picker "World", its line, and `islandGame: true` for a sandbox among islands. The garden's tile names the colony ("On Kelpwall", "Auf Kelpwall") as plain text on the line where a locked tile names its technology, without the price's dark label. It keeps its colours, has no lock and can be picked. A long name shrinks to fit.
 - [ ] 9.3 Strings in both languages. `design/web`: `NewGameDialog`, `BuildTray`. Verify: as in 4.5 and 4.6.
 - [ ] 9.4 Run `playtests/2026-12-24-reason-to-sail-script.md` with the newcomer and the trader. Verify: the reports are in `playtests/`, and the orchestrator decides what to change before section 10.
+  - **Open question: does sailing feel worth it?** A scripted player who buys beer by hand every season has more merchants than one who only sails: 39.2 against 30.7 on average in years 6 to 8, on Normal (`add-regular-delivery`, D1). That costs money and attention every season, so it stays for now. Watch whether testers with a working route go on buying by hand, ask which of the two they would rather do and why, and put the answers in the report. Ask it again in 10.3.
 
 ## 10. PR 10 — Islands by default (a few lines, last)
 

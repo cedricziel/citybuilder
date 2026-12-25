@@ -25,12 +25,44 @@ func recipeAgreesWithItsCounts() throws {
     let teaHouse = try #require(RecipeSummary(kind: .teaHouse))
     let vineyard = try #require(RecipeSummary(kind: .vineyard))
     #expect(german { sawmill.spokenLabel } == "Macht 1 Brett aus 1 Holz")
-    #expect(german { toolsmith.spokenLabel } == "Macht 2 Werkzeug aus 1 Brett, 1 Eisen")
+    #expect(german { toolsmith.spokenLabel } == "Macht 2 Werkzeuge aus 1 Brett, 1 Eisen")
     #expect(german { teaHouse.spokenLabel } == "Macht 1 Tee aus 2 Teeblättern")
     #expect(sawmill.spokenLabel == "Makes 1 plank from 1 wood")
     #expect(toolsmith.spokenLabel == "Makes 2 tools from 1 plank, 1 iron")
     #expect(Good.tools.name(counting: 1) == "Tool")
     #expect(vineyard.spokenLabel == "Makes 1 grape")
+}
+
+@Test("scenario: a counted good takes its plural")
+func germanCountsToolsAndLoaves() {
+    german {
+        #expect(Good.tools.name(counting: 1) == "Werkzeug")
+        #expect(Good.bread.name(counting: 1) == "Brot")
+        #expect(ChapterText.goal(.stock(.tools, 30), culture: nil) == "30 Werkzeuge im Lager")
+        #expect(ChapterText.goal(.landedByShip(.bread, 20), culture: nil) == "Bringe 20 Brote per Schiff nach Hause")
+        #expect(PlacementRejectionText.message(for: .insufficientMaterials([.tools: 2])).hasSuffix("noch 2 Werkzeuge"))
+        #expect(PortHomeSection.amount(5, .tools) == "5 Werkzeuge")
+        #expect([Good.tools.displayName, Good.bread.displayName] == ["Werkzeug", "Brot"])
+    }
+    #expect(Good.bread.name(counting: 20) == "Bread")
+}
+
+@MainActor
+@Test("German orders and ship loads count their goods in the plural")
+func germanOrdersCountTheirGoods() {
+    german {
+        let offer = boardSession([order(1, good: .tools, quantity: 24)])
+        #expect(offer.ordersBoard.cards.first?.goodName == "Werkzeuge")
+        offer.noteBannerEvents(in: [.orderOffered(order: 1, issuer: .crown)])
+        #expect(offer.banner?.title == "Auftrag der Krone: 24 Werkzeuge")
+
+        let filled = boardSession([order(1, good: .bread, quantity: 12, state: .fulfilled)])
+        filled.noteBannerEvents(in: [.orderFulfilled(order: 1, reward: 540)])
+        #expect(filled.banner?.title == "Auftrag erfüllt: 12 Brote")
+
+        let editor = ManifestEditorModel(snapshot: offer.world.snapshot(), port: centerID(offer.world))
+        #expect(editor.line(for: .loadUpTo(good: .bread, qty: 10)).hasSuffix(" 10 Brote"))
+    }
 }
 
 @Test("one missing good is named in the singular")

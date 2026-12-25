@@ -9,23 +9,6 @@ import Testing
 private let isFullSweep = ProcessInfo.processInfo.environment["RIVAL_SWEEP"] == "1"
 
 @Test(
-    "orders: market-trading towns that fill orders stay solvent across seeds",
-    .enabled(if: isFullSweep, "set RIVAL_SWEEP=1"),
-    arguments: sweepSeeds(0 ..< 10)
-)
-func scenarioOrderKitTownsStaySolventAcrossSeeds(seed: UInt64) {
-    for layout in [WorldLayout.singleIsland, .archipelago] {
-        let world = World.botGame(layout: layout, seed: seed, difficulty: .normal, tradesAtMarket: true, orders: true, ticks: 36000)
-        let bankrupt = world.economy.gameOver
-        print(
-            "SOLVENCY_SWEEP seed=\(seed) layout=\(layout.rawValue) market=true orders=true bankrupt=\(bankrupt) "
-                + "fulfilled=\(world.orders.fulfilledCount) failed=\(world.orders.failedCount)"
-        )
-        #expect(!bankrupt, "\(layout) seed \(seed)")
-    }
-}
-
-@Test(
     "orders: guided Hard start that fills orders stays solvent and grows",
     .enabled(if: isFullSweep, "set RIVAL_SWEEP=1"),
     arguments: sweepSeeds(0 ..< 10)
@@ -37,7 +20,7 @@ func scenarioGuidedHardStartWithOrdersStaysSolventAndGrows(seed: UInt64) {
             firstSteps: PlayerBot.guideSteps, orders: true, ticks: 12000
         )
         let residents = world.population(of: .player)
-        print(
+        printSweepLine(
             "GUIDE_SWEEP seed=\(seed) layout=\(layout.rawValue) orders=true bankrupt=\(world.economy.gameOver) "
                 + "residents=\(residents) fulfilled=\(world.orders.fulfilledCount) failed=\(world.orders.failedCount)"
         )
@@ -59,7 +42,7 @@ func scenarioGuidedHardStartWithOrdersStaysSolventAndGrows(seed: UInt64) {
 func scenarioTheMarketDoesNotMakeOrderTownsWorseOff() async {
     let without = await orderControlRuns(tradesAtMarket: false)
     let with = await orderControlRuns(tradesAtMarket: true)
-    print(
+    printSweepLine(
         "SOLVENCY_SWEEP control orders=true seeds=\(seedSpan(orderControlSeeds)) layout=archipelago bankrupt_without=\(without.bankrupt) "
             + "bankrupt_with=\(with.bankrupt) residents_without=\(without.residents) residents_with=\(with.residents)"
     )
@@ -86,10 +69,11 @@ private func orderControlRuns(tradesAtMarket: Bool) async -> (bankrupt: Int, res
     }
 }
 
-/// Order health (design D11): across seeds 0 to 9 on both layouts, the kit
-/// fulfils at least half of the orders that resolve, and no town goes bankrupt.
+/// Order health (design D11): across seeds 0 to 9 on both layouts, market-trading
+/// towns that fill orders stay solvent, and the kit fulfils at least half of the
+/// orders that resolve.
 @Test(
-    "orders: the kit fills at least half of the orders that resolve",
+    "orders: the kit fills at least half of the orders that resolve, and its towns stay solvent",
     .enabled(if: isFullSweep, "set RIVAL_SWEEP=1")
 )
 func scenarioOrderKitFillsHalfOfWhatResolves() async {
@@ -97,7 +81,16 @@ func scenarioOrderKitFillsHalfOfWhatResolves() async {
         for seed in sweepSeeds(0 ..< 10) {
             for layout in [WorldLayout.singleIsland, .archipelago] {
                 group.addTask {
-                    World.botGame(layout: layout, seed: seed, difficulty: .normal, tradesAtMarket: true, orders: true, ticks: 36000)
+                    let world = World.botGame(
+                        layout: layout, seed: seed, difficulty: .normal, tradesAtMarket: true, orders: true, ticks: 36000
+                    )
+                    let bankrupt = world.economy.gameOver
+                    printSweepLine(
+                        "SOLVENCY_SWEEP seed=\(seed) layout=\(layout.rawValue) market=true orders=true bankrupt=\(bankrupt) "
+                            + "fulfilled=\(world.orders.fulfilledCount) failed=\(world.orders.failedCount)"
+                    )
+                    #expect(!bankrupt, "\(layout) seed \(seed)")
+                    return world
                 }
             }
         }
@@ -105,8 +98,7 @@ func scenarioOrderKitFillsHalfOfWhatResolves() async {
     }
     let fulfilled = worlds.reduce(0) { $0 + $1.orders.fulfilledCount }
     let failed = worlds.reduce(0) { $0 + $1.orders.failedCount }
-    print("SOLVENCY_SWEEP orders health fulfilled=\(fulfilled) failed=\(failed)")
+    printSweepLine("SOLVENCY_SWEEP orders health fulfilled=\(fulfilled) failed=\(failed)")
     #expect(fulfilled > 0)
     #expect(fulfilled * 2 >= fulfilled + failed)
-    #expect(worlds.allSatisfy { !$0.economy.gameOver })
 }

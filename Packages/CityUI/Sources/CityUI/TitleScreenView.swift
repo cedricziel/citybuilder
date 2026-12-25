@@ -167,18 +167,12 @@ public struct TitleScreenView: View {
                     Button {
                         viewModel.continueRequested()
                     } label: {
-                        VStack(spacing: 2) {
-                            Text(l10n: "title.continue").font(.title3.bold())
-                            Text(viewModel.continueTown ?? summary.displayName)
-                                .font(.caption)
-                                .multilineTextAlignment(.center)
-                                .opacity(0.8)
-                        }
-                        #if os(tvOS)
-                        // The system style hugs the label; keep the second line whole.
-                        .frame(minWidth: 280)
-                        .padding(.vertical, 10)
-                        #endif
+                        ContinueButtonLabel(town: viewModel.continueTown ?? summary.displayName)
+                            #if os(tvOS)
+                            // The system style hugs the label; keep the second line whole.
+                            .frame(minWidth: 280)
+                            .padding(.vertical, 10)
+                            #endif
                     }
                     .titleMenuButtonStyle(prominent: true)
                     .disabled(viewModel.isPreparingCloudSaves)

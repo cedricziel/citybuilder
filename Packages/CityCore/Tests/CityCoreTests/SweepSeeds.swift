@@ -15,3 +15,10 @@ func sweepSeeds(_ seeds: Range<UInt64>) -> [UInt64] {
 func seedSpan(_ seeds: [UInt64]) -> String {
     "\(seeds.first ?? 0)-\(seeds.last ?? 0)"
 }
+
+/// Prints a sweep's line at once. Into a pipe `print` keeps some 60 lines
+/// back, which a sweep that runs out of time would lose.
+func printSweepLine(_ line: String) {
+    print(line)
+    fflush(nil)
+}

@@ -55,7 +55,7 @@ private func armedSession(_ kind: BuildingKind, _ room: StackRoom) -> GameSessio
     world.testMaterialCredits = [.wood: 99, .planks: 99, .iron: 99]
     let session = GameSession(world: world)
     session.showsPhonePanels = room.idiom == .phone
-    session.showsUndoPill = true
+    session.undoIdiom = room.idiom
     session.confirmsBuildingPlacement = false
     session.selectTool(.place(kind))
     return session
