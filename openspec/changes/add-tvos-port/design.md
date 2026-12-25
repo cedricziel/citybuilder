@@ -165,7 +165,7 @@ Decided during M1:
 - keeps a small pending-upload list in `UserDefaults`, under the 500 KB limit
 - retries at the next save, at launch, and on becoming active
 - at launch, lists records and downloads games that have no local copy before the title screen loads
-- for a game that has both copies, uses the existing last-write-wins policy and its prompt
+- for a game that has both copies, uses the existing last-write-wins policy and its prompt (replaced by `safe-town-saves` D10 and D11: both towns are kept, without a prompt)
 
 The title-screen notice reads account status through a `TitleScreenModel` seam in CityUI, so its scenario is a host test.
 

@@ -49,6 +49,9 @@ public struct TownInfo: Codable, Equatable, Sendable {
 
     /// The player's own name, nil until the town is renamed.
     public var name: String?
+    /// When the player last did that. Lost details have none, so they never
+    /// win over a rename.
+    public var renamedAt: Date?
     /// Shown for a free-play town without a name of its own.
     public var defaultName: String
     public var origin: Origin

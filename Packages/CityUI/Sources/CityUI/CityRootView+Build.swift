@@ -73,6 +73,7 @@ extension CityRootView {
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
         .recordingHUDMeasurements(in: session.hud)
         .announcingBanners(session.banner)
+        .timingKeptNotice(of: session)
     }
 
     /// What stands under the top bar: the left column beside the trailing one.
@@ -207,7 +208,8 @@ extension CityRootView {
     private var sessionBanner: some View {
         SessionBannerView(
             banner: session.banner,
-            onResume: session.heldCard == nil ? nil : { session.dismissHeldCard() }
+            onResume: session.heldCard == nil ? nil : { session.dismissHeldCard() },
+            isLarge: session.isShowingKeptNotice
         )
     }
 

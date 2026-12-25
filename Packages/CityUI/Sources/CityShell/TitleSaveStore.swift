@@ -38,10 +38,12 @@ struct TitleSaveStore: SaveStoreFacade {
 
     func renameTown(gameID: UUID, to name: String?) throws {
         try store.rename(gameID: gameID, to: name)
+        hub.noteRenamed(gameID)
     }
 
     func deleteTown(gameID: UUID) throws {
         try store.delete(gameID: gameID)
+        hub.noteDeleted(gameID)
     }
 
     func townHistory(gameID: UUID) -> TownHistory {

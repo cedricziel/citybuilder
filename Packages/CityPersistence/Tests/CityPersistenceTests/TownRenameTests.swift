@@ -43,7 +43,11 @@ func clearingTheName() throws {
 
     try store.rename(gameID: gameID, to: nil)
 
-    #expect(store.currentInfo(gameID: gameID) == original)
+    var cleared = try #require(store.currentInfo(gameID: gameID))
+    // Taking a name away is a rename, which has to reach other devices.
+    #expect(cleared.renamedAt != nil)
+    cleared.renamedAt = nil
+    #expect(cleared == original)
 }
 
 @Test("scenario: a town that cannot be opened is renamed", arguments: ["not a save", #"{"version": 9999}"#])
