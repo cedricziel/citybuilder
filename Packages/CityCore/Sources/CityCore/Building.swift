@@ -157,6 +157,14 @@ public struct Building: Hashable, Codable, Sendable {
     public let ruinOf: BuildingKind?
     /// For ruins, the tick the building burnt down.
     public let burntAtTick: UInt64?
+    /// Nil rather than false, so no other building's save gains a key.
+    private var awaitingShipOrder: Bool?
+    /// True once a shipyard has launched its ship, until the next order.
+    /// Spec: `port-and-shipyard` / Ships are built to order.
+    public var awaitsShipOrder: Bool {
+        get { awaitingShipOrder ?? false }
+        set { awaitingShipOrder = newValue ? true : nil }
+    }
 
     public init(
         id: EntityID,
@@ -241,6 +249,7 @@ public extension Building {
         self.owner = try container.decodeIfPresent(Owner.self, forKey: .owner) ?? .player
         self.ruinOf = try container.decodeIfPresent(BuildingKind.self, forKey: .ruinOf)
         self.burntAtTick = try container.decodeIfPresent(UInt64.self, forKey: .burntAtTick)
+        self.awaitingShipOrder = try container.decodeIfPresent(Bool.self, forKey: .awaitingShipOrder)
     }
 }
 

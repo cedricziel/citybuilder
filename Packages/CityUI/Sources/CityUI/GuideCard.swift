@@ -91,11 +91,4 @@ enum GuideCard: Equatable {
         case .sailing: GameText.string("sailing.card.a11y.collapsed", metCount, stepCount)
         }
     }
-
-    var hideLabel: String {
-        switch self {
-        case .firstSteps: GameText.string("firstSteps.hide")
-        case .sailing: GameText.string("sailing.card.hide")
-        }
-    }
 }

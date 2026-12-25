@@ -241,12 +241,22 @@ private func macDateIsNeverCut(windowWidth: Double, town: Town) {
             let grown = narrowestMacPill(date: date, town: town) - narrowestMacPill(date: "1", town: town)
             #expect(grown >= dateWordsWidth(date) - dateWordsWidth("1") - 1, "\(language): \(grown)")
             // That pill stands beside the menus, in one row.
-            let parts = barParts(CGSize(width: windowWidth, height: 842), town: town, idiom: .mac, date: date)
+            // With First steps open its button is one more, which More takes at 900 points.
+            let parts = barParts(
+                CGSize(width: windowWidth, height: 842), town: town, idiom: .mac, date: date, prepare: finishFirstSteps
+            )
             let beside = parts.width - size(parts.menus, offered: 10000).width - WideTopBar.spacing
             let narrowest = size(parts.pill, offered: 0).width
             #expect(narrowest <= beside, "\(language): \(narrowest) beside \(beside)")
         }
     }
+}
+
+/// The guide's menu button leaves once every step is met.
+@MainActor
+private func finishFirstSteps(_ session: GameSession) {
+    session.isFirstStepsDone = true
+    session.refreshFirstSteps()
 }
 
 /// The most the Mac's row holds: a ship brings the ferry, and a chapter its goals.
@@ -270,11 +280,15 @@ private struct MacBar {
     let rows: [CGFloat]
     let frames: (pill: CGRect, menus: CGRect)
 
-    init(window: Double, town: Town, date: String) {
+    init(window: Double, town: Town, date: String, guideDone: Bool = false) {
         let screen = CGSize(width: window, height: 842)
-        let parts = barParts(screen, town: town, idiom: .mac, date: date, prepare: fillRow)
+        let prepare = { (session: GameSession) in
+            fillRow(session)
+            if guideDone { finishFirstSteps(session) }
+        }
+        let parts = barParts(screen, town: town, idiom: .mac, date: date, prepare: prepare)
         let session = padSession(island: town.island)
-        fillRow(session)
+        prepare(session)
         let root = barRoot(session, idiom: .mac)
         let layout = HUDLayout.make(size: screen, idiom: .mac)
         let menus = root.hudMenus
@@ -343,7 +357,8 @@ private func wideMacKeepsItsMenus(language: Language, window: Double) {
     Language.$scoped.withValue(language) {
         let date = language == .de ? "Frühling 1200" : "Spring 1200"
         for town in [rich, towns[2]] {
-            let bar = MacBar(window: window, town: town, date: date)
+            // At 1000 points the guide's button is one too many while it is up.
+            let bar = MacBar(window: window, town: town, date: date, guideDone: window == 1000)
             #expect(bar.frames.menus.width == bar.rows[bar.menus.count], "\(town.island)")
             #expect(bar.frames.menus.minY == 0)
         }

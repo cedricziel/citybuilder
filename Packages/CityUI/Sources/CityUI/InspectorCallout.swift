@@ -290,10 +290,10 @@ struct InspectorCalloutView<Actions: View>: View {
                 kind: selectedKind, title: viewModel.title ?? GameText.string("inspector.untitled"), tier: viewModel.tier, place: place
             )
             if let fill = viewModel.residentsFill {
-                meter(fill, label: GameText.string("a11y.residentsPercent", Int((fill * 100).rounded())))
+                CalloutMeter(fill: fill, label: GameText.string("a11y.residentsPercent", Int((fill * 100).rounded())))
             }
             if let fill = viewModel.buildProgress, let label = viewModel.buildProgressLabel {
-                meter(fill, label: label)
+                CalloutMeter(fill: fill, label: label)
             }
             if !viewModel.needChips.isEmpty {
                 NeedChipsView(chips: viewModel.needChips)
@@ -320,6 +320,7 @@ struct InspectorCalloutView<Actions: View>: View {
             isFramed: false,
             onCommission: session.commissionArt,
             onPickExport: session.pickExport,
+            onOrderShip: session.orderShip,
             onStartRoute: { session.beginRouteAuthoring(from: $0) }
         )
         .disabled(session.isGameOver)
@@ -383,19 +384,6 @@ struct InspectorCalloutView<Actions: View>: View {
                 .lineLimit(1)
                 .disabled(session.isGameOver || viewModel.demolish?.isEnabled == false)
         }
-    }
-
-    private func meter(_ fill: Double, label: String) -> some View {
-        Capsule()
-            .fill(Parchment.ink.opacity(0.18))
-            .frame(height: 6)
-            .overlay(alignment: .leading) {
-                GeometryReader { proxy in
-                    Capsule().fill(Parchment.meter).frame(width: proxy.size.width * fill)
-                }
-            }
-            .accessibilityElement()
-            .accessibilityLabel(label)
     }
 
     /// A diamond on the edge facing the building.

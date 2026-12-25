@@ -20,7 +20,7 @@ struct PhoneTopBar<Row: View, Menus: View>: View {
 /// The HUD's menus, in the order the row shows them and More lists them. A row
 /// that runs out of room folds from the end.
 enum HUDMenu: CaseIterable {
-    case orders, goals, routes, research, standings, statistics, minimap, settings
+    case orders, goals, routes, research, standings, statistics, minimap, firstSteps, settings
 }
 
 /// The landscape row of menu buttons beside the top row.

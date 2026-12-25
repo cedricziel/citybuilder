@@ -11,6 +11,11 @@ public struct ProductionRecipe: Hashable, Sendable {
         self.outputs = outputs
         self.cycleTicks = cycleTicks
     }
+
+    /// Whether `stockpile` holds what one cycle takes in.
+    public func isSupplied(by stockpile: Stockpile?) -> Bool {
+        inputs.allSatisfy { good, amount in (stockpile?.quantity(of: good) ?? 0) >= amount }
+    }
 }
 
 /// Per-building progress through its current production cycle.
