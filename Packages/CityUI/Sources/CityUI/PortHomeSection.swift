@@ -34,11 +34,13 @@ struct PortHomeSection: Equatable {
         let stopSpoken: String
     }
 
-    /// The way to a missing port or shipyard.
+    /// The way to a missing port or shipyard, or to the shipyard the player has.
     struct ShowMe: Equatable {
         let kind: BuildingKind
         let site: TileCoordinate
         let title: String
+        /// A building stands at `site`, so its card opens there.
+        let isBuilt: Bool
     }
 
     /// "Kelpwall, your island".
@@ -64,6 +66,7 @@ extension PortHomeSection {
         let ashore = port.footprint.tiles(anchor: port.anchor).lazy.compactMap { world.islandID(at: $0) }.first
         let island = ashore.map { islandName($0, in: world) } ?? ""
         let voyage = offer.voyage.flatMap { voyage(of: $0, to: home, in: world) }
+        let yard = shipyard(past: offer.obstacle, in: world)
         // Goods are offered only when a ship can take them.
         let choices = offer.obstacle == nil
             ? offer.goods.map { choice($0, home: home, joins: voyage != nil) }
@@ -72,10 +75,10 @@ extension PortHomeSection {
             place: GameText.string("home.place", island),
             heading: voyage == nil && !choices.isEmpty ? GameText.string("home.heading", home) : nil,
             voyage: voyage,
-            message: offer.obstacle.map { message(for: $0, home: home, busy: offer.busy, in: world) },
+            message: offer.obstacle.map { message(for: $0, home: home, busy: offer.busy, yard: yard, in: world) },
             main: choices.first,
             others: Array(choices.dropFirst()),
-            showMe: showMe(past: offer.obstacle, site: site)
+            showMe: showMe(past: offer.obstacle, site: site, yard: yard)
         )
     }
 
@@ -90,6 +93,12 @@ extension PortHomeSection {
         case .noShip, .noFreeShip: .shipyard
         case .noSeaPath, nil: nil
         }
+    }
+
+    /// The player's shipyard that gets them past `obstacle`. Asked on every
+    /// read, not cached with the offer: an order changes what it says.
+    static func shipyard(past obstacle: HomeOffer.Obstacle?, in world: World) -> Building? {
+        missingBuilding(for: obstacle) == .shipyard ? world.calloutShipyard() : nil
     }
 
     /// "Hops sail to Ashford", or "Wood sails to Ashford".
@@ -118,16 +127,23 @@ extension PortHomeSection {
         return names.dropLast().joined(separator: ", ") + GameText.string("list.and") + last
     }
 
-    static func message(for obstacle: HomeOffer.Obstacle, home: String, busy: HomeOffer.Voyage?, in world: World) -> String {
-        switch obstacle {
+    static func message(
+        for obstacle: HomeOffer.Obstacle, home: String, busy: HomeOffer.Voyage?, yard: Building?, in world: World
+    ) -> String {
+        let ships: (noShip: String, busy: String, allBusy: String) = switch yard.map({ world.isShipOnOrder(at: $0.id) }) {
+        case nil: ("home.noShip", "home.busy", "home.allBusy")
+        case false?: ("home.noShip.yard", "home.busy.yard", "home.allBusy.yard")
+        case true?: ("home.noShip.ordered", "home.busy.ordered", "home.allBusy.ordered")
+        }
+        return switch obstacle {
         case .noHomePort: GameText.string("home.needsPort", home)
         case .noSeaPath: GameText.string("home.noSeaPath")
-        case .noShip: GameText.string("home.noShip")
+        case .noShip: GameText.string(ships.noShip)
         case .noFreeShip:
             if let busy {
-                GameText.string("home.busy", list(busy.goods), islandName(busy.island, in: world))
+                GameText.string(ships.busy, list(busy.goods), islandName(busy.island, in: world))
             } else {
-                GameText.string("home.allBusy")
+                GameText.string(ships.allBusy)
             }
         }
     }
@@ -160,9 +176,12 @@ extension PortHomeSection {
         )
     }
 
-    private static func showMe(past obstacle: HomeOffer.Obstacle?, site: TileCoordinate?) -> ShowMe? {
+    private static func showMe(past obstacle: HomeOffer.Obstacle?, site: TileCoordinate?, yard: Building?) -> ShowMe? {
+        if let yard {
+            return ShowMe(kind: .shipyard, site: yard.anchor, title: GameText.string("home.showYard"), isBuilt: true)
+        }
         guard let kind = missingBuilding(for: obstacle), let site else { return nil }
         let key = kind == .port ? "home.showMe" : "home.showShipyard"
-        return ShowMe(kind: kind, site: site, title: GameText.string(key))
+        return ShowMe(kind: kind, site: site, title: GameText.string(key), isBuilt: false)
     }
 }
