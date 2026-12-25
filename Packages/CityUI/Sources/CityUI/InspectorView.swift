@@ -29,6 +29,8 @@ public struct InspectorViewModel: Sendable {
     public let routeStartPort: EntityID?
     /// What stops the building working, nil when nothing does.
     public let problem: String?
+    /// The problem is one a missing road causes, so the card can offer to show the way.
+    var hasRoadNotice = false
     /// Demolish when it costs money (ruins, a burning building), nil when free.
     public let demolish: DemolishButton?
     /// A house's needs, one chip each; empty for other buildings.
@@ -116,7 +118,7 @@ public struct InspectorViewModel: Sendable {
         let events = fireLines(for: building, in: snapshot) + seasonalEventLines(for: building, in: snapshot)
             + fireWatchLines(for: building, covering: fireWatchCover(building), in: snapshot)
             + physicianLines(for: building, in: snapshot)
-        return InspectorViewModel(
+        var card = InspectorViewModel(
             frontLines: houseLines + reach + signature + events,
             detailLines: houseDetails,
             buildProgress: buildProgress(of: building),
@@ -134,6 +136,12 @@ public struct InspectorViewModel: Sendable {
             needChips: needChips,
             recipe: RecipeSummary(kind: building.kind)
         )
+        card.hasRoadNotice = switch issue {
+        case .noRoad, .noRouteToStorage, .noRoadToMarket: true
+        case nil: lacksRoad
+        default: false
+        }
+        return card
     }
 
     private static func buildProgress(of building: Building) -> Double? {

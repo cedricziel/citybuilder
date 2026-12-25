@@ -36,6 +36,7 @@ public extension GameSession {
         noteSailingEvents(in: events)
         refreshSailingCard()
         refreshFirstSteps()
+        refreshRoadGap()
         refreshMarket()
         noteIdleGoods()
         let snapshot = snapshot

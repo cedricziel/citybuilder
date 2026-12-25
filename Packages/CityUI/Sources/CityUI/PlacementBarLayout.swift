@@ -146,7 +146,9 @@ extension GameSession {
     /// The camera as it will rest: a glide in progress counts as already there.
     var settledCamera: Camera {
         var camera = world.camera
-        if let glide = cameraGlide { (camera.centerX, camera.centerY) = (glide.toX, glide.toY) }
+        if let glide = cameraGlide {
+            (camera.centerX, camera.centerY, camera.zoom) = (glide.toX, glide.toY, glide.toZoom ?? camera.zoom)
+        }
         return camera
     }
 

@@ -278,6 +278,12 @@ extension CityRootView {
             ) {
                 ToolStripView(session: session, idiom: layout.idiom)
             }
+            // The iPhone's bar takes the build controls' place; elsewhere it stands above them.
+            if !layout.isPhone, session.pendingRoadGap != nil {
+                PlacementBarHost(session: session)
+                    .frame(width: PlacementBarLayout.landscapeWidth)
+                    .tvFocusSection()
+            }
         }
         .panelAnimation(value: session.routeBanner != nil || session.shownNote != nil)
     }

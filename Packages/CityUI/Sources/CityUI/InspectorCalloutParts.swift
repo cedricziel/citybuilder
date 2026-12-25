@@ -115,6 +115,21 @@ struct RecipeRow: View {
     }
 }
 
+/// Opens the road gap view from under a road notice.
+struct RoadGapButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(GameText.string("roadGap.show"), systemImage: "eye")
+                .font(.callout.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.bordered)
+    }
+}
+
 /// What stops the building, on a dark red band.
 struct ProblemAlert: View {
     let text: String

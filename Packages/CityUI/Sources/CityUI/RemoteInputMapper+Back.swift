@@ -53,6 +53,10 @@ extension RemoteInputMapper {
             session.isPaused = false
         } else if session.tileMenuRequest != nil {
             session.tileMenuRequest = nil
+        } else if session.pendingRoadGap != nil {
+            session.cancelPendingPlacement()
+            focus = .map
+            return [.focusMap]
         } else if focus == .hud {
             focus = .map
             return [.focusMap]

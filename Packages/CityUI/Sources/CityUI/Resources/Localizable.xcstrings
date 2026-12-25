@@ -379,6 +379,24 @@
         }
       }
     },
+    "a11y.roadGap" : {
+      "comment" : "VoiceOver: what is missing, where to, and the price.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@, %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@, %3$@"
+          }
+        }
+      }
+    },
     "a11y.shown" : {
       "comment" : "A shown tray.",
       "extractionState" : "manual",
@@ -11203,6 +11221,204 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zephyrhold"
+          }
+        }
+      }
+    },
+    "roadGap.blocked" : {
+      "comment" : "Title of the road gap bar when something is in the way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Weg ist versperrt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The way is blocked"
+          }
+        }
+      }
+    },
+    "roadGap.build" : {
+      "comment" : "VoiceOver action that builds the missing road.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build"
+          }
+        }
+      }
+    },
+    "roadGap.missing.many" : {
+      "comment" : "Title of the road gap bar: how many tiles of road are missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Felder fehlen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tiles missing"
+          }
+        }
+      }
+    },
+    "roadGap.missing.one" : {
+      "comment" : "Title of the road gap bar when one tile of road is missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Feld fehlt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 tile missing"
+          }
+        }
+      }
+    },
+    "roadGap.show" : {
+      "comment" : "Button under a road notice: shows the missing road on the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeig es mir"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me"
+          }
+        }
+      }
+    },
+    "roadGap.to.granary" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Kornspeicher"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the granary"
+          }
+        }
+      }
+    },
+    "roadGap.to.marketplace" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Marktplatz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the marketplace"
+          }
+        }
+      }
+    },
+    "roadGap.to.port" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Hafen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the port"
+          }
+        }
+      }
+    },
+    "roadGap.to.townCenter" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Rathaus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the town center"
+          }
+        }
+      }
+    },
+    "roadGap.to.warehouse" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Lagerhaus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the warehouse"
+          }
+        }
+      }
+    },
+    "roadGap.tooFar" : {
+      "comment" : "Title of the road gap bar when the way is too long to offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu weit weg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too far away"
           }
         }
       }

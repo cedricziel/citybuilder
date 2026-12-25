@@ -33,7 +33,7 @@ extension GameSession {
             isOrdersPresented = boardWasOpen
         }
         if selectedTile != nil || selectedTool != .inspect { hud.closeStocksTray() }
-        if phonePanel != .none || pendingPlacement != nil { hud.collapseFirstSteps() }
+        if phonePanel != .none || isPlacementPending { hud.collapseFirstSteps() }
         closeRivalStocks()
         noteStocksPanelGoods()
     }
@@ -45,7 +45,7 @@ extension GameSession {
             withBuildRail { $0.choosingEnded(in: self) }
         }
         // A drawer would open over a waiting building.
-        if pendingPlacement == nil {
+        if !isPlacementPending {
             withBuildRail { $0.turnTrayIntoDrawer() }
         } else {
             withBuildRail { $0.close() }
@@ -56,7 +56,7 @@ extension GameSession {
     /// The layout the HUD draws in. The open board takes the card's column, and on touch a building
     /// that waits for confirmation may stand under the card: both leave First steps its capsule.
     func hudLayout(_ layout: HUDLayout, showsBoard: Bool) -> HUDLayout {
-        let mayCoverBuilding = layout.idiom.isTouch && pendingPlacement != nil
+        let mayCoverBuilding = layout.idiom.isTouch && isPlacementPending
         return showsBoard || mayCoverBuilding ? layout.withFirstStepsCollapsed : layout
     }
 

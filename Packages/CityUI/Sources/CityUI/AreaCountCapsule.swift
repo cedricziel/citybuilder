@@ -29,7 +29,7 @@ struct AreaCountCapsule: View {
     /// The touch placement HUD's arrows ring a pending placement on iOS.
     private var showsNudgeArrows: Bool {
         #if os(iOS)
-        session.pendingPlacement != nil
+        session.isPlacementPending
         #else
         false
         #endif

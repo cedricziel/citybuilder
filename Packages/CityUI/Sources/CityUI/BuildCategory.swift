@@ -185,7 +185,7 @@ public struct BuildRailModel: Equatable, Sendable {
             choosingEnded(in: session)
             return
         }
-        guard session.pendingPlacement == nil else { return }
+        guard !session.isPlacementPending else { return }
         if case let .place(kind) = session.selectedTool, kind != .road { session.clearTool() }
         close()
     }

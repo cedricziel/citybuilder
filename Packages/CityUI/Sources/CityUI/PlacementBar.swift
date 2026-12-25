@@ -25,9 +25,23 @@ struct PlacementBarContent: Equatable {
     let materials: [Material]
     /// Why the check would not build here; nil when it would.
     let reason: String?
+    /// A second line, such as where a missing road leads. It wraps, and the bar grows with it.
+    var note: String?
+    /// Whether the picture opens the tray.
+    var offersOthers = true
+    /// What the check is called.
+    var confirmKey = "touch.place"
+    /// The check is off with nothing to name as the reason.
+    var refusesConfirm = false
+    /// Read instead of the name, price and materials.
+    var spoken: String?
+
+    var canConfirm: Bool {
+        reason == nil && !refusesConfirm
+    }
 
     var spokenSummary: String {
-        ([name, price] + materials.map(\.spoken)).joined(separator: ", ")
+        spoken ?? ([name, price] + materials.map(\.spoken)).joined(separator: ", ")
     }
 
     @MainActor
@@ -65,7 +79,7 @@ enum BarSwapGuard {
 extension GameSession {
     /// The bar's content; nil unless a placement is pending.
     var placementBar: PlacementBarContent? {
-        guard let pending = pendingPlacement else { return nil }
+        guard let pending = pendingPlacement else { return roadGapBar }
         let spec = BuildingCatalog.spec(for: pending.kind)
         return PlacementBarContent(
             kind: pending.kind,
@@ -101,16 +115,16 @@ extension GameSession {
             if showsPendingBar {
                 // The bar is back, and its own buttons must work.
                 hud.spotShield = BarSpotShield()
-            } else if pendingPlacement == nil, let screen = hud.placementScreen {
+            } else if !isPlacementPending, let screen = hud.placementScreen {
                 // Only the iPhone's bar records a screen. Its buttons are shielded once the
                 // building is gone, not while the tray stands in for them.
                 hud.spotShield.cover(PlacementBarLayout.buttonFrames(on: screen), at: now)
             }
         }
-        if pendingPlacement == nil { hud.placementScreen = nil }
+        if !isPlacementPending { hud.placementScreen = nil }
     }
 
     private func clearRefusalWithItsGhost() {
-        if pendingPlacement == nil { hud.clearRejection() }
+        if !isPlacementPending { hud.clearRejection() }
     }
 }

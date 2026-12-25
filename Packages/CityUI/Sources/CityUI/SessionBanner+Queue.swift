@@ -34,7 +34,7 @@ extension GameSession {
     /// market's sheet, where only an urgent one shows. Spec: `platform-shells` / Banners wait while a
     /// building is placed, Messages while the market sheet is open.
     func holds(_ banner: QueuedBanner) -> Bool {
-        keptNotice != nil || showsPhonePanels && (pendingPlacement != nil || marketVisit != nil && !banner.isUrgent)
+        keptNotice != nil || showsPhonePanels && (isPlacementPending || marketVisit != nil && !banner.isUrgent)
     }
 
     /// A placement or a visit to the market began or ended.

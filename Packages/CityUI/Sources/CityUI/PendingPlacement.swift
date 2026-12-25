@@ -59,7 +59,7 @@ public extension GameSession {
     /// Nothing paints while a placement is pending, whatever is armed, so
     /// the player can still move the view while positioning it.
     var allowsCameraPan: Bool {
-        if pendingPlacement != nil { return true }
+        if isPlacementPending { return true }
         return switch selectedTool {
         case .inspect: true
         case let .place(kind): needsConfirmation(kind)
@@ -84,9 +84,9 @@ public extension GameSession {
         }
     }
 
-    /// Whether a building waits with its bar up, rather than the tray over it.
+    /// Whether a building or a road gap waits with its bar up, rather than the tray over it.
     var showsPendingBar: Bool {
-        pendingPlacement != nil && !isChoosingBuilding
+        isPlacementPending && !isChoosingBuilding
     }
 
     /// The bar's picture: the tray takes the bar's place, and the ghost stays.
@@ -119,6 +119,7 @@ public extension GameSession {
 
     func beginPendingPlacement(kind: BuildingKind, at tile: TileCoordinate) {
         guard !isGameOver else { return }
+        pendingRoadGap = nil
         pendingPlacement = PendingPlacement(kind: kind, anchor: tile, origin: tile)
     }
 
@@ -141,6 +142,7 @@ public extension GameSession {
     /// the world would reject stays pending, with the reason on the HUD,
     /// so the player can nudge it somewhere valid.
     func confirmPendingPlacement() {
+        if pendingRoadGap != nil { return confirmRoadGap() }
         guard let pending = pendingPlacement, !refusesPlacement(pending.kind, at: pending.anchor) else { return }
         enqueuePlacement(pending.kind, at: pending.anchor)
         pendingPlacement = nil
@@ -148,5 +150,6 @@ public extension GameSession {
 
     func cancelPendingPlacement() {
         pendingPlacement = nil
+        pendingRoadGap = nil
     }
 }

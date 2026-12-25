@@ -42,10 +42,15 @@ extension GameSession {
     /// false when it can.
     func refusesPlacement(_ kind: BuildingKind, at tile: TileCoordinate) -> Bool {
         guard let refusal = placementRefusal(kind, at: tile) else { return false }
+        refuse(refusal)
+        return true
+    }
+
+    /// The words, sound and haptic of a turned-down placement.
+    func refuse(_ refusal: PlacementRefusal) {
         hud.showRejection(refusal.message(in: world), now: Date())
         UISounds.play(.reject)
         haptics.play(.refused)
-        return true
     }
 
     /// Queues a placement and taps the haptic, unless the same one is
