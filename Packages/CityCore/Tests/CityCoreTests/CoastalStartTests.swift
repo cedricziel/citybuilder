@@ -152,8 +152,8 @@ func scenarioTheFirstLoadNeedsNoLibrary(culture: Culture) throws {
     let chain = culture.luxuryChain
     let colony = try colonyIsland(of: world)
     let home = try homeIsland(of: world)
-    #expect(world.canPlace(chain.garden, at: try freeSite(for: chain.garden, on: colony, in: world)) == .allowed)
-    #expect(world.canPlace(chain.producer, at: try freeSite(for: chain.producer, on: home, in: world)) == .allowed)
+    #expect(try world.canPlace(chain.garden, at: freeSite(for: chain.garden, on: colony, in: world)) == .allowed)
+    #expect(try world.canPlace(chain.producer, at: freeSite(for: chain.producer, on: home, in: world)) == .allowed)
     #expect(portAnchors(on: colony).contains { world.canPlace(.port, at: $0) == .allowed })
     #expect(world.freeShoreSite(for: .port, on: home.id) != nil)
     for kind in [BuildingKind.port, .lumberjackHut, .sawmill] {
