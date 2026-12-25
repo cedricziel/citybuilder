@@ -251,10 +251,16 @@ public extension GameSession {
     /// Inspector model derived from the current snapshot + selection.
     var inspector: InspectorViewModel {
         guard let selectedTile else { return InspectorViewModel() }
-        return InspectorViewModel.make(
+        var model = InspectorViewModel.make(
             from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:),
             shipyard: { ShipyardCard(for: $0, in: world) }
         )
+        if let id = world.occupiedTiles[selectedTile], let building = world.buildings[id] {
+            model.siteWait = SiteWait(
+                site: building, world: world, issues: snapshot.buildingIssues, isLocked: isLocked
+            )
+        }
+        return model
     }
 
     /// The callout's Demolish: demolishes the selected building, asking

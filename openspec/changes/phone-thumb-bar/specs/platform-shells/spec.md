@@ -117,7 +117,7 @@ Selecting a player town center SHALL show a market section in the inspector's de
 
 ### Requirement: Placement bar on iPhone
 
-While a building waits for confirmation on an iPhone, one placement bar SHALL replace the build rail or dock, the tool strip and, in landscape, the minimap. It SHALL show the building's picture, name, price and materials, then a cancel button and a confirm button. A material the island holds too little of SHALL read in red as "4 of 6". The bar SHALL lie along the bottom edge in portrait and 372 points wide in the bottom trailing corner in landscape, 8 points inside the safe area.
+While a building waits for confirmation on an iPhone, one placement bar SHALL replace the build rail or dock, the tool strip and, in landscape, the minimap. It SHALL show the building's picture, name, price and materials, then a cancel button and a confirm button. A material the island holds too little of SHALL read as "4 of 6", in red when the placement is refused and in amber when the building will wait for it. The bar SHALL lie along the bottom edge in portrait and 372 points wide in the bottom trailing corner in landscape, 8 points inside the safe area.
 
 While the site is refused, the reason SHALL sit on top of the bar and grow upwards, so the buttons never move, and the confirm button SHALL look disabled yet stay tappable. The bar replaces the rejection banner and the buttons beside the ghost. Both buttons MUST be at least 44 × 44 points with 8 points between them.
 

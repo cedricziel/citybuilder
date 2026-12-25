@@ -62,7 +62,7 @@ struct InspectorCalloutView<Actions: View>: View {
                 )
             }
             let key = CalloutHold.Key(tile: tile, anchor: anchor, canvas: proxy.size, isExpanded: isExpanded)
-            let lines = viewModel.frontLines + viewModel.detailLines + [viewModel.problem].compactMap(\.self)
+            let lines = viewModel.lines
             let keepsList = keepsListUnderBanners(port: port)
             // The card as it settled, while it still is that one, and the room its held footer leaves it.
             let held = hold.flatMap { hold in
@@ -294,6 +294,10 @@ struct InspectorCalloutView<Actions: View>: View {
             }
             if let fill = viewModel.buildProgress, let label = viewModel.buildProgressLabel {
                 CalloutMeter(fill: fill, label: label)
+            }
+            if let wait = viewModel.siteWait {
+                SiteWaitView(wait: wait) { session.openMarket(at: $0, first: $1) }
+                    .disabled(session.isGameOver)
             }
             if !viewModel.needChips.isEmpty {
                 NeedChipsView(chips: viewModel.needChips)

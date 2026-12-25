@@ -71,6 +71,12 @@ public extension GameSession {
         return costBreakdown(for: kind, anchor: world.camera.centerTile())
     }
 
+    /// Whether the armed building would start where the strip looks, so a short good is only waited for.
+    internal var armedCanStart: Bool {
+        if let site = ghostSite() { return isValidPlacement(site.kind, at: site.tile) }
+        return world.economy.balance >= armedToolCost
+    }
+
     /// Trees or open grass the armed hut or forester would reach at its
     /// candidate site: the pending placement, else the hovered tile, else
     /// on touch the camera-center tile, as for the material chips. Nil for
@@ -164,14 +170,16 @@ struct ToolStripView: View {
     }
 
     private func chips(_ breakdown: [Good: GhostCost]) -> some View {
-        chipRow(breakdown) { good, cost in
+        let canStart = session.armedCanStart
+        return chipRow(breakdown) { good, cost in
+            let label = Self.label(for: good, cost: cost, canStart: canStart)
             GoodChipView(
                 good: good,
                 text: "\(cost.have)/\(cost.need)",
                 color: Self.color(for: cost.status),
-                help: Self.label(for: good, cost: cost)
+                help: label
             )
-            .accessibilityLabel(Self.label(for: good, cost: cost))
+            .accessibilityLabel(label)
         }
     }
 
@@ -231,10 +239,13 @@ struct ToolStripView: View {
         }
     }
 
-    static func label(for good: Good, cost: GhostCost) -> String {
+    /// With `canStart`, a short good reads as the placement bar says it.
+    static func label(for good: Good, cost: GhostCost, canStart: Bool = false) -> String {
         let base = GameText.string("tool.cost", good.displayName, cost.have, cost.need)
         return switch cost.status {
         case .ok: base
+        case .queueable where canStart:
+            "\(base). \(PlacementBarContent.waitLine([PortHomeSection.amount(cost.need - cost.have, good)]))"
         case .queueable: GameText.string("tool.cost.waits", base)
         case .blocked: GameText.string("tool.cost.blocked", base)
         }

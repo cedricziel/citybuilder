@@ -39,6 +39,13 @@ public struct InspectorViewModel: Sendable {
     public let recipe: RecipeSummary?
     /// The shipyard's line and button, nil for other buildings.
     public let shipyard: ShipyardCard?
+    /// What a site waits for and what helps; needs the world, so `GameSession.inspector` sets it.
+    public internal(set) var siteWait: SiteWait?
+
+    /// Every text whose coming or going changes the card's height.
+    var lines: [String] {
+        frontLines + detailLines + [problem].compactMap(\.self) + (siteWait?.texts ?? [])
+    }
 
     /// Whether the card lists a control of the building's own without Details.
     var hasControls: Bool {

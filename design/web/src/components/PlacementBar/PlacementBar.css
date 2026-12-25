@@ -6,17 +6,26 @@
   pointer-events: auto;
 }
 
-.cb-place-bar__why {
+.cb-place-bar__why,
+.cb-place-bar__waits {
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 26px;
   padding: 5px 12px;
-  background: #8a2a1a;
-  color: #fbeedd;
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
+}
+
+.cb-place-bar__why {
+  background: #8a2a1a;
+  color: #fbeedd;
+}
+
+.cb-place-bar__waits {
+  background: #f2c063;
+  color: #2a1700;
 }
 
 .cb-place-bar__row {
@@ -122,6 +131,10 @@
 
 .cb-place-bar__short {
   color: var(--cb-red);
+}
+
+.cb-place-bar__waited {
+  color: #7a4300;
 }
 
 .cb-place-bar__cancel,

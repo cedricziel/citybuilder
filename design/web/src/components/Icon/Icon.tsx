@@ -30,6 +30,7 @@ export type IconName =
   | "eye"
   | "arrow.right"
   | "arrow.uturn.backward"
+  | "clock"
   | "exclamationmark.triangle.fill"
   | "arrow.up.right"
   | "arrow.down.right"
@@ -269,6 +270,12 @@ const glyphs: Record<IconName, ReactElement> = {
       <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" {...stroke} strokeWidth={2} />
       <circle cx="12" cy="12" r="3" fill="currentColor" />
     </>
+  ),
+  clock: (
+    <g {...stroke} strokeWidth={2.4}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5.5l3.5 2" />
+    </g>
   ),
   "arrow.right": (
     <g {...stroke} strokeWidth={2.6}>

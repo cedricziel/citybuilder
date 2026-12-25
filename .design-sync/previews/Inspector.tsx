@@ -38,6 +38,39 @@ export const HouseDetails = () => (
   </OnMap>
 );
 
+export const SiteWaiting = () => (
+  <OnMap h={240}>
+    <Inspector
+      title="House"
+      art="house"
+      progress={0}
+      wait={{
+        missing: [{ good: "planks", have: 0, need: 4 }],
+        help: "Not made on this island. Buy some at the market, or build: Sawmill.",
+        toMarket: true,
+      }}
+      lines={[]}
+    />
+  </OnMap>
+);
+
+export const SiteBehindAnOlderOne = () => (
+  <OnMap h={220}>
+    <Inspector
+      title="Physician"
+      progress={0}
+      wait={{
+        missing: [
+          { good: "wood", have: 1, need: 2 },
+          { good: "planks", have: 0, need: 3 },
+        ],
+        help: "Made on this island. An older building site is served first.",
+      }}
+      lines={[]}
+    />
+  </OnMap>
+);
+
 export const TownCenter = () => (
   <OnMap h={220}>
     <Inspector title="Town center" lines={["Supplies 5 houses, up to 18 road tiles away", "Porters: 1 of 2 out"]} />

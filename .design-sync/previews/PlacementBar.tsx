@@ -12,6 +12,12 @@ export const Valid = () => (
   </OnMap>
 );
 
+export const WillWait = () => (
+  <OnMap>
+    <PlacementBar name="House" art="house" cost={50} materials={[{ good: "planks", have: 0, need: 4 }]} />
+  </OnMap>
+);
+
 export const Refused = () => (
   <OnMap>
     <PlacementBar name="House" art="house" cost={50} materials={[{ good: "planks", have: 18, need: 4 }]} reason="Tile occupied" />

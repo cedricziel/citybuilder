@@ -21,7 +21,10 @@ export interface PlacementBarProps {
   confirmOff?: boolean;
   /** What the check is called: "Place", or "Build" in the road gap view. */
   confirmLabel?: string;
-  /** The materials it takes. A line with less than it needs reads in red as "4 of 6". */
+  /**
+   * The materials it takes. A line with less than it needs reads as "4 of 6": red on a refused
+   * site, else amber, with a line on top that says what the building will wait for.
+   */
   materials?: CostLine[];
   /** Why the site is refused, e.g. "Tile occupied". It sits on top of the bar and greys the check. */
   reason?: string;
@@ -57,12 +60,20 @@ export function PlacementBar({
 }: PlacementBarProps) {
   const single = materials.length === 1;
   const off = !!reason || confirmOff;
+  const shortClass = reason ? "cb-place-bar__short" : "cb-place-bar__waited";
+  const waited = reason ? [] : materials.filter((line) => line.have < line.need);
+  const waits = waited.map((line) => `${line.need - line.have} ${goodName(line.good).toLowerCase()}`).join(", ");
   return (
     <Glass padding="0" style={{ borderRadius: 14 }} className="cb-place-bar">
       {reason ? (
         <div className="cb-place-bar__why" role="status" aria-label={`Can't place: ${reason}`}>
           <Icon name="exclamationmark.triangle.fill" size={13} />
           {reason}
+        </div>
+      ) : waits ? (
+        <div className="cb-place-bar__waits" role="status">
+          <Icon name="clock" size={13} />
+          You can start. It waits for {waits}
         </div>
       ) : null}
       <div className={`cb-place-bar__row${note ? " cb-place-bar__row--note" : ""}`}>
@@ -90,7 +101,7 @@ export function PlacementBar({
               {materials.map((line) => {
                 const short = line.have < line.need;
                 return (
-                  <span key={line.good} className={short ? "cb-place-bar__short" : undefined}>
+                  <span key={line.good} className={short ? shortClass : undefined}>
                     <GoodIcon good={line.good} size={18} />
                     {short ? `${line.have} of ${line.need}` : single ? `${line.need} ${goodName(line.good).toLowerCase()}` : line.need}
                   </span>

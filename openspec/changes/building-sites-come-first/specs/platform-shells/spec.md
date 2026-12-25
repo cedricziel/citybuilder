@@ -16,11 +16,23 @@ The card of the player's building site that waits for materials SHALL show, unde
 - **THEN** its card shows the progress bar only
 
 ### Requirement: A waiting site's card says what helps
-Under the missing goods the card SHALL say for the first one whether it is made on the island. If it is, the card SHALL say that the next delivery comes here first, or that an older site is served first when one waits for the same good. If not, it SHALL name a building that makes it and, where the island's market sells the good, have a "To the market" button at least 44 points tall that opens the market with that good first and open.
+Under the missing goods the card SHALL say for the first one whether it is made on the island. If every operational building on the island that makes it has no road, no route to storage or no trees in reach, the card SHALL say that the work has stopped and name one of them, the oldest, and SHALL have the "To the market" button where the island's market sells the good. Missing inputs MUST NOT count as stopped, or the text would flicker. Otherwise, if it is made there, the card SHALL say that the next delivery comes here first, or that an older site is served first when one waits for the same good. If not, it SHALL name a building the player may place that makes it and, where the island's market sells the good, have a "To the market" button at least 44 points tall that opens the market with that good first and open. Without such a market the card MUST NOT tell the player to buy there.
 
 #### Scenario: Nobody makes planks
 - **WHEN** a house waits for planks on an island with a town center and no sawmill
 - **THEN** the card names the sawmill and has the button, and the button opens the market with planks first and open
+
+#### Scenario: No market sells the good
+- **WHEN** a site waits for a good on an island without a town center, or for a good the market doesn't sell, such as iron
+- **THEN** the card names the building without sending the player to the market, and has no button
+
+#### Scenario: The only sawmill has stopped
+- **WHEN** a house waits for planks and the island's only sawmill has no road, even with an older house waiting
+- **THEN** the card reads "Made on this island, but the work has stopped. Check: Sawmill." and has the button where the market sells planks
+
+#### Scenario: One sawmill works and one has stopped
+- **WHEN** a house waits for planks, one sawmill has no road and another is only short of wood
+- **THEN** the card reads "Made on this island. The next delivery comes here first." and has no button
 
 #### Scenario: A sawmill stands on the island
 - **WHEN** a house waits for planks and the island has an operational sawmill

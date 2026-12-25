@@ -106,13 +106,29 @@ extension World {
         good: Good,
         tileToIsland: [TileCoordinate: IslandID]
     ) -> Bool {
-        for (_, building) in buildings where building.state == .operational {
-            guard let recipe = ProductionCatalog.recipe(for: building.kind), recipe.outputs[good] ?? 0 > 0 else { continue }
-            if buildingIsOnIsland(building, islandID: islandID, tileToIsland: tileToIsland) {
-                return true
-            }
-        }
-        return false
+        buildings.values.contains { makes($0, good, onIsland: islandID, tileToIsland: tileToIsland) }
+    }
+
+    /// The producers `producesGood` counts, oldest first.
+    public func producers(
+        of good: Good,
+        onIsland islandID: IslandID,
+        tileToIsland: [TileCoordinate: IslandID]
+    ) -> [Building] {
+        buildings.values
+            .filter { makes($0, good, onIsland: islandID, tileToIsland: tileToIsland) }
+            .sorted { $0.id.raw < $1.id.raw }
+    }
+
+    private func makes(
+        _ building: Building,
+        _ good: Good,
+        onIsland islandID: IslandID,
+        tileToIsland: [TileCoordinate: IslandID]
+    ) -> Bool {
+        building.state == .operational
+            && ProductionCatalog.recipe(for: building.kind)?.outputs[good] ?? 0 > 0
+            && buildingIsOnIsland(building, islandID: islandID, tileToIsland: tileToIsland)
     }
 
     /// Withdraws as much of `cost` as `building`'s island can supply from its
