@@ -122,7 +122,8 @@ extension GameSession {
                     ? GameText.string("banner.order.offered.crown", order.quantity, counted)
                     : GameText.string("banner.order.offered.rival", name, order.quantity, counted),
                 description: GameText.string(
-                    "banner.order.offered.text", order.template.title, OrdersBoardModel.deadlineText(order, in: world),
+                    isCrown ? "banner.order.offered.text" : "banner.order.offered.text.byShip",
+                    order.template.title, OrdersBoardModel.deadlineText(order, in: world),
                     HUDViewModel.formatMoney(order.reward), order.favourGain
                 )
             ))

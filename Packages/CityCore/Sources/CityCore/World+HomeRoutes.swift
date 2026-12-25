@@ -225,12 +225,10 @@ extension World {
 
     /// The port and the operational player stores that share its roads,
     /// other ports left out.
-    private func homeStores(of port: Building) -> [Building] {
-        guard let road = anyAdjacentRoad(anchor: port.anchor, footprint: port.footprint) else { return [port] }
-        let labels = roadGraph.componentLabels()
+    func homeStores(of port: Building) -> [Building] {
+        let roads = accessRoads(of: port)
         return [port] + goodsBuffers(of: .player).filter { store in
-            store.kind != .port && store.state == .operational
-                && anyAdjacentRoad(anchor: store.anchor, footprint: store.footprint).map { labels[$0] == labels[road] } == true
+            store.kind != .port && store.state == .operational && joinedRoads(roads, accessRoads(of: store)) != nil
         }
     }
 

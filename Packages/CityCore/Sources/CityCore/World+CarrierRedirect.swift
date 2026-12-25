@@ -56,7 +56,7 @@ extension World {
         let inbound = InboundGoods(carriers.values)
         func nearest(among buildings: [Building], room needed: Int) -> (EntityID, [TileCoordinate])? {
             findRoadConnectedBuffer(
-                fromRoad: tile, good: mission.good, among: buildings.filter { $0.id != mission.destination },
+                fromRoads: AccessRoads(tile), good: mission.good, among: buildings.filter { $0.id != mission.destination },
                 inbound: { good, id in self.stockpiles[id].map { inbound.pending(of: good, to: id, in: $0) } ?? 0 },
                 room: needed
             )

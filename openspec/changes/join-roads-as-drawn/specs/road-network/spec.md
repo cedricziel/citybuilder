@@ -8,7 +8,7 @@ A building that touches road tiles of more than one road network SHALL be served
 - **THEN** the warehouse holds 10 planks and the sawmill none, as it does without the tile at `(3, 2)`
 
 #### Scenario: The playtest's sawmill delivers over its joined road
-- **WHEN** a sawmill at `(106, 163)` touches the dead road `(105, 160)`, `(105, 161)`, `(105, 162)`, `(106, 162)` on its north side, and at `(108, 164)` a road that reaches the town center
+- **WHEN** a sawmill at `(106, 163)` touches the dead road `(105, 160)`, `(105, 161)`, `(105, 162)`, `(106, 162)` on its north side, and at `(108, 164)` a road that reaches the town center at `(118, 174)`, with its gap closed at `(112, 167)` and `(113, 167)`
 - **THEN** it has no route-to-storage issue and its planks arrive at the town center
 
 #### Scenario: A building is no bridge

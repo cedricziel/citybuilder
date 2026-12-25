@@ -18,7 +18,7 @@ func colonyIsland(of world: World) throws -> Island {
 
 /// The first anchor on `island` whose footprint is free grass of that
 /// island, so only rules other than the site's can refuse `kind` there.
-private func freeSite(for kind: BuildingKind, on island: Island, in world: World) throws -> TileCoordinate {
+func freeSite(for kind: BuildingKind, on island: Island, in world: World) throws -> TileCoordinate {
     let footprint = BuildingCatalog.spec(for: kind).footprint
     let map = world.tileToIslandMap()
     return try #require(world.testFirstTile(onIsland: island.id) { anchor in

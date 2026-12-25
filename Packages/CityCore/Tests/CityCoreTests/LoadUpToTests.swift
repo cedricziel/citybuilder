@@ -1,0 +1,113 @@
+import Testing
+@testable import CityCore
+
+// Scenarios from openspec/changes/load-up-to-what-the-route-wants
+// (sea-transport / Manifest actions; rival-trade / Trading at a rival port).
+
+private let buy: [ManifestAction] = [.loadUpTo(good: .wood, qty: 20)]
+private let unload: [ManifestAction] = [.unloadUpTo(good: .wood, qty: 20)]
+
+/// A ship on a route home, then to the rival, that docks where a test says.
+private struct Round {
+    var fixture = TradeFixture()
+    var ship = EntityID(raw: 0)
+
+    init(home: [ManifestAction] = unload, rival: [ManifestAction] = buy, cargo: [Good: Int] = [:]) {
+        fixture.setStock([.wood: 80])
+        fixture.world.economy.balance = 1000
+        ship = fixture.dockShip(at: fixture.playerPort, actions: home, cargo: cargo)
+        if let route = fixture.world.ships[ship]?.routeID {
+            fixture.world.routes[route]?.manifest[fixture.rivalPort] = rival
+        }
+    }
+
+    /// Docks at stop 0 (home) or 1 (the rival) and runs the ship system once.
+    @discardableResult
+    mutating func dock(at stop: Int) -> Ship? {
+        fixture.world.ships[ship]?.state = .docked
+        fixture.world.ships[ship]?.waypointIdx = stop
+        fixture.world.ships[ship]?.dockedManifestIndex = 0
+        fixture.world.ships[ship]?.dockedTicksWaited = 0
+        _ = fixture.dock()
+        return fixture.world.ships[ship]
+    }
+
+    mutating func fillHome(leaving room: Int) {
+        let port = fixture.playerPort
+        let free = fixture.world.stockpiles[port]?.room(for: .wood) ?? 0
+        _ = fixture.world.stockpiles[port]?.deposit(.wood, amount: free - room)
+    }
+
+    var onBoard: Int {
+        fixture.world.ships[ship]?.cargo[.wood] ?? 0
+    }
+
+    var paid: Int64 {
+        1000 - fixture.world.economy.balance
+    }
+}
+
+@Test("scenario: a full home port does not grow the load")
+func scenarioAFullHomePortDoesNotGrowTheLoad() {
+    var round = Round()
+    round.fillHome(leaving: 0)
+    round.dock(at: 1)
+    let first = round.paid
+    for _ in 0 ..< 3 {
+        round.dock(at: 0)
+        let ship = round.dock(at: 1)
+        // Nothing is missing, so the ship does not wait at the rival's port.
+        #expect(ship?.state == .sailing)
+        #expect(ship?.dockedTicksWaited == 0)
+    }
+    #expect(round.onBoard == 20)
+    #expect(first > 0)
+    #expect(round.paid == first)
+}
+
+@Test("scenario: a load buys only what was unloaded")
+func scenarioALoadBuysOnlyWhatWasUnloaded() {
+    var round = Round()
+    round.dock(at: 1)
+    let full = round.paid
+    round.fillHome(leaving: 5)
+    round.dock(at: 0)
+    #expect(round.onBoard == 15)
+    round.dock(at: 1)
+    #expect(round.onBoard == 20)
+    #expect(round.paid == full + full / 4)
+}
+
+@Test("scenario: two buying stops carry both loads")
+func scenarioTwoBuyingStopsCarryBothLoads() {
+    var round = Round(home: buy)
+    let port = round.fixture.playerPort
+    _ = round.fixture.world.stockpiles[port]?.deposit(.wood, amount: 45)
+    round.dock(at: 0)
+    #expect(round.onBoard == 20)
+    round.dock(at: 1)
+    #expect(round.onBoard == 40)
+    // The next lap finds everything on board.
+    round.dock(at: 0)
+    round.dock(at: 1)
+    #expect(round.onBoard == 40)
+}
+
+@Test("scenario: a load at the player's port fills up to the amount")
+func scenarioALoadAtThePlayersPortFillsUp() {
+    var round = Round(home: buy, rival: unload, cargo: [.wood: 15])
+    let port = round.fixture.playerPort
+    _ = round.fixture.world.stockpiles[port]?.deposit(.wood, amount: 30)
+    round.dock(at: 0)
+    #expect(round.onBoard == 20)
+    #expect(round.fixture.world.stockpiles[port]?.quantity(of: .wood) == 25)
+}
+
+@Test("two loads of one good at one stop add up")
+func twoLoadsAtOneStopAddUp() {
+    var round = Round(rival: buy + buy)
+    round.dock(at: 1)
+    #expect(round.onBoard == 40)
+    round.dock(at: 1)
+    #expect(round.onBoard == 40)
+}

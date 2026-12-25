@@ -1429,6 +1429,24 @@
         }
       }
     },
+    "banner.order.offered.text.byShip" : {
+      "comment" : "A neighbour asks: %1$@ is the order, %2$@ its deadline, %3$@ the pay.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@. Per Schiff. Bringt %3$@ und %4$lld Gunst. Öffne die Auftragstafel, um anzunehmen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@. By ship. Pays %3$@ and %4$lld favour. Open the board to accept."
+          }
+        }
+      }
+    },
     "banner.outgrowing.text" : {
       "comment" : "%lld is the market's reach.",
       "extractionState" : "manual",
@@ -8935,6 +8953,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Offer ends with %@"
+          }
+        }
+      }
+    },
+    "orders.offerEnds.byShip" : {
+      "comment" : "%1$@ is the neighbour, %2$@ a season.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per Schiff nach %1$@. Angebot gilt bis Ende %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By ship to %1$@. Offer ends with %2$@"
           }
         }
       }

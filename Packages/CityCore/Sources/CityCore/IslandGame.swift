@@ -76,15 +76,18 @@ extension World {
 
     /// Makes a freshly generated archipelago an island game: the colony gets
     /// the climate the culture's garden needs and the home island the other
-    /// one, Seafaring is known, a ship waits off the home coast and the
-    /// colony holds the materials for its port. Spec: `world-terrain` / What
-    /// an island game starts with.
+    /// one, the technologies of the first load are known, a ship waits off
+    /// the home coast and the colony holds the materials for its port. Spec:
+    /// `world-terrain` / What an island game starts with.
     mutating func startIslandGame(colony: Island?) {
         let map = tileToIslandMap()
         let home = homeIslandID(in: map)
         islandGame = IslandGame(colonyIslandID: colony?.id)
-        research.markResearched(.seafaring)
-        if let needed = culture.luxuryChain.garden.climate {
+        let chain = culture.luxuryChain
+        for kind in [.port, chain.garden, chain.producer] {
+            if let tech = Tech.unlocking(kind) { research.markResearched(tech) }
+        }
+        if let needed = chain.garden.climate {
             for index in islands.indices {
                 switch islands[index].id {
                 case colony?.id: islands[index].climate = needed

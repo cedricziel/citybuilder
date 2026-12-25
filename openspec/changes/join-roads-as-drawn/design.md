@@ -16,7 +16,7 @@ The first fix has two test layouts. The small one ran as a throwaway test: 0 of 
 
 ### D1: The road that serves, by network
 
-Add `servingRoad(anchor:footprint:where:)`: the first tile of `adjacentRoads` whose component the caller accepts, else the first tile. The callers pass what they want to reach:
+`accessRoads(anchor:footprint:)` gives the first tile in scan order of each road network beside a footprint. `joinedRoads(_:_:)` picks the first of one side's tiles whose network the other side touches, and the tile there. A carrier asks once per destination, so no caller needs to know which networks hold a store. The table says which two sides meet:
 
 | Caller | Accepts |
 |---|---|
@@ -25,7 +25,7 @@ Add `servingRoad(anchor:footprint:where:)`: the first tile of `adjacentRoads` wh
 | Site delivery, nearest buffer | the component of the carrier's start |
 | Fire, orders, home routes, caravans | the component of the other end |
 
-Storage components are computed once per tick, like today in `buildingIssues`, and only when a building touches more than one component.
+`RoadSearches` keeps each footprint's roads until a road is laid or removed. Without that, the determinism fixture took 7 to 12 percent more CPU: a scan now reads the whole perimeter, and carriers ask for every candidate store every tick.
 
 - *Alternative: treat a building as a bridge between its roads.* Carriers could then walk through houses. Rejected.
 - *Alternative: fix only the notice.* The card would turn quiet while the sawmill still delivers nothing. Rejected.
@@ -61,5 +61,5 @@ D1 uses component labels only for equality and keeps scan order, so no set order
 ## Risks / Trade-offs
 
 - [Rival towns grow roads that touch a building on two sides, so sweeps move] → run the balance checks in `tasks.md` before review, not after.
-- [More work per tick] → component labels are cached; the second lookup happens only for buildings that touch two or more road tiles of different components. Compare the tick time of the test town before and after.
+- [More work per tick] → component labels and each footprint's roads are kept until a road changes. Measure the determinism fixture's CPU time before and after.
 - [A drag that stops feels stuck] → the refusal shows at once, with the tap's sound and haptic, and the road goes on as soon as the finger is beside it.

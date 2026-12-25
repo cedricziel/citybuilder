@@ -73,10 +73,12 @@ extension PortTown {
         }
     }
 
-    /// Runs until the house has asked.
+    /// Runs until a house of a town with enough citizens has asked.
     func askForLuxury() {
         addHomeStore()
-        addCitizens()
+        for x in [17, 19, 21] {
+            addCitizens(at: TileCoordinate(x: x, y: 5))
+        }
         step()
     }
 }

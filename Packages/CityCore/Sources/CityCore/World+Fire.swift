@@ -132,11 +132,9 @@ extension World {
         }
         let queue = state.fires.indices.filter { state.fires[$0].watchman == nil }.sorted { order($0) < order($1) }
         for index in queue {
-            guard let target = buildings[state.fires[index].building],
-                  let goal = anyAdjacentRoad(anchor: target.anchor, footprint: target.footprint)
-            else { continue }
+            guard let target = buildings[state.fires[index].building] else { continue }
             let routes = watches.filter { !busy.contains($0.id) }.compactMap { watch in
-                watchmanPath(from: watch, to: target, goal: goal).map { (watch: watch.id, path: $0) }
+                watchmanPath(from: watch, to: target).map { (watch: watch.id, path: $0) }
             }
             guard let nearest = routes.min(by: { ($0.path.count, $0.watch.raw) < ($1.path.count, $1.watch.raw) }) else { continue }
             busy.insert(nearest.watch)
@@ -148,29 +146,24 @@ extension World {
     /// Whether `watch` would answer a fire in `target`: within its reach,
     /// with a road path between them.
     public func fireWatchCovers(_ watch: Building, _ target: Building) -> Bool {
-        guard let goal = anyAdjacentRoad(anchor: target.anchor, footprint: target.footprint) else { return false }
-        return watchmanPath(from: watch, to: target, goal: goal) != nil
+        watchmanPath(from: watch, to: target) != nil
     }
 
     /// How many of its owner's flammable buildings `watch` would answer: in reach and on the
     /// same road network. Worked out when asked, for the fire watch inspector, not for every snapshot.
     public func fireWatchCover(of watch: Building) -> Int {
-        let components = roadGraph.componentLabels()
-        func network(_ building: Building) -> Int? {
-            anyAdjacentRoad(anchor: building.anchor, footprint: building.footprint).flatMap { components[$0] }
-        }
-        guard let home = network(watch) else { return 0 }
+        let home = accessRoads(of: watch)
         return buildings.values.count { building in
             building.id != watch.id && building.owner == watch.owner && Self.isFlammable(building.kind)
                 && Self.footprintDistance(watch, building) <= Self.fireWatchReach
-                && network(building) == home
+                && joinedRoads(home, accessRoads(of: building)) != nil
         }
     }
 
     /// The road path from a watch to a burning building within its reach.
-    private func watchmanPath(from watch: Building, to target: Building, goal: TileCoordinate) -> [TileCoordinate]? {
+    private func watchmanPath(from watch: Building, to target: Building) -> [TileCoordinate]? {
         guard Self.footprintDistance(watch, target) <= Self.fireWatchReach,
-              let start = anyAdjacentRoad(anchor: watch.anchor, footprint: watch.footprint)
+              let (start, goal) = joinedRoads(accessRoads(of: watch), accessRoads(of: target))
         else { return nil }
         return roadPath(from: start, to: goal)
     }
