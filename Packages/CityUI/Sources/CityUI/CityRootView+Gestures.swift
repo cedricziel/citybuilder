@@ -39,7 +39,9 @@ extension CityRootView {
             .modifier(MapPan(session: session))
         #if os(macOS)
         panned
-            .background { MacMapInputHost(session: session, stepBack: stepBackState) }
+            .background {
+                MacMapInputHost(session: session, stepBack: stepBackState) { showsMinimap.toggle() }
+            }
             .focusedSceneValue(\.gameSession, session)
             .focusedSceneValue(\.gameHasSheet, isAnySheetPresented)
         #else

@@ -3810,6 +3810,42 @@
         }
       }
     },
+    "firstSteps.done.text" : {
+      "comment" : "Banner text; names the Orders menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kennst die Grundlagen. Unter „Aufträge“ im Menü findest du die nächsten Ziele."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You know the basics. \"Orders\" in the menu has your next goals."
+          }
+        }
+      }
+    },
+    "firstSteps.done.title" : {
+      "comment" : "Banner title when all five first steps are met.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Schritte geschafft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First steps done"
+          }
+        }
+      }
+    },
     "firstSteps.farm" : {
       "comment" : "First step.",
       "extractionState" : "manual",
@@ -3842,24 +3878,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Farms feed residents. Empty houses pay nothing."
-          }
-        }
-      }
-    },
-    "firstSteps.hide" : {
-      "comment" : "Accessibility label.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erste Schritte ausblenden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide first steps"
           }
         }
       }
@@ -5154,6 +5172,42 @@
         }
       }
     },
+    "home.allBusy.ordered" : {
+      "comment" : "Port's callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Schiffe sind beschäftigt. Ein weiteres ist in deiner Werft bestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All ships are busy. Another one is on order at your shipyard."
+          }
+        }
+      }
+    },
+    "home.allBusy.yard" : {
+      "comment" : "Port's callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Schiffe sind beschäftigt. Bestelle ein weiteres in deiner Werft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All ships are busy. Order another one at your shipyard."
+          }
+        }
+      }
+    },
     "home.bring" : {
       "comment" : "Button; %@ is the good.",
       "extractionState" : "manual",
@@ -5204,6 +5258,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your ship is busy with the %1$@ from %2$@. A shipyard at home builds you another one."
+          }
+        }
+      }
+    },
+    "home.busy.ordered" : {
+      "comment" : "%1$@ are goods, %2$@ an island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schiff holt gerade %1$@ aus %2$@. Ein weiteres ist in deiner Werft bestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ship is busy with the %1$@ from %2$@. Another one is on order at your shipyard."
+          }
+        }
+      }
+    },
+    "home.busy.yard" : {
+      "comment" : "%1$@ are goods, %2$@ an island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schiff holt gerade %1$@ aus %2$@. Bestelle ein weiteres in deiner Werft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ship is busy with the %1$@ from %2$@. Order another one at your shipyard."
           }
         }
       }
@@ -5276,6 +5366,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You have no ship yet."
+          }
+        }
+      }
+    },
+    "home.noShip.ordered" : {
+      "comment" : "Port's callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast noch kein Schiff. Eins ist in deiner Werft bestellt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no ship yet. One is on order at your shipyard."
+          }
+        }
+      }
+    },
+    "home.noShip.yard" : {
+      "comment" : "Port's callout.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast noch kein Schiff. Bestelle eins in deiner Werft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no ship yet. Order one at your shipyard."
           }
         }
       }
@@ -5424,6 +5550,24 @@
         }
       }
     },
+    "home.showYard" : {
+      "comment" : "Button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werft zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me the shipyard"
+          }
+        }
+      }
+    },
     "home.stop" : {
       "comment" : "Button: ends the home route.",
       "extractionState" : "manual",
@@ -5502,6 +5646,24 @@
         }
       }
     },
+    "hud.hideFirstSteps" : {
+      "comment" : "Menu entry that hides the guide.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Schritte ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide First Steps"
+          }
+        }
+      }
+    },
     "hud.hideMinimap" : {
       "comment" : "Minimap toggle.",
       "extractionState" : "manual",
@@ -5516,6 +5678,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hide Minimap"
+          }
+        }
+      }
+    },
+    "hud.hideSailing" : {
+      "comment" : "Menu entry that closes the Set sail card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segel setzen ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Set Sail"
           }
         }
       }
@@ -5624,6 +5804,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ (rival)"
+          }
+        }
+      }
+    },
+    "hud.showFirstSteps" : {
+      "comment" : "Menu entry that shows the hidden guide.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Schritte zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show First Steps"
           }
         }
       }
@@ -7489,24 +7687,6 @@
         }
       }
     },
-    "market.buyQuote" : {
-      "comment" : "Price and amount left this season.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kauf $%1$lld (%2$lld übrig)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "buy $%1$lld (%2$lld left)"
-          }
-        }
-      }
-    },
     "market.buys" : {
       "comment" : "What the market buys.",
       "extractionState" : "manual",
@@ -7677,24 +7857,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sell %lld"
-          }
-        }
-      }
-    },
-    "market.sellQuote" : {
-      "comment" : "Price and amount left this season.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verkauf $%1$lld (%2$lld übrig)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sell $%1$lld (%2$lld left)"
           }
         }
       }
@@ -8377,6 +8539,132 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Close orders"
+          }
+        }
+      }
+    },
+    "orders.closed.abandoned" : {
+      "comment" : "A board card of an order the player gave up. %lld is the favour lost.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgegeben. Gunst −%lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandoned. Favour −%lld."
+          }
+        }
+      }
+    },
+    "orders.closed.abandonedTown" : {
+      "comment" : "A board card of a festival order the player gave up.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufgegeben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandoned"
+          }
+        }
+      }
+    },
+    "orders.closed.declined" : {
+      "comment" : "A board card of an offer the player declined.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abgelehnt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Declined"
+          }
+        }
+      }
+    },
+    "orders.closed.expired" : {
+      "comment" : "A board card of an offer that ran out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Angebot ist abgelaufen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This offer has ended."
+          }
+        }
+      }
+    },
+    "orders.closed.filled" : {
+      "comment" : "A board card of an order delivered in full.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erfüllt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filled"
+          }
+        }
+      }
+    },
+    "orders.closed.missed" : {
+      "comment" : "A board card of a missed order. %lld is the favour lost.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verpasst. Gunst −%lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed. Favour −%lld."
+          }
+        }
+      }
+    },
+    "orders.closed.missedTown" : {
+      "comment" : "A board card of a missed festival order.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verpasst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed"
           }
         }
       }
@@ -11933,24 +12221,6 @@
         }
       }
     },
-    "sailing.card.hide" : {
-      "comment" : "VoiceOver of the close button.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Segelschritte ausblenden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hide the sailing steps"
-          }
-        }
-      }
-    },
     "sailing.card.progress" : {
       "comment" : "Collapsed card: steps done, of all.",
       "extractionState" : "manual",
@@ -12775,6 +13045,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your %1$@ want %2$@"
+          }
+        }
+      }
+    },
+    "shipyard.cancel" : {
+      "comment" : "Button on a shipyard's card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auftrag stornieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the order"
+          }
+        }
+      }
+    },
+    "shipyard.none" : {
+      "comment" : "Line on a shipyard's card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Schiff bestellt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ship on order"
+          }
+        }
+      }
+    },
+    "shipyard.order" : {
+      "comment" : "Button on a shipyard's card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff bestellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order a ship"
+          }
+        }
+      }
+    },
+    "shipyard.ordered" : {
+      "comment" : "Line on a shipyard's card: materials are missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff bestellt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ship on order"
+          }
+        }
+      }
+    },
+    "shipyard.readyIn" : {
+      "comment" : "%@ is a time such as 0:14.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiff fertig in %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ship ready in %@"
           }
         }
       }
@@ -14551,6 +14911,222 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You"
+          }
+        }
+      }
+    },
+    "stocks.good.allIslands" : {
+      "comment" : "Caption under a good's figures.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf allen deinen Inseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On all your islands"
+          }
+        }
+      }
+    },
+    "stocks.good.back" : {
+      "comment" : "VoiceOver label of the back button on a good's page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zu den Vorräten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to all stocks"
+          }
+        }
+      }
+    },
+    "stocks.good.cameIn" : {
+      "comment" : "Group of what the town made and bought.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Came in"
+          }
+        }
+      }
+    },
+    "stocks.good.houses" : {
+      "comment" : "Row under \"Used by\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häusern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houses"
+          }
+        }
+      }
+    },
+    "stocks.good.lastSeason" : {
+      "comment" : "Column heading on a good's page in the stocks panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Jahreszeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last season"
+          }
+        }
+      }
+    },
+    "stocks.good.none" : {
+      "comment" : "A good's page without figures.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese und letzte Jahreszeit ohne Zugang und Abgang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing came in or went out this season or last"
+          }
+        }
+      }
+    },
+    "stocks.good.sites" : {
+      "comment" : "Row under \"Used by\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baustellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Building sites"
+          }
+        }
+      }
+    },
+    "stocks.good.thisSeason" : {
+      "comment" : "Column heading on a good's page in the stocks panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Jahreszeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This season"
+          }
+        }
+      }
+    },
+    "stocks.good.usedBy" : {
+      "comment" : "Group of who used a good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbraucht von"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used by"
+          }
+        }
+      }
+    },
+    "stocks.good.waiting.many" : {
+      "comment" : "%1$lld sites; %2$@ is a number and a good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Baustellen warten auf %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld building sites wait for %2$@"
+          }
+        }
+      }
+    },
+    "stocks.good.waiting.one" : {
+      "comment" : "%@ is a number and a good, \"4 planks\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Baustelle wartet auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 building site waits for %@"
+          }
+        }
+      }
+    },
+    "stocks.good.workshops" : {
+      "comment" : "Row under \"Used by\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstätten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshops"
           }
         }
       }

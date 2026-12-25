@@ -2,7 +2,7 @@
 
 ### Requirement: Order board
 
-A game with an active calendar SHALL offer an order board from the HUD, on iPhone, iPad, Mac and Apple TV. The board SHALL list the open orders, accepted first and then offers by deadline, as cards. A card's status line SHALL read "Offer ends with <season>" for an offer, "In stores X of Q" for an accepted crown order with nothing sent (with ", too late to send" when a shipment could no longer arrive in time, and "No town center to send to" without a town center), "Delivered X of Q, Y on the road" once goods are sent, and "Delivered X of Q by ship" for a rival's. Each card SHALL show the issuer, the title, the good and quantity, the deadline as a date, the reward and the favour at stake. An offer SHALL show Accept and Decline. An accepted crown order SHALL show how much of the good the stores hold against the quantity and a Send button, enabled only when the plan exists; an accepted rival order SHALL show the units delivered. An accepted order that has nothing sent SHALL show Abandon. Accept SHALL be disabled with 2 orders accepted. The board SHALL show the favour of the crown and of each rival with its step and its perk, and every control SHALL be disabled after the game is over. The look comes from the approved canvas.
+A game with an active calendar SHALL offer an order board from the HUD, on iPhone, iPad, Mac and Apple TV. The board SHALL list the open orders, accepted first and then offers by deadline, as cards. A card's status line SHALL read "Offer ends with <season>" for an offer, with "By ship to <town>." before it when a rival asks, "In stores X of Q" for an accepted crown order with nothing sent (with ", too late to send" when a shipment could no longer arrive in time, and "No town center to send to" without a town center), "Delivered X of Q, Y on the road" once goods are sent, and "Delivered X of Q by ship" for a rival's. Each card SHALL show the issuer, the title, the good and quantity, the deadline as a date, the reward and the favour at stake. An offer SHALL show Accept and Decline. An accepted crown order SHALL show how much of the good the stores hold against the quantity and a Send button, enabled only when the plan exists; an accepted rival order SHALL show the units delivered. An accepted order that has nothing sent SHALL show Abandon. Accept SHALL be disabled with 2 orders accepted. The board SHALL show the favour of the crown and of each rival with its step and its perk, and every control SHALL be disabled after the game is over. The look comes from the approved canvas.
 
 #### Scenario: Board lists accepted orders first
 
@@ -18,6 +18,11 @@ A game with an active calendar SHALL offer an order board from the HUD, on iPhon
 
 - **WHEN** a crown offer for 54 planks with a $540 reward and a deadline in Spring 1203 is shown
 - **THEN** its card shows the crown, the title, 54 planks, "by Spring 1203", $540 and +2 favour
+
+#### Scenario: A neighbour's offer says that it goes by ship
+
+- **WHEN** Mosshold offers an order that ends with summer
+- **THEN** its card reads "By ship to Mosshold. Offer ends with summer" before the player accepts it, and so does the banner that announces it: "By ship."
 
 #### Scenario: Accept and decline enqueue commands
 
@@ -43,6 +48,53 @@ A game with an active calendar SHALL offer an order board from the HUD, on iPhon
 
 - **WHEN** the game is over
 - **THEN** every board button is disabled
+
+### Requirement: Cards keep their places
+
+While the order board is open, no card SHALL change its place or its height or go away, so a tap cannot land on another order. An order that ends, is declined, is given up or is filled SHALL stay as a faded card without buttons that says which. Offers issued since SHALL stand below. A board opened again SHALL be sorted, without closed cards.
+
+#### Scenario: Accepting keeps the height
+
+- **WHEN** the player accepts an offer on the open board
+- **THEN** its card is as tall as before, and no card below it moves
+
+#### Scenario: The buttons are not cut
+
+- **WHEN** a card's buttons do not fit side by side, as at the largest text sizes
+- **THEN** they stack, each label whole, and on a touch screen each is 44 points tall
+
+#### Scenario: The reward stays whole
+
+- **WHEN** a card's parts do not fit side by side, as at the largest text sizes
+- **THEN** they stack, the deadline below the issuer, and the reward stays on one line
+
+#### Scenario: An offer ends under the open board
+
+- **WHEN** the board is open with offer A, and a tick ends A and issues B
+- **THEN** A's card stays in its place, reads "This offer has ended." and has no button, and B stands below it
+
+#### Scenario: An order given up is gone from a new board
+
+- **WHEN** the player gives up an order and opens the board again
+- **THEN** the order has no card
+
+### Requirement: A missed order stays on the board
+
+For one season after an accepted order misses its deadline, a newly opened board SHALL show it first, as a faded card that names the favour lost and offers none to win. The history of closed orders SHALL drop the longest closed first.
+
+#### Scenario: A missed order is still on the board
+
+- **WHEN** an accepted order misses its deadline and the player opens the board within a season
+- **THEN** its faded card reads "Missed. Favour −2."
+
+### Requirement: Banners wait behind sheets
+
+While any sheet covers the game, a banner SHALL wait and show after it closes, unless it has lapsed. An urgent banner waits too, except in the market's sheet, which shows it itself.
+
+#### Scenario: An order missed behind a sheet
+
+- **WHEN** the Ships sheet is open, an accepted order fails, and the player closes the sheet 10 seconds later
+- **THEN** "Order missed" shows then
 
 ### Requirement: Order notifications
 

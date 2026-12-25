@@ -29,10 +29,16 @@ struct RouteAuthoringOverlay: View {
                     }
                 }
             }
+            // Undo gives up its word before the row breaks in two.
             ViewThatFits(in: .horizontal) {
-                actions { undoLabel }
-                actions { undoLabel.labelStyle(.iconOnly) }
+                HStack {
+                    undoButton(undoLabel)
+                    Spacer(minLength: 0)
+                    endButtons
+                }
+                SplitButtonRow { undoButton(undoLabel.labelStyle(.iconOnly)) } trailing: { endButtons }
             }
+            .buttonStyle(.bordered)
         }
         .padding(12)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -41,6 +47,7 @@ struct RouteAuthoringOverlay: View {
                 authoring.setManifest(actions, forPort: target.id)
             }
             .tvSheetWidth()
+            .coversTheGame(of: session)
         }
     }
 
@@ -82,16 +89,16 @@ struct RouteAuthoringOverlay: View {
         Label(GameText.string("common.undo"), systemImage: "arrow.uturn.backward")
     }
 
-    private func actions(@ViewBuilder undo: () -> some View) -> some View {
-        HStack {
-            Button(action: authoring.removeLastWaypoint) { undo().tallLabel() }
-                .disabled(authoring.inProgressWaypoints.isEmpty)
-            Spacer(minLength: 0)
-            Button(role: .cancel, action: session.cancelRouteAuthoring) { Text(l10n: "common.cancel").tallLabel() }
-            Button(action: session.commitRouteAuthoring) { Text(l10n: "routes.commit").tallLabel() }
-                .buttonStyle(.borderedProminent)
-        }
-        .buttonStyle(.bordered)
+    private func undoButton(_ label: some View) -> some View {
+        Button(action: authoring.removeLastWaypoint) { label.tallLabel() }
+            .disabled(authoring.inProgressWaypoints.isEmpty)
+    }
+
+    @ViewBuilder
+    private var endButtons: some View {
+        Button(role: .cancel, action: session.cancelRouteAuthoring) { Text(l10n: "common.cancel").tallLabel() }
+        Button(action: session.commitRouteAuthoring) { Text(l10n: "routes.commit").tallLabel() }
+            .buttonStyle(.borderedProminent)
     }
 
     @ViewBuilder

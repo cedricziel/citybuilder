@@ -33,7 +33,6 @@ export * from "./components/StocksTray/StocksTray";
 export * from "./components/BuildRail/BuildRail";
 export * from "./components/ToolStrip/ToolStrip";
 export * from "./components/Minimap/Minimap";
-export * from "./components/MarketPanel/MarketPanel";
 export * from "./components/MarketSheet/MarketSheet";
 export * from "./components/RivalMarketPanel/RivalMarketPanel";
 export * from "./components/OrdersBoard/OrdersBoard";

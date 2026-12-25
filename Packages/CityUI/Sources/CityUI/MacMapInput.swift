@@ -53,6 +53,23 @@ public enum MacMapInput {
     }
 }
 
+/// A bare key that stands for a button of the HUD.
+enum MacHUDKey: Equatable {
+    case rail(ThumbBarItem)
+    case minimap
+}
+
+extension MacMapInput {
+    /// The build rail's keys and the minimap's. The monitor takes them, since a button's own
+    /// shortcut gets nothing while the map's view has the focus.
+    @MainActor
+    static func hudKey(_ characters: String) -> MacHUDKey? {
+        let key = characters.lowercased()
+        if key == String(MinimapLayout.hotkey) { return .minimap }
+        return GameSession.buildKeys.first { String($0.key) == key }.map { .rail($0.item) }
+    }
+}
+
 public extension MacMapInput {
     /// ⌘= zooms in, as ⌘+ does from the Game menu: on many layouts `+`
     /// needs Shift.

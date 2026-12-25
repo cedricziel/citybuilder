@@ -55,7 +55,7 @@ private struct KeptNoticeTimer: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
 
     func body(content: Content) -> some View {
-        let isReadable = session.isShowingKeptNotice && !session.isPaused && !session.isUnderSheet && scenePhase == .active
+        let isReadable = session.isShowingKeptNotice && !session.isPaused && !session.isCovered && scenePhase == .active
         content.task(id: isReadable) {
             guard isReadable else { return }
             do { try await Task.sleep(for: .seconds(GameSession.keptNoticeSeconds)) } catch { return }

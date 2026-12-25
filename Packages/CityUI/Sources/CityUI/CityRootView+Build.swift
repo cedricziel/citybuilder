@@ -82,7 +82,7 @@ extension CityRootView {
         shows: (guide: Bool, banner: Bool)
     ) -> some View {
         let trayInset = trayInset(layout: layout, screenWidth: worldViewSize.width)
-        return HStack(alignment: .top, spacing: 8) {
+        return HUDTopRow(isGuideFolded: shows.guide && layout.showsGuideCapsule(session.hud)) {
             leftColumn(
                 layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: session.guideCard != nil,
                 showsBanner: shows.banner
@@ -94,6 +94,7 @@ extension CityRootView {
             .hudFocusSection(.leftColumn)
             .frame(maxHeight: .infinity, alignment: .top)
             .panelAnimation(presenceOf: session.banner)
+        } right: {
             rightColumn(layout: layout, worldViewSize: worldViewSize, boardFrame: boardFrame, showsGuide: shows.guide)
         }
         .padding(.leading, layout.railInset + trayInset)
@@ -229,9 +230,11 @@ extension CityRootView {
                 FirstStepsCardView(
                     guide: card, layout: layout, hud: session.hud, onExpand: session.expandFirstSteps,
                     onStep: { session.showSailingStep($0, animated: !reduceMotion) },
-                    onHide: session.hideGuideCard
+                    onFold: session.hud.foldFirstSteps
                 )
-                .panelTransition(.fade)
+                // Folded, the card shrinks toward its capsule's corner.
+                .panelTransition(layout.showsGuideCapsule(session.hud) ? .fade : .fold)
+                .id(layout.showsGuideCapsule(session.hud))
             }
             if let boardFrame {
                 OrdersBoardColumn(session: session, frame: boardFrame, isTV: layout.idiom == .tv)
@@ -240,6 +243,7 @@ extension CityRootView {
         }
         .tvFocusSection()
         .panelAnimation(value: card == nil)
+        .panelAnimation(value: layout.showsGuideCapsule(session.hud))
         .panelAnimation(value: boardFrame != nil)
     }
 
@@ -395,7 +399,7 @@ extension CityRootView {
                         session: session,
                         viewModel: inspector,
                         tile: tile,
-                        layout: HUDMetrics.layout(for: proxy.size),
+                        layout: session.hudLayout(HUDMetrics.layout(for: proxy.size), showsBoard: false),
                         showsMinimap: showsCornerMinimap,
                         isExpanded: Bindable(session).inspectorExpanded
                     ) {

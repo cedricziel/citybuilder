@@ -136,12 +136,34 @@ func scenarioARivalsCycleIsNotRecorded() {
     #expect(world.statistics.current.goods.isEmpty)
 }
 
-@Test("a completed monument has no recipe to record")
-func aCompletedMonumentHasNoRecipeToRecord() {
-    var world = grassWorld()
+/// A monument on `stages` finished stages with one cycle's materials.
+private func stockedMonument(in world: inout World, stages: UInt8) -> EntityID {
     let monument = world.testPlace(.monument, at: TileCoordinate(x: 2, y: 2), owner: .player)
-    world.buildings[monument]?.projectStages = World.monumentStages
-    record([.productionCycleCompleted(producer: monument, kind: .monument)], in: &world)
+    world.buildings[monument]?.projectStages = stages
+    var stock = Stockpile(capacity: 16)
+    stock.deposit(.bread, amount: 1)
+    stock.deposit(.planks, amount: 2)
+    stock.deposit(.wood, amount: 2)
+    world.stockpiles[monument] = stock
+    return monument
+}
+
+@Test("the materials of a monument's last stage count as used")
+func theMaterialsOfAMonumentsLastStageCountAsUsed() {
+    var world = grassWorld()
+    let monument = stockedMonument(in: &world, stages: World.monumentStages - 1)
+    _ = world.testRun(ticks: 60)
+    #expect(world.buildings[monument]?.isCompletedMonument == true)
+    #expect(world.statistics.current.goods[.bread]?.usedByProduction == 1)
+    #expect(world.statistics.current.goods[.planks]?.usedByProduction == 2)
+    #expect(world.statistics.current.goods[.wood]?.usedByProduction == 2)
+}
+
+@Test("a completed monument uses nothing more")
+func aCompletedMonumentUsesNothingMore() {
+    var world = grassWorld()
+    _ = stockedMonument(in: &world, stages: World.monumentStages)
+    _ = world.testRun(ticks: 60)
     #expect(world.statistics.current.goods.isEmpty)
 }
 

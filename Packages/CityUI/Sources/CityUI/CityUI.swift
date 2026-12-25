@@ -105,6 +105,7 @@ public final class GameSession {
         if world.economy.balance < 0, !world.economy.gameOver {
             showDeficitHint()
         }
+        isFirstStepsHidden = firstStepsFlags.flag(forKey: Self.firstStepsHiddenKey)
         refreshFirstSteps()
         self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] timer in
             // The run loop keeps the timer, so it outlives a game that never closed.
@@ -158,9 +159,19 @@ public final class GameSession {
     var keptNotice: KeptNotice?
     /// Copies whose banner showed for its full time here.
     var readKeptCopies: Set<UUID> = []
-    /// The player hid the first-hour guide, or met every step, this
-    /// session (`first-hour-guidance` D2).
-    var isFirstStepsDismissed = false
+    /// Every first step was met in this session.
+    var isFirstStepsDone = false
+    /// The player hid the guide: the device setting, or a launch flag for this session.
+    var isFirstStepsHidden = false
+    /// A step was open in this session, so meeting the last is news.
+    var hasOpenFirstSteps = false
+    @ObservationIgnored var firstStepsFlags: any FlagStoring = UserDefaults.standard {
+        didSet {
+            isFirstStepsHidden = firstStepsFlags.flag(forKey: Self.firstStepsHiddenKey)
+            refreshFirstSteps()
+        }
+    }
+
     /// Goods the idle-good hint has named this session.
     var hintedIdleGoods: Set<Good> = []
     /// The session came from a new game, so its first screen may offer the pinch hint once.
@@ -198,14 +209,38 @@ public final class GameSession {
 
     /// What the open list shows (`GameSession+ShipsList.swift`).
     var shipsList: ShipsList?
-    /// Some sheet covers the game, so a note would not be read.
-    var isUnderSheet = false
+    /// One of the game screen's sheets covers it, so a note or banner would not be read.
+    var isUnderSheet = false {
+        didSet {
+            if isUnderSheet != oldValue { holdOrShowBanners() }
+        }
+    }
+
+    /// The same for a sheet a panel presents itself: the orders board and a route stop's goods.
+    var isUnderPanelSheet = false {
+        didSet {
+            if isUnderPanelSheet != oldValue { holdOrShowBanners() }
+        }
+    }
+
+    var isCovered: Bool {
+        isUnderSheet || isUnderPanelSheet
+    }
+
     /// The sailing steps' card (`GameSession+SailingSteps.swift`).
     var sailing = SailingState()
     /// The question, the thanks and the idle ship (`GameSession+SailingNotes.swift`).
     var notes = SailingNotes()
     /// The order board is open. Session state, never saved.
-    public var isOrdersPresented = false
+    public var isOrdersPresented = false {
+        didSet {
+            guard isOrdersPresented != oldValue else { return }
+            boardPlaces = isOrdersPresented ? BoardPlaces(world: world) : nil
+        }
+    }
+
+    /// Where the open board's cards stand; nil while it is closed.
+    var boardPlaces: BoardPlaces?
     /// Where the board and the inspector callout cannot share the screen
     /// (a compact width), opening one closes the other. The root view sets
     /// it from the layout. Spec: `platform-shells` / Order board layout.
@@ -350,11 +385,12 @@ public final class GameSession {
         didSet { noteDemolishQuestion(wasUp: oldValue != nil) }
     }
 
-    /// Whether a demolish drag asks before it removes roads: on iPhone,
+    /// Whether demolishing a road asks first, by tap or drag: on iPhone,
     /// where a swipe meant to move the map can cross them.
     public var confirmsRoadDemolish = HUDMetrics.idiom == .phone
     /// The roads the running demolish drag has crossed.
     @ObservationIgnored var markedRoads: [TileCoordinate] = []
+    @ObservationIgnored var roadStroke = RoadStroke()
 
     /// Whether a building other than a road waits for a confirmation
     /// instead of committing on tap. On by default on iOS and Apple TV; macOS

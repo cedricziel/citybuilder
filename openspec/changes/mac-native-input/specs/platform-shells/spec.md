@@ -2,7 +2,7 @@
 
 ### Requirement: Esc steps back on the Mac
 
-On the Mac, Esc SHALL close the topmost open thing, one per press. In a sheet, Esc SHALL close the sheet; in the pause menu it SHALL resume the game. In the game window with no sheet open, Esc SHALL, in this order: close a full-screen panel over the map, such as an overview, cancel a pending placement and disarm its tool, close the open build drawer, disarm the armed tool, leave route mode, close the town market, fold the inspector's details, and clear the selection. With nothing open, Esc SHALL pause the game, which opens the pause menu. Holding Esc SHALL step back once, not once per key repeat. On the title screen, Esc SHALL close the open sheet.
+On the Mac, Esc SHALL close the topmost open thing, one per press. In a sheet, Esc SHALL close the sheet; in the pause menu it SHALL resume the game. In the game window with no sheet open, Esc SHALL, in this order: close a full-screen panel over the map, such as an overview, cancel a pending placement and disarm its tool, close the open build drawer, disarm the armed tool, leave route mode, close the order board, close the town market, fold the inspector's details, and clear the selection. With nothing open, Esc SHALL pause the game, which opens the pause menu. Holding Esc SHALL step back once, not once per key repeat. On the title screen, Esc SHALL close the open sheet.
 
 #### Scenario: Esc closes the overview first
 - **WHEN** the overview is open, the Town drawer is open, and the player presses Esc
@@ -15,6 +15,10 @@ On the Mac, Esc SHALL close the topmost open thing, one per press. In a sheet, E
 #### Scenario: Esc leaves route mode
 - **WHEN** the player is in route mode and presses Esc
 - **THEN** route mode ends
+
+#### Scenario: One Esc closes one thing wherever the focus is
+- **WHEN** the town market is open, the Town drawer is open, the keyboard focus is off the map, and the player presses Esc
+- **THEN** the drawer closes and the market stays open
 
 #### Scenario: Esc folds the market before closing the inspector
 - **WHEN** the town market is open over the town center and the player presses Esc twice
@@ -87,3 +91,20 @@ The Mac menu bar SHALL have a Game menu while a game is open: Pause or Resume on
 #### Scenario: Space toggles pause
 - **WHEN** the game runs and the player chooses Pause, then chooses it again
 - **THEN** the game is paused, then running again
+
+### Requirement: The build keys do not depend on the focus on the Mac
+
+In the game window with no sheet open, the Mac's build keys (1, 2, 3, R and X) and the minimap key SHALL work wherever the keyboard focus is, after a click on the map as before it. A text field SHALL keep the keys typed into it. Holding a key SHALL press it once.
+
+#### Scenario: The build keys work after a click on the map
+- **WHEN** the player has clicked the map, so that the map's view has the focus, and presses R
+- **THEN** the road tool is armed
+
+#### Scenario: Typing does not build
+- **WHEN** a text field has the focus and the player types 1
+- **THEN** no build drawer opens
+
+#### Scenario: No build keys without the rail
+
+- **WHEN** a route is being planned and the player presses R, X or 1
+- **THEN** no tool is armed and no build drawer opens

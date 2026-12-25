@@ -1,5 +1,61 @@
 # Changelog
 
+## [0.2.23](https://github.com/cedricziel/citybuilder/compare/v0.2.22...v0.2.23) (2026-12-25)
+
+
+### Features
+
+* **cityui:** keep a road drag joined and say why it stops ([6692f58](https://github.com/cedricziel/citybuilder/commit/6692f5815009c9fc5317678b93e964ebe34252cb))
+* **design:** match the order card's buttons and reserved bar ([3af198b](https://github.com/cedricziel/citybuilder/commit/3af198b0ea5bdf0b3a712e024c7824e92487967c))
+* keep the orders board still, and show who uses a good ([5bcd4d7](https://github.com/cedricziel/citybuilder/commit/5bcd4d7c6a23b192719fe9e7c6d219d4afaee52f))
+
+
+### Bug Fixes
+
+* **cityui:** ask before a tap removes a road on iPhone ([d465225](https://github.com/cedricziel/citybuilder/commit/d465225626fbc718395c1e15d68bcc9d033b59c9))
+* **cityui:** drop the selection when route planning starts ([07635c5](https://github.com/cedricziel/citybuilder/commit/07635c5292ea4077954029eb8bb1ec1c0b70c43b))
+* **cityui:** group money as the game's language does ([6f96c82](https://github.com/cedricziel/citybuilder/commit/6f96c823d0efd4ae45f2945ec2aaf51dbbf92fdf)), closes [#712](https://github.com/cedricziel/citybuilder/issues/712)
+* **cityui:** keep order buttons whole and cards at their height ([2419330](https://github.com/cedricziel/citybuilder/commit/24193305a082e92efef5cefc9bcd57b8c673906d))
+* **cityui:** let the Mac's key monitor swallow the keys it uses ([029a570](https://github.com/cedricziel/citybuilder/commit/029a57090f656626fb2ba2e44260d74bcc1d63a0)), closes [#711](https://github.com/cedricziel/citybuilder/issues/711)
+* **cityui:** name the two seasons an empty goods page covers ([3a0cd31](https://github.com/cedricziel/citybuilder/commit/3a0cd312ee251de0a25efa61aac2c47bc4399f07))
+* keep dragged roads joined, and the Mac's build keys working ([5eb0654](https://github.com/cedricziel/citybuilder/commit/5eb065410e69ff5c733b6f3fd375a4a708fd0c92))
+
+## [0.2.22](https://github.com/cedricziel/citybuilder/compare/v0.2.21...v0.2.22) (2026-12-25)
+
+
+### Features
+
+* **citycore:** a shipyard builds a ship when one is ordered ([3714a61](https://github.com/cedricziel/citybuilder/commit/3714a61aca38810d86bbdb8bd213329e243f57ed))
+* **citycore:** find the shipyard a port's callout leads to ([04bf9d5](https://github.com/cedricziel/citybuilder/commit/04bf9d5bcbf85e7910556de8e1a6e0ae394ea6e2))
+* **citycore:** say whether a ship is on order, a waiting command included ([4b97621](https://github.com/cedricziel/citybuilder/commit/4b97621aa562fb77edfade1741cf1192e2588103))
+* **cityrender2d:** rest the slipway of a shipyard without an order ([96172a8](https://github.com/cedricziel/citybuilder/commit/96172a89c2199ddf7f72daba1612e17c889ced09))
+* **cityui:** fold First steps with an arrow and hide it from the menu ([9876122](https://github.com/cedricziel/citybuilder/commit/98761225e52460823a34ddd1455c1af73405a4a9))
+* **cityui:** lead a port's callout to the player's shipyard ([d9b0941](https://github.com/cedricziel/citybuilder/commit/d9b0941b60b8648665d5b55e04e661b8d1108fd6))
+* **cityui:** open the market in a sheet on iPhone ([9c21009](https://github.com/cedricziel/citybuilder/commit/9c210098b25fb5401103ed548af8af083f6722bd))
+* **cityui:** open the market panel on Apple TV ([6e72cf5](https://github.com/cedricziel/citybuilder/commit/6e72cf59eddf8cf8c18e89a1e0926ebfd0fd07c6))
+* **cityui:** order a ship on the shipyard's card ([48e4135](https://github.com/cedricziel/citybuilder/commit/48e413542d0126054a5e4fe62ab316a47f46884c))
+* **cityui:** show the town market in a panel on iPad and Mac ([eda819a](https://github.com/cedricziel/citybuilder/commit/eda819ad128cc772e78f7bfd115c88fd09e63196))
+* **design-web:** add the market panel and the grey Market button ([895fc0c](https://github.com/cedricziel/citybuilder/commit/895fc0c5f933924f4999624dadd140d43c153cea))
+* **design-web:** add the shipyard's card and the port's way to it ([f099d8a](https://github.com/cedricziel/citybuilder/commit/f099d8aae53f1f86b7a2486d9c61743de62a8177))
+* **design-web:** add the TV market panel and remove MarketPanel ([f7716e2](https://github.com/cedricziel/citybuilder/commit/f7716e2bdabe12df42ad7f5f369e8b89a2a7e3a4))
+* order ships at the shipyard, and keep First steps ([781dff2](https://github.com/cedricziel/citybuilder/commit/781dff29b4513f74b6b7133a8dccfa3f9ad2e485))
+
+
+### Bug Fixes
+
+* **cityui:** give the folded First steps line a 44 point target on iPad ([04fb99b](https://github.com/cedricziel/citybuilder/commit/04fb99b57779cf4a3c9a93cf99e5e569a90f6387))
+* **cityui:** keep a building card's buttons on screen at the largest text ([8cd452d](https://github.com/cedricziel/citybuilder/commit/8cd452d27c63f0f81fe349cfa3116e1c311ebe76))
+* **cityui:** keep a grey Market button's reason readable ([732af29](https://github.com/cedricziel/citybuilder/commit/732af2994dc8a0b043ecce2db711f873850d6523))
+* **cityui:** keep a recipe's amounts whole beside the ship ([bc04ed4](https://github.com/cedricziel/citybuilder/commit/bc04ed4ab3110dfeed3f3e63a1f4e1304f39c5d2))
+* **cityui:** keep the first-hour hint off a building's card on iPhone ([7c45c4a](https://github.com/cedricziel/citybuilder/commit/7c45c4a7ff9ce2e0433cc4fcc50ddf88c09ac51d))
+* **cityui:** keep the market's Max. on one line and use the height at large text ([70467c4](https://github.com/cedricziel/citybuilder/commit/70467c4f408584984de470189e8eb1d09d5374bd))
+* **cityui:** keep the shipyard button's reason readable when grey ([5e1ac1e](https://github.com/cedricziel/citybuilder/commit/5e1ac1ed6a474d196977b6ec17402d20b1c7d279))
+* **cityui:** read the market's title and money before Done ([84ac2b7](https://github.com/cedricziel/citybuilder/commit/84ac2b7632e9ab4bc9ff562f46d8b8a4bfd75ae5))
+* **cityui:** ship the HUD icons as images ([e1a0ab2](https://github.com/cedricziel/citybuilder/commit/e1a0ab24b5aa34828a5d5bcc7cbc1283b6a5bf41))
+* **cityui:** show the whole first-run hint at large text sizes ([b02a295](https://github.com/cedricziel/citybuilder/commit/b02a2959d8e05b677e8931e7c36516333ae78f02))
+* **cityui:** wrap a recipe that one row can't hold ([ff10148](https://github.com/cedricziel/citybuilder/commit/ff101480030cc443d564f2881c3ad23274fd51e1))
+* **design-web:** stack the hint's button under its sentence at large text ([e4eb841](https://github.com/cedricziel/citybuilder/commit/e4eb841fe878f6e00ed42e09139ebd3b48369318))
+
 ## [0.2.21](https://github.com/cedricziel/citybuilder/compare/v0.2.20...v0.2.21) (2026-12-25)
 
 

@@ -438,3 +438,16 @@ func rejectedTapReachesOverlayOnce() throws {
     #expect(fixture.session.routeOverlay()?.flash == RouteFixture.land)
     #expect(fixture.session.routeOverlay()?.flash == nil)
 }
+
+/// The card would come back over whatever the map shows after the route.
+@MainActor
+@Test("planning a route drops the selection, so no card comes back afterwards")
+func planningARouteDropsTheSelection() throws {
+    let fixture = try RouteFixture()
+    fixture.session.handleTap(at: TileCoordinate(x: 3, y: 4))
+
+    fixture.session.beginRouteAuthoring()
+    fixture.session.cancelRouteAuthoring()
+
+    #expect(fixture.session.selectedTile == nil)
+}
