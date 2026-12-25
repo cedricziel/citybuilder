@@ -87,6 +87,15 @@ public extension World {
         return ticks
     }
 
+    /// The player's shipyard a port's callout leads to: one with a ship on
+    /// order before one without, then the lowest ID. Spec: `platform-shells`
+    /// / A port leads to the shipyard the player has.
+    func calloutShipyard() -> Building? {
+        buildings.values.lazy
+            .filter { $0.kind == .shipyard && $0.owner == .player }
+            .min { (isShipOnOrder(at: $0.id) ? 0 : 1, $0.id.raw) < (isShipOnOrder(at: $1.id) ? 0 : 1, $1.id.raw) }
+    }
+
     /// The home route that sails from `port`. One that is broken or has no
     /// ship does not sail, and `bringHome` replaces it.
     func homeRoute(from port: EntityID) -> Route? {

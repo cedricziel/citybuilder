@@ -117,9 +117,6 @@
     "BuildRail": {
       "cardMode": "column"
     },
-    "MarketPanel": {
-      "cardMode": "column"
-    },
     "MarketSheet": {
       "cardMode": "column"
     },

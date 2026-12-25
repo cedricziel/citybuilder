@@ -65,6 +65,12 @@
   gap: 5px;
 }
 
+.cb-inspector__yield {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .cb-inspector__chip {
   display: inline-flex;
   align-items: center;
@@ -182,9 +188,15 @@
   text-align: left;
 }
 
-.cb-inspector__market small {
+.cb-inspector__market small,
+.cb-inspector__shipyard small {
   display: block;
   font-size: 12px;
   line-height: 16px;
   font-weight: 400;
+}
+
+.cb-inspector__shipyard {
+  display: flex;
+  flex-direction: column;
 }

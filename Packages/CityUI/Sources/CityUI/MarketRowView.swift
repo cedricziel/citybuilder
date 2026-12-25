@@ -5,9 +5,6 @@ import SwiftUI
 /// left and the regular delivery. Spec: `platform-shells` / Opening a good does not trade, A trade
 /// button says what it does, A grey trade button says why.
 struct MarketRowView: View {
-    static let priceWidth: CGFloat = 66
-    static let chevronWidth: CGFloat = 22
-
     static var separator: some View {
         Rectangle().fill(Parchment.edge.opacity(0.28)).frame(height: 1)
     }
@@ -17,7 +14,9 @@ struct MarketRowView: View {
     /// The regular delivery, where it brings this good.
     let delivery: TownMarketSection.Delivery?
     let isSeparated: Bool
+    let focus: FocusState<MarketTarget?>.Binding
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.marketMetrics) private var metrics
 
     private var isOpen: Bool {
         session.marketVisit?.openGood == row.good
@@ -35,7 +34,7 @@ struct MarketRowView: View {
                 strip
                 if let delivery {
                     Self.separator
-                    RegularDeliveryRow(delivery: delivery, isStacked: typeSize.isAccessibilitySize, isBare: true) {
+                    RegularDeliveryRow(delivery: delivery, isStacked: typeSize.isAccessibilitySize) {
                         session.setRegularDelivery(!delivery.isOn)
                     }
                     .marketTarget(.delivery)
@@ -55,10 +54,10 @@ struct MarketRowView: View {
             session.toggleMarketGood(row.good)
         } label: {
             HStack(spacing: 0) {
-                GoodIcon(good: row.good, size: 30)
-                    .padding(.trailing, 10)
+                GoodIcon(good: row.good, size: metrics.icon)
+                    .padding(.trailing, metrics.iconGap)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(row.good.displayName).font(.callout.weight(.semibold))
+                    Text(row.good.displayName).font(metrics.name)
                     Group {
                         Text(stockText)
                         // At the largest sizes the prices have no column of their own.
@@ -67,7 +66,7 @@ struct MarketRowView: View {
                             if row.isSellable { Text(priceText(.sold)) }
                         }
                     }
-                    .font(.footnote)
+                    .font(metrics.detail)
                     .foregroundStyle(Parchment.soft)
                 }
                 .multilineTextAlignment(.leading)
@@ -78,16 +77,17 @@ struct MarketRowView: View {
                     price(.sold)
                 }
                 Image(systemName: isOpen ? "chevron.up" : "chevron.down")
-                    .font(.footnote.weight(.bold))
-                    .frame(width: 16)
-                    .padding(.leading, 6)
+                    .font(metrics.chevron)
+                    .frame(width: metrics.chevronSide)
+                    .padding(.leading, metrics.chevronGap)
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .frame(minHeight: 54)
+            .padding(.horizontal, metrics.rowInset)
+            .padding(.vertical, metrics.rowPadding)
+            .frame(minHeight: metrics.rowHeight)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .marketButtonStyle(radius: 12)
+        .focused(focus, equals: .row(row.good))
         .accessibilityLabel(spokenRow)
         .accessibilityValue(GameText.string(isOpen ? "a11y.expanded" : "a11y.collapsed"))
         .marketTarget(.row(row.good))
@@ -107,12 +107,12 @@ struct MarketRowView: View {
 
     private func price(_ direction: TradeDirection) -> some View {
         Text(trades(direction) ? HUDViewModel.formatMoney(row.price(direction)) : "–")
-            .font(.callout.weight(trades(direction) ? .semibold : .regular))
+            .font(metrics.price.weight(trades(direction) ? .semibold : .regular))
             .monospacedDigit()
             .foregroundStyle(trades(direction) ? Parchment.ink : Parchment.soft)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
-            .frame(width: Self.priceWidth, alignment: .trailing)
+            .frame(width: metrics.priceWidth, alignment: .trailing)
     }
 
     /// "Beer, You have none, Buy $32, Sell $8"; a side the market never trades says so.
@@ -133,12 +133,12 @@ struct MarketRowView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             Text(row.leftText)
-                .font(.footnote)
+                .font(metrics.left)
                 .foregroundStyle(Parchment.soft)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, metrics.rowInset)
         .padding(.top, 2)
         .padding(.bottom, 10)
     }
@@ -152,17 +152,22 @@ struct MarketRowView: View {
                     session.chooseMarketAmount(amount, for: row.good)
                 } label: {
                     Text(amount == .max ? GameText.string("market.amount.max") : String(amount.most))
-                        .font(.callout.weight(.semibold))
+                        .font(metrics.amount)
+                        // At the largest text "Max." takes its width from the others rather than break.
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 4)
                         .foregroundStyle(isChosen ? Parchment.raised : Parchment.ink)
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .frame(maxWidth: .infinity, minHeight: metrics.amountHeight, maxHeight: .infinity)
                         .background(isChosen ? Parchment.ink : .clear, in: shape)
                         .contentShape(shape)
                 }
-                .buttonStyle(.plain)
+                .marketButtonStyle(radius: 8)
                 .accessibilityAddTraits(isChosen ? .isSelected : [])
                 .marketTarget(.amount(amount))
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(2)
         .background(Parchment.edge.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .accessibilityElement(children: .contain)
@@ -178,12 +183,12 @@ struct MarketRowView: View {
         } label: {
             VStack(spacing: 0) {
                 if let block {
-                    Text(block.text).font(.subheadline.weight(.semibold))
+                    Text(block.text).font(metrics.trade)
                 } else {
                     Text(GameText.string(direction == .bought ? "market.buyQuantity" : "market.sellQuantity", amount))
-                        .font(.subheadline.weight(.semibold))
+                        .font(metrics.trade)
                     Text(direction == .bought ? money : "+" + money)
-                        .font(.footnote)
+                        .font(metrics.tradeDetail)
                         .monospacedDigit()
                 }
             }
@@ -191,6 +196,7 @@ struct MarketRowView: View {
         }
         .buttonStyle(MarketTradeStyle(direction: direction))
         .disabled(block != nil)
+        .focused(focus, equals: direction == .bought ? .buy : .sell)
         .marketTarget(direction == .bought ? .buy : .sell)
     }
 }
@@ -226,17 +232,31 @@ private struct MarketTradeBody: View {
     let configuration: ButtonStyle.Configuration
     let isBuy: Bool
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.marketMetrics) private var metrics
+
+    private var ink: Color {
+        guard isEnabled else { return Parchment.soft }
+        return isBuy && !isFocused ? .white : Parchment.ink
+    }
+
+    private var paper: Color {
+        guard isEnabled else { return Parchment.sunk }
+        if isFocused { return .white }
+        return isBuy ? PortButtonStyle.green : Parchment.paper
+    }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: metrics.tradeRadius, style: .continuous)
         configuration.label
             .padding(.horizontal, 6)
             .padding(.vertical, 5)
-            .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
-            .foregroundStyle(isEnabled ? (isBuy ? .white : Parchment.ink) : Parchment.soft)
-            .background(isEnabled ? (isBuy ? PortButtonStyle.green : Parchment.paper) : Parchment.sunk, in: shape)
+            .frame(maxWidth: .infinity, minHeight: metrics.tradeHeight, maxHeight: .infinity)
+            .foregroundStyle(ink)
+            .background(paper, in: shape)
             .overlay(shape.strokeBorder(Parchment.edge.opacity(isEnabled && !isBuy ? 0.7 : 0)))
             .contentShape(shape)
+            .modifier(MarketFocusLook(radius: metrics.tradeRadius))
             .opacity(configuration.isPressed ? 0.65 : 1)
     }
 }

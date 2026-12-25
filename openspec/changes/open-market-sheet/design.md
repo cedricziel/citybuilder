@@ -82,7 +82,7 @@ A game that pauses in place (`phone-thumb-bar` section 5) keeps the market usabl
 
 ### D9: Panel on iPad, Mac and Apple TV
 The panel takes the card's place at `portWidth` (350 points) on iPad and Mac, and stands at the right edge on Apple TV, 820 points wide. It is not a sheet, so the map and the bars stay usable. Its top edge stays where it was at opening; when the free area shrinks, only its height does. Done, Esc and the remote's Back return to the card.
-It opens at the card's top, or higher where that would leave it less than 360 points: a card low on the screen would otherwise hold a panel with no room for an open good. A panel to the left of its building keeps the card's right edge, so it grows away from the building.
+It opens at the card's top, or higher where that would leave it less than 360 points: a card low on the screen would otherwise hold a panel with no room for an open good. A panel to the left of its building keeps the card's right edge, so it grows away from the building. At accessibility text sizes it opens at the free area's top and takes the whole height, so that more than one good fits.
 On Apple TV the map is dimmed behind the panel, as on the `tv-market` board.
 The panel is not offered in an iPad window under 500 points: that window has the iPhone layout, and so the sheet.
 

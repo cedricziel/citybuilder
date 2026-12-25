@@ -69,8 +69,10 @@ extension World {
     }
 
     private mutating func recordCycle(of producer: EntityID) {
+        // A launch has just ended the yard's order, so it has no active recipe.
         guard let building = buildings[producer], building.owner == .player,
-              let recipe = Self.activeRecipe(of: building)
+              let recipe = building.kind == .shipyard
+              ? ProductionCatalog.recipe(for: .shipyard) : Self.activeRecipe(of: building)
         else { return }
         for (good, amount) in recipe.outputs {
             add(amount, to: \.made, of: good)

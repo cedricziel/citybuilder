@@ -336,7 +336,7 @@ The market SHALL close with Done, and before anything that stops the game shows:
 - **THEN** the market closes and the card with its Resume button is visible
 
 ### Requirement: The market panel on iPad and Mac
-On iPad and Mac the market SHALL replace the town center's card with a panel 350 points wide that stays inside the area the bars leave free and scrolls when it is taller. Done and Esc SHALL return to the card. A tap on the map SHALL close the market and then select as any map tap does. Arming a build tool or starting a route SHALL close it, as both hide the card. The panel's top edge MUST NOT move while it is open. An iPad window too narrow for the panel uses the iPhone layout, and so its sheet.
+On iPad and Mac the market SHALL replace the town center's card with a panel 350 points wide that stays inside the area the bars leave free and scrolls when it is taller. Done and Esc SHALL return to the card. A tap on the map SHALL close the market and then select as any map tap does. Arming a build tool or starting a route SHALL close it, as both hide the card. At accessibility text sizes the panel SHALL open at the top of the free area. The panel's top edge MUST NOT move while it is open. An iPad window too narrow for the panel uses the iPhone layout, and so its sheet.
 
 #### Scenario: Esc steps back once
 - **WHEN** the market is open on the Mac and the player presses Esc twice
@@ -351,7 +351,7 @@ On iPad and Mac the market SHALL replace the town center's card with a panel 350
 - **THEN** the market opens as the iPhone's sheet and no text is cut off
 
 ### Requirement: The market on Apple TV
-On Apple TV the market SHALL open as a panel at the right edge. The focus SHALL start on the wanted good's Buy button, or on the first row when nothing is open or Buy is disabled. The remote SHALL reach Done, every row, every amount, every enabled button, the delivery and Other goods, and the list SHALL scroll with it. Back SHALL return to the card with the focus on Market.
+On Apple TV the market SHALL open as a panel 820 points wide at the right edge of the free area, over a dimmed map. The focus SHALL start on the wanted good's Buy button, or on the first row when nothing is open or Buy is disabled. The remote SHALL reach Done, every row, every amount, every enabled button, the delivery and Other goods, and the list SHALL scroll with it. Back SHALL return to the card with the focus on Market. Play/Pause SHALL close the market and return to the map.
 
 #### Scenario: Focus starts on Buy
 - **WHEN** the citizens want beer and the player presses Market
@@ -364,3 +364,7 @@ On Apple TV the market SHALL open as a panel at the right edge. The focus SHALL 
 #### Scenario: Back returns to the card
 - **WHEN** the player presses Back in the market
 - **THEN** the card shows with the focus on Market and the game is not paused
+
+#### Scenario: Play/Pause goes back to the map
+- **WHEN** the market is open and the player presses Play/Pause
+- **THEN** the market is closed and the remote moves over the map, which is no longer dimmed

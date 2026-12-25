@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The market on iPad and Mac: a panel in the town center's card's place, its top edge held where it
-/// opened. Spec: `platform-shells` / The market panel on iPad and Mac (open-market-sheet, design D9).
+/// The market on iPad, Mac and Apple TV: a panel in the town center's card's place, its top edge
+/// held where it opened. Spec: `platform-shells` / The market panel on iPad and Mac, The market on
+/// Apple TV (open-market-sheet, design D9).
 struct MarketPanelView: View {
     let session: GameSession
     /// Where it would open now; it keeps to where it did until the window changes.

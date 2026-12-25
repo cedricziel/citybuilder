@@ -10,6 +10,8 @@ public struct BuildingLook: Hashable, Sendable {
     public var idle: Bool
     /// Construction frame an operational, unfinished monument shows.
     public var projectFrame: Int?
+    /// A shipyard without an order: the empty slipway, standing still.
+    public var atRest = false
     /// Grey tint of a smoky house.
     public var smoky: Bool
     /// The rival owning the building, nil for the player's.
@@ -58,6 +60,7 @@ public enum SignatureLooks {
         let rival = building.owner.rivalID.flatMap(snapshot.rival).map(RivalLook.init)
         guard building.state == .operational else { return BuildingLook(rival: rival) }
         var look = BuildingLook(rival: rival)
+        look.atRest = building.kind == .shipyard && building.awaitsShipOrder
         if building.kind == .monument, !building.isCompletedMonument {
             look.projectFrame = projectFrame(stages: building.projectStages)
         }

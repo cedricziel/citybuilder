@@ -1,5 +1,6 @@
 import { Glass } from "../Glass/Glass";
 import { Icon } from "../Icon/Icon";
+import { FoldButton } from "../FirstStepsCard/FirstStepsCard";
 import "../FirstStepsCard/FirstStepsCard.css";
 import "./SailingSteps.css";
 
@@ -19,8 +20,8 @@ export interface SailingStepsProps {
   collapsed?: boolean;
   /** An open step was tapped: the camera goes to its island. */
   onStep?: (index: number) => void;
-  /** The card's close button. */
-  onHide?: () => void;
+  /** The card's arrow: fold it into the capsule. */
+  onFold?: () => void;
   /** The capsule was tapped: show the card. */
   onExpand?: () => void;
 }
@@ -38,7 +39,7 @@ export const defaultSailingSteps: SailingStep[] = [
  * after "Show me": the same glass card without its ledger. An open step is a
  * button.
  */
-export function SailingSteps({ steps = defaultSailingSteps, collapsed = false, onStep, onHide, onExpand }: SailingStepsProps) {
+export function SailingSteps({ steps = defaultSailingSteps, collapsed = false, onStep, onFold, onExpand }: SailingStepsProps) {
   const metCount = steps.filter((step) => step.met).length;
   if (collapsed) {
     return (
@@ -59,11 +60,7 @@ export function SailingSteps({ steps = defaultSailingSteps, collapsed = false, o
           {metCount}/{steps.length}
         </span>
         <span style={{ flex: 1 }} />
-        <button type="button" className="cb-first-steps__hide" aria-label="Hide the sailing steps" onClick={onHide}>
-          <Glass shape="circle" padding={8} style={{ display: "flex" }}>
-            <Icon name="xmark" size={13} />
-          </Glass>
-        </button>
+        <FoldButton onFold={onFold} />
       </div>
       {steps.map((step, index) => {
         const row = (
