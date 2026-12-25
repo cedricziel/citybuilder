@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Switching the regular delivery
-In an island game the market section of the home town center SHALL show, at the row of the luxury of the player's culture, a control that switches the regular delivery on and off, with the amount it brings each season and what that costs. While it is on and the last delivery was short, the section SHALL say why in one line: the stores had enough, the stores had no room, the treasury stays above its floor, or the market had no more this season. The control SHALL take focus on Apple TV and SHALL be disabled after the game is over. In every other game, and at every other town center, there SHALL be no such control.
+In an island game the market section of the home town center SHALL show, at the row of the luxury of the player's culture, a control that switches the regular delivery on and off, with the amount it brings each season and what that costs. While it is on and the last delivery was short, the section SHALL say why in one line: the stores had enough, the treasury stays above its floor, or the market had no more this season. The control SHALL take focus on Apple TV and SHALL be disabled after the game is over. In every other game, and at every other town center, there SHALL be no such control.
 
 #### Scenario: The control names amount and price
 - **WHEN** the player of an island game in the Renaissance selects their home town center

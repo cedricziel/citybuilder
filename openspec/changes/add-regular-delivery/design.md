@@ -55,11 +55,11 @@ The delivery buys the least of these, and says in the market section which one w
 | Reason | Rule | Text |
 |---|---|---|
 | The stores hold enough | It fills up to its amount, counted over the home island's stores | "The stores had enough." |
-| No room | As for a purchase by hand | "The stores had no room." |
 | The treasury | It never goes below $500 after the purchase | "The treasury stays above $500." |
 | The season's limit | What the player bought by hand counts | "The market had no more this season." |
 
-- **A short delivery buys what it can.** With money, room or import for only part of it, that part comes: two beer are better than none, and the line says why it was not more.
+- **A short delivery buys what it can.** With money or import for only part of it, that part comes: two beer are better than none, and the line says why it was not more.
+- **Room is never the reason.** Each good has its own room in a store, and the town center alone holds 40 of it. Whoever holds less than 7 has room for the rest.
 - **The gold floor is fixed.** $500 is a little more than two deliveries of 7 ($224 each). A floor that the player sets is one more control for a case that is rare: the scripted buyer has more than $6,000 from minute 16 on.
 - **The market has none** when the player bought the limit by hand before switching it on, or when the good is not sold. In other games there is no import, so there is no switch.
 - **No banner and no sound.** A short delivery is nothing to act on at once. The house that loses its merchants already says what it lacks.
