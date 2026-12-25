@@ -329,3 +329,13 @@ private func lines(_ text: String, font: NSFont) -> Int {
     }
 }
 #endif
+
+@MainActor
+@Test("a large banner without a button is padded evenly")
+func largeBannerPadding() {
+    let during = SessionBannerView(banner: nil, isLarge: true)
+    #expect(during.padding.bottom == during.padding.top)
+    // The focused button grows, so there is more room under it.
+    let title = SessionBannerView(banner: nil, onResume: {}, isLarge: true)
+    #expect(title.padding.bottom > title.padding.top)
+}

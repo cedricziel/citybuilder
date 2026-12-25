@@ -26,6 +26,13 @@ struct SessionBannerView: View {
         #endif
     }
 
+    /// More below than above under a large banner's button: focused, it
+    /// grows, and then looks as far from the edge as the title does.
+    var padding: (top: CGFloat, bottom: CGFloat) {
+        guard isLarge else { return (8, 8) }
+        return (24, onResume == nil ? 24 : 40)
+    }
+
     var body: some View {
         if let banner {
             VStack(spacing: isLarge ? 8 : 2) {
@@ -47,10 +54,8 @@ struct SessionBannerView: View {
                 }
             }
             .padding(.horizontal, isLarge ? 40 : 14)
-            .padding(.top, isLarge ? 24 : 8)
-            // More below than above, so that the focused button, which grows,
-            // looks as far from the edge as the title does.
-            .padding(.bottom, isLarge ? 40 : 8)
+            .padding(.top, padding.top)
+            .padding(.bottom, padding.bottom)
             .parchmentPanel(shadowsText: !isLarge)
             .hudChromeTypeSize()
             .measuringHUDPanel()
