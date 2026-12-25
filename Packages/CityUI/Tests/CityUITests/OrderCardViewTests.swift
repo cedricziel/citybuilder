@@ -72,6 +72,28 @@ struct OrderCardViewTests {
         NSHostingView(rootView: view.frame(width: width).fixedSize(horizontal: false, vertical: true)).fittingSize
     }
 
+    /// The German labels of the route panel's buttons. They need about 300 points on one line.
+    private func routeButtons(width: CGFloat) -> CGFloat {
+        size(
+            of: SplitButtonRow {
+                Button("Rückgängig", systemImage: "arrow.uturn.backward") {}
+            } trailing: {
+                Button("Abbrechen") {}
+                Button("Übernehmen") {}.buttonStyle(.borderedProminent)
+            }
+            .buttonStyle(.bordered),
+            width: width
+        ).height
+    }
+
+    @Test("the route panel's undo takes a line of its own before any label breaks")
+    func theRouteButtonsStackInsteadOfBreaking() {
+        let oneLine = routeButtons(width: 600)
+        #expect(routeButtons(width: 240) > oneLine * 1.8)
+        #expect(routeButtons(width: 240) < oneLine * 2.6, "two lines: the other two stay side by side")
+        #expect(routeButtons(width: 120) > routeButtons(width: 240), "all three stacked")
+    }
+
     /// Short parts, so that only the layout decides the height.
     private func summary(width: CGFloat, reward: String = "$540") -> CGFloat {
         size(

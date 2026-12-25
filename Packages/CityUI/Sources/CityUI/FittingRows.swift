@@ -13,3 +13,24 @@ struct FittingButtonRow<Buttons: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
+
+/// A button apart from the others: at the two ends of a row, or on a line of its own where the
+/// row is too narrow.
+struct SplitButtonRow<Leading: View, Trailing: View>: View {
+    @ViewBuilder let leading: Leading
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                leading
+                Spacer()
+                trailing
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                leading
+                FittingButtonRow { trailing }
+            }
+        }
+    }
+}
