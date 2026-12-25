@@ -23,10 +23,16 @@ final class RoadSearches: @unchecked Sendable {
     /// with 1,200 roads keeps about 900 paths, under 1 MB.
     static let pathLimit = 2048
 
+    private struct Plot: Hashable {
+        let anchor: TileCoordinate
+        let footprint: Footprint
+    }
+
     private let lock = NSLock()
     private var paths: [Trip: [TileCoordinate]?] = [:]
     private var reaches: [Reach: [TileCoordinate: Int]] = [:]
     private var labels: [TileCoordinate: Int]?
+    private var besides: [Plot: AccessRoads] = [:]
     private var searched = 0
 
     /// Searches that ran because nothing was kept yet, for tests.
@@ -60,6 +66,16 @@ final class RoadSearches: @unchecked Sendable {
             reaches[key] = found
             searched += 1
         }
+        return found
+    }
+
+    /// The roads beside a footprint, scanned once. Carriers ask for every
+    /// candidate store every tick, and a scan reads the whole perimeter.
+    func access(anchor: TileCoordinate, footprint: Footprint, scan: () -> AccessRoads) -> AccessRoads {
+        let plot = Plot(anchor: anchor, footprint: footprint)
+        if let kept = lock.withLock({ besides[plot] }) { return kept }
+        let found = scan()
+        lock.withLock { besides[plot] = found }
         return found
     }
 

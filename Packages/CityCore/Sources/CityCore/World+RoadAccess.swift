@@ -5,7 +5,7 @@ import Foundation
 
 /// The road tiles that stand for a building: the first in scan order of
 /// each road network beside its footprint. Most buildings touch one, so the
-/// first is kept apart and finding it allocates nothing.
+/// first is kept apart and holding it allocates nothing.
 struct AccessRoads: Sequence {
     private(set) var first: TileCoordinate?
     private var others: [TileCoordinate] = []
@@ -56,12 +56,14 @@ extension World {
     }
 
     func accessRoads(anchor: TileCoordinate, footprint: Footprint) -> AccessRoads {
-        var roads = AccessRoads()
-        visitAdjacentRoads(anchor: anchor, footprint: footprint) {
-            roads.add($0, labels: roadGraph.componentLabels)
-            return true
+        roadGraph.searches.access(anchor: anchor, footprint: footprint) {
+            var roads = AccessRoads()
+            visitAdjacentRoads(anchor: anchor, footprint: footprint) {
+                roads.add($0, labels: roadGraph.componentLabels)
+                return true
+            }
+            return roads
         }
-        return roads
     }
 
     func accessRoads(of building: Building) -> AccessRoads {
@@ -90,10 +92,10 @@ extension World {
 
     /// Visits the road tiles beside the footprint, row-major around each of
     /// its tiles, while `visit` returns true. A tile beside two footprint
-    /// tiles may be visited twice. It runs per house, need and producer
-    /// every tick, so it allocates nothing.
+    /// tiles may be visited twice. It runs per house every tick, so it
+    /// allocates nothing.
     private func visitAdjacentRoads(anchor: TileCoordinate, footprint: Footprint, _ visit: (TileCoordinate) -> Bool) {
-        // The footprint is a rectangle, tested by its bounds.
+        /// The footprint is a rectangle, tested by its bounds.
         func inside(_ tile: TileCoordinate) -> Bool {
             tile.x >= anchor.x && tile.x < anchor.x + footprint.width
                 && tile.y >= anchor.y && tile.y < anchor.y + footprint.height

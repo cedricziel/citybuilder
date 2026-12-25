@@ -5,31 +5,38 @@ import Testing
 // A building uses any road beside it; warehouses-and-logistics / Every
 // road beside a producer counts as its road).
 
+/// A world with a sawmill and the store its planks should reach.
+private struct SawmillTown {
+    var world: World
+    let sawmill: EntityID
+    let store: EntityID
+}
+
 /// The small test map: a sawmill with 10 wood, a warehouse on the road
 /// along y = 5, and with `stub` one dead road tile north of the sawmill.
-private func stubbedSawmill(stub: Bool) -> (world: World, sawmill: EntityID, warehouse: EntityID) {
+private func stubbedSawmill(stub: Bool) -> SawmillTown {
     var world = joinedWorld(height: 12)
     let sawmill = SignatureFixture.inject(.sawmill, at: TileCoordinate(x: 3, y: 3), in: &world)
     world.stockpiles[sawmill]?.deposit(.wood, amount: 10)
     if stub { layRoads([TileCoordinate(x: 3, y: 2)], in: &world) }
     layRoads(row(5, 3 ... 16), in: &world)
     let warehouse = SignatureFixture.inject(.warehouse, at: TileCoordinate(x: 14, y: 6), in: &world)
-    return (world, sawmill, warehouse)
+    return SawmillTown(world: world, sawmill: sawmill, store: warehouse)
 }
 
 @Test("scenario: a dead stub does not cut a producer off", arguments: [false, true])
 func scenarioADeadStubDoesNotCutAProducerOff(stub: Bool) {
-    var (world, sawmill, warehouse) = stubbedSawmill(stub: stub)
-    #expect(world.buildingIssues()[sawmill] == nil)
-    world.run(3000)
-    #expect(world.held(.planks, in: warehouse) == 10)
-    #expect(world.held(.planks, in: sawmill) == 0)
+    var town = stubbedSawmill(stub: stub)
+    #expect(town.world.buildingIssues()[town.sawmill] == nil)
+    town.world.run(3000)
+    #expect(town.world.held(.planks, in: town.store) == 10)
+    #expect(town.world.held(.planks, in: town.sawmill) == 0)
 }
 
 /// The sawmill of the playtest's saves, shifted by (-100, -155): the dead
 /// road north of it and, as at tick 25200, the road from its east side with
 /// a hole at (112, 167) and (113, 167). `closed` fills the hole.
-private func playtestSawmill(closed: Bool) -> (world: World, sawmill: EntityID, center: EntityID) {
+private func playtestSawmill(closed: Bool) -> SawmillTown {
     var world = joinedWorld()
     let sawmill = SignatureFixture.inject(.sawmill, at: TileCoordinate(x: 6, y: 8), in: &world)
     world.stockpiles[sawmill]?.deposit(.wood, amount: 10)
@@ -41,16 +48,16 @@ private func playtestSawmill(closed: Bool) -> (world: World, sawmill: EntityID, 
     layRoads(toCenter, in: &world)
     if closed { layRoads(row(12, 12 ... 13), in: &world) }
     let center = SignatureFixture.inject(.townCenter, at: TileCoordinate(x: 18, y: 19), in: &world)
-    return (world, sawmill, center)
+    return SawmillTown(world: world, sawmill: sawmill, store: center)
 }
 
 @Test("scenario: the playtest's sawmill delivers over its joined road", arguments: [false, true])
 func scenarioThePlaytestsSawmillDeliversOverItsJoinedRoad(closed: Bool) {
-    var (world, sawmill, center) = playtestSawmill(closed: closed)
-    #expect(world.buildingIssues()[sawmill] == (closed ? nil : .noRouteToStorage))
-    world.run(3000)
-    #expect(world.held(.planks, in: center) == (closed ? 10 : 0))
-    #expect(world.held(.planks, in: sawmill) == (closed ? 0 : 10))
+    var town = playtestSawmill(closed: closed)
+    #expect(town.world.buildingIssues()[town.sawmill] == (closed ? nil : .noRouteToStorage))
+    town.world.run(3000)
+    #expect(town.world.held(.planks, in: town.store) == (closed ? 10 : 0))
+    #expect(town.world.held(.planks, in: town.sawmill) == (closed ? 0 : 10))
 }
 
 /// A farm between two separate roads: north along y = 2, south along y = 5.
@@ -157,4 +164,23 @@ func firstAdjacentRoadsAgree(kind: BuildingKind) {
         #expect(first == around[start])
         #expect(world.adjacentRoads(anchor: anchor, footprint: footprint).first == first)
     }
+}
+
+@Test("the roads beside a building follow every road change")
+func roadsBesideFollowRoadChanges() {
+    var world = joinedWorld()
+    let anchor = TileCoordinate(x: 3, y: 3)
+    let footprint = Footprint(width: 2, height: 2)
+    func beside() -> [TileCoordinate] {
+        Array(world.accessRoads(anchor: anchor, footprint: footprint))
+    }
+    let north = TileCoordinate(x: 3, y: 2)
+    let south = TileCoordinate(x: 3, y: 5)
+    #expect(beside().isEmpty)
+    world.roadGraph.addRoad(at: south)
+    #expect(beside() == [south])
+    world.roadGraph.addRoad(at: north)
+    #expect(beside() == [north, south])
+    world.roadGraph.removeRoad(at: north)
+    #expect(beside() == [south])
 }
