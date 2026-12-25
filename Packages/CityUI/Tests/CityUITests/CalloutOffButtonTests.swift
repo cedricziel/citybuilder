@@ -113,26 +113,6 @@ func commissionArtFades() throws {
     #expect(changes(on, off).count > 50)
 }
 
-/// The town center's market rows in the callout's colour; food can be sold only with `stock`.
-@MainActor
-private func market(stock: Int) throws -> NSBitmapImageRep {
-    var (world, hub) = marketStrip()
-    if stock > 0 { world.stockpiles[hub]?.deposit(.food, amount: stock) }
-    let session = GameSession(world: world)
-    session.selectedTile = TileCoordinate(x: 0, y: 0)
-    let section = try #require(session.townMarket)
-    return try draw(TownMarketView(market: section) { _, _, _ in }
-        .foregroundStyle(.primary.opacity(0.75))
-        .frame(width: 200)
-        .parchmentPanel())
-}
-
-@MainActor
-@Test("scenario: sell fades when the town holds none")
-func sellFades() throws {
-    try expectFaded(market(stock: 10), market(stock: 0), "Sell")
-}
-
 /// The Market button says why it is off, so that has to be read: 4.5:1 against its own tile.
 @MainActor
 @Test("A grey Market button's reason is readable")

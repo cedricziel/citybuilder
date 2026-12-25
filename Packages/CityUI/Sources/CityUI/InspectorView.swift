@@ -177,9 +177,9 @@ public struct InspectorViewModel: Sendable {
         buildProgress.map { GameText.string("a11y.beingBuilt", Int(($0 * 100).rounded())) }
     }
 
-    /// Details holds a house's lines, a port's market and route, and, on Apple TV, the town market.
-    func showsDetails(with townMarket: TownMarketSection?) -> Bool {
-        !detailLines.isEmpty || routeStartPort != nil || townMarket != nil
+    /// Details holds a house's lines and a port's market and route.
+    var hasDetails: Bool {
+        !detailLines.isEmpty || routeStartPort != nil
     }
 }
 
@@ -189,37 +189,24 @@ public struct InspectorView: View {
     let onCommission: () -> Void
     let onPickExport: (Good?) -> Void
     let onStartRoute: (EntityID) -> Void
-    let onMarketTrade: (TradeDirection, Good, Int) -> Void
-    let stacksDelivery: Bool
-    let onDelivery: (Bool) -> Void
     /// Controls always show; the detail lines, markets and route only with Details.
     let showsDetails: Bool
     let isFramed: Bool
-    /// A player town center's market, shown with the details.
-    let townMarket: TownMarketSection?
 
     public init(
         viewModel: InspectorViewModel,
         showsDetails: Bool = true,
         isFramed: Bool = true,
-        townMarket: TownMarketSection? = nil,
         onCommission: @escaping () -> Void = {},
         onPickExport: @escaping (Good?) -> Void = { _ in },
-        onStartRoute: @escaping (EntityID) -> Void = { _ in },
-        onMarketTrade: @escaping (TradeDirection, Good, Int) -> Void = { _, _, _ in },
-        stacksDelivery: Bool = false,
-        onDelivery: @escaping (Bool) -> Void = { _ in }
+        onStartRoute: @escaping (EntityID) -> Void = { _ in }
     ) {
         self.viewModel = viewModel
         self.showsDetails = showsDetails
         self.isFramed = isFramed
-        self.townMarket = townMarket
         self.onCommission = onCommission
         self.onPickExport = onPickExport
         self.onStartRoute = onStartRoute
-        self.onMarketTrade = onMarketTrade
-        self.stacksDelivery = stacksDelivery
-        self.onDelivery = onDelivery
     }
 
     public var body: some View {
@@ -266,9 +253,6 @@ public struct InspectorView: View {
         ForEach(viewModel.detailLines, id: \.self) { InspectorKeyLine(line: $0) }
         if let market = viewModel.market {
             RivalMarketView(market: market)
-        }
-        if let townMarket {
-            TownMarketView(market: townMarket, stacksDelivery: stacksDelivery, onDelivery: onDelivery, onTrade: onMarketTrade)
         }
         if let port = viewModel.routeStartPort {
             Button(GameText.string("inspector.routeFromHere"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {

@@ -122,4 +122,31 @@ func theSheetCountsAsASheet() throws {
     session.openMarket()
     #expect(CityRootView(session: session).isAnySheetPresented)
 }
+
 #endif
+
+/// platform-shells / The market on Apple TV.
+@MainActor
+@Test("With nothing wished for, the remote's focus starts on the first row")
+func focusStartsOnTheFirstRow() throws {
+    let (session, _) = try marketSession()
+    session.openMarket()
+    let visit = try #require(session.marketVisit)
+    let market = try #require(session.townMarket)
+    let first = try #require(visit.rows(in: market).first?.good)
+    #expect(visit.firstFocus == .row(first))
+}
+
+@MainActor
+@Test("scenario: Focus starts on Buy")
+func focusStartsOnTheWantedBuy() throws {
+    for balance in [Int64(1000), 0] {
+        let (session, _) = try beerWishSession { world, _ in world.economy.balance = balance }
+        session.openMarket()
+        let visit = try #require(session.marketVisit)
+        let market = try #require(session.townMarket)
+        let first = try #require(visit.rows(in: market).first?.good)
+        #expect(market.row(.beer)?.canBuy == (balance > 0))
+        #expect(visit.firstFocus == (balance > 0 ? .buy : .row(first)))
+    }
+}
