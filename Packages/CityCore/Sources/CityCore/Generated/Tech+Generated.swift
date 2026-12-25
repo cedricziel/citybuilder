@@ -43,7 +43,7 @@ public enum Tech: String, CaseIterable, Codable, Sendable {
         case .weaving: 720
         case .cultivation: 900
         case .feudalOrder: 150
-        case .printingPress: 4500
+        case .printingPress: 9000
         case .steamPower: 400
         case .electricity: 600
         }
