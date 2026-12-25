@@ -15,6 +15,7 @@
 ### Bug Fixes
 
 * **balance:** open the Renaissance later, once a town keeps its merchants ([d5d6aba](https://github.com/cedricziel/citybuilder/commit/d5d6abafcc86e794855bb7116d788c1f01d34488))
+* **cityrender2d:** read no texture back while the scene draws ([4cb795d](https://github.com/cedricziel/citybuilder/commit/4cb795d7f4a826f10054f2b2260cdc7dcb450f40)), closes [#652](https://github.com/cedricziel/citybuilder/issues/652)
 * **cityui:** let the Apple TV remote reach the market in a building's card ([a0f6c5f](https://github.com/cedricziel/citybuilder/commit/a0f6c5f081fe3f7886cd602e3f9c659d9164f6b4)), closes [#637](https://github.com/cedricziel/citybuilder/issues/637)
 * **cityui:** say why a building can't stand on rock ([ac122d4](https://github.com/cedricziel/citybuilder/commit/ac122d4ad9f3d9ef79c3c8b6c059b23f8c6de330))
 * **cityui:** show a missing road only on the player's cards ([13d96ba](https://github.com/cedricziel/citybuilder/commit/13d96baed653a52064be9d124f1d7cea0142debe))
