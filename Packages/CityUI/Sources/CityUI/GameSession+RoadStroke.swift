@@ -33,6 +33,13 @@ extension GameSession {
         }
     }
 
+    /// A finger lifted while the road could still go round was never told why it stopped. A drag
+    /// taken away says nothing.
+    func endRoadStroke(completed: Bool) {
+        if completed, let blocked = roadStroke.blocked { stopRoadStroke(at: blocked) }
+        roadStroke = RoadStroke()
+    }
+
     /// Lays the other tile of the corner between `foot` and `tile`, then `tile`.
     private func turnCorner(from foot: TileCoordinate, to tile: TileCoordinate) -> Bool {
         let corners = [TileCoordinate(x: tile.x, y: foot.y), TileCoordinate(x: foot.x, y: tile.y)]

@@ -103,3 +103,8 @@ In the game window with no sheet open, the Mac's build keys (1, 2, 3, R and X) a
 #### Scenario: Typing does not build
 - **WHEN** a text field has the focus and the player types 1
 - **THEN** no build drawer opens
+
+#### Scenario: No build keys without the rail
+
+- **WHEN** a route is being planned and the player presses R, X or 1
+- **THEN** no tool is armed and no build drawer opens

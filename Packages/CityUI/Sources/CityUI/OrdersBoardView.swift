@@ -63,7 +63,7 @@ struct OrderCardView: View {
     /// Who asks, for what and for how much.
     private var summary: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
+            OrderHeaderRow {
                 Group {
                     if card.isFestival {
                         Image(systemName: "party.popper.fill").font(.caption).foregroundStyle(.orange)
@@ -73,29 +73,28 @@ struct OrderCardView: View {
                 }
                 .opacity(markOpacity)
                 Text(card.issuerName).font(.caption).foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+            } deadline: {
                 Text(card.deadline).font(.caption).foregroundStyle(.secondary)
             }
-            HStack(spacing: 10) {
+            OrderSummaryRow {
                 GoodIconLoader.image(for: card.good)
                     .resizable()
                     .interpolation(GoodIconLoader.interpolation)
                     .frame(width: 32, height: 32)
                     .opacity(markOpacity)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(card.title).font(.headline)
-                    Text(verbatim: "\(card.quantity) \(GameText.inSentence(card.goodName))")
-                        .font(.system(.subheadline, design: .monospaced))
-                }
-                .opacity(textOpacity)
-                Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(card.reward).font(.system(.headline, design: .monospaced)).opacity(textOpacity)
-                    // Its space stays, so the card keeps its height.
-                    Text(card.favour).font(.caption2).foregroundStyle(.secondary)
-                        .opacity(card.showsFavour ? 1 : 0)
-                        .accessibilityHidden(!card.showsFavour)
-                }
+            } title: {
+                Text(card.title).font(.headline).opacity(textOpacity)
+            } amount: {
+                Text(verbatim: "\(card.quantity) \(GameText.inSentence(card.goodName))")
+                    .font(.system(.subheadline, design: .monospaced))
+                    .opacity(textOpacity)
+            } reward: {
+                Text(card.reward).font(.system(.headline, design: .monospaced)).opacity(textOpacity)
+            } favour: {
+                // Its space stays, so the card keeps its height.
+                Text(card.favour).font(.caption2).foregroundStyle(.secondary)
+                    .opacity(card.showsFavour ? 1 : 0)
+                    .accessibilityHidden(!card.showsFavour)
             }
             // An offer keeps the bar's space, so accepting it moves no card below.
             ProgressView(value: card.progress).tint(.green)
@@ -105,7 +104,7 @@ struct OrderCardView: View {
     }
 
     private var buttons: some View {
-        OrderButtonRow {
+        FittingButtonRow {
             if card.isAccepted {
                 if !card.byShip {
                     Button { session.sendOrder(card.id) } label: { label("orders.send", height: Self.borderedLabelHeight) }
@@ -148,20 +147,6 @@ struct OrderCardView: View {
     private static let plainLabelHeight: CGFloat? = nil
     private static let controlSize = ControlSize.small
     #endif
-}
-
-/// A card's buttons, each at its own width: side by side where they fit, stacked where they
-/// don't, as at the largest text sizes.
-struct OrderButtonRow<Buttons: View>: View {
-    @ViewBuilder let buttons: Buttons
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { buttons }.fixedSize(horizontal: true, vertical: false)
-            VStack(alignment: .leading, spacing: 6) { buttons }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
 }
 
 /// The favour of each issuer as pills, with the perk in the help text.

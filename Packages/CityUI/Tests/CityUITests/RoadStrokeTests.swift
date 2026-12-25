@@ -157,3 +157,27 @@ func aNewDragStartsAfresh() {
 
     #expect(roads(in: session) == [tile(1, 1), tile(5, 5)])
 }
+
+@MainActor
+@Test("a drag that ends on a tile it could still go round says why as the finger lifts")
+func aDragThatEndsBlockedSaysWhy() {
+    let (session, refusals) = stroke(buildings: [tile(2, 2)])
+
+    drag([tile(1, 2), tile(2, 2)], in: session)
+    session.handleDragEnd(completed: true)
+
+    #expect(roads(in: session) == [tile(1, 2)])
+    #expect(refusals.count == 1)
+    #expect(message(in: session) == "Tile occupied")
+}
+
+@MainActor
+@Test("a drag taken away, or one that got round, says nothing at its end", arguments: [false, true])
+func aDragThatOwesNoReasonStaysSilent(goesRound: Bool) {
+    let (session, refusals) = stroke(buildings: [tile(2, 1)])
+
+    drag([tile(1, 2), tile(2, 2)] + (goesRound ? [tile(2, 3)] : []), in: session)
+    session.handleDragEnd(completed: goesRound)
+
+    #expect(refusals.isQuiet)
+}

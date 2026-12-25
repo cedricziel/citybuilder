@@ -29,3 +29,7 @@ When neither tile of the next step may be built, the stroke SHALL stop and lay n
 #### Scenario: Money runs out during a drag
 - **WHEN** the player drags a road over 4 free tiles with $10
 - **THEN** the first 2 tiles are laid, the stroke stops, and the game shows "Not enough money"
+
+#### Scenario: The drag ends on a tile it could go round
+- **WHEN** a drag that could still go round a building is lifted on it
+- **THEN** the game shows "Tile occupied"; a drag taken away shows nothing

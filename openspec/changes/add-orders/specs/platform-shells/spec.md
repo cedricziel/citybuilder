@@ -63,6 +63,11 @@ While the order board is open, no card SHALL change its place or its height or g
 - **WHEN** a card's buttons do not fit side by side, as at the largest text sizes
 - **THEN** they stack, each label whole, and on a touch screen each is 44 points tall
 
+#### Scenario: The reward stays whole
+
+- **WHEN** a card's parts do not fit side by side, as at the largest text sizes
+- **THEN** they stack, the deadline below the issuer, and the reward stays on one line
+
 #### Scenario: An offer ends under the open board
 
 - **WHEN** the board is open with offer A, and a tick ends A and issues B

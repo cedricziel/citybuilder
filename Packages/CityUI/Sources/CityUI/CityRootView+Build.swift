@@ -82,7 +82,7 @@ extension CityRootView {
         shows: (guide: Bool, banner: Bool)
     ) -> some View {
         let trayInset = trayInset(layout: layout, screenWidth: worldViewSize.width)
-        return HStack(alignment: .top, spacing: 8) {
+        return HUDTopRow(isGuideFolded: shows.guide && layout.showsGuideCapsule(session.hud)) {
             leftColumn(
                 layout: layout, hudWidth: hudWidth - trayInset, showsFirstSteps: session.guideCard != nil,
                 showsBanner: shows.banner
@@ -94,6 +94,7 @@ extension CityRootView {
             .hudFocusSection(.leftColumn)
             .frame(maxHeight: .infinity, alignment: .top)
             .panelAnimation(presenceOf: session.banner)
+        } right: {
             rightColumn(layout: layout, worldViewSize: worldViewSize, boardFrame: boardFrame, showsGuide: shows.guide)
         }
         .padding(.leading, layout.railInset + trayInset)
