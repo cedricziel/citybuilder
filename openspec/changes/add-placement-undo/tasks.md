@@ -19,4 +19,4 @@ Board `o2-p-undo` of the phone HUD canvas, and its landscape and SE boards.
 ## 3. M3 — iPad and Apple TV
 
 - [x] 3.1 The pill on iPad, after its board.
-- [ ] 3.2 A tile menu row on Apple TV.
+- [x] 3.2 Hold select to undo on Apple TV, after board `tv-undo-hold`: a label while the offer stands, and a painted road stretch as one step.

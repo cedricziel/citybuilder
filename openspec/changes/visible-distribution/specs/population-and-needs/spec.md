@@ -41,7 +41,7 @@ A house's needs SHALL be supplied by market hubs: the town center and marketplac
 
 ### Requirement: Houses consume food and planks
 
-Every 100 ticks, each operational house with population SHALL consume its needs from its own house stock: 1 food per 2 residents (rounded up), 1 plank for citizen and merchant houses, and 1 bread per 4 residents (rounded up) for merchant houses. A house SHALL keep a stock of each need of its tier, up to its house-stock capacity: twice the house's consumption of that good per interval and at least 2 (`houseStockConsumptions` and `houseStockMinimum` in the game data). When the stock cannot cover the full amount, the house MUST consume what it holds and report that consumption as short. A house SHALL NOT draw from goods buffers.
+Every 100 ticks, each operational house with population SHALL consume its needs from its own house stock: 1 food per 2 residents (rounded up), 1 plank for citizen and merchant houses, and 1 bread per 8 residents (rounded up) for merchant houses. A house SHALL keep a stock of each need of its tier, up to its house-stock capacity: twice the house's consumption of that good per interval and at least 2 (`houseStockConsumptions` and `houseStockMinimum` in the game data). When the stock cannot cover the full amount, the house MUST consume what it holds and report that consumption as short. A house SHALL NOT draw from goods buffers.
 
 #### Scenario: Populated house eats food on the consumption interval
 
@@ -55,8 +55,8 @@ Every 100 ticks, each operational house with population SHALL consume its needs 
 
 #### Scenario: Merchants eat bread
 
-- **WHEN** the consumption interval elapses for a merchant house with 8 residents holding 8 food, 2 planks and 4 bread
-- **THEN** it holds 4 food, 1 plank and 2 bread
+- **WHEN** the consumption interval elapses for a merchant house with 8 residents holding 8 food, 2 planks and 2 bread
+- **THEN** it holds 4 food, 1 plank and 1 bread
 
 #### Scenario: Houses leave the stores alone
 
@@ -76,7 +76,7 @@ Every 100 ticks, each operational house with population SHALL consume its needs 
 #### Scenario: House stock capacity follows consumption
 
 - **WHEN** a merchant house has 8 residents
-- **THEN** its stock holds up to 8 food, 2 planks and 4 bread
+- **THEN** its stock holds up to 8 food, 2 planks and 2 bread
 
 ### Requirement: Houses have a population tier
 
@@ -201,7 +201,7 @@ Each operational hub SHALL keep porters: 1, plus 1 per 4 houses it serves, up to
 #### Scenario: A basket holds at most 10 units
 
 - **WHEN** a hub holding 20 each of food, planks, bread and tools, and nothing else, sends a porter to a merchant house with 8 residents and no stock
-- **THEN** the porter carries 6 food, 1 plank, 2 bread and 1 tools: one consumption of each, then food topped up with the two units left
+- **THEN** the porter carries 7 food, 1 plank, 1 bread and 1 tools: one consumption of each, then food topped up with the three units left
 
 #### Scenario: Porters walk back empty
 

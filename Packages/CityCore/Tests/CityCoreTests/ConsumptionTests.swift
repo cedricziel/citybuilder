@@ -125,7 +125,7 @@ func scenarioMerchantsEatBread() throws {
     let pop = fixture.world.populations[fixture.house]
     #expect(pop?.stock(of: .food) == 4)
     #expect(pop?.stock(of: .planks) == 1)
-    #expect(pop?.stock(of: .bread) == 2)
+    #expect(pop?.stock(of: .bread) == 1)
 }
 
 // MARK: - Tiers
