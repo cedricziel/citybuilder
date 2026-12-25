@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 
@@ -39,6 +40,15 @@ def test_a_patch_stays_clear_of_every_edge() -> None:
     for pair, mask in (("grass-beach", 0), ("beach-water", 0), ("beach-water", 15)):
         for u, v in terrain_tiles.patch_uv(terrain_tiles.rng_for(pair, mask)):
             assert 0.1 < u < 0.9 and 0.1 < v < 0.9
+
+
+def test_a_patch_in_the_sea_has_surf_on_part_of_its_outline_only() -> None:
+    """A closed white ring reads as a selection marker; the shallows stay all round."""
+    for mask in (0, 15):
+        svg = terrain_tiles.sources()[f"terrain-beach-water-t{mask}"]
+        surf = re.findall(r'<path d="([^"]*)" stroke="#F4F1E4"', svg)
+        assert surf and all("Z" not in d and d.count("M") > 1 for d in surf)
+        assert all("Z" in d for d in re.findall(r'<path d="([^"]*)" stroke="#5FA89C"', svg))
 
 
 def test_generation_is_deterministic() -> None:

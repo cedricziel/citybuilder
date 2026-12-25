@@ -30,6 +30,9 @@ MIDS = [(0.5, 0.0), (1.0, 0.5), (0.5, 1.0), (0.0, 0.5)]  # edge i joins corner i
 INWARD = [(0.0, 1.0), (-1.0, 0.0), (0.0, -1.0), (1.0, 0.0)]
 BLEED = 0.08  # in u,v: about 2.5 points
 PATCH_RADIUS = 0.33  # in u,v: the edges are 0.5 from the middle, which leaves room for shallows and foam
+# Where surf breaks on a patch in the sea, as index ranges of `patch_uv`'s points: much of the near side
+# and a little of the far one. A closed white ring reads as a selection marker.
+PATCH_SURF = ((3, 18), (31, 38))
 PAIRS = ("grass-beach", "beach-water")
 
 Point = tuple[float, float]
@@ -163,16 +166,27 @@ def grass_beach(mask: int, season: str = "") -> str:
     )
 
 
+def surf(mask: int, edge: str) -> tuple[str, float, float, float, str]:
+    """The foam of a beach and water tile: its path, the line's width and opacity, the haze's width and
+    the line's cap attribute."""
+    if mask not in (0, 15):
+        return edge, 1.5, 0.9, 3, ""
+    points = patch_uv(rng_for("beach-water", mask))
+    arcs = " ".join(_path(points[first : last + 1], False) for first, last in PATCH_SURF)
+    return arcs, 1, 0.45, 2, ' stroke-linecap="round"'
+
+
 def beach_water(mask: int) -> str:
     fill, edge, rule = shapes("beach-water", mask)
+    foam, width, opacity, haze, cap = surf(mask, edge)
     return _svg(
         FILL.format("water") + "\n"
         f'<path d="{edge}" stroke="#5FA89C" stroke-width="6" stroke-opacity="0.5" fill="none" filter="url(#b1)"/>\n'
-        f'<path d="{edge}" stroke="#F4F1E4" stroke-width="3" stroke-opacity="0.3" fill="none" filter="url(#b1)"/>\n'
+        f'<path d="{foam}" stroke="#F4F1E4" stroke-width="{haze}" stroke-opacity="{opacity / 3:.2g}" fill="none" filter="url(#b1)"/>\n'
         f'<path d="{fill}"{rule} fill="url(#beach)"/>\n'
         f'<clipPath id="land"><path d="{fill}"{rule}/></clipPath>\n'
         f'<path d="{edge}" stroke="#7E6E54" stroke-width="6" stroke-opacity="0.7" fill="none" clip-path="url(#land)" filter="url(#b1)"/>\n'
-        f'<path d="{edge}" stroke="#F4F1E4" stroke-width="1.5" stroke-opacity="0.9" fill="none"/>',
+        f'<path d="{foam}" stroke="#F4F1E4" stroke-width="{width}" stroke-opacity="{opacity}"{cap} fill="none"/>',
         {"water": "water", "beach": "beach"},
     )
 
