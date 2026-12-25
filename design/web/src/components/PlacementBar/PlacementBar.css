@@ -24,8 +24,8 @@
 }
 
 .cb-place-bar__waits {
-  background: #f2c063;
-  color: #2a1700;
+  background: var(--cb-waits);
+  color: var(--cb-on-waits);
 }
 
 .cb-place-bar__row {

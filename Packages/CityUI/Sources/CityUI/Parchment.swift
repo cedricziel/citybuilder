@@ -27,9 +27,6 @@ enum Parchment {
     /// The short count of a building that will wait, on the placement bar.
     static let waitsInk = Color(rgb: 0x7A4300)
     static let meter = Color(rgb: 0x5C7A2E)
-    /// What waits for a good.
-    static let waiting = Color(rgb: 0xF2C063)
-    static let onWaiting = Color(rgb: 0x2A1700)
     static let edgeWidth: CGFloat = 2
 
     static func title(_ style: Font.TextStyle = .headline) -> Font {

@@ -63,8 +63,8 @@
   gap: 8px;
   padding: 6px 9px;
   border-radius: 8px;
-  background: #f2c063;
-  color: #2a1700;
+  background: var(--cb-waits);
+  color: var(--cb-on-waits);
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
