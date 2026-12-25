@@ -126,34 +126,80 @@ struct FirstStepsGuide: Equatable {
     }
 }
 
+/// The menu's line for the guide that is up, or hidden. Spec: `platform-shells` / The menu hides
+/// and shows the guide.
+enum FirstStepsMenu {
+    case show, hide, hideSailing
+
+    var title: String {
+        switch self {
+        case .show: GameText.string("hud.showFirstSteps")
+        case .hide: GameText.string("hud.hideFirstSteps")
+        case .hideSailing: GameText.string("hud.hideSailing")
+        }
+    }
+}
+
 public extension GameSession {
-    /// Hides the guide for the rest of the session.
+    /// Hides the guide for the rest of the session, and keeps no setting: test and shot launches.
     func hideFirstSteps() {
-        isFirstStepsDismissed = true
+        isFirstStepsHidden = true
         refreshFirstSteps()
     }
 }
 
 extension GameSession {
+    /// The device setting: the player hid the guide from the menu.
+    static let firstStepsHiddenKey = "com.cedricziel.citybuilder.firstSteps.hidden"
+
+    var firstStepsMenu: FirstStepsMenu? {
+        if isGameOver { return nil }
+        if sailing.card != nil { return .hideSailing }
+        guard hasOpenFirstSteps, !isFirstStepsDone else { return nil }
+        return isFirstStepsHidden ? .show : .hide
+    }
+
+    func chooseFirstStepsMenu() {
+        switch firstStepsMenu {
+        case .hide: keepFirstSteps(hidden: true)
+        case .show: keepFirstSteps(hidden: false)
+        case .hideSailing: hideSailingCard()
+        case nil: break
+        }
+    }
+
+    private func keepFirstSteps(hidden: Bool) {
+        isFirstStepsHidden = hidden
+        writable(firstStepsFlags).setFlag(hidden, forKey: Self.firstStepsHiddenKey)
+        refreshFirstSteps()
+        if !hidden { expandFirstSteps() }
+    }
+
     /// Recomputes the guide after a timer firing's ticks. A met step stays met for the
-    /// session; once all are met, or the player hid it, or the game is
-    /// over, the guide is gone (design D2).
+    /// session, also while the guide is hidden; once all are met, or the game is over, it is gone.
     func refreshFirstSteps() {
         var guide: FirstStepsGuide?
         // A chapter's goals panel guides instead (`add-campaigns` D9).
-        if !isFirstStepsDismissed, !isGameOver, world.chapterRules.chapterID == nil {
+        if !isFirstStepsDone, !isGameOver, world.chapterRules.chapterID == nil {
             let (tax, upkeep) = world.playerTaxAndUpkeep
             let ledger = FirstStepsLedger(tax: tax, upkeep: upkeep)
             firstStepsMet.formUnion(FirstStepsGuide.steps(metIn: world, ledger: ledger))
             if firstStepsMet.count == FirstStepsGuide.Step.allCases.count {
-                isFirstStepsDismissed = true
+                isFirstStepsDone = true
+                // A town loaded with every step met knows the basics already.
+                if hasOpenFirstSteps, !isFirstStepsHidden { show(Self.firstStepsDoneBanner) }
             } else {
-                guide = FirstStepsGuide(met: firstStepsMet, ledger: ledger)
+                hasOpenFirstSteps = true
+                if !isFirstStepsHidden { guide = FirstStepsGuide(met: firstStepsMet, ledger: ledger) }
             }
         }
         // The sailing steps take the guide's place while they are up.
         if sailing.card != nil { guide = nil }
         if guide != firstStepsGuide { firstStepsGuide = guide }
+    }
+
+    private static var firstStepsDoneBanner: SessionBanner {
+        SessionBanner(title: GameText.string("firstSteps.done.title"), description: GameText.string("firstSteps.done.text"))
     }
 
     /// The tool strip's warning for the armed building while the guide

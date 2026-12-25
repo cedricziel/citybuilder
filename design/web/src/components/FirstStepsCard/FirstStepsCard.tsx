@@ -30,8 +30,8 @@ export interface FirstStepsCardProps {
   collapsed?: boolean;
   /** The capsule beside an open stocks tray: the count without the net. */
   compact?: boolean;
-  /** The card's close button. */
-  onHide?: () => void;
+  /** The card's arrow: fold it into the capsule. */
+  onFold?: () => void;
   /** The capsule was tapped: show the card. */
   onExpand?: () => void;
 }
@@ -55,7 +55,7 @@ export function formatMoney(amount: number): string {
  * with the tax, upkeep and net ledger and the five steps, or on a narrow or
  * short screen a one-line capsule that expands when tapped.
  */
-export function FirstStepsCard({ steps = defaultFirstSteps, ledger, collapsed = false, compact = false, onHide, onExpand }: FirstStepsCardProps) {
+export function FirstStepsCard({ steps = defaultFirstSteps, ledger, collapsed = false, compact = false, onFold, onExpand }: FirstStepsCardProps) {
   const net = ledger.tax - ledger.upkeep;
   const metCount = steps.filter((step) => step.met).length;
   if (collapsed) {
@@ -80,11 +80,7 @@ export function FirstStepsCard({ steps = defaultFirstSteps, ledger, collapsed = 
           {metCount}/{steps.length}
         </span>
         <span style={{ flex: 1 }} />
-        <button type="button" className="cb-first-steps__hide" aria-label="Hide first steps" onClick={onHide}>
-          <Glass shape="circle" padding={8} style={{ display: "flex" }}>
-            <Icon name="xmark" size={13} />
-          </Glass>
-        </button>
+        <FoldButton onFold={onFold} />
       </div>
       <div className="cb-first-steps__ledger">
         <Figure label="TAX" amount={ledger.tax} />
@@ -107,6 +103,17 @@ export function FirstStepsCard({ steps = defaultFirstSteps, ledger, collapsed = 
         </div>
       ))}
     </Glass>
+  );
+}
+
+/** The arrow in a guide card's corner. */
+export function FoldButton({ onFold }: { onFold?: () => void }) {
+  return (
+    <button type="button" className="cb-first-steps__fold" aria-label="Collapse" onClick={onFold}>
+      <Glass shape="circle" padding={0} className="cb-first-steps__fold-face">
+        <Icon name="chevron.up" size={15} />
+      </Glass>
+    </button>
   );
 }
 
