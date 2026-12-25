@@ -50,7 +50,7 @@ extension World {
         good == culture.luxuryChain.raw || good == culture.luxuryChain.good
     }
 
-    /// Asks once per game, for a full citizen house that lacks only the luxury.
+    /// Asks once per game, for the first house of citizens.
     mutating func askForLuxury(_ house: Building, events: inout [WorldEvent]) {
         guard let islandGame, islandGame.askedFrom == nil, islandGame.luxuryFrom == nil, house.owner == .player else { return }
         let garden = culture.luxuryChain.garden
@@ -62,9 +62,9 @@ extension World {
         events.append(.houseAskedForLuxury(house: house.id))
     }
 
-    /// Credits the ship once per game, when a house at home becomes merchants
-    /// after a ship landed the luxury or its crop. Spec: `platform-shells` /
-    /// The first merchants after sailing.
+    /// Credits the ship once per game, when a house at home gets its first
+    /// luxury or becomes merchants after a ship landed the luxury or its crop.
+    /// Spec: `platform-shells` / The first luxury after sailing.
     mutating func thankTheShip(_ house: Building, events: inout [WorldEvent]) {
         guard let islandGame, !islandGame.hasThanked, let from = islandGame.luxuryFrom, house.owner == .player else { return }
         let map = tileToIslandMap()

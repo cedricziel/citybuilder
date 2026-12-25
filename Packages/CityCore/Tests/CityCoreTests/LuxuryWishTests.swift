@@ -40,22 +40,26 @@ func scenarioTheHouseAsksOnce() throws {
     #expect(sea.world.luxuryWish == wish)
 }
 
-@Test("scenario: a house that lacks more does not ask")
-func scenarioAHouseThatLacksMoreDoesNotAsk() {
+@Test("scenario: a house that lacks more asks too")
+func scenarioAHouseThatLacksMoreAsksToo() {
     var sea = TwoIslands.islandGame()
-    _ = sea.addHomeStore(without: [.beer, .cloth])
-    sea.addCitizens()
-    #expect(sea.told(within: 5).isEmpty)
-    #expect(sea.world.luxuryWish == nil)
+    _ = sea.addHomeStore(without: [.bread, .tools, .cloth, .beer])
+    let house = sea.addCitizens()
+    sea.world.populations[house]?.population -= 1
+    #expect(sea.told(within: 5) == [.houseAskedForLuxury(house: house)])
 }
 
-@Test("A house with room for more residents does not ask")
-func aHouseWithRoomDoesNotAsk() {
+@Test("Peasants do not ask, and the house asks on the tick it becomes citizens")
+func theHouseAsksAsItBecomesCitizens() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore()
     let house = sea.addCitizens()
-    sea.world.populations[house]?.population -= 1
-    #expect(sea.told(within: 5).isEmpty)
+    sea.world.populations[house]?.tier = .peasants
+    sea.world.populations[house]?.population = 4
+    let asked = sea.told(within: Int(HousePopulation.tierChangeTicks) - 1)
+    #expect(asked.isEmpty)
+    #expect(sea.told(within: 5) == [.houseAskedForLuxury(house: house)])
+    #expect(sea.world.populations[house]?.tier == .citizens)
 }
 
 @Test("scenario: sailors are not asked")
@@ -161,7 +165,7 @@ func scenarioCargoTheRouteDoesNotLoadGivesNoCredit() throws {
     #expect(sea.stock(.hops, in: sea.homePort) > 0)
     sea.store(60, .beer, in: store)
     let first = sea.addCitizens()
-    #expect(sea.told(within: 200).isEmpty)
+    #expect(sea.told(within: 200) == [.houseAskedForLuxury(house: first)])
     #expect(sea.world.populations[first]?.tier == .merchants)
 
     // The next ordinary trip gets the credit.
@@ -227,12 +231,27 @@ func theLoadingIslandGetsTheCredit() {
     #expect(sea.world.islandGame?.luxuryFrom == loading)
 }
 
+@Test("scenario: the ship gets the credit for a beer the citizens keep")
+func scenarioTheShipGetsTheCreditForABeerTheCitizensKeep() throws {
+    var sea = TwoIslands.islandGame()
+    let colony = try #require(sea.world.colonyIslandID)
+    let store = sea.addHomeStore(without: [.beer, .bread, .tools, .cloth])
+    sea.world.islandGame?.luxuryFrom = colony
+    let house = sea.addCitizens()
+    #expect(sea.told(within: 5).isEmpty)
+    sea.store(2, .beer, in: store)
+    #expect(sea.told(within: 5) == [.shipThankedForLuxury(house: house, from: colony)])
+    #expect(sea.world.populations[house]?.tier == .citizens)
+    sea.addCitizens(at: TileCoordinate(x: 19, y: 5))
+    #expect(sea.told(within: 5).isEmpty)
+}
+
 @Test("scenario: imported beer gives no credit")
 func scenarioImportedBeerGivesNoCredit() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore(without: [])
     let house = sea.addCitizens()
-    #expect(sea.told(within: 200).isEmpty)
+    #expect(sea.told(within: 200) == [.houseAskedForLuxury(house: house)])
     #expect(sea.world.populations[house]?.tier == .merchants)
 }
 

@@ -158,7 +158,7 @@ public enum WorldEvent: Sendable {
 
     // MARK: Island games. Spec: `platform-shells`
 
-    /// A full citizen house lacks only the luxury, once per game; `World.luxuryWish` says what and where.
+    /// The first house of citizens wants the luxury, once per game; `World.luxuryWish` says what and where.
     case houseAskedForLuxury(house: EntityID)
     /// The first house to become merchants after a ship brought the luxury or its crop home from `from`.
     case shipThankedForLuxury(house: EntityID, from: IslandID)

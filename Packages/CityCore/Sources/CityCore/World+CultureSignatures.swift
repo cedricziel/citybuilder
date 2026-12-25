@@ -19,10 +19,12 @@ extension World {
     }
 
     /// The house's tax before the monument bonus: its tier tax plus the
-    /// forum's 1 or 2 per resident (design D5).
+    /// forum's 1 or 2 per resident (design D5), and 1 more in a citizens'
+    /// house that keeps its luxury (add-reason-to-sail D11).
     func houseTax(house id: EntityID, population: HousePopulation, sources: [Building]) -> Int64 {
         let forum = buildings[id].map { Self.cultureRate(of: .marketTax, on: $0, from: sources) } ?? 0
-        return Int64(population.population) * (population.tier.taxPerResident + forum) * Economy.taxPerPopUnit
+        let luxury = keepsLuxury(population, owner: owner(of: id)) ? Self.citizensLuxuryTax : 0
+        return Int64(population.population) * (population.tier.taxPerResident + forum + luxury) * Economy.taxPerPopUnit
     }
 
     /// Catalog upkeep, halved (rounded down) near a mead hall and waived

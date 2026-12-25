@@ -134,11 +134,12 @@ struct IslandKit {
 
     // MARK: - Import
 
-    /// Buys once the rest of what merchants need is there, or merchants are.
+    /// Buys once a house has asked, or the rest of what merchants need is there, or merchants are.
     private mutating func buyImport(in world: inout World) {
         let luxury = world.culture.luxury
         guard let store = world.stockpiles[home.id], store.quantity(of: luxury) < Self.luxuryInStore,
-              world.residents(atLeast: .merchants) > 0 || [Good.bread, .tools, .cloth].allSatisfy({ store.quantity(of: $0) > 0 })
+              world.luxuryWish != nil || world.residents(atLeast: .merchants) > 0
+              || [Good.bread, .tools, .cloth].allSatisfy({ store.quantity(of: $0) > 0 })
         else { return }
         if importing == .delivery {
             if world.regularDelivery?.isOn == false { world.enqueue(.setRegularDelivery(true)) }
