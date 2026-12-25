@@ -46,7 +46,7 @@ A game with an active calendar SHALL offer an order board from the HUD, on iPhon
 
 ### Requirement: Cards keep their places
 
-While the order board is open, no card SHALL change its place or its height, so a tap cannot land on another order. An order that ends, is declined, is given up or is filled SHALL stay as a faded card without buttons that says which. Offers issued since SHALL stand below. A board opened again SHALL be sorted, without closed cards.
+While the order board is open, no card SHALL change its place or its height or go away, so a tap cannot land on another order. An order that ends, is declined, is given up or is filled SHALL stay as a faded card without buttons that says which. Offers issued since SHALL stand below. A board opened again SHALL be sorted, without closed cards.
 
 #### Scenario: An offer ends under the open board
 
@@ -60,7 +60,7 @@ While the order board is open, no card SHALL change its place or its height, so 
 
 ### Requirement: A missed order stays on the board
 
-For one season after an accepted order misses its deadline, a newly opened board SHALL show it first, as a faded card that names the favour lost.
+For one season after an accepted order misses its deadline, a newly opened board SHALL show it first, as a faded card that names the favour lost and offers none to win. The history of closed orders SHALL drop the longest closed first.
 
 #### Scenario: A missed order is still on the board
 
