@@ -167,8 +167,13 @@ public final class GameSession {
     public var onChapterAction: (@MainActor (ChapterAction) -> Void)?
     /// The Statistics sheet is open. Session state, never saved.
     public var isStatisticsPresented = false
-    /// The Routes sheet is open. Session state, never saved.
-    public var isRoutesPresented = false
+    /// "Ships & islands" is open. Session state, never saved.
+    public var isRoutesPresented = false {
+        didSet { refreshShipsList() }
+    }
+
+    /// What the open list shows (`GameSession+ShipsList.swift`).
+    var shipsList: ShipsList?
     /// Some sheet covers the game, so a note would not be read.
     var isUnderSheet = false
     /// The sailing steps' card (`GameSession+SailingSteps.swift`).

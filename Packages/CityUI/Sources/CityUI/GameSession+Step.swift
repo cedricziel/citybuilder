@@ -45,6 +45,7 @@ public extension GameSession {
         noteStocksPanelGoods()
         presentSailingNote(in: snapshot)
         routeList.snapshot = snapshot
+        refreshShipsList()
         routeAuthoring?.snapshot = snapshot
         minimap.apply(snapshot)
         // Push the snapshot to audio before the matching events so the
