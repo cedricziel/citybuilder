@@ -264,9 +264,10 @@ struct BuildDrawerTileFramesKey: PreferenceKey {
 
 extension GameSession {
     /// What the rail's button and its key do: as the thumb bar, but a category also closes on
-    /// its second press.
+    /// its second press. The Mac's key monitor hears the keys while the route bar stands in the
+    /// rail's place.
     func pressRailItem(_ item: ThumbBarItem) {
-        guard !isThumbBarItemDisabled(item) else { return }
+        guard !isThumbBarItemDisabled(item), routeAuthoring == nil else { return }
         if case let .category(category) = item {
             withBuildRail { $0.toggle(category) }
         } else {

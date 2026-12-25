@@ -332,6 +332,25 @@ struct MacHUDKeyTests {
         #expect(session.selectedTool == .demolish)
     }
 
+    enum NoRail: CaseIterable {
+        case planningARoute, gameOver
+    }
+
+    @Test("the rail's keys do nothing where there is no rail", arguments: NoRail.allCases)
+    func noRailNoRailKeys(state: NoRail) {
+        let session = makeSession()
+        switch state {
+        case .planningARoute: session.beginRouteAuthoring()
+        case .gameOver: session.world.economy.gameOver = true
+        }
+        let keys = [BuildCategory.town.hotkey, BuildRailModel.roadHotkey, BuildRailModel.demolishHotkey]
+        for key in keys {
+            #expect(press(String(key), in: session).used, "swallowed, so the Mac doesn't beep")
+        }
+        #expect(session.selectedTool == .inspect)
+        #expect(session.buildRail.openDrawer == nil)
+    }
+
     @Test("M shows and hides the minimap")
     func minimapKey() {
         let session = makeSession()
