@@ -152,7 +152,7 @@ extension IsoWorldScene {
         var textureName: String?
         // The stem of a look with its own operational frames: a culture variant or a shore facing.
         var animationBase: String?
-        let signature = signatureTexture(kind: kind, look: look)
+        let signature = signatureTexture(kind: kind, look: look, orientation: orientation)
         if let (name, signatureTexture) = signature {
             textureName = name
             texture = signatureTexture
@@ -239,9 +239,15 @@ extension IsoWorldScene {
         return badge
     }
 
-    /// The idle sprite of a signature building that is off, or the
-    /// construction frame of an unfinished monument; nil otherwise.
-    func signatureTexture(kind: BuildingKind, look: BuildingLook) -> (String, SKTexture)? {
+    /// The picture of a building that stands still: a signature building
+    /// that is off, an unfinished monument's construction frame or the empty
+    /// slipway of a shipyard without an order. Nil otherwise.
+    func signatureTexture(kind: BuildingKind, look: BuildingLook, orientation: ShoreOrientation?) -> (String, SKTexture)? {
+        if look.atRest, let orientation {
+            // Spec: `rendering-2_5d` / Port and shipyard animate while operational.
+            let name = ShoreOrientationMath.textureName(kind: kind, orientation: orientation, state: .operational, frame: 4)
+            return (name, textureOrPlaceholder(named: name))
+        }
         if let frame = look.projectFrame {
             let name = SpriteAnimation.assetName(for: .buildingConstructing(kind), frame: frame)
             return (name, textureOrPlaceholder(named: name))

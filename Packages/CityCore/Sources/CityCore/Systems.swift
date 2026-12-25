@@ -19,7 +19,11 @@ extension World {
     mutating func runProductionSystem(signatureSources: [Building], events: inout [WorldEvent]) {
         for building in operationalProducersInEntityOrder() {
             let id = building.id
-            guard let recipe = Self.activeRecipe(of: building) else { continue }
+            guard let recipe = Self.activeRecipe(of: building) else {
+                // A cancelled order leaves nothing to be stuck on.
+                productions[id]?.isStalled = false
+                continue
+            }
             var progress = productions[id] ?? ProductionProgress()
             var stockpile = stockpiles[id] ?? Stockpile(capacity: 16)
 
@@ -28,9 +32,7 @@ extension World {
                 stockpile.quantity(of: good) + amount <= stockpile.capacity - stockpile.totalStored + stockpile.quantity(of: good)
             }
             // Stall: missing inputs.
-            let hasInputs = recipe.inputs.allSatisfy { good, amount in
-                stockpile.quantity(of: good) >= amount
-            }
+            let hasInputs = recipe.isSupplied(by: stockpile)
             // Lumberjack: forest harvested from the world rather than the
             // stockpile, so we accept "no inputs needed" + grass-adjacency
             // proxy by checking adjacent forest tiles.
@@ -81,6 +83,7 @@ extension World {
                 if building.kind == .shipyard {
                     stockpiles[id] = stockpile
                     _ = emitShip(fromShipyard: id)
+                    buildings[id]?.awaitsShipOrder = true
                     // Re-fetch stockpile in case emitShip mutated it.
                     stockpile = stockpiles[id] ?? stockpile
                 }

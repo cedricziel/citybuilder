@@ -9,6 +9,8 @@ enum PanelMotion {
         /// the map rather than sit on an edge.
         case rise
         case fade
+        /// Shrink toward the top trailing corner, where the guide's capsule stands.
+        case fold
     }
 
     static let riseOffset: CGFloat = 12
@@ -44,6 +46,7 @@ enum PanelMotion {
         case let .slide(edge): .move(edge: edge).combined(with: .opacity)
         case .rise: .offset(y: riseOffset).combined(with: .opacity)
         case .fade: .opacity
+        case .fold: .scale(scale: 0.2, anchor: .topTrailing).combined(with: .opacity)
         }
     }
 }
