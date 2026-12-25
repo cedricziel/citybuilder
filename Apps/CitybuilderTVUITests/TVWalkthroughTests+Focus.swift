@@ -47,6 +47,9 @@ extension TVWalkthroughTests {
         focus(market)
         Thread.sleep(forTimeInterval: 1)
         upIntoTheTopBarAndBack(to: market)
+        remote.press(.menu)
+        let reticle = app.descendants(matching: .any)["tv.reticle"]
+        XCTAssertTrue(reticle.waitForExistence(timeout: 5), "Back should return to the map")
     }
 
     /// The card's Market button takes the focus as it appears. A card that only refreshes, as at a
