@@ -72,6 +72,8 @@ final class SavedTownsModel: Identifiable {
     var earlierFailed = false
     /// Damaged towns that have a save which opens.
     var damagedWithSaves: Set<UUID> = []
+    /// The names of towns with nothing stored about them that don't open.
+    private var lostNames: [UUID: String] = [:]
     let progress: CampaignProgressModel
     let saveStore: SaveStoreFacade
     private let openSave: (UUID) -> SaveLoadFailure?
@@ -104,10 +106,12 @@ final class SavedTownsModel: Identifiable {
         for gameID in towns.filter({ $0.reading == nil }).map(\.id) {
             guard !Task.isCancelled else { return }
             let saveStore = saveStore
-            let reading = await Task.detached(priority: .userInitiated) {
-                saveStore.readTown(gameID: gameID)
+            let (reading, lostName) = await Task.detached(priority: .userInitiated) {
+                let reading = saveStore.readTown(gameID: gameID)
+                return (reading, reading.details == nil ? saveStore.defaultName(gameID: gameID) : nil)
             }.value
             guard let index = towns.firstIndex(where: { $0.id == gameID }) else { continue }
+            lostNames[gameID] = lostName
             towns[index].reading = reading
             if case .unreadable = reading, await !readHistory(gameID).earlier.isEmpty {
                 damagedWithSaves.insert(gameID)
@@ -147,9 +151,9 @@ final class SavedTownsModel: Identifiable {
         openFailure = nil
     }
 
-    /// The town's name, or the save's date while nothing is known of it.
+    /// The town's name, or the save's date until it has been read.
     func title(of town: Town) -> String {
-        TownTitles.titles(knownDetails, progress: progress)[town.id] ?? town.save.displayName
+        TownTitles.titles(knownDetails, progress: progress)[town.id] ?? lostNames[town.id] ?? town.save.displayName
     }
 
     private var knownDetails: [UUID: TownDetails] {

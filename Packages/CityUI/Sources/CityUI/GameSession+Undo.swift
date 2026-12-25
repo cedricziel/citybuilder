@@ -63,11 +63,6 @@ extension GameSession {
         return undoPill
     }
 
-    /// The tool strip's least width while the pill shares its row.
-    var stripWidthBesideUndoPill: CGFloat? {
-        visibleUndoPill != nil && selectedTool != .inspect ? UndoPillView.stripWidth : nil
-    }
-
     /// Marks the player's next placements as one step.
     func beginUndoStep() {
         if offersUndo { enqueue(.beginUndoStep) }

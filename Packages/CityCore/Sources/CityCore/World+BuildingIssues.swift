@@ -6,9 +6,12 @@ public enum BuildingIssue: Hashable, Sendable {
     case noRoad
     /// Its road doesn't reach a warehouse, port, town center or marketplace.
     case noRouteToStorage
-    /// A house no market hub of its owner serves: its road path to every
-    /// hub is longer than that hub's radius (visible-distribution D10).
+    /// A house whose road reaches a market hub of its owner, but farther
+    /// than that hub's radius (visible-distribution D10).
     case noMarketInReach
+    /// A house whose road network reaches no market hub of its owner: a
+    /// marketplace would not help, a connection does.
+    case noRoadToMarket
     case noTreesInReach
     /// A forester's catchment holds no open grass.
     case noRoomToPlant
@@ -42,6 +45,9 @@ public extension World {
             let footprint = buffer.footprint
             return anyAdjacentRoad(anchor: buffer.anchor, footprint: footprint).flatMap { components[$0] }
         })
+        let marketComponents = Set(service.hubs.filter { $0.owner == .player }.flatMap { hub in
+            adjacentRoads(anchor: hub.anchor, footprint: hub.footprint).compactMap { components[$0] }
+        })
         var issues: [EntityID: BuildingIssue] = [:]
         for building in buildings.values where building.owner == .player && building.state == .operational {
             // A forester needs no road and no route to storage.
@@ -66,7 +72,14 @@ public extension World {
                 continue
             }
             if building.kind == .house {
-                issues[building.id] = service.hubOf[building.id] == nil ? .noMarketInReach : shortageIssue(of: building)
+                if service.hubOf[building.id] != nil {
+                    issues[building.id] = shortageIssue(of: building)
+                } else {
+                    // Any of its roads will do, so all of them count.
+                    let reachesMarket = adjacentRoads(anchor: building.anchor, footprint: footprint)
+                        .contains { components[$0].map(marketComponents.contains) ?? false }
+                    issues[building.id] = reachesMarket ? .noMarketInReach : .noRoadToMarket
+                }
                 continue
             }
             guard let component = components[road], storageComponents.contains(component) else {

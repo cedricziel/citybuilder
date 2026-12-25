@@ -6,16 +6,27 @@ import Foundation
 /// "new road extends graph" and "removing road removes edges" can be
 /// checked directly.
 ///
-/// Pathfinding is in PathFinder; the cache lives here so road changes can
-/// invalidate it cheaply.
+/// Pathfinding is in PathFinder. What a search found is kept here, so no
+/// road change can leave a stale path behind.
 public struct RoadGraph: Codable, Sendable, Equatable {
     public private(set) var roadTiles: Set<TileCoordinate> = []
     public private(set) var adjacency: [TileCoordinate: Set<TileCoordinate>] = [:]
-    /// Token bumped on every structural change. PathFinder uses it as a
-    /// cache key; downstream caches MUST be invalidated whenever this moves.
+    /// Token bumped on every structural change.
     public private(set) var generation: UInt64 = 0
+    /// What searches over these roads found. Every road change starts a new
+    /// one; a copy of the graph shares it until its own roads change.
+    private(set) var searches = RoadSearches()
+
+    /// Without `searches`: a save holds none, and a loaded graph starts anew.
+    private enum CodingKeys: CodingKey {
+        case roadTiles, adjacency, generation
+    }
 
     public init() {}
+
+    public static func == (lhs: RoadGraph, rhs: RoadGraph) -> Bool {
+        lhs.generation == rhs.generation && lhs.roadTiles == rhs.roadTiles && lhs.adjacency == rhs.adjacency
+    }
 
     public mutating func addRoad(at coord: TileCoordinate) {
         guard !roadTiles.contains(coord) else { return }
@@ -26,6 +37,7 @@ public struct RoadGraph: Codable, Sendable, Equatable {
             adjacency[neighbor, default: []].insert(coord)
         }
         generation &+= 1
+        searches = RoadSearches()
     }
 
     public mutating func removeRoad(at coord: TileCoordinate) {
@@ -37,6 +49,7 @@ public struct RoadGraph: Codable, Sendable, Equatable {
             adjacency[neighbor]?.remove(coord)
         }
         generation &+= 1
+        searches = RoadSearches()
     }
 
     public func isConnected(_ tile: TileCoordinate) -> Bool {
@@ -55,10 +68,26 @@ public struct RoadGraph: Codable, Sendable, Equatable {
         return false
     }
 
+    /// The shortest road path `PathFinder` finds between two road tiles,
+    /// searched once for as long as the roads stay as they are.
+    func shortestPath(from start: TileCoordinate, to goal: TileCoordinate) -> [TileCoordinate]? {
+        searches.path(from: start, to: goal) { PathFinder.path(from: start, to: goal, in: self) }
+    }
+
+    /// `distances(from:upTo:)`, searched once for as long as the roads stay
+    /// as they are.
+    func reach(from sources: [TileCoordinate], upTo limit: Int) -> [TileCoordinate: Int] {
+        searches.reach(from: sources, upTo: limit) { distances(from: sources, upTo: limit) }
+    }
+
     /// A label per road tile, equal for two tiles exactly when a road path
     /// joins them. The label values carry no meaning beyond equality, so
     /// the set's iteration order cannot leak into the simulation.
     public func componentLabels() -> [TileCoordinate: Int] {
+        searches.labels { searchedComponentLabels() }
+    }
+
+    private func searchedComponentLabels() -> [TileCoordinate: Int] {
         var labels: [TileCoordinate: Int] = [:]
         labels.reserveCapacity(roadTiles.count)
         var next = 0

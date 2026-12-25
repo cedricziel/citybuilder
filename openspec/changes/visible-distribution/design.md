@@ -190,6 +190,7 @@ There is no warehouse fallback. A house whose road path to every hub is longer t
 - Such a house gets a building issue, `BuildingIssue.noMarketInReach`, shown the same way as `noRoad`: the issue marker on the map and the line in the inspector ("No market in reach").
 - It replaces the house's current check that its road reaches a warehouse, port or town center, and comes after no road: a house without a road shows only that.
 - The issue clears as soon as a hub covers the house, for example after the player builds a marketplace.
+- A house whose road network reaches no hub at all gets `BuildingIssue.noRoadToMarket` instead (#600): a marketplace would not help there, a connection does. The road-network labels `buildingIssues` already computes decide it, so it adds no road search. The distant-house banner ignores it.
 
 ### D11. Rivals follow the same rules (milestone 2)
 

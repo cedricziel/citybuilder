@@ -17,7 +17,8 @@ extension TitleScreenViewModel {
         guard let save = mostRecentSave else { return }
         let cached = saveStore.cachedDetails(gameID: save.gameID)
         let found = cached == nil ? await readTowns([save.gameID]) : [:]
-        guard mostRecentSave == save, let read = cached ?? found[save.gameID] else { return }
+        guard mostRecentSave == save else { return }
+        guard let read = cached ?? found[save.gameID] else { return await nameContinueTown(save) }
         let details = latest(read, gameID: save.gameID)
         continueTown = continueText(details, gameID: save.gameID)
         guard details.isNumbered else { return }
@@ -26,6 +27,16 @@ extension TitleScreenViewModel {
         let others = await readTowns(unknown)
         guard mostRecentSave == save, !others.isEmpty else { return }
         continueTown = continueText(latest(details, gameID: save.gameID), gameID: save.gameID, read: others)
+    }
+
+    /// For a town with no details, which still has a name.
+    private func nameContinueTown(_ save: SaveSummary) async {
+        let saveStore = saveStore
+        let name = await Task.detached(priority: .userInitiated) {
+            saveStore.defaultName(gameID: save.gameID)
+        }.value
+        guard mostRecentSave == save else { return }
+        continueTown = name
     }
 
     /// Asked for after every read: the town may have been renamed during it.

@@ -295,7 +295,10 @@ public final class GameSession {
             if pendingPlacement == nil { isChoosingBuilding = false }
             noteBarSwap(wasUp: wasUp)
             guard (oldValue == nil) != (pendingPlacement == nil) else { return }
-            if pendingPlacement != nil { yieldToPhonePanel() }
+            if pendingPlacement != nil {
+                hud.collapseFirstSteps()
+                yieldToPhonePanel()
+            }
             holdOrShowBanners()
         }
     }

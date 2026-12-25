@@ -39,8 +39,16 @@ public enum InspectorCalloutLayout {
     static let minHeight: CGFloat = 96
     /// Under this height the header scrolls with the details, so Demolish stays on screen.
     static let unscrolledHeight: CGFloat = 260
+    /// What a warning and the lines that go with it can add to a card.
+    static let warningRoom: CGFloat = 90
     static let spacing: CGFloat = 6
     static let padding = CGSize(width: 12, height: 10)
+
+    /// Room above a card that can warn and doesn't yet, so its warning has somewhere to go.
+    static func roomAbove(_ viewModel: InspectorViewModel) -> CGFloat {
+        let canWarn = !viewModel.needChips.isEmpty || viewModel.recipe != nil
+        return canWarn && viewModel.problem == nil ? warningRoom : 0
+    }
 
     /// Which side of the building the callout ended up on.
     public enum Side: Equatable, Sendable {
@@ -77,7 +85,8 @@ public enum InspectorCalloutLayout {
         calloutSize size: CGSize,
         bounds: CGRect,
         placement: HUDDock,
-        avoiding: [CGRect] = []
+        avoiding: [CGRect] = [],
+        roomAbove: CGFloat = 0
     ) -> (origin: CGPoint, side: Side) {
         let sides: [Side] = switch placement {
         case .leftRail: [.trailing, .leading, .below, .above]
@@ -86,12 +95,16 @@ public enum InspectorCalloutLayout {
         let candidates = sides.map { candidate($0, anchor: anchor, half: half, size: size, bounds: bounds) }
         // The preferred side or its opposite, as before: used when no side clears every neighbour.
         let fallback = candidates[0].fits ? candidates[0] : candidates[1]
-        guard !avoiding.isEmpty else { return (fallback.origin, fallback.side) }
-        let clear = candidates.first { candidate in
+        let clear = avoiding.isEmpty ? nil : candidates.first { candidate in
             candidate.fits && !avoiding.contains { $0.intersects(CGRect(origin: candidate.origin, size: size)) }
         }
         let chosen = clear ?? fallback
-        return (chosen.origin, chosen.side)
+        // Down as far as the card still fits. Not from above the building, which that would cover.
+        var origin = chosen.origin
+        if chosen.side != .above {
+            origin.y = max(origin.y, min(bounds.minY + roomAbove, bounds.maxY - size.height))
+        }
+        return (origin, chosen.side)
     }
 
     private struct Candidate {
@@ -207,7 +220,52 @@ public enum InspectorCalloutLayout {
             .max { $0.height < $1.height } ?? area
     }
 
-    private static func clamp(_ value: CGFloat, length: CGFloat, from low: CGFloat, to high: CGFloat) -> CGFloat {
+    fileprivate static func clamp(_ value: CGFloat, length: CGFloat, from low: CGFloat, to high: CGFloat) -> CGFloat {
         max(low, min(value, high - length))
+    }
+}
+
+/// Where an open callout's footer settled, so that lines coming and going grow and shrink the card
+/// above it. Spec: `platform-shells` / Inspector callout.
+struct CalloutHold: Equatable {
+    /// What the card settled for; anything else settles it again.
+    struct Key: Equatable {
+        let tile: TileCoordinate
+        let anchor: CGPoint
+        let canvas: CGSize
+        let isExpanded: Bool
+    }
+
+    /// The card settles again when its key or size changes.
+    struct Settling: Equatable {
+        let key: Key
+        let size: CGSize
+    }
+
+    let key: Key
+    /// The card's lines when it settled.
+    let lines: [String]
+    let side: InspectorCalloutLayout.Side
+    let x: CGFloat
+    let bottom: CGFloat
+
+    /// The card of this `size` with its bottom edge held, clamped into `bounds`.
+    func placement(size: CGSize, bounds: CGRect) -> (origin: CGPoint, side: InspectorCalloutLayout.Side) {
+        let origin = CGPoint(
+            x: InspectorCalloutLayout.clamp(x, length: size.width, from: bounds.minX, to: bounds.maxX),
+            y: InspectorCalloutLayout.clamp(bottom - size.height, length: size.height, from: bounds.minY, to: bounds.maxY)
+        )
+        return (origin, side)
+    }
+}
+
+/// Where the callout stands, for tests to read.
+struct CalloutCardFrame: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? {
+        nil
+    }
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
     }
 }
