@@ -99,3 +99,12 @@ export const SmallPhoneGerman = () => (
     />
   </Phone>
 );
+
+// iPad and Mac: the panel in the card's place, beside the map.
+export const IPadPanel = () => (
+  <WorldBackdrop width={700} height={780} zoom={2}>
+    <div style={{ position: "absolute", left: 310, top: 20 }}>
+      <MarketSheet variant="panel" money="$1,000" wish="Your citizens want beer" rows={sampleSheetRows} others={13} />
+    </div>
+  </WorldBackdrop>
+);

@@ -8,16 +8,20 @@ export interface CoachmarkProps {
   message?: string;
   /** Dismiss button title. Default "Got it". */
   action?: string;
+  /** At accessibility text sizes the button goes below the sentence. */
+  stacked?: boolean;
   onDismiss?: () => void;
 }
 
-/** The first-run hint capsule at the bottom of the iOS game screen. */
-export function Coachmark({ message = "Long-press a tile to build", action = "Got it", onDismiss }: CoachmarkProps) {
+/** The first-run hint at the bottom of the iOS game screen. Its sentence wraps to as many lines as it needs. */
+export function Coachmark({ message = "Long-press a tile to build", action = "Got it", stacked, onDismiss }: CoachmarkProps) {
   return (
-    <Glass shape="capsule" padding={12} className="cb-coachmark">
-      <Icon name="hand.tap" size={20} />
-      <span className="cb-coachmark__text">{message}</span>
-      <Button variant="borderedProminent" size="small" onClick={onDismiss} style={{ borderRadius: 999, padding: "6px 14px", fontSize: 15 }}>
+    <Glass shape={stacked ? "rounded" : "capsule"} padding={12} className={stacked ? "cb-coachmark cb-coachmark--stacked" : "cb-coachmark"}>
+      <span className="cb-coachmark__sentence">
+        <Icon name="hand.tap" size={20} />
+        <span className="cb-coachmark__text">{message}</span>
+      </span>
+      <Button variant="borderedProminent" onClick={onDismiss} style={{ borderRadius: 999, fontSize: 15, minWidth: 44, minHeight: 44 }}>
         {action}
       </Button>
     </Glass>

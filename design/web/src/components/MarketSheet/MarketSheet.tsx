@@ -47,6 +47,11 @@ export const marketWords = {
 };
 
 export interface MarketSheetProps {
+  /**
+   * `sheet` fills the foot of an iPhone. `panel` is the 350px panel that takes the town center
+   * card's place on iPad and Mac, no taller than its rows.
+   */
+  variant?: "sheet" | "panel";
   /** The player's money, "$999,259". */
   money: string;
   /** "Your citizens want beer", while they do. */
@@ -68,10 +73,12 @@ export interface MarketSheetProps {
 }
 
 /**
- * The town center's market on iPhone: a parchment sheet with its title, the money and Done always
- * on top while the rows scroll. A row opens to the amounts 1, 5 and Max., one Buy and one Sell.
+ * The town center's market, a parchment sheet on iPhone and a panel on iPad and Mac, with its title,
+ * the money and Done always on top while the rows scroll. A row opens to the amounts 1, 5 and Max.,
+ * one Buy and one Sell.
  */
 export function MarketSheet({
+  variant = "sheet",
   money,
   wish,
   rows,
@@ -87,7 +94,11 @@ export function MarketSheet({
 }: MarketSheetProps) {
   const say = { ...marketWords, ...words };
   return (
-    <Parchment radius={14} className="cb-market-sheet" style={{ height }}>
+    <Parchment
+      radius={variant === "panel" ? 10 : 14}
+      className={`cb-market-sheet${variant === "panel" ? " cb-market-sheet--panel" : ""}`}
+      style={{ height }}
+    >
       <div className="cb-market-sheet__bar">
         <span className="cb-parchment-title cb-market-sheet__title">{say.title}</span>
         <span className="cb-market-sheet__money">{money}</span>

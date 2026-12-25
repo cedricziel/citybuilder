@@ -134,9 +134,10 @@ public struct TownMarketSection: Equatable, Sendable {
 }
 
 extension GameSession {
-    /// The market the selection's card lists itself: none on iPhone, where it is a sheet.
+    /// The market the selection's card lists itself: only on Apple TV. iPhone has a sheet, iPad and
+    /// Mac a panel.
     var cardMarket: TownMarketSection? {
-        showsPhonePanels ? nil : townMarket
+        panelIdiom == .tv ? townMarket : nil
     }
 }
 

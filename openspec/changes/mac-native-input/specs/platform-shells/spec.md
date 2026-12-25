@@ -2,7 +2,7 @@
 
 ### Requirement: Esc steps back on the Mac
 
-On the Mac, Esc SHALL close the topmost open thing, one per press. In a sheet, Esc SHALL close the sheet; in the pause menu it SHALL resume the game. In the game window with no sheet open, Esc SHALL, in this order: close a full-screen panel over the map, such as an overview, cancel a pending placement and disarm its tool, close the open build drawer, disarm the armed tool, leave route mode, fold the inspector's details (which hold the town market), and clear the selection. With nothing open, Esc SHALL pause the game, which opens the pause menu. Holding Esc SHALL step back once, not once per key repeat. On the title screen, Esc SHALL close the open sheet.
+On the Mac, Esc SHALL close the topmost open thing, one per press. In a sheet, Esc SHALL close the sheet; in the pause menu it SHALL resume the game. In the game window with no sheet open, Esc SHALL, in this order: close a full-screen panel over the map, such as an overview, cancel a pending placement and disarm its tool, close the open build drawer, disarm the armed tool, leave route mode, close the town market, fold the inspector's details, and clear the selection. With nothing open, Esc SHALL pause the game, which opens the pause menu. Holding Esc SHALL step back once, not once per key repeat. On the title screen, Esc SHALL close the open sheet.
 
 #### Scenario: Esc closes the overview first
 - **WHEN** the overview is open, the Town drawer is open, and the player presses Esc
@@ -17,8 +17,8 @@ On the Mac, Esc SHALL close the topmost open thing, one per press. In a sheet, E
 - **THEN** route mode ends
 
 #### Scenario: Esc folds the market before closing the inspector
-- **WHEN** the inspector shows the town center with its details open and the player presses Esc twice
-- **THEN** the first press folds the details and the second clears the selection
+- **WHEN** the town market is open over the town center and the player presses Esc twice
+- **THEN** the first press closes the market and the second clears the selection
 
 #### Scenario: Esc on an idle map pauses
 - **WHEN** nothing is open or armed and the player presses Esc

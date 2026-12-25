@@ -24,3 +24,10 @@
   opacity: 0.65;
   cursor: default;
 }
+
+.cb-port-button--says-why:disabled {
+  border-color: transparent;
+  background: rgba(107, 74, 41, 0.12);
+  color: #5d452a;
+  opacity: 1;
+}
