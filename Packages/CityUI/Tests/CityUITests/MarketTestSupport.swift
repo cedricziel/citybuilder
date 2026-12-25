@@ -15,6 +15,17 @@ func marketStrip() -> (World, EntityID) {
     return (world, hub)
 }
 
+/// `world` with its islands named, as the HUD shows only a named one, and the camera on `tile`.
+func lookingNamed(_ world: World, at tile: TileCoordinate) -> World {
+    var world = world
+    world.islands = IslandDetector.detectIslands(
+        width: world.mapWidth, height: world.mapHeight, terrain: world.terrainGrid,
+        mapHeightForClimate: world.mapHeight, seed: world.seed
+    )
+    world.camera = Camera(centerX: Double(tile.x), centerY: Double(tile.y), zoom: 1)
+    return world
+}
+
 /// Puts an operational building at `anchor` without construction; a house
 /// gets `residents` peasants.
 @discardableResult

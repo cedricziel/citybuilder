@@ -14465,6 +14465,222 @@
         }
       }
     },
+    "stocks.good.allIslands" : {
+      "comment" : "Caption under a good's figures.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf allen deinen Inseln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On all your islands"
+          }
+        }
+      }
+    },
+    "stocks.good.back" : {
+      "comment" : "VoiceOver label of the back button on a good's page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zu den Vorräten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to all stocks"
+          }
+        }
+      }
+    },
+    "stocks.good.cameIn" : {
+      "comment" : "Group of what the town made and bought.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Came in"
+          }
+        }
+      }
+    },
+    "stocks.good.houses" : {
+      "comment" : "Row under \"Used by\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häusern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houses"
+          }
+        }
+      }
+    },
+    "stocks.good.lastSeason" : {
+      "comment" : "Column heading on a good's page in the stocks panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Jahreszeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last season"
+          }
+        }
+      }
+    },
+    "stocks.good.none" : {
+      "comment" : "A good's page without figures.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Zugang und kein Verbrauch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing came in or went out yet"
+          }
+        }
+      }
+    },
+    "stocks.good.sites" : {
+      "comment" : "Row under \"Used by\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baustellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Building sites"
+          }
+        }
+      }
+    },
+    "stocks.good.thisSeason" : {
+      "comment" : "Column heading on a good's page in the stocks panel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Jahreszeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This season"
+          }
+        }
+      }
+    },
+    "stocks.good.usedBy" : {
+      "comment" : "Group of who used a good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbraucht von"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used by"
+          }
+        }
+      }
+    },
+    "stocks.good.waiting.many" : {
+      "comment" : "%1$lld sites; %2$@ is a number and a good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Baustellen warten auf %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld building sites wait for %2$@"
+          }
+        }
+      }
+    },
+    "stocks.good.waiting.one" : {
+      "comment" : "%@ is a number and a good, \"4 planks\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Baustelle wartet auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 building site waits for %@"
+          }
+        }
+      }
+    },
+    "stocks.good.workshops" : {
+      "comment" : "Row under \"Used by\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werkstätten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workshops"
+          }
+        }
+      }
+    },
     "terrain.beach" : {
       "comment" : "Terrain name.",
       "extractionState" : "manual",
