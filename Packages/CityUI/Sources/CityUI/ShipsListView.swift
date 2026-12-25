@@ -20,7 +20,13 @@ struct ShipsListView: View {
                     ForEach(list.islands) { islandRow($0) }
                 }
                 Section(GameText.string("ships.section")) {
-                    ForEach(list.ships) { shipRow($0) }
+                    ForEach(list.ships) { ship in
+                        ShipRow(
+                            ship: ship, isGameOver: session.isGameOver,
+                            follow: { session.followFromList(ship.id) },
+                            stop: session.stopFromList
+                        )
+                    }
                     planRow
                 }
                 if !list.routes.isEmpty {
@@ -78,29 +84,6 @@ struct ShipsListView: View {
         .buttonStyle(.plain)
     }
 
-    /// Two buttons side by side, so "Stop" is one of its own.
-    private func shipRow(_ ship: ShipsList.Vessel) -> some View {
-        HStack(spacing: 8) {
-            Button {
-                session.followFromList(ship.id)
-            } label: {
-                ShipsRow(title: ship.title, detail: ship.detail) {
-                    BuildingIconLoader.ship.resizable().scaledToFit().accessibilityHidden(true)
-                } trailing: {
-                    if ship.stop == nil { RowChevron() }
-                }
-            }
-            .buttonStyle(.plain)
-            if let stop = ship.stop {
-                // The port's button: its 44 points are inside what a tap hits.
-                Button(GameText.string("home.stop")) { session.stopFromList(stop.route) }
-                    .buttonStyle(PortButtonStyle(isPrimary: false))
-                    .accessibilityLabel(stop.spoken)
-                    .disabled(stop.isStopping || session.isGameOver)
-            }
-        }
-    }
-
     private var planRow: some View {
         Button(action: session.planRoute) {
             ShipsRow(title: GameText.string("ships.plan"), detail: GameText.string("ships.plan.detail")) {
@@ -132,6 +115,47 @@ struct ShipsListView: View {
     }
 }
 
+/// A ship, and "Stop" on a ship of a home route: two buttons, so "Stop" is one of its own.
+struct ShipRow: View {
+    let ship: ShipsList.Vessel
+    let isGameOver: Bool
+    let follow: () -> Void
+    let stop: (RouteID) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        // At the largest text sizes a button beside the text breaks its words.
+        let isStacked = typeSize.isAccessibilitySize
+        let layout = isStacked
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+        layout {
+            Button(action: follow) {
+                ShipsRow(title: ship.title, detail: ship.detail) {
+                    BuildingIconLoader.ship.resizable().scaledToFit().accessibilityHidden(true)
+                } trailing: {
+                    if ship.stop == nil { RowChevron() }
+                }
+            }
+            .buttonStyle(.plain)
+            if let home = ship.stop {
+                // The port's button: its 44 points are inside what a tap hits.
+                Button(GameText.string("home.stop")) { stop(home.route) }
+                    .buttonStyle(PortButtonStyle(isPrimary: false))
+                    .accessibilityLabel(home.spoken)
+                    .disabled(home.isStopping || isGameOver)
+                    .padding(.leading, isStacked ? ShipsRowMetrics.textInset : 0)
+            }
+        }
+    }
+}
+
+private enum ShipsRowMetrics {
+    static let iconWidth: CGFloat = 36
+    static let spacing: CGFloat = 11
+    static let textInset = iconWidth + spacing
+}
+
 /// An icon, a title over its line, and what a tap leads to. The line wraps
 /// and is never cut.
 private struct ShipsRow<Icon: View, Trailing: View>: View {
@@ -141,8 +165,8 @@ private struct ShipsRow<Icon: View, Trailing: View>: View {
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        HStack(spacing: 11) {
-            icon.frame(width: 36, height: 34)
+        HStack(spacing: ShipsRowMetrics.spacing) {
+            icon.frame(width: ShipsRowMetrics.iconWidth, height: 34)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.subheadline.weight(.semibold))
                 Text(detail).font(.caption).opacity(0.75)
