@@ -311,6 +311,9 @@ struct Validator {
         if age.luxuryImport.limit < 0 { report("`luxuryImport.limit` must not be negative") }
         // A caravan pays the base price, so at 100 or less a player could buy to sell.
         if age.luxuryImport.price <= 100 { report("`luxuryImport.price` must be more than 100 percent") }
+        if !(0 ... max(0, age.luxuryImport.limit)).contains(age.luxuryImport.delivery) {
+            report("`luxuryImport.delivery` must be from 0 to `luxuryImport.limit`")
+        }
     }
 
     private func check(_ order: OrderTemplate, _ refs: References) {

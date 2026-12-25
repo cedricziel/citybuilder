@@ -209,14 +209,17 @@ public struct Age: Equatable, Sendable {
 }
 
 /// What the town market of an island game sells of the player's luxury in an
-/// age: units a season, and the price in percent of the base price.
+/// age: units a season, the price in percent of the base price, and the units a
+/// season of the regular delivery.
 public struct LuxuryImport: Equatable, Sendable {
     public var limit: Int
     public var price: Int
+    public var delivery: Int
 
-    public init(limit: Int = 0, price: Int = 200) {
+    public init(limit: Int = 0, price: Int = 200, delivery: Int = 0) {
         self.limit = limit
         self.price = price
+        self.delivery = delivery
     }
 }
 

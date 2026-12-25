@@ -299,10 +299,10 @@ private struct ItemReader {
         let year = fields.int("startYear"), blurb = fields.string("blurb")
         let signature = fields.string("signature"), rival = fields.int("rivalResidents")
         let luxuryImport = fields.mapping("luxuryImport", required: false).flatMap { terms -> LuxuryImport? in
-            terms.finish(allowed: ["limit", "price"])
-            let limit = terms.int("limit"), price = terms.int("price")
-            guard let limit, let price else { return nil }
-            return LuxuryImport(limit: limit, price: price)
+            terms.finish(allowed: ["limit", "price", "delivery"])
+            let limit = terms.int("limit"), price = terms.int("price"), delivery = terms.int("delivery")
+            guard let limit, let price, let delivery else { return nil }
+            return LuxuryImport(limit: limit, price: price, delivery: delivery)
         }
         guard let year, let blurb, let signature, let rival else { return nil }
         return Age(
