@@ -71,9 +71,18 @@ export const AtTheLimit = () => (
 export const OfferWaiting = () => (
   <OnMap>
     <OrdersBoard
-      cards={[{ ...crownTools, canAccept: true }]}
+      cards={[
+        { ...crownTools, canAccept: true },
+        {
+          ...ravenmoorBread,
+          accepted: false,
+          progress: undefined,
+          status: "By ship to Ravenmoor. Offer ends with spring",
+          canAccept: true,
+        },
+      ]}
       favour={favour}
-      height={300}
+      height={420}
     />
   </OnMap>
 );
