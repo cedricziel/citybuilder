@@ -97,6 +97,20 @@
   visibility: hidden;
 }
 
+.cb-orders__progress--reserved {
+  visibility: hidden;
+}
+
+/* Each button at its own width, 44 points tall; stacked where they don't fit side by side. */
+.cb-orders__actions {
+  flex-wrap: wrap;
+}
+
+.cb-orders__actions button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
 .cb-orders__foot {
   position: relative;
   display: flex;
