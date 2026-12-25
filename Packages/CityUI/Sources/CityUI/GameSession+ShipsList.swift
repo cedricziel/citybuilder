@@ -14,11 +14,10 @@ extension GameSession {
         if list != shipsList { shipsList = list }
     }
 
-    /// The wish's "Show": to the island, with the sailing steps up.
+    /// The wish's "Show me", the same as the question's.
     func showWish(_ wish: ShipsList.Wish, animated: Bool) {
         isRoutesPresented = false
-        showHarbour(on: wish.islandID, animated: animated)
-        showSailingSteps()
+        setSail(to: wish.islandID, animated: animated)
     }
 
     func showIsland(_ place: ShipsList.Place, animated: Bool) {

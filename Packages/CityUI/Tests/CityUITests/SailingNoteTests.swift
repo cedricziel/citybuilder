@@ -94,15 +94,18 @@ struct SailingNoteTests {
         #expect(town.session.shownNote != nil)
     }
 
-    @Test("Show me moves to the crop's island and puts the card up")
+    @Test("scenario: show me leads to the port")
     func showMe() throws {
-        let town = PortTown.islandGame()
+        let town = PortTown.islandGame(colonyPort: false)
         town.askForLuxury()
         let site = try #require(town.session.world.harbour(on: town.colonyIsland))
         town.session.acceptNote(animated: false)
         #expect(town.centre == site)
+        #expect(town.session.world.canPlace(.port, at: town.centre) == .allowed)
         #expect(town.session.shownNote == nil)
         #expect(town.session.sailingCard != nil)
+        #expect(town.session.buildRail.openDrawer == BuildCategory.of(.port))
+        #expect(town.session.buildRail.leadingTile == .port)
     }
 
     @Test("scenario: the steps wait for Show me")

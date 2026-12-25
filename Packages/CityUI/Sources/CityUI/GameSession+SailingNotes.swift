@@ -156,8 +156,7 @@ extension GameSession {
         closeNote()
         switch note.kind {
         case let .question(island, _):
-            showHarbour(on: island, animated: animated)
-            showSailingSteps()
+            setSail(to: island, animated: animated)
         case let .thanks(house):
             guard let building = world.buildings[house] else { return }
             let footprint = building.footprint
