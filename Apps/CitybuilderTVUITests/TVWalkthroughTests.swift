@@ -106,7 +106,15 @@ final class TVWalkthroughTests: XCTestCase {
     }
 
     func testRivalTownsShowStandingsPanel() {
-        startGame { self.choose(self.app.buttons["Archipelago"]) }
+        startGame {
+            // Cancel, the mode picker, the layout picker, then Archipelago: the
+            // button row is one focus section, so `focus` cannot find its way.
+            for direction in [XCUIRemote.Button.left, .down, .down, .right] {
+                self.remote.press(direction)
+            }
+            self.snapshot("new-game-archipelago")
+            XCTAssertTrue(self.app.buttons["Archipelago"].isSelected, "Archipelago should be selected")
+        }
         openAndGoBack(app.buttons["Standings"], expecting: app.buttons["Done"].firstMatch, snapshot: "panel-standings")
     }
 
@@ -139,7 +147,9 @@ final class TVWalkthroughTests: XCTestCase {
     }
 
     func testSavedGameContinuesFromTheTitle() {
-        startGame()
+        // A test launch keeps its saves apart from the player's; this flag
+        // makes the folder one that the relaunch finds again.
+        startGame(seed: ["-uiTestAutosave"])
         focus(app.buttons["Pause"])
         remote.press(.select)
         let save = app.buttons["pause.saveGame"]
@@ -148,7 +158,7 @@ final class TVWalkthroughTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Saved"].waitForExistence(timeout: 5), "Save Game did not report Saved")
         app.terminate()
 
-        app.launchArguments = Self.english
+        app.launchArguments = Self.english + ["-uiTestAutosave"]
         app.launch()
         let continueGame = app.buttons["title.continue"]
         XCTAssertTrue(continueGame.waitForExistence(timeout: 10))
@@ -238,13 +248,7 @@ final class TVWalkthroughTests: XCTestCase {
 
     func testBackFromTheInspectorReturnsToTheMap() {
         startGame(inHUD: false)
-        let callout = app.descendants(matching: .any)["inspector.callout"]
-        for step in [XCUIRemote.Button.left, .up, .up] where !callout.exists {
-            remote.press(.select)
-            if callout.waitForExistence(timeout: 2) { break }
-            remote.press(step)
-        }
-        XCTAssertTrue(callout.exists, "selecting the town center should show its callout")
+        let callout = openTownCenterCallout()
         remote.press(.select)
         snapshot("inspector-focused")
         let focusedInCallout = callout.descendants(matching: .any).matching(NSPredicate(format: "hasFocus == true")).firstMatch
@@ -259,13 +263,7 @@ final class TVWalkthroughTests: XCTestCase {
     /// screen throughout.
     func testTownCenterMarketRowsTakeFocus() {
         startGame(inHUD: false)
-        let callout = app.descendants(matching: .any)["inspector.callout"]
-        for step in [XCUIRemote.Button.left, .up, .up] where !callout.exists {
-            remote.press(.select)
-            if callout.waitForExistence(timeout: 2) { break }
-            remote.press(step)
-        }
-        XCTAssertTrue(callout.exists, "selecting the town center should show its callout")
+        openTownCenterCallout()
         remote.press(.select)
         let details = app.buttons["Details"]
         focus(details)
