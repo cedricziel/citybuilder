@@ -184,7 +184,7 @@ public struct InspectorViewModel: Sendable {
         buildProgress.map { GameText.string("a11y.beingBuilt", Int(($0 * 100).rounded())) }
     }
 
-    /// Details holds a house's lines, a port's market and route, and, until it has a sheet, the town market.
+    /// Details holds a house's lines, a port's market and route, and, on Apple TV, the town market.
     func showsDetails(with townMarket: TownMarketSection?) -> Bool {
         !detailLines.isEmpty || routeStartPort != nil || townMarket != nil
     }

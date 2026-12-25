@@ -5,7 +5,29 @@
   padding-left: 16px !important;
 }
 
+.cb-coachmark__sentence {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .cb-coachmark__text {
   font-size: 16px;
   line-height: 21px;
+}
+
+.cb-coachmark .cb-button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.cb-coachmark--stacked {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  border-radius: 24px !important;
+}
+
+.cb-coachmark--stacked .cb-coachmark__sentence {
+  align-self: stretch;
 }

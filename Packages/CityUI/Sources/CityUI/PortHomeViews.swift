@@ -100,17 +100,24 @@ struct PortButtonStyle: ButtonStyle {
     static let minHeight: CGFloat = 44
 
     let isPrimary: Bool
+    /// Off, its label says why: it turns grey in dark ink, where a faded label can't be read.
+    var saysWhyOff = false
 
     func makeBody(configuration: Configuration) -> some View {
-        PortButtonBody(configuration: configuration, isPrimary: isPrimary)
+        PortButtonBody(configuration: configuration, isPrimary: isPrimary, saysWhyOff: saysWhyOff)
     }
 }
 
 private struct PortButtonBody: View {
     let configuration: ButtonStyle.Configuration
     let isPrimary: Bool
+    let saysWhyOff: Bool
     @Environment(\.isFocused) private var isFocused
     @Environment(\.isEnabled) private var isEnabled
+
+    private var isGrey: Bool {
+        saysWhyOff && !isEnabled
+    }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
@@ -119,11 +126,11 @@ private struct PortButtonBody: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(minWidth: PortButtonStyle.minHeight, minHeight: PortButtonStyle.minHeight)
-            .foregroundStyle(isPrimary ? Color.white : Parchment.ink)
-            .background(isPrimary ? PortButtonStyle.green : Parchment.raised, in: shape)
+            .foregroundStyle(isGrey ? Parchment.soft : isPrimary ? Color.white : Parchment.ink)
+            .background(isGrey ? Parchment.sunk : isPrimary ? PortButtonStyle.green : Parchment.raised, in: shape)
             .overlay(shape.strokeBorder(Parchment.edge.opacity(isPrimary ? 0 : 0.55), lineWidth: 1))
             .contentShape(shape)
-            .opacity(configuration.isPressed || !isEnabled ? 0.65 : 1)
+            .opacity(configuration.isPressed || !isEnabled && !isGrey ? 0.65 : 1)
             // The remote's focus has to show on Apple TV.
             .scaleEffect(isFocused ? 1.06 : 1)
     }

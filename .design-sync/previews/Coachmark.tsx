@@ -15,3 +15,11 @@ export const Phone = () => (
     </div>
   </WorldBackdrop>
 );
+
+export const LargeText = () => (
+  <WorldBackdrop width={375} height={170} zoom={2}>
+    <div style={{ padding: 16, display: "flex", justifyContent: "center" }}>
+      <Coachmark message="Tippe auf „Bauen“ und wähle ein Haus." action="Verstanden" stacked />
+    </div>
+  </WorldBackdrop>
+);

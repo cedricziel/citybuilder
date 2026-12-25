@@ -70,7 +70,10 @@ public final class GameSession {
     /// Ticks per timer firing. Session state, never saved.
     public var speed: GameSpeed = .normal
     /// Route mode's view-model; non-nil while the player authors a route.
-    public var routeAuthoring: RouteAuthoringViewModel?
+    public var routeAuthoring: RouteAuthoringViewModel? {
+        didSet { closeMarketIfCovered() }
+    }
+
     /// The route list; its selection drives the map's route overlay.
     public let routeList = RouteListViewModel()
     /// The minimap's terrain image and markers. Spec: `platform-shells` / Minimap.
@@ -219,6 +222,7 @@ public final class GameSession {
             isPaintingRoad = false
             // A ghost belongs to the tool it was started with.
             pendingPlacement = nil
+            closeMarketIfCovered()
         }
     }
 
@@ -363,9 +367,6 @@ public final class GameSession {
         false
         #endif
     }()
-
-    /// A map tap closes an open town market on touch; the Mac has Esc, Apple TV has Menu.
-    public var collapsesMarketOnMapTap = HUDMetrics.idiom == .phone || HUDMetrics.idiom == .pad
 
     /// Keeps the camera center on the map after every camera move, so
     /// the remote's reticle never leaves it. On by default on Apple TV

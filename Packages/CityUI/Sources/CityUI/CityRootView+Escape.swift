@@ -8,7 +8,7 @@ public struct StepBackState: Equatable, Sendable {
     /// before anything else.
     public var overviewOpen = false
     public var rail = BuildRailModel()
-    /// The inspector's details, which hold the town market.
+    /// The inspector's details; on Apple TV they hold the town market.
     public var inspectorExpanded = false
 
     public init(overviewOpen: Bool = false, rail: BuildRailModel = BuildRailModel(), inspectorExpanded: Bool = false) {
@@ -36,6 +36,8 @@ extension CityRootView {
             session.clearTool()
         } else if session.routeAuthoring != nil {
             session.cancelRouteAuthoring()
+        } else if session.marketVisit != nil {
+            session.closeMarket()
         } else if session.selectedTile != nil {
             // Details stays chosen on a card without them, and there is nothing to close.
             if state.inspectorExpanded, session.inspector.showsDetails(with: session.cardMarket) {
