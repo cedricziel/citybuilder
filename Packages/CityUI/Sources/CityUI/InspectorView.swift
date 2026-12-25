@@ -295,10 +295,10 @@ extension InspectorViewModel {
         let luxury = snapshot.culture.luxury, tax = snapshot.citizensLuxuryTax
         guard tax > 0, population.tier == .citizens else { return [] }
         if population.stock(of: luxury) > 0 {
-            return [GameText.string("inspector.luxury.has", GameText.inSentence(goodName(luxury)), tax)]
+            return [GameText.string("inspector.luxury.has", goodName(luxury), tax)]
         }
         // A town too small to ask would only spend its first money on it.
-        return snapshot.isLuxuryKnown ? [GameText.string("inspector.luxury.wants", goodName(luxury), tax)] : []
+        return snapshot.isLuxuryKnown ? [GameText.string("inspector.luxury.wants", luxury.displayName, tax)] : []
     }
 
     /// Trees in reach of a hut, or open grass in reach of a forester.
