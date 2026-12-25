@@ -194,6 +194,16 @@ struct LostLuxuryBannerTests {
         #expect(dry.session.shownNote == nil)
     }
 
+    /// With an island that grows the crop, the way out is the ship; only the house's card names the market.
+    @Test("The banner names the ship while the market still has beer")
+    func shipWhileTheMarketHasSome() throws {
+        let dry = DryTown(soldOut: false)
+        dry.fall()
+        let note = try #require(dry.session.shownNote)
+        #expect(note.text == "There is no beer left. A ship can bring hops from \(dry.town.colonyName).")
+        #expect(note.action == "Show me \(dry.town.colonyName)")
+    }
+
     @Test("scenario: the banner leads to the ship")
     func leadsToTheShip() {
         let dry = DryTown()
