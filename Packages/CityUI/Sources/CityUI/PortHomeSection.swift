@@ -130,10 +130,10 @@ extension PortHomeSection {
     static func message(
         for obstacle: HomeOffer.Obstacle, home: String, busy: HomeOffer.Voyage?, yard: Building?, in world: World
     ) -> String {
-        let ships: (noShip: String, busy: String, allBusy: String) = switch yard.map({ world.isShipOnOrder(at: $0.id) }) {
-        case nil: ("home.noShip", "home.busy", "home.allBusy")
-        case false?: ("home.noShip.yard", "home.busy.yard", "home.allBusy.yard")
-        case true?: ("home.noShip.ordered", "home.busy.ordered", "home.allBusy.ordered")
+        let ships: ShipLines = switch yard.map({ world.isShipOnOrder(at: $0.id) }) {
+        case nil: .noYard
+        case false?: .orderAtYard
+        case true?: .onOrder
         }
         return switch obstacle {
         case .noHomePort: GameText.string("home.needsPort", home)
@@ -184,4 +184,17 @@ extension PortHomeSection {
         let key = kind == .port ? "home.showMe" : "home.showShipyard"
         return ShowMe(kind: kind, site: site, title: GameText.string(key), isBuilt: false)
     }
+}
+
+/// The texts for a port without a free ship, by what the player's shipyard can do.
+private struct ShipLines {
+    let noShip: String
+    let busy: String
+    let allBusy: String
+
+    static let noYard = ShipLines(noShip: "home.noShip", busy: "home.busy", allBusy: "home.allBusy")
+    static let orderAtYard = ShipLines(noShip: "home.noShip.yard", busy: "home.busy.yard", allBusy: "home.allBusy.yard")
+    static let onOrder = ShipLines(
+        noShip: "home.noShip.ordered", busy: "home.busy.ordered", allBusy: "home.allBusy.ordered"
+    )
 }

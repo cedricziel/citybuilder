@@ -82,6 +82,25 @@ struct NeedChipsView: View {
     }
 }
 
+/// How full a house is, or how far a building site.
+struct CalloutMeter: View {
+    let fill: Double
+    let label: String
+
+    var body: some View {
+        Capsule()
+            .fill(Parchment.ink.opacity(0.18))
+            .frame(height: 6)
+            .overlay(alignment: .leading) {
+                GeometryReader { proxy in
+                    Capsule().fill(Parchment.meter).frame(width: proxy.size.width * fill)
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel(label)
+    }
+}
+
 /// What a producer takes in, an arrow, and what it makes, per cycle.
 struct RecipeRow: View {
     let recipe: RecipeSummary
