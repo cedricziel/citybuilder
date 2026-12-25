@@ -44,6 +44,38 @@ A game with an active calendar SHALL offer an order board from the HUD, on iPhon
 - **WHEN** the game is over
 - **THEN** every board button is disabled
 
+### Requirement: Cards keep their places
+
+While the order board is open, no card SHALL change its place or its height or go away, so a tap cannot land on another order. An order that ends, is declined, is given up or is filled SHALL stay as a faded card without buttons that says which. Offers issued since SHALL stand below. A board opened again SHALL be sorted, without closed cards.
+
+#### Scenario: An offer ends under the open board
+
+- **WHEN** the board is open with offer A, and a tick ends A and issues B
+- **THEN** A's card stays in its place, reads "This offer has ended." and has no button, and B stands below it
+
+#### Scenario: An order given up is gone from a new board
+
+- **WHEN** the player gives up an order and opens the board again
+- **THEN** the order has no card
+
+### Requirement: A missed order stays on the board
+
+For one season after an accepted order misses its deadline, a newly opened board SHALL show it first, as a faded card that names the favour lost and offers none to win. The history of closed orders SHALL drop the longest closed first.
+
+#### Scenario: A missed order is still on the board
+
+- **WHEN** an accepted order misses its deadline and the player opens the board within a season
+- **THEN** its faded card reads "Missed. Favour −2."
+
+### Requirement: Banners wait behind sheets
+
+While any sheet covers the game, a banner SHALL wait and show after it closes, unless it has lapsed. An urgent banner waits too, except in the market's sheet, which shows it itself.
+
+#### Scenario: An order missed behind a sheet
+
+- **WHEN** the Ships sheet is open, an accepted order fails, and the player closes the sheet 10 seconds later
+- **THEN** "Order missed" shows then
+
 ### Requirement: Order notifications
 
 The game screen SHALL raise a banner when an order is offered, fulfilled or missed, and a lighter notice when one lapses. The banner for an offer SHALL name the issuer and the good and SHALL open the board. The banner for a fulfilled order SHALL name the reward. The banner for a missed order SHALL name the favour lost. Order banners SHALL queue behind the game-over and deficit banners.
