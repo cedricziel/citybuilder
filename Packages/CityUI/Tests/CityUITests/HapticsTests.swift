@@ -6,7 +6,7 @@ import Testing
 // device feels cannot be checked here, only which feedback is asked for.
 
 @MainActor
-private final class RecordingHaptics: HapticPlaying {
+final class RecordingHaptics: HapticPlaying {
     var played: [HapticFeedback] = []
 
     func play(_ feedback: HapticFeedback) {

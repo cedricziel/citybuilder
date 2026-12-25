@@ -68,11 +68,12 @@ extension GameSession {
 
     /// `card` has a road notice and there is a way to show for it.
     func offersRoadGap(on card: InspectorViewModel) -> Bool {
-        roadGapOffer != nil && card.hasRoadNotice
+        !isGameOver && roadGapOffer != nil && card.hasRoadNotice
     }
 
     /// Asks for the way of the open view, or of the inspected building.
     func refreshRoadGap() {
+        if isGameOver { return pendingRoadGap = nil }
         if let pending = pendingRoadGap {
             // A closed gap ends the view.
             guard let gap = roadGapCache.gap(of: pending.building, in: world) else { return pendingRoadGap = nil }
@@ -102,10 +103,12 @@ extension GameSession {
     /// Lays every missing tile as one undo step and leaves. Nothing is built unless all of it can be.
     func confirmRoadGap() {
         guard let pending = pendingRoadGap else { return }
+        if isGameOver { return pendingRoadGap = nil }
         if let refusal = roadGapRefusal { return refuse(refusal) }
         guard !pending.gap.tiles.isEmpty else { return }
         // Something the search does not watch, such as a new tree, may be in the way by now.
-        guard !pending.gap.tiles.contains(where: { placementRefusal(.road, at: $0) != nil }) else {
+        if let refusal = pending.gap.tiles.lazy.compactMap({ self.placementRefusal(.road, at: $0) }).first {
+            refuse(refusal)
             roadGapCache.forget()
             return refreshRoadGap()
         }

@@ -256,6 +256,62 @@ func theViewLeavesOnceClosed() {
     #expect(session.pendingRoadGap == nil)
 }
 
+@MainActor
+@Test("planning a route ends the gap view")
+func planningARouteEndsTheView() {
+    let session = gapViewSession()
+    session.beginRouteAuthoring()
+    #expect(session.routeAuthoring != nil)
+    #expect(session.pendingRoadGap == nil)
+}
+
+@MainActor
+@Test("after a game over the check builds nothing and the view goes away")
+func aGameOverEndsTheView() {
+    let session = gapViewSession()
+    let haptics = RecordingHaptics()
+    session.haptics = haptics
+    session.world.economy.gameOver = true
+    session.confirmFromPlacementBar(now: later)
+    #expect(session.world.pendingCommands.isEmpty)
+    #expect(haptics.played.isEmpty)
+    #expect(session.pendingRoadGap == nil)
+}
+
+@MainActor
+@Test("a game over closes an open view at the next step")
+func aGameOverClosesTheViewAtTheNextStep() {
+    let session = gapViewSession()
+    session.world.economy.gameOver = true
+    session.step()
+    #expect(session.pendingRoadGap == nil)
+}
+
+@MainActor
+@Test("after a game over the card offers no way")
+func noWayAfterAGameOver() {
+    let session = session(inspecting: worldWithAGap())
+    session.world.economy.gameOver = true
+    #expect(!session.offersRoadGap(on: session.inspector))
+    session.showRoadGap()
+    #expect(session.pendingRoadGap == nil)
+}
+
+@MainActor
+@Test("a way that changed under the finger is shown anew, with the refusal")
+func theWayChangesUnderTheFinger() {
+    let session = gapViewSession()
+    let haptics = RecordingHaptics()
+    session.haptics = haptics
+    // Water is not something the search watches for.
+    session.world.terrainGrid[10 * session.world.mapWidth + 9] = .water
+    session.confirmFromPlacementBar(now: later)
+    #expect(session.world.pendingCommands.isEmpty)
+    #expect(session.pendingRoadGap?.gap.tiles.contains(at(x: 9, y: 10)) == false)
+    #expect(haptics.played == [.refused])
+    #expect(session.hud.rejectionMessage(at: Date()) != nil)
+}
+
 // MARK: - Texts
 
 @Test("the gap's texts are there in English and German", arguments: [

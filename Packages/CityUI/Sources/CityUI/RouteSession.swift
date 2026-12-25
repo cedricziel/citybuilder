@@ -45,7 +45,7 @@ public extension GameSession {
     /// Enters route mode, optionally starting at `port`.
     func beginRouteAuthoring(from port: EntityID? = nil) {
         guard !isGameOver else { return }
-        pendingPlacement = nil
+        cancelPendingPlacement()
         tileMenuRequest = nil
         selectedTool = .inspect
         routeList.select(nil)
