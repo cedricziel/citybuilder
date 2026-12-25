@@ -97,11 +97,11 @@ extension GameSession {
         marketVisit?.choose(amount, for: good)
     }
 
-    /// Buys or sells what the good's button names.
-    func trade(_ direction: TradeDirection, _ good: Good) {
-        guard let visit = marketVisit, let row = townMarket?.row(good) else { return }
-        let amount = row.amount(direction, visit.amount(for: good))
-        if amount > 0 { tradeAtMarket(direction, good, amount) }
+    /// Buys or sells `amount`, what the button named as it was drawn. The market may allow more by
+    /// now; where it allows less, the world trades less.
+    func trade(_ direction: TradeDirection, _ good: Good, _ amount: Int) {
+        guard marketVisit != nil, amount > 0 else { return }
+        tradeAtMarket(direction, good, amount)
     }
 
     /// Whether the game has stopped for a card or a sheet, or the town center trades no more.

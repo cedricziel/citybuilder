@@ -84,6 +84,25 @@ func anUrgentBannerStaysAsTheSheetOpens() throws {
     #expect(session.marketBanner == fire)
 }
 
+@MainActor
+@Test("A fire up as the sheet opens keeps its time through every opening and closing")
+func anUrgentBannerKeepsItsTime() throws {
+    let (session, _) = try marketSession()
+    session.adopt(HUDLayout.make(size: CGSize(width: 375, height: 667), idiom: .phone))
+    session.show(fire, isUrgent: true)
+    let hides = try #require(session.bannerState).hidesAtTick
+    for _ in 0 ..< 3 {
+        session.openMarket()
+        session.step()
+        #expect(session.marketBanner == fire)
+        session.closeMarket()
+        session.step()
+        #expect(session.banner == fire)
+    }
+    #expect(session.bannerState?.hidesAtTick == hides)
+    #expect(session.bannerQueue.isEmpty)
+}
+
 /// What stops the game while the market is open.
 enum Stop: CaseIterable, Sendable {
     case deficit, chapterCard, winSheet, pauseMenu, gameOver, burning, gone, selectionLost

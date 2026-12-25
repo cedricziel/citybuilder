@@ -174,7 +174,7 @@ struct MarketRowView: View {
         let amount = row.amount(direction, choice)
         let money = HUDViewModel.formatMoney(Int64(amount) * row.price(direction))
         return Button {
-            session.trade(direction, row.good)
+            session.trade(direction, row.good, amount)
         } label: {
             VStack(spacing: 0) {
                 if let block {

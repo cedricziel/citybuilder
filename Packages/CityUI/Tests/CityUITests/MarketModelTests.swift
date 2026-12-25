@@ -44,7 +44,7 @@ func maxBuysWhatIsLeftThisSeason() throws {
     #expect(beer.buyPrice * 3 == 96)
     // The island game's neighbours have their own commands waiting.
     let waiting = session.world.pendingCommands
-    session.trade(.bought, .beer)
+    session.trade(.bought, .beer, beer.amount(.bought, .max))
     #expect(session.world.pendingCommands == waiting + [.marketBuy(center, .beer, 3)])
 }
 
@@ -80,7 +80,7 @@ func aButtonTradesWhatItNames(limit: Limit) throws {
     let wood = try marketRow(.wood, in: session)
     #expect(wood.amount(.bought, .five) == limit.amount)
     let before = session.world.economy.balance
-    session.trade(.bought, .wood)
+    session.trade(.bought, .wood, wood.amount(.bought, .five))
     #expect(session.world.pendingCommands == [.marketBuy(center, .wood, limit.amount)])
     session.step()
     #expect(before - session.world.economy.balance == Int64(limit.amount) * wood.buyPrice)
@@ -95,8 +95,9 @@ func sellingStopsAtTheStock() throws {
     }
     session.openMarket()
     session.chooseMarketAmount(.max, for: .wood)
-    #expect(try marketRow(.wood, in: session).amount(.sold, .max) == 3)
-    session.trade(.sold, .wood)
+    let named = try marketRow(.wood, in: session).amount(.sold, .max)
+    #expect(named == 3)
+    session.trade(.sold, .wood, named)
     #expect(session.world.pendingCommands == [.marketSell(center, .wood, 3)])
 }
 
@@ -107,7 +108,7 @@ func noAmountBuysPastTheLimit() throws {
     session.openMarket()
     let wood = try marketRow(.wood, in: session)
     #expect(MarketAmount.allCases.allSatisfy { wood.amount(.bought, $0) == 0 })
-    session.trade(.bought, .wood)
+    session.trade(.bought, .wood, wood.amount(.bought, .max))
     #expect(session.world.pendingCommands.isEmpty)
 }
 
@@ -277,10 +278,26 @@ func aNewSeasonRefillsTheMarket() throws {
 func aTradeShowsAfterOneTick() throws {
     let (session, _) = try beerWishSession()
     session.openMarket()
-    session.trade(.bought, .beer)
+    try session.trade(.bought, .beer, marketRow(.beer, in: session).amount(.bought, .max))
     session.step()
     let beer = try marketRow(.beer, in: session)
     #expect(beer.stock == 3)
     #expect(beer.block(.bought) == .soldOut)
     #expect(session.townMarket?.balance == 904)
+}
+
+@MainActor
+@Test("A tap sends what the button named, though the market would allow more by then")
+func aTapSendsNoMoreThanTheButtonNamed() throws {
+    let (session, center) = try beerWishSession { world, _ in world.market.record(2, of: .beer, .bought) }
+    session.openMarket()
+    let named = try marketRow(.beer, in: session).amount(.bought, .max)
+    #expect(named == 1)
+    // A new season refills the market between drawing the button and the tap.
+    for _ in 0 ..< Int(CalendarState.ticksPerSeason) where try marketRow(.beer, in: session).amount(.bought, .max) != 3 {
+        session.step()
+    }
+    let waiting = session.world.pendingCommands
+    session.trade(.bought, .beer, named)
+    #expect(session.world.pendingCommands == waiting + [.marketBuy(center, .beer, 1)])
 }
