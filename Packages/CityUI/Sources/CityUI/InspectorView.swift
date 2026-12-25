@@ -31,6 +31,11 @@ public struct InspectorViewModel: Sendable {
     /// What a producer takes in and makes per cycle, nil for other buildings.
     public let recipe: RecipeSummary?
 
+    /// Whether Details list a control of the building's own.
+    var hasListButtons: Bool {
+        commission != nil || exportPicker != nil || routeStartPort != nil
+    }
+
     public init(
         bullets: [String],
         title: String? = nil,

@@ -71,14 +71,19 @@ public enum InspectorCalloutLayout {
     }
 
     /// A message banner above the footer draws over the card, which stays where it is and only
-    /// shortens its list. A banner along the bottom that reaches the footer moves it up by the overlap.
-    /// Where the footer wraps, it moves by its whole height and half a touch area at least: by less,
-    /// Demolish's touch area would reach where the row above was. A banner from above that reaches the
-    /// footer is cleared like any panel. `open` is the free area without the banner.
-    static func heldRoom(under held: HeldFooter, banner: SessionBannerFrame?, open: CGRect, clearOfBanner: CGRect) -> HeldRoom {
+    /// shortens its list; a list that `keepsList` for its buttons isn't even shortened. A banner
+    /// along the bottom that reaches the footer moves it up by the overlap. Where the footer wraps,
+    /// it moves by its whole height and half a touch area at least: by less, Demolish's touch area
+    /// would reach where the row above was. A banner from above that reaches the footer is cleared
+    /// like any panel. `open` is the free area without the banner.
+    static func heldRoom(
+        under held: HeldFooter, banner: SessionBannerFrame?, open: CGRect, clearOfBanner: CGRect, keepsList: Bool = false,
+        settledTop: CGFloat? = nil
+    ) -> HeldRoom {
         let footer = held.frame
         var area = open
-        var ceiling = open.minY
+        // A list that settled under a banner keeps that top when the banner leaves.
+        var ceiling = max(open.minY, settledTop ?? open.minY)
         if let frame = banner?.frame, frame.minX < footer.maxX, frame.maxX > footer.minX, frame.minY < footer.maxY {
             if banner?.isAlongBottom == true {
                 let clearOfOldSpot = held.wraps ? footer.minY - held.touchMinimum / 2 : .infinity
@@ -87,7 +92,7 @@ public enum InspectorCalloutLayout {
                 return HeldRoom(area: area, maxHeight: area.height, keepsBottom: true)
             }
             if frame.maxY <= footer.minY {
-                ceiling = max(ceiling, frame.maxY + MinimapLayout.gap)
+                if !keepsList { ceiling = max(ceiling, frame.maxY + MinimapLayout.gap) }
             } else {
                 area = clearOfBanner
                 ceiling = area.minY
@@ -296,6 +301,8 @@ struct CalloutHold: Equatable {
     let side: InspectorCalloutLayout.Side
     let x: CGFloat
     let bottom: CGFloat
+    /// The card's top, where a banner from the top held it down.
+    let bannerTop: CGFloat?
 
     /// The card of this `size` with its bottom edge held, clamped into the room's area.
     func placement(size: CGSize, room: InspectorCalloutLayout.HeldRoom) -> (origin: CGPoint, side: InspectorCalloutLayout.Side) {

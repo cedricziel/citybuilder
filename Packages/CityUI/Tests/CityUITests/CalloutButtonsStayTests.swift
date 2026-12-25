@@ -34,7 +34,7 @@ struct CalloutPhone: CustomTestStringConvertible, Sendable {
     ]
 }
 
-private final class Recorder {
+final class CalloutRecord {
     var targets: [CGRect] = []
     /// The buttons as drawn, in the order of `targets`.
     var labels: [CGRect] = []
@@ -42,8 +42,10 @@ private final class Recorder {
 }
 
 /// Where the real message banner stands: so far under the screen's top, or over its bottom.
-private enum Banner: Equatable {
+enum CalloutBanner: Equatable {
     case top(CGFloat), bottom(CGFloat)
+    /// From the top, its lower edge this far down the screen.
+    case ending(CGFloat)
 }
 
 @MainActor
@@ -60,10 +62,10 @@ private func house(issue: BuildingIssue?, in session: GameSession) -> InspectorV
 
 /// A hosted house callout whose lines can change while it stays open.
 @MainActor
-private struct Card {
+struct CalloutHost {
     let session: GameSession
     let size: CGSize
-    let record = Recorder()
+    let record = CalloutRecord()
     let host: NSHostingView<AnyView>
     let window: NSWindow
 
@@ -76,18 +78,27 @@ private struct Card {
     let safeSize: CGSize
     /// The title of a button beside Details, long enough to put Demolish on a row of its own.
     var action: String?
+    /// The tile whose card this is.
+    let tile: TileCoordinate
 
     init(size: CGSize, row: Double, isExpanded: Bool, scale: CGFloat, phone: NSEdgeInsets? = nil) {
-        layout = phone == nil ? HUDMetrics.layout(for: size) : HUDLayout.make(size: size, idiom: .phone)
-        self.isExpanded = isExpanded
-        self.scale = scale
         var (world, _) = marketStrip()
         placeOperational(.house, at: plot, residents: 8, in: &world)
         // Camera rows move the house up and down the screen.
         world.camera.centerX = Double(plot.x) + row
         world.camera.centerY = Double(plot.y) + row
-        session = GameSession(world: world)
+        let session = GameSession(world: world)
         session.selectedTile = plot
+        self.init(session: session, size: size, isExpanded: isExpanded, scale: scale, phone: phone)
+    }
+
+    /// A card of `session`'s selection.
+    init(session: GameSession, size: CGSize, isExpanded: Bool, scale: CGFloat, phone: NSEdgeInsets?) {
+        layout = phone == nil ? HUDMetrics.layout(for: size) : HUDLayout.make(size: size, idiom: .phone)
+        self.session = session
+        tile = session.selectedTile ?? plot
+        self.isExpanded = isExpanded
+        self.scale = scale
         self.size = size
         safeSize = CGSize(
             width: size.width - (phone.map { $0.left + $0.right } ?? 0),
@@ -103,9 +114,9 @@ private struct Card {
     }
 
     /// Where the footer's buttons are, on screen, with this issue and banner.
-    func buttons(issue: BuildingIssue?, banner: Banner? = nil) -> [CGRect] {
+    func buttons(issue: BuildingIssue?, banner: CalloutBanner? = nil) -> [CGRect] {
         let callout = InspectorCalloutView(
-            session: session, viewModel: house(issue: issue, in: session), tile: plot,
+            session: session, viewModel: model(issue: issue), tile: tile,
             layout: layout, showsMinimap: true, isExpanded: .constant(isExpanded)
         ) {
             if let action { Button(action) {} }
@@ -138,6 +149,9 @@ private struct Card {
                 } else if case let .top(inset) = banner {
                     held.padding(.top, inset)
                     Spacer()
+                } else if case let .ending(height) = banner {
+                    held.frame(height: height, alignment: .bottom)
+                    Spacer()
                 }
             }
             .ignoresSafeArea()
@@ -157,6 +171,10 @@ private struct Card {
             before = record.targets
         }
         return record.targets
+    }
+
+    private func model(issue: BuildingIssue?) -> InspectorViewModel {
+        tile == plot ? house(issue: issue, in: session) : session.inspector
     }
 
     /// The card that holds the game, the tallest banner there is.
@@ -186,7 +204,7 @@ private func freeArea(
 /// The buttons stay, but for a card above its house: that never moves down to make room, so there a
 /// warning moves them by the room it lacks.
 @MainActor
-private func expectButtonsStay(_ card: Card, _ issues: [BuildingIssue?], _ what: String) throws {
+private func expectButtonsStay(_ card: CalloutHost, _ issues: [BuildingIssue?], _ what: String) throws {
     let opened = card.buttons(issue: issues[0])
     try #require(opened.count >= 2, "\(what): Details and Demolish, got \(opened)")
     let openedCard = card.record.card
@@ -214,9 +232,9 @@ func warningKeepsTheButtons(size: CGSize, scale: CGFloat) throws {
         for row in [-14.0, 0, 14] {
             for isExpanded in [false, true] {
                 let what = "row \(row), expanded \(isExpanded)"
-                let fed = Card(size: size, row: row, isExpanded: isExpanded, scale: scale)
+                let fed = CalloutHost(size: size, row: row, isExpanded: isExpanded, scale: scale)
                 try expectButtonsStay(fed, [nil, short, nil, short], "opened fed, \(what)")
-                let warned = Card(size: size, row: row, isExpanded: isExpanded, scale: scale)
+                let warned = CalloutHost(size: size, row: row, isExpanded: isExpanded, scale: scale)
                 try expectButtonsStay(warned, [short, nil, short], "opened warned, \(what)")
             }
         }
@@ -227,11 +245,11 @@ func warningKeepsTheButtons(size: CGSize, scale: CGFloat) throws {
 @Test("scenario: the card still follows its building when the camera moves")
 func heldCardFollowsTheCamera() {
     let size = CGSize(width: 1180, height: 820)
-    let card = Card(size: size, row: 0, isExpanded: false, scale: 2)
+    let card = CalloutHost(size: size, row: 0, isExpanded: false, scale: 2)
     let before = card.buttons(issue: nil)
     card.session.updateCamera { $0.centerX += 2 }
     let moved = card.buttons(issue: nil)
-    let fresh = Card(size: size, row: 0, isExpanded: false, scale: 2)
+    let fresh = CalloutHost(size: size, row: 0, isExpanded: false, scale: 2)
     fresh.session.updateCamera { $0.centerX += 2 }
     #expect(moved != before)
     #expect(moved == fresh.buttons(issue: nil))
@@ -263,7 +281,7 @@ func roomCoversNoMoreOfTheBuilding(size: CGSize) {
     var covered: [String] = []
     for issue in [nil, short] {
         // The card's own size, measured once; the house then moves down the screen.
-        let card = Card(size: size, row: 0, isExpanded: false, scale: 2)
+        let card = CalloutHost(size: size, row: 0, isExpanded: false, scale: 2)
         _ = card.buttons(issue: issue)
         let measured = card.record.card.size
         #expect(measured.height > 100, "\(measured)")
@@ -324,12 +342,12 @@ private let upright = CalloutPhone.all.filter { $0.size.width < $0.size.height }
 private let rows = [-4.0, 4]
 
 @MainActor
-private func card(on phone: CalloutPhone, row: Double, isExpanded: Bool) -> Card {
-    Card(size: phone.size, row: row, isExpanded: isExpanded, scale: 2, phone: phone.insets)
+private func card(on phone: CalloutPhone, row: Double, isExpanded: Bool) -> CalloutHost {
+    CalloutHost(size: phone.size, row: row, isExpanded: isExpanded, scale: 2, phone: phone.insets)
 }
 
 /// The top banner stands under the top bar and the First steps capsule.
-private func topBanner(_ phone: CalloutPhone) -> Banner {
+func topBanner(_ phone: CalloutPhone) -> CalloutBanner {
     .top(phone.top + 120)
 }
 
@@ -458,22 +476,23 @@ func bottomBannerMovesTheFooterUp(phone: CalloutPhone, wraps: Bool) throws {
 }
 
 /// A card's footer at 450, in a free area from 100 to 700.
-private func heldRoom(under banner: CGRect) -> InspectorCalloutLayout.HeldRoom {
+func calloutHeldRoom(under banner: CGRect, keepsList: Bool = false) -> InspectorCalloutLayout.HeldRoom {
     let footer = InspectorCalloutLayout.HeldFooter(
         frame: CGRect(x: 0, y: 400, width: 264, height: 50), wraps: false, touchMinimum: 44
     )
     return InspectorCalloutLayout.heldRoom(
         under: footer, banner: SessionBannerFrame(frame: banner),
-        open: CGRect(x: 0, y: 100, width: 386, height: 600), clearOfBanner: CGRect(x: 0, y: 436, width: 386, height: 264)
+        open: CGRect(x: 0, y: 100, width: 386, height: 600), clearOfBanner: CGRect(x: 0, y: 436, width: 386, height: 264),
+        keepsList: keepsList
     )
 }
 
 @Test("scenario: a banner from above that reaches the footer is cleared like any panel")
 func aTallBannerMovesTheCardDown() {
-    let above = heldRoom(under: CGRect(x: 0, y: 120, width: 386, height: 80))
+    let above = calloutHeldRoom(under: CGRect(x: 0, y: 120, width: 386, height: 80))
     #expect(above.area.minY == 100)
     #expect(above.maxHeight == 450 - (200 + MinimapLayout.gap))
-    let tall = heldRoom(under: CGRect(x: 0, y: 120, width: 386, height: 310))
+    let tall = calloutHeldRoom(under: CGRect(x: 0, y: 120, width: 386, height: 310))
     #expect(tall.area == CGRect(x: 0, y: 436, width: 386, height: 264))
     #expect(!tall.keepsBottom)
 }
