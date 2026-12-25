@@ -10,9 +10,40 @@ import Testing
 
 private let plot = TileCoordinate(x: 6, y: 4)
 
+/// An iPhone, upright or on its side, with its safe area.
+struct CalloutPhone: CustomTestStringConvertible, Sendable {
+    let name: String
+    let size: CGSize
+    let top: CGFloat
+    let side: CGFloat
+    let bottom: CGFloat
+
+    var testDescription: String {
+        name
+    }
+
+    var insets: NSEdgeInsets {
+        NSEdgeInsets(top: top, left: side, bottom: bottom, right: side)
+    }
+
+    static let all = [
+        CalloutPhone(name: "SE", size: CGSize(width: 375, height: 667), top: 20, side: 0, bottom: 0),
+        CalloutPhone(name: "iPhone 17", size: CGSize(width: 402, height: 874), top: 62, side: 0, bottom: 34),
+        CalloutPhone(name: "iPhone 17 sideways", size: CGSize(width: 874, height: 402), top: 0, side: 62, bottom: 21),
+        CalloutPhone(name: "SE sideways", size: CGSize(width: 667, height: 375), top: 0, side: 0, bottom: 0)
+    ]
+}
+
 private final class Recorder {
     var targets: [CGRect] = []
+    /// The buttons as drawn, in the order of `targets`.
+    var labels: [CGRect] = []
     var card = CGRect.zero
+}
+
+/// Where the real message banner stands: so far under the screen's top, or over its bottom.
+private enum Banner: Equatable {
+    case top(CGFloat), bottom(CGFloat)
 }
 
 @MainActor
@@ -36,10 +67,18 @@ private struct Card {
     let host: NSHostingView<AnyView>
     let window: NSWindow
 
-    let isExpanded: Bool
+    var isExpanded: Bool
     let scale: CGFloat
 
-    init(size: CGSize, row: Double, isExpanded: Bool, scale: CGFloat) {
+    /// A phone's layout and safe area, where the test asks for one.
+    let layout: HUDLayout
+    /// The screen inside its safe area, which the hosted view gets as its frame.
+    let safeSize: CGSize
+    /// The title of a button beside Details, long enough to put Demolish on a row of its own.
+    var action: String?
+
+    init(size: CGSize, row: Double, isExpanded: Bool, scale: CGFloat, phone: NSEdgeInsets? = nil) {
+        layout = phone == nil ? HUDMetrics.layout(for: size) : HUDLayout.make(size: size, idiom: .phone)
         self.isExpanded = isExpanded
         self.scale = scale
         var (world, _) = marketStrip()
@@ -50,34 +89,64 @@ private struct Card {
         session = GameSession(world: world)
         session.selectedTile = plot
         self.size = size
+        safeSize = CGSize(
+            width: size.width - (phone.map { $0.left + $0.right } ?? 0),
+            height: size.height - (phone.map { $0.top + $0.bottom } ?? 0)
+        )
         host = NSHostingView(rootView: AnyView(EmptyView()))
         host.frame = CGRect(origin: .zero, size: size)
         host.appearance = NSAppearance(named: .aqua)
         window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = host
+        if let phone { host.additionalSafeAreaInsets = phone }
     }
 
-    /// Where the footer's buttons are, on screen, with this issue.
-    func buttons(issue: BuildingIssue?) -> [CGRect] {
-        let view = InspectorCalloutView(
+    /// Where the footer's buttons are, on screen, with this issue and banner.
+    func buttons(issue: BuildingIssue?, banner: Banner? = nil) -> [CGRect] {
+        let callout = InspectorCalloutView(
             session: session, viewModel: house(issue: issue, in: session), tile: plot,
-            layout: HUDMetrics.layout(for: size), showsMinimap: true, isExpanded: .constant(isExpanded)
-        ) { EmptyView() }
-            .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
-                GeometryReader { proxy in
-                    let targets = frames.map { proxy[$0.target] }
-                    Color.clear.onChange(of: targets, initial: true) { record.targets = targets }
+            layout: layout, showsMinimap: true, isExpanded: .constant(isExpanded)
+        ) {
+            if let action { Button(action) {} }
+        }
+        .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
+            GeometryReader { proxy in
+                let targets = frames.map { proxy[$0.target] }
+                let labels = frames.compactMap { $0.label.map { proxy[$0] } }
+                Color.clear.onChange(of: targets, initial: true) {
+                    record.targets = targets
+                    record.labels = labels
                 }
             }
-            .overlayPreferenceValue(CalloutCardFrame.self) { anchor in
-                GeometryReader { proxy in
-                    let frame = anchor.map { proxy[$0] } ?? .zero
-                    Color.clear.onChange(of: frame, initial: true) { record.card = frame }
+            // In screen coordinates, as the banner is measured.
+            .ignoresSafeArea()
+        }
+        .overlayPreferenceValue(CalloutCardFrame.self) { anchor in
+            GeometryReader { proxy in
+                let frame = anchor.map { proxy[$0] } ?? .zero
+                Color.clear.onChange(of: frame, initial: true) { record.card = frame }
+            }
+            .ignoresSafeArea()
+        }
+        let view = ZStack {
+            callout
+            VStack {
+                if case let .bottom(inset) = banner {
+                    Spacer()
+                    held.bannerStandsAlongBottom().padding(.bottom, inset)
+                } else if case let .top(inset) = banner {
+                    held.padding(.top, inset)
+                    Spacer()
                 }
             }
-            .environment(\.displayScale, scale)
-            .frame(width: size.width, height: size.height)
+            .ignoresSafeArea()
+        }
+        .recordingHUDMeasurements(in: session.hud)
+        .environment(\.displayScale, scale)
+        // A finger needs 44 points, which the Mac running the test doesn't ask for.
+        .environment(\.calloutTouchMinimum, layout.isPhone ? 44 : CalloutTouchArea.platformMinimum)
+        .frame(width: safeSize.width, height: safeSize.height)
         host.rootView = AnyView(view)
         // The callout measures itself, then places itself: until the buttons rest.
         var before: [CGRect] = []
@@ -89,16 +158,26 @@ private struct Card {
         }
         return record.targets
     }
+
+    /// The card that holds the game, the tallest banner there is.
+    private var held: some View {
+        SessionBannerView(banner: SessionBanner(
+            title: GameText.string("banner.autosaveFailed.title"),
+            description: GameText.string("banner.autosaveFailed.unsavedText")
+        )) {}
+    }
 }
 
 private let short = BuildingIssue.runningShort(.tools, intervals: 1, grace: 3)
 
 /// The callout's free area with the minimap showing, and the guide and event chips where the session has them.
 @MainActor
-private func freeArea(_ size: CGSize, of session: GameSession? = nil) -> CGRect {
-    let layout = HUDMetrics.layout(for: size)
+private func freeArea(
+    _ size: CGSize, of session: GameSession? = nil, insets: EdgeInsets = EdgeInsets(), layout: HUDLayout? = nil
+) -> CGRect {
+    let layout = layout ?? HUDMetrics.layout(for: size)
     return InspectorCalloutLayout.freeArea(
-        size: size, insets: EdgeInsets(), layout: layout, showsMinimap: true, showsFirstSteps: session?.guideCard != nil,
+        size: size, insets: insets, layout: layout, showsMinimap: true, showsFirstSteps: session?.guideCard != nil,
         leadingChipsHeight: session?.hud.eventChip == nil ? 0 : EventChipLayout.height(layout: layout),
         calloutWidth: InspectorCalloutLayout.width(for: layout.idiom)
     )
@@ -237,5 +316,165 @@ func roomNeverPushesOntoTheHouse() {
     let placed = testersPlace(house: 500, height: 225, roomAbove: room)
     #expect(placed.side == .above)
     #expect(placed.origin.y == testersPlace(house: 500, height: 225, roomAbove: 0).origin.y, "at \(placed.origin.y)")
+}
+
+private let upright = CalloutPhone.all.filter { $0.size.width < $0.size.height }
+
+/// Rows move the house up and down the screen.
+private let rows = [-4.0, 4]
+
+@MainActor
+private func card(on phone: CalloutPhone, row: Double, isExpanded: Bool) -> Card {
+    Card(size: phone.size, row: row, isExpanded: isExpanded, scale: 2, phone: phone.insets)
+}
+
+/// The top banner stands under the top bar and the First steps capsule.
+private func topBanner(_ phone: CalloutPhone) -> Banner {
+    .top(phone.top + 120)
+}
+
+@MainActor
+@Test("scenario: a message banner comes and goes without moving the callout's buttons", arguments: CalloutPhone.all, [false, true])
+func bannerLeavesTheButtons(phone: CalloutPhone, isExpanded: Bool) throws {
+    try Language.$scoped.withValue(.de) {
+        for row in rows {
+            for issue in [nil, short] {
+                let what = "row \(row), warned \(issue != nil)"
+                let card = card(on: phone, row: row, isExpanded: isExpanded)
+                let opened = card.buttons(issue: issue)
+                try #require(opened.count >= 2, "\(what): Details and Demolish, got \(opened)")
+                #expect(card.buttons(issue: issue, banner: topBanner(phone)) == opened, "\(what), banner up")
+                let banner = try #require(card.session.hud.messageBanner?.frame, "\(what): no banner")
+                let footer = try #require(card.record.labels.map(\.minY).min())
+                #expect(banner.maxY <= footer, "\(what): banner to \(banner.maxY) over the footer at \(footer)")
+                #expect(card.buttons(issue: issue) == opened, "\(what), banner gone")
+            }
+        }
+    }
+}
+
+@MainActor
+@Test("scenario: a card opened under a banner keeps its buttons when the banner leaves", arguments: CalloutPhone.all, [false, true])
+func openedUnderABannerStays(phone: CalloutPhone, isExpanded: Bool) {
+    for row in rows {
+        let card = card(on: phone, row: row, isExpanded: isExpanded)
+        let opened = card.buttons(issue: nil, banner: topBanner(phone))
+        #expect(card.buttons(issue: nil) == opened, "row \(row)")
+    }
+}
+
+@MainActor
+@Test("scenario: Details opened with or without a banner up keeps its buttons as the banner comes and goes", arguments: CalloutPhone.all)
+func detailsToggledAroundABannerStay(phone: CalloutPhone) throws {
+    try Language.$scoped.withValue(.de) {
+        for row in rows {
+            for bannerUp in [false, true] {
+                let what = "row \(row), opened under a banner \(bannerUp)"
+                var card = card(on: phone, row: row, isExpanded: false)
+                let banner = bannerUp ? topBanner(phone) : nil
+                _ = card.buttons(issue: nil, banner: banner)
+                card.isExpanded = true
+                let opened = card.buttons(issue: nil, banner: banner)
+                try #require(opened.count >= 2, "\(what): Less and Demolish, got \(opened)")
+                #expect(card.buttons(issue: nil, banner: bannerUp ? nil : topBanner(phone)) == opened, "\(what)")
+                #expect(card.buttons(issue: nil, banner: banner) == opened, "\(what), and back")
+            }
+        }
+    }
+}
+
+/// A warning moves the buttons only by what neither the room above the card nor its list can give.
+@MainActor
+@Test("scenario: a warning on a phone moves the buttons only where nothing can give", arguments: CalloutPhone.all, [false, true])
+func warningTakesFromTheList(phone: CalloutPhone, isExpanded: Bool) throws {
+    try Language.$scoped.withValue(.de) {
+        for row in rows {
+            let closed = card(on: phone, row: row, isExpanded: false)
+            _ = closed.buttons(issue: nil)
+            let closedHeight = closed.record.card.height
+            _ = closed.buttons(issue: short)
+            let grown = closed.record.card.height - closedHeight
+            let open = card(on: phone, row: row, isExpanded: isExpanded)
+            let opened = open.buttons(issue: nil)
+            try #require(opened.count >= 2)
+            let area = freeArea(
+                phone.size, of: open.session,
+                insets: EdgeInsets(top: phone.top, leading: phone.side, bottom: phone.bottom, trailing: phone.side), layout: open.layout
+            )
+            let spare = max(0, open.record.card.minY - area.minY)
+            // A short screen scrolls the header with the list, so there all of it can give.
+            let give: CGFloat = if area.height < InspectorCalloutLayout.unscrolledHeight {
+                grown
+            } else {
+                isExpanded ? max(0, open.record.card.height - closedHeight - InspectorCalloutLayout.minListHeight) : 0
+            }
+            let lacking = max(0, grown - spare - give)
+            let warned = open.buttons(issue: short)
+            for (button, before) in zip(warned, opened) {
+                #expect(
+                    abs(button.minY - before.minY - lacking) <= 1,
+                    "row \(row): \(button.minY) after \(before.minY), lacking \(lacking)"
+                )
+            }
+            #expect(open.buttons(issue: nil) == opened, "row \(row), warning gone")
+        }
+    }
+}
+
+/// A bottom banner moves the card up; the finger that was on another button must not meet Demolish.
+@MainActor
+@Test("scenario: a bottom banner moves the card up and never covers its buttons", arguments: upright, [false, true])
+func bottomBannerMovesTheFooterUp(phone: CalloutPhone, wraps: Bool) throws {
+    try Language.$scoped.withValue(.de) {
+        let measure = card(on: phone, row: 0, isExpanded: false)
+        _ = measure.buttons(issue: nil, banner: .bottom(0))
+        let height = try #require(measure.session.hud.messageBanner?.frame).height
+        var reached = 0
+        for isExpanded in [false, true] {
+            for row in stride(from: -4.0, through: 4, by: 2) {
+                var card = card(on: phone, row: row, isExpanded: isExpanded)
+                card.action = wraps ? "Alle Aktionen für dieses Gebäude" : "Aktionen"
+                let opened = card.buttons(issue: nil)
+                try #require(opened.count == 3, "row \(row): \(opened)")
+                let others = Array(card.record.labels.dropLast())
+                let footer = try #require(card.record.labels.map(\.maxY).max())
+                // A banner along the bottom only reaches a footer that stands low.
+                guard footer > phone.size.height * 0.65 else { continue }
+                for overlap in [CGFloat(8), 40] {
+                    let what = "expanded \(isExpanded), row \(row), overlap \(overlap)"
+                    reached += 1
+                    let moved = card.buttons(issue: nil, banner: .bottom(phone.size.height - (footer - overlap) - height))
+                    let frame = try #require(card.session.hud.messageBanner?.frame)
+                    let demolish = try #require(moved.last)
+                    #expect(!others.contains(where: demolish.intersects), "\(what): Demolish at \(demolish), buttons were at \(others)")
+                    let after = try #require(card.record.labels.map(\.maxY).max())
+                    #expect(after <= frame.minY, "\(what): footer to \(after), banner at \(frame.minY)")
+                    #expect(card.buttons(issue: nil) == opened, "\(what), banner gone")
+                }
+            }
+        }
+        #expect(reached > 0, "no card stood where the banner does")
+    }
+}
+
+/// A card's footer at 450, in a free area from 100 to 700.
+private func heldRoom(under banner: CGRect) -> InspectorCalloutLayout.HeldRoom {
+    let footer = InspectorCalloutLayout.HeldFooter(
+        frame: CGRect(x: 0, y: 400, width: 264, height: 50), wraps: false, touchMinimum: 44
+    )
+    return InspectorCalloutLayout.heldRoom(
+        under: footer, banner: SessionBannerFrame(frame: banner),
+        open: CGRect(x: 0, y: 100, width: 386, height: 600), clearOfBanner: CGRect(x: 0, y: 436, width: 386, height: 264)
+    )
+}
+
+@Test("scenario: a banner from above that reaches the footer is cleared like any panel")
+func aTallBannerMovesTheCardDown() {
+    let above = heldRoom(under: CGRect(x: 0, y: 120, width: 386, height: 80))
+    #expect(above.area.minY == 100)
+    #expect(above.maxHeight == 450 - (200 + MinimapLayout.gap))
+    let tall = heldRoom(under: CGRect(x: 0, y: 120, width: 386, height: 310))
+    #expect(tall.area == CGRect(x: 0, y: 436, width: 386, height: 264))
+    #expect(!tall.keepsBottom)
 }
 #endif

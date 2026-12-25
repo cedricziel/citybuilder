@@ -200,6 +200,7 @@ extension CityRootView {
         VStack {
             Spacer()
             sessionBanner
+                .bannerStandsAlongBottom()
                 .padding(.bottom, SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight))
         }
         .panelAnimation(presenceOf: session.banner)
@@ -462,6 +463,9 @@ extension View {
         }
         .onPreferenceChange(HUDPanelFramesKey.self) { frames in
             MainActor.assumeIsolated { hud.panelFrames = frames }
+        }
+        .onPreferenceChange(SessionBannerFrameKey.self) { banner in
+            MainActor.assumeIsolated { hud.messageBanner = banner }
         }
     }
 

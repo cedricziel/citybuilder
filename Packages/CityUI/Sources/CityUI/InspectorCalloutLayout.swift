@@ -39,6 +39,8 @@ public enum InspectorCalloutLayout {
     static let minHeight: CGFloat = 96
     /// Under this height the header scrolls with the details, so Demolish stays on screen.
     static let unscrolledHeight: CGFloat = 260
+    /// The least of a scrolling list that stays, about one row.
+    static let minListHeight: CGFloat = 44
     /// What a warning and the lines that go with it can add to a card.
     static let warningRoom: CGFloat = 90
     static let spacing: CGFloat = 6
@@ -48,6 +50,50 @@ public enum InspectorCalloutLayout {
     static func roomAbove(_ viewModel: InspectorViewModel) -> CGFloat {
         let canWarn = !viewModel.needChips.isEmpty || viewModel.recipe != nil
         return canWarn && viewModel.problem == nil ? warningRoom : 0
+    }
+
+    /// What a card with a held footer keeps to.
+    struct HeldRoom: Equatable {
+        /// Where the card may go.
+        let area: CGRect
+        let maxHeight: CGFloat
+        /// A card too tall for `area` keeps to its bottom and reaches out over its top.
+        var keepsBottom = false
+    }
+
+    /// The footer of a card that settled.
+    struct HeldFooter {
+        let frame: CGRect
+        /// It stands in two rows.
+        let wraps: Bool
+        /// The least a button's touch area is across.
+        let touchMinimum: CGFloat
+    }
+
+    /// A message banner above the footer draws over the card, which stays where it is and only
+    /// shortens its list. A banner along the bottom that reaches the footer moves it up by the overlap.
+    /// Where the footer wraps, it moves by its whole height and half a touch area at least: by less,
+    /// Demolish's touch area would reach where the row above was. A banner from above that reaches the
+    /// footer is cleared like any panel. `open` is the free area without the banner.
+    static func heldRoom(under held: HeldFooter, banner: SessionBannerFrame?, open: CGRect, clearOfBanner: CGRect) -> HeldRoom {
+        let footer = held.frame
+        var area = open
+        var ceiling = open.minY
+        if let frame = banner?.frame, frame.minX < footer.maxX, frame.maxX > footer.minX, frame.minY < footer.maxY {
+            if banner?.isAlongBottom == true {
+                let clearOfOldSpot = held.wraps ? footer.minY - held.touchMinimum / 2 : .infinity
+                let bottom = min(open.maxY, frame.minY - MinimapLayout.gap, clearOfOldSpot)
+                area.size.height = max(0, bottom - area.minY)
+                return HeldRoom(area: area, maxHeight: area.height, keepsBottom: true)
+            }
+            if frame.maxY <= footer.minY {
+                ceiling = max(ceiling, frame.maxY + MinimapLayout.gap)
+            } else {
+                area = clearOfBanner
+                ceiling = area.minY
+            }
+        }
+        return HeldRoom(area: area, maxHeight: max(0, min(area.height, footer.maxY - ceiling)))
     }
 
     /// Which side of the building the callout ended up on.
@@ -245,17 +291,29 @@ struct CalloutHold: Equatable {
     let key: Key
     /// The card's lines when it settled.
     let lines: [String]
+    /// The message banner up when it settled.
+    let banner: SessionBannerFrame?
     let side: InspectorCalloutLayout.Side
     let x: CGFloat
     let bottom: CGFloat
 
-    /// The card of this `size` with its bottom edge held, clamped into `bounds`.
-    func placement(size: CGSize, bounds: CGRect) -> (origin: CGPoint, side: InspectorCalloutLayout.Side) {
-        let origin = CGPoint(
-            x: InspectorCalloutLayout.clamp(x, length: size.width, from: bounds.minX, to: bounds.maxX),
-            y: InspectorCalloutLayout.clamp(bottom - size.height, length: size.height, from: bounds.minY, to: bounds.maxY)
-        )
+    /// The card of this `size` with its bottom edge held, clamped into the room's area.
+    func placement(size: CGSize, room: InspectorCalloutLayout.HeldRoom) -> (origin: CGPoint, side: InspectorCalloutLayout.Side) {
+        let area = room.area
+        let y = room.keepsBottom
+            ? min(bottom, area.maxY) - size.height
+            : InspectorCalloutLayout.clamp(bottom - size.height, length: size.height, from: area.minY, to: area.maxY)
+        let origin = CGPoint(x: InspectorCalloutLayout.clamp(x, length: size.width, from: area.minX, to: area.maxX), y: y)
         return (origin, side)
+    }
+}
+
+/// Whether the callout's footer stands in two rows.
+struct CalloutFooterWraps: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
     }
 }
 
