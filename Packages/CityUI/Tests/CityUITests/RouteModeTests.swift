@@ -435,4 +435,3 @@ func planningARouteDropsTheSelection() throws {
 
     #expect(fixture.session.selectedTile == nil)
 }
-
