@@ -26,7 +26,7 @@ xcodebuild -project Citybuilder.xcodeproj -scheme CitybuilderMac \
 
 ## Flows worth driving
 
-- **Title:** New Game… → Single Island / Default seed → Start.
+- **Title:** New Game… → One island / Default seed → Start.
 - **Town for art shots:** launch with `-uiTestSeedTown` (Debug only); New Game then starts on the seed-0 island with four finished houses beside the town center. Add `-uiTestStartGame` to skip the title (see "In-game shots without input"). The `iso-sprite-authoring` skill covers before/after shots.
 - **Build:** Arm a palette button, then tap a grass tile.
   - Starting stock is wood 6 / planks 5 / food 2.
@@ -57,10 +57,12 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 | `-uiTestSeedFever`       | The lived town with seasonal events on, a tick before the fever warning: the marked district appears as the game starts.                                   |
 | `-uiTestSeedFestival`    | The lived town with a marketplace and seasonal events on, a tick before the town asks for a festival (two orders).                                         |
 | `-uiTestSeedOrders`      | An archipelago game with two accepted orders and two offers. The offers lapse one season in (60 s at 1×), each with its own banner.                        |
+| `-uiTestSeedShips`       | An island game with twelve ships in every state, the longest German island names and a wish, for "Ships & islands".                                       |
 | `-uiTestSeedArchipelago` | A new archipelago game, the largest map (seed 0), for performance shots.                                                                                   |
 | `-uiTestIslandGame`      | An island game on seed 0: hops (or the culture's crop) grow on the colony, not at home. A new game otherwise.                                              |
 | `-uiTestSeedWish`        | The same island game with a house at home that lacks only the luxury: the family asks as the game starts. With `-uiTestCulture`.                          |
 | `-uiTestOpenStocks`      | Opens the stocks tray under the status pill, for shots of the goods icons.                                                                                 |
+| `-uiTestOpenShips`       | With `-uiTestStartGame`, opens "Ships & islands".                                                                                                         |
 | `-uiTestShowStats`       | Shows the frame rate and the node and draw counts in the corner of the map.                                                                                |
 | `-uiTestFirstSteps`      | Keeps the first-hour guide ("First steps" card), which every other `-uiTest…` launch starts with dismissed.                                                |
 | `-uiTestStartGame`       | Skips the title and starts the game at once, from the seed above (or a regular new game).                                                                  |

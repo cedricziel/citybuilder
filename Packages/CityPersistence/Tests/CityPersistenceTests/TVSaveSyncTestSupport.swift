@@ -20,13 +20,17 @@ struct Harness {
 
     /// A fresh coordinator over the same disk, cloud and defaults, as on
     /// a relaunch.
-    func launchSync(client: (any CloudKitClient)? = nil, callTimeout: Duration = .seconds(30)) -> TVSaveSync {
+    func launchSync(
+        client: (any CloudKitClient)? = nil, callTimeout: Duration = .seconds(30),
+        clock: any AutosaveClock = SystemAutosaveClock()
+    ) -> TVSaveSync {
         TVSaveSync(
             store: store,
             client: client ?? self.client,
             deviceID: "Apple TV",
             defaultsSuite: defaultsSuite,
-            callTimeout: callTimeout
+            callTimeout: callTimeout,
+            clock: clock
         )
     }
 

@@ -63,10 +63,12 @@ struct InspectorCalloutView<Actions: View>: View {
             }
             let key = CalloutHold.Key(tile: tile, anchor: anchor, canvas: proxy.size, isExpanded: isExpanded)
             let lines = viewModel.bullets
+            let keepsList = keepsListUnderBanners(port: port)
             // The card as it settled, while it still is that one, and the room its held footer leaves it.
             let held = hold.flatMap { hold in
                 hold.key != key ? nil : (hold: hold, room: InspectorCalloutLayout.heldRoom(
-                    under: footer(of: hold, width: width(holding: port)), banner: banner, open: open, clearOfBanner: bounds
+                    under: footer(of: hold, width: width(holding: port)), banner: banner, open: open, clearOfBanner: bounds,
+                    keepsList: keepsList, settledTop: keepsList ? hold.bannerTop : nil
                 ))
             }
             let placed = held.map { $0.hold.placement(size: size, room: $0.room) } ?? fresh(size)
@@ -86,9 +88,13 @@ struct InspectorCalloutView<Actions: View>: View {
                     guard hold?.key != key || (hold?.lines == lines && hold?.banner == banner) else { return }
                     let fitted = CGSize(width: full.width, height: min(full.height, bounds.height))
                     let settled = fresh(fitted)
+                    // The card stands right under a banner from the top that was up as it settled.
+                    let underBanner = banner.map {
+                        !$0.isAlongBottom && abs(settled.origin.y - $0.frame.maxY - MinimapLayout.gap) < 1
+                    } ?? false
                     hold = CalloutHold(
-                        key: key, lines: lines, banner: banner, side: settled.side,
-                        x: settled.origin.x, bottom: settled.origin.y + fitted.height
+                        key: key, lines: lines, banner: banner, side: settled.side, x: settled.origin.x,
+                        bottom: settled.origin.y + fitted.height, bannerTop: underBanner ? settled.origin.y : nil
                     )
                 }
                 .offset(x: placed.origin.x, y: placed.origin.y)
@@ -124,6 +130,18 @@ struct InspectorCalloutView<Actions: View>: View {
             frame: CGRect(x: hold.x, y: hold.bottom - height, width: width, height: height),
             wraps: footerWraps, touchMinimum: touchMinimum
         )
+    }
+
+    /// The list holds buttons that act at once, so a banner lies over it rather than moving its rows.
+    /// Not on Apple TV, where the focus moves with its button and a covered one can't be seen, nor
+    /// after the game, when the buttons are off and the banner never goes.
+    private func keepsListUnderBanners(port: PortHomeSection?) -> Bool {
+        #if os(tvOS)
+        return false
+        #else
+        let hasMarket = session.world.occupiedTiles[tile].map { session.world.hasMarket(at: $0) } ?? false
+        return !session.isGameOver && (port?.hasButtons == true || isExpanded && (viewModel.hasListButtons || hasMarket))
+        #endif
     }
 
     /// What of the card scrolls when it outgrows its room.
@@ -290,7 +308,9 @@ struct InspectorCalloutView<Actions: View>: View {
             onCommission: session.commissionArt,
             onPickExport: session.pickExport,
             onStartRoute: { session.beginRouteAuthoring(from: $0) },
-            onMarketTrade: session.tradeAtMarket
+            onMarketTrade: session.tradeAtMarket,
+            stacksDelivery: layout.idiom == .pad || layout.idiom == .mac,
+            onDelivery: session.setRegularDelivery
         )
         .disabled(session.isGameOver)
         .foregroundStyle(.primary.opacity(0.75))

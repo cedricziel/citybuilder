@@ -46,6 +46,14 @@ public enum UITestSeed {
         return world
     }
 
+    /// `-uiTestSeedShips`: the island game of seed 0 with twelve ships in every state, long island
+    /// names and a wish, for checks of "Ships & islands" (`-uiTestOpenShips`).
+    public static func shipsWorld() -> World {
+        var world = World.newGame(layout: .archipelago, seed: 0, islandGame: true)
+        world.seedShipsShowcase()
+        return world
+    }
+
     /// `-uiTestSeedOrders`: a new archipelago game with four orders on the board, two accepted and
     /// two offered, and some favour. Shots of the order board start from it (`-uiTestOpenOrders`).
     public static func ordersWorld() -> World {
@@ -172,7 +180,8 @@ public enum UITestSeed {
 
     /// The seed the launch arguments ask for, if any: `-uiTestSeedLived`, `-uiTestSeedShore`,
     /// `-uiTestSeedPort`, `-uiTestSeedArchipelago` (the largest map, seed 0, for frame times),
-    /// `-uiTestSeedWish` or `-uiTestIslandGame` (island games on seed 0, with `-uiTestCulture`), `-uiTestSeedOrders`,
+    /// `-uiTestSeedShips`, `-uiTestSeedWish` or `-uiTestIslandGame` (island games on seed 0, the last two with
+    /// `-uiTestCulture`), `-uiTestSeedOrders`,
     /// `-uiTestSeedFire`, `-uiTestSeedBlight`, `-uiTestSeedFever`, `-uiTestSeedFestival` or
     /// `-uiTestSeedTown` (with `-uiTestShowcase`, `-uiTestSeason`, `-uiTestCulture` and `-uiTestAge`),
     /// checked in that order. `-uiTestCamera x,y,zoom` then moves its camera.
@@ -192,10 +201,7 @@ public enum UITestSeed {
         if arguments.contains("-uiTestSeedShore") { return shoreWorld() }
         if arguments.contains("-uiTestSeedPort") { return portWorld() }
         if arguments.contains("-uiTestSeedArchipelago") { return World.newGame(layout: .archipelago, seed: 0) }
-        if arguments.contains("-uiTestSeedWish") { return wishWorld(culture: culture(fromArguments: arguments)) }
-        if arguments.contains("-uiTestIslandGame") {
-            return World.newGame(layout: .archipelago, seed: 0, culture: culture(fromArguments: arguments), islandGame: true)
-        }
+        if let world = islandGameWorld(fromArguments: arguments) { return world }
         if arguments.contains("-uiTestSeedOrders") { return ordersWorld() }
         if arguments.contains("-uiTestSeedFire") { return fireWorld() }
         if arguments.contains("-uiTestSeedBlight") { return eventWorld(.blight) }
@@ -206,6 +212,13 @@ public enum UITestSeed {
             showcase: showcase(fromArguments: arguments), season: season(fromArguments: arguments),
             culture: culture(fromArguments: arguments), age: age(fromArguments: arguments)
         )
+    }
+
+    private static func islandGameWorld(fromArguments arguments: [String]) -> World? {
+        if arguments.contains("-uiTestSeedShips") { return shipsWorld() }
+        if arguments.contains("-uiTestSeedWish") { return wishWorld(culture: culture(fromArguments: arguments)) }
+        guard arguments.contains("-uiTestIslandGame") else { return nil }
+        return World.newGame(layout: .archipelago, seed: 0, culture: culture(fromArguments: arguments), islandGame: true)
     }
 
     /// Whether the app was launched for a test or a shot: any `-uiTest…` flag.
@@ -251,6 +264,11 @@ public enum UITestSeed {
     /// `-uiTestOpenOrders`: the started game opens with the order board shown.
     public static func opensOrders(fromArguments arguments: [String]) -> Bool {
         arguments.contains("-uiTestOpenOrders")
+    }
+
+    /// `-uiTestOpenShips`: the started game opens with "Ships & islands" shown.
+    public static func opensShips(fromArguments arguments: [String]) -> Bool {
+        arguments.contains("-uiTestOpenShips")
     }
 
     /// `-uiTestOpenStatistics`: the started game opens with the Statistics sheet shown, on the tab named after it.

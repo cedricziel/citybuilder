@@ -9,6 +9,8 @@ name: release-please
 #
 # `workflow_dispatch` with a `tag` re-runs the TestFlight job for an existing
 # tag (e.g. after a failed upload). Without a tag it runs release-please.
+# With a `tag` and `platform: tvos` it builds Apple TV only, which is the one
+# way an Apple TV build is uploaded.
 #
 # RELEASE_PLEASE_TOKEN must be a PAT: a PR opened with GITHUB_TOKEN does not
 # trigger ci.yml, which would leave the release PR ungated.
@@ -22,6 +24,11 @@ on:
         description: Existing release tag (e.g. v0.1.0) to rebuild and upload. Leave blank to run release-please.
         required: false
         default: ""
+      platform:
+        description: What to upload for the tag. A release always uploads iOS and macOS only.
+        type: choice
+        options: [ios-and-macos, tvos]
+        default: ios-and-macos
 
 permissions:
   contents: read
@@ -66,13 +73,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: ios
-            lane_platform: ios
-            artifact_glob: build/fastlane/*.ipa
-          - platform: macos
-            lane_platform: mac
-            artifact_glob: build/fastlane/*.pkg
+        # A release uploads iOS and macOS. Apple TV stays out until its iCloud
+        # saves are deployed and checked on two Apple TVs: tvOS may delete local
+        # saves, so iCloud holds the only lasting copy (add-tvos-port, tasks.md).
+        include: >-
+          ${{ fromJSON(inputs.tag != '' && inputs.platform == 'tvos'
+          && '[{"platform":"tvos","lane_platform":"appletvos","artifact_glob":"build/fastlane/*.ipa"}]'
+          || '[{"platform":"ios","lane_platform":"ios","artifact_glob":"build/fastlane/*.ipa"},
+          {"platform":"macos","lane_platform":"mac","artifact_glob":"build/fastlane/*.pkg"}]') }}
     env:
       TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
     steps:

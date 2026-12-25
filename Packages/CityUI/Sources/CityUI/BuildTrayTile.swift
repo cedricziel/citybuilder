@@ -13,8 +13,14 @@ struct BuildTrayTile: Equatable {
     let isLocked: Bool
     let isUnaffordable: Bool
     let isMissingGoods: Bool
+    /// The caption names the island a garden grows on, in place of its price.
+    var namesIsland = false
     /// The corner's good: the first one missing, else what the building makes.
     let badge: Good?
+
+    var showsPrice: Bool {
+        !isLocked && !namesIsland
+    }
 
     var category: BuildCategory? {
         BuildCategory.of(kind)
@@ -77,6 +83,14 @@ extension GameSession {
             return BuildTrayTile(
                 kind: kind, caption: lockingTech(for: kind)?.displayName ?? caption, spokenLabel: "\(name), \(caption)",
                 isLocked: true, isUnaffordable: false, isMissingGoods: false, badge: nil
+            )
+        }
+        if let island = islandElsewhere(for: kind) {
+            // It will be built over there: this island's money and goods say nothing about it.
+            return BuildTrayTile(
+                kind: kind, caption: caption, spokenLabel: "\(name), \(GameText.string("placement.onIsland.spoken", island))",
+                isLocked: false, isUnaffordable: false, isMissingGoods: false, namesIsland: true,
+                badge: BuildDrawerView.badge(for: kind)
             )
         }
         let spec = BuildingCatalog.spec(for: kind)

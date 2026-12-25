@@ -24,3 +24,20 @@ export const OtherGoods = () => (
     />
   </OnMap>
 );
+
+const beer = { good: "beer" as const, text: "Beer — buy $32 (8 left) · sell $8 (20 left)", buyable: true, sellable: true };
+
+// An island game's home town center: the delivery under the beer row.
+export const RegularDelivery = () => (
+  <OnMap h={340}>
+    <MarketPanel rows={[{ ...beer, delivery: { on: false, detail: "Up to 3 each season, $32 each" } }]} />
+  </OnMap>
+);
+
+export const ShortDelivery = () => (
+  <OnMap h={340}>
+    <div style={{ width: 220 }}>
+      <MarketPanel narrow rows={[{ ...beer, delivery: { on: true, detail: "2 of 7 came: treasury stays above $500" } }]} />
+    </div>
+  </OnMap>
+);

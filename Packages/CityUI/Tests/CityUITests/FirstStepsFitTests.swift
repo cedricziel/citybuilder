@@ -47,10 +47,6 @@ struct FirstStepsFitTests {
         return Card(height: probe.height, scrolled: scrollView(in: host)?.documentView?.frame.height)
     }
 
-    private func scrollView(in view: NSView) -> NSScrollView? {
-        view as? NSScrollView ?? view.subviews.lazy.compactMap(scrollView).first
-    }
-
     @Test("scenario: open guide scrolls on a short screen")
     func scrollsInAShortRoom() throws {
         let whole = openedCard(room: 900)
@@ -67,4 +63,10 @@ struct FirstStepsFitTests {
         #expect(card.scrolled == nil)
     }
 }
+
+@MainActor
+func scrollView(in view: NSView) -> NSScrollView? {
+    view as? NSScrollView ?? view.subviews.lazy.compactMap(scrollView).first
+}
+
 #endif
