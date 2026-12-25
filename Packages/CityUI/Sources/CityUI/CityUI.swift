@@ -50,7 +50,12 @@ public final class GameSession {
     /// Requirement: Paused session does not tick the world.
     public var isPaused: Bool = false {
         // On resume the next tick refreshes it, once the queued undo has run.
-        didSet { if isPaused { refreshUndoPill() } }
+        didSet {
+            guard isPaused else { return }
+            refreshUndoPill()
+            // The pause menu takes the market's place.
+            closeMarket()
+        }
     }
 
     var undoPill: UndoPill?
@@ -136,10 +141,16 @@ public final class GameSession {
     var hasShownDeficitHint = false
     /// The deficit hint while it shows; the simulation waits for the
     /// player to dismiss it (`deficit-hint` D1).
-    public internal(set) var deficitHint: SessionBanner?
+    public internal(set) var deficitHint: SessionBanner? {
+        didSet { closeMarketIfCovered() }
+    }
+
     /// Says the town was read from its backup, while the game waits for the
     /// player to read it. It shows before the deficit hint.
-    public internal(set) var backupCard: SessionBanner?
+    public internal(set) var backupCard: SessionBanner? {
+        didSet { closeMarketIfCovered() }
+    }
+
     /// Says play went on in a copy of the town (`GameSession+KeptTwice.swift`).
     var keptNotice: KeptNotice?
     /// Copies whose banner showed for its full time here.
@@ -162,11 +173,17 @@ public final class GameSession {
     var firstStepsMet: Set<FirstStepsGuide.Step> = []
     /// The first-hour guide while it shows, refreshed after each timer firing's ticks.
     var firstStepsGuide: FirstStepsGuide?
-    public var isWinSheetPresented = false
+    public var isWinSheetPresented = false {
+        didSet { closeMarketIfCovered() }
+    }
+
     /// The chapter this game plays, its card, its progress record and the
     /// title screen's card actions (`GameSession+Chapter.swift`).
     public var chapter: Chapter?
-    public internal(set) var chapterCard: ChapterCard?
+    public internal(set) var chapterCard: ChapterCard? {
+        didSet { closeMarketIfCovered() }
+    }
+
     public var campaignProgress: CampaignProgressModel?
     public var onChapterAction: (@MainActor (ChapterAction) -> Void)?
     /// The Statistics sheet is open. Session state, never saved.
@@ -284,11 +301,19 @@ public final class GameSession {
     /// Picks the undo control: a pill on touch, a held select on Apple TV.
     var undoIdiom: HUDIdiom?
 
+    /// The open market, nil while it is closed. Never saved.
+    var marketVisit: MarketVisit? {
+        didSet {
+            if (oldValue == nil) != (marketVisit == nil) { holdOrShowBanners() }
+        }
+    }
+
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
 
     public var selectedTile: TileCoordinate? {
         didSet {
+            if selectedTile != oldValue { closeMarket() }
             guard selectedTile != nil else { return }
             if ordersReplaceInspector { isOrdersPresented = false }
             giveThePlaceToTheCallout()

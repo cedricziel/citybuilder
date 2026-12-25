@@ -96,6 +96,7 @@ public struct CityRootView: View {
         .goalsSheets(session: session, goalsPresented: $goalsPresented, pauseMenu: pauseMenuConfig)
         .standingsSheet(session: session, isPresented: $standingsPresented)
         .statisticsSheet(session: session)
+        .marketSheet(session: session)
         .chapterCardSheet(session: session)
         .routesSheet(session: session, isPresented: routesBinding)
         .settingsSheet(isPresented: settingsBinding(whilePaused: false), content: settingsContent)
@@ -116,5 +117,6 @@ public struct CityRootView: View {
     var isAnySheetPresented: Bool {
         settingsPresented || researchPresented || goalsPresented || standingsPresented || session.isRoutesPresented
             || session.isStatisticsPresented || session.isPaused || session.isWinSheetPresented || session.chapterCard != nil
+            || session.marketVisit != nil
     }
 }

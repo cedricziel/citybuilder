@@ -11,6 +11,8 @@ enum Parchment {
     static let paper = Color(rgb: paperHex)
     static let edge = Color(rgb: edgeHex)
     static let ink = Color(rgb: inkHex)
+    /// A second line under a row's name.
+    static let soft = Color(rgb: 0x5D452A)
     /// A tile, chip or button raised from the page.
     static let raised = Color(rgb: 0xF7ECD0)
     /// A tile or chip sunk into the page.

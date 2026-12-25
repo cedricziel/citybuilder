@@ -54,6 +54,8 @@ struct RegularDeliveryRow: View {
     let delivery: TownMarketSection.Delivery
     /// The callout of iPad and Mac is narrow, so the line takes its full width under the name.
     let isStacked: Bool
+    /// Inside the market sheet's open good it has no paper of its own.
+    var isBare = false
     let toggle: () -> Void
 
     #if os(tvOS)
@@ -90,8 +92,8 @@ struct RegularDeliveryRow: View {
                 .padding(.horizontal, isStacked ? 8 : 10)
                 .padding(.vertical, 6)
                 .frame(maxWidth: .infinity, minHeight: 52)
-                .background(Parchment.raised, in: shape)
-                .overlay(shape.strokeBorder(Parchment.edge.opacity(0.55)))
+                .background(isBare ? .clear : Parchment.raised, in: shape)
+                .overlay(shape.strokeBorder(Parchment.edge.opacity(isBare ? 0 : 0.55)))
                 .contentShape(shape)
         }
         .buttonStyle(CalloutButtonStyle())

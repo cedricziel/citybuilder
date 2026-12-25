@@ -38,7 +38,7 @@ extension CityRootView {
             session.cancelRouteAuthoring()
         } else if session.selectedTile != nil {
             // Details stays chosen on a card without them, and there is nothing to close.
-            if state.inspectorExpanded, session.inspector.showsDetails(with: session.townMarket) {
+            if state.inspectorExpanded, session.inspector.showsDetails(with: session.cardMarket) {
                 state.inspectorExpanded = false
             } else {
                 session.selectedTile = nil

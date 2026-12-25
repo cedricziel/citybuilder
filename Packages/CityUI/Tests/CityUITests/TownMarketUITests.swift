@@ -17,9 +17,8 @@ func marketSession(_ change: (inout World, EntityID) -> Void = { _, _ in }) thro
 }
 
 @MainActor
-private func row(_ good: Good, in session: GameSession) throws -> TownMarketSection.Row {
-    let market = try #require(session.townMarket)
-    return try #require((market.rows + market.otherRows).first { $0.good == good })
+func marketRow(_ good: Good, in session: GameSession) throws -> TownMarketSection.Row {
+    try #require(session.townMarket?.row(good))
 }
 
 @MainActor
@@ -28,7 +27,7 @@ func townMarketRows() throws {
     let (session, _) = try marketSession()
     let market = try #require(session.townMarket)
     #expect(market.rows.first?.text == "Wood — buy $6 (10 left) · sell $2 (20 left)")
-    #expect(try row(.tools, in: session).text == "Tools — sell $15 (20 left)")
+    #expect(try marketRow(.tools, in: session).text == "Tools — sell $15 (20 left)")
     #expect(Set((market.rows + market.otherRows).map(\.good)) == Set(session.world.marketQuotes.map(\.good)))
     #expect(market.rows.count + market.otherRows.count == session.world.marketQuotes.count)
 }
@@ -55,7 +54,7 @@ func luxuryImportRow() throws {
         let (session, _) = try marketSession { world, center in
             world.stockpiles[center] = Stockpile(capacity: room)
         }
-        #expect(try row(.wood, in: session).canBuy, "room \(room)")
+        #expect(try marketRow(.wood, in: session).canBuy, "room \(room)")
     }
 }
 
@@ -82,8 +81,8 @@ func buyButtonEnqueuesAMarketCommand() throws {
 @Test("scenario: Buy disabled at the limit")
 func buyDisabledAtTheLimit() throws {
     let (session, _) = try marketSession { world, _ in world.market.record(10, of: .wood, .bought) }
-    #expect(try !row(.wood, in: session).canBuy)
-    #expect(try row(.planks, in: session).canBuy)
+    #expect(try !marketRow(.wood, in: session).canBuy)
+    #expect(try marketRow(.planks, in: session).canBuy)
 }
 
 @MainActor
@@ -92,10 +91,10 @@ func buyDisabledAtTheLimit() throws {
         world.stockpiles[center] = Stockpile(capacity: 1)
         world.stockpiles[center]?.deposit(.tools, amount: 1)
     }
-    #expect(try !row(.wood, in: full).canBuy)
+    #expect(try !marketRow(.wood, in: full).canBuy)
     let (poor, _) = try marketSession { world, _ in world.economy.balance = 5 }
-    #expect(try !row(.wood, in: poor).canBuy)
-    #expect(try row(.food, in: poor).canBuy == false)
+    #expect(try !marketRow(.wood, in: poor).canBuy)
+    #expect(try marketRow(.food, in: poor).canBuy == false)
 }
 
 @MainActor
@@ -107,7 +106,7 @@ func buyEnabledWhileAWarehouseHasRoom() throws {
         addWarehouse(beside: center, in: &world)
     }
     #expect(session.world.buildings.values.contains { $0.kind == .warehouse && $0.owner == .player })
-    #expect(try row(.wood, in: session).canBuy)
+    #expect(try marketRow(.wood, in: session).canBuy)
 }
 
 /// Inserts an operational player warehouse on the first free land beside
@@ -138,8 +137,8 @@ func sellDisabledWithoutStock() throws {
         world.stockpiles[center]?.deposit(.planks, amount: 1)
     }
     #expect(session.world.marketReach(at: center)?.stock[.iron] == nil)
-    #expect(try !row(.iron, in: session).canSell)
-    #expect(try row(.planks, in: session).canSell)
+    #expect(try !marketRow(.iron, in: session).canSell)
+    #expect(try marketRow(.planks, in: session).canSell)
 }
 
 @MainActor
