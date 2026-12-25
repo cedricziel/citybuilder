@@ -253,21 +253,36 @@ In the first playtest a newcomer had citizens from minute 5 and 12 to 18 of them
 
 **Why three houses.** The first version let the very first house ask. The scripted player then bought up to six units of beer while no citizens' house was left to drink them, and more Hard towns stalled. Six houses cured that, but the newcomer of run A never had more than three lived-in houses in the hour, so nobody would have asked them. In their save they had 18 citizens, three full houses, in some seasons from 1204 on, so with three houses the question comes at about minute 16 or later in such a game.
 
-**Measured.** The scripted player, seeds 0 to 9, buys as soon as a house asks. Two numbers in a cell: a town that only buys its beer / a town that also sails. D11, D12 and D14 are in all but the first column.
+**Measured.** The scripted player, seeds 0 to 9, buys as soon as a house asks. Two numbers in a cell: a town that only buys its beer / a town that also sails. D11, D12 and D14 are in all but the first column. The last column was played on the combined 0.3 branch (da22ffbc) with the final rule for the hubs' reserve.
 
 | | Before | First house | Six houses | Three houses |
 |---|---|---|---|---|
 | Hard: towns that stall for more than 3 minutes | 2 / 2 | 5 / 6 | 2 / 2 | 2 / 2 |
-| Hard: 40 merchants by minute 40, of 10 | 6 / 6 | 6 / 5 | 7 / 8 | 6 / 8 |
+| Hard: 40 merchants by minute 40, of 10 | 6 / 6 | 6 / 5 | 7 / 8 | 7 / 7 |
 | Hard: a house asks, median minute | 21 / - | 1 / 1 | 12 / 12 | 6 / 6 |
-| Hard: median minute of 40 merchants | 34.1 / 36.2 | 37.3 / 39.5 | 35.6 / 36.2 | 33.5 / 36.0 |
+| Hard: median minute of 40 merchants | 34.1 / 36.2 | 37.3 / 39.5 | 35.6 / 36.2 | 33.2 / 36.0 |
 | Hard: towns that never have 40 merchants, of 10 | 2 / 0 | 1 / 0 | 2 / 1 | 2 / 1 |
-| Normal: 40 merchants by minute 40, of 10 | 10 / 10 | 9 / 10 | 9 / 10 | in the long sweep |
-| Normal: median minute of 40 merchants | 29.2 / 29.4 | 29.2 / 29.8 | 28.2 / 28.4 | in the long sweep |
-| Normal: mean money at minute 15 | $5,158 / $4,687 | $5,995 / $3,635 | $6,637 / $5,146 | in the long sweep |
-| Bankruptcies | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 on Hard |
+| Normal: 40 merchants by minute 40, of 10 | 10 / 10 | 9 / 10 | 9 / 10 | 8 / 10 |
+| Normal: median minute of 40 merchants | 29.2 / 29.4 | 29.2 / 29.8 | 28.2 / 28.4 | 27.1 / 31.0 |
+| Normal: mean money at minute 15 | $5,158 / $4,687 | $5,995 / $3,635 | $6,637 / $5,146 | $6,780 / $4,168 |
+| Easy: 40 merchants by minute 40, of 10 | 10 / 8 | not played | not played | 8 / 9 |
+| Bankruptcies | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 
 **Towns that get stuck.** Most of the towns that never reach 40 merchants only buy their beer, before and after this change. The market sells 3 a season, houses rise with their first beer, find no more and fall back. The limit stays: it is the reason to sail. That the game says nothing when it happens is #715.
+
+**Two late towns on Normal.** Two towns that only buy, seeds 0 and 8, had 40 merchants at minutes 45.6 and 56.2, and before at 37.2 and 29.2. D11 and D14 together are the cause: the same branch without them gives the old minutes on all 20 seeds and difficulties compared. The citizens' first units are not. They take them before there are merchants, and from about minute 20 on the merchants drink nearly all the town buys. What decides is a threshold: the Renaissance raises the import from 3 to 10 a season, 40 merchants open the next age with 24, and a town that just misses them goes round at 16 to 31.
+
+To see whether such misses became more frequent, towns that only buy were played on 30 seeds, on the same branch with and without D11 and D14:
+
+| 40 merchants by minute 40 | Without | With |
+|---|---|---|
+| Normal, seeds 0 to 9 | 10 of 10 | 8 of 10 |
+| Normal, seeds 10 to 29 | 19 of 20 | 19 of 20 |
+| Easy, seeds 0 to 9 | 10 of 10 | 8 of 10 |
+| Easy, seeds 10 to 29 | 19 of 20 | 19 of 20 |
+| Median minute, Normal / Easy | 28.2 / 22.2 | 27.0 / 22.0 |
+
+The new seeds show no difference. Over all 60 pairs five towns are late only with the change and one only without it, which can still be chance.
 
 **Gate before the core PR merges.** The same seeds on the final rule, buying and sailing, on Normal, Hard and Easy: no more stalled Hard towns than before, 40 merchants by minute 40 on Normal, mean money at minute 15 at or below $8,000 on Normal, and no bankruptcies.
 
