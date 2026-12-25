@@ -11,11 +11,23 @@ public struct CameraGlide: Equatable, Sendable {
     let fromX, fromY, toX, toY: Double
     let start: TimeInterval
     var length = CameraGlide.duration
+    /// Both nil for a glide that only pans.
+    var fromZoom, toZoom: Double?
 
     /// The camera center at `now`.
     func position(at now: TimeInterval) -> (x: Double, y: Double) {
-        let eased = 1 - pow(1 - progress(at: now), 3)
+        let eased = eased(at: now)
         return (fromX + (toX - fromX) * eased, fromY + (toY - fromY) * eased)
+    }
+
+    /// The zoom at `now`, nil for a glide that only pans.
+    func zoom(at now: TimeInterval) -> Double? {
+        guard let fromZoom, let toZoom else { return nil }
+        return fromZoom + (toZoom - fromZoom) * eased(at: now)
+    }
+
+    private func eased(at now: TimeInterval) -> Double {
+        1 - pow(1 - progress(at: now), 3)
     }
 
     func progress(at now: TimeInterval) -> Double {
@@ -34,20 +46,27 @@ public extension GameSession {
         centerCamera(onX: x, y: y, animated: animated)
     }
 
-    func centerCamera(onX x: Double, y: Double, animated: Bool, over length: TimeInterval = CameraGlide.duration) {
+    func centerCamera(
+        onX x: Double, y: Double, zoom: Double? = nil, animated: Bool, over length: TimeInterval = CameraGlide.duration
+    ) {
         guard animated else {
             cameraGlide = nil
-            moveCamera(toX: x, y: y)
+            moveCamera(toX: x, y: y, zoom: zoom)
             return
         }
-        beginCameraGlide(toX: x, y: y, now: CACurrentMediaTime(), over: length)
+        beginCameraGlide(toX: x, y: y, zoom: zoom, now: CACurrentMediaTime(), over: length)
     }
 
     /// Starts a glide from the current camera center; `stepCameraGlide`
     /// moves the camera.
-    internal func beginCameraGlide(toX x: Double, y: Double, now: TimeInterval, over length: TimeInterval = CameraGlide.duration) {
+    internal func beginCameraGlide(
+        toX x: Double, y: Double, zoom: Double? = nil, now: TimeInterval, over length: TimeInterval = CameraGlide.duration
+    ) {
         let camera = world.camera
-        cameraGlide = CameraGlide(fromX: camera.centerX, fromY: camera.centerY, toX: x, toY: y, start: now, length: length)
+        cameraGlide = CameraGlide(
+            fromX: camera.centerX, fromY: camera.centerY, toX: x, toY: y, start: now, length: length,
+            fromZoom: zoom.map { _ in camera.zoom }, toZoom: zoom
+        )
     }
 
     /// Runs once per rendered frame: steps a glide and hands the camera to
@@ -64,14 +83,14 @@ public extension GameSession {
     internal func stepCameraGlide(now: TimeInterval) {
         guard let glide = cameraGlide else { return }
         let (x, y) = glide.position(at: now)
-        moveCamera(toX: x, y: y)
+        moveCamera(toX: x, y: y, zoom: glide.zoom(at: now))
         if glide.progress(at: now) >= 1 {
             cameraGlide = nil
         }
     }
 
-    private func moveCamera(toX x: Double, y: Double) {
-        updateCamera { $0 = Camera(centerX: x, centerY: y, zoom: $0.zoom) }
+    private func moveCamera(toX x: Double, y: Double, zoom: Double? = nil) {
+        updateCamera { $0 = Camera(centerX: x, centerY: y, zoom: zoom ?? $0.zoom) }
         cameraDidMove()
     }
 }

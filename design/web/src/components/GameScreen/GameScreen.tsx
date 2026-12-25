@@ -83,6 +83,11 @@ export interface GameScreenProps {
     /** The iPhone's placement bar for this building. Phone only; without it the phone keeps its build controls. */
     bar?: Omit<PlacementBarProps, "art" | "reason">;
   };
+  /**
+   * The road gap view's bar: in the phone's placement bar slot, and centred at
+   * the bottom on iPad and Mac. The overlay itself is `world.roadGap`.
+   */
+  roadGapBar?: Omit<PlacementBarProps, "art">;
   /** Map props passed to `WorldBackdrop` (map, buildings, units, zoom, season, selected). */
   world?: Omit<WorldBackdropProps, "width" | "height" | "children">;
   /** A sheet presented over the game (GoalsPanel, ResearchPanel, StandingsPanel, PauseMenu ...). */
@@ -137,6 +142,7 @@ export function GameScreen({
   inspector,
   coachmark,
   placing,
+  roadGapBar,
   world,
   sheet,
   children,
@@ -148,7 +154,15 @@ export function GameScreen({
   // The bar and the question replace the rail or dock, the tool strip and a landscape minimap. The
   // stocks panel takes that minimap's corner too.
   const asked = phone ? question : undefined;
-  const bar = phone && !asked ? placing?.bar : undefined;
+  const gap: PlacementBarProps | undefined = roadGapBar
+    ? { ...roadGapBar, art: "road", offersOthers: false, confirmLabel: "Build" }
+    : undefined;
+  const bar: PlacementBarProps | undefined =
+    !phone || asked
+      ? undefined
+      : placing?.bar
+        ? { ...placing.bar, art: placing.art, reason: (placing.valid ?? true) ? undefined : placing.reason }
+        : gap;
   const showsMinimap = (minimap ?? !phone) && !(phone && (bar || asked || stocksOpen) && layout === "rail");
   const mapRows = world?.map ?? defaultIsland;
   const focusY = 0.62;
@@ -195,8 +209,8 @@ export function GameScreen({
   );
   const replacement = asked ? (
     <DemolishQuestion {...asked} />
-  ) : bar && placing ? (
-    <PlacementBar {...bar} art={placing.art} reason={(placing.valid ?? true) ? undefined : placing.reason} />
+  ) : bar ? (
+    <PlacementBar {...bar} />
   ) : null;
   const placementBar = replacement ? <div className="cb-game__place-bar">{replacement}</div> : null;
   const stocksPanel =
@@ -211,6 +225,11 @@ export function GameScreen({
       {touch && undo ? <UndoPill {...undo} /> : null}
       {/* An open tray hides the strip, but not the first-steps guide's warning. */}
       {tool && !drawer && (!openTray || firstSteps) && !(phone && placing) ? <ToolStrip {...tool} /> : null}
+      {!phone && gap ? (
+        <div className="cb-game__gap-bar">
+          <PlacementBar {...gap} />
+        </div>
+      ) : null}
     </div>
   );
   // A phone puts its row on the left. In portrait the menus fold into More; in landscape as many as fit

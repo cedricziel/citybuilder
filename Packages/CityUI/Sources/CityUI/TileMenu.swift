@@ -98,7 +98,7 @@ public extension GameSession {
     /// menu. Ignored while a placement is pending.
     func handleLongPress(at tile: TileCoordinate) {
         shipFollow = nil
-        guard pendingPlacement == nil, routeAuthoring == nil, !isGameOver else { return }
+        guard !isPlacementPending, routeAuthoring == nil, !isGameOver else { return }
         selectedTile = tile
         tileMenuRequest = TileMenuRequest(tile: tile)
     }

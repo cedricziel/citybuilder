@@ -62,7 +62,7 @@ extension GameSession {
     /// The pill to draw now: it gives way to whatever else needs its place. On
     /// iPhone that is also the First steps card, the stocks and the callout.
     var visibleUndoPill: UndoPill? {
-        guard showsUndoPill, pendingPlacement == nil, demolishRequest == nil, tileMenuRequest == nil,
+        guard showsUndoPill, !isPlacementPending, demolishRequest == nil, tileMenuRequest == nil,
               !isOrdersPresented
         else { return nil }
         if showsPhonePanels, hud.isFirstStepsExpanded || phonePanel == .stocks || phonePanel == .callout {

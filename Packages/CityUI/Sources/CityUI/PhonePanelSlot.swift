@@ -27,7 +27,7 @@ extension GameSession {
         withBuildRail { $0.closeTray(in: self) }
         hud.closeStocksTray()
         selectedTile = nil
-        if pendingPlacement == nil { clearTool() }
+        if !isPlacementPending { clearTool() }
     }
 
     /// What a panel or a placement at the bottom puts away. Spec: `platform-shells` / First steps
@@ -72,7 +72,7 @@ extension GameSession {
     /// guide card could be under it. Spec: `rendering-2_5d` / First-run coach mark for touch
     /// placement.
     var hidesTouchHint: Bool {
-        pendingPlacement != nil || routeAuthoring != nil || asksDemolishInBar
+        isPlacementPending || routeAuthoring != nil || asksDemolishInBar
             || (guideCard != nil && hud.isFirstStepsExpanded)
     }
 

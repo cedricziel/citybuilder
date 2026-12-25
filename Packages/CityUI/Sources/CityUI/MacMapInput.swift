@@ -53,6 +53,14 @@ public enum MacMapInput {
     }
 }
 
+extension MacMapInput {
+    /// Return and Enter build what the gap view shows, wherever the keyboard focus is.
+    @MainActor
+    static func confirms(_ characters: String, in session: GameSession) -> Bool {
+        session.pendingRoadGap != nil && (characters == "\r" || characters == "\u{3}")
+    }
+}
+
 /// A bare key that stands for a button of the HUD.
 enum MacHUDKey: Equatable {
     case rail(ThumbBarItem)

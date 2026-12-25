@@ -24,11 +24,15 @@ The card of every building of the player's with a road problem, whatever its kin
 - **THEN** its card has no "Show me" button
 
 ### Requirement: The gap view is seen over everything
-The gap view SHALL light the road network to reach, mark the building's own road, and show each missing tile as a ghost with a dashed edge, above trees and buildings. Night and snow MUST NOT dim ghosts, light or edge. The camera SHALL move so that all missing tiles and both road ends lie between the top bar and the placement bar, over 0.35 seconds, or at once with Reduce Motion.
+The gap view SHALL light the road network to reach, mark the building's own road, and show each missing tile as a ghost with a dashed edge, above trees and buildings. Night and snow MUST NOT dim ghosts, light or edge. The camera SHALL move so that all missing tiles and both road ends lie between the top bar and the placement bar where they fit at the smallest zoom, else so that the building's end of the gap does, over 0.35 seconds, or at once with Reduce Motion.
 
 #### Scenario: The gap clears the bars
 - **WHEN** the gap view opens on a 402 × 874 screen for a gap behind a watchtower
 - **THEN** every ghost lies below the top bar and above the placement bar, and is drawn over the watchtower
+
+#### Scenario: A way too wide for the screen is shown from the building's end
+- **WHEN** the gap view opens on a 375 × 667 screen for a way that does not fit at the smallest zoom
+- **THEN** the camera stands at the smallest zoom with the building's end of the gap between the top bar and the placement bar
 
 #### Scenario: The gap is readable on every ground
 - **WHEN** the gap view opens on autumn grass, on snow by day, on snow at night and on sand

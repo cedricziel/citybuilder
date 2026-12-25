@@ -65,7 +65,7 @@ One overlay layer above buildings, trees, the night tint and the snow, below the
 
 The layer takes no night tint and no snow. The canvas shows it on autumn grass, on snow by day and on snow at night.
 
-The camera glides over 0.35 seconds so all missing tiles and both road ends lie between the top bar and the placement bar, at the current zoom if they fit, else zoomed out. With Reduce Motion it cuts.
+The camera glides over 0.35 seconds so all missing tiles and both road ends lie between the top bar and the placement bar, at the current zoom if they fit, else zoomed out. When they do not fit even at the smallest zoom, the camera stands on the building's end of the gap, and the player pans along the ghosts; the bar still gives the number of tiles and the cost. With Reduce Motion it cuts.
 
 ### D5: Texts
 
@@ -77,9 +77,11 @@ The camera glides over 0.35 seconds so all missing tiles and both road ends lie 
 | `roadGap.to.warehouse` | to the warehouse | bis zum Lagerhaus |
 | `roadGap.to.marketplace` | to the marketplace | bis zum Marktplatz |
 | `roadGap.to.port` | to the port | bis zum Hafen |
+| `roadGap.to.granary` | to the granary | bis zum Kornspeicher |
+| `roadGap.build` | Build | Bauen |
 | `roadGap.blocked` | The way is blocked | Der Weg ist versperrt |
 | `roadGap.tooFar` | Too far away | Zu weit weg |
-| `a11y.roadGap` | %1$@ %2$@, %3$@ dollars | %1$@ %2$@, %3$@ Dollar |
+| `a11y.roadGap` | %1$@ %2$@, %3$@ | %1$@ %2$@, %3$@ |
 
 The reasons exist: "Tile occupied", "Can't build on water", "Not enough money". "Road built · N tiles · $N" and "Undo" exist. A text wraps instead of being cut off; the bar grows upwards.
 
@@ -92,4 +94,4 @@ The query reads the world and changes nothing. It iterates tiles in `y`, `x` ord
 - [The link is legal but not the one the player wants] → it is drawn before it is paid for, and undo takes it back in one tap.
 - [Search time on a large island] → it runs once per tap and after changes while open. Aim for under 5 ms on the largest map. A test fails above 10 ms in a release build and 250 ms in a debug build, which CI runs. The phone is not measured yet; the UI work measures it.
 - [A tile is built on between showing and confirming] → D2 asks again after changes; D3 checks once more.
-- [iPad, Mac and Apple TV have other placement controls] → the same view uses the placement HUD there. Apple TV focuses the check mark.
+- [iPad, Mac and Apple TV have no placement bar] → the gap view brings the same bar there, centred at the bottom at the landscape width, with the same texts and VoiceOver element. Return builds and Esc cancels on the Mac. Apple TV focuses the check mark, or the cross when the check is disabled, and Menu cancels.

@@ -1,9 +1,11 @@
 import CityCore
 import SwiftUI
 
-/// The iPhone's placement bar: picture, name, price and materials, then
-/// cancel and check. A refusal reason sits on top and grows upwards, so the
-/// buttons never move. Spec: `platform-shells` / Placement bar on iPhone.
+/// The placement bar: picture, name, price and materials, then cancel and
+/// check. A refusal reason and wrapping text grow it upwards, so the buttons
+/// never move. The iPhone shows it for a pending building; every device shows
+/// it for a road gap. Spec: `platform-shells` / Placement bar on iPhone, The
+/// gap view builds the missing road.
 struct PlacementBarView: View, Equatable {
     let content: PlacementBarContent
     let confirm: () -> Void
@@ -12,6 +14,11 @@ struct PlacementBarView: View, Equatable {
 
     private static let cancelTint = Color(rgb: 0xC9281E)
     private static let confirmFill = Color(rgb: 0x1F7A37)
+
+    #if os(tvOS)
+    private enum Choice { case confirm, cancel }
+    @FocusState private var focus: Choice?
+    #endif
 
     /// The closures only reach the session, so equal content draws alike and the
     /// icons are not looked up again on every HUD refresh.
@@ -25,13 +32,15 @@ struct PlacementBarView: View, Equatable {
                 reasonStrip(reason)
                     .transition(.opacity.animation(.easeIn(duration: 0.15)))
             }
-            HStack(spacing: PlacementBarLayout.gap) {
+            HStack(alignment: .bottom, spacing: PlacementBarLayout.gap) {
                 details
+                    .frame(maxHeight: content.note == nil ? .infinity : nil)
                 cancelButton
                 confirmButton
             }
             .padding(PlacementBarLayout.gap)
-            .frame(height: PlacementBarLayout.rowHeight)
+            .frame(minHeight: PlacementBarLayout.rowHeight)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .background(.thinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: PlacementBarLayout.cornerRadius, style: .continuous))
@@ -41,6 +50,9 @@ struct PlacementBarView: View, Equatable {
         .hudChromeTypeSize()
         .accessibilityElement(children: .contain)
         .accessibilityAction(.escape, cancel)
+        #if os(tvOS)
+        .onAppear { focus = content.canConfirm ? .confirm : .cancel }
+        #endif
     }
 
     private func reasonStrip(_ reason: String) -> some View {
@@ -64,17 +76,26 @@ struct PlacementBarView: View, Equatable {
     /// changes the building. A tap on the picture opens the tray.
     private var details: some View {
         HStack(spacing: PlacementBarLayout.gap) {
-            pictureButton
+            picture
             VStack(alignment: .leading, spacing: 4) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(content.name)
                         .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text(content.price)
-                        .font(.system(.subheadline, design: .monospaced).weight(.semibold))
+                        .lineLimit(content.note == nil ? 1 : nil)
+                        .minimumScaleFactor(content.note == nil ? 0.6 : 1)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !content.price.isEmpty {
+                        Text(content.price)
+                            .font(.system(.subheadline, design: .monospaced).weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .fixedSize()
+                    }
+                }
+                if let note = content.note {
+                    Text(note)
+                        .font(.caption)
                         .foregroundStyle(.secondary)
-                        .fixedSize()
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if !content.materials.isEmpty {
                     ViewThatFits(in: .horizontal) {
@@ -87,31 +108,44 @@ struct PlacementBarView: View, Equatable {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(content.spokenSummary)
-        .accessibilityAction(named: Text(l10n: "touch.place"), confirm)
-        .accessibilityAction(named: Text(l10n: "common.cancel"), cancel)
-        .accessibilityAction(named: Text(l10n: "touch.chooseBuilding"), chooseAnother)
+        .accessibilityActions {
+            Button(GameText.string(content.confirmKey), action: confirm)
+            Button(GameText.string("common.cancel"), action: cancel)
+            if content.offersOthers {
+                Button(GameText.string("touch.chooseBuilding"), action: chooseAnother)
+            }
+        }
     }
 
-    private var pictureButton: some View {
-        Button(action: chooseAnother) {
-            BuildingIconLoader.image(for: content.kind)
-                .resizable()
-                .interpolation(BuildingIconLoader.interpolation(for: content.kind))
-                .scaledToFit()
-                .frame(width: 42, height: 34)
-                .frame(width: PlacementBarLayout.pictureSize.width, height: PlacementBarLayout.pictureSize.height)
-                .background(Color.gray.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                // The only sign that the picture opens the tray.
-                .overlay(alignment: .topTrailing) {
-                    Image(systemName: "chevron.up")
-                        .font(.system(size: 9, weight: .heavy))
-                        .foregroundStyle(.secondary)
-                        .padding(4)
-                        .accessibilityHidden(true)
-                }
-                .contentShape(Rectangle())
+    @ViewBuilder
+    private var picture: some View {
+        if content.offersOthers {
+            Button(action: chooseAnother) {
+                icon
+                    // The only sign that the picture opens the tray.
+                    .overlay(alignment: .topTrailing) {
+                        Image(systemName: "chevron.up")
+                            .font(.system(size: 9, weight: .heavy))
+                            .foregroundStyle(.secondary)
+                            .padding(4)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            icon
         }
-        .buttonStyle(.plain)
+    }
+
+    private var icon: some View {
+        BuildingIconLoader.image(for: content.kind)
+            .resizable()
+            .interpolation(BuildingIconLoader.interpolation(for: content.kind))
+            .scaledToFit()
+            .frame(width: 42, height: 34)
+            .frame(width: PlacementBarLayout.pictureSize.width, height: PlacementBarLayout.pictureSize.height)
+            .background(Color.gray.opacity(0.16), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private func materials(compact: Bool) -> some View {
@@ -144,11 +178,14 @@ struct PlacementBarView: View, Equatable {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(GameText.string("common.cancel"))
+        #if os(tvOS)
+        .focused($focus, equals: .cancel)
+        #endif
     }
 
     /// Looks disabled on a refused site but stays tappable, to say why.
     private var confirmButton: some View {
-        let valid = content.reason == nil
+        let valid = content.canConfirm
         return Button(action: confirm) {
             Image(systemName: "checkmark")
                 .font(.system(size: 22, weight: .bold))
@@ -159,8 +196,11 @@ struct PlacementBarView: View, Equatable {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(GameText.string("touch.place"))
+        .accessibilityLabel(GameText.string(content.confirmKey))
         .accessibilityHint(content.reason.map { GameText.string("a11y.cantPlace", $0) } ?? "")
+        #if os(tvOS)
+        .focused($focus, equals: .confirm)
+        #endif
     }
 
     private var buttonShape: RoundedRectangle {

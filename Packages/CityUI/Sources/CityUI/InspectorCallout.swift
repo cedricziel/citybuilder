@@ -305,6 +305,9 @@ struct InspectorCalloutView<Actions: View>: View {
             if let problem = viewModel.problem {
                 ProblemAlert(text: problem)
             }
+            if session.offersRoadGap(on: viewModel) {
+                RoadGapButton(action: session.showRoadGap)
+            }
         }
     }
 

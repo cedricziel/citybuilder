@@ -72,6 +72,10 @@ extension RemoteInputMapper {
     /// already selected.
     private mutating func tap(session: GameSession) -> [RemoteEffect] {
         let reticle = session.reticleTile
+        if session.pendingRoadGap != nil {
+            session.confirmPendingPlacement()
+            return []
+        }
         if let pending = session.pendingPlacement {
             session.confirmPendingPlacement()
             if session.pendingPlacement == nil {
