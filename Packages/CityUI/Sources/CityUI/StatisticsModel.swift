@@ -123,7 +123,7 @@ public struct StatisticsModel: Equatable, Sendable {
     private let rivalColours: [RivalID: String]
     private let locale: Locale
 
-    public init(world: World, locale: Locale = .current) {
+    public init(world: World, locale: Locale = Language.current.locale) {
         self.init(
             seasons: world.statistics.seasons, calendar: world.calendar, stuckNow: world.stuckProducerCounts,
             rivals: Dictionary(uniqueKeysWithValues: world.rivals.map { ($0.id, ($0.displayName, $0.colour.hex)) }),
@@ -133,7 +133,7 @@ public struct StatisticsModel: Equatable, Sendable {
 
     init(
         seasons: [SeasonStatistics], calendar: CalendarState, stuckNow: [Good: Int] = [:],
-        rivals: [RivalID: (name: String, colourHex: String)] = [:], locale: Locale = .current
+        rivals: [RivalID: (name: String, colourHex: String)] = [:], locale: Locale = Language.current.locale
     ) {
         self.seasons = seasons
         self.calendar = calendar
