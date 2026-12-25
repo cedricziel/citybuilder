@@ -263,7 +263,7 @@ public extension World {
         }
         let since = (lap + before).contains(where: isUnload) ? Array(lap + before) : Array(before)
         return since.reversed().prefix { !isUnload($0) }.reduce(0) { sum, action in
-            if case let .loadUpTo(good, qty) = action { sum + qty } else { sum }
+            if case .loadUpTo(good, let qty) = action { sum + qty } else { sum }
         }
     }
 

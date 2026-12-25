@@ -45,6 +45,14 @@ private struct Round {
     var paid: Int64 {
         1000 - fixture.world.economy.balance
     }
+
+    /// Replaces what each side holds. A rival stops buying a good at its target, so it starts each lap without it.
+    mutating func restock(home: [Good: Int], rival: [Good: Int]) {
+        fixture.setStock(home, in: fixture.playerPort)
+        fixture.setStock([:], in: fixture.townCenter)
+        fixture.setStock([:], in: fixture.rivalPort)
+        fixture.setStock(rival)
+    }
 }
 
 @Test("scenario: a full home port does not grow the load")
@@ -110,4 +118,31 @@ func twoLoadsAtOneStopAddUp() {
     #expect(round.onBoard == 40)
     round.dock(at: 1)
     #expect(round.onBoard == 40)
+}
+
+@Test("scenario: each good fills up to its own loads, lap after lap")
+func scenarioEachGoodFillsUpToItsOwnLoads() {
+    var round = Round(
+        home: [.unloadUpTo(good: .planks, qty: 20), .loadUpTo(good: .food, qty: 20)],
+        rival: [.unloadUpTo(good: .food, qty: 20), .loadUpTo(good: .planks, qty: 20)],
+        cargo: [.food: 20]
+    )
+    for lap in 1 ... 3 {
+        round.restock(home: [.food: 40], rival: [.planks: 80])
+        #expect(round.dock(at: 1)?.cargo == [.planks: 20], "lap \(lap) at the rival")
+        #expect(round.dock(at: 0)?.cargo == [.food: 20], "lap \(lap) at home")
+    }
+}
+
+@Test("scenario: two goods bought at one stop keep their own amounts")
+func scenarioTwoGoodsBoughtAtOneStopKeepTheirAmounts() {
+    var round = Round(
+        home: [.unloadUpTo(good: .planks, qty: 20), .unloadUpTo(good: .food, qty: 20)],
+        rival: [.loadUpTo(good: .planks, qty: 20), .loadUpTo(good: .food, qty: 20)]
+    )
+    for lap in 1 ... 3 {
+        round.restock(home: [:], rival: [.planks: 80, .food: 80])
+        #expect(round.dock(at: 1)?.cargo == [.planks: 20, .food: 20], "lap \(lap) at the rival")
+        #expect(round.dock(at: 0)?.cargo == [:], "lap \(lap) at home")
+    }
 }
