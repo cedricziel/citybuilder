@@ -7615,24 +7615,6 @@
         }
       }
     },
-    "market.buyQuote" : {
-      "comment" : "Price and amount left this season.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kauf $%1$lld (%2$lld übrig)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "buy $%1$lld (%2$lld left)"
-          }
-        }
-      }
-    },
     "market.buys" : {
       "comment" : "What the market buys.",
       "extractionState" : "manual",
@@ -7803,24 +7785,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sell %lld"
-          }
-        }
-      }
-    },
-    "market.sellQuote" : {
-      "comment" : "Price and amount left this season.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verkauf $%1$lld (%2$lld übrig)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sell $%1$lld (%2$lld left)"
           }
         }
       }

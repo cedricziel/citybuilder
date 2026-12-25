@@ -36,7 +36,7 @@ func nothingIsWrongSoNothingIsSaid() {
     #expect(card.problem == nil)
     #expect(card.frontLines.allSatisfy { $0.hasPrefix("Supplies") || $0.hasPrefix("Porters:") })
     #expect(card.detailLines.isEmpty)
-    #expect(!card.showsDetails(with: nil))
+    #expect(!card.hasDetails)
 }
 
 @Test("scenario: a road keeps its card")
@@ -48,7 +48,7 @@ func aRoadKeepsItsCard() {
     #expect(card.frontLines.isEmpty)
     #expect(card.detailLines.isEmpty)
     #expect(card.problem == nil)
-    #expect(!card.showsDetails(with: nil))
+    #expect(!card.hasDetails)
 }
 
 @Test("an empty tile has no card")
@@ -120,16 +120,16 @@ func commissionShowsWithoutDetails() {
 }
 
 @MainActor
-@Test("Details is for a house, a port and, for now, the town center")
+@Test("Details is for a house and a port")
 func whoHasDetails() {
     var (world, hub) = marketStrip()
     let house = placeOperational(.house, at: TileCoordinate(x: 10, y: 4), residents: 2, in: &world)
     let port = placeOperational(.port, at: TileCoordinate(x: 14, y: 4), in: &world)
     let farm = placeOperational(.farm, at: TileCoordinate(x: 20, y: 4), in: &world)
     let session = GameSession(world: world)
-    for (id, expected) in [(hub, true), (house, true), (port, true), (farm, false)] {
+    for (id, expected) in [(hub, false), (house, true), (port, true), (farm, false)] {
         session.selectedTile = world.buildings[id]?.anchor
-        #expect(session.inspector.showsDetails(with: session.townMarket) == expected, "\(String(describing: world.buildings[id]?.kind))")
+        #expect(session.inspector.hasDetails == expected, "\(String(describing: world.buildings[id]?.kind))")
     }
 }
 
