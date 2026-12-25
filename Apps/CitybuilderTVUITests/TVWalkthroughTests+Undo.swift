@@ -38,7 +38,7 @@ extension TVWalkthroughTests {
             remote.press(.right)
         }
         remote.press(.select)
-        XCTAssertTrue(undoLabel.waitForExistence(timeout: 5), "a painted stretch should be on offer")
+        XCTAssertTrue(undoLabel.waitForExistence(timeout: Self.patience), "a painted stretch should be on offer")
         // One undo takes back the stretch, so it has to be more than a tile.
         let tiles = undoLabel.label.firstMatch(of: /(\d+) tiles/).flatMap { Int($0.1) }
         XCTAssertGreaterThanOrEqual(tiles ?? 1, 3, "the road should be a stretch: \(undoLabel.label)")
@@ -62,7 +62,7 @@ extension TVWalkthroughTests {
         remote.press(.select, forDuration: 1.5)
         XCTAssertTrue(waitUntilGone(undoLabel), "the offer should end with the undo")
         let restored = expectation(for: NSPredicate(format: "label == %@", before), evaluatedWith: money)
-        wait(for: [restored], timeout: 5)
+        wait(for: [restored], timeout: Self.patience)
         Thread.sleep(forTimeInterval: 1)
         XCTAssertEqual(money.label, before, "letting go should build nothing")
         XCTAssertTrue(map.hasFocus, "holding select must not move focus")

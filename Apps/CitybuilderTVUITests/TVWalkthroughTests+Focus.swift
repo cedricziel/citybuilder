@@ -43,23 +43,32 @@ extension TVWalkthroughTests {
         startGame(inHUD: false)
         openTownCenterCallout()
         remote.press(.select)
-        let details = app.buttons["Details"]
-        focus(details)
+        let market = app.buttons["market.button"]
+        focus(market)
         Thread.sleep(forTimeInterval: 1)
-        upIntoTheTopBarAndBack(to: details)
+        upIntoTheTopBarAndBack(to: market)
+        remote.press(.menu)
+        let reticle = app.descendants(matching: .any)["tv.reticle"]
+        XCTAssertTrue(reticle.waitForExistence(timeout: 5), "Back should return to the map")
+    }
 
+    /// The card's Market button takes the focus as it appears. A card that only refreshes, as at a
+    /// new season, leaves the focus where the player put it.
+    func testANewSeasonLeavesTheFocusOnTheCardsDemolish() {
+        startGame(inHUD: false)
+        let callout = openTownCenterCallout()
         remote.press(.select)
-        let less = app.buttons["Less"]
-        XCTAssertTrue(less.waitForExistence(timeout: 5), "Details should open")
-        waitForFocus(less)
-        // The open card's market lies between Less and the bar.
-        let firstRow = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'sell $'")).firstMatch
-        for _ in 0 ..< 20 where !firstRow.hasFocus {
-            remote.press(.up)
-        }
-        XCTAssertTrue(firstRow.hasFocus, "Up from Less should walk the market to its first row, not to \(focusedElement.label)")
-        snapshot("card-first-market-row")
-        upIntoTheTopBarAndBack(to: firstRow)
+        // The build rail has a Demolish too.
+        let demolish = callout.buttons["Demolish"]
+        focus(demolish)
+        let date = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Date: '")).firstMatch
+        XCTAssertTrue(date.exists, "the top bar should show the date")
+        let season = date.label
+        // A season lasts a minute of game time.
+        wait(for: [expectation(for: NSPredicate(format: "label != %@", season), evaluatedWith: date)], timeout: 90)
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(demolish.hasFocus, "the new season moved the focus to \(focusedElement.label)")
+        snapshot("card-after-a-new-season")
     }
 
     private func upIntoTheTopBarAndBack(to start: XCUIElement) {

@@ -1,8 +1,6 @@
 import CityCore
-import SwiftUI
 
-/// The market section of a player town center's inspector. Spec:
-/// `platform-shells` / Town center market panel (design D6).
+/// A player town center's market. Spec: `platform-shells` / Town center market panel (design D6).
 public struct TownMarketSection: Equatable, Sendable {
     /// Why one side of a row trades nothing, each side's in the order it is checked.
     public enum Block: String, Sendable {
@@ -10,7 +8,7 @@ public struct TownMarketSection: Equatable, Sendable {
     }
 
     /// One good: its prices, what is left and what one trade can move.
-    public struct Row: Equatable, Sendable, Identifiable {
+    public struct Row: Equatable, Sendable {
         public let good: Good
         public let buyPrice, sellPrice: Int64
         public let buyLeft, sellLeft: Int
@@ -22,26 +20,12 @@ public struct TownMarketSection: Equatable, Sendable {
         /// The most one trade moves now: the season's limit, and the money and the room or the stock.
         private let buyMost, sellMost: Int
 
-        public var id: Good {
-            good
-        }
-
         public var canBuy: Bool {
             buyBlock == nil
         }
 
         public var canSell: Bool {
             sellBlock == nil
-        }
-
-        /// "Wood — buy $6 (10 left) · sell $2 (20 left)"; a side whose
-        /// limit is 0 is left out.
-        public var text: String {
-            let sides = [
-                isBuyable ? GameText.string("market.buyQuote", buyPrice, buyLeft) : nil,
-                isSellable ? GameText.string("market.sellQuote", sellPrice, sellLeft) : nil
-            ].compactMap(\.self)
-            return good.displayName + " — " + sides.joined(separator: " · ")
         }
 
         public func block(_ direction: TradeDirection) -> Block? {
@@ -133,14 +117,6 @@ public struct TownMarketSection: Equatable, Sendable {
     }
 }
 
-extension GameSession {
-    /// The market the selection's card lists itself: only on Apple TV. iPhone has a sheet, iPad and
-    /// Mac a panel.
-    var cardMarket: TownMarketSection? {
-        panelIdiom == .tv ? townMarket : nil
-    }
-}
-
 public extension GameSession {
     /// The market of the selected town center; nil unless it is the
     /// player's and operational.
@@ -176,92 +152,5 @@ public extension GameSession {
     func tradeAtMarket(_ direction: TradeDirection, _ good: Good, _ quantity: Int) {
         guard let tile = selectedTile, let id = world.occupiedTiles[tile], world.hasMarket(at: id) else { return }
         enqueue(direction == .bought ? .marketBuy(id, good, quantity) : .marketSell(id, good, quantity))
-    }
-}
-
-/// The market rows with their Buy and Sell buttons: plain buttons, so
-/// they take focus on Apple TV.
-struct TownMarketView: View {
-    let market: TownMarketSection
-    var stacksDelivery = false
-    var onDelivery: (Bool) -> Void = { _ in }
-    let onTrade: (TradeDirection, Good, Int) -> Void
-    @State private var showsOtherGoods = false
-
-    var body: some View {
-        Section {
-            rowViews(market.rows)
-            if !market.otherRows.isEmpty {
-                // Full width, so Down from any button in the row above
-                // reaches it on Apple TV.
-                Button {
-                    showsOtherGoods.toggle()
-                } label: {
-                    Text(verbatim: TownMarketSection.otherGoodsTitle(isShown: showsOtherGoods, count: market.otherRows.count))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .font(.caption.weight(.semibold))
-                .buttonStyle(CalloutButtonStyle())
-                if showsOtherGoods {
-                    rowViews(market.otherRows)
-                        .panelTransition(.fade)
-                }
-            }
-        } header: {
-            Text(l10n: "market.title").font(.caption.bold())
-        }
-        .panelAnimation(value: showsOtherGoods)
-    }
-
-    private func rowViews(_ rows: [TownMarketSection.Row]) -> some View {
-        ForEach(rows) { row in
-            VStack(alignment: .leading, spacing: 2) {
-                rowText(row)
-                // All four buttons on one line where they fit, else Buy
-                // and Sell on a line each.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { buttons(row) }
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 10) { buttons(row, only: .bought) }
-                        HStack(spacing: 10) { buttons(row, only: .sold) }
-                    }
-                }
-            }
-            if let delivery = market.delivery, delivery.good == row.good {
-                RegularDeliveryRow(delivery: delivery, isStacked: stacksDelivery) { onDelivery(!delivery.isOn) }
-            }
-        }
-    }
-
-    /// On Apple TV a row whose buttons are all off would hold nothing to
-    /// focus, so the remote could never scroll its prices into view; the
-    /// text itself takes focus there.
-    @ViewBuilder
-    private func rowText(_ row: TownMarketSection.Row) -> some View {
-        let text = Text(row.text).font(.caption.monospaced()).fixedSize(horizontal: false, vertical: true)
-        #if os(tvOS)
-        text.focusable()
-        #else
-        text
-        #endif
-    }
-
-    @ViewBuilder
-    private func buttons(_ row: TownMarketSection.Row, only direction: TradeDirection? = nil) -> some View {
-        if row.isBuyable, direction != .sold {
-            button("market.buyQuantity", .bought, row, isEnabled: row.canBuy)
-        }
-        if row.isSellable, direction != .bought {
-            button("market.sellQuantity", .sold, row, isEnabled: row.canSell)
-        }
-    }
-
-    private func button(_ key: String, _ direction: TradeDirection, _ row: TownMarketSection.Row, isEnabled: Bool) -> some View {
-        ForEach([1, 5], id: \.self) { quantity in
-            Button(GameText.string(key, quantity)) { onTrade(direction, row.good, quantity) }
-                .font(.caption.weight(.semibold))
-                .buttonStyle(CalloutButtonStyle())
-                .disabled(!isEnabled)
-        }
     }
 }

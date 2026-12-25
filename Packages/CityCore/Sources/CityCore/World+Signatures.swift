@@ -157,9 +157,10 @@ extension World {
         return modifiers
     }
 
-    /// The recipe `building` works on now: a completed monument has none.
+    /// The recipe `building` works on now: a completed monument has none,
+    /// nor has a shipyard with no ship on order.
     static func activeRecipe(of building: Building) -> ProductionRecipe? {
-        building.isCompletedMonument ? nil : ProductionCatalog.recipe(for: building.kind)
+        building.isCompletedMonument || building.awaitsShipOrder ? nil : ProductionCatalog.recipe(for: building.kind)
     }
 
     /// Spec: `age-signatures` / The monument is a project.

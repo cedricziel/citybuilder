@@ -20,6 +20,7 @@ extension CityRootView {
                 #else
                 return true
                 #endif
+            case .firstSteps: return session.firstStepsMenu != nil
             case .settings: return settingsContent != nil
             }
         }
@@ -101,6 +102,7 @@ extension CityRootView {
             #if !os(tvOS)
             minimapButton
             #endif
+        case .firstSteps: firstStepsButton
         case .settings: settingsButton
         }
     }
@@ -173,8 +175,30 @@ extension CityRootView {
             Button(showsMinimap ? GameText.string("hud.hideMinimap") : GameText.string("hud.showMinimap"), systemImage: "map") {
                 showsMinimap.toggle()
             }
+        case .firstSteps:
+            if let entry = session.firstStepsMenu {
+                Button(entry.title, systemImage: "checklist") { session.chooseFirstStepsMenu() }
+            }
         case .settings:
             Button(GameText.string("common.settings"), systemImage: "gearshape.fill") { settingsPresented = true }
+        }
+    }
+
+    /// Hides and shows the guide. Spec: `platform-shells` / The menu hides and shows the guide.
+    @ViewBuilder
+    var firstStepsButton: some View {
+        if let entry = session.firstStepsMenu {
+            Button {
+                session.chooseFirstStepsMenu()
+            } label: {
+                Image(systemName: "checklist")
+                    .hudIconFont()
+                    .hudRoundButtonFace()
+                    .opacity(entry == .show ? 0.5 : 1)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(entry.title)
+            .accessibilityIdentifier("hud.firstStepsToggle")
         }
     }
 

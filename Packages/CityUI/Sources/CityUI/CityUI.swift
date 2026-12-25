@@ -105,6 +105,7 @@ public final class GameSession {
         if world.economy.balance < 0, !world.economy.gameOver {
             showDeficitHint()
         }
+        isFirstStepsHidden = firstStepsFlags.flag(forKey: Self.firstStepsHiddenKey)
         refreshFirstSteps()
         self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] timer in
             // The run loop keeps the timer, so it outlives a game that never closed.
@@ -158,9 +159,19 @@ public final class GameSession {
     var keptNotice: KeptNotice?
     /// Copies whose banner showed for its full time here.
     var readKeptCopies: Set<UUID> = []
-    /// The player hid the first-hour guide, or met every step, this
-    /// session (`first-hour-guidance` D2).
-    var isFirstStepsDismissed = false
+    /// Every first step was met in this session.
+    var isFirstStepsDone = false
+    /// The player hid the guide: the device setting, or a launch flag for this session.
+    var isFirstStepsHidden = false
+    /// A step was open in this session, so meeting the last is news.
+    var hasOpenFirstSteps = false
+    @ObservationIgnored var firstStepsFlags: any FlagStoring = UserDefaults.standard {
+        didSet {
+            isFirstStepsHidden = firstStepsFlags.flag(forKey: Self.firstStepsHiddenKey)
+            refreshFirstSteps()
+        }
+    }
+
     /// Goods the idle-good hint has named this session.
     var hintedIdleGoods: Set<Good> = []
     /// The session came from a new game, so its first screen may offer the pinch hint once.

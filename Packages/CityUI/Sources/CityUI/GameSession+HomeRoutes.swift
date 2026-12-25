@@ -141,11 +141,13 @@ extension GameSession {
     }
 
     /// "Show me": the camera goes to the free site and the build tray opens
-    /// at the missing building.
+    /// at the missing building. For a building that stands there, its card opens.
     func showSite(_ showMe: PortHomeSection.ShowMe, animated: Bool) {
-        selectedTile = nil
+        selectedTile = showMe.isBuilt ? showMe.site : nil
         centerCamera(onX: Double(showMe.site.x), y: Double(showMe.site.y), animated: animated)
-        withBuildRail { $0.reveal(showMe.kind, in: self) }
+        if !showMe.isBuilt {
+            withBuildRail { $0.reveal(showMe.kind, in: self) }
+        }
     }
 
     /// Spec: `platform-shells` / Show me lands where a port can stand.

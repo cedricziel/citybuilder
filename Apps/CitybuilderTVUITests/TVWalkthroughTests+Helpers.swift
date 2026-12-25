@@ -4,6 +4,8 @@ import XCTest
 extension TVWalkthroughTests {
     /// The walk-throughs look up English labels, whatever the simulator speaks.
     static let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    /// How long to wait for a state. On a hosted runner one query has taken over 4 seconds.
+    static let patience: TimeInterval = 20
 
     /// Launches with an empty save folder, so New Game is the primary
     /// button.
@@ -19,7 +21,7 @@ extension TVWalkthroughTests {
     /// The title's buttons enable, and take focus, once the iCloud check
     /// ends.
     func waitForFocus(_ element: XCUIElement) {
-        wait(for: [expectation(for: NSPredicate(format: "hasFocus == true"), evaluatedWith: element)], timeout: 20)
+        wait(for: [expectation(for: NSPredicate(format: "hasFocus == true"), evaluatedWith: element)], timeout: Self.patience)
     }
 
     /// Starts a game from New Game; `configure` runs with the dialog open.
@@ -124,12 +126,12 @@ extension TVWalkthroughTests {
 
     func waitUntil(_ element: XCUIElement, isHittable: Bool) -> Bool {
         let predicate = NSPredicate(format: "isHittable == %@", NSNumber(value: isHittable))
-        return XCTWaiter().wait(for: [expectation(for: predicate, evaluatedWith: element)], timeout: 5) == .completed
+        return XCTWaiter().wait(for: [expectation(for: predicate, evaluatedWith: element)], timeout: Self.patience) == .completed
     }
 
     func waitUntilGone(_ element: XCUIElement) -> Bool {
         let predicate = NSPredicate(format: "exists == false")
-        return XCTWaiter().wait(for: [expectation(for: predicate, evaluatedWith: element)], timeout: 5) == .completed
+        return XCTWaiter().wait(for: [expectation(for: predicate, evaluatedWith: element)], timeout: Self.patience) == .completed
     }
 
     func snapshot(_ name: String) {
