@@ -63,4 +63,13 @@ extension View {
         self
         #endif
     }
+
+    /// Puts the remote's focus on `value` as the view appears. Elsewhere a view takes no focus.
+    func tvFocusOnAppear<Value: Hashable>(_ binding: FocusState<Value>.Binding, _ value: Value) -> some View {
+        #if os(tvOS)
+        tvDefaultFocus(binding, value).onAppear { binding.wrappedValue = value }
+        #else
+        self
+        #endif
+    }
 }

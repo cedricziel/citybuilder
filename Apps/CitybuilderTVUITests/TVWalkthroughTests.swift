@@ -263,35 +263,51 @@ final class TVWalkthroughTests: XCTestCase {
         XCTAssertFalse(app.buttons["pause.resume"].exists, "Back from the callout returns to the map")
     }
 
-    /// Every market row takes focus, even one whose buttons are all off,
-    /// so the remote can scroll the whole list into view; Less stays on
-    /// screen throughout.
+    /// Spec: `platform-shells` / The market on Apple TV. Every row is a button, so the remote
+    /// scrolls the whole list, and Back returns to the card's Market button.
     func testTownCenterMarketRowsTakeFocus() {
         startGame(inHUD: false)
-        openTownCenterCallout()
-        remote.press(.select)
-        let details = app.buttons["Details"]
-        focus(details)
-        remote.press(.select)
-        let less = app.buttons["Less"]
-        XCTAssertTrue(less.waitForExistence(timeout: 5), "Details should open")
-        XCTAssertTrue(app.buttons["Buy 1"].firstMatch.waitForExistence(timeout: 5), "the market should show")
-        snapshot("market-open")
-        let rows = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'sell $'"))
+        let market = openTownCenterMarket()
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'market.row.'"))
         let first = rows.element(boundBy: 0)
-        let last = rows.element(boundBy: rows.count - 1)
-        press(.up, until: first)
-        snapshot("market-first-row")
-        press(.down, until: last)
-        XCTAssertTrue(less.isHittable, "Less should stay on screen")
-        snapshot("market-last-row")
-        let otherGoods = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Other goods'")).firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 5), "the market should open")
+        waitForFocus(first)
+        snapshot("market-open")
+        let otherGoods = app.buttons["market.otherGoods"]
         XCTAssertTrue(otherGoods.exists, "goods the island cannot use should collapse under Other goods")
         press(.down, until: otherGoods)
-        guard otherGoods.hasFocus else { return }
+        snapshot("market-last-row")
+        let collapsed = rows.count
         remote.press(.select)
-        XCTAssertTrue(app.buttons["Hide other goods"].waitForExistence(timeout: 5), "Other goods should expand")
+        XCTAssertTrue(rows.element(boundBy: collapsed).waitForExistence(timeout: 5), "Other goods should expand")
         snapshot("market-other-goods")
+        press(.up, until: app.buttons["market.done"])
+        snapshot("market-done")
+        remote.press(.menu)
+        XCTAssertTrue(first.waitForNonExistence(timeout: 5), "Back should close the market")
+        waitForFocus(market)
+        snapshot("market-back-on-card")
+    }
+
+    /// Spec: `platform-shells` / The market on Apple TV, Focus starts on Buy.
+    func testTheMarketOpensWithTheFocusOnTheWantedBuy() {
+        startGame(inHUD: false, seed: ["-uiTestSeedWish"])
+        openTownCenterMarket()
+        let buy = app.buttons["market.buy"]
+        XCTAssertTrue(buy.waitForExistence(timeout: 5), "the wanted good should be open")
+        waitForFocus(buy)
+        snapshot("market-buy-focus")
+    }
+
+    /// Selects the town center and presses Market on its card, returning that button.
+    @discardableResult
+    private func openTownCenterMarket() -> XCUIElement {
+        openTownCenterCallout()
+        remote.press(.select)
+        let market = app.buttons["market.button"]
+        focus(market)
+        remote.press(.select)
+        return market
     }
 
     /// Presses `direction` until `element` holds focus, at most 60 times.

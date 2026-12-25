@@ -108,3 +108,19 @@ export const IPadPanel = () => (
     </div>
   </WorldBackdrop>
 );
+
+export const AppleTV = () => (
+  <WorldBackdrop width={1920} height={1080} zoom={3}>
+    <div style={{ position: "absolute", inset: 0, background: "rgba(0, 0, 0, 0.18)" }} />
+    <div style={{ position: "absolute", right: 80, top: 146 }}>
+      <MarketSheet
+        variant="tv"
+        focused="buy"
+        money="$1,000"
+        wish="Your citizens want beer"
+        rows={sampleSheetRows}
+        others={13}
+      />
+    </div>
+  </WorldBackdrop>
+);
