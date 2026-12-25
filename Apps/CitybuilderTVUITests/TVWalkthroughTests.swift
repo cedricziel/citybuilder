@@ -114,6 +114,11 @@ final class TVWalkthroughTests: XCTestCase {
             }
             self.snapshot("new-game-islands")
             XCTAssertTrue(self.app.buttons["Islands"].isSelected, "Islands should be selected")
+            // Back up to Cancel and across to Start: from Islands, `focus` would go
+            // right, onto One island, and choose it.
+            for direction in [XCUIRemote.Button.up, .up, .right] {
+                self.remote.press(direction)
+            }
         }
         openAndGoBack(app.buttons["Standings"], expecting: app.buttons["Done"].firstMatch, snapshot: "panel-standings")
     }
