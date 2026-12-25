@@ -155,14 +155,21 @@ struct RoadGapSearch {
         guard !open.isEmpty else { return best.step }
         open[0] = last
         var parent = 0
-        while true {
-            var next = parent
-            let left = 2 * parent + 1, right = left + 1
-            if left < open.count, open[left].comesBefore(open[next]) { next = left }
-            if right < open.count, open[right].comesBefore(open[next]) { next = right }
-            if next == parent { return best.step }
+        var next = firstEntry(under: parent)
+        while next != parent {
             open.swapAt(parent, next)
             parent = next
+            next = firstEntry(under: parent)
         }
+        return best.step
+    }
+
+    /// Whichever of `parent` and its children comes first.
+    private func firstEntry(under parent: Int) -> Int {
+        var first = parent
+        let left = 2 * parent + 1, right = left + 1
+        if left < open.count, open[left].comesBefore(open[first]) { first = left }
+        if right < open.count, open[right].comesBefore(open[first]) { first = right }
+        return first
     }
 }
