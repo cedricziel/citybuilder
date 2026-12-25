@@ -9,6 +9,13 @@
   font-family: var(--cb-font);
 }
 
+.cb-market-sheet--panel {
+  width: 350px;
+  border-width: 2px;
+  border-bottom-left-radius: 10px !important;
+  border-bottom-right-radius: 10px !important;
+}
+
 .cb-market-sheet button {
   margin: 0;
   border: 0;

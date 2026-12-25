@@ -159,7 +159,7 @@ export const PortNoShip = () => (
   </OnMap>
 );
 
-// On iPhone the town center's card has the Market button in place of Details.
+// The town center's card has the Market button in place of Details.
 export const TownCenterMarket = () => (
   <OnMap h={260}>
     <Inspector
@@ -167,6 +167,17 @@ export const TownCenterMarket = () => (
       art="town-center"
       lines={["Supplies 1 house, up to 18 road tiles away", "Porters: 0 of 1 out"]}
       market={{ icon: "beer", wish: "Your citizens want beer" }}
+    />
+  </OnMap>
+);
+
+export const TownCenterMarketOver = () => (
+  <OnMap h={260}>
+    <Inspector
+      title="Town center"
+      art="town-center"
+      lines={["Supplies 1 house, up to 18 road tiles away", "Porters: 0 of 1 out"]}
+      market={{ wish: "The game is over", enabled: false }}
     />
   </OnMap>
 );

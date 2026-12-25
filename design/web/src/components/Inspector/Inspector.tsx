@@ -76,8 +76,8 @@ export interface InspectorProps {
   expanded?: boolean;
   onToggleDetails?: () => void;
   /**
-   * The town center's Market button on iPhone, in green: the wished good's icon, "Your citizens
-   * want beer" while they do, and off after the game ("The game is over").
+   * The town center's Market button on iPhone, iPad and Mac, in green: the wished good's icon,
+   * "Your citizens want beer" while they do, and grey after the game ("The game is over").
    */
   market?: { icon?: Good; wish?: string; enabled?: boolean };
   /** The gallery's commission button: its title and whether the city can afford it. */
@@ -217,7 +217,7 @@ export function Inspector({
         </div>
       ) : null}
       {market ? (
-        <PortButton primary disabled={market.enabled === false} onClick={onMarket}>
+        <PortButton primary saysWhyOff disabled={market.enabled === false} onClick={onMarket}>
           {market.icon ? <GoodIcon good={market.icon} size={28} /> : null}
           <span className="cb-inspector__market">
             Market
