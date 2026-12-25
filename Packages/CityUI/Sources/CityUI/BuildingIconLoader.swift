@@ -61,7 +61,7 @@ public enum BuildingIconLoader {
         let atlas = SKTextureAtlas(named: atlasName)
         let names = Set(atlas.textureNames)
         guard names.contains(name) || names.contains(name + ".png") else { return Image(systemName: fallback) }
-        return Image(decorative: croppedToBuilding(atlas.textureNamed(name).cgImage()), scale: 1).interpolation(interpolation)
+        return Image(decorative: croppedToBuilding(readBack(atlas.textureNamed(name))), scale: 1).interpolation(interpolation)
     }
 
     /// The lowest alpha of a building pixel. The baked shadow is translucent (the rig's shadow colour

@@ -5,8 +5,8 @@ A large coastal town drops a frame every 8 to 15 s by day: each fish jump lists 
 ## What Changes
 
 - A fish jump tries up to 200 random visible tiles and is skipped when none qualifies.
-- A roof line is measured off the main thread. A status icon appears once it is known, and so do a fire's flames, glow and smoke; the soot shows at once.
+- Roof lines and the ground tiles of the look strips ship with the game, made from the atlas sprites, so no texture is read back while drawing. A first read off the main thread crashed the renderer (#652).
 
 ## Impact
 
-`CityRender2D` only. Fish jump from other tiles than before. A first icon or fire on a building look appears a few frames later.
+`CityRender2D` only. Fish jump from other tiles than before. Icons and fires appear at once. The bundle carries the ground tiles a second time.
