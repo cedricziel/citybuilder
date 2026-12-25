@@ -82,6 +82,9 @@ A game that pauses in place (`phone-thumb-bar` section 5) keeps the market usabl
 
 ### D9: Panel on iPad, Mac and Apple TV
 The panel takes the card's place at `portWidth` (350 points) on iPad and Mac, and stands at the right edge on Apple TV, 820 points wide. It is not a sheet, so the map and the bars stay usable. Its top edge stays where it was at opening; when the free area shrinks, only its height does. Done, Esc and the remote's Back return to the card.
+It opens at the card's top, or higher where that would leave it less than 360 points: a card low on the screen would otherwise hold a panel with no room for an open good. A panel to the left of its building keeps the card's right edge, so it grows away from the building.
+On Apple TV the map is dimmed behind the panel, as on the `tv-market` board.
+The panel is not offered in an iPad window under 500 points: that window has the iPhone layout, and so the sheet.
 
 ### D10: No developer words, and "Town center" in full
 The name changes in `core.yaml`. `spokenName` keeps its English exception: other palette labels are still short ("Lumberjack", "Charcoal"), and a sentence names those buildings in full. At 220 points the title may wrap to two lines; it is never scaled down.
