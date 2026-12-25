@@ -41,6 +41,11 @@ extension Color {
             blue: Double(rgb & 0xFF) / 255
         )
     }
+
+    /// Amber words that ask for attention, lifted for a dark material.
+    static func amberText(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 0.96, green: 0.65, blue: 0.29) : Color(red: 0.54, green: 0.29, blue: 0)
+    }
 }
 
 /// The disc behind a building tile's corner badge, dark red for a missing good.

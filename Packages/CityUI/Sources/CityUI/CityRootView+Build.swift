@@ -51,8 +51,9 @@ extension CityRootView {
             // A ghost keeps its bar over route mode, so it can still be cancelled.
             if let authoring = session.routeAuthoring, !replacesBuildControls(layout: layout) {
                 VStack {
-                    Spacer()
-                    RouteAuthoringOverlay(session: session, authoring: authoring)
+                    // Some map stays free above the panel for the next tap.
+                    Spacer(minLength: layout.isCompactHeight ? 56 : 120)
+                    RouteAuthoringOverlay(session: session, authoring: authoring, isCompactHeight: layout.isCompactHeight)
                         .tvFocusSection()
                 }
                 .panelTransition(.slide(.bottom))
