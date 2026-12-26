@@ -36,7 +36,19 @@ __DS_CARD__
       var cpi=PRIMARY?E.indexOf(PRIMARY):-1;
       if(cpi>0){E.splice(cpi,1);E.unshift(PRIMARY)}
     }
-    function mount(id,key){try{ReactDOM.createRoot(document.getElementById(id)).render(h(window.CitybuilderUI.CityProvider,{},h(window.__dsPreview[key])))}catch(e){document.getElementById(id).textContent='⚠ '+(e&&e.message||e)}}
+    // A story drawn wider than its cell (an iPad, a TV screen) is scaled down until it shows whole.
+    var M=[];
+    function fit(){
+      // Write, read, write: one layout for all the stories.
+      M.forEach(function(el){el.style.zoom=''});
+      var Z=M.map(function(el){return el.clientWidth/el.scrollWidth});
+      M.forEach(function(el,i){if(Z[i]<1) el.style.zoom=Z[i]});
+    }
+    window.addEventListener('resize',fit);
+    // React renders each story later, and some lay out again after measuring themselves.
+    var pending=0;
+    var seen=new MutationObserver(function(){if(!pending)pending=requestAnimationFrame(function(){pending=0;fit()})});
+    function mount(id,key){var el=document.getElementById(id); M.push(el); seen.observe(el,{childList:true,subtree:true}); try{ReactDOM.createRoot(el).render(h(window.CitybuilderUI.CityProvider,{},h(window.__dsPreview[key])))}catch(e){el.textContent='⚠ '+(e&&e.message||e)}}
     var pick=null;
     if(q){for(var j=0;j<E.length;j++){if(E[j]===q||E[j].toLowerCase()===q.toLowerCase()){pick=E[j];break}}}
     else if(MODE==='single'&&E.length){pick=E.indexOf(PRIMARY)>=0?PRIMARY:E[0]}
