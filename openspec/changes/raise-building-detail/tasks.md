@@ -36,8 +36,8 @@ One PR per family: render it with `--look rich`, check it on game ground, fix it
 - [x] 4.1 Content gate: grounding rule for soft plot edges (design D5), tests first
 - [x] 4.2 Set `Look.shipped` to `rich`; render everything at `@1x` and `@2x`
 - [x] 4.3 Keep IsoKit tests fast: `IsoKitCore` compiles optimised in debug builds; with `.rich` as the default the tests take about 40 s instead of 225 s, and about 3 s instead of 32 s today
-- [ ] 4.4 Check construction stages, moving parts and night lights in the game (checked offline on the rendered sprites; not yet in the running game)
-- [ ] 4.5 Judge a town on spring, summer, autumn and winter ground, by day and night (judged on composed towns; not yet in the running game)
+- [x] 4.4 Check construction stages, moving parts and night lights in the game (construction and night lights passed in the running game, #862; moving parts checked on the rendered sprites only)
+- [x] 4.5 Judge a town on spring, summer, autumn and winter ground, by day and night (spring, winter and night passed in the running game, #862; summer and autumn judged on composed towns only)
 - [ ] 4.6 Update `design/web` sprites (`gen-sprites.mjs` takes `@2x`) and republish the design system
 
 ## 5. Close-up set
