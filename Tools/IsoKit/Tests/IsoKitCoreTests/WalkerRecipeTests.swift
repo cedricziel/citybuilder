@@ -42,13 +42,14 @@ struct WalkerRecipeTests {
         #expect(corners(0) != corners(0.5))
     }
 
-    @Test("frame 0 is a standing pose: both feet under the hips")
-    func frameZeroStands() {
-        let kit = Builder()
+    /// The rich look's tunic and boots are fuller than the classic cone and feet.
+    @Test("frame 0 is a standing pose: both feet under the hips", arguments: [(Look.classic, 0.5), (Look.rich, 0.6)])
+    func frameZeroStands(look: Look, widest: Double) {
+        let kit = Builder(look: look)
         kit.figure(Recipes.storybook, phase: 0)
         let bounds = CellFit.worldBounds(of: kit.root)
         // Walking, the stride spreads the feet 0.6 m along x; standing, the figure stays within its own depth.
-        #expect(bounds.max.x - bounds.min.x < 0.5)
+        #expect(Double(bounds.max.x - bounds.min.x) < widest, "\(bounds.max.x - bounds.min.x)")
     }
 
     @Test("animals render walk, graze and peck cycles in four facings")

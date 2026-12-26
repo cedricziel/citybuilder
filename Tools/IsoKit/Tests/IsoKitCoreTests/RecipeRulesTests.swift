@@ -34,7 +34,10 @@ struct RecipeRulesTests {
             constructionFrames: 1,
             customStages: true
         ) { kit, stage in
-            let box = kit.block(SCNVector3(0.5, 0, 0.5), SCNVector3(3.5, 2, 3.5), .plaster)
+            // A single node in every look, so there is one material to replace.
+            let box = kit.add(
+                SCNBox(width: 3, height: 2, length: 3, chamferRadius: 0), Finish.plaster.material(), at: SCNVector3(2, 1, 2)
+            )
             if stage == .constructing(0) { box.geometry?.materials = [SCNMaterial()] }
         }
         #expect(RecipeRules.problems(in: recipe) == ["building-test-paint constructing-0: material unnamed is outside the finish set"])

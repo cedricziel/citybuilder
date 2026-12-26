@@ -131,10 +131,10 @@ public enum CellFit {
         return recipe.with(cell: SpriteCell(footprint: cell.footprint, rows: cell.rows, heightPx: cell.heightPx, widthPx: width))
     }
 
-    /// `recipe` in a cell that holds what `look` builds. Cells are declared and sized for the shipped look;
+    /// `recipe` in a cell that holds what `look` builds. Cells are declared and sized for the classic look;
     /// another look's overhangs may need a wider or taller one, in the same 16 pt steps.
     public static func fitted(_ recipe: Recipe, look: Look) -> Recipe {
-        guard look != .shipped, !recipe.unit else { return recipe }
+        guard look != .classic, !recipe.unit else { return recipe }
         let wide = roomForShadow(recipe, look: look)
         let top = fitBuilds(of: wide, look: look)
             .flatMap { corners(of: $0.root).map { Projection.screen($0, in: wide.cell).y } }.max() ?? 0

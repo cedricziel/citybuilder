@@ -16,7 +16,8 @@ let package = Package(
         .target(
             name: "IsoKitCore",
             path: "Sources/IsoKitCore",
-            swiftSettings: [.swiftLanguageMode(.v5)]
+            // Optimised even in debug: unoptimised, the richer look's meshes make the tests take minutes.
+            swiftSettings: [.swiftLanguageMode(.v5), .unsafeFlags(["-O"], .when(configuration: .debug))]
         ),
         .executableTarget(
             name: "isokit",
