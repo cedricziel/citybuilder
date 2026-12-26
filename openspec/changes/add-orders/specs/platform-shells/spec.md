@@ -147,7 +147,7 @@ The first-steps card SHALL collapse to its capsule while the board is open. The 
 
 In a compact width (the phone, or a window where the callout, the board and the rail cannot fit together) one SHALL replace the other: opening the board SHALL close the inspector callout and clear the selection, and selecting a building SHALL close the board. On a phone in portrait the board SHALL be a sheet. On Apple TV the board SHALL be a focus column that takes focus when it opens and returns it to the map when it closes.
 
-A phone in landscape is too short for that card, so its board SHALL take a short form, so that the first offer's Accept and Decline are in view when it opens with the minimap hidden, as it is by default on a phone:
+A phone in landscape is too short for that card, so its board SHALL take a short form, so that the first offer's Accept and Decline are in view when it opens with no accepted order and with the minimap hidden, as it is by default on a phone. Accepted orders stand above the offers and can push the first offer's buttons below the fold. The short form:
 
 - the header SHALL count the waiting offers beside the title ("2 offers"), and leave the count out with none waiting or where it does not fit;
 - the favour pills SHALL follow the cards;
@@ -187,5 +187,5 @@ A phone in landscape is too short for that card, so its board SHALL take a short
 
 #### Scenario: The landscape phone's first offer can be answered
 
-- **WHEN** the board opens on a phone in landscape at 667 × 375 or larger, in English or German, with or without a tool armed, at the default text size or accessibility size 1
+- **WHEN** the board opens with no accepted order on a phone in landscape at 667 × 375 or larger, in English or German, with or without a tool armed, at the default text size or accessibility size 1
 - **THEN** Accept and Decline of the first offer are in view, each at least 44 points tall
