@@ -7312,6 +7312,74 @@
         }
       }
     },
+    "lostLuxury.shipAndMarket.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Kaffee. Ein Schiff kann Kaffeekirschen von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no coffee. A ship can bring coffee cherries from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.shipAndMarket.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Bier. Ein Schiff kann Hopfen von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no beer. A ship can bring hops from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.shipAndMarket.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Tee. Ein Schiff kann Teeblätter von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no tea. A ship can bring tea leaves from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.shipAndMarket.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Wein. Ein Schiff kann Trauben von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no wine. A ship can bring grapes from %@."
+          }
+        }
+      }
+    },
     "lostLuxury.soldOut.coffee-grove" : {
       "extractionState" : "manual",
       "localizations" : {

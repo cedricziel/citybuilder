@@ -136,6 +136,27 @@ private struct PortButtonBody: View {
     }
 }
 
+/// The parts of a banner a layout test measures.
+enum BannerPart: Hashable {
+    case card, title, text, cross
+}
+
+struct BannerParts: PreferenceKey {
+    static var defaultValue: [BannerPart: Anchor<CGRect>] {
+        [:]
+    }
+
+    static func reduce(value: inout [BannerPart: Anchor<CGRect>], nextValue: () -> [BannerPart: Anchor<CGRect>]) {
+        value.merge(nextValue()) { first, _ in first }
+    }
+}
+
+private extension View {
+    func bannerPart(_ part: BannerPart) -> some View {
+        anchorPreference(key: BannerParts.self, value: .bounds) { [part: $0] }
+    }
+}
+
 /// A banner on parchment above the bottom controls, with its buttons. It
 /// takes no focus and is read out as it appears.
 struct ParchmentBannerView<Buttons: View>: View {
@@ -152,14 +173,16 @@ struct ParchmentBannerView<Buttons: View>: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     icon?.resizable().scaledToFit().frame(width: 34, height: 32).accessibilityHidden(true)
-                    Text(title).font(Parchment.title())
+                    Text(title).font(Parchment.title()).bannerPart(.title)
                 }
-                Text(text).font(.subheadline)
+                // Only the title makes room for the cross; the text below runs the full width.
+                .padding(.trailing, onClose == nil ? 0 : 36)
+                Text(text).font(.subheadline).frame(maxWidth: .infinity, alignment: .leading).bannerPart(.text)
             }
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
-            // Room for the cross beside the title.
-            .padding(.trailing, onClose == nil ? 0 : 36)
+            // The cross hangs on the card's corner, however short the words are.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .topTrailing) {
                 if let onClose {
                     Button(action: onClose) {
@@ -168,6 +191,7 @@ struct ParchmentBannerView<Buttons: View>: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(GameText.string("common.close"))
+                    .bannerPart(.cross)
                     .offset(x: 8, y: -8)
                 }
             }
@@ -177,6 +201,7 @@ struct ParchmentBannerView<Buttons: View>: View {
         .padding(12)
         .frame(maxWidth: RouteBannerView.maxWidth)
         .parchmentPanel()
+        .transformAnchorPreference(key: BannerParts.self, value: .bounds) { $0[.card] = $1 }
         .hudChromeTypeSize()
         .measuringHUDPanel()
         .accessibilityElement(children: .contain)
@@ -223,7 +248,7 @@ struct SailingNoteView: View {
                 Button(action: onAccept) {
                     Text(note.action).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(PortButtonStyle(isPrimary: note.dismiss != nil))
+                .buttonStyle(PortButtonStyle(isPrimary: note.isActionPrimary))
                 if let dismiss = note.dismiss {
                     Button(dismiss, action: onDismiss)
                         .buttonStyle(PortButtonStyle(isPrimary: false))

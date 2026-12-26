@@ -189,6 +189,7 @@ struct LostLuxuryBannerTests {
         #expect(note.action == "Show me \(dry.town.colonyName)")
         #expect(note.dismiss == nil)
         #expect(note.hasCross)
+        #expect(note.isActionPrimary, "the one thing the banner wants done")
         #expect(!dry.session.isPaused)
         dry.session.dismissNote()
         #expect(dry.session.shownNote == nil)
@@ -200,7 +201,7 @@ struct LostLuxuryBannerTests {
         let dry = DryTown(soldOut: false)
         dry.fall()
         let note = try #require(dry.session.shownNote)
-        #expect(note.text == "There is no beer left. A ship can bring hops from \(dry.town.colonyName).")
+        #expect(note.text == "Your stores have no beer. A ship can bring hops from \(dry.town.colonyName).")
         #expect(note.action == "Show me \(dry.town.colonyName)")
     }
 

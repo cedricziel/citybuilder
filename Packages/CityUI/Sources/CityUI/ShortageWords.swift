@@ -28,7 +28,9 @@ enum ShortageWords {
     ) -> String {
         let garden = culture.luxuryChain.garden.rawValue
         if let island = supply.source.island {
-            return GameText.string("lostLuxury.ship.\(garden)", name(island), in: language)
+            // While the market still has some, "none left" would be untrue.
+            let key = supply.soldOutUntil == nil ? "lostLuxury.shipAndMarket" : "lostLuxury.ship"
+            return GameText.string("\(key).\(garden)", name(island), in: language)
         }
         guard let season = supply.soldOutUntil else {
             return GameText.string("lostLuxury.marketHasSome.\(garden)", in: language)

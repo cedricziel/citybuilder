@@ -53,8 +53,11 @@ struct ShortageWordsTests {
         func text(_ source: LuxurySupply.Source, _ season: Season?, _ language: Language) -> String {
             ShortageWords.banner(Self.supply(source, soldOutUntil: season), culture: .northernEuropean, in: language) { _ in "Kelpwall" }
         }
-        #expect(text(.grows(on: 1), nil, .en) == "There is no beer left. A ship can bring hops from Kelpwall.")
-        #expect(text(.grows(on: 1), nil, .de) == "Es gibt kein Bier mehr. Ein Schiff kann Hopfen von Kelpwall holen.")
+        #expect(text(.grows(on: 1), .spring, .en) == "There is no beer left. A ship can bring hops from Kelpwall.")
+        #expect(text(.grows(on: 1), .spring, .de) == "Es gibt kein Bier mehr. Ein Schiff kann Hopfen von Kelpwall holen.")
+        // While the market still has some, "no beer left" would be untrue.
+        #expect(text(.grows(on: 1), nil, .en) == "Your stores have no beer. A ship can bring hops from Kelpwall.")
+        #expect(text(.grows(on: 1), nil, .de) == "In deinen Lagern ist kein Bier. Ein Schiff kann Hopfen von Kelpwall holen.")
         #expect(text(.nowhere, .spring, .en) == "There is no beer left. The market has more in spring.")
         #expect(text(.nowhere, .spring, .de) == "Es gibt kein Bier mehr. Im Frühling hat der Markt neues.")
         #expect(text(.nowhere, nil, .en) == "Your stores have no beer. The market still has some.")

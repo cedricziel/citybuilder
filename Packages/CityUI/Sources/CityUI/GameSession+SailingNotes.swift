@@ -50,6 +50,11 @@ struct SailingNote: Equatable {
     var hasCross: Bool {
         if case .lostLuxury = kind { true } else { false }
     }
+
+    /// The main button is green where another control dismisses the note.
+    var isActionPrimary: Bool {
+        dismiss != nil || hasCross
+    }
 }
 
 /// A moment CityCore reported. Its note is written when it shows.
