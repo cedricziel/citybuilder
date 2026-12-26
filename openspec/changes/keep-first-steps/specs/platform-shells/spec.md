@@ -68,7 +68,7 @@ The guide SHALL list five steps, each met by what the player owns or does:
 
 A step SHALL count as met when the world meets it as it stands, so a loaded save shows the steps its world meets, and SHALL then stay met for the rest of the session. Buildings of other owners SHALL NOT count. A season in the town's statistics with tax above upkeep SHALL meet "Earn more tax than upkeep", and one with goods sold SHALL meet "Sell surplus at the market".
 
-A session that starts on a town past the first hour SHALL show no "First steps" guide and no banner for it, whatever the town has lost since. A town is past the first hour when it has citizens or merchants, or had them in a season in its statistics, or when it has run for 40 seasons and is past the medieval age or has research that a new game in its age does not start with. The save SHALL NOT record anything new for this.
+A session that starts on a town past the first hour SHALL show no "First steps" guide and no banner for it, whatever the town has lost since. A town is past the first hour when it has merchants, or had them in a season in its statistics, or when it has run for 40 seasons and is past the medieval age or has research that a new game in its age does not start with. Citizens alone SHALL NOT count, since a first house becomes citizens by itself. The save SHALL NOT record anything new for this.
 
 #### Scenario: Rival buildings don't count
 
@@ -95,14 +95,19 @@ A session that starts on a town past the first hour SHALL show no "First steps" 
 - **WHEN** a session starts on a town with a season of $6 tax and $5 upkeep in its statistics
 - **THEN** the "Earn more tax than upkeep" step is met
 
-#### Scenario: A town with citizens knows the basics
+#### Scenario: A town with merchants knows the basics
 
-- **WHEN** a session starts on a town that has citizens, or had them in an earlier season, and has no farm
+- **WHEN** a session starts on a town that has merchants, or had them in an earlier season, and has no farm
 - **THEN** the next goal card shows in place of "First steps"
+
+#### Scenario: A halfway town with citizens keeps its open steps
+
+- **WHEN** a session starts on a young town with a farm, one house of citizens and a sale in an earlier season
+- **THEN** the guide shows the farm, tax and market steps met and the other steps open
 
 #### Scenario: An old town is not sent back
 
-- **WHEN** a session starts on a town that has run for 40 seasons, has only peasants, and has research past how its game started
+- **WHEN** a session starts on a town that has run for 40 seasons, has no merchants, and has research past how its game started
 - **THEN** the next goal card shows in place of "First steps"
 
 #### Scenario: A town halfway through keeps its open steps

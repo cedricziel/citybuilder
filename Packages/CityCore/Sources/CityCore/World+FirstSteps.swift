@@ -1,11 +1,12 @@
 import Foundation
 
 public extension World {
-    /// The town is past the first hour, whatever it has lost since: it has or had citizens, or it
-    /// is older than the kept history and has moved on from how a game starts. Spec:
-    /// `platform-shells` / A first step stays met.
+    /// The town is past the first hour, whatever it has lost since: it has or had merchants, or it
+    /// is older than the kept history and has moved on from how a game starts. Citizens are no sign
+    /// of it, since a first house becomes citizens by itself. Spec: `platform-shells` / A first step
+    /// stays met.
     var isPastFirstSteps: Bool {
-        if hasHad(.citizens) { return true }
+        if hasHad(.merchants) { return true }
         // A game can start in a later age with its research, so this counts for old towns only.
         // The age of the town, not of its history: an old save starts recording when it loads.
         guard tickCount >= UInt64(StatisticsHistory.capacity) * CalendarState.ticksPerSeason else { return false }
