@@ -112,14 +112,32 @@ struct GuideCardShieldTests {
         return try #require(stage.card).maxY + 20
     }
 
+    /// Lays out and lets the main actor's other tasks run, the shield's own among them, until `done`.
+    private func wait(_ host: NSView, for pause: Duration = .milliseconds(50), until done: () throws -> Bool) async throws {
+        let deadline = ContinuousClock.now + .seconds(60)
+        repeat {
+            host.layoutSubtreeIfNeeded()
+            try await Task.sleep(for: pause)
+        } while try !done() && ContinuousClock.now < deadline
+    }
+
     @Test("scenario: the card's place stays dead for a moment after a notice takes it")
-    func takenOff() throws {
-        let stage = try stage(height: tightHeight())
+    func takenOff() async throws {
+        let height = try tightHeight()
+        let stage = Stage()
+        let host = host(Room(stage: stage, height: height), height: height)
+        let before = Date()
+        showNotice(on: stage, in: host)
+        try await wait(host) { !stage.shield.spots.isEmpty }
         let card = try #require(stage.card)
         let low = CGPoint(x: card.midX, y: card.maxY - 8)
-        #expect(stage.shield.swallows(low, at: Date()))
-        #expect(!stage.shield.swallows(low, at: Date().addingTimeInterval(BarSpotShield.duration)))
-        #expect(!stage.shield.swallows(CGPoint(x: card.minX - 40, y: card.midY), at: Date()), "beside the card the map stays live")
+        // Judged by the shield's own end: a slow machine gets here long after it.
+        let until = stage.shield.until
+        #expect(until >= before + BarSpotShield.duration && until <= Date() + BarSpotShield.duration, "for one second")
+        let lastMoment = until.addingTimeInterval(-0.001)
+        #expect(stage.shield.swallows(low, at: lastMoment))
+        #expect(!stage.shield.swallows(low, at: until))
+        #expect(!stage.shield.swallows(CGPoint(x: card.minX - 40, y: card.midY), at: lastMoment), "beside the card the map stays live")
     }
 
     private func click(_ point: CGPoint, in window: NSWindow) throws {
@@ -147,23 +165,40 @@ struct GuideCardShieldTests {
         window.orderBack(nil)
         defer { window.orderOut(nil) }
         showNotice(on: stage, in: host)
+        try await wait(host) { !stage.shield.spots.isEmpty }
 
         let card = try #require(stage.card)
         let banner = try #require(stage.notice)
+        let inCardsPlace = CGPoint(x: card.midX, y: card.maxY - 8)
         #expect(banner.maxY < card.maxY - 24, "part of the card's place is bare map under the banner")
-        try click(CGPoint(x: card.midX, y: card.maxY - 8), in: window)
-        #expect(stage.taps == [], "the card's place")
+        // Keeps the shield up for the next click, however slow the machine: its second starts an hour from now.
+        func hold() async throws {
+            stage.shield.tap(at: Date(timeIntervalSinceNow: 3600))
+            var passes = 0
+            try await wait(host) {
+                passes += 1
+                return passes == 3
+            }
+        }
+
+        try await hold()
         try click(CGPoint(x: banner.midX, y: banner.maxY - 18), in: window)
         #expect(stage.taps == [.notice], "the banner's button, which stands in the card's place")
         try click(CGPoint(x: banner.midX, y: height + Self.barHeight / 2), in: window)
         #expect(stage.taps == [.notice, .bottomBar])
         try click(CGPoint(x: 4, y: card.maxY - 8), in: window)
         #expect(stage.taps == [.notice, .bottomBar, .map], "beside the card")
-        // The shield comes down in a task of its own, which runs only while this one sleeps.
-        try await Task.sleep(for: .seconds(BarSpotShield.duration + 0.3))
-        settle(host)
-        try click(CGPoint(x: card.midX, y: card.maxY - 8), in: window)
-        #expect(stage.taps == [.notice, .bottomBar, .map, .map], "the card's place, a second later")
+
+        try await hold()
+        try click(inCardsPlace, in: window)
+        #expect(stage.taps == [.notice, .bottomBar, .map], "the card's place")
+        #expect(stage.shield.until < Date() + 60, "the shield took the tap, and its second starts again")
+        // Longer than that second between the tries, as a swallowed one starts it again.
+        try await wait(host, for: .seconds(BarSpotShield.duration + 0.5)) {
+            try click(inCardsPlace, in: window)
+            return stage.taps.count > 3
+        }
+        #expect(stage.taps == [.notice, .bottomBar, .map, .map], "the card's place, once the second is over")
     }
 
     @Test("with room for both nothing is covered")
