@@ -2,12 +2,12 @@
 
 ### Requirement: One switch chooses the look
 
-IsoKit SHALL build every recipe in one of two looks, `classic` or `rich`, chosen by a single default, `Look.shipped`. `Look.shipped` SHALL stay `classic` until every building family has passed its review in the rich look. A command-line option MAY render the other look for review. The same recipes SHALL build both looks.
+IsoKit SHALL build every recipe in one of two looks, `classic` or `rich`, chosen by a single default, `Look.shipped`. `Look.shipped` is `rich`: every building family passed its review in that look. A command-line option MAY render the other look for comparison. The same recipes SHALL build both looks.
 
-#### Scenario: The richer look ships switched off
+#### Scenario: The richer look ships
 
 - **WHEN** a recipe is built without naming a look
-- **THEN** it has no part of the rich look, and its renders match the committed sprites within the regen tolerance
+- **THEN** it is built in the rich look, and its renders match the committed sprites within the regen tolerance
 
 #### Scenario: The same recipes build richer parts
 

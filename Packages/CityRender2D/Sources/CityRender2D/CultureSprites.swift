@@ -18,7 +18,7 @@ extension IsoWorldScene {
     }
 
     /// The classic art has one look per house. The richer set has three (`raise-building-detail` D7).
-    static let shippedHouseLooks = 1
+    static let shippedHouseLooks = 3
 
     /// The `-v<n>` sprite a finished house at `anchor` shows in place of `look` (nil is the plain
     /// peasant house), or nil for the first look or when the atlas has none. The anchor is saved with

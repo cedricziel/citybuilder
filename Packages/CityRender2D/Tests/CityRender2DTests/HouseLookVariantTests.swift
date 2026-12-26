@@ -27,19 +27,10 @@ struct HouseLookVariantTests {
         return scene.makeBuildingNode(for: spec).userData?[IsoWorldScene.textureNameKey] as? String
     }
 
-    @Test("the classic set ships one look and no variant is asked for")
-    func theClassicSetAsksForNoVariant() {
-        #expect(IsoWorldScene.shippedHouseLooks == 1)
-        var asked: [String] = []
-        for x in 0 ..< 12 {
-            for tier in [HouseTier.peasants, .citizens, .merchants] {
-                _ = name(x: x, looks: IsoWorldScene.shippedHouseLooks, tier: tier, culture: .eastAsian) {
-                    asked.append($0)
-                    return true
-                }
-            }
-        }
-        #expect(!asked.contains { $0.contains("-v") }, "\(asked)")
+    @Test("the shipped set asks for the two further looks")
+    func theShippedSetAsksForThreeLooks() {
+        let names = (0 ..< 12).map { name(x: $0 * 2, looks: IsoWorldScene.shippedHouseLooks) ?? "building-house" }
+        #expect(Set(names) == ["building-house", "building-house-v1", "building-house-v2"])
     }
 
     @Test("scenario: Neighbouring houses differ")

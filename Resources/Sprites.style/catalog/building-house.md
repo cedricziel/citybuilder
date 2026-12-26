@@ -22,6 +22,12 @@ Rendered by IsoKit in the shared light rig. Peasants: a one-storey half-timbered
   filled, roof partly tiled, scaffolding on south face)
 - `building-house-tier2` — citizens: stone ground floor, half-timbered upper storey
 - `building-house-tier3` — merchants: three storeys under a slate hip roof
+- `building-house-v1` — a further look of `building-house`
+- `building-house-v2` — a further look of `building-house`
+- `building-house-tier2-v1` — a further look of `building-house-tier2`
+- `building-house-tier2-v2` — a further look of `building-house-tier2`
+- `building-house-tier3-v1` — a further look of `building-house-tier3`
+- `building-house-tier3-v2` — a further look of `building-house-tier3`
 
 ## Recipe
 

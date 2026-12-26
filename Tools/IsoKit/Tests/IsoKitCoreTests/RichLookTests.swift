@@ -14,12 +14,11 @@ struct RichLookTests {
         material.name?.hasPrefix(Finish.namePrefix + Skin.namePrefix) == true
     }
 
-    @Test("scenario: The richer look ships switched off")
-    func richLookShipsSwitchedOff() {
-        #expect(Look.shipped == .classic)
-        for recipe in Recipes.all {
-            #expect(!materials(recipe.build(stage: .finished)).contains(where: isRich), "\(recipe.id)")
-        }
+    @Test("scenario: The richer look ships")
+    func richLookShips() throws {
+        #expect(Look.shipped == .rich)
+        let house = try #require(Recipes.all.first { $0.id == "building-house" })
+        #expect(materials(house.build(stage: .finished)).contains(where: isRich))
     }
 
     @Test("scenario: The same recipes build richer parts")

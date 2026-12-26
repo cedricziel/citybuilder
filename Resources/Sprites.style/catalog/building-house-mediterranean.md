@@ -18,6 +18,12 @@ Rendered by IsoKit in the shared light rig. Whitewashed houses under low terraco
 - `building-house-mediterranean` — a cottage with a blue door, a whitewashed chimney with a tile cap, and amphorae
 - `building-house-tier2-mediterranean` — citizens: two whitewashed storeys over an arcaded ground-floor loggia
 - `building-house-tier3-mediterranean` — patricians: three storeys on a stone ground floor, an arched portal, an iron-railed balcony and a belvedere tower with an open loggia
+- `building-house-mediterranean-v1` — a further look of `building-house-mediterranean`
+- `building-house-mediterranean-v2` — a further look of `building-house-mediterranean`
+- `building-house-tier2-mediterranean-v1` — a further look of `building-house-tier2-mediterranean`
+- `building-house-tier2-mediterranean-v2` — a further look of `building-house-tier2-mediterranean`
+- `building-house-tier3-mediterranean-v1` — a further look of `building-house-tier3-mediterranean`
+- `building-house-tier3-mediterranean-v2` — a further look of `building-house-tier3-mediterranean`
 
 ## Recipe
 
