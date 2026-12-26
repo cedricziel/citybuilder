@@ -4,6 +4,18 @@
   "loopsPerSound": 2,
   "duckingEvents": ["bankruptcyWarning", "bankruptcyResolved", "gameOver", "buildingCaughtFire", "buildingBurntDown", "scenarioWon", "ageAdvanced", "monumentCompleted", "historyEvent", "orderFulfilled"],
   "bindings": {
+    "ship.bell": [
+      { "file": "sfx/ship-bell.caf", "bus": "sfx", "volume": 0.4 }
+    ],
+    "ship.cargo": [
+      { "file": "sfx/ship-cargo.caf", "bus": "sfx", "volume": 0.45 }
+    ],
+    "ship.sail": [
+      { "file": "sfx/ship-sail.caf", "bus": "sfx", "volume": 0.35 }
+    ],
+    "ship.water": [
+      { "file": "ambient/ship-water.caf", "bus": "ambient", "volume": 0.5, "loop": true }
+    ],
     "ui.tap": [
       { "file": "ui/tap.caf", "bus": "sfx", "volume": 0.35 }
     ],

@@ -63,7 +63,7 @@ func boundKeysAreEventNames() throws {
         .appendingPathComponent("Resources/Audio")
     let manifest = try Manifest.load(from: Data(contentsOf: audio.appendingPathComponent("manifest.json")))
     let bindings = try Bindings.load(from: Data(contentsOf: audio.appendingPathComponent("bindings.json")), manifest: manifest)
-    for key in bindings.bindings.keys where !key.hasPrefix("ui.") {
+    for key in bindings.bindings.keys where !key.hasPrefix("ui.") && !key.hasPrefix("ship.") {
         #expect(keys.contains(key), "\(key) is no event the coordinator reports")
     }
 }

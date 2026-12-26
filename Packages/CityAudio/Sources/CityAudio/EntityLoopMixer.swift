@@ -24,6 +24,7 @@ final class EntityLoopMixer {
     private var wanted: [EntityID: DispatchedCue] = [:]
     private(set) var voices: [EntityID: LoopVoice] = [:]
     private var listener: TileCoordinate?
+    private var isHeld = false
 
     private let perSound: Int?
     /// How much of a loop that many tiles away reaches the listener, 0–1.
@@ -52,6 +53,13 @@ final class EntityLoopMixer {
         refresh()
     }
 
+    /// Silences the loops while the game stands still, and brings them back after.
+    func setHeld(_ held: Bool) {
+        guard held != isHeld else { return }
+        isHeld = held
+        refresh()
+    }
+
     /// Silences every building loop, for the end of a game session.
     func stopAll() {
         wanted.removeAll()
@@ -59,7 +67,7 @@ final class EntityLoopMixer {
     }
 
     private func refresh() {
-        let audible = LoopSelection.audible(
+        let audible = isHeld ? [] : LoopSelection.audible(
             wanted.mapValues(\.position),
             listener: listener,
             playing: Set(voices.keys),

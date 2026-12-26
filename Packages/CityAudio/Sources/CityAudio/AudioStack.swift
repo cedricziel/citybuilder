@@ -29,6 +29,7 @@ public final class AudioStack {
     public let ambientBed: AmbientBed
     /// Seasonal and coastal beds, when the bindings name them.
     public let ambientScene: AmbientScene?
+    let ships: ShipSounds
     /// Optional iCloud sync layer. Non-nil when the app shell passes a
     /// `CloudKeyValueStore` (typically `UbiquitousAudioSettingsStore` in
     /// production). The settings model writes through to UserDefaults
@@ -36,6 +37,10 @@ public final class AudioStack {
     public let settingsSync: AudioSettingsSync?
     private var clock: Timer?
     private var lastTick = ContinuousClock.now
+    private var pulse = SimulationPulse()
+    /// The latest snapshot the ships haven't been read from: they wait for its events, so an alarm
+    /// of the same tick holds them back.
+    private var unreadSnapshot: WorldSnapshot?
 
     public init(
         bundle: Bundle = .main,
@@ -69,7 +74,11 @@ public final class AudioStack {
             Self.applyVolumes(settings, to: engine)
         }
 
-        let dispatcher = Self.dispatcher(settings: settings, bindings: bindings, engine: engine, player: player)
+        let ships = Self.shipSounds(bindings: bindings, player: player)
+        let dispatcher = Self.alarming(
+            ships, bindings: bindings, player: player,
+            then: Self.dispatcher(settings: settings, bindings: bindings, engine: engine, player: player)
+        )
         let coordinator = AudioCoordinator(bindings: bindings, dispatch: dispatcher) { [weak player] entity in
             player?.stopLoop(entity: entity)
         }
@@ -94,6 +103,7 @@ public final class AudioStack {
         self.music = music
         self.ambientBed = ambientBed
         self.ambientScene = AmbientScene(section: bindings.ambient, player: player)
+        self.ships = ships
         self.settingsSync = cloudStore.map { AudioSettingsSync(store: $0, defaults: userDefaults) }
         // Pull any cloud-stored values into UserDefaults at launch so the
         // engine starts with the latest cross-device volumes.
@@ -134,6 +144,41 @@ public final class AudioStack {
         return { dispatched in ducker.dispatch(dispatched) }
     }
 
+    /// The ship sounds, playing through `player`.
+    private static func shipSounds(bindings: Bindings, player: EngineCuePlayer) -> ShipSounds {
+        ShipSounds(
+            cues: bindings.bindings,
+            output: ShipSounds.Output(
+                play: { [weak player] cue, volume in
+                    guard let player, let seconds = player.duration(of: cue.file),
+                          let voice = player.voice(for: cue.file, on: cue.bus, volume: volume, loops: false)
+                    else { return nil }
+                    return (voice, seconds)
+                },
+                startWater: { [weak player] cue in
+                    let silent = Bindings.Cue(file: cue.file, bus: cue.bus, volume: 0, loop: true, spatialize: false)
+                    player?.play(DispatchedCue(cue: silent))
+                },
+                setWaterGain: { [weak player] path, gain in player?.setLoopVolume(path: path, volume: gain) },
+                stopWater: { [weak player] path in player?.stopLoop(path: path) }
+            ),
+            now: { ProcessInfo.processInfo.systemUptime }
+        )
+    }
+
+    /// `play`, with the ship sounds told of every cue important enough to duck the music.
+    private static func alarming(
+        _ ships: ShipSounds, bindings: Bindings, player: EngineCuePlayer,
+        then play: @escaping AudioCoordinator.CueDispatcher
+    ) -> AudioCoordinator.CueDispatcher {
+        { [weak ships, weak player] dispatched in
+            if bindings.ducksMusic(for: dispatched), let seconds = player?.duration(of: dispatched.cue.file) {
+                ships?.alarm(lasting: seconds)
+            }
+            play(dispatched)
+        }
+    }
+
     /// Ticks the music and the ambient crossfades by wall-clock time,
     /// apart from the game's speed and pause.
     private func startClock() {
@@ -155,6 +200,9 @@ public final class AudioStack {
         let dt = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) * 1e-18
         music.tick(dt: dt)
         ambientScene?.tick(dt: dt)
+        pulse.pass(dt)
+        player.holdBuildingLoops(pulse.isStill)
+        ships.tick(dt: dt, still: pulse.isStill)
     }
 
     /// Applies the persisted bus volumes and mute to the engine.
@@ -178,6 +226,10 @@ public final class AudioStack {
     public func consume(events: [WorldEvent]) {
         ambientBed.consume(events: events)
         coordinator.consume(events: events)
+        if let unreadSnapshot {
+            ships.consume(unreadSnapshot)
+            self.unreadSnapshot = nil
+        }
         if events.contains(.gameOver), let bells = bindings.bindings["gameOver"]?.first?.file {
             music.hold(for: player.duration(of: bells) ?? 0)
         }
@@ -208,6 +260,8 @@ public final class AudioStack {
         coordinator.endSession()
         player.stopAllBuildingLoops()
         ambientScene?.endSession()
+        ships.endSession()
+        unreadSnapshot = nil
     }
 
     /// Forward the per-tick `WorldSnapshot` into the coordinator so it can
@@ -219,6 +273,9 @@ public final class AudioStack {
         ambientScene?.consumeSnapshot(snapshot)
         music.setSeason(snapshot.date.season)
         coordinator.consumeSnapshot(snapshot)
+        pulse.beat()
+        player.holdBuildingLoops(false)
+        unreadSnapshot = snapshot
     }
 
     /// Write the listener's tile-space position to the environment node.
@@ -229,6 +286,7 @@ public final class AudioStack {
     public func setListenerPosition(_ tile: TileCoordinate?) {
         player.setListener(tile)
         ambientScene?.setListener(tile)
+        ships.setListener(tile)
         guard let env = engine.environmentNode, let tile else { return }
         env.listenerPosition = AVAudio3DPoint(x: Float(tile.x), y: 0, z: Float(tile.y))
     }
