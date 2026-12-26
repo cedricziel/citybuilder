@@ -137,21 +137,66 @@ private func theButtonsAreInView(phone: Phone, language: Language) throws {
 }
 
 @MainActor
+private func height(_ view: some View, _ typeSize: DynamicTypeSize) -> CGFloat {
+    let sized = view.dynamicTypeSize(typeSize).frame(width: 276).fixedSize(horizontal: false, vertical: true)
+    return NSHostingView(rootView: sized).fittingSize.height
+}
+
+@MainActor
 @Test("scenario: the short card is shorter, and a closed one keeps its place", arguments: [
     DynamicTypeSize.large, .accessibility1
 ])
 func theShortCardKeepsItsPlaceWhenClosed(typeSize: DynamicTypeSize) {
-    func height(_ view: some View) -> CGFloat {
-        let sized = view.dynamicTypeSize(typeSize).frame(width: 276).fixedSize(horizontal: false, vertical: true)
-        return NSHostingView(rootView: sized).fittingSize.height
-    }
     let session = boardSession([order(1)])
     session.toggleOrdersBoard()
     let offer = session.ordersBoard.cards[0]
-    let open = height(ShortOrderCardView(card: offer, session: session))
-    #expect(open < height(OrderCardView(card: offer, session: session, isTV: false)))
+    let open = height(ShortOrderCardView(card: offer, session: session), typeSize)
+    #expect(open < height(OrderCardView(card: offer, session: session, isTV: false), typeSize))
     session.world.orders.orders[0].state = .declined
-    #expect(height(ShortOrderCardView(card: session.ordersBoard.cards[0], session: session)) == open)
+    #expect(height(ShortOrderCardView(card: session.ordersBoard.cards[0], session: session), typeSize) == open)
+}
+
+@MainActor
+@Test("scenario: a failed order keeps the accepted card's height", arguments: [
+    DynamicTypeSize.large, .accessibility1
+], [OrderIssuer.crown, .rival(1)])
+func theShortCardKeepsItsPlaceWhenFailed(typeSize: DynamicTypeSize, issuer: OrderIssuer) {
+    let session = boardSession([order(1, issuer: issuer, state: .accepted)])
+    session.toggleOrdersBoard()
+    let open = height(ShortOrderCardView(card: session.ordersBoard.cards[0], session: session), typeSize)
+    session.world.orders.orders[0].state = .failed
+    let failed = session.ordersBoard.cards[0]
+    #expect(failed.closedNote != nil && !failed.showsFavour)
+    #expect(height(ShortOrderCardView(card: failed, session: session), typeSize) == open)
+}
+
+@MainActor
+@Test("scenario: the short card shows its status once", arguments: [
+    DynamicTypeSize.large, .accessibility1
+], [OrderState.offered, .accepted])
+func theShortCardShowsItsStatusOnce(typeSize: DynamicTypeSize, state: OrderState) throws {
+    let session = boardSession([order(1, state: state)])
+    let card = try #require(session.ordersBoard.cards.first)
+    func cardHeight(_ status: String) -> CGFloat {
+        height(ShortOrderCardView(card: card.with(status: status), session: session), typeSize)
+    }
+    func textHeight(_ status: String) -> CGFloat {
+        height(Text(status).font(.caption), typeSize)
+    }
+    // Every copy of the status grows by the second line.
+    #expect(cardHeight("A\nA") - cardHeight("A") == textHeight("A\nA") - textHeight("A"))
+}
+
+private extension OrdersBoardModel.Card {
+    func with(status: String) -> Self {
+        Self(
+            id: id, issuerName: issuerName, issuerColourHex: issuerColourHex, title: title, good: good,
+            goodName: goodName, quantity: quantity, deadline: deadline, reward: reward, favour: favour,
+            isAccepted: isAccepted, byShip: byShip, isFestival: isFestival, progress: progress, status: status,
+            canAccept: canAccept, canSend: canSend, canAbandon: canAbandon, showsFavour: showsFavour,
+            closedNote: closedNote
+        )
+    }
 }
 #endif
 

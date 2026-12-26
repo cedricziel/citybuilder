@@ -258,7 +258,7 @@ function CompactOrderCardView({ card }: { card: OrderCard }) {
     </div>
   );
   return (
-    <div className={cardClass(card)} aria-label={`${card.issuer}: ${card.title}`}>
+    <div className={cardClass(card)} role="group" aria-label={`${card.issuer}: ${card.title}`}>
       <div className="cb-orders__row cb-orders__row--head">
         <IssuerMark card={card} />
         <span className="cb-caption cb-secondary">{card.issuer}</span>

@@ -59,8 +59,8 @@ struct ShortOrderCardView: View {
                 actions
                 reward
                 header
-                // Hidden, not gone, so a closed card keeps its height.
-                status.opacity(isClosed ? 0 : 1).accessibilityHidden(isClosed)
+                // An offer's comes last; hidden, not gone, so a closed card keeps its height.
+                if !card.isAccepted { status.opacity(isClosed ? 0 : 1).accessibilityHidden(isClosed) }
             } else {
                 header
                 amount
@@ -102,7 +102,7 @@ struct ShortOrderCardView: View {
             if !typeSize.isAccessibilitySize {
                 VStack(alignment: .trailing, spacing: 2) {
                     sum
-                    if card.showsFavour { favour }
+                    favour
                 }
             }
         }
@@ -114,7 +114,7 @@ struct ShortOrderCardView: View {
     private var reward: some View {
         FittingButtonRow {
             sum
-            if card.showsFavour { favour }
+            favour
         }
         .accessibilityHidden(true)
     }
@@ -125,8 +125,11 @@ struct ShortOrderCardView: View {
             .opacity(textOpacity)
     }
 
+    /// Keeps its room on a failed order, which takes favour away, so the card doesn't shrink.
     private var favour: some View {
         Text(card.favour).font(.caption2).foregroundStyle(.secondary)
+            .opacity(card.showsFavour ? 1 : 0)
+            .accessibilityHidden(!card.showsFavour)
     }
 
     /// The buttons, with what an accepted order adds; a closed card's note stands over them, so
@@ -143,7 +146,7 @@ struct ShortOrderCardView: View {
                 } else {
                     buttons
                     if card.isAccepted { ProgressView(value: card.progress).tint(.green) }
-                    // In large text an offer's status comes last, below the reward.
+                    // In large text an offer's status comes below the reward instead.
                     if card.isAccepted || !typeSize.isAccessibilitySize { status }
                 }
             }
