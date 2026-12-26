@@ -3,8 +3,8 @@
 - [x] 1.1 Place stereo loops by distance and side, at the level of mono ones
 - [x] 1.2 Start loops of one sound apart
 - [x] 1.3 Read the placement takes off the main thread
-- [ ] 1.4 Stereo IMA4 writer, portable numpy maths, and the three recipes
-- [ ] 1.5 Render, bind at matched levels, and compare with the study's samples
+- [x] 1.4 Stereo IMA4 writer, portable numpy maths, and the three recipes
+- [x] 1.5 Render, bind at matched levels, and compare with the study's samples
 
 ## 2. The other workshops (not started)
 
