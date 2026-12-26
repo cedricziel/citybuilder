@@ -217,6 +217,14 @@ struct KitGateTests {
         #expect(failures.contains(.init(file: "walker-se-2@2x.png", reason: .walkerClipped)))
     }
 
+    @Test("the soft tail of a walker's shadow may reach the bottom row")
+    func aFaintShadowAtTheEdgePasses() {
+        let tail = image(width: 32, height: 32) { x, y in x == 19 && y == 31 ? outline.faded(13) : nil }
+        let cut = image(width: 32, height: 32) { x, y in x == 19 && y == 31 ? outline.faded(24) : nil }
+        #expect(!KitRules.touchesEdge(tail))
+        #expect(KitRules.touchesEdge(cut))
+    }
+
     @Test("scenario: A missing gait frame fails the gate")
     func aMissingGaitFrameFailsTheGate() throws {
         let root = temporaryResources()
