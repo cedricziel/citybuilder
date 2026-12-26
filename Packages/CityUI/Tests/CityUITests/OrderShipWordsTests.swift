@@ -115,5 +115,40 @@ struct OrderShipWordsTests {
         let planned = shipSession(routed: 1) { unload(.food, in: &$0) }
         #expect(height(of: planned, width: width) == offer)
     }
+
+    private func wrappedHeight(_ view: some View, width: CGFloat, _ typeSize: DynamicTypeSize) -> CGFloat {
+        NSHostingView(
+            rootView: view.dynamicTypeSize(typeSize).frame(width: width).fixedSize(horizontal: false, vertical: true)
+        ).fittingSize.height
+    }
+
+    /// The largest text only changes the layout here: macOS does not grow its fonts.
+    @Test(
+        "the ship's words are whole on a small phone, and accepting moves no card there",
+        arguments: Language.shipped, [DynamicTypeSize.large, .accessibility5]
+    )
+    func wholeOnASmallPhone(language: Language, typeSize: DynamicTypeSize) throws {
+        try Language.$scoped.withValue(language) {
+            // 16 points outside the card on each side of a 320 or 375 point screen, 12 inside it.
+            for width: CGFloat in [288, 343] {
+                let offered = shipSession(state: .offered, ships: 2)
+                let offer = wrappedHeight(
+                    OrderCardView(card: card(offered), session: offered, isTV: false), width: width, typeSize
+                )
+                let sessions = [shipSession(ships: 2, routed: 2), shipSession(routed: 1) { unload(.food, in: &$0) }]
+                for session in sessions {
+                    let accepted = card(session)
+                    let note = try #require(accepted.shipNote)
+                    let noteHeight = wrappedHeight(OrderShipNote(text: note), width: width - 24, typeSize)
+                    let statusHeight = wrappedHeight(Text(accepted.status).font(.caption), width: width - 24, typeSize)
+                    let tall = wrappedHeight(OrderCardView(card: accepted, session: session, isTV: false), width: width, typeSize)
+                    #expect(tall == offer)
+                    #expect(tall >= noteHeight + statusHeight)
+                    let short = wrappedHeight(ShortOrderCardView(card: accepted, session: session), width: width, typeSize)
+                    #expect(short >= noteHeight)
+                }
+            }
+        }
+    }
 }
 #endif
