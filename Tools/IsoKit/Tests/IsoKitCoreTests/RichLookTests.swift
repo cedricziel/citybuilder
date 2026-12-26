@@ -46,7 +46,7 @@ struct RichLookTests {
     @Test("scenario: Night lights keep their panes in the richer look")
     func richLookKeepsThePanes() {
         for recipe in Recipes.all where Recipes.lit.contains(recipe.id) {
-            let classic = materials(recipe.build(stage: .finished)).filter(Finish.isPane).count
+            let classic = materials(recipe.build(stage: .finished, look: .classic)).filter(Finish.isPane).count
             let rich = materials(recipe.build(stage: .finished, look: .rich)).filter(Finish.isPane).count
             #expect(classic == rich, "\(recipe.id): \(classic) panes, \(rich) rich")
         }
