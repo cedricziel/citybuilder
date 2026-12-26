@@ -50,13 +50,16 @@ public extension World {
         guard !targets.isEmpty, hasRoadProblem(building, roads: own, reaching: wanted, tileToIsland: map)
         else { return nil }
 
-        var goals = Set(labels.filter { wanted.contains($0.value) }.keys)
-        if goals.isEmpty {
-            // No target has a road yet: a tile beside one is the goal.
-            goals = Set(targets.flatMap { Self.tilesAround(anchor: $0.anchor, footprint: $0.footprint) })
-        }
+        let joinable = Set(labels.filter { wanted.contains($0.value) }.keys)
         let ownRoad = Self.rowByRow(tiles(ofNetworks: Set(own.compactMap { labels[$0] }), labels: labels))
         var search = RoadGapSearch(world: self, island: island, tileToIsland: map)
+        var goals = joinable
+        if joinable.isEmpty {
+            // No target has a road yet: a tile beside one is the goal.
+            goals = Set(targets.flatMap { Self.tilesAround(anchor: $0.anchor, footprint: $0.footprint) })
+        } else {
+            goals.formUnion(freeTiles(besideRoadlessPorts: targets, search: search))
+        }
         for road in ownRoad {
             search.start(at: road)
         }
@@ -66,7 +69,8 @@ public extension World {
             }
         }
         let way = search.way(to: goals)
-        let end = way?.last ?? Self.nearest(of: goals, to: building.anchor)
+        // Without a way, name a road there is rather than a port's bare side.
+        let end = way?.last ?? Self.nearest(of: joinable.isEmpty ? goals : joinable, to: building.anchor)
         guard let end, let target = Self.nearestBuilding(of: targets, on: end, world: self, labels: labels)
         else { return nil }
         let missing = (way ?? []).filter { !roadGraph.isConnected($0) }
@@ -97,6 +101,16 @@ extension World {
         return targets.filter {
             $0.id != building.id && (building.kind != .port || Self.portRouteKinds.contains($0.kind))
         }
+    }
+
+    /// A port without a road is worth a link too: joined to it, a building
+    /// has a store, and the port then reports that the town is not reached.
+    /// No other store does, so a link to one would only look connected.
+    private func freeTiles(besideRoadlessPorts targets: [Building], search: RoadGapSearch) -> [TileCoordinate] {
+        targets
+            .filter { $0.kind == .port && accessRoads(of: $0).first == nil }
+            .flatMap { Self.tilesAround(anchor: $0.anchor, footprint: $0.footprint) }
+            .filter { contains($0) && search.rejection(at: $0) == nil }
     }
 
     private func hasRoadProblem(
