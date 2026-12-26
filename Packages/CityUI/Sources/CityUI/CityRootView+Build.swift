@@ -12,7 +12,7 @@ extension CityRootView {
         let boardFrame = session.isOrdersPresented
             ? OrderBoardLayout.frame(
                 in: worldViewSize, insets: insets, layout: hudLayout, showsMinimap: showsCornerMinimap,
-                showsFirstSteps: session.guideCard != nil
+                showsFirstSteps: session.guideCard != nil, holdsToolStripRow: session.selectedTool != .inspect
             )
             : nil
         let layout = session.hudLayout(hudLayout, showsBoard: boardFrame != nil)
@@ -238,7 +238,8 @@ extension CityRootView {
                 .id(layout.showsGuideCapsule(session.hud))
             }
             if let boardFrame {
-                OrdersBoardColumn(session: session, frame: boardFrame, isTV: layout.idiom == .tv)
+                let isShort = OrderBoardLayout.isShort(layout)
+                OrdersBoardColumn(session: session, frame: boardFrame, isTV: layout.idiom == .tv, isShort: isShort)
                     .panelTransition(.slide(.trailing))
             }
         }

@@ -63,6 +63,12 @@ export interface OrdersBoardProps {
   /** 340 on iPad and Mac, 300 on a phone, 520 on Apple TV. Default 340. */
   width?: number;
   height?: number;
+  /**
+   * The form for a phone in landscape, where the screen is short: no order titles, a ferry
+   * beside a neighbour's name, Accept and Decline side by side and each half the card wide,
+   * the offers counted beside "Orders" and the favour pills below the cards.
+   */
+  compact?: boolean;
   onClose?: () => void;
 }
 
@@ -75,53 +81,93 @@ export interface OrdersBoardProps {
  * buttons and above the minimap, never covering the minimap or the build
  * rail. Accepted orders first, then offers by deadline, each a card with the
  * issuer, good, reward and the buttons its state allows. On a phone in
- * portrait it is a sheet instead.
+ * portrait it is a sheet instead, and on a phone in landscape it takes the
+ * `compact` form.
  */
-export function OrdersBoard({ cards, favour, width = 340, height, onClose }: OrdersBoardProps) {
+export function OrdersBoard({ cards, favour, width = 340, height, compact, onClose }: OrdersBoardProps) {
+  const offers = cards.filter((card) => !card.accepted && !card.closed).length;
+  const pills = (
+    <div className="cb-orders__pills" aria-label="Favour">
+      {favour.map((row) => (
+        <span key={row.name} className="cb-orders__pill">
+          <span className="cb-orders__dot" style={{ background: ownerColours[row.colour] }} />
+          <span className="cb-caption">{row.name.replace("The ", "")}</span>
+          <span className="cb-caption cb-mono cb-semibold">{row.value}</span>
+        </span>
+      ))}
+    </div>
+  );
   return (
-    <Glass radius={12} padding="14px" className="cb-orders" style={{ width, height }}>
+    <Glass
+      radius={12}
+      padding={compact ? "12px" : "14px"}
+      className={compact ? "cb-orders cb-orders--compact" : "cb-orders"}
+      style={{ width, height }}
+    >
       <div className="cb-orders__head">
-        <span className="cb-title3 cb-bold cb-orders__grow">Orders</span>
+        <span className="cb-title3 cb-bold">Orders</span>
+        {compact && offers > 0 ? (
+          <span className="cb-caption cb-secondary">{offers === 1 ? "1 offer" : `${offers} offers`}</span>
+        ) : null}
+        <span className="cb-orders__grow" />
         <button type="button" className="cb-orders__close" aria-label="Close orders" onClick={onClose}>
           <Icon name="xmark" size={14} />
         </button>
       </div>
-      <div className="cb-orders__pills" aria-label="Favour">
-        {favour.map((row) => (
-          <span key={row.name} className="cb-orders__pill">
-            <span className="cb-orders__dot" style={{ background: ownerColours[row.colour] }} />
-            <span className="cb-caption">{row.name.replace("The ", "")}</span>
-            <span className="cb-caption cb-mono cb-semibold">{row.value}</span>
-          </span>
-        ))}
-      </div>
+      {compact ? null : pills}
       <div className="cb-orders__scroll">
-        {cards.map((card) => (
-          <OrderCardView key={card.id} card={card} />
-        ))}
+        {cards.map((card) =>
+          compact ? <CompactOrderCardView key={card.id} card={card} /> : <OrderCardView key={card.id} card={card} />,
+        )}
+        {compact ? pills : null}
       </div>
     </Glass>
   );
 }
 
+function cardClass(card: OrderCard) {
+  return [
+    "cb-orders__card",
+    card.closed && "cb-orders__card--closed",
+    !card.closed && card.accepted && "cb-orders__card--accepted",
+    !card.closed && card.festival && "cb-orders__card--festival",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function IssuerMark({ card }: { card: OrderCard }) {
+  return card.festival ? (
+    <Icon name="party.popper.fill" size={12} color="var(--cb-festival)" />
+  ) : (
+    <span className="cb-orders__dot" style={{ background: ownerColours[card.colour] }} />
+  );
+}
+
+function Progress({ card }: { card: OrderCard }) {
+  return (
+    <div className="cb-orders__progress" role="progressbar" aria-valuenow={Math.round((card.progress ?? 0) * 100)} aria-valuemax={100}>
+      <div style={{ width: `${Math.min(100, (card.progress ?? 0) * 100)}%` }} />
+    </div>
+  );
+}
+
+function Reward({ card }: { card: OrderCard }) {
+  return (
+    <div className="cb-orders__reward">
+      <div className="cb-headline cb-mono">{card.reward}</div>
+      <div className="cb-caption2 cb-secondary" style={card.favourGone ? { visibility: "hidden" } : undefined}>
+        {card.favour}
+      </div>
+    </div>
+  );
+}
+
 function OrderCardView({ card }: { card: OrderCard }) {
   return (
-    <div
-      className={[
-        "cb-orders__card",
-        card.closed && "cb-orders__card--closed",
-        !card.closed && card.accepted && "cb-orders__card--accepted",
-        !card.closed && card.festival && "cb-orders__card--festival",
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
+    <div className={cardClass(card)}>
       <div className="cb-orders__row cb-orders__row--head">
-        {card.festival ? (
-          <Icon name="party.popper.fill" size={12} color="var(--cb-festival)" />
-        ) : (
-          <span className="cb-orders__dot" style={{ background: ownerColours[card.colour] }} />
-        )}
+        <IssuerMark card={card} />
         <span className="cb-caption cb-secondary">{card.issuer}</span>
         <span className="cb-orders__grow" />
         <span className="cb-caption cb-secondary">{card.deadline}</span>
@@ -134,17 +180,10 @@ function OrderCardView({ card }: { card: OrderCard }) {
             {card.quantity} {card.goodName}
           </div>
         </div>
-        <div className="cb-orders__reward">
-          <div className="cb-headline cb-mono">{card.reward}</div>
-          <div className="cb-caption2 cb-secondary" style={card.favourGone ? { visibility: "hidden" } : undefined}>
-            {card.favour}
-          </div>
-        </div>
+        <Reward card={card} />
       </div>
       {card.accepted ? (
-        <div className="cb-orders__progress" role="progressbar" aria-valuenow={Math.round((card.progress ?? 0) * 100)} aria-valuemax={100}>
-          <div style={{ width: `${Math.min(100, (card.progress ?? 0) * 100)}%` }} />
-        </div>
+        <Progress card={card} />
       ) : (
         // An offer keeps the bar's space, so accepting it moves no card below.
         <div className="cb-orders__progress cb-orders__progress--reserved" aria-hidden="true" />
@@ -179,6 +218,77 @@ function OrderCardView({ card }: { card: OrderCard }) {
             </>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** No title and no room kept for what an accepted order adds, so the first offer's buttons are in view. */
+function CompactOrderCardView({ card }: { card: OrderCard }) {
+  const byShip = card.accepted && card.byShip;
+  const status = <div className="cb-caption cb-secondary">{card.status}</div>;
+  const abandon = (
+    <span style={{ visibility: card.canAbandon ? "visible" : "hidden" }}>
+      <Button variant="borderless" role="destructive">
+        Abandon
+      </Button>
+    </span>
+  );
+  const buttons = (
+    <div className="cb-orders__halves">
+      {card.accepted ? (
+        <>
+          {card.byShip ? null : (
+            <Button variant="borderedProminent" disabled={!card.canSend} fullWidth>
+              Send
+            </Button>
+          )}
+          {abandon}
+        </>
+      ) : (
+        <>
+          <Button variant="borderedProminent" disabled={!card.canAccept} fullWidth>
+            Accept
+          </Button>
+          <Button variant="bordered" fullWidth>
+            Decline
+          </Button>
+        </>
+      )}
+    </div>
+  );
+  return (
+    <div className={cardClass(card)} role="group" aria-label={`${card.issuer}: ${card.title}`}>
+      <div className="cb-orders__row cb-orders__row--head">
+        <IssuerMark card={card} />
+        <span className="cb-caption cb-secondary">{card.issuer}</span>
+        {card.byShip && !card.accepted ? <Icon name="ferry.fill" size={12} label="By ship" /> : null}
+        <span className="cb-orders__grow" />
+        <span className="cb-caption cb-secondary">{card.deadline}</span>
+      </div>
+      <div className="cb-orders__row cb-orders__row--body">
+        <GoodIcon good={card.good} size={22} />
+        <div className="cb-headline cb-orders__grow">
+          {card.quantity} {card.goodName}
+        </div>
+        <Reward card={card} />
+      </div>
+      <div className="cb-orders__foot">
+        {card.closed ? <div className="cb-orders__note cb-subheadline cb-semibold">{card.closed}</div> : null}
+        {byShip ? (
+          <>
+            <div className="cb-caption cb-secondary">Unload at their port</div>
+            <Progress card={card} />
+            {status}
+            {buttons}
+          </>
+        ) : (
+          <>
+            {buttons}
+            {card.accepted ? <Progress card={card} /> : null}
+            {status}
+          </>
+        )}
       </div>
     </div>
   );

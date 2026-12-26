@@ -2,7 +2,7 @@
 
 ### Requirement: Order board
 
-A game with an active calendar SHALL offer an order board from the HUD, on iPhone, iPad, Mac and Apple TV. The board SHALL list the open orders, accepted first and then offers by deadline, as cards. A card's status line SHALL read "Offer ends with <season>" for an offer, with "By ship to <town>." before it when a rival asks, "In stores X of Q" for an accepted crown order with nothing sent (with ", too late to send" when a shipment could no longer arrive in time, and "No town center to send to" without a town center), "Delivered X of Q, Y on the road" once goods are sent, and "Delivered X of Q by ship" for a rival's. Each card SHALL show the issuer, the title, the good and quantity, the deadline as a date, the reward and the favour at stake. An offer SHALL show Accept and Decline. An accepted crown order SHALL show how much of the good the stores hold against the quantity and a Send button, enabled only when the plan exists; an accepted rival order SHALL show the units delivered. An accepted order that has nothing sent SHALL show Abandon. Accept SHALL be disabled with 2 orders accepted. The board SHALL show the favour of the crown and of each rival with its step and its perk, and every control SHALL be disabled after the game is over. The look comes from the approved canvas.
+A game with an active calendar SHALL offer an order board from the HUD, on iPhone, iPad, Mac and Apple TV. The board SHALL list the open orders, accepted first and then offers by deadline, as cards. A card's status line SHALL read "Offer ends with <season>" for an offer, with "By ship to <town>." before it when a rival asks, "In stores X of Q" for an accepted crown order with nothing sent (with ", too late to send" when a shipment could no longer arrive in time, and "No town center to send to" without a town center), "Delivered X of Q, Y on the road" once goods are sent, and "Delivered X of Q by ship" for a rival's. Each card SHALL show the issuer, the title, the good and quantity, the deadline as a date, the reward and the favour at stake. An offer SHALL show Accept and Decline. An accepted crown order SHALL show how much of the good the stores hold against the quantity and a Send button, enabled only when the plan exists; an accepted rival order SHALL show the units delivered. An accepted order that has nothing sent SHALL show Abandon. Accept SHALL be disabled with 2 orders accepted. The board SHALL show the favour of the crown and of each rival with its step and its perk, and every control SHALL be disabled after the game is over. On a phone in landscape the card SHALL leave out the title, which VoiceOver SHALL still read ahead of the buttons, and the order board layout below says what else differs there. The look comes from the approved canvas.
 
 #### Scenario: Board lists accepted orders first
 
@@ -51,16 +51,16 @@ A game with an active calendar SHALL offer an order board from the HUD, on iPhon
 
 ### Requirement: Cards keep their places
 
-While the order board is open, no card SHALL change its place or its height or go away, so a tap cannot land on another order. An order that ends, is declined, is given up or is filled SHALL stay as a faded card without buttons that says which. Offers issued since SHALL stand below. A board opened again SHALL be sorted, without closed cards.
+While the order board is open, no card SHALL change its place or its height or go away, so a tap cannot land on another order. An order that ends, is declined, is given up or is filled SHALL stay as a faded card without buttons that says which. Offers issued since SHALL stand below. A board opened again SHALL be sorted, without closed cards. The one exception is accepting on a phone in landscape: an offer's card there keeps no room for what an accepted order adds, and only the first card is in view, so accepting it may move the cards below.
 
 #### Scenario: Accepting keeps the height
 
-- **WHEN** the player accepts an offer on the open board
+- **WHEN** the player accepts an offer on the open board, on any screen but a phone in landscape
 - **THEN** its card is as tall as before, and no card below it moves
 
 #### Scenario: The buttons are not cut
 
-- **WHEN** a card's buttons do not fit side by side, as at the largest text sizes
+- **WHEN** a card's buttons do not fit side by side, as at the largest text sizes, on any screen but a phone in landscape
 - **THEN** they stack, each label whole, and on a touch screen each is 44 points tall
 
 #### Scenario: The reward stays whole
@@ -143,7 +143,7 @@ The HUD SHALL show an orders entry with the count of accepted orders over the op
 
 The order board SHALL be a column on the trailing edge, `OrderBoardLayout.width` points wide (340 on iPad and Mac, 300 on a phone in landscape, 520 on Apple TV), and SHALL sit between the menu buttons and the free space below them. Its frame SHALL be computed from the same inputs as the minimap card, the first-steps card and the build controls, and SHALL never overlap any of them:
 
-- with the build rail (the minimap at the bottom right), it SHALL end 8 points above the minimap card, or above the tool strip row when the minimap is hidden;
+- with the build rail (the minimap at the bottom right), it SHALL end 8 points above the minimap card, or above the tool strip row when the minimap is hidden; on a phone in landscape with the minimap hidden and no tool armed, it SHALL end at the bottom margin;
 - with the dock (the minimap at the top right under the menu buttons), it SHALL begin 8 points below the minimap card and end above the dock and the tool strip;
 - it SHALL never reach the build rail or the dock, which are on the leading edge and the bottom;
 - the card list SHALL scroll inside whatever height is left, and the board SHALL be at least 160 points tall or not shown as a column (see compact widths below). Wherever the column cannot be given its 160 points, the board SHALL show as a sheet, and the inspector SHALL NOT make room for a board that is not shown as a column.
@@ -152,10 +152,18 @@ The first-steps card SHALL collapse to its capsule while the board is open. The 
 
 In a compact width (the phone, or a window where the callout, the board and the rail cannot fit together) one SHALL replace the other: opening the board SHALL close the inspector callout and clear the selection, and selecting a building SHALL close the board. On a phone in portrait the board SHALL be a sheet. On Apple TV the board SHALL be a focus column that takes focus when it opens and returns it to the map when it closes.
 
+A phone in landscape is too short for that card, so its board SHALL take a short form, so that the first offer's Accept and Decline are in view when it opens with no accepted order and with the minimap hidden, as it is by default on a phone. Accepted orders stand above the offers and can push the first offer's buttons below the fold. The short form:
+
+- the header SHALL count the waiting offers beside the title ("2 offers"), and leave the count out with none waiting or where it does not fit;
+- the favour pills SHALL follow the cards;
+- a card SHALL show the issuer and the deadline, then the good and quantity with the reward and favour beside them, then the buttons side by side, each half the card wide and at least 44 points tall, then the status;
+- an offer that is filled by ship SHALL show a ferry symbol beside the issuer, read by VoiceOver as "By ship", because the status line can be below the fold;
+- text SHALL stop growing at accessibility size 1 on this board only, and at accessibility sizes the good and quantity SHALL lead, with the buttons next and the reward, favour, issuer, deadline and status below them. That is an offer's order; an accepted order SHALL keep its progress and status together with its buttons.
+
 #### Scenario: Board stays clear of the minimap and the build rail
 
 - **WHEN** the board frame is computed for every size class (phone landscape, iPad landscape and portrait, Mac window, Apple TV), with the minimap shown and hidden, in both the rail and dock layouts
-- **THEN** it overlaps neither the minimap card, nor the build rail or dock, nor the tool strip row, nor the menu buttons, and lies inside the safe area
+- **THEN** it overlaps neither the minimap card, nor the build rail or dock, nor the tool strip row while the strip shows, nor the menu buttons, and lies inside the safe area
 
 #### Scenario: Minimap at the top right pushes the board down
 
@@ -181,3 +189,8 @@ In a compact width (the phone, or a window where the callout, the board and the 
 
 - **WHEN** the board is opened on a phone in portrait
 - **THEN** it shows as a sheet over the game and has no column frame
+
+#### Scenario: The landscape phone's first offer can be answered
+
+- **WHEN** the board opens with no accepted order on a phone in landscape at 667 × 375 or larger, in English or German, with or without a tool armed, at the default text size or accessibility size 1
+- **THEN** Accept and Decline of the first offer are in view, each at least 44 points tall

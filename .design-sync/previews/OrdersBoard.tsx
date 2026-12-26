@@ -131,3 +131,36 @@ export const CardsKeepTheirPlaces = () => (
     />
   </OnMap>
 );
+
+const neighbourOffer: OrderCard = {
+  ...ravenmoorBread,
+  accepted: false,
+  progress: undefined,
+  status: "By ship to Ravenmoor. Offer ends with spring",
+  canAccept: true,
+};
+
+/** An iPhone SE in landscape, the minimap hidden. */
+const OnPhone = ({ children }: { children: React.ReactNode }) => (
+  <WorldBackdrop width={667} height={375} zoom={2}>
+    <div style={{ padding: "60px 8px 8px", display: "flex", justifyContent: "flex-end" }}>{children}</div>
+  </WorldBackdrop>
+);
+
+export const PhoneLandscape = () => (
+  <OnPhone>
+    <OrdersBoard cards={[neighbourOffer, { ...crownTools, canAccept: true }]} favour={favour} width={300} height={307} compact />
+  </OnPhone>
+);
+
+export const PhoneLandscapeToolArmed = () => (
+  <OnPhone>
+    <OrdersBoard cards={[neighbourOffer, { ...crownTools, canAccept: true }]} favour={favour} width={300} height={191} compact />
+  </OnPhone>
+);
+
+export const PhoneLandscapeAccepted = () => (
+  <OnPhone>
+    <OrdersBoard cards={[crownTimber, ravenmoorBread]} favour={favour} width={300} height={307} compact />
+  </OnPhone>
+);

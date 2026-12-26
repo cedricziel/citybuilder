@@ -29,6 +29,12 @@ public enum OrderBoardLayout {
         layout.placement == .bottomDock && (layout.isPhone || layout.isCompactWidth) ? .sheet : .column
     }
 
+    /// A phone in landscape, too short for the board's usual card: `ShortOrderCardView` keeps the
+    /// first offer's buttons in view.
+    static func isShort(_ layout: HUDLayout) -> Bool {
+        layout.isPhone && layout.placement == .leftRail
+    }
+
     /// What the board shows as: the column when its frame fits, else the
     /// sheet, so the chip always opens something.
     public static func presentation(
@@ -47,9 +53,11 @@ public enum OrderBoardLayout {
     /// The board's frame in full-screen coordinates, or nil when it is a
     /// sheet or there is no room. It uses the callout's free area, so it
     /// clears the top bar, the minimap, the first-steps capsule, the rail
-    /// and the dock, and the tool strip's row.
+    /// and the dock, and the tool strip's row. A short screen's board takes that row too while
+    /// no tool is armed and the minimap is off; whether it is a column does not depend on that.
     public static func frame(
-        in size: CGSize, insets: EdgeInsets, layout: HUDLayout, showsMinimap: Bool, showsFirstSteps: Bool
+        in size: CGSize, insets: EdgeInsets, layout: HUDLayout, showsMinimap: Bool, showsFirstSteps: Bool,
+        holdsToolStripRow: Bool = true
     ) -> CGRect? {
         guard presentation(for: layout) == .column else { return nil }
         let free = InspectorCalloutLayout.freeArea(
@@ -65,9 +73,13 @@ public enum OrderBoardLayout {
             bottom = min(bottom, limit)
         }
         let width = width(for: layout.idiom)
-        let frame = CGRect(
+        var frame = CGRect(
             x: size.width - insets.trailing - layout.margin - width, y: free.minY, width: width, height: bottom - free.minY
         )
-        return frame.height >= minHeight ? frame : nil
+        guard frame.height >= minHeight else { return nil }
+        if isShort(layout), !holdsToolStripRow, !showsMinimap {
+            frame.size.height = free.maxY - frame.minY
+        }
+        return frame
     }
 }

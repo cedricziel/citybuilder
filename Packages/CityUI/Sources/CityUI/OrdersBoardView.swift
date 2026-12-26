@@ -40,38 +40,14 @@ struct OrderCardView: View {
                 }
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(
-            card.isFestival && !isClosed ? Color.orange.opacity(0.12) : Color.primary.opacity(isClosed ? 0.03 : 0.06),
-            in: RoundedRectangle(cornerRadius: 10)
-        )
-        .overlay {
-            if card.isAccepted, !isClosed {
-                RoundedRectangle(cornerRadius: 10).stroke(Color.accentColor, lineWidth: 1.5)
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(
-            [
-                "\(card.issuerName): \(card.title), \(card.quantity) \(card.goodName), \(card.deadline), \(card.reward)",
-                card.closedNote
-            ].compactMap(\.self).joined(separator: ", ")
-        )
+        .orderCardFace(card, verticalPadding: 8)
     }
 
     /// Who asks, for what and for how much.
     private var summary: some View {
         VStack(alignment: .leading, spacing: 6) {
             OrderHeaderRow {
-                Group {
-                    if card.isFestival {
-                        Image(systemName: "party.popper.fill").font(.caption).foregroundStyle(.orange)
-                    } else {
-                        Circle().fill(Color(hex: card.issuerColourHex)).frame(width: 10, height: 10)
-                    }
-                }
-                .opacity(markOpacity)
+                OrderIssuerMark(card: card).opacity(markOpacity)
                 Text(card.issuerName).font(.caption).foregroundStyle(.secondary)
             } deadline: {
                 Text(card.deadline).font(.caption).foregroundStyle(.secondary)
@@ -149,6 +125,44 @@ struct OrderCardView: View {
     #endif
 }
 
+/// Who asks: the issuer's dot, or the town's party popper.
+struct OrderIssuerMark: View {
+    let card: OrdersBoardModel.Card
+
+    var body: some View {
+        if card.isFestival {
+            Image(systemName: "party.popper.fill").font(.caption).foregroundStyle(.orange)
+        } else {
+            Circle().fill(Color(hex: card.issuerColourHex)).frame(width: 10, height: 10)
+        }
+    }
+}
+
+extension View {
+    /// A card's ground, its accepted outline and what VoiceOver calls it.
+    func orderCardFace(_ card: OrdersBoardModel.Card, verticalPadding: CGFloat) -> some View {
+        let isClosed = card.closedNote != nil
+        return padding(.horizontal, 12)
+            .padding(.vertical, verticalPadding)
+            .background(
+                card.isFestival && !isClosed ? Color.orange.opacity(0.12) : Color.primary.opacity(isClosed ? 0.03 : 0.06),
+                in: RoundedRectangle(cornerRadius: 10)
+            )
+            .overlay {
+                if card.isAccepted, !isClosed {
+                    RoundedRectangle(cornerRadius: 10).stroke(Color.accentColor, lineWidth: 1.5)
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(
+                [
+                    "\(card.issuerName): \(card.title), \(card.quantity) \(card.goodName), \(card.deadline), \(card.reward)",
+                    card.closedNote
+                ].compactMap(\.self).joined(separator: ", ")
+            )
+    }
+}
+
 /// The favour of each issuer as pills, with the perk in the help text.
 struct FavourPillsView: View {
     let rows: [OrdersBoardModel.FavourRow]
@@ -180,20 +194,27 @@ struct FavourPillsView: View {
 /// The cards and the favour readout, shared by the column and the sheet.
 struct OrdersBoardContent: View {
     let session: GameSession
+    let board: OrdersBoardModel
     let isTV: Bool
+    var isShort = false
 
     var body: some View {
-        let board = session.ordersBoard
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                FavourPillsView(rows: board.favour)
+                // A short board starts with the offers; the favour follows them.
+                if !isShort { FavourPillsView(rows: board.favour) }
                 if board.cards.isEmpty {
                     Text(l10n: "orders.empty")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 ForEach(board.cards) { card in
-                    OrderCardView(card: card, session: session, isTV: isTV)
+                    if isShort {
+                        ShortOrderCardView(card: card, session: session)
+                    } else {
+                        OrderCardView(card: card, session: session, isTV: isTV)
+                    }
                 }
+                if isShort { FavourPillsView(rows: board.favour) }
                 ForEach(board.favour.filter { $0.step > 0 || $0.value != 0 }) { row in
                     Text(verbatim: "\(row.name): \(row.perk)").font(.caption2).foregroundStyle(.secondary)
                 }
@@ -210,11 +231,17 @@ struct OrdersBoardColumn: View {
     let session: GameSession
     let frame: CGRect
     let isTV: Bool
+    var isShort = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let board = session.ordersBoard
+        return VStack(alignment: .leading, spacing: isShort ? ShortOrderBoard.spacing : 10) {
             HStack {
-                Text(l10n: "orders.title").font(.title3.weight(.bold))
+                if isShort {
+                    ShortOrderBoardTitle(offerCount: board.offerCountText)
+                } else {
+                    title
+                }
                 Spacer(minLength: 0)
                 Button {
                     session.isOrdersPresented = false
@@ -225,14 +252,20 @@ struct OrdersBoardColumn: View {
                 .accessibilityLabel(GameText.string("orders.close"))
                 .panelCancelHotkey()
             }
-            OrdersBoardContent(session: session, isTV: isTV)
+            OrdersBoardContent(session: session, board: board, isTV: isTV, isShort: isShort)
         }
-        .padding(14)
+        // A short board has no room to grow with the largest text sizes.
+        .dynamicTypeSize(...(isShort ? DynamicTypeSize.accessibility1 : .accessibility5))
+        .padding(isShort ? ShortOrderBoard.padding : 14)
         .frame(width: frame.width, height: frame.height, alignment: .topLeading)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
         .tvFocusSection()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(GameText.string("orders.title"))
+    }
+
+    private var title: some View {
+        Text(l10n: "orders.title").font(.title3.weight(.bold))
     }
 }
 
@@ -242,7 +275,7 @@ struct OrdersBoardSheet: View {
 
     var body: some View {
         NavigationStack {
-            OrdersBoardContent(session: session, isTV: false)
+            OrdersBoardContent(session: session, board: session.ordersBoard, isTV: false)
                 .padding(.horizontal)
                 .navigationTitle(GameText.string("orders.title"))
                 .toolbar {
