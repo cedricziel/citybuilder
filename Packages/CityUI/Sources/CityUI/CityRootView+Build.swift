@@ -236,6 +236,7 @@ extension CityRootView {
                 // Folded, the card shrinks toward its capsule's corner.
                 .panelTransition(layout.showsGuideCapsule(session.hud) ? .fade : .fold)
                 .id(layout.showsGuideCapsule(session.hud))
+                .padding(.bottom, boardFrame == nil ? guideCardInset(layout: layout) : 0)
             }
             if let boardFrame {
                 let isShort = OrderBoardLayout.isShort(layout)
@@ -247,6 +248,15 @@ extension CityRootView {
         .panelAnimation(value: card == nil)
         .panelAnimation(value: layout.showsGuideCapsule(session.hud))
         .panelAnimation(value: boardFrame != nil)
+    }
+
+    /// What the opened guide card leaves free below it, so its last line scrolls clear of the
+    /// build controls. A notice under the card already stands clear of them.
+    private func guideCardInset(layout: HUDLayout) -> CGFloat {
+        guard layout.placement == .bottomDock, !layout.showsGuideCapsule(session.hud),
+              !(noticeGoesUnderGuide(layout: layout) && session.banner != nil)
+        else { return 0 }
+        return SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight)
     }
 
     @ViewBuilder
