@@ -105,11 +105,14 @@ public struct Recipe {
     func builder(stage: Stage, look: Look = .shipped) -> Builder {
         let kit = Builder(look: look)
         if let plot { kit.plot(width: cell.sizeMetres, depth: cell.depthMetres, plot) }
+        let house = entry.hasPrefix("building-house") ? HouseLook(id) : nil
+        if let house, house.variant > 0 { kit.shutterPaint = HouseLook.shutters[house.variant - 1] }
         if case let .constructing(index) = stage, !customStages {
             body(kit, .finished)
             ConstructionStages.cut(kit.root, frame: index, look: look)
         } else {
             body(kit, stage)
+            if let house, stage == .finished { kit.dressHouse(house) }
         }
         return kit
     }

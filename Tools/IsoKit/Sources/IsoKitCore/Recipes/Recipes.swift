@@ -12,8 +12,16 @@ enum Palette {
 }
 
 public enum Recipes {
-    /// Every recipe; each building gets a cell wide enough for its baked shadow.
-    public static let all: [Recipe] = ([
+    /// Every recipe the shipped look renders.
+    public static let all: [Recipe] = set(.shipped)
+
+    /// Every recipe of `look`: the richer set adds two more looks of each base-age house.
+    public static func set(_ look: Look) -> [Recipe] {
+        look == .rich ? core + houseVariants(of: core) : core
+    }
+
+    /// The recipes both looks share; each building gets a cell wide enough for its baked shadow.
+    private static let core: [Recipe] = ([
         Recipe(id: "building-house", cell: SpriteCell(footprint: 2, heightPx: 112), customStages: true) { kit, stage in
             housePeasant(kit, stage: peasantStage(stage))
         },
@@ -52,7 +60,7 @@ public enum Recipes {
 
     /// Recipes that get night lights: every house look, the workshops and the fire watch's lantern.
     public static let lit: Set<String> = Set(
-        (all.filter { $0.entry.hasPrefix("building-house") } + craft).map(\.id) + ["building-fire-watch"]
+        (core.filter { $0.entry.hasPrefix("building-house") } + craft).map(\.id) + ["building-fire-watch"]
     )
 
     /// The peasant house stages itself: 0 frame, 1 walls, 2 walls and roof boards, 3 thatched and furnished.
