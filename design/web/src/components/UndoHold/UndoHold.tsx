@@ -2,7 +2,7 @@ import { Glass } from "../Glass/Glass";
 import "./UndoHold.css";
 
 export interface UndoHoldProps {
-  /** What was built and what an undo gives back, e.g. "House built · $50". */
+  /** What was built and what an undo gives back, e.g. "House placed · $50". */
   title: string;
   /** The game stands still after an undo: the title says it happens on resume, with no ring or hint. */
   waiting?: boolean;

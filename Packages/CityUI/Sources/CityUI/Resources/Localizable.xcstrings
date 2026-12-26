@@ -18094,6 +18094,24 @@
         }
       }
     },
+    "undo.placed" : {
+      "comment" : "Pill after placing a building: building, then the money an undo gives back. The building may still wait for materials, so it does not say built.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gesetzt · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ placed · %2$@"
+          }
+        }
+      }
+    },
     "undo.waiting" : {
       "comment" : "Pill after Undo while the game is paused; %@ is the building.",
       "extractionState" : "manual",
