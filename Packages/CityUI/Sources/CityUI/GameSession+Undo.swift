@@ -21,7 +21,10 @@ struct UndoPill: Equatable {
     /// For a narrow pill: without the tile count.
     var shortTitle: String {
         if isWaiting { return GameText.string("undo.waiting.short") }
-        return GameText.string("undo.built", kind.displayName, HUDViewModel.formatMoney(refund))
+        let money = HUDViewModel.formatMoney(refund)
+        // A road stands at once; a building may still wait for its materials.
+        if kind == .road { return GameText.string("undo.built", kind.displayName, money) }
+        return GameText.string("undo.placed", kind.displayName, money)
     }
 }
 

@@ -1,35 +1,51 @@
 import CityCore
 
-/// A port that the route planner offers by name. Spec: `platform-shells` / Route mode.
+/// A port by name, as the route planner and the ships list call it. Spec: `platform-shells` / Route mode.
 struct RoutePort: Equatable, Identifiable {
     let id: EntityID
     var name: String
     let isYours: Bool
     /// "#RRGGBB" of its town.
     let colourHex: String
+
+    /// "Your port on Ashford", or "<rival>'s port".
+    var title: String {
+        isYours ? GameText.string("routes.yourPortOn", name) : GameText.string("routes.rivalPort", name)
+    }
 }
 
-extension GameSession {
-    /// Names every port anew when one was built or demolished. Finding their
-    /// islands maps the whole world, so not on every tick.
-    func refreshRoutePorts() {
-        guard let routeAuthoring else { return }
+extension RoutePort {
+    /// Every port named anew once one was built or demolished, else nil. Finding
+    /// their islands maps the whole world, so not on every tick.
+    static func renamed(_ known: [RoutePort], in world: World) -> [RoutePort]? {
+        let standing = world.buildings.values.lazy.filter { $0.kind == .port }.map(\.id)
+        return Set(standing) == Set(known.map(\.id)) ? nil : all(in: world)
+    }
+
+    /// Yours first; two of one name are told apart by their place.
+    private static func all(in world: World) -> [RoutePort] {
         let buildings = world.buildings.values.filter { $0.kind == .port }.sorted { $0.id.raw < $1.id.raw }
-        guard Set(buildings.map(\.id)) != Set(routeAuthoring.ports.map(\.id)) else { return }
-        var ports = buildings.map(routePort)
+        var ports = buildings.map { named($0, in: world) }
         let sharing = Dictionary(grouping: ports, by: \.name)
         for (index, port) in buildings.enumerated() where sharing[ports[index].name, default: []].count > 1 {
             ports[index].name += " (\(port.anchor.x), \(port.anchor.y))"
         }
-        routeAuthoring.ports = ports.filter(\.isYours) + ports.filter { !$0.isYours }
+        return ports.filter(\.isYours) + ports.filter { !$0.isYours }
     }
 
-    private func routePort(_ port: Building) -> RoutePort {
+    private static func named(_ port: Building, in world: World) -> RoutePort {
         if let rival = port.owner.rivalID.flatMap(world.rival) {
             return RoutePort(id: port.id, name: rival.displayName, isYours: false, colourHex: rival.colour.hex)
         }
-        let island = PortHomeSection.island(of: port, in: world).map(islandName) ?? ""
+        let island = PortHomeSection.island(of: port, in: world).map { PortHomeSection.islandName($0, in: world) } ?? ""
         return RoutePort(id: port.id, name: island, isYours: true, colourHex: RivalColour.playerHex)
+    }
+}
+
+extension GameSession {
+    func refreshRoutePorts() {
+        guard let routeAuthoring, let ports = RoutePort.renamed(routeAuthoring.ports, in: world) else { return }
+        routeAuthoring.ports = ports
     }
 
     /// Makes `port` the next stop, with the water stops that lead there, and

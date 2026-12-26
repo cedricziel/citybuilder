@@ -156,7 +156,7 @@ const granary = {
 
 /** The undo pill sits directly above the strip, under a rejection. */
 export const PadUndo = () => (
-  <GameScreen tool={{ ...granary, materials: [...granary.materials] }} undo={{ title: "Granary built · $90" }} rejection="Needs a road" />
+  <GameScreen tool={{ ...granary, materials: [...granary.materials] }} undo={{ title: "Granary placed · $90" }} rejection="Needs a road" />
 );
 
 export const PhoneUndoSideways = () => (
@@ -165,7 +165,7 @@ export const PhoneUndoSideways = () => (
     height={375}
     device="phone"
     tool={{ ...granary, materials: [...granary.materials] }}
-    undo={{ title: "Granary built · $90" }}
+    undo={{ title: "Granary placed · $90" }}
   />
 );
 

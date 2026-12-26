@@ -10,6 +10,7 @@ extension GameSession {
     func refreshShipsList() {
         guard isRoutesPresented else { return }
         routeList.snapshot = snapshot
+        if let ports = RoutePort.renamed(routeList.ports, in: world) { routeList.ports = ports }
         let list = ShipsList.make(world: world, routes: routeList.rows)
         if list != shipsList { shipsList = list }
     }

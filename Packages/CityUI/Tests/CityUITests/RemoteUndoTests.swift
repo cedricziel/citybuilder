@@ -82,7 +82,7 @@ func holdingSelectTakesTheLastPlacementBack() {
     let session = makeSession()
     var remote = Remote(session)
     remote.build()
-    #expect(remote.controller.undoHoldOffer?.title == "Lumberjack built · \(HUDViewModel.formatMoney(80))")
+    #expect(remote.controller.undoHoldOffer?.title == "Lumberjack placed · \(HUDViewModel.formatMoney(80))")
 
     remote.press(for: 1)
     session.step()

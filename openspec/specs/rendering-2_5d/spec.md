@@ -300,7 +300,7 @@ When a build tool is armed and the player is hovering over a tile, the ghost pre
 
 ### Requirement: Road-access marker
 
-The world snapshot SHALL list every building, other than roads, that has no road tile orthogonally adjacent to its footprint. The renderer MUST show the no-road status icon ("Buildings show a status icon while something is wrong") above each listed building, and MUST remove it as soon as a road touches the building. The building inspector MUST show a "Road:" line that reads "connected" or "none".
+The world snapshot SHALL list every building, other than roads and foresters, that has no road tile orthogonally adjacent to its footprint. A forester needs no road (see `forestry`). The renderer MUST show the no-road status icon ("Buildings show a status icon while something is wrong") above each listed building, and MUST remove it as soon as a road touches the building. The building inspector MUST show a "Road:" line that reads "connected" or "none".
 
 #### Scenario: Snapshot lists a building without an adjacent road
 
