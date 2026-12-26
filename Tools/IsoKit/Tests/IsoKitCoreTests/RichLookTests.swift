@@ -132,4 +132,18 @@ struct RichLookTests {
         #expect(!(sack.geometry is SCNCylinder))
         #expect(!kit.root.childNodes.contains { $0.geometry is SCNBox })
     }
+
+    @Test("statues, braziers, bales and baskets are built, not plain solids")
+    func goodsAreBuilt() {
+        let kit = Builder(look: .rich)
+        let statue = kit.add(
+            SCNCylinder(radius: 0.28, height: 1.8), Finish.paint(Civic.bronze).material(), at: SCNVector3(2, 2, 2)
+        )
+        let basket = kit.add(
+            SCNCylinder(radius: 0.38, height: 0.42), Finish.paint(Events.wicker).material(), at: SCNVector3(4, 0.2, 2)
+        )
+        kit.woolBale(at: SCNVector3(6, 0, 2))
+        #expect(!(statue.geometry is SCNCylinder) && !(basket.geometry is SCNCylinder))
+        #expect(!kit.root.childNodes.contains { $0.geometry is SCNBox })
+    }
 }
