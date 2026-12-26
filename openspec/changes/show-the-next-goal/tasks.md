@@ -9,8 +9,8 @@ Each section is one PR. "D" numbers point to `design.md`. Build this change last
 
 ## 1b. M1b — The model in CityUI
 
-- [ ] 1b.1 Tests-first: turn the scenarios on a tick that stays for the session, on First steps before the goal and on the goal's count into failing tests of a model without a view.
-- [ ] 1b.2 Implement to green: the model over `World.nextGoal()`, ticks held for the session (D4), and no card in chapters or scenarios with goals of their own (D1).
+- [x] 1b.1 Tests-first: turn the scenarios on a tick that stays for the session, on First steps before the goal and on the goal's count into failing tests of a model without a view.
+- [x] 1b.2 Implement to green: the model over `World.nextGoal()`, ticks held for the session (D4), and no card in chapters or scenarios with goals of their own (D1).
 
 ## 2. M2 — The card (about 200 lines)
 

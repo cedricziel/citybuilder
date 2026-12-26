@@ -189,6 +189,9 @@ public final class GameSession {
     var firstStepsMet: Set<FirstStepsGuide.Step> = []
     /// The first-hour guide while it shows, refreshed after each timer firing's ticks.
     var firstStepsGuide: FirstStepsGuide?
+    /// The next goal of a town that knows the basics (`NextGoalGuide.swift`).
+    var nextGoalGuide: NextGoalGuide?
+    @ObservationIgnored var nextGoalMemory = NextGoalMemory()
     public var isWinSheetPresented = false {
         didSet { closeMarketIfCovered() }
     }

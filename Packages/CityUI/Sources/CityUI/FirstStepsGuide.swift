@@ -198,6 +198,7 @@ extension GameSession {
         // The sailing steps take the guide's place while they are up.
         if sailing.card != nil { guide = nil }
         if guide != firstStepsGuide { firstStepsGuide = guide }
+        refreshNextGoal()
     }
 
     private static var firstStepsDoneBanner: SessionBanner {
