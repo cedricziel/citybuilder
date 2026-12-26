@@ -169,11 +169,13 @@ struct ShortOrderCardView: View {
                         .buttonStyle(.borderedProminent)
                         .disabled(!card.canSend)
                 }
-                Button(role: .destructive) { session.abandonOrder(card.id) } label: { label("orders.abandon") }
-                    .buttonStyle(.bordered)
-                    .opacity(card.canAbandon ? 1 : 0)
-                    .disabled(!card.canAbandon)
-                    .accessibilityHidden(!card.canAbandon)
+                Button(role: .destructive) { session.abandonOrder(card.id) } label: {
+                    Text(GameText.string("orders.abandon")).frame(minHeight: ShortOrderBoard.buttonHeight)
+                }
+                .buttonStyle(.borderless)
+                .opacity(card.canAbandon ? 1 : 0)
+                .disabled(!card.canAbandon)
+                .accessibilityHidden(!card.canAbandon)
             } else {
                 Button { session.acceptOrder(card.id) } label: { label("orders.accept") }
                     .buttonStyle(.borderedProminent)

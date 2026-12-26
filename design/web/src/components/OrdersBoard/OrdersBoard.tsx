@@ -229,7 +229,7 @@ function CompactOrderCardView({ card }: { card: OrderCard }) {
   const status = <div className="cb-caption cb-secondary">{card.status}</div>;
   const abandon = (
     <span style={{ visibility: card.canAbandon ? "visible" : "hidden" }}>
-      <Button variant="bordered" role="destructive" fullWidth>
+      <Button variant="borderless" role="destructive">
         Abandon
       </Button>
     </span>

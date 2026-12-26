@@ -184,9 +184,13 @@
   gap: 8px;
 }
 
-.cb-orders__halves > * {
-  flex: 1 1 0;
+.cb-orders__halves > span {
   display: flex;
+}
+
+/* Abandon keeps its own width; the others share what is left. */
+.cb-orders__halves > button {
+  flex: 1 1 0;
 }
 
 .cb-orders__halves button {
