@@ -31,7 +31,7 @@ extension View {
     func settingsSheet(isPresented: Binding<Bool>, content: (() -> AnyView)?) -> some View {
         sheet(isPresented: isPresented) {
             if let content {
-                content().hudSheetDetents()
+                content().tapSafeSwitches().hudSheetDetents()
             }
         }
     }
