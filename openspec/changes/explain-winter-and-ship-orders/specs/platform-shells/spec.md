@@ -51,11 +51,11 @@ In winter, the problem of a player's house short of food SHALL read "Short of fo
 - **THEN** the text no longer names winter
 
 ### Requirement: Orders by ship name the player's own ship
-The banner and the card of an offer that goes by ship SHALL say that the player's own ship has to bring the goods. Every banner for an offer SHALL say where to accept it in the words of the screen's own button or menu line. No text the player reads SHALL call the Orders screen "the board".
+The banner and the card of an offer that goes by ship SHALL say that the player's own ship has to bring the goods. Every banner for an offer SHALL say where to accept it in the words of the screen's own button or menu line, and before which season: the one at whose start the offer lapses. No text the player reads SHALL call the Orders screen "the board".
 
 #### Scenario: The banner of a neighbour's offer
-- **WHEN** Tidemoor offers an order for 50 food on an iPhone
-- **THEN** the banner says "Your own ship has to bring it." and "Accept it under "Orders" in the menu."
+- **WHEN** Tidemoor offers an order for 50 food in winter on an upright iPhone
+- **THEN** the banner says "Your own ship has to bring it." and "Accept it under "Orders" in the menu before spring."
 
 #### Scenario: The card of a neighbour's offer
 - **WHEN** that offer ends with summer
@@ -63,7 +63,11 @@ The banner and the card of an offer that goes by ship SHALL say that the player'
 
 #### Scenario: A screen with an Orders button
 - **WHEN** the same offer comes on an iPad whose top bar shows the Orders button
-- **THEN** the banner says "Accept it under "Orders"."
+- **THEN** the banner says "Accept it under "Orders" before spring."
+
+#### Scenario: The banner of the crown's offer
+- **WHEN** the crown orders planks in winter and the player plays in German on an upright iPhone
+- **THEN** the banner ends with "Vor dem Frühling unter „Aufträge“ im Menü annehmen."
 
 ### Requirement: An accepted order by ship says what to do
 The card of an accepted order by ship SHALL say to plan a route under "Ships & islands", what to load and in which town to unload it, until a route of the player's unloads that good there. While every ship of the player's has a route, it SHALL add that a shipyard builds another ship. The text SHALL NOT be cut off, and accepting an offer SHALL NOT move the cards below.

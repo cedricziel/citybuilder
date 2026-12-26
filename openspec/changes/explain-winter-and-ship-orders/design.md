@@ -67,15 +67,20 @@ Where Orders is a line in the More menu, the texts say "under "Orders" in the me
 | `note.winter.text.none` | Farms give half as much in winter, and none of yours feeds the town yet. You have %lld people. Build farms with a road, or buy food now. | Im Winter geben Höfe nur die Hälfte, und noch ernährt keiner deine Stadt. Du hast %lld Leute. Baue Höfe mit Straße oder kaufe jetzt Nahrung. |
 | `note.winter.button` | Build a farm | Hof bauen |
 | `problem.shortWinter` | Short of food: farms give half in winter | Mangel an Nahrung: Im Winter geben Höfe nur die Hälfte |
+| `banner.order.offered.text` | %1$@, %2$@. Pays %3$@ and %4$lld favour. %5$@ | %1$@, %2$@. Lohn: %3$@ und %4$lld Gunst. %5$@ |
 | `banner.order.offered.text.byShip` | %1$@, %2$@. Your own ship has to bring it. Pays %3$@ and %4$lld favour. %5$@ | %1$@, %2$@. Dein eigenes Schiff muss die Ware bringen. Lohn: %3$@ und %4$lld Gunst. %5$@ |
-| `orders.acceptUnder.menu` | Accept it under "Orders" in the menu. | Annehmen unter „Aufträge“ im Menü. |
-| `orders.acceptUnder.button` | Accept it under "Orders". | Annehmen unter „Aufträge“. |
+| `orders.acceptUnder.menu` | Accept it under "Orders" in the menu %@. | %@ unter „Aufträge“ im Menü annehmen. |
+| `orders.acceptUnder.button` | Accept it under "Orders" %@. | %@ unter „Aufträge“ annehmen. |
+| `orders.before.spring` | before spring | Vor dem Frühling |
+| `orders.before.summer` | before summer | Vor dem Sommer |
+| `orders.before.autumn` | before autumn | Vor dem Herbst |
+| `orders.before.winter` | before winter | Vor dem Winter |
 | `orders.offerEnds.byShip` | With your own ship to %1$@. Offer ends with %2$@ | Mit deinem eigenen Schiff nach %1$@. Angebot gilt bis Ende %2$@ |
 | `orders.planRoute` | Plan a route under "Ships & islands": load %1$@ in your port, unload it in %2$@. | Plane eine Route unter „Schiffe & Inseln“: %1$@ in deinem Hafen laden, in %2$@ entladen. |
 | `orders.shipBusy` | Your ship is busy. A shipyard builds another. | Dein Schiff ist unterwegs. Eine Werft baut ein weiteres. |
 | `orders.routeSet` | Your route brings %1$@ to %2$@. | Deine Route bringt %1$@ nach %2$@. |
 
-German says "die Ware" in the banner, because "sie" and "es" would depend on the good. The crown's banner ends with the same `orders.acceptUnder` texts. `orders.unloadAtPort` goes.
+German says "die Ware" in the banner, because "sie" and "es" would depend on the good. The crown's banner ends with the same `orders.acceptUnder` texts. They name the season at whose start the offer lapses (#766). The phrase has a key of its own, because the string check forbids an article before a placeholder. `orders.unloadAtPort` goes.
 
 With more than one ship and all of them busy, "Your ship is busy" reads "All your ships are busy" / „Alle deine Schiffe sind unterwegs“ (`orders.shipsBusy`).
 

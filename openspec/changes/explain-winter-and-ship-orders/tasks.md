@@ -11,7 +11,7 @@ Each section is one PR. "D" numbers point to `design.md`. Build this change seco
 - [ ] 2.1 Look at the canvas for comments of the owner. A comment overrides the approval.
 - [ ] 2.2 Tests-first: turn the scenarios of `platform-shells` into failing tests.
 - [ ] 2.3 Implement to green: the winter card in the queue of note cards (D2), and the reason on the house (D3).
-- [ ] 2.4 Implement to green: the order texts, the three lines of an accepted order, and the kept room on the offer (D4).
+- [ ] 2.4 The offer banners (`banner.order.offered.text*`, `orders.acceptUnder.*`, `orders.before.*`) are already built, in the PR for #766, to be merged after 0.3. Implement to green: the other order texts, the three lines of an accepted order, and the kept room on the offer (D4).
 - [ ] 2.5 Search both languages for "board" and "Auftragstafel", and take them out of every text a player reads.
 - [ ] 2.6 In the open change `add-orders`, bring "Order board" and its scenario "A neighbour's offer says that it goes by ship" in step.
 - [ ] 2.7 Add the texts of D5, with "All your ships are busy". Verify: `make l10n-check` passes, and card, banner and order show every text whole in English and German at 320 and 375 points, and at the largest text size.
