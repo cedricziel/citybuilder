@@ -11,9 +11,7 @@ extension World {
         _ ship: inout Ship, route: Route, stop: Int, portID: PortID, events: inout [WorldEvent]
     ) {
         let isLoading = route.waypoints.first == .port(id: portID)
-        let actions = isLoading
-            ? route.manifest[portID] ?? []
-            : Good.allCases.filter { ship.cargo[$0] != nil }.map { .unloadUpTo(good: $0, qty: ship.shipClass.capacity) }
+        let actions = homeDockActions(ship, on: route, portID: portID)
         var isDone = !isLoading && ship.cargo.isEmpty
         for action in actions {
             let moved = applyManifestAction(action, ship: &ship, portID: portID, events: &events)
@@ -25,6 +23,14 @@ extension World {
         ship.waypointIdx = (stop + 1) % route.waypoints.count
         ship.dockedManifestIndex = 0
         ship.dockedTicksWaited = 0
+    }
+
+    /// What a home route's ship tries at this port: its loads at the start of
+    /// the route, everything on board at the other end.
+    func homeDockActions(_ ship: Ship, on route: Route, portID: PortID) -> [ManifestAction] {
+        route.waypoints.first == .port(id: portID)
+            ? route.manifest[portID] ?? []
+            : Good.allCases.filter { ship.cargo[$0] != nil }.map { .unloadUpTo(good: $0, qty: ship.shipClass.capacity) }
     }
 
     /// Units a carrier on foot brings to a port in one basket.
