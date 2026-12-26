@@ -20,11 +20,15 @@ For every building of the player's that has a road problem, the world SHALL answ
 - **THEN** the sawmill's issue is not no route to storage
 
 ### Requirement: The missing link is the shortest that may be built
-The link SHALL use only tiles on the building's island on which a road may be placed, and the player's own roads for free. It SHALL have the fewest missing tiles; ties go to the fewest road tiles in all, then the lowest `y`, then the lowest `x`. A link has at most 60 missing tiles.
+The link SHALL use only tiles on the building's island on which a road may be placed, and the player's own roads for free. It SHALL have the fewest missing tiles; ties go to the fewest road tiles in all, then the lowest `y`, then the lowest `x`. A link has at most 60 missing tiles. While such a network exists, a free tile beside an operational port without a road is as good an end; no other store without a road is.
 
 #### Scenario: The link goes around a farm
 - **WHEN** a farm stands on the straight line between the two roads
 - **THEN** no missing tile lies under the farm, and all tiles of the link share edges
+
+#### Scenario: A port without a road is nearer than the town
+- **WHEN** a garden stands one free tile from a port without a road, and the town center's road is farther away
+- **THEN** the link has 1 missing tile and names the port
 
 #### Scenario: The same world gives the same link
 - **WHEN** two links of equal length exist and the query runs twice, once after a save and load
