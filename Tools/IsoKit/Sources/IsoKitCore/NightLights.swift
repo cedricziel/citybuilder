@@ -57,31 +57,33 @@ public extension Recipe {
     /// behind it but leaves no colour. A new `attempt` reseeds, for when every chosen pane is hidden.
     /// Nil when the building has no pane.
     func lightsScene(variant: Int, attempt: Int = 0, look: Look = .shipped) -> SCNNode? {
-        let root = build(stage: .finished, look: look)
-        var panes: [SCNNode] = []
-        root.enumerateHierarchy { node, _ in
-            if node.geometry?.materials.contains(where: Finish.isPane) == true { panes.append(node) }
-        }
-        guard !panes.isEmpty else { return nil }
-        let picked = NightLights.pick(heights: panes.map(\.worldPosition.y), seed: NightLights.seed("\(id)#\(variant)#\(attempt)"))
-        let lit = Set(picked.map { ObjectIdentifier(panes[$0]) })
-        root.enumerateHierarchy { node, _ in
-            let glows = lit.contains(ObjectIdentifier(node))
-            node.renderingOrder = glows ? 1 : -1
-            guard let geometry = node.geometry?.copy() as? SCNGeometry else { return }
-            geometry.materials = geometry.materials.map { material in
-                guard glows, Finish.isPane(material) else {
-                    let hidden = material.copy() as? SCNMaterial ?? material
-                    hidden.colorBufferWriteMask = []
-                    return hidden
-                }
-                let glow = SCNMaterial()
-                glow.lightingModel = .constant
-                glow.diffuse.contents = material.name == Finish.namePrefix + "\(Finish.glazing)" ? NightLights.band : NightLights.lamp
-                return glow
+        released {
+            let root = build(stage: .finished, look: look)
+            var panes: [SCNNode] = []
+            root.enumerateHierarchy { node, _ in
+                if node.geometry?.materials.contains(where: Finish.isPane) == true { panes.append(node) }
             }
-            node.geometry = geometry
+            guard !panes.isEmpty else { return nil }
+            let picked = NightLights.pick(heights: panes.map(\.worldPosition.y), seed: NightLights.seed("\(id)#\(variant)#\(attempt)"))
+            let lit = Set(picked.map { ObjectIdentifier(panes[$0]) })
+            root.enumerateHierarchy { node, _ in
+                let glows = lit.contains(ObjectIdentifier(node))
+                node.renderingOrder = glows ? 1 : -1
+                guard let geometry = node.geometry?.copy() as? SCNGeometry else { return }
+                geometry.materials = geometry.materials.map { material in
+                    guard glows, Finish.isPane(material) else {
+                        let hidden = material.copy() as? SCNMaterial ?? material
+                        hidden.colorBufferWriteMask = []
+                        return hidden
+                    }
+                    let glow = SCNMaterial()
+                    glow.lightingModel = .constant
+                    glow.diffuse.contents = material.name == Finish.namePrefix + "\(Finish.glazing)" ? NightLights.band : NightLights.lamp
+                    return glow
+                }
+                node.geometry = geometry
+            }
+            return root
         }
-        return root
     }
 }
