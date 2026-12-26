@@ -148,7 +148,7 @@ extension IsoWorldScene {
             preconditionFailure("makeBuildingNode called with non-building spec kind")
         }
         let coord = spec.coord
-        let texture: SKTexture
+        var texture: SKTexture
         var textureName: String?
         // The stem of a look with its own operational frames: a culture variant or a shore facing.
         var animationBase: String?
@@ -189,6 +189,9 @@ extension IsoWorldScene {
                 constructionFrameIndex: frameIndex,
                 coord: coord
             ) ?? SpriteAtlas.buildingTextureOrPlaceholder(for: kind, coord: coord)
+        }
+        if let name = houseVariantName(kind: kind, state: state, look: textureName, at: coord) {
+            (textureName, texture) = (name, textureOrPlaceholder(named: name))
         }
         let node = buildingSpriteNode(texture: texture, state: state, footprint: footprint)
         if let textureName {

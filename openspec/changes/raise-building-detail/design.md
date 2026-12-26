@@ -52,9 +52,9 @@ A lower alpha alone was rejected for that reason.
 
 Step 4 renders every sprite in one PR, people, animals, ships and effects included, so that no light differs within a town.
 
-### D7. Three looks per house (proposed, awaiting a decision)
+### D7. Three looks per house (decided: option B)
 
-A house look is one more sprite per house, so three looks multiply the atlas. Prototype: `building-house-v0` to `-v2` in `Recipes.houseLookPrototypes`, drawn only by `isokit render --only`.
+A house look is one more sprite per house, so three looks multiply the atlas.
 
 **Which look a building shows.** The scene picks `SpriteAtlas.variantIndex(coord:count:)` of the building's anchor tile, the hash that already picks grass variants, and asks for `<name>-v<n>`; a missing variant falls back to `<name>`. The anchor is already saved, so a house looks the same after loading and keeps its index when its tier rises. Nothing new is saved and `CityCore` does not change. A house rebuilt on the same tile gets the same look.
 
@@ -72,7 +72,7 @@ The atlas holds about 150 MB at `@2x` today (see the proposal). Frame rate and m
 
 C is the cheapest, but overlays must fit a strip free of every house's walls, so they cannot climb a wall or change shutters, and they need a second sprite per house in `CityRender2D`. Tinting the whole sprite was rejected: it recolours walls and roof alike.
 
-**Recommendation: B.** Look 1 of each house carries dressing in all five ages at no extra cost; the other two looks exist for the base age. Later ages can follow one by one after step 5 measures memory, with no code change, because a missing variant falls back.
+**Decided: B.** Look 1 of each house carries dressing in all five ages at no extra cost; the other two looks, `<name>-v1` and `-v2`, exist for the base age. Later ages can follow one by one after step 5 measures memory, with no code change, because a missing variant falls back. `IsoWorldScene.shippedHouseLooks` stays 1 until the switch, so the classic set ships and asks for no variant.
 
 ## Risks / Trade-offs
 
