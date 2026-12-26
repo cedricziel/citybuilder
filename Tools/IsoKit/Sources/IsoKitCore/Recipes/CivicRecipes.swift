@@ -285,7 +285,7 @@ extension Recipes {
             kit.archDoor(Face.south(wallZ: 5.4), along: along, width: 0.6, height: 1.6, base: 1.4, finish: .glass)
         }
         kit.block(SCNVector3(6.4, 3.6, 2.4), SCNVector3(6.8, 6.6, 4.0), .plasterPale)
-        kit.onFace(Face.east(wallX: 6.8), FaceRect(along: 3.2, y: 5.6, width: 0.6, height: 0.7), depth: 0.03, finish: .paint(Crops.opening))
+        kit.bellOpening(Face.east(wallX: 6.8), FaceRect(along: 3.2, y: 5.6, width: 0.6, height: 0.7))
     }
 
     /// A sandstone cube with a parapet roof, tall arched windows framed in blue, and a white dome on a drum.
@@ -345,6 +345,14 @@ extension Builder {
             return richArch(face, FaceRect(along: along, y: height / 2, width: width, height: height), finish: opening)
         }
         onFace(face, FaceRect(along: along, y: height / 2, width: width, height: height), depth: 0.03, finish: opening)
+    }
+
+    /// A small opening high in a gable; arched, with its bell, in the richer look.
+    func bellOpening(_ face: Face, _ rect: FaceRect) {
+        if look == .rich {
+            return richBell(face, FaceRect(along: rect.along, y: rect.y, width: rect.width * 1.3, height: rect.height * 1.3))
+        }
+        onFace(face, rect, depth: 0.03, finish: .paint(Crops.opening))
     }
 
     /// The gallery's blank stone tablet; carved in the richer look.
