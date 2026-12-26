@@ -59,3 +59,15 @@ export const Demolish = () => (
     <ToolStrip tool="Demolish" hint="Tap a building to demolish" />
   </OnMap>
 );
+
+export const NoRoad = () => (
+  <OnMap>
+    <ToolStrip tool="Farm" art="farm" cost={60} hint="Click or drag to place farm · No road here yet. It won’t work without one." materials={[{ good: "wood", have: 18, need: 2 }]} />
+  </OnMap>
+);
+
+export const NoRoadGerman = () => (
+  <OnMap>
+    <ToolStrip tool="Hof" art="farm" cost={60} hint="Klicke oder ziehe, um Hof zu bauen · Noch keine Straße. Ohne sie geht hier nichts." materials={[{ good: "wood", have: 18, need: 2 }]} />
+  </OnMap>
+);

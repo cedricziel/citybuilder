@@ -45,6 +45,7 @@ export type IconName =
   | "map.fill"
   | "map"
   | "ferry.fill"
+  | "road.lanes"
   | "plus"
   | "scroll.fill"
   | "person.fill"
@@ -335,6 +336,9 @@ const glyphs: Record<IconName, ReactElement> = {
     <g {...stroke} strokeWidth={2.4}>
       <path d="M12 5v14M5 12h14" />
     </g>
+  ),
+  "road.lanes": (
+    <path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.5v3M12 17v3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
   ),
   "ferry.fill": (
     <g fill="currentColor">
