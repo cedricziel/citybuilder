@@ -205,6 +205,7 @@ extension Recipes {
             kit.block(corner + SCNVector3(-0.25, 0, -0.25), corner + SCNVector3(0.25, 1.2, 0.25), .ashlar)
             kit.block(corner + SCNVector3(-0.4, 1.2, -0.4), corner + SCNVector3(0.4, 1.4, 0.4), .ashlar)
         }
+        kit.dressTownCenterEastAsian()
     }
 
     /// A whitewashed hall under a low tile hip roof beside a square campanile with an open belfry.
@@ -219,6 +220,7 @@ extension Recipes {
         kit.arcade(Face.east(wallX: 10.7), from: 1.7, to: 3.3, base: 7.0)
         kit.block(SCNVector3(8.6, 9.6, 1.4), SCNVector3(10.8, 9.8, 3.6), .ashlar)
         kit.add(SCNPyramid(width: 2.4, height: 1.4, length: 2.4), Finish.tile.material(), at: SCNVector3(9.7, 9.8, 2.5))
+        kit.dressTownCenterMediterranean()
     }
 
     /// A sandstone hall behind a parapet under a big blue dome on a drum, an iwan portal framed in blue
@@ -238,6 +240,7 @@ extension Recipes {
         kit.add(SCNCylinder(radius: 0.8, height: 0.25), Finish.ashlar.material(), at: SCNVector3(10.2, 7.6, 2.4))
         kit.add(SCNSphere(radius: 0.5), Finish.paint(Trade.blueTile).material(), at: SCNVector3(10.2, 9.0, 2.4))
         kit.palm(at: SCNVector3(10.4, 0, 10.0))
+        kit.dressTownCenterMiddleEastern()
     }
 }
 
