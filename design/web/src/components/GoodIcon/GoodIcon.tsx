@@ -4,29 +4,33 @@ import { goodSprites, type goodSpritesKey } from "../../generated/goods";
 /** A tradeable good, named as in the game's `Good` enum (kebab-case). */
 export type Good = goodSpritesKey;
 
-/** Every good, in the app's `Good.allCases` order where known. */
-export const goods: Good[] = [
-  "wood",
-  "planks",
-  "food",
-  "grain",
-  "flour",
-  "bread",
-  "ore",
-  "charcoal",
-  "iron",
-  "tools",
-  "wool",
-  "cloth",
-  "hops",
-  "beer",
-  "grapes",
-  "wine",
-  "tea-leaves",
-  "tea",
-  "coffee-cherries",
-  "coffee",
-];
+// A record over `Good`, so the compiler rejects a list that misses a good or names one too many.
+const inCatalogOrder: Record<Good, true> = {
+  wood: true,
+  planks: true,
+  food: true,
+  bread: true,
+  grain: true,
+  flour: true,
+  ore: true,
+  charcoal: true,
+  iron: true,
+  tools: true,
+  wool: true,
+  cloth: true,
+  hops: true,
+  beer: true,
+  grapes: true,
+  wine: true,
+  "tea-leaves": true,
+  tea: true,
+  "coffee-cherries": true,
+  coffee: true,
+  herbs: true,
+};
+
+/** Every good, in the app's `Good.allCases` order. */
+export const goods = Object.keys(inCatalogOrder) as Good[];
 
 /** "Coffee cherries" from `coffee-cherries`. */
 export function goodName(good: Good): string {
