@@ -58,7 +58,9 @@ check` fails. Mirror the atlas you replace: count the `-constructing-N` and
 - **Plot:** every recipe gets a slab over its whole footprint, 3 cm below yard
   slabs (no z-fighting), overhanging the two front edges by 12 cm. Without it,
   inset buildings never touch the bottom vertex (`not_grounded`), and a bare
-  diamond tip is ~2 px wide, so its alpha flickers between renders.
+  diamond tip is ~2 px wide, so its alpha flickers between renders. The richer
+  look's plot has a soft edge and no overhang; the gate then wants a visible
+  pixel (alpha 8) at the bottom and solid pixels within 4 pt of it.
 - Decorate only **south (+z) and east (+x)** faces; the camera never sees the rest.
 - Roof slabs (`SCNBox`) map u down the slope: rotate the texture 90°.
   Hip-roof polygons get their own UVs, so no rotation.

@@ -37,7 +37,16 @@ A richer overhang can need a cell 16 points wider or taller. Cells are fitted to
 
 ### D5. Soft plot edges and the grounding rule
 
-The content gate fails a building whose lowest opaque pixel is not on the bottom row (`not_grounded`). With soft edges, 114 of 122 building pictures fail it, measured on the step 1 renders. The renderer anchors on the canvas, not on the pixels, so nothing moves. Step 4 changes the rule, for example to count pixels above a lower alpha.
+A rich plot thins out towards the bottom vertex. The old rule wanted a solid pixel (alpha 128 or more) within one pixel of the canvas bottom, and 114 of 122 buildings failed it per scale, measured on the step 1 renders. The renderer anchors on the canvas, not on the pixels, so nothing moves.
+
+A building now fails `not_grounded` unless both hold:
+
+- something visible (alpha 8 or more) reaches within 1 pt of the bottom row
+- its solid pixels end no more than 4 pt above the bottom row
+
+Measured on all 244 rich building pictures, cut to 256 colours: visible pixels end 0 px (1x) or at most 1 px (2x) above the bottom, and solid pixels at most 3 pt. All 244 fail when lifted by 2 pt. The second rule keeps a faint shadow from grounding a floating building.
+
+A lower alpha alone was rejected for that reason.
 
 ### D6. The switch flips once
 
