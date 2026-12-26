@@ -114,7 +114,7 @@ struct FirstStepsGuide: Equatable {
         }
     }
 
-    /// The steps the player's own buildings, ledger and market meet now.
+    /// The steps the player's own buildings, ledger and market meet now, or met in a kept season.
     static func steps(metIn world: World, ledger: FirstStepsLedger) -> Set<Step> {
         var operational: [BuildingKind: Int] = [:]
         var housesOnRoads = 0
@@ -129,9 +129,22 @@ struct FirstStepsGuide: Equatable {
         if hasFarmOnRoad { met.insert(.farm) }
         if owns(.lumberjackHut), owns(.sawmill) { met.insert(.planks) }
         if housesOnRoads >= houses { met.insert(.houses) }
-        if ledger.tax > ledger.upkeep { met.insert(.tax) }
-        if world.market.sold.values.contains(where: { $0 > 0 }) { met.insert(.market) }
+        // The live figures first: this runs ten times a second, and the history is the longer read.
+        if ledger.tax > ledger.upkeep || world.statistics.holds({ $0.money.tax > $0.money.upkeep }) {
+            met.insert(.tax)
+        }
+        let soldNow = world.market.sold.values.contains { $0 > 0 }
+        if soldNow || world.statistics.holds({ season in season.goods.values.contains { $0.sold > 0 } }) {
+            met.insert(.market)
+        }
         return met
+    }
+}
+
+private extension StatisticsHistory {
+    /// Whether the running season or a kept one passes `test`.
+    func holds(_ test: (SeasonStatistics) -> Bool) -> Bool {
+        test(current) || seasons.contains(where: test)
     }
 }
 
@@ -190,6 +203,13 @@ extension GameSession {
         writable(firstStepsFlags).setFlag(hidden, forKey: Self.firstStepsHiddenKey)
         refreshFirstSteps()
         if !hidden { expandFirstSteps() }
+    }
+
+    /// The guide as a session starts: a town past the first hour opens on its next goal, with no
+    /// banner.
+    func openFirstSteps() {
+        isFirstStepsDone = world.isPastFirstSteps
+        refreshFirstSteps()
     }
 
     /// Recomputes the guide after a timer firing's ticks. A met step stays met for the

@@ -31,7 +31,7 @@ public extension World {
     /// not look at First steps, chapters or scenarios: the card does.
     func nextGoal() -> NextGoal? {
         guard let next = age.next else { return nil }
-        if !hasHadMerchants, let rows = merchantGoals() {
+        if !hasHad(.merchants), let rows = merchantGoals() {
             return .merchants(rows)
         }
         let opening = Tech.allCases.first { $0.era == next }
@@ -56,12 +56,6 @@ public extension World {
 }
 
 private extension World {
-    /// Merchants now, or in a kept season.
-    var hasHadMerchants: Bool {
-        residents(atLeast: .merchants) > 0
-            || statistics.seasons.contains { $0.residents[.merchants, default: 0] > 0 }
-    }
-
     /// The house's own list of what merchants need, plus food and without
     /// what citizens already need; nil while one of them is out of reach.
     func merchantGoals() -> [GoodGoal]? {

@@ -106,7 +106,7 @@ public final class GameSession {
             showDeficitHint()
         }
         isFirstStepsHidden = firstStepsFlags.flag(forKey: Self.firstStepsHiddenKey)
-        refreshFirstSteps()
+        openFirstSteps()
         self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] timer in
             // The run loop keeps the timer, so it outlives a game that never closed.
             guard let self else { return timer.invalidate() }

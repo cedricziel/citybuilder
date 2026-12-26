@@ -20,6 +20,17 @@ func knowsTheBasics(age: Age = .medieval, culture: Culture = .northernEuropean) 
     return world
 }
 
+/// The same town before its first sale and its first citizens: with those it would open as one
+/// that knows the basics.
+func beforeTheFirstSale() -> World {
+    var world = knowsTheBasics()
+    world.market = MarketLedger()
+    for house in world.populations.keys {
+        world.populations[house]?.tier = .peasants
+    }
+    return world
+}
+
 /// An autumn and a winter that lost nobody and ended with food in store.
 private func keepAWinter(in world: inout World) {
     var autumn = SeasonStatistics()
@@ -51,9 +62,7 @@ private func step(_ session: GameSession, ticks: UInt64) {
 @MainActor
 @Test("scenario: first steps come before the next goal")
 func firstStepsComeBeforeTheNextGoal() {
-    var world = knowsTheBasics()
-    world.market = MarketLedger()
-    let session = GameSession(world: world)
+    let session = GameSession(world: beforeTheFirstSale())
     #expect(session.nextGoalGuide == nil)
 
     session.world.market.record(5, of: .planks, .sold)

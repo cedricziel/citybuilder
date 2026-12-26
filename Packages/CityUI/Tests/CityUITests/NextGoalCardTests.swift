@@ -160,9 +160,8 @@ func setSailComesFirst() {
 @MainActor
 @Test("a scenario's banner for finished First steps still points at the orders")
 func aScenarioBannerPointsAtTheOrders() {
-    var world = knowsTheBasics()
+    var world = beforeTheFirstSale()
     world.goals = Scenario.firstHarvest.goals.map { GoalState(goal: $0) }
-    world.market = MarketLedger()
     let session = GameSession(world: world)
     session.world.market.record(5, of: .planks, .sold)
 
