@@ -23,7 +23,7 @@ The game screen SHALL show a "First steps" guide while at least one step is open
 
 The guide SHALL list five steps, each met by what the player owns or does:
 
-1. "Build a farm": an operational farm.
+1. "Build a farm": an operational farm with a road beside it.
 2. "Make planks: a lumberjack and a sawmill": one of each, operational.
 3. "Build 3 houses on a road": 3 operational houses with a road beside them.
 4. "Earn more tax than upkeep": one collection's tax, as `World.playerTaxAndUpkeep` reports it, above its upkeep.
@@ -31,8 +31,13 @@ The guide SHALL list five steps, each met by what the player owns or does:
 
 #### Scenario: Farm step met by a farm
 
-- **WHEN** a farm the player placed finishes construction
+- **WHEN** a farm the player placed beside a road finishes construction
 - **THEN** the "Build a farm" step is met
+
+#### Scenario: A farm without a road doesn't count
+
+- **WHEN** a farm the player placed away from any road finishes construction
+- **THEN** the "Build a farm" step is still open, and a road laid beside the farm meets it
 
 #### Scenario: Planks step needs both buildings
 

@@ -96,7 +96,7 @@ public extension GameSession {
         if !idiom.isTouch, let (kind, tile) = ghostSite(), case .rejected(.rockKeptForMines) = world.canPlace(kind, at: tile) {
             return PlacementRejectionText.message(for: .rockKeptForMines)
         }
-        return armedGuideWarning(idiom: idiom)
+        return armedRoadLine(idiom: idiom) ?? armedGuideWarning(idiom: idiom)
     }
 
     /// The building and site the tool strip describes: the pending

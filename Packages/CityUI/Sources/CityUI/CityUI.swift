@@ -260,6 +260,7 @@ public final class GameSession {
             // A ghost belongs to the tool it was started with.
             pendingPlacement = nil
             pendingRoadGap = nil
+            if selectedTool == .inspect, buildRail.openDrawer == nil { roadOffer.isRefused = false }
             closeMarketIfCovered()
             refreshRoadGap()
         }
@@ -335,7 +336,9 @@ public final class GameSession {
     var buildRail = BuildRailModel() {
         didSet {
             // The thumb bar's items change places with the tray.
-            if (oldValue.openDrawer == nil) != (buildRail.openDrawer == nil) { hud.thumbBarSwappedAt = Date() }
+            guard (oldValue.openDrawer == nil) != (buildRail.openDrawer == nil) else { return }
+            hud.thumbBarSwappedAt = Date()
+            if buildRail.openDrawer == nil { roadOffer.isRefused = false }
         }
     }
 
@@ -389,6 +392,7 @@ public final class GameSession {
     /// The inspected building whose missing road can be shown.
     var roadGapOffer: EntityID?
     @ObservationIgnored var roadGapCache = RoadGapCache()
+    @ObservationIgnored var roadOffer = RoadOffer()
 
     private func placementStartedOrEnded() {
         if isPlacementPending {

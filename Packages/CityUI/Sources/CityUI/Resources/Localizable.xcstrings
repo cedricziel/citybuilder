@@ -8863,6 +8863,78 @@
         }
       }
     },
+    "note.idle.cutOff" : {
+      "comment" : "Note card: a road joined to no store.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Straße erreicht die Stadt nicht. So kommt nichts hinein und nichts heraus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its road doesn't reach the town. Nothing gets in or out."
+          }
+        }
+      }
+    },
+    "note.idle.farm" : {
+      "comment" : "Note card: a farm without a road.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Straße kommt seine Nahrung nie in der Stadt an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a road, its food never reaches the town."
+          }
+        }
+      }
+    },
+    "note.idle.text" : {
+      "comment" : "Note card: a building without a road.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Straße. So kommt nichts hinein und nichts heraus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no road. Without one, nothing gets in or out."
+          }
+        }
+      }
+    },
+    "note.idle.title" : {
+      "comment" : "Note card title; %@ is the building's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steht still"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ stands idle"
+          }
+        }
+      }
+    },
     "orders.a11y.favour" : {
       "comment" : "An issuer's favour.",
       "extractionState" : "manual",
@@ -9961,6 +10033,24 @@
         }
       }
     },
+    "placement.bar.cutOff" : {
+      "comment" : "Line on the placement bar: the road beside the building leads nowhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Straße erreicht das Rathaus nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This road doesn't reach the town center."
+          }
+        }
+      }
+    },
     "placement.bar.have" : {
       "comment" : "Amount of a material in store and needed, on the placement bar.",
       "extractionState" : "manual",
@@ -9975,6 +10065,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "placement.bar.noRoad" : {
+      "comment" : "Line on the placement bar and the tool strip: no road beside the building.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Straße. Ohne sie geht hier nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No road here yet. It won't work without one."
           }
         }
       }
@@ -12206,6 +12314,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 tile missing"
+          }
+        }
+      }
+    },
+    "roadGap.next" : {
+      "comment" : "Line on the gap view that opened by itself after placing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes: die Straße"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: its road"
           }
         }
       }

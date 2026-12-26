@@ -4,90 +4,90 @@ import Testing
 
 // platform-shells / Building-problem hint.
 
-/// A grass world with an operational player farm and no road, so the farm shows a status icon.
+/// The anchor that puts `kind`'s bottom row beside the road on row 6.
+private func besideRoad(_ kind: BuildingKind, x: Int) -> TileCoordinate {
+    let rows = Set(BuildingCatalog.spec(for: kind).footprint.tiles(anchor: TileCoordinate(x: 0, y: 0)).map(\.y))
+    return TileCoordinate(x: x, y: 6 - rows.count)
+}
+
+/// A grass world with `owner`'s sawmill on a road to a town center that holds no wood.
 @MainActor
-private func sessionWithRoadlessFarm() -> (GameSession, EntityID) {
+private func sessionWithWaitingSawmill(owner: Owner = .player) -> (GameSession, EntityID) {
     var world = World.fixtureWithTerrain(width: 20, height: 12, fill: .grass, seed: 1)
-    world.research = ResearchState(researched: [.scholarship, .feudalOrder, .cultivation])
-    let id = EntityID(raw: world.nextEntityRaw)
-    world.nextEntityRaw &+= 1
-    let anchor = TileCoordinate(x: 6, y: 4)
-    world.buildings[id] = Building(id: id, kind: .farm, anchor: anchor, state: .operational)
-    for tile in BuildingCatalog.spec(for: .farm).footprint.tiles(anchor: anchor) {
-        world.occupiedTiles[tile] = id
+    placeOperational(.townCenter, at: besideRoad(.townCenter, x: 2), owner: owner, in: &world)
+    for x in 2 ... 12 {
+        let tile = TileCoordinate(x: x, y: 6)
+        placeOperational(.road, at: tile, owner: owner, in: &world)
+        world.roadGraph.addRoad(at: tile)
     }
-    world.stockpiles[id] = World.newStockpile(for: .farm)
+    let id = placeOperational(.sawmill, at: besideRoad(.sawmill, x: 8), owner: owner, in: &world)
+    if owner == .player {
+        #expect(world.buildingIssues()[id] == .missingInputs([.wood]), "the precondition: it waits for wood")
+    }
     let session = GameSession(world: world)
     session.hideFirstSteps()
     return (session, id)
 }
 
 @MainActor
-@Test("scenario: a standing problem names the building")
-func standingProblemIsNamed() {
-    let (session, id) = sessionWithRoadlessFarm()
-    #expect(session.world.snapshot().roadDisconnectedBuildings.contains(id))
-    for _ in 0 ..< Int(GameSession.problemHintDelayTicks) {
+private func step(_ session: GameSession, _ ticks: Int) {
+    for _ in 0 ..< ticks {
         session.step()
     }
+}
+
+@MainActor
+private let delay = Int(GameSession.problemHintDelayTicks)
+
+@MainActor
+@Test("scenario: a standing problem names the building")
+func standingProblemIsNamed() {
+    let (session, _) = sessionWithWaitingSawmill()
+    step(session, delay)
     #expect(session.banner == nil)
     session.step()
-    #expect(session.banner?.title == "Farm has a problem")
-    #expect(session.banner?.description == "No road: connect it to a road. Tap it for details.")
+    #expect(session.banner?.title == "Sawmill has a problem")
+    #expect(session.banner?.description == "Waiting for wood. Tap it for details.")
 }
 
 @MainActor
 @Test("scenario: a problem that clears is not named")
-func clearedProblemIsNotNamed() throws {
-    let (session, id) = sessionWithRoadlessFarm()
-    for _ in 0 ..< 50 {
-        session.step()
-    }
-    let anchor = try #require(session.world.buildings[id]?.anchor)
-    session.world.enqueue(.place(.road, at: TileCoordinate(x: anchor.x - 1, y: anchor.y)))
-    session.step()
-    // The road is what clears "no road"; the farm may still lack storage, which is another problem.
-    #expect(!session.world.snapshot().roadDisconnectedBuildings.contains(id))
-    for _ in 0 ..< 200 {
-        session.step()
-    }
-    #expect(!session.hintedProblems.contains(InspectorViewModel.problemText(.noRoad)))
+func clearedProblemIsNotNamed() {
+    let (session, id) = sessionWithWaitingSawmill()
+    step(session, delay / 2)
+    session.world.stockpiles[id]?.deposit(.wood, amount: 10)
+    step(session, delay)
+    #expect(session.banner == nil)
+}
+
+@MainActor
+@Test("scenario: a road problem raises no banner")
+func roadProblemRaisesNoBanner() {
+    var world = World.fixtureWithTerrain(width: 20, height: 12, fill: .grass, seed: 1)
+    let id = placeOperational(.farm, at: TileCoordinate(x: 6, y: 4), in: &world)
+    let session = GameSession(world: world)
+    session.hideFirstSteps()
+    #expect(session.world.snapshot().roadDisconnectedBuildings.contains(id))
+    step(session, delay + 10)
+    #expect(session.banner == nil)
 }
 
 @MainActor
 @Test("scenario: each problem is named once")
 func eachProblemIsNamedOnce() {
-    let (session, _) = sessionWithRoadlessFarm()
-    for _ in 0 ... Int(GameSession.problemHintDelayTicks) {
-        session.step()
-    }
-    #expect(session.banner?.title == "Farm has a problem")
-    for _ in 0 ..< Int(GameSession.bannerTicks) + 5 {
-        session.step()
-    }
+    let (session, _) = sessionWithWaitingSawmill()
+    step(session, delay + 1)
+    #expect(session.banner?.title == "Sawmill has a problem")
+    step(session, Int(GameSession.bannerTicks) + 5)
     #expect(session.banner == nil)
-    for _ in 0 ..< 300 {
-        session.step()
-    }
+    step(session, 300)
     #expect(session.banner == nil)
 }
 
 @MainActor
 @Test("scenario: the problem banner skips a rival's building")
 func problemBannerSkipsRivalBuildings() {
-    var world = World.fixtureWithTerrain(width: 20, height: 12, fill: .grass, seed: 1)
-    let id = EntityID(raw: world.nextEntityRaw)
-    world.nextEntityRaw &+= 1
-    let anchor = TileCoordinate(x: 6, y: 4)
-    world.buildings[id] = Building(id: id, kind: .farm, anchor: anchor, state: .operational, owner: .rival(1))
-    for tile in BuildingCatalog.spec(for: .farm).footprint.tiles(anchor: anchor) {
-        world.occupiedTiles[tile] = id
-    }
-    world.stockpiles[id] = World.newStockpile(for: .farm)
-    let session = GameSession(world: world)
-    session.hideFirstSteps()
-    for _ in 0 ... Int(GameSession.problemHintDelayTicks) + 10 {
-        session.step()
-    }
+    let (session, _) = sessionWithWaitingSawmill(owner: .rival(1))
+    step(session, delay + 11)
     #expect(session.banner == nil)
 }

@@ -38,6 +38,7 @@ public extension GameSession {
         noteCommittedRoute()
         refreshSailingCard()
         refreshFirstSteps()
+        offerRoad()
         refreshRoadGap()
         refreshMarket()
         noteIdleGoods()

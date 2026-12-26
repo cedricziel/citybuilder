@@ -31,6 +31,10 @@ struct PlacementBarContent: Equatable {
     let materials: [Material]
     /// Why the check would not build here; nil when it would.
     let reason: String?
+    /// A warning line on top of the bar about the road.
+    var roadLine: String?
+    /// A line on top of a view that opened by itself.
+    var nextLine: String?
     /// A second line, such as where a missing road leads. It wraps, and the bar grows with it.
     var note: String?
     /// Whether the picture opens the tray.
@@ -53,7 +57,7 @@ struct PlacementBarContent: Equatable {
     }
 
     var spokenSummary: String {
-        spoken ?? ([name, price] + materials.map(\.spoken)).joined(separator: ", ")
+        spoken ?? ([name, price] + materials.map(\.spoken) + [roadLine].compactMap(\.self)).joined(separator: ", ")
     }
 
     static func waitLine(_ amounts: [String]) -> String {
@@ -108,7 +112,8 @@ extension GameSession {
             materials: PlacementBarContent.materials(
                 costBreakdown(for: pending.kind, anchor: pending.anchor) ?? [:], canStart: refusal == nil
             ),
-            reason: refusal?.message(in: world)
+            reason: refusal?.message(in: world),
+            roadLine: refusal == nil ? roadLine(for: pending.kind, at: pending.anchor) : nil
         )
     }
 

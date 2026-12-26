@@ -18,7 +18,7 @@ struct BannerCountdown: Equatable {
 }
 
 /// The question, the thanks, the idle ship and the route without one, told
-/// once each.
+/// once each, and a building that stands idle without a road.
 struct SailingNote: Equatable {
     enum Kind: Equatable {
         /// A house asked; the crop grows on the island.
@@ -29,6 +29,7 @@ struct SailingNote: Equatable {
         case routeNeedsShip(RouteID)
         /// A family fell back for want of the luxury.
         case lostLuxury(ShortageNote.Action)
+        case idleBuilding(EntityID, BuildingKind)
     }
 
     let kind: Kind
@@ -46,12 +47,16 @@ struct SailingNote: Equatable {
         case .thanks: GameText.string("sailing.thanks.button")
         case .idleShip, .routeNeedsShip: GameText.string("sailing.idle.button")
         case let .lostLuxury(action): action.title
+        case .idleBuilding: GameText.string("roadGap.show")
         }
     }
 
     /// A cross closes it.
     var hasCross: Bool {
-        if case .lostLuxury = kind { true } else { false }
+        switch kind {
+        case .lostLuxury, .idleBuilding: true
+        default: false
+        }
     }
 
     /// The main button is green where another control dismisses the note.
@@ -67,6 +72,7 @@ enum SailingMoment: Equatable {
     case idleShip(EntityID)
     case routeNeedsShip(RouteID)
     case lostLuxury(house: EntityID)
+    case idleBuilding(EntityID)
 }
 
 /// The planner's Commit, until the route exists.
@@ -147,6 +153,9 @@ extension GameSession {
             notes.shown = note
         }
         guard notes.shown == nil, !isNoteCovered else { return }
+        // A sailing note comes once a game, so it goes before an idle building.
+        if case .idleBuilding = notes.waiting.first, notes.waiting.count > 1 { notes.waiting.append(notes.waiting.removeFirst()) }
+        if notes.waiting.isEmpty, let idle = nameIdleBuilding() { notes.waiting.append(.idleBuilding(idle)) }
         while let moment = notes.waiting.first {
             if let note = note(for: moment, in: snapshot) {
                 notes.shown = note
@@ -186,6 +195,8 @@ extension GameSession {
             return routeNeedsShipNote(route)
         case let .lostLuxury(house):
             return lostLuxuryNote(house: house)
+        case let .idleBuilding(building):
+            return idleNote(building, in: snapshot)
         }
     }
 
@@ -248,6 +259,9 @@ extension GameSession {
             isRoutesPresented = true
         case let .lostLuxury(action):
             follow(action, animated: animated)
+        case let .idleBuilding(building, _):
+            guard let gap = wayToShow(to: building) else { return }
+            openRoadGap(to: building, gap)
         }
     }
 
