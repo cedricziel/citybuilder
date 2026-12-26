@@ -53,7 +53,7 @@ An accepted order by ship shows one of these lines instead of "Unload at their p
 2. A ship without a route exists: the line that says how to plan it.
 3. Every ship has a route: the same line, then "Your ship is busy. A shipyard builds another."
 
-The offer's card keeps the room of the longest of these lines, as it keeps the bar's, so accepting an order still moves no card.
+The offer's card keeps the room of the longest of these lines, as it keeps the bar's, so accepting an order still moves no card. A phone in landscape is the exception: its short order card keeps no room, because only the first card is in view and the room would push its buttons out of it.
 
 Where Orders is a line in the More menu, the texts say "under "Orders" in the menu". Where it has its own button, they say "under "Orders"".
 

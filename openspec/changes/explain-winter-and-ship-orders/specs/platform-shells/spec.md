@@ -70,7 +70,7 @@ The banner and the card of an offer that goes by ship SHALL say that the player'
 - **THEN** the banner ends with "Vor dem Frühling unter „Aufträge“ im Menü annehmen."
 
 ### Requirement: An accepted order by ship says what to do
-The card of an accepted order by ship SHALL say to plan a route under "Ships & islands", what to load and in which town to unload it, until a route of the player's unloads that good there. While every ship of the player's has a route, it SHALL add that a shipyard builds another ship. The text SHALL NOT be cut off, and accepting an offer SHALL NOT move the cards below.
+The card of an accepted order by ship SHALL say to plan a route under "Ships & islands", what to load and in which town to unload it, until a route of the player's unloads that good there. While every ship of the player's has a route, it SHALL add that a shipyard builds another ship. The text SHALL NOT be cut off, and accepting an offer SHALL NOT move the cards below, except on a phone in landscape: its short card keeps no room for these lines, and only the first card is in view.
 
 #### Scenario: A free ship
 - **WHEN** the player has accepted Tidemoor's order for food and a ship lies at anchor without a route
@@ -85,5 +85,5 @@ The card of an accepted order by ship SHALL say to plan a route under "Ships & i
 - **THEN** the card reads "Your route brings food to Tidemoor."
 
 #### Scenario: Accepting moves no card
-- **WHEN** the player accepts the first of two offers by ship at the largest text size
+- **WHEN** the player accepts the first of two offers by ship at the largest text size, on any screen but a phone in landscape
 - **THEN** the second card keeps its place
