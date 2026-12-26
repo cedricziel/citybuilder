@@ -1,11 +1,16 @@
 Each section is one PR. "D" numbers point to `design.md`. Build this change last, after `offer-the-road-while-building` and `explain-winter-and-ship-orders`: a player who loses half the town every winter can't reach this goal.
 
-## 1. M1 — The goal and its ticks (about 180 lines)
+## 1. M1a — The goal and its ticks in CityCore (about 120 lines)
 
-- [ ] 1.1 Look at the canvas for comments of the owner. A comment overrides the approval.
-- [ ] 1.2 Tests-first: turn the scenarios on goals, ticks and old saves into failing tests of a model without a view. Use a saved town from before this change, one from before statistics, and one in the last age.
-- [ ] 1.3 Implement to green: which goal (D2), its rows from the house's own list (D3), and the ticks (D4, D5).
-- [ ] 1.4 Verify that a save written after this change is the same as before it, and that the determinism gate is unchanged. No balance checks: nothing in the simulation changes.
+- [x] 1.1 Look at the canvas for comments of the owner. A comment overrides the approval.
+- [x] 1.2 Tests-first: turn the scenarios on which goal, its rows, ticks and old saves into failing tests of the query, with a save from before statistics and one in the last age.
+- [x] 1.3 Implement to green: which goal (D2), its rows from the house's own list (D3), and the ticks (D4, D5).
+- [x] 1.4 Verify that the query changes nothing, that a save is written as before, and that the determinism gate is unchanged. No balance checks: nothing in the simulation changes.
+
+## 1b. M1b — The model in CityUI
+
+- [ ] 1b.1 Tests-first: turn the scenarios on a tick that stays for the session, on First steps before the goal and on the goal's count into failing tests of a model without a view.
+- [ ] 1b.2 Implement to green: the model over `World.nextGoal()`, ticks held for the session (D4), and no card in chapters or scenarios with goals of their own (D1).
 
 ## 2. M2 — The card (about 200 lines)
 

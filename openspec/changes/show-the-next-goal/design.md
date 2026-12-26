@@ -30,6 +30,10 @@ It does not show in chapters, or in scenarios with goals of their own.
 
 So a start in antiquity shows the next age first when a good is still out of reach.
 
+A good is within reach when its chain needs only research of the current age or an earlier one, however many steps, and none that opens an age. So a medieval town without Mining sees the merchants, with both researches in the tools row (D7).
+
+CityCore answers D2 to D5 from the world in one read-only query, `World.nextGoal()`; CityUI holds the ticks for the session and decides where the card shows (D1).
+
 ### D3: The rows of "Merchants"
 
 The rows come from the same list as the house's "Next" line, plus food, which merchants need as citizens do. A good the town already has is ticked. Goods the culture replaces follow the culture. Rows keep the order of the table below, and planks and other goods citizens already need stay out.
