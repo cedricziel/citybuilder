@@ -26,7 +26,7 @@ Each section is one PR. "D" numbers point to `design.md`. Build this change firs
 - [x] 2.9 `design/web`: `PlacementBar` gets the road line and the line "Next: its road", `ToolStrip` the road hint, `SailingNote` the idle building, each with a preview in English and German. Verify: `npm run typecheck` and `npm run build` pass. Name them in the PR's `## Design system`.
 - [x] 2.10 Refactor under a green bar, and verify `make test-scenarios` is clean for this change.
 
-**Acceptance, in the simulator:** on a 375-point iPhone in a new game, place a farm away from the road, read the line, build, and lay the offered road. Then place 3 houses, refuse the first road, and wait a season. In English and German, with before and after shots.
+- [x] **Acceptance, in the simulator:** on a 375-point iPhone in a new game, place a farm away from the road, read the line, build, and lay the offered road. Then place 3 houses, refuse the first road, and wait a season. In English and German, with before and after shots.
 
 ## 3. What a playtest must confirm
 
