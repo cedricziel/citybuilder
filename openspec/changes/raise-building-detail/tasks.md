@@ -14,15 +14,15 @@ One PR per family: render it with `--look rich`, check it on game ground, fix it
 - [x] 2.1 Library and its variants: windows are flat black slabs, arched openings flat and dark
 - [x] 2.2 Caravanserai, gallery and the Renaissance and Mediterranean house: flat dark arches; the gallery's sign is a blank white panel
 - [x] 2.3 Modern houses and power plant: flat glass bands
-- [ ] 2.4 Domes (caravanserai, roastery, Middle Eastern house, library, town center, marketplace): smooth single colour
-- [ ] 2.5 Heaps (mine, smelter, steam engine) and the charcoal burner's turf mound: smooth
+- [x] 2.4 Domes (caravanserai, roastery, Middle Eastern house, library, town center, marketplace): smooth single colour
+- [x] 2.5 Heaps (mine, smelter, steam engine) and the charcoal burner's turf mound: smooth
 - [ ] 2.6 Awnings and porch slabs of antiquity looks: flat orange; the weaver's cloths are flat rectangles, and its wheel frame draws over the cloth line in some renders (also today)
 - [ ] 2.7 Sacks (bakery, quern, windmill, toolsmith): plain white cylinders
-- [ ] 2.8 Ruins: posts near black, rubble as flat discs
-- [ ] 2.9 Windmill: smooth tower and cone roof
+- [x] 2.8 Ruins: posts near black, rubble as flat discs
+- [x] 2.9 Windmill: smooth tower and cone roof
 - [ ] 2.10 Ships: blocky hulls
-- [ ] 2.11 Monument: plain white steps
-- [ ] 2.12 Temple garden: pond is a flat disc
+- [x] 2.11 Monument: plain white steps
+- [x] 2.12 Temple garden: pond is a flat disc
 - [ ] 2.13 Walkers, carriers and animals: still blocky or smooth ovals; check walk cycles for crawling noise (design, Risks)
 - [ ] 2.14 Herb garden: flowers are smooth purple ovals
 
