@@ -22,7 +22,7 @@ A game with an active calendar SHALL offer an order board from the HUD, on iPhon
 #### Scenario: A neighbour's offer says that it goes by ship
 
 - **WHEN** Mosshold offers an order that ends with summer
-- **THEN** its card reads "By ship to Mosshold. Offer ends with summer" before the player accepts it, and so does the banner that announces it: "By ship."
+- **THEN** its card reads "By ship to Mosshold. Offer ends with summer" before the player accepts it, and the banner that announces it says "Your own ship has to bring it."
 
 #### Scenario: Accept and decline enqueue commands
 
@@ -98,12 +98,17 @@ While any sheet covers the game, a banner SHALL wait and show after it closes, u
 
 ### Requirement: Order notifications
 
-The game screen SHALL raise a banner when an order is offered, fulfilled or missed, and a lighter notice when one lapses. The banner for an offer SHALL name the issuer and the good and SHALL open the board. The banner for a fulfilled order SHALL name the reward. The banner for a missed order SHALL name the favour lost. Order banners SHALL queue behind the game-over and deficit banners.
+The game screen SHALL raise a banner when an order is offered, fulfilled or missed, and a lighter notice when one lapses. The banner for an offer SHALL name the issuer and the good, and SHALL say to accept it under "Orders" before the season at whose start it lapses, "in the menu" where Orders is a line in More. The banner for a fulfilled order SHALL name the reward. The banner for a missed order SHALL name the favour lost. Order banners SHALL queue behind the game-over and deficit banners.
 
 #### Scenario: An offer raises a banner
 
 - **WHEN** a tick emits `orderOffered`
 - **THEN** the session shows a banner naming the issuer and the good
+
+#### Scenario: The banner says when the offer ends
+
+- **WHEN** an offer that lapses when spring begins is made to a player on an upright phone
+- **THEN** its banner ends with "Accept it under "Orders" in the menu before spring.", and on a screen with an Orders button with "Accept it under "Orders" before spring."
 
 #### Scenario: A fulfilled order raises a banner
 

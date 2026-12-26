@@ -17,7 +17,7 @@
 - `farms`: the player's operational farms on the island whose road reaches a store. An idle farm feeds nobody.
 - `feeds`: the people they feed in winter, rounded down: 2 people for each food made in 100 ticks. One farm feeds 2.5 people, 3 farms feed 7.
 - `residents`: the people living there.
-- `lasts`: whether the food in the island's stores plus what the farms make in 600 winter ticks covers 6 meals of every house.
+- `lasts`: whether the food in the island's stores plus what the farms make in 600 winter ticks covers 6 meals of every house. A farm delivers whole units, so each farm counts 7 for a winter, not 7.5.
 - `isWinterTheMainCause`: whether winter costs the houses more food than was already missing in summer. With M for the houses' meals and S for the farms' summer output, both as whole units over one season, it is `2 × M ≤ 3 × S`. An exact match counts as true. 3 farms and three houses of 6 give M = 54 and S = 45, so it is true: 108 ≤ 135.
 
 The numbers come from the game data and the constants for season and meal, not from copies. Speed-ups, blight and travel are left out, so the text says "about".

@@ -122,7 +122,7 @@ func scenarioANeighboursOfferSaysThatItGoesByShip() throws {
     session.noteBannerEvents(in: [.orderOffered(order: 1, issuer: .rival(1))])
     let banner = try #require(session.banner)
     #expect(banner.title.hasPrefix("Mosshold wants 24 "))
-    #expect(banner.description.contains(", by Spring 1203. By ship. Pays $540"))
+    #expect(banner.description.contains(", by Spring 1203. Your own ship has to bring it. Pays $540"))
 }
 
 @MainActor
@@ -294,7 +294,7 @@ func scenarioAnOfferRaisesABanner() throws {
     session.noteBannerEvents(in: [.orderOffered(order: 1, issuer: .crown)])
     let banner = try #require(session.banner)
     #expect(banner.title == "The Crown orders 54 planks")
-    #expect(banner.description == "Timber for the fleet, by Spring 1203. Pays $540 and 2 favour. Open the board to accept.")
+    #expect(banner.description == "Timber for the fleet, by Spring 1203. Pays $540 and 2 favour. Accept it under \"Orders\" before autumn.")
 }
 
 @MainActor

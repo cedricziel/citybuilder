@@ -27,9 +27,9 @@ The fix ships in 0.3: the free tiles beside a finished port of the player's with
 `World.roadAccess(for: BuildingKind, at: TileCoordinate) -> RoadAccess?` answers `.none`, `.cutOff` or `.joined`, and nil for a kind that needs no road.
 
 1. **Is a road beside the footprint?** It looks at the tiles around the footprint, about 8 to 14 of them.
-2. **Which network is it?** It reads the label of that road tile and looks it up in the set of networks beside the stores the kind needs: market hubs for a house, any store for the rest, and for a port the kinds it must reach.
+2. **Which network is it?** It reads the label of that road tile and looks it up in the set of networks beside the stores the kind needs: market hubs for a house, any store for a producer, and for a port the kinds it must reach. Any other kind, such as a fire watch or a warehouse, is `.joined` beside any road, because its card reports no missing route and the line must never claim what the card doesn't.
 
-`RoadGraph.componentLabels()` is already kept until the roads change. The session keeps the set of wanted networks under the key `RoadGapCache` uses: the road generation and the player's buildings. So a move of the pending building costs one walk around its footprint and a few lookups. It never runs `RoadGapSearch`, and it runs only when kind, anchor, roads or buildings change, not per frame.
+`RoadGraph.componentLabels()` is already kept until the roads change, and so are the roads beside each store. So a call costs one walk around the footprint, one pass over the buildings for the stores, and a few lookups. It never runs `RoadGapSearch`, and the session asks only when kind, anchor, roads or buildings change, not per frame.
 
 `accessRoads(anchor:footprint:)` keeps an entry for every anchor it is asked about. A drag would fill that store with places nobody builds on, so the query walks the tiles without it.
 
