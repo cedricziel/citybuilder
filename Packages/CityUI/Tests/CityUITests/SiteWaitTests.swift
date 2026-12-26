@@ -11,7 +11,7 @@ import Testing
 
 /// A building that waits for its materials, having `delivered` of them.
 @discardableResult
-private func waitingSite(
+func waitingSite(
     _ kind: BuildingKind, at anchor: TileCoordinate, delivered: [Good: Int] = [:], in world: inout World
 ) -> EntityID {
     let id = placeOperational(kind, at: anchor, in: &world)

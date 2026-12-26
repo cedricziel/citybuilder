@@ -281,7 +281,8 @@ public extension Building {
 }
 
 public extension Building {
-    /// The materials this building's site needs in all.
+    /// What a waiting site of this building needs in all. A rival's free
+    /// buildings never wait.
     var materialCost: [Good: Int] {
         BuildingCatalog.spec(for: kind).materialCost.less(waivedMaterials)
     }

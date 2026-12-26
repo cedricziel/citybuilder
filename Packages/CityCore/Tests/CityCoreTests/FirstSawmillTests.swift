@@ -53,9 +53,7 @@ private struct Town {
     }
 
     mutating func run(_ ticks: Int) {
-        for _ in 0 ..< ticks {
-            world.tick()
-        }
+        SignatureFixture.run(&world, ticks: ticks)
     }
 }
 
@@ -118,11 +116,7 @@ func scenarioASecondSawmillDoesNotChangeTheFirst() {
     // A working sawmill with planks to give, joined to the waiting one by road.
     let worker = SignatureFixture.inject(.sawmill, at: second, in: &town.world)
     town.world.stockpiles[worker]?.deposit(.planks, amount: 4)
-    for x in first.x ... second.x {
-        let tile = TileCoordinate(x: x, y: first.y + 2)
-        SignatureFixture.inject(.road, at: tile, in: &town.world)
-        town.world.roadGraph.addRoad(at: tile)
-    }
+    layRoads(row(first.y + 2, first.x ... second.x), in: &town.world)
     town.stock(planks: 2)
     town.run(20)
     #expect(town.sawmill(at: first)?.materialsDelivered[.planks] == nil)

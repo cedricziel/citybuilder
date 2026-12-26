@@ -50,9 +50,7 @@ struct FirstSawmillCostTests {
     @Test("scenario: A waiting first sawmill's card")
     func waitingCard() {
         var world = town()
-        let site = placeOperational(.sawmill, at: spot, in: &world)
-        world.buildings[site]?.state = .constructing
-        world.buildings[site]?.constructionState = .waitingForMaterials
+        let site = waitingSite(.sawmill, at: spot, in: &world)
         world.buildings[site]?.waivedMaterials = [.planks: 1]
 
         let session = GameSession(world: world)

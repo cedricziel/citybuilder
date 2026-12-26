@@ -109,12 +109,12 @@ extension World {
             seaFace = []
             shipAnchor = nil
         }
-        let building = Building(
+        var building = Building(
             id: id, kind: kind, anchor: anchor, state: initialState,
             landFaceTiles: landFace, seaFaceTiles: seaFace, shipAnchor: shipAnchor, owner: owner
         )
+        building.waivedMaterials = waived
         buildings[id] = building
-        buildings[id]?.waivedMaterials = waived
         for tile in spec.footprint.tiles(anchor: anchor) {
             occupiedTiles[tile] = id
         }
