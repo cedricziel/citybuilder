@@ -7,8 +7,6 @@ That change stays in force. This one keeps its camera, anchors, atlas names, 256
 - its light rig (D3): many shadowed passes instead of one sun, one fill and screen-space occlusion
 - its plot slab: a soft edge instead of a 12 cm overhang
 
-It also reopens D7 for step 5. D7 rejected `@3x` because it would triple texture memory for a difference seen only at maximum zoom. The close-up set does not replace the `@2x` atlas: it loads only while the player is zoomed in, and ships only if the measurements allow it.
-
 ## Goals / Non-Goals
 
 **Goals:** buildings that hold up at zoom 2; one set of recipes for both looks; a released game that shows one look.
@@ -78,11 +76,11 @@ A house look is one more sprite per house, so three looks multiply the atlas.
 | B. Base age only: 4 cultures × 3 tiers | 24 | 48 | +1.1 MB | +8 MB |
 | C. Prop overlays per tier, drawn as a child sprite (estimate) | 0 | about 18 | under 0.5 MB | about 1 MB |
 
-The atlas holds about 150 MB at `@2x` today (see the proposal). Frame rate and memory on a small iPhone are not measured.
+The atlas held about 150 MB at `@2x` before the switch (D6). Frame rate and memory on a small iPhone are not measured.
 
 C is the cheapest, but overlays must fit a strip free of every house's walls, so they cannot climb a wall or change shutters, and they need a second sprite per house in `CityRender2D`. Tinting the whole sprite was rejected: it recolours walls and roof alike.
 
-**Decided: B.** Look 1 of each house carries dressing in all five ages at no extra cost; the other two looks, `<name>-v1` and `-v2`, exist for the base age. Later ages can follow one by one after step 5 measures memory, with no code change, because a missing variant falls back. `IsoWorldScene.shippedHouseLooks` stays 1 until the switch, so the classic set ships and asks for no variant.
+**Decided: B.** Look 1 of each house carries dressing in all five ages at no extra cost; the other two looks, `<name>-v1` and `-v2`, exist for the base age. Later ages can follow one by one after memory on a small iPhone is measured, with no code change, because a missing variant falls back. `IsoWorldScene.shippedHouseLooks` stays 1 until the switch, so the classic set ships and asks for no variant.
 
 ### D8. Renders are slimmed in the atlas
 
@@ -97,4 +95,3 @@ Rejected: 4096 px pages (10 MB less memory, 1 MB more app, coarser loading), RGB
 - **[Judged off the ground]** The sheets use flat green. Step 4 judges the set on all four season grounds in the game.
 - **[Walking figures shimmer]** Surface noise is fixed in the world, so it can crawl across a moving figure's frames. Not yet checked; step 2 looks at walk cycles.
 - **[Repository size]** Re-rendering 2,800 atlas files in one PR adds tens of megabytes to history (estimate).
-- **[4x memory]** See the proposal. Step 5 measures before it ships anything.

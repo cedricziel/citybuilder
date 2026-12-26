@@ -38,10 +38,4 @@ One PR per family: render it with `--look rich`, check it on game ground, fix it
 - [x] 4.3 Keep IsoKit tests fast: `IsoKitCore` compiles optimised in debug builds; with `.rich` as the default the tests take about 40 s instead of 225 s, and about 3 s instead of 32 s today
 - [x] 4.4 Check construction stages, moving parts and night lights in the game (construction and night lights passed in the running game, #862; moving parts checked on the rendered sprites only)
 - [x] 4.5 Judge a town on spring, summer, autumn and winter ground, by day and night (spring, winter and night passed in the running game, #862; summer and autumn judged on composed towns only)
-- [ ] 4.6 Update `design/web` sprites (`gen-sprites.mjs` takes `@2x`) and republish the design system
-
-## 5. Close-up set
-
-- [ ] 5.1 Render 4x idle art; choose a format (ASTC or PNG)
-- [ ] 5.2 Load by zoom, off the main thread
-- [ ] 5.3 Measure frame time and memory on a small iPhone; decide whether it ships
+- [x] 4.6 Update `design/web` sprites (`gen-sprites.mjs` takes `@2x`) and republish the design system (from `main` at 06858278)
