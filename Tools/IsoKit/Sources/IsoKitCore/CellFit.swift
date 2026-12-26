@@ -23,11 +23,16 @@ public enum CellFit {
     }
 
     /// World-space corners of every geometry under `root`, or with `castersOnly` of those that cast a
-    /// shadow (a self-lit flame casts none).
-    static func corners(of root: SCNNode, castersOnly: Bool = false) -> [SCNVector3] {
+    /// shadow (a self-lit flame casts none). With `exact`, a built mesh gives its own vertices: a unit
+    /// has no margin for the empty corners of a box round a stay or a curved hull.
+    static func corners(of root: SCNNode, castersOnly: Bool = false, exact: Bool = false) -> [SCNVector3] {
         var points: [SCNVector3] = []
         root.enumerateHierarchy { node, _ in
             guard let geometry = node.geometry, !castersOnly || node.castsShadow else { return }
+            if exact, type(of: geometry) == SCNGeometry.self {
+                points += vertices(of: geometry).map { node.convertPosition($0, to: nil) }
+                return
+            }
             let (lo, hi) = geometry.boundingBox
             for x in [lo.x, hi.x] {
                 for y in [lo.y, hi.y] {
@@ -38,6 +43,17 @@ public enum CellFit {
             }
         }
         return points
+    }
+
+    private static func vertices(of geometry: SCNGeometry) -> [SCNVector3] {
+        guard let source = geometry.sources(for: .vertex).first else { return [] }
+        return source.data.withUnsafeBytes { bytes in
+            (0 ..< source.vectorCount).map { index in
+                let at = source.dataOffset + index * source.dataStride
+                let value = { (part: Int) in CGFloat(bytes.loadUnaligned(fromByteOffset: at + part * 4, as: Float.self)) }
+                return SCNVector3(value(0), value(1), value(2))
+            }
+        }
     }
 
     static func worldBounds(of root: SCNNode) -> Bounds {
@@ -133,7 +149,8 @@ public enum CellFit {
         var problems: [String] = []
         let edgeTolerance = edgeTolerance(for: recipe)
         for (stage, root) in fitBuilds(of: recipe, look: look) {
-            let world = corners(of: root), casters = corners(of: root, castersOnly: true)
+            let world = corners(of: root, exact: recipe.unit)
+            let casters = corners(of: root, castersOnly: true, exact: recipe.unit)
             if recipe.unit {
                 problems += unitProblems(recipe, stage, world, casters: casters)
             } else {
