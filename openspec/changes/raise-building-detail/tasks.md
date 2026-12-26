@@ -23,7 +23,7 @@ One PR per family: render it with `--look rich`, check it on game ground, fix it
 - [x] 2.10 Ships: blocky hulls
 - [x] 2.11 Monument: plain white steps
 - [x] 2.12 Temple garden: pond is a flat disc
-- [ ] 2.13 Walkers, carriers and animals: still blocky or smooth ovals; check walk cycles for crawling noise (design, Risks)
+- [x] 2.13 Walkers, carriers and animals: still blocky or smooth ovals; check walk cycles for crawling noise (design, Risks)
 - [x] 2.14 Herb garden: flowers are smooth purple ovals
 
 ## 3. Dressing and variants

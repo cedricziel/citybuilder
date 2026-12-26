@@ -158,4 +158,16 @@ struct RichLookTests {
             #expect(CellFit.problems(in: recipe, look: .rich) == [])
         }
     }
+
+    @Test("people and animals are rounded and take no world grain, which would crawl as they walk")
+    func figuresDoNotCrawl() {
+        let kit = Builder(look: .rich)
+        kit.figure(Recipes.storybook, phase: 0.25)
+        kit.beast(.cow, .walk(0.25))
+        var skins: Set<String> = []
+        kit.root.enumerateHierarchy { node, _ in
+            if let name = node.geometry?.firstMaterial?.name { skins.insert(name) }
+        }
+        #expect(skins == [Finish.namePrefix + Skin.namePrefix + Skin.figure.rawValue])
+    }
 }

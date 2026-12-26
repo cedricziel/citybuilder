@@ -51,6 +51,8 @@ extension SCNGeometry {
 public final class Builder {
     let root = SCNNode()
     let look: Look
+    /// Set for people and animals: their parts take the grainless skin.
+    var walks = false
     /// The top centres of the chimneys built.
     var chimneyTops: [SCNVector3] = []
 

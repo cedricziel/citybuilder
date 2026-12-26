@@ -78,6 +78,7 @@ enum WalkerFacing: String, CaseIterable {
 extension Builder {
     /// A cylinder between two points.
     func limb(_ from: SCNVector3, _ to: SCNVector3, radius: CGFloat, _ colour: NSColor) {
+        if walks { return richLimb(from, to, radius: radius, colour) }
         let delta = to - from
         let node = add(SCNCylinder(radius: radius, height: delta.length), Finish.paint(colour).material(), at: from + delta * 0.5)
         let dir = simd_normalize(simd_float3(Float(delta.x), Float(delta.y), Float(delta.z)))
@@ -93,6 +94,7 @@ extension Builder {
 
     /// One walking figure at `phase` (0..<1 through the gait), feet on y = 0 at the origin, facing +x.
     func figure(_ fig: Figure, phase: CGFloat) {
+        walks = look == .rich
         let angle = phase * 2 * .pi
         let bob = 0.025 * cos(2 * angle)
         let hip: CGFloat = 0.86, shoulder: CGFloat = 1.40, limbR = 0.062 * fig.limbs
@@ -110,34 +112,14 @@ extension Builder {
                 limb(hipPoint, kneePoint, radius: limbR * 1.15, fig.hose)
                 limb(kneePoint, ankle, radius: limbR, fig.hose)
             }
-            block(ankle + SCNVector3(-0.06, -0.06, -0.05), ankle + SCNVector3(0.13, 0.04, 0.05), .paint(Cloth.leather))
+            if walks {
+                boot(at: ankle)
+            } else {
+                block(ankle + SCNVector3(-0.06, -0.06, -0.05), ankle + SCNVector3(0.13, 0.04, 0.05), .paint(Cloth.leather))
+            }
         }
         // Body.
-        let torso = add(
-            SCNCone(topRadius: 0.17 * fig.limbs, bottomRadius: 0.21 * fig.limbs, height: 0.66),
-            Finish.paint(fig.tunic).material(),
-            at: SCNVector3(0, 1.10 + bob, 0)
-        )
-        torso.scale = SCNVector3(0.72, 1, 1)
-        if let skirt = fig.skirt {
-            let sway = 0.04 * sin(angle)
-            let hem = add(
-                SCNCone(topRadius: 0.17, bottomRadius: 0.30, height: 0.86),
-                Finish.paint(skirt).material(),
-                at: SCNVector3(sway, 0.50, 0)
-            )
-            hem.scale = SCNVector3(0.85, 1, 1)
-            if let apron = fig.apron {
-                add(
-                    SCNBox(width: 0.03, height: 0.66, length: 0.26, chamferRadius: 0),
-                    Finish.paint(apron).material(),
-                    at: SCNVector3(0.21 + sway, 0.6, 0),
-                    euler: SCNVector3(0, 0, 0.15)
-                )
-            }
-        } else {
-            limb(SCNVector3(0, hip + 0.02 + bob, 0), SCNVector3(0, hip + 0.06 + bob, 0), radius: 0.17 * fig.limbs, Cloth.leather)
-        }
+        body(fig, bob: bob, sway: 0.04 * sin(angle))
         // Arms swing against the legs, forearms carried a little forward, unless the load needs them.
         let swing = -0.38 * sin(angle)
         for side in [CGFloat(1), -1] {
@@ -155,6 +137,45 @@ extension Builder {
         ball(headCentre + SCNVector3(-0.035, 0.01, 0), radius: headRadius * 0.97, Cloth.hair)
         headwear(fig.headwear, on: headCentre, radius: headRadius)
         carry(fig, shoulder: SCNVector3(0, shoulder + bob, 0), headTop: headCentre.y + headRadius)
+    }
+
+    /// Torso, and either a skirt with its apron or a belt over the hose.
+    private func body(_ fig: Figure, bob: CGFloat, sway: CGFloat) {
+        let hip: CGFloat = 0.86
+        if walks {
+            tunic(fig.limbs, at: SCNVector3(0, 1.10 + bob, 0), fig.tunic)
+        } else {
+            let torso = add(
+                SCNCone(topRadius: 0.17 * fig.limbs, bottomRadius: 0.21 * fig.limbs, height: 0.66),
+                Finish.paint(fig.tunic).material(),
+                at: SCNVector3(0, 1.10 + bob, 0)
+            )
+            torso.scale = SCNVector3(0.72, 1, 1)
+        }
+        guard let skirt = fig.skirt else {
+            if !walks {
+                limb(SCNVector3(0, hip + 0.02 + bob, 0), SCNVector3(0, hip + 0.06 + bob, 0), radius: 0.17 * fig.limbs, Cloth.leather)
+            }
+            return
+        }
+        if walks {
+            pleatedSkirt(at: SCNVector3(sway, 0.50, 0), skirt)
+        } else {
+            let hem = add(
+                SCNCone(topRadius: 0.17, bottomRadius: 0.30, height: 0.86),
+                Finish.paint(skirt).material(),
+                at: SCNVector3(sway, 0.50, 0)
+            )
+            hem.scale = SCNVector3(0.85, 1, 1)
+        }
+        if let apron = fig.apron {
+            add(
+                SCNBox(width: 0.03, height: 0.66, length: 0.26, chamferRadius: 0),
+                Finish.paint(apron).material(),
+                at: SCNVector3((walks ? 0.25 : 0.21) + sway, 0.6, 0),
+                euler: SCNVector3(0, 0, 0.15)
+            )
+        }
     }
 
     /// Elbow and hand of one arm hanging from the shoulder at `top`.
@@ -229,7 +250,12 @@ extension Builder {
             let sack = ball(right + SCNVector3(-0.10, 0.02, 0.04), radius: 0.2, Cloth.burlap, scale: SCNVector3(1.5, 0.8, 0.85))
             sack.eulerAngles = SCNVector3(0, 0, -0.35)
         case .crate:
-            block(right + SCNVector3(-0.24, -0.02, -0.08), right + SCNVector3(0.14, 0.3, 0.26), .paint(Cloth.deal))
+            let lo = right + SCNVector3(-0.24, -0.02, -0.08), hi = right + SCNVector3(0.14, 0.3, 0.26)
+            if walks {
+                crateLoad(lo, hi)
+            } else {
+                block(lo, hi, .paint(Cloth.deal))
+            }
         case .barrel:
             add(
                 SCNCylinder(radius: 0.2, height: 0.52),
