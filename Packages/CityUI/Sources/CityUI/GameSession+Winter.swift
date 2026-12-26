@@ -4,10 +4,10 @@ import CityCore
 
 extension GameSession {
     /// Nil unless autumn has just the town to warn: its most peopled island's food won't last
-    /// the winter, and it hasn't yet shown that it gets through one.
+    /// the winter, and it hasn't yet shown that it gets through one at its size.
     func winterNote() -> SailingNote? {
         guard world.calendar.isActive, world.date.season == .autumn,
-              Self.isWinterNews(after: world.statistics.seasons),
+              Self.isWinterNews(after: world.statistics.seasons, residents: world.residents(atLeast: .peasants)),
               let town = world.islandPlaces.filter({ $0.owner == .player }).max(by: { $0.residents < $1.residents }),
               town.residents > 0
         else { return nil }
@@ -21,8 +21,9 @@ extension GameSession {
         return SailingNote(kind: .winter, title: GameText.string("note.winter.title"), text: text)
     }
 
-    /// True before the town's first winter, and after one that people left in.
-    static func isWinterNews(after seasons: [SeasonStatistics]) -> Bool {
+    /// True before the town's first winter, after one that people left in, and once more people
+    /// live there than at the end of the last winter.
+    static func isWinterNews(after seasons: [SeasonStatistics], residents now: Int) -> Bool {
         let residents = { (season: Int) in
             seasons.first { $0.season == season }?.residents.values.reduce(0, +) ?? 0
         }
@@ -31,7 +32,7 @@ extension GameSession {
                 && max(residents($0.season), residents($0.season - 1)) > 0
         }
         guard let winter = lived?.season else { return true }
-        return residents(winter) < residents(winter - 1)
+        return residents(winter) < residents(winter - 1) || now > residents(winter)
     }
 }
 
