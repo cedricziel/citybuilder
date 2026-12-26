@@ -348,7 +348,7 @@ public extension World {
     /// The buildings that need a road and have none; a forester needs none.
     private func roadDisconnectedBuildings() -> Set<EntityID> {
         Set(buildings.values.lazy.filter { building in
-            building.kind != .road && building.kind != .ruins && !Self.isPlanter(building.kind)
+            Self.needsRoad(building.kind)
                 && !roadGraph.isAnchorRoadConnected(building.anchor, footprint: building.footprint)
         }.map(\.id))
     }
