@@ -109,4 +109,16 @@ struct RichLookTests {
         #expect(used.filter(Finish.isPane).count == 1)
         #expect(used.contains { $0.name?.hasPrefix(Finish.namePrefix + "rich-") == true })
     }
+
+    @Test("domes and heaps are built of pieces, not one smooth solid")
+    func domesAndHeapsAreBuilt() {
+        let kit = Builder(look: .rich)
+        let dome = kit.add(SCNSphere(radius: 1.3), Finish.plasterPale.material(), at: SCNVector3(2, 2, 2))
+        let heap = kit.add(
+            SCNCone(topRadius: 0.1, bottomRadius: 1, height: 0.8), Finish.rubble.material(), at: SCNVector3(5, 0.4, 2)
+        )
+        let lamp = kit.add(SCNSphere(radius: 0.2), Finish.rubble.material(), at: SCNVector3(1, 1, 1))
+        #expect(!(dome.geometry is SCNSphere) && !(heap.geometry is SCNCone))
+        #expect(lamp.geometry is SCNSphere)
+    }
 }
