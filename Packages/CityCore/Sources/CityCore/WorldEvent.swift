@@ -164,6 +164,8 @@ public enum WorldEvent: Sendable {
     case shipThankedForLuxury(house: EntityID, from: IslandID)
     /// Three years have passed and no route has ever existed.
     case shipStillIdle(ship: EntityID)
+    /// The first family to fall back because the luxury ran out, once per game; `World.luxurySupply` says why there is none.
+    case familyLostLuxury(house: EntityID)
 }
 
 /// Why a demolition was refused.
@@ -263,7 +265,8 @@ extension WorldEvent: Equatable {
              let (.ruinsCleared(lBuilding), .ruinsCleared(rBuilding)):
             return lBuilding == rBuilding
         case let (.residentLeftWithFever(lHouse), .residentLeftWithFever(rHouse)),
-             let (.houseAskedForLuxury(lHouse), .houseAskedForLuxury(rHouse)):
+             let (.houseAskedForLuxury(lHouse), .houseAskedForLuxury(rHouse)),
+             let (.familyLostLuxury(lHouse), .familyLostLuxury(rHouse)):
             return lHouse == rHouse
         case let (.shipThankedForLuxury(lHouse, lIsland), .shipThankedForLuxury(rHouse, rIsland)):
             return lHouse == rHouse && lIsland == rIsland
@@ -313,7 +316,8 @@ public extension WorldEvent {
              let .residentLeftWithFever(building),
              let .houseAskedForLuxury(building),
              let .shipThankedForLuxury(building, _),
-             let .shipStillIdle(building):
+             let .shipStillIdle(building),
+             let .familyLostLuxury(building):
             return building
         case .forestHarvested,
              .placementRejected,
@@ -398,7 +402,8 @@ public extension WorldEvent {
              .residentLeftWithFever,
              .houseAskedForLuxury,
              .shipThankedForLuxury,
-             .shipStillIdle:
+             .shipStillIdle,
+             .familyLostLuxury:
             return nil
         }
     }
@@ -458,6 +463,7 @@ public extension WorldEvent {
         case .houseAskedForLuxury: return 46
         case .shipThankedForLuxury: return 47
         case .shipStillIdle: return 48
+        case .familyLostLuxury: return 49
         }
     }
 }

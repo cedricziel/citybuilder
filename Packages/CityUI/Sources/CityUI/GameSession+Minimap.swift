@@ -57,6 +57,16 @@ public extension GameSession {
         beginCameraGlide(toX: x, y: y, zoom: zoom, now: CACurrentMediaTime(), over: length)
     }
 
+    /// Centers the camera on the middle of `building`'s footprint.
+    internal func centerCamera(on building: Building, animated: Bool) {
+        let footprint = building.footprint
+        centerCamera(
+            onX: Double(building.anchor.x) + Double(footprint.width - 1) / 2,
+            y: Double(building.anchor.y) + Double(footprint.height - 1) / 2,
+            animated: animated
+        )
+    }
+
     /// Starts a glide from the current camera center; `stepCameraGlide`
     /// moves the camera.
     internal func beginCameraGlide(

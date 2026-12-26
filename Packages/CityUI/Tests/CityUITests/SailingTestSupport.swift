@@ -47,15 +47,16 @@ extension PortTown {
         }
     }
 
-    /// A full citizen house with a stocked larder.
+    /// A full citizen house with a stocked larder. Fed at its last meal, only the next tier's needs are open.
     @discardableResult
-    func addCitizens(at anchor: TileCoordinate = TileCoordinate(x: 17, y: 5)) -> EntityID {
+    func addCitizens(at anchor: TileCoordinate = TileCoordinate(x: 17, y: 5), isFed: Bool = false) -> EntityID {
         let house = inject(.house, at: anchor)
         var population = HousePopulation()
         population.tier = .citizens
         population.population = population.capacity
         for good in HouseTier.citizens.needs(in: session.world.culture) {
             population.addStock(good, amount: 60)
+            if isFed { population.setSatisfied(good, true) }
         }
         session.world.populations[house] = population
         return house

@@ -38,3 +38,14 @@ export const StillAtAnchor = () => (
     />
   </OnMap>
 );
+
+export const AFamilyMovedBackDown = () => (
+  <OnMap>
+    <SailingNote
+      kind="lostLuxury"
+      title="A family moved back down"
+      text="There is no beer left. A ship can bring hops from Kelpwall."
+      action="Show me Kelpwall"
+    />
+  </OnMap>
+);

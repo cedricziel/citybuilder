@@ -3,3 +3,28 @@
   align-items: center;
   gap: 8px;
 }
+
+.cb-sailing-note--closable {
+  position: relative;
+}
+
+/* Only the title makes room for the cross; the text below runs the full width. */
+.cb-sailing-note--closable .cb-sailing-note__head {
+  padding-right: 36px;
+}
+
+.cb-sailing-note__close {
+  position: absolute;
+  top: -12px;
+  right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}

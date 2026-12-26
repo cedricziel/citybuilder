@@ -139,6 +139,25 @@ struct RecipeRow: View {
     }
 }
 
+/// Why the house has no luxury: for citizens that only this is missing, in bold, then the reason.
+struct ShortageText: View {
+    let note: ShortageNote
+
+    var body: some View {
+        text
+            .font(.footnote)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var text: Text {
+        guard let lead = note.lead else { return Text(verbatim: note.reason) }
+        var paragraph = AttributedString(lead)
+        paragraph.inlinePresentationIntent = .stronglyEmphasized
+        paragraph += AttributedString(" " + note.reason)
+        return Text(paragraph)
+    }
+}
+
 /// Opens the road gap view from under a road notice.
 struct RoadGapButton: View {
     let action: () -> Void
@@ -253,7 +272,8 @@ public extension GameSession {
         guard let selectedTile else { return InspectorViewModel() }
         var model = InspectorViewModel.make(
             from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:),
-            shipyard: { ShipyardCard(for: $0, in: world) }
+            shipyard: { ShipyardCard(for: $0, in: world) },
+            shortage: { ShortageNote(for: $0, servedBy: snapshot.marketServing[$0.id]?.hub, in: world) }
         )
         if let id = world.occupiedTiles[selectedTile], let building = world.buildings[id] {
             model.siteWait = SiteWait(
@@ -271,5 +291,47 @@ public extension GameSession {
         if demolishRequest == nil {
             selectedTile = nil
         }
+    }
+}
+
+/// The way out of a shortage, below what scrolls so that it is there on a short screen too.
+struct ShortageButton: View {
+    let session: GameSession
+    let action: ShortageNote.Action
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button {
+            session.follow(action, animated: !reduceMotion)
+        } label: {
+            Text(action.title).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(PortButtonStyle(isPrimary: true))
+        .disabled(session.isGameOver)
+    }
+}
+
+/// A diamond on the edge of the card facing the building.
+struct CalloutPointer: View {
+    let placed: (origin: CGPoint, side: InspectorCalloutLayout.Side)
+    let anchor: CGPoint
+    let card: CGSize
+
+    var body: some View {
+        let (origin, side) = placed
+        let alongY = min(max(anchor.y - origin.y - 6, 10), card.height - 22)
+        let alongX = min(max(anchor.x - origin.x - 6, 10), card.width - 22)
+        let offset = switch side {
+        case .trailing: CGSize(width: -6, height: alongY)
+        case .leading: CGSize(width: card.width - 6, height: alongY)
+        case .below: CGSize(width: alongX, height: -6)
+        case .above: CGSize(width: alongX, height: card.height - 6)
+        }
+        return Rectangle()
+            .fill(Parchment.paper)
+            .overlay(Rectangle().strokeBorder(Parchment.edge, lineWidth: Parchment.edgeWidth))
+            .frame(width: 12, height: 12)
+            .rotationEffect(.degrees(45))
+            .offset(offset)
     }
 }

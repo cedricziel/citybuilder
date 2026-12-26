@@ -31,6 +31,8 @@ export interface MarketSheetRow {
     amount: MarketAmount;
     buy: MarketTrade;
     sell: MarketTrade;
+    /** Under the luxury, once there are merchants: "3 each season. Your merchants drink up to 8." */
+    thirst?: string;
     /** "This season: 3 left to buy, 20 to sell". */
     left: string;
     /** The home town center's regular delivery, under the luxury. */
@@ -276,6 +278,7 @@ function Strip({
         {trade("buy", open.buy)}
         {trade("sell", open.sell)}
       </div>
+      {open.thirst ? <div className="cb-market-sheet__thirst">{open.thirst}</div> : null}
       <div className="cb-market-sheet__left">{open.left}</div>
     </div>
   );

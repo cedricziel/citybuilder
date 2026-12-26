@@ -116,6 +116,7 @@ struct MarketView: View {
         return ForEach(Array(rows.enumerated()), id: \.element.good) { index, row in
             MarketRowView(
                 session: session, row: row, delivery: delivery?.good == row.good ? delivery : nil,
+                thirst: market.thirst?.good == row.good ? market.thirst?.line : nil,
                 isSeparated: followsRows || index > 0, focus: $focus
             )
         }

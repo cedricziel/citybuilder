@@ -119,8 +119,9 @@ extension PortHomeSection {
     }
 
     /// "40 hops", in a sentence.
-    static func amount(_ count: Int, _ good: Good) -> String {
-        "\(GameText.number(count)) \(GameText.inSentence(good.name(counting: count)))"
+    static func amount(_ count: Int, _ good: Good, in language: Language = .current) -> String {
+        let name = GameText.inSentence(good.name(counting: count, in: language), in: language)
+        return "\(GameText.number(count, in: language)) \(name)"
     }
 
     /// "hops", "hops and wood", "hops, wine and wood".

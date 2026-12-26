@@ -228,6 +228,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.cb-market-sheet__thirst {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
 .cb-market-sheet__left {
   color: #5d452a;
   font-size: 13px;
@@ -362,6 +368,7 @@
 }
 
 .cb-market-sheet--tv .cb-market-sheet__row small,
+.cb-market-sheet--tv .cb-market-sheet__thirst,
 .cb-market-sheet--tv .cb-market-sheet__left,
 .cb-market-sheet--tv .cb-market-sheet__trade small {
   font-size: 25px;

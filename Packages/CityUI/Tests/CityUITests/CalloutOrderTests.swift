@@ -88,7 +88,7 @@ private func expectNothingCut(_ record: Record, on phone: CalloutPhone) {
     let screen = CGRect(origin: .zero, size: CGSize(width: phone.size.width, height: phone.size.height - phone.top))
     let isShort = phone.size.width > phone.size.height
     #expect(screen.contains(record.card), "\(record.card)")
-    for (part, frame) in record.parts where !isShort || part == .notice || part == .showMe {
+    for (part, frame) in record.parts where !isShort || part == .notice || part == .showMe || part == .shortageButton {
         #expect(record.card.insetBy(dx: -0.5, dy: -0.5).contains(frame), "\(part) \(frame) in \(record.card)")
     }
 }
@@ -141,6 +141,45 @@ func houseWithBeerWithoutARoad(phone: CalloutPhone) throws {
             #expect(showMe.maxY <= frame.minY, "\(part)")
         }
         #expect(record.parts[.line(beer)] != nil)
+        expectNothingCut(record, on: phone)
+    }
+}
+
+@MainActor
+@Test(
+    "a house without beer: the reason before its needs, its button always in sight",
+    arguments: phones, [HouseTier.citizens, .merchants]
+)
+func houseWithoutBeer(phone: CalloutPhone, tier: HouseTier) throws {
+    try Language.$scoped.withValue(.de) {
+        let town = PortTown.islandGame()
+        town.addHomeStore()
+        let house = town.addCitizens(at: TileCoordinate(x: 17, y: 5), isFed: true)
+        if tier == .merchants {
+            town.session.world.populations[house]?.tier = tier
+            for good in tier.needs(in: town.session.world.culture) where good != .beer {
+                town.session.world.populations[house]?.addStock(good, amount: 60)
+            }
+            town.session.world.populations[house]?.setShort(.beer, true)
+        }
+        // Sold out, the reason is at its longest: until when, and where the hops grow.
+        let left = town.session.world.marketLeft(.beer, .bought)
+        town.session.world.market.record(left, of: .beer, .bought)
+        town.step()
+        town.session.showsPhonePanels = true
+        town.session.selectedTile = TileCoordinate(x: 17, y: 5)
+        let session = town.session
+        let (record, host) = layOut(session, on: phone)
+        keepShot(host, "house-without-beer-\(tier)-\(phone.name)")
+        let reason = try #require(record.parts[.shortage])
+        let button = try #require(record.parts[.shortageButton])
+        let needs = try #require(record.parts[.needs])
+        #expect(reason.maxY <= needs.minY)
+        #expect(button.height >= 44)
+        // On a sideways phone the needs scroll under the button.
+        if phone.size.height > phone.size.width {
+            #expect(needs.maxY <= button.minY)
+        }
         expectNothingCut(record, on: phone)
     }
 }

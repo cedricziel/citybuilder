@@ -24,6 +24,8 @@ struct SailingNote: Equatable {
         case question(IslandID, name: String)
         case thanks(EntityID)
         case idleShip
+        /// A family fell back for want of the luxury.
+        case lostLuxury(ShortageNote.Action)
     }
 
     let kind: Kind
@@ -40,7 +42,18 @@ struct SailingNote: Equatable {
         case let .question(_, name): GameText.string("sailing.question.show", name)
         case .thanks: GameText.string("sailing.thanks.button")
         case .idleShip: GameText.string("sailing.idle.button")
+        case let .lostLuxury(action): action.title
         }
+    }
+
+    /// A cross closes it.
+    var hasCross: Bool {
+        if case .lostLuxury = kind { true } else { false }
+    }
+
+    /// The main button is green where another control dismisses the note.
+    var isActionPrimary: Bool {
+        dismiss != nil || hasCross
     }
 }
 
@@ -49,6 +62,7 @@ enum SailingMoment: Equatable {
     case question
     case thanks(house: EntityID, from: IslandID)
     case idleShip(EntityID)
+    case lostLuxury(house: EntityID)
 }
 
 /// The notes still to be told. View state only: CityCore decides when each
@@ -63,7 +77,8 @@ struct SailingNotes {
 }
 
 /// Spec: `platform-shells` / A house asks for the luxury, The first luxury
-/// after sailing, A ship that waits too long.
+/// after sailing, A ship that waits too long, The game says why a family moved
+/// back down.
 extension GameSession {
     /// The written note, while nothing else has the player's attention.
     var shownNote: SailingNote? {
@@ -85,6 +100,8 @@ extension GameSession {
                 notes.waiting.append(.thanks(house: house, from: from))
             case let .shipStillIdle(ship):
                 notes.waiting.append(.idleShip(ship))
+            case let .familyLostLuxury(house):
+                notes.waiting.append(.lostLuxury(house: house))
             default:
                 continue
             }
@@ -130,7 +147,22 @@ extension GameSession {
                 title: GameText.string("sailing.idle.title"),
                 text: SailingWords.idle(island: islandName(colony), stock: snapshot.islandSummaries[colony]?.stockpile ?? [:])
             )
+        case let .lostLuxury(house):
+            return lostLuxuryNote(house: house)
         }
+    }
+
+    /// Nil once a ship brings the luxury. Its button leads to the crop's island, else to the market.
+    private func lostLuxuryNote(house: EntityID) -> SailingNote? {
+        guard !world.shipsLuxuryHome, let supply = world.luxurySupply,
+              let action = ShortageNote.Action.island(of: supply, in: world)
+              ?? .market(near: world.buildings[house], in: world)
+        else { return nil }
+        return SailingNote(
+            kind: .lostLuxury(action),
+            title: GameText.string("lostLuxury.title"),
+            text: ShortageWords.banner(supply, culture: world.culture, island: islandName)
+        )
     }
 
     /// One timer firing: a note keeps its full time until it can be read. A
@@ -159,14 +191,11 @@ extension GameSession {
             setSail(to: island, animated: animated)
         case let .thanks(house):
             guard let building = world.buildings[house] else { return }
-            let footprint = building.footprint
-            centerCamera(
-                onX: Double(building.anchor.x) + Double(footprint.width - 1) / 2,
-                y: Double(building.anchor.y) + Double(footprint.height - 1) / 2,
-                animated: animated
-            )
+            centerCamera(on: building, animated: animated)
         case .idleShip:
             isRoutesPresented = true
+        case let .lostLuxury(action):
+            follow(action, animated: animated)
         }
     }
 

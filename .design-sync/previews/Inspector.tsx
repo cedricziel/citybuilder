@@ -22,6 +22,28 @@ export const House = () => (
   </OnMap>
 );
 
+export const HouseWithoutBeer = () => (
+  <OnMap h={260}>
+    <Inspector
+      title="House"
+      art="house-tier2"
+      tier="Citizens"
+      residentsFill={0.75}
+      shortage={{
+        lead: "Only beer is missing to move up.",
+        reason: "The market is sold out until spring. Hops grow on Kelpwall.",
+        action: "Show me Kelpwall",
+      }}
+      needs={[
+        { good: "food", met: true },
+        { good: "planks", met: true },
+        { good: "beer", met: false },
+      ]}
+      lines={["Residents: 6/8"]}
+    />
+  </OnMap>
+);
+
 export const HouseDetails = () => (
   <OnMap h={300}>
     <Inspector
