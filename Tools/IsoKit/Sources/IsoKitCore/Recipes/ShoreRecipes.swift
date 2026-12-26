@@ -194,6 +194,7 @@ extension Recipes {
     /// A single-masted cog: a tarred lower hull, plank strakes, pointed ends, an aft castle and a mast.
     static func ship(_ kit: Builder, _ facing: ShipFacing) {
         kit.yawed(facing.yaw, about: shipCentre) { hull in
+            if hull.look == .rich { return hull.richHull() }
             hull.block(SCNVector3(-1.6, -0.1, -0.75), SCNVector3(1.6, 0.45, 0.75), .paint(Shore.tar))
             hull.block(SCNVector3(-1.8, 0.45, -0.85), SCNVector3(1.8, 1.05, 0.85), .timber)
             for end in [CGFloat(-1), 1] {
@@ -215,6 +216,7 @@ extension Recipes {
     /// The square sail under the yard, drawing (frame 0) or easing and slacking aft (frame 1).
     static func shipSail(_ kit: Builder, _ facing: ShipFacing, luff: Int) {
         kit.yawed(facing.yaw, about: shipCentre) { rig in
+            if rig.look == .rich { return rig.richSail(luff: luff) }
             let slack: CGFloat = luff == 0 ? 0 : 1
             rig.add(
                 SCNBox(width: 0.06, height: 2.1, length: 2.2 - 0.15 * slack, chamferRadius: 0),
