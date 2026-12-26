@@ -76,7 +76,7 @@ struct StocksGoodPage: Equatable {
                 && snapshot.island(at: $0.anchor) == island
         }
         return waiting.sorted { $0.id.raw < $1.id.raw }.compactMap { building in
-            let needed = BuildingCatalog.spec(for: building.kind).materialCost[good] ?? 0
+            let needed = building.materialCost[good] ?? 0
             let missing = needed - (building.materialsDelivered[good] ?? 0)
             return missing > 0 ? (building.kind, missing) : nil
         }

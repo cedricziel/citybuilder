@@ -67,13 +67,13 @@ extension GameSession {
         for kind: BuildingKind,
         anchor: TileCoordinate
     ) -> [Good: GhostCost]? {
-        let spec = BuildingCatalog.spec(for: kind)
-        guard !spec.materialCost.isEmpty else { return nil }
+        let cost = world.materialCost(of: kind, for: .player)
+        guard !cost.isEmpty else { return nil }
         let tileToIsland = world.tileToIslandMap()
         let islandID = world.islandID(for: kind, at: anchor, tileToIsland: tileToIsland)
         let available = world.islandStockpile(on: islandID, tileToIsland: tileToIsland)
         var breakdown: [Good: GhostCost] = [:]
-        for (good, need) in spec.materialCost {
+        for (good, need) in cost {
             let have = available[good] ?? 0
             let status = statusFor(
                 need: need, have: have,
