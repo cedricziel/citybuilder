@@ -4,6 +4,7 @@ import { GoodIcon, type Good } from "../GoodIcon/GoodIcon";
 import { Icon } from "../Icon/Icon";
 import { Parchment } from "../Parchment/Parchment";
 import "./BuildDrawer.css";
+import { retina } from "../retina";
 
 export interface DrawerTile {
   /** Palette name as in `BuildingKind.displayName`: "House", "Lumberjack", "Grain Farm". */
@@ -88,7 +89,7 @@ export function BuildDrawer({ category, tiles, armed, columns = 3, tileWidth = 9
                 </span>
               ) : null}
               <span className="cb-drawer__art">
-                <img src={buildingSprites[tile.art]} alt="" />
+                <img {...retina(buildingSprites[tile.art])} alt="" />
               </span>
               <span className="cb-drawer__name">
                 {locked ? <Icon name="lock.fill" size={9} /> : null}
