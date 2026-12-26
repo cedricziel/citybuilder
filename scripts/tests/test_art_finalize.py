@@ -40,3 +40,34 @@ def test_alpha_survives_quantization(tmp_path: Path) -> None:
     back = Image.open(dest).convert("RGBA")
     assert back.getpixel((0, 0))[3] == 0
     assert back.getpixel((3, 3))[3] == 255
+
+
+def quantized(colours: list[tuple[int, int, int, int]]) -> Image.Image:
+    image = Image.new("RGBA", (len(colours), 1))
+    image.putdata(colours)
+    return image
+
+
+def test_renders_drop_faint_alpha_and_round_to_steps_of_four(tmp_path: Path) -> None:
+    raw, resources = tmp_path / "raw", tmp_path / "Resources"
+    raw.mkdir()
+    quantized([(90, 80, 70, 8), (101, 82, 71, 255), (101, 82, 71, 9), (255, 254, 1, 255)]).save(raw / "building-x.png")
+    finalize.finalize(raw, resources)
+    back = Image.open(resources / "Kit.atlas" / "building-x.png").convert("RGBA")
+    assert [back.getpixel((x, 0)) for x in range(4)] == [
+        (0, 0, 0, 0),
+        (100, 84, 72, 255),
+        (100, 84, 72, 8),
+        (255, 255, 0, 255),
+    ]
+
+
+def test_drawn_art_keeps_its_exact_colours(tmp_path: Path) -> None:
+    raw, resources = tmp_path / "raw", tmp_path / "Resources"
+    raw.mkdir()
+    pixels = [(101, 82, 71, 5), (101, 82, 71, 255)]
+    for name in ("terrain-grass", "building-road-c3", "good-wood", "status-fire"):
+        quantized(pixels).save(raw / f"{name}.png")
+    for path in finalize.finalize(raw, resources):
+        back = Image.open(path).convert("RGBA")
+        assert [back.getpixel((x, 0)) for x in range(2)] == pixels, path.name

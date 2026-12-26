@@ -52,6 +52,12 @@ A lower alpha alone was rejected for that reason.
 
 Step 4 renders every sprite in one PR, people, animals, ships and effects included, so that no light differs within a town.
 
+### D8. Renders are slimmed in the atlas
+
+The soft light leaves halos too faint to see and noise in every colour, and both cost space: the compiled pages grew by 21 MB and `@2x` texture memory by 34 MB. `art.atlas` therefore draws alpha of 8 or less as nothing, so SpriteKit trims the halo, and rounds colour and soft alpha to steps of 4. The largest visible difference at game size is 9 of 255, in the halos. Drawn art (terrain, roads, icons) stays exact.
+
+Rejected: 4096 px pages (10 MB less memory, 1 MB more app, coarser loading), RGB in steps of 8 (visible banding risk). Not decided: `TextureAtlas`'s compressed page format would shrink the pages much further without loss, but its load time is not measured.
+
 ### D7. Three looks per house (decided: option B)
 
 A house look is one more sprite per house, so three looks multiply the atlas.
