@@ -1,0 +1,106 @@
+diff --git a/Packages/CityUI/Sources/CityUI/StatisticsSheetView.swift b/Packages/CityUI/Sources/CityUI/StatisticsSheetView.swift
+index 837f9bec..1f1a7b6a 100644
+--- a/Packages/CityUI/Sources/CityUI/StatisticsSheetView.swift
++++ b/Packages/CityUI/Sources/CityUI/StatisticsSheetView.swift
+@@ -1,6 +1,43 @@
+ import CityCore
+ import SwiftUI
+ 
++// PROBE, local only.
++import Foundation
++@MainActor enum Probe {
++    static let isFixed = ProcessInfo.processInfo.arguments.contains("-probeFixed")
++    static var counts: [String: Int] = [:]
++    static var last = Date()
++    static func hit(_ key: String) {
++        counts[key, default: 0] += 1
++        if Date().timeIntervalSince(last) >= 1 { flush() }
++    }
++    static func note(_ text: String) { write(text) }
++    private static func flush() {
++        let dt = Date().timeIntervalSince(last); last = Date()
++        write(String(format: "%.2fs ", dt) + counts.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))
++        counts = [:]
++    }
++    private static func write(_ text: String) {
++        let url = FileManager.default.temporaryDirectory.appendingPathComponent("cb-probe.log")
++        let line = Data("\(Date().timeIntervalSince1970) \(text)\n".utf8)
++        if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line); try? h.close() } else { try? line.write(to: url) }
++    }
++}
++
++/// The fix under test: the first model is made outside the sheet's content closure.
++struct StatisticsSheetFixed: View {
++    let session: GameSession
++    let done: () -> Void
++    @State private var first: StatisticsModel?
++    var body: some View {
++        if let first {
++            StatisticsSheetView(session: session, first: first, done: done)
++        } else {
++            Color.clear.onAppear { first = StatisticsModel(world: session.world) }
++        }
++    }
++}
++
+ /// The Statistics sheet: the season history in four tabs. Spec:
+ /// `statistics` / The Statistics sheet. Read-only: it enqueues no command.
+ struct StatisticsSheetView: View {
+@@ -11,12 +48,23 @@ struct StatisticsSheetView: View {
+     init(session: GameSession, done: @escaping () -> Void) {
+         self.session = session
+         self.done = done
++        let t = DispatchTime.now().uptimeNanoseconds
+         _model = State(initialValue: StatisticsModel(world: session.world))
++        Probe.hit("init"); Probe.counts["initMicros", default: 0] += Int((DispatchTime.now().uptimeNanoseconds - t) / 1000)
++    }
++
++    init(session: GameSession, first: StatisticsModel, done: @escaping () -> Void) {
++        self.session = session
++        self.done = done
++        _model = State(initialValue: first)
++        Probe.hit("init")
+     }
+ 
+     var body: some View {
++        let _ = Probe.hit("body")
+         NavigationStack {
+             VStack(spacing: 12) {
++                let _ = Probe.hit("picker")
+                 Picker(GameText.string("stats.view"), selection: tabBinding) {
+                     ForEach(model.tabs) { tab in
+                         Text(tab.title).tag(tab)
+@@ -50,7 +98,7 @@ struct StatisticsSheetView: View {
+             while !Task.isCancelled {
+                 try? await Task.sleep(for: .seconds(1))
+                 let fresh = StatisticsModel(world: session.world)
+-                if fresh != model { model = fresh }
++                if fresh != model { model = fresh; Probe.hit("modelChanged") }
+             }
+         }
+     }
+@@ -67,7 +115,7 @@ struct StatisticsSheetView: View {
+     }
+ 
+     private var tabBinding: Binding<StatisticsModel.Tab> {
+-        Binding(get: { currentTab }, set: { session.statisticsTab = $0 })
++        Binding(get: { currentTab }, set: { session.statisticsTab = $0; Probe.note("tab \($0)") })
+     }
+ 
+     /// The session's tab, unless this world has no such tab (no rivals).
+@@ -233,8 +281,13 @@ extension View {
+     func statisticsSheet(session: GameSession) -> some View {
+         let isPresented = Binding(get: { session.isStatisticsPresented }, set: { session.isStatisticsPresented = $0 })
+         return sheet(isPresented: isPresented) {
+-            StatisticsSheetView(session: session) { isPresented.wrappedValue = false }
+-                .tvSheetWidth()
++            let _ = Probe.hit("closure")
++            if Probe.isFixed {
++                StatisticsSheetFixed(session: session) { isPresented.wrappedValue = false }
++            } else {
++                StatisticsSheetView(session: session) { isPresented.wrappedValue = false }
++                    .tvSheetWidth()
++            }
+         }
+     }
+ }
