@@ -340,6 +340,25 @@ In an island game, when the player has a ship and no route has existed by the en
 - **WHEN** the player has a port at home and none on the colony, and the ship has no route
 - **THEN** its row reads "At anchor. Kelpwall needs a port."
 
+### Requirement: A planned route without a ship says so
+
+When a route the player committed in the route planner exists and no ship sails it, the game SHALL show a note card titled "Route needs a ship" with the button "Ships & islands". While a player ship is idle with no route the card SHALL read "It carries nothing until a ship sails it.", else "Build one in a shipyard.". The button SHALL open "Ships & islands" with that route's row in view. The card SHALL leave once the route has a ship or is deleted, and after the same time as the other notes. It SHALL take the place of the note about an idle ship. A route from "Bring … home" SHALL NOT raise it.
+
+#### Scenario: A committed route with a free ship
+
+- **WHEN** the player commits a route while a ship is idle
+- **THEN** the card reads "It carries nothing until a ship sails it." and its button opens the list at that route
+
+#### Scenario: The route gets its ship
+
+- **WHEN** a ship is assigned to the route
+- **THEN** the card is gone
+
+#### Scenario: A good is brought home
+
+- **WHEN** the player taps a good to bring home
+- **THEN** no such card shows
+
 ### Requirement: A garden names the island it grows on
 A placement rejected with `wrongClimate` SHALL say that the crop does not grow on this island, and SHALL name an island where it does: the colony island when the player owns it and the crop grows there, and otherwise the nearest of the player's islands, by distance between town centers. In the build tray and drawer, a garden that cannot grow on the island in view SHALL show the name of that island in place of its price, and SHALL stay selectable.
 

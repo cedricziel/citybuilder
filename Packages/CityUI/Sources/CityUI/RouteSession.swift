@@ -60,9 +60,10 @@ public extension GameSession {
     }
 
     func commitRouteAuthoring() {
-        if routeAuthoring?.commit() == true {
-            routeAuthoring = nil
-        }
+        // `commit` empties the plan, so its stops are read first.
+        guard let stops = routeAuthoring?.inProgressWaypoints, routeAuthoring?.commit() == true else { return }
+        routeAuthoring = nil
+        notes.committed = CommittedRoute(stops: stops, routesBefore: Set(world.routes.keys))
     }
 
     func cancelRouteAuthoring() {

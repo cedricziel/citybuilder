@@ -13836,6 +13836,60 @@
         }
       }
     },
+    "sailing.routeNeedsShip.free" : {
+      "comment" : "Note after Commit when a ship is free to take the new route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Schiff befördert sie nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It carries nothing until a ship sails it."
+          }
+        }
+      }
+    },
+    "sailing.routeNeedsShip.none" : {
+      "comment" : "Note after Commit when no ship is free.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baue eines in der Werft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build one in a shipyard."
+          }
+        }
+      }
+    },
+    "sailing.routeNeedsShip.title" : {
+      "comment" : "Title of the note after Commit of a route without a ship.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route braucht ein Schiff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route needs a ship"
+          }
+        }
+      }
+    },
     "sailing.thanks.button" : {
       "comment" : "Button.",
       "extractionState" : "manual",

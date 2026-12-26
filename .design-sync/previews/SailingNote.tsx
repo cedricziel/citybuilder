@@ -39,6 +39,17 @@ export const StillAtAnchor = () => (
   </OnMap>
 );
 
+export const ARouteNeedsAShip = () => (
+  <OnMap h={180}>
+    <SailingNote
+      kind="needsShip"
+      title="Route needs a ship"
+      text="It carries nothing until a ship sails it."
+      action="Ships & islands"
+    />
+  </OnMap>
+);
+
 export const AFamilyMovedBackDown = () => (
   <OnMap>
     <SailingNote

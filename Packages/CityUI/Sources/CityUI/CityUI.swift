@@ -229,8 +229,10 @@ public final class GameSession {
 
     /// The sailing steps' card (`GameSession+SailingSteps.swift`).
     var sailing = SailingState()
-    /// The question, the thanks and the idle ship (`GameSession+SailingNotes.swift`).
+    /// The sailing notes (`GameSession+SailingNotes.swift`).
     var notes = SailingNotes()
+    /// The route the ships list scrolls to when it opens.
+    var routeToReveal: RouteID?
     /// The order board is open. Session state, never saved.
     public var isOrdersPresented = false {
         didSet {

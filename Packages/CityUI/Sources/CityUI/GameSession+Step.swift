@@ -35,6 +35,7 @@ public extension GameSession {
         noteHomeRouteOrder()
         boardPlaces?.follow(world)
         noteSailingEvents(in: events)
+        noteCommittedRoute()
         refreshSailingCard()
         refreshFirstSteps()
         refreshRoadGap()
