@@ -2,9 +2,9 @@ Each section is one PR. "D" numbers point to `design.md`. Build this change seco
 
 ## 1. M1 — Core: the winter forecast (about 90 lines)
 
-- [ ] 1.1 Tests-first: turn the scenarios of `goods-and-production` into failing tests, and test that 1 farm feeds 2 people, 2 feed 5 and 3 feed 7.
-- [ ] 1.2 Implement to green (D1), from the farm's recipe, the season's length and the houses' own consumption.
-- [ ] 1.3 Verify the determinism gate is unchanged. No balance checks: nothing in the simulation changes.
+- [x] 1.1 Tests-first: turn the scenarios of `goods-and-production` into failing tests, and test that 1 farm feeds 2 people, 2 feed 5 and 3 feed 7.
+- [x] 1.2 Implement to green (D1), from the farm's recipe, the season's length and the houses' own consumption.
+- [x] 1.3 Verify the determinism gate is unchanged. No balance checks: nothing in the simulation changes.
 
 ## 2. M2 — UI: winter and the ship's words (about 220 lines)
 

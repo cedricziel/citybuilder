@@ -8,6 +8,7 @@ extension GameSession {
     func adopt(_ layout: HUDLayout) {
         ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
         confirmsRoadDemolish = layout.isPhone
+        ordersFoldIntoMore = layout.foldsMenus
         guard showsPhonePanels != layout.isPhone else { return }
         showsPhonePanels = layout.isPhone
         if layout.isPhone {
