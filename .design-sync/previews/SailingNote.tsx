@@ -60,3 +60,25 @@ export const AFamilyMovedBackDown = () => (
     />
   </OnMap>
 );
+
+export const WinterIsComing = () => (
+  <OnMap>
+    <SailingNote
+      kind="winter"
+      title="Winter is coming"
+      text="Farms give half as much in winter. Your 3 farms will feed about 7 people, and you have 18. Build more farms, or buy food now."
+      action="Build a farm"
+    />
+  </OnMap>
+);
+
+export const WinterIsComingGerman = () => (
+  <OnMap>
+    <SailingNote
+      kind="winter"
+      title="Der Winter kommt"
+      text="Im Winter geben Höfe nur die Hälfte. Deine 3 Höfe ernähren dann etwa 7 Leute, du hast 18. Baue mehr Höfe oder kaufe jetzt Nahrung."
+      action="Hof bauen"
+    />
+  </OnMap>
+);
