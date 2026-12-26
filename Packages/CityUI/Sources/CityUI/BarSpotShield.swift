@@ -1,10 +1,11 @@
 import CoreGraphics
 import Foundation
 
-/// After the placement bar leaves, the places where its buttons were stay
-/// dead a little longer than the rest, so that a second tap does not reach
-/// Demolish or Road, which take their place. Spec: `platform-shells` /
-/// Placement bar on iPhone.
+/// Places that stay dead for a moment after what stood there left, so that a
+/// tap meant for it does not reach what is under: Demolish or Road where the
+/// placement bar's buttons were, or the map where a notice took the First steps
+/// card off. Spec: `platform-shells` / Placement bar on iPhone, and A card
+/// taken off by a banner leaves its place dead.
 struct BarSpotShield: Equatable {
     static let duration: TimeInterval = 1.0
     /// How far past a button's edge a tap still counts as meant for it.

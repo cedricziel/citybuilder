@@ -62,6 +62,8 @@ public final class HUDViewModel {
     var thumbBarSwappedAt: Date?
     /// Where the placement bar's buttons were, while taps there are swallowed.
     var spotShield = BarSpotShield()
+    /// Where the First steps card stood before a notice took it off.
+    var guideShield = BarSpotShield()
 
     /// How long a placement rejection stays on screen.
     public static let rejectionDisplaySeconds: TimeInterval = 2.5

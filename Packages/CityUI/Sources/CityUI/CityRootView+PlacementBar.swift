@@ -109,39 +109,8 @@ private struct BarShields: View {
             ZStack {
                 BarSwapShield(hud: hud, controlsHeight: controlsHeight)
                 // On top, so that an early tap there starts its wait again.
-                SpotShield(hud: hud)
+                SpotShield(shield: Bindable(hud).spotShield)
             }
-        }
-    }
-}
-
-/// Swallows taps where the check and the cross were.
-private struct SpotShield: View {
-    let hud: HUDViewModel
-    @State private var isUp = false
-
-    var body: some View {
-        GeometryReader { proxy in
-            let origin = proxy.frame(in: .global).origin
-            if isUp {
-                ForEach(hud.spotShield.spots.indices, id: \.self) { index in
-                    let spot = hud.spotShield.spots[index]
-                    Color.clear
-                        .frame(width: spot.width, height: spot.height)
-                        .contentShape(Rectangle())
-                        .onTapGesture { hud.spotShield.tap(at: Date()) }
-                        .accessibilityHidden(true)
-                        .position(x: spot.midX - origin.x, y: spot.midY - origin.y)
-                }
-            }
-        }
-        .ignoresSafeArea()
-        .task(id: hud.spotShield.until) {
-            let left = hud.spotShield.until.timeIntervalSinceNow
-            isUp = left > 0
-            guard isUp else { return }
-            try? await Task.sleep(for: .seconds(left))
-            if !Task.isCancelled { isUp = false }
         }
     }
 }
