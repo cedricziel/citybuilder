@@ -146,17 +146,31 @@ func houseWithBeerWithoutARoad(phone: CalloutPhone) throws {
 }
 
 @MainActor
-@Test("a house without beer: the reason before its needs, its button always in sight", arguments: phones)
-func houseWithoutBeer(phone: CalloutPhone) throws {
+@Test(
+    "a house without beer: the reason before its needs, its button always in sight",
+    arguments: phones, [HouseTier.citizens, .merchants]
+)
+func houseWithoutBeer(phone: CalloutPhone, tier: HouseTier) throws {
     try Language.$scoped.withValue(.de) {
         let town = PortTown.islandGame()
         town.addHomeStore()
-        town.addCitizens(at: TileCoordinate(x: 17, y: 5), isFed: true)
+        let house = town.addCitizens(at: TileCoordinate(x: 17, y: 5), isFed: true)
+        if tier == .merchants {
+            town.session.world.populations[house]?.tier = tier
+            for good in tier.needs(in: town.session.world.culture) where good != .beer {
+                town.session.world.populations[house]?.addStock(good, amount: 60)
+            }
+            town.session.world.populations[house]?.setShort(.beer, true)
+        }
+        // Sold out, the reason is at its longest: until when, and where the hops grow.
+        let left = town.session.world.marketLeft(.beer, .bought)
+        town.session.world.market.record(left, of: .beer, .bought)
+        town.step()
         town.session.showsPhonePanels = true
         town.session.selectedTile = TileCoordinate(x: 17, y: 5)
         let session = town.session
         let (record, host) = layOut(session, on: phone)
-        keepShot(host, "house-without-beer-\(phone.name)")
+        keepShot(host, "house-without-beer-\(tier)-\(phone.name)")
         let reason = try #require(record.parts[.shortage])
         let button = try #require(record.parts[.shortageButton])
         let needs = try #require(record.parts[.needs])
