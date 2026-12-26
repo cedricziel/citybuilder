@@ -203,13 +203,106 @@ struct RouteBannerTests {
         #expect(town.session.shipFollow == nil)
     }
 
-    @Test("following ends after 20 seconds")
-    func endsAfterAWhile() {
+    private static let ship = EntityID(raw: 9000)
+
+    /// A town whose ship is followed from second 100 on.
+    private func followed(_ state: ShipState) -> PortTown {
         let town = PortTown()
         town.store(12, .hops)
         town.bring(.hops)
+        town.session.world.ships[Self.ship]?.state = state
         town.session.followShip(now: 100)
+        town.session.frameWillRender(now: 100.1)
+        return town
+    }
+
+    @Test("scenario: a ship at sea is followed for as long as the trip takes", arguments: [
+        ShipState.sailing, .returning
+    ])
+    func followsTheWholeTrip(state: ShipState) {
+        let town = followed(state)
+        town.session.frameWillRender(now: 400)
+        #expect(town.session.shipFollow != nil)
+    }
+
+    @Test("scenario: following ends when the ship reaches port", arguments: [ShipState.docked, .idle])
+    func endsInPort(state: ShipState) {
+        let town = followed(.sailing)
+        town.session.world.ships[Self.ship]?.state = state
+        town.session.frameWillRender(now: 130)
+        #expect(town.session.shipFollow == nil)
+    }
+
+    @Test("scenario: a ship that waits in port is followed for 20 seconds", arguments: [ShipState.docked, .idle])
+    func waitsInPort(state: ShipState) {
+        let town = followed(state)
+        town.session.frameWillRender(now: 119.9)
+        #expect(town.session.shipFollow != nil)
         town.session.frameWillRender(now: 120.1)
         #expect(town.session.shipFollow == nil)
+    }
+
+    @Test("a ship that puts out while followed is followed to the next port")
+    func followsOutOfPort() {
+        let town = followed(.docked)
+        town.session.world.ships[Self.ship]?.state = .sailing
+        town.session.frameWillRender(now: 110)
+        town.session.frameWillRender(now: 200)
+        #expect(town.session.shipFollow != nil)
+        town.session.world.ships[Self.ship]?.state = .docked
+        town.session.frameWillRender(now: 200.1)
+        #expect(town.session.shipFollow == nil)
+    }
+
+    @Test("scenario: opening a panel ends following", arguments: MapPanel.allCases)
+    private func endsWithAPanel(panel: MapPanel) {
+        let town = followed(.sailing)
+        panel.open(town.session)
+        town.session.frameWillRender(now: 101)
+        #expect(town.session.shipFollow == nil)
+    }
+
+    @Test("a panel that was open before, or closes, leaves the follow alone", arguments: MapPanel.allCases)
+    private func staysWithAClosingPanel(panel: MapPanel) {
+        let town = PortTown()
+        town.store(12, .hops)
+        town.bring(.hops)
+        town.session.world.ships[Self.ship]?.state = .sailing
+        panel.open(town.session)
+        town.session.follow(Self.ship, now: 100)
+        town.session.frameWillRender(now: 101)
+        #expect(town.session.shipFollow != nil)
+        panel.close(town.session)
+        town.session.frameWillRender(now: 102)
+        #expect(town.session.shipFollow != nil)
+        panel.open(town.session)
+        town.session.frameWillRender(now: 103)
+        #expect(town.session.shipFollow == nil)
+    }
+}
+
+/// What can stand over the map.
+private enum MapPanel: CaseIterable {
+    case buildDrawer, stocks, tool, buildingCard, orders, ships, sheet, panelSheet
+
+    @MainActor func open(_ session: GameSession) {
+        set(session, true)
+    }
+
+    @MainActor func close(_ session: GameSession) {
+        set(session, false)
+    }
+
+    @MainActor private func set(_ session: GameSession, _ isOpen: Bool) {
+        switch self {
+        case .buildDrawer: session.withBuildRail { isOpen ? $0.toggle(.town) : $0.close() }
+        case .stocks: if session.hud.isStocksTrayOpen != isOpen { session.hud.toggleStocksTray() }
+        case .tool: session.selectedTool = isOpen ? .place(.road) : .inspect
+        case .buildingCard: session.selectedTile = isOpen ? PortTown.colonyPortSpot : nil
+        case .orders: session.isOrdersPresented = isOpen
+        case .ships: session.isRoutesPresented = isOpen
+        case .sheet: session.isUnderSheet = isOpen
+        case .panelSheet: session.isUnderPanelSheet = isOpen
+        }
     }
 }

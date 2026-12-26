@@ -169,7 +169,7 @@ Every "Show me" that leads to a missing port or shipyard, and "Show me <colony i
 - **THEN** the camera's centre tile lies on that port
 
 ### Requirement: A new home route is announced
-When a `bringHome` command makes a route or adds a good to one, a banner SHALL say that the good is on its way, between which islands, and in about how many seconds at 1× the first load is home. It SHALL say that a tap on the port stops it. It SHALL offer "Follow ship", which moves the camera to the ship and keeps it there until the player moves the map or 20 seconds pass, and "Undo", which deletes the new route or takes the added good off it. When the command changed nothing because something came in the way meanwhile, a banner SHALL say what.
+When a `bringHome` command makes a route or adds a good to one, a banner SHALL say that the good is on its way, between which islands, and in about how many seconds at 1× the first load is home. It SHALL say that a tap on the port stops it. It SHALL offer "Follow ship", which moves the camera to the ship and keeps it there until the ship reaches port, the player moves or taps the map, or a panel or sheet opens, and "Undo", which deletes the new route or takes the added good off it. A ship that lies in port when following starts SHALL be followed for 20 seconds, and on to the next port if it puts out in that time. When the command changed nothing because something came in the way meanwhile, a banner SHALL say what.
 
 #### Scenario: The banner says when the hops arrive
 - **WHEN** a new home route's ship needs 200 ticks to its first stop and back home
@@ -182,6 +182,18 @@ When a `bringHome` command makes a route or adds a good to one, a banner SHALL s
 #### Scenario: Following ends with a touch
 - **WHEN** the camera follows the ship and the player pans the map
 - **THEN** the camera stays where the player puts it
+
+#### Scenario: Following lasts the trip
+- **WHEN** the followed ship is at sea for more than 20 seconds
+- **THEN** the view stays with it until it reaches port
+
+#### Scenario: A ship that waits in port
+- **WHEN** the followed ship lies in port and does not put out for 20 seconds
+- **THEN** following ends
+
+#### Scenario: A panel ends following
+- **WHEN** the camera follows the ship and the player opens the build drawer, the stocks, the orders board or a sheet
+- **THEN** following ends, and a panel that was already open leaves it alone
 
 ### Requirement: Ships and islands
 The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. The player's islands SHALL be those with a building of the player's: home first, then the colony island, then the rest. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and in an island game that the luxury's crop grows there; tapping it SHALL close the list and move the camera to that island's town center, or to the player's oldest building there when it has none. A ship's row SHALL say "At anchor", its cargo and the two islands it sails between (only the island it sails to, when it carries nothing that its last stop loads), its cargo and the island in whose port it lies, what it waits for there, or that it turns back, and tapping it SHALL close the list and follow the ship. While a ship waits in port, its row SHALL say instead "Waiting for <good>" when the port cannot give the good its current action loads, "Waiting: the port is full" when the player's port cannot take what it unloads, "Waiting: no buyer for <good>" when a rival's port does not buy what it unloads, and "Waiting: the ship is full" when the ship has no room for what it loads. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. An island with a rival's town SHALL be listed once, as the rival's, even when a building of the player's stands on it. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.

@@ -20,15 +20,20 @@ struct HomeRouteState {
 
 /// "Follow ship" at work. View state only.
 struct ShipFollow {
-    static let duration: TimeInterval = 20
+    /// How long the view stays with a ship that lies in port and does not put out.
+    static let portWait: TimeInterval = 20
     /// The share of the way to the ship the camera covers in a second.
     static let pace = 6.0
 
     let ship: EntityID
-    let endsAt: TimeInterval
+    let waitEndsAt: TimeInterval
     var lastFrame: TimeInterval
     /// Where this left the camera; any other move is the player's.
     var camera: Camera?
+    /// The ship has been seen at sea, so the next port ends the follow.
+    var hasSailed = false
+    /// What stood open at the last frame; whatever opens after it ends the follow.
+    var panels: [Bool]
 }
 
 /// What a port's callout was told. `homeOffer` searches the sea, so it is
@@ -218,17 +223,34 @@ extension GameSession {
     func follow(_ ship: EntityID, now: TimeInterval) {
         homeRoutes.banner = nil
         cameraGlide = nil
-        shipFollow = ShipFollow(ship: ship, endsAt: now + ShipFollow.duration, lastFrame: now)
+        shipFollow = ShipFollow(ship: ship, waitEndsAt: now + ShipFollow.portWait, lastFrame: now, panels: openPanels)
     }
 
-    /// Runs once per rendered frame.
+    /// The panels and sheets that can stand over the map.
+    private var openPanels: [Bool] {
+        [
+            buildRail.openDrawer != nil, hud.isStocksTrayOpen, selectedTool != .inspect, selectedTile != nil,
+            isOrdersPresented, isRoutesPresented, isCovered
+        ]
+    }
+
+    /// Runs once per rendered frame. Following ends in port, when the player moves the map or
+    /// opens a panel, and after a while with a ship that never puts out.
     func stepShipFollow(now: TimeInterval) {
         guard var follow = shipFollow else { return }
-        guard now < follow.endsAt, let ship = world.ships[follow.ship], follow.camera.map({ $0 == world.camera }) ?? true
-        else {
+        guard let ship = world.ships[follow.ship], follow.camera.map({ $0 == world.camera }) ?? true else {
             shipFollow = nil
             return
         }
+        let isAtSea = ship.state == .sailing || ship.state == .returning
+        let isDoneInPort = !isAtSea && (follow.hasSailed || now >= follow.waitEndsAt)
+        let panels = openPanels
+        guard !isDoneInPort, !zip(panels, follow.panels).contains(where: { $0 && !$1 }) else {
+            shipFollow = nil
+            return
+        }
+        follow.hasSailed = follow.hasSailed || isAtSea
+        follow.panels = panels
         let share = min(1, max(0, now - follow.lastFrame) * ShipFollow.pace)
         let camera = world.camera
         let target = (x: Double(ship.position.x.raw) / Double(Fixed.scale), y: Double(ship.position.y.raw) / Double(Fixed.scale))
