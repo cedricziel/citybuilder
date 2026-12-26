@@ -45,6 +45,8 @@ extension Builder {
             let burnt = SCNNode(geometry: charred([Float(size.x), Float(size.y), Float(size.z)]))
             burnt.position = lo + size * 0.5
             node.addChildNode(burnt)
+        } else if case .tile = finish, size.y < 0.45, max(size.x, size.z) > 1 {
+            tiledSlab(lo, hi, under: node)
         } else if size.y < 0.3, size.x > 1.2, size.z > 1.2 {
             paving(lo, hi, finish, under: node)
         } else if case let .paint(colour) = finish, RGB(colour).isFoliage, size.y >= 0.4, min(size.x, size.z) < 0.5 {
@@ -229,7 +231,7 @@ extension Builder {
     /// Any shape a recipe adds itself: outcrop boxes become broken rock, green shapes leaves, and other
     /// painted shapes take a noisy skin.
     func richGeometry(_ geometry: SCNGeometry, _ material: SCNMaterial) -> SCNGeometry {
-        if let form = richForm(geometry, material) { return form }
+        if let form = richForm(geometry, material) ?? richSoft(geometry, material) { return form }
         if let box = geometry as? SCNBox, material.name == Finish.namePrefix + "\(Finish.rock)" {
             return crag([Float(box.width), Float(box.height), Float(box.length)])
         }
