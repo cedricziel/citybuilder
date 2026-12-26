@@ -83,8 +83,7 @@ public struct CityRootView: View {
                     .modifier(TVHUDCommands(root: self))
                     #endif
             }
-            touchPlacementHUD
-                .zIndex(1)
+            .coveringMapControls(touchPlacementHUD)
             RoadGapCameraKeeper(session: session, showsMinimap: showsCornerMinimap)
             #if os(tvOS)
             TVMapOverviewView(session: session)
