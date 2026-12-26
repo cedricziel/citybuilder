@@ -270,6 +270,19 @@ export function GameScreen({
   useLayoutEffect(() => setCenterWidth(centerRef.current?.clientWidth ?? 0));
   return (
     <WorldBackdrop width={width} height={height} {...worldProps}>
+      {/* The map's own controls come first, so the HUD's drawer and banners cover them. */}
+      {touch && placing ? (
+        <div className="cb-game__placing">
+          <PlacementHUD valid={placing.valid ?? true} reason={placing.reason} arrowsOnly={!!bar}>
+            <span />
+          </PlacementHUD>
+        </div>
+      ) : null}
+      {touch && placing?.count && (placing.valid ?? true) ? (
+        <div className="cb-game__count">
+          <AreaCountCapsule text={placing.count.text} tone={placing.count.tone} />
+        </div>
+      ) : null}
       <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${stacked ? "cb-game--stacked" : ""} ${openTray ? "cb-game--tray" : ""}`}>
         <div className="cb-game__top" ref={topRef}>
           {phone ? null : <span className="cb-game__top-side" />}
@@ -326,18 +339,6 @@ export function GameScreen({
             </div>
           ))}
       </div>
-      {touch && placing ? (
-        <div className="cb-game__placing">
-          <PlacementHUD valid={placing.valid ?? true} reason={placing.reason} arrowsOnly={!!bar}>
-            <span />
-          </PlacementHUD>
-        </div>
-      ) : null}
-      {touch && placing?.count && (placing.valid ?? true) ? (
-        <div className="cb-game__count">
-          <AreaCountCapsule text={placing.count.text} tone={placing.count.tone} />
-        </div>
-      ) : null}
       {touch && coachmark && !placing ? (
         <div className="cb-game__coachmark">
           <Coachmark message={phone ? "Tap Build and pick a house." : undefined} />

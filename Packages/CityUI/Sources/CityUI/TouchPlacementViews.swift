@@ -1,14 +1,26 @@
 import CityCore
 import SwiftUI
 
+extension View {
+    /// Puts the map's placement controls under this view, the HUD, so that its
+    /// drawer and banners cover them (#786). A pan moves the ghost, and its
+    /// controls, out from under.
+    func coveringMapControls(_ controls: some View) -> some View {
+        ZStack(alignment: .top) {
+            controls
+            self
+        }
+    }
+}
+
 /// iOS-only views for the touch-first placement flow: the nudge HUD, the
 /// tile menu dialog and the first-run hint. On iPhone the HUD is the arrows
 /// alone, beside the placement bar. macOS keeps palette, hover and
 /// click, so on the Mac every entry point here renders nothing.
 /// Spec: `rendering-2_5d` / Placement HUD, Tile context menu on long-press.
 extension CityRootView {
-    /// The nudge arrows and checkmark. A sibling of the world view inside
-    /// the root `ZStack` so both share the full-screen coordinate space.
+    /// The nudge arrows and checkmark. It ignores the safe area, so it shares
+    /// the world view's full-screen coordinate space.
     var touchPlacementHUD: some View {
         #if os(iOS)
         PlacementHUDOverlay(session: session)
