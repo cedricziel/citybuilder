@@ -95,6 +95,10 @@ struct SailingNotes {
     /// The time it has left.
     var countdown = BannerCountdown()
     var committed: CommittedRoute?
+    /// The layout folds the guide into a capsule: opened, its card takes a note's room.
+    var guideFolds = false
+    /// The opened guide card holds a note back.
+    var isHeldByGuide = false
 }
 
 /// Spec: `platform-shells` / A house asks for the luxury, The first luxury
@@ -109,7 +113,12 @@ extension GameSession {
     private var isNoteCovered: Bool {
         // On a narrow screen the order board is a sheet.
         homeRoutes.banner != nil || phonePanel != .none || routeAuthoring != nil || isCovered
-            || showsPhonePanels && isOrdersPresented
+            || showsPhonePanels && isOrdersPresented || isGuideCardOpen
+    }
+
+    /// Where the guide folds into a capsule, its card is open. A wide screen's card stands aside.
+    private var isGuideCardOpen: Bool {
+        notes.guideFolds && hud.isFirstStepsExpanded && guideCard != nil
     }
 
     func noteSailingEvents(in events: [WorldEvent]) {
@@ -237,6 +246,15 @@ extension GameSession {
     /// One timer firing: a note keeps its full time until it can be read. A
     /// covered note is written again once it can.
     func ageSailingNote() {
+        if isGuideCardOpen {
+            // Written on a change only: every write redraws what shows the notes.
+            let held = !notes.waiting.isEmpty
+            if notes.isHeldByGuide != held { notes.isHeldByGuide = held }
+        } else if notes.isHeldByGuide, !isNoteCovered {
+            // The note returns as the card closes, in a paused game too.
+            notes.isHeldByGuide = false
+            return presentSailingNote(in: snapshot)
+        }
         guard notes.shown != nil else { return }
         if isNoteCovered {
             notes.shown = nil
