@@ -154,7 +154,8 @@ struct WinterSmallPhoneTests {
             let notice = try #require(record.callout[.notice])
             #expect(record.card.minX >= 0 && record.card.maxX <= screen.width)
             let whole = wrappedHeight(ProblemAlert(text: problem).dynamicTypeSize(typeSize), width: notice.width)
-            #expect(notice.height >= whole - 0.5)
+            // In the card's window the alert rounds a point lower than alone; a cut line is about 13.
+            #expect(notice.height >= whole - 2)
         }
     }
 }
