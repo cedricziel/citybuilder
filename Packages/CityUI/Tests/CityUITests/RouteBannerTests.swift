@@ -262,6 +262,19 @@ struct RouteBannerTests {
         #expect(town.session.shipFollow == nil)
     }
 
+    @Test("scenario: a card ends following over a selection of empty ground")
+    func endsWithACardAfterAnEmptySelection() {
+        let town = PortTown()
+        town.store(12, .hops)
+        town.bring(.hops)
+        town.session.world.ships[Self.ship]?.state = .sailing
+        town.session.selectedTile = TileCoordinate(x: 1, y: 1)
+        town.session.follow(Self.ship, now: 100)
+        town.session.selectedTile = PortTown.colonyPortSpot
+        town.session.frameWillRender(now: 101)
+        #expect(town.session.shipFollow == nil)
+    }
+
     @Test("a panel that was open before, or closes, leaves the follow alone", arguments: MapPanel.allCases)
     private func staysWithAClosingPanel(panel: MapPanel) {
         let town = PortTown()

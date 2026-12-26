@@ -229,7 +229,7 @@ extension GameSession {
     /// The panels and sheets that can stand over the map.
     private var openPanels: [Bool] {
         [
-            buildRail.openDrawer != nil, hud.isStocksTrayOpen, selectedTool != .inspect, selectedTile != nil,
+            buildRail.openDrawer != nil, hud.isStocksTrayOpen, selectedTool != .inspect, selectsBuilding,
             isOrdersPresented, isRoutesPresented, isCovered
         ]
     }
