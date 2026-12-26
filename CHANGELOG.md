@@ -1,5 +1,61 @@
 # Changelog
 
+## [0.3.2](https://github.com/cedricziel/citybuilder/compare/v0.3.1...v0.3.2) (2026-12-26)
+
+
+### Features
+
+* **cityui:** keep the first offer's buttons in view on a landscape phone ([b5e3772](https://github.com/cedricziel/citybuilder/commit/b5e37729c7bd3e37e3d7de13854dc54cb9212eae))
+* **cityui:** name the player's own ship in orders by ship ([11eff56](https://github.com/cedricziel/citybuilder/commit/11eff5663bc195c562732bbcc5ae86c3a1537c66))
+* **cityui:** offer the road while building ([1b450fa](https://github.com/cedricziel/citybuilder/commit/1b450fab421a5ff933a983130ab2c2309a309e83))
+* **cityui:** offer the road while building ([8dbc9d7](https://github.com/cedricziel/citybuilder/commit/8dbc9d7cea5cb2fb6feaf337cd5214843a9193fc))
+* **cityui:** say in an offer's banner before which season to accept it ([df14051](https://github.com/cedricziel/citybuilder/commit/df1405192ec3e1b9e6a47dfb600795187b778904))
+* **cityui:** warn of a hungry winter and name it on the house ([7e8abd6](https://github.com/cedricziel/citybuilder/commit/7e8abd6c996766f3f3e415f14163534774d8a0ff))
+* **cityui:** warn of a hungry winter and name the player's ship in orders ([89d3166](https://github.com/cedricziel/citybuilder/commit/89d3166d3c799ed08441e756c93fcbd7c1783b50))
+* **core:** forecast whether food lasts a winter ([312c779](https://github.com/cedricziel/citybuilder/commit/312c77958dbb2eb54aa86872c745e2e0612d1cb4))
+* **core:** name the buildings that make a good ([fad3927](https://github.com/cedricziel/citybuilder/commit/fad39275ed3eeb679f800d05bff78d159b455724))
+* **core:** say what a town works toward next ([0522e9d](https://github.com/cedricziel/citybuilder/commit/0522e9d3f248372a1fbe49052a0087629b39f595))
+* **core:** say what a town works toward next ([f0b4f89](https://github.com/cedricziel/citybuilder/commit/f0b4f89babafe8539fa350f2511eba7cac8d1c1b))
+* **core:** say whether a building not yet placed would reach its stores ([76593aa](https://github.com/cedricziel/citybuilder/commit/76593aa8014c3500d9527a2f0a495d203066b69b))
+* **design-web:** show the winter card and the ship's words on orders ([99274d3](https://github.com/cedricziel/citybuilder/commit/99274d35f43c60aa2bef007d91abd8dca0ddaf48))
+* **design:** show the road line, the next step and the idle note ([a1d4465](https://github.com/cedricziel/citybuilder/commit/a1d44653a62caf5aaeed9fcc76967d4bde3cb426))
+* **isokit:** add the richer building look behind a switch ([7686c2c](https://github.com/cedricziel/citybuilder/commit/7686c2cb67ecdd6f6022088da98e49aa92e68bd4))
+* **isokit:** build domes, heaps and rough shapes in the richer look ([43db1c5](https://github.com/cedricziel/citybuilder/commit/43db1c531200cbb96ba2bff8ebdbb6bb4d2754a3))
+* **isokit:** build domes, heaps and rough shapes in the richer look ([42b65c6](https://github.com/cedricziel/citybuilder/commit/42b65c67b8990d173bf3c64556b471fc9c37d962))
+* **isokit:** drape cloth, sack and tile porches in the richer look ([cbb16f6](https://github.com/cedricziel/citybuilder/commit/cbb16f604f5584872299cadd5ed10e7b351acef4))
+* **isokit:** drape cloth, sacks and porch tiles in the richer look ([7f8083f](https://github.com/cedricziel/citybuilder/commit/7f8083fc79a47a96381af4fabc63221e0f749df6))
+* **isokit:** frame arches and glass in the richer look ([96930eb](https://github.com/cedricziel/citybuilder/commit/96930ebc673e9570777bbcdd547af9910a67e4ca))
+* **isokit:** frame arches and glass in the richer look ([059409b](https://github.com/cedricziel/citybuilder/commit/059409b68746154a42e5d925f633633ead37b4cc))
+* **isokit:** richer building art, step 1, switched off ([093a3e7](https://github.com/cedricziel/citybuilder/commit/093a3e72ec6e107098ca48af192f639e6af3e053))
+* **ui:** model the next goal after First steps ([ee6d894](https://github.com/cedricziel/citybuilder/commit/ee6d894e9d1ee04f5f6bceaef8220c2ccf14b57b))
+* **ui:** model the next goal after First steps ([37c546d](https://github.com/cedricziel/citybuilder/commit/37c546d871e3775fa8b7812781e89ef0d63da9bc))
+* **ui:** show the next goal card after First steps ([75b6ba8](https://github.com/cedricziel/citybuilder/commit/75b6ba83568aa35cd7ef7683cf0ef5a43b05a54f))
+* **ui:** show the next goal where First steps stood ([e89b38a](https://github.com/cedricziel/citybuilder/commit/e89b38ad8e9135cfef455bad59debcd7f4947bae))
+* **web:** add the next goal card to the design system source ([34dc5ab](https://github.com/cedricziel/citybuilder/commit/34dc5ab7d8795357f7882b78c200a0706252dfde))
+
+
+### Bug Fixes
+
+* **cityui:** don't lose taps on controls while the game runs ([e506e7c](https://github.com/cedricziel/citybuilder/commit/e506e7c88e282100d2ae39675cfb7b2247b1ce93))
+* **cityui:** don't lose taps on the Statistics tabs while the game runs ([ba99bd7](https://github.com/cedricziel/citybuilder/commit/ba99bd78cc4ba4e19585850369e22aceca896c39)), closes [#785](https://github.com/cedricziel/citybuilder/issues/785)
+* **cityui:** follow a ship until it reaches port ([3395234](https://github.com/cedricziel/citybuilder/commit/3395234a726c8c8d50b1347e96612a58ba344c74))
+* **cityui:** keep a failed order's card height and show its status once ([c4d978d](https://github.com/cedricziel/citybuilder/commit/c4d978de6cc9cd563209463bd88a83a782bb21ec))
+* **cityui:** keep the fallback banner quiet while a store holds the luxury ([a15cef0](https://github.com/cedricziel/citybuilder/commit/a15cef0fa96fe3427197fe1a29d897defe8f4a32))
+* **cityui:** keep the tool strip's width with the road line ([85bafa0](https://github.com/cedricziel/citybuilder/commit/85bafa0ce74098b26e4007de8e9eec0559316122))
+* **cityui:** wrap the road line in the tool strip ([33603e1](https://github.com/cedricziel/citybuilder/commit/33603e127f2a735d61fac1de0bfc480201ecb78b))
+* **core:** round a meal up without overflowing earlier than before ([2dc298a](https://github.com/cedricziel/citybuilder/commit/2dc298a1d12e0ce1b6e791973d9fb451252c2c72))
+* **ui:** don't end First steps for a town's first citizens ([f5eee2f](https://github.com/cedricziel/citybuilder/commit/f5eee2f1d2c8ed37a529a7f9479412ed513c5abd))
+* **ui:** draw the placement controls under the HUD's panels ([4061d12](https://github.com/cedricziel/citybuilder/commit/4061d127c82f261ea70aec91ce945b9ca72c0c46))
+* **ui:** hold notes back while the guide card is open ([a945666](https://github.com/cedricziel/citybuilder/commit/a945666db7c8f1b11fbb37c32d0fb3792c0820f8))
+* **ui:** keep First steps finished on reopen and warn a grown town of winter ([cdeac61](https://github.com/cedricziel/citybuilder/commit/cdeac61e2f733b97c269fedc730e27a1d7534f94))
+* **ui:** keep First steps finished when a town is reopened ([0fc478d](https://github.com/cedricziel/citybuilder/commit/0fc478dcc8e31142d31eaec16e84cbe8c65a7e9a))
+* **ui:** keep the opened guide card whole and uncovered ([005501c](https://github.com/cedricziel/citybuilder/commit/005501c8e465cfc037c6fc3d362a457b1a6ca12b))
+* **ui:** keep the opened guide card whole on a small phone ([536eb25](https://github.com/cedricziel/citybuilder/commit/536eb254a61b115088bb6a8725c6d0fd1d7e98c3))
+* **ui:** move the view to the fire when the fire chip is tapped ([6bc12c3](https://github.com/cedricziel/citybuilder/commit/6bc12c3eb57834fa1269044fbdc7f40d9464d9f4))
+* **ui:** open the tile menu at the pressed tile ([7b8a1c5](https://github.com/cedricziel/citybuilder/commit/7b8a1c56c316a397128376c72ba3af76595d4958))
+* **ui:** open the tile menu at the pressed tile ([5f947e2](https://github.com/cedricziel/citybuilder/commit/5f947e29f32328491b4d9a74626c9fe2ad23eec4)), closes [#788](https://github.com/cedricziel/citybuilder/issues/788)
+* **ui:** warn of winter again once a town has grown ([2b1895d](https://github.com/cedricziel/citybuilder/commit/2b1895d17de6d3f8405a1a3be588685b403b88ec))
+
 ## [0.3.1](https://github.com/cedricziel/citybuilder/compare/v0.3.0...v0.3.1) (2026-12-26)
 
 
