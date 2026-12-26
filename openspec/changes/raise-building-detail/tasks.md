@@ -33,7 +33,7 @@ One PR per family: render it with `--look rich`, check it on game ground, fix it
 
 ## 4. Switch on
 
-- [ ] 4.1 Content gate: grounding rule for soft plot edges (design D5), tests first
+- [x] 4.1 Content gate: grounding rule for soft plot edges (design D5), tests first
 - [ ] 4.2 Set `Look.shipped` to `rich`; render everything at `@1x` and `@2x`
 - [ ] 4.3 Keep IsoKit tests fast: building all recipes in the rich look takes 5 minutes in a debug build
 - [ ] 4.4 Check construction stages, moving parts and night lights in the game

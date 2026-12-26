@@ -17,6 +17,11 @@ struct Pixel {
     let red: UInt8
     let green: UInt8
     let blue: UInt8
+    var alpha: UInt8 = 255
+
+    func faded(_ alpha: UInt8) -> Pixel {
+        Pixel(red: red, green: green, blue: blue, alpha: alpha)
+    }
 }
 
 func image(
@@ -32,7 +37,7 @@ func image(
             bytes[offset] = pixel.red
             bytes[offset + 1] = pixel.green
             bytes[offset + 2] = pixel.blue
-            bytes[offset + 3] = 255
+            bytes[offset + 3] = pixel.alpha
         }
     }
     return RGBAImage(width: width, height: height, rgba: bytes)

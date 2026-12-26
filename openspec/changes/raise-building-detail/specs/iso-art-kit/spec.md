@@ -49,12 +49,17 @@ The atlas of a released game SHALL NOT mix sprites of the two looks. The change 
 
 ### Requirement: Soft plot edges count as grounded
 
-A rich building's plot fades into the ground. Before the switch, the content gate's grounding rule SHALL accept it and SHALL still fail a building that floats.
+A rich building's plot fades into the ground. Before the switch, the content gate's grounding rule SHALL accept it and SHALL still fail a building that floats. A building base sprite SHALL have a pixel of alpha 8 or more within 1 pt of the canvas bottom, and a pixel of alpha 128 or more within 4 pt of it. Otherwise the gate fails it with reason `not_grounded`.
 
 #### Scenario: A faded plot passes
 
 - **WHEN** the content gate inspects a rich building whose plot fades out toward the bottom vertex
 - **THEN** it reports no `not_grounded` failure
+
+#### Scenario: A floating building still fails
+
+- **WHEN** the content gate inspects a building whose solid pixels end 10 pt above the canvas bottom, with or without a faint shadow under it
+- **THEN** it reports `not_grounded`
 
 ### Requirement: Houses, the town center and the market vary
 
