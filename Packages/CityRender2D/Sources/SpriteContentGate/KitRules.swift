@@ -12,8 +12,9 @@ import Foundation
 ///   facing, and neither figure nor shadow touches the left, right or bottom edge (realistic-walkers).
 enum KitRules {
     static let walkerSize = (width: 32, height: 32)
-    /// Alpha above this on an edge is a visible cut; the shadow's last penumbra stays below it.
-    static let edgeAlpha: UInt8 = 8
+    /// Alpha above this on an edge is a visible cut; the soft tail of a shadow, up to 13 of 255 in the
+    /// richer look, stays below it.
+    static let edgeAlpha: UInt8 = 16
     static let walkerFacings = ["ne", "nw", "se", "sw"]
     static let walkerFrames = 8
 
