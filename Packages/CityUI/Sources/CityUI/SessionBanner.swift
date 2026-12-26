@@ -313,6 +313,7 @@ extension GameSession {
     /// tapping the building shows the same line in its callout. Spec: `platform-shells` /
     /// Building-problem hint.
     func noteBuildingProblems(in snapshot: WorldSnapshot) {
+        trackRoadProblems(in: snapshot)
         let problems = playerBuildingProblems(in: snapshot)
         problemsSeen = problemsSeen.filter { problems[$0.key] == $0.value.text }
         for (id, text) in problems where problemsSeen[id] == nil {
@@ -356,14 +357,12 @@ extension GameSession {
         ))
     }
 
-    /// The problem text of each of the player's buildings that shows a status icon.
+    /// The problem text of each of the player's buildings that shows a status icon. Road problems
+    /// have their own note card.
     private func playerBuildingProblems(in snapshot: WorldSnapshot) -> [EntityID: String] {
         var problems: [EntityID: String] = [:]
         let isPlayers = { (id: EntityID) in snapshot.buildings[id]?.owner == .player }
-        for id in snapshot.roadDisconnectedBuildings where isPlayers(id) {
-            problems[id] = InspectorViewModel.problemText(.noRoad)
-        }
-        for (id, issue) in snapshot.buildingIssues where isPlayers(id) {
+        for (id, issue) in snapshot.buildingIssues where isPlayers(id) && !issue.isRoadProblem {
             problems[id] = InspectorViewModel.problemText(issue)
         }
         return problems

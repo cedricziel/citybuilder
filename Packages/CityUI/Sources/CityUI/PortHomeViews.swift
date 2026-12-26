@@ -263,6 +263,7 @@ struct SailingNoteView: View {
         switch note.kind {
         case .question, .thanks, .lostLuxury: BuildingIconLoader.image(for: .house)
         case .idleShip, .routeNeedsShip: Image(systemName: "ferry.fill")
+        case let .idleBuilding(_, kind): BuildingIconLoader.image(for: kind)
         }
     }
 }

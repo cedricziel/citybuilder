@@ -111,13 +111,15 @@ struct FirstStepsGuide: Equatable {
     static func steps(metIn world: World, ledger: FirstStepsLedger) -> Set<Step> {
         var operational: [BuildingKind: Int] = [:]
         var housesOnRoads = 0
+        var hasFarmOnRoad = false
         for building in world.buildings.values where building.owner == .player && building.state == .operational {
             operational[building.kind, default: 0] += 1
             if building.kind == .house, world.isRoadConnected(building) { housesOnRoads += 1 }
+            if building.kind == .farm, world.isRoadConnected(building) { hasFarmOnRoad = true }
         }
         let owns = { (kind: BuildingKind) in operational[kind, default: 0] > 0 }
         var met: Set<Step> = []
-        if owns(.farm) { met.insert(.farm) }
+        if hasFarmOnRoad { met.insert(.farm) }
         if owns(.lumberjackHut), owns(.sawmill) { met.insert(.planks) }
         if housesOnRoads >= houses { met.insert(.houses) }
         if ledger.tax > ledger.upkeep { met.insert(.tax) }

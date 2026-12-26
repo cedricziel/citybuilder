@@ -10,13 +10,18 @@ import Testing
 private let anchors = (0 ..< 8).map { TileCoordinate(x: 2 + ($0 % 4) * 4, y: 2 + ($0 / 4) * 4) }
 
 /// A grass world with money and `owner`'s operational `kinds`, one per
-/// anchor. Houses get residents.
+/// anchor. Houses get residents, farms a road beside them.
 func town(_ kinds: [BuildingKind], difficulty: Difficulty = .normal, owner: Owner = .player) -> World {
     var world = World.fixtureWithTerrain(width: 30, height: 30, fill: .grass, seed: 1)
     world.difficulty = difficulty
     world.economy.credit(10000)
     for (kind, anchor) in zip(kinds, anchors) {
         insert(kind, at: anchor, owner: owner, in: &world)
+        if kind == .farm {
+            let road = TileCoordinate(x: anchor.x - 1, y: anchor.y)
+            placeOperational(.road, at: road, in: &world)
+            world.roadGraph.addRoad(at: road)
+        }
     }
     return world
 }

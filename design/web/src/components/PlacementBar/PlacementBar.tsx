@@ -28,6 +28,10 @@ export interface PlacementBarProps {
   materials?: CostLine[];
   /** Why the site is refused, e.g. "Tile occupied". It sits on top of the bar and greys the check. */
   reason?: string;
+  /** A warning on top of the bar about the road, e.g. "No road here yet. It won't work without one." */
+  roadLine?: string;
+  /** A line on top of a road gap view that opened by itself: "Next: its road". */
+  nextLine?: string;
   /** Still called on a refused site: the game gives the refusal again. */
   onConfirm?: () => void;
   onCancel?: () => void;
@@ -50,6 +54,8 @@ export function PlacementBar({
   cost,
   materials = [],
   reason,
+  roadLine,
+  nextLine,
   note,
   offersOthers = true,
   confirmOff,
@@ -70,7 +76,20 @@ export function PlacementBar({
           <Icon name="exclamationmark.triangle.fill" size={13} />
           {reason}
         </div>
-      ) : waits ? (
+      ) : null}
+      {roadLine ? (
+        <div className="cb-place-bar__waits" role="status">
+          <Icon name="road.lanes" size={13} />
+          {roadLine}
+        </div>
+      ) : null}
+      {nextLine ? (
+        <div className="cb-place-bar__next" role="status">
+          <Icon name="road.lanes" size={13} />
+          {nextLine}
+        </div>
+      ) : null}
+      {waits ? (
         <div className="cb-place-bar__waits" role="status">
           <Icon name="clock" size={13} />
           You can start. It waits for {waits}

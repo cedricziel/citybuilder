@@ -26,6 +26,8 @@ enum Parchment {
     static let onWaits = Color(rgb: 0x2A1700)
     /// The short count of a building that will wait, on the placement bar.
     static let waitsInk = Color(rgb: 0x7A4300)
+    /// The step that follows a placement: nothing is wrong. White reads on it.
+    static let next = Color(rgb: 0x1D4F74)
     static let meter = Color(rgb: 0x5C7A2E)
     static let edgeWidth: CGFloat = 2
 

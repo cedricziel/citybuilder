@@ -6,6 +6,8 @@ import Foundation
 public struct PendingRoadGap: Equatable, Sendable {
     public let building: EntityID
     public internal(set) var gap: RoadGap
+    /// It opened by itself after placing.
+    var isOffered = false
 
     /// The ghosts and the road's two ends, which the camera keeps in view. None when too far.
     var framedTiles: [TileCoordinate] {
@@ -31,15 +33,7 @@ struct RoadGapCache {
     private var gap: RoadGap?
 
     mutating func gap(of building: EntityID, in world: World) -> RoadGap? {
-        // Only the player's: a way never crosses another town's island, and its buildings change all the time.
-        let buildings = world.buildings.values.reduce(into: 0) { sum, each in
-            guard each.owner == .player else { return }
-            var hasher = Hasher()
-            hasher.combine(each.id)
-            hasher.combine(each.state)
-            sum ^= hasher.finalize()
-        }
-        let asked = Key(building: building, roads: world.roadGraph.generation, buildings: buildings)
+        let asked = Key(building: building, roads: world.roadGraph.generation, buildings: world.playerBuildingsFingerprint)
         if asked != key {
             key = asked
             gap = world.roadGap(of: building)
@@ -89,6 +83,12 @@ extension GameSession {
     func showRoadGap() {
         guard offersRoadGap(on: inspector), let building = roadGapOffer, let gap = roadGapCache.gap(of: building, in: world) else { return }
         UISounds.play(.tap)
+        openRoadGap(to: building, gap)
+    }
+
+    /// The gap view takes the place of a card or a pending building.
+    func openRoadGap(to building: EntityID, _ gap: RoadGap) {
+        pendingPlacement = nil
         selectedTile = nil
         pendingRoadGap = PendingRoadGap(building: building, gap: gap)
     }
@@ -124,7 +124,9 @@ extension GameSession {
 
     /// The bar's content for the gap view.
     var roadGapBar: PlacementBarContent? {
-        guard let gap = pendingRoadGap?.gap else { return nil }
+        guard let pending = pendingRoadGap else { return nil }
+        let gap = pending.gap
+        let next = pending.isOffered ? GameText.string("roadGap.next") : nil
         let note = Self.roadGapNote(to: gap.target.kind)
         let count = gap.tiles.count
         let isOpenWay = !gap.tiles.isEmpty && gap.blocked.isEmpty
@@ -143,11 +145,13 @@ extension GameSession {
             price: isOpenWay ? HUDViewModel.formatMoney(gap.cost) : "",
             materials: [],
             reason: roadGapRefusal?.message(in: world),
+            nextLine: next,
             note: note,
             offersOthers: false,
             confirmKey: "roadGap.build",
             refusesConfirm: gap.tiles.isEmpty,
-            spoken: isOpenWay ? Self.spokenRoadGap(title, note, cost: gap.cost) : "\(title) \(note)"
+            spoken: [next, isOpenWay ? Self.spokenRoadGap(title, note, cost: gap.cost) : "\(title) \(note)"]
+                .compactMap(\.self).joined(separator: ". ")
         )
     }
 

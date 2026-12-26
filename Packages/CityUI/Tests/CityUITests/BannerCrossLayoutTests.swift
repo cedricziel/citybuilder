@@ -2,6 +2,7 @@
 import AppKit
 import SwiftUI
 import Testing
+@testable import CityCore
 @testable import CityUI
 
 // Spec `platform-shells` / The game says why a family moved back down: a cross closes the banner.
@@ -10,13 +11,28 @@ private final class Recorder {
     var frames: [BannerPart: CGRect] = [:]
 }
 
+/// The notes with a cross: a family that fell back, and the idle building with the longest name.
 @MainActor
-private func parts(width: CGFloat, typeSize: DynamicTypeSize) -> [BannerPart: CGRect] {
-    let note = SailingNote(
-        kind: .lostLuxury(.show(1, name: "Aschenhafen")),
-        title: GameText.string("lostLuxury.title"),
-        text: GameText.string("lostLuxury.ship.hop-garden", "Aschenhafen")
-    )
+private func notes() -> [SailingNote] {
+    let longest = BuildingKind.allCases
+        .map { BuildTool.place($0).displayName }
+        .max { $0.count < $1.count } ?? ""
+    return [
+        SailingNote(
+            kind: .lostLuxury(.show(1, name: "Aschenhafen")),
+            title: GameText.string("lostLuxury.title"),
+            text: GameText.string("lostLuxury.ship.hop-garden", "Aschenhafen")
+        ),
+        SailingNote(
+            kind: .idleBuilding(EntityID(raw: 1), .farm),
+            title: GameText.string("note.idle.title", longest),
+            text: GameText.string("note.idle.cutOff")
+        )
+    ]
+}
+
+@MainActor
+private func parts(of note: SailingNote, width: CGFloat, typeSize: DynamicTypeSize) -> [BannerPart: CGRect] {
     let record = Recorder()
     let view = SailingNoteView(note: note, onAccept: {}, onDismiss: {})
         .dynamicTypeSize(typeSize)
@@ -41,19 +57,25 @@ struct BannerCrossLayoutTests {
     )
     func corner(language: Language, typeSize: DynamicTypeSize) throws {
         try Language.$scoped.withValue(language) {
-            for width: CGFloat in [320, 351, 420] {
-                let frames = parts(width: width, typeSize: typeSize)
-                let card = try #require(frames[.card])
-                let title = try #require(frames[.title])
-                let cross = try #require(frames[.cross])
-                #expect(cross.width >= 44)
-                #expect(cross.height >= 44)
-                #expect((0 ... 8).contains(card.maxX - cross.maxX), "\(width) pt: the cross is \(card.maxX - cross.maxX) pt from the edge")
-                #expect((0 ... 8).contains(cross.minY - card.minY))
-                #expect(!cross.intersects(title))
-                let text = try #require(frames[.text])
-                #expect(!cross.intersects(text))
-                #expect(text.maxX > cross.minX, "only the title makes room for the cross")
+            for note in notes() {
+                for width: CGFloat in [320, 351, 375, 420] {
+                    let frames = parts(of: note, width: width, typeSize: typeSize)
+                    let card = try #require(frames[.card])
+                    let title = try #require(frames[.title])
+                    let cross = try #require(frames[.cross])
+                    #expect(cross.width >= 44)
+                    #expect(cross.height >= 44)
+                    #expect(
+                        (0 ... 8).contains(card.maxX - cross.maxX),
+                        "\(width) pt: the cross is \(card.maxX - cross.maxX) pt from the edge"
+                    )
+                    #expect((0 ... 8).contains(cross.minY - card.minY))
+                    #expect(!cross.intersects(title))
+                    let text = try #require(frames[.text])
+                    #expect(!cross.intersects(text))
+                    #expect(text.maxX > cross.minX, "only the title makes room for the cross")
+                    #expect(card.contains(title) && card.contains(text), "\(width) pt: \(note.title) stays on its card")
+                }
             }
         }
     }

@@ -41,7 +41,7 @@ The first time this session one of the player's houses stands within 4 road tile
 #### Scenario: A house whose road reaches no market raises no market banner
 
 - **WHEN** a player house stands on a road that reaches no town center or marketplace
-- **THEN** no market banner shows, and the building-problem hint names the road
+- **THEN** no market banner and no building-problem banner show: road problems have the note card of `offer-the-road-while-building`
 
 #### Scenario: Houses close to the market raise no hint
 
