@@ -165,6 +165,47 @@ struct GuideCardRoomTests {
         #expect(record.controls > 0)
         #expect(endsAbove(), "\(card) over controls of \(record.controls)")
     }
+
+    @Test("scenario: a banner that takes the card off the HUD leaves its place dead")
+    func coversTheCardsPlace() async throws {
+        let session = GameSession(world: World.newGame(layout: .singleIsland, seed: 0))
+        session.hud.expandFirstSteps()
+        let size = CGSize(width: 375, height: 420)
+        let record = Record()
+        let view = CityRootView(session: session, pauseMenu: nil) { EmptyView() }
+            .frame(width: size.width, height: size.height)
+            .overlayPreferenceValue(GuideCardBounds.self) { anchor in
+                GeometryReader { proxy in
+                    let frame = anchor.map { proxy[$0] }
+                    Color.clear.onChange(of: frame, initial: true) { record.card = frame ?? record.card }
+                }
+            }
+        let host = NSHostingView(rootView: view)
+        host.frame = CGRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        defer { window.close() }
+        func turn(until done: () -> Bool) async throws {
+            let deadline = ContinuousClock.now + .seconds(30)
+            while !done(), ContinuousClock.now < deadline {
+                host.layoutSubtreeIfNeeded()
+                turnRunLoop()
+                try await Task.sleep(for: .milliseconds(10))
+            }
+        }
+
+        try await turn { record.card != nil }
+        let card = try #require(record.card)
+        session.show(SessionBanner(
+            title: GameText.string("banner.order.lapsed.title.crown"),
+            description: GameText.string("banner.order.lapsed.text")
+        ))
+        try await turn { !session.hud.guideShield.spots.isEmpty }
+
+        let spot = try #require(session.hud.guideShield.spots.first)
+        #expect(spot.contains(CGPoint(x: card.midX, y: card.midY)), "\(spot) not over the card at \(card)")
+    }
 }
 
 /// What an assistive app sets on a running app.

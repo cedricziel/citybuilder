@@ -25,14 +25,14 @@ struct NoticeFitTests {
         HUDLayout.make(size: screen, idiom: .phone)
     }
 
-    private var lapsedOffer: SessionBanner {
+    var lapsedOffer: SessionBanner {
         SessionBanner(
             title: GameText.string("banner.order.lapsed.title.crown"),
             description: GameText.string("banner.order.lapsed.text")
         )
     }
 
-    private func guideView(_ screen: CGSize, expanded: Bool) -> FirstStepsCardView {
+    func guideView(_ screen: CGSize, expanded: Bool) -> FirstStepsCardView {
         let hud = HUDViewModel()
         if expanded { hud.expandFirstSteps() }
         return FirstStepsCardView(

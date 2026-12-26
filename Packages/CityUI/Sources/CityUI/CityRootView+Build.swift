@@ -37,10 +37,7 @@ extension CityRootView {
                     .padding(.leading, railInset)
                     .tvTopBarFocusSection()
                 if bannerGoesUnder {
-                    NoticeUnderGuide(hasNotice: session.banner != nil) { row($0, false) } notice: { sessionBanner }
-                        .frame(maxHeight: .infinity, alignment: .top)
-                        .padding(.bottom, session.banner == nil ? 0 : SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight))
-                        .panelAnimation(presenceOf: session.banner)
+                    noticeUnderGuide(layout: layout) { row($0, false) }
                 } else {
                     row(true, bannerFitsColumn)
                 }
@@ -75,6 +72,18 @@ extension CityRootView {
         .recordingHUDMeasurements(in: session.hud)
         .announcingBanners(session.banner)
         .timingKeptNotice(of: session)
+    }
+
+    /// The HUD's top row with the session banner under its First steps card, or in the card's place.
+    private func noticeUnderGuide(layout: HUDLayout, @ViewBuilder row: @escaping (_ showsGuide: Bool) -> some View) -> some View {
+        NoticeUnderGuide(hasNotice: session.banner != nil, row: row) { sessionBanner }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .shieldingGuideCard(
+                Bindable(session.hud).guideShield,
+                isDue: session.banner != nil && session.guideCard != nil && !layout.showsGuideCapsule(session.hud)
+            )
+            .padding(.bottom, session.banner == nil ? 0 : SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight))
+            .panelAnimation(presenceOf: session.banner)
     }
 
     /// What stands under the top bar: the left column beside the trailing one.
