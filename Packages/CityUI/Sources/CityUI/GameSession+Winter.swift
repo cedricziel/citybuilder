@@ -8,9 +8,11 @@ extension GameSession {
     func winterNote() -> SailingNote? {
         guard world.calendar.isActive, world.date.season == .autumn,
               Self.isWinterNews(after: world.statistics.seasons),
-              let forecast = world.islands.map({ world.winterFood(on: $0.id) }).max(by: { $0.residents < $1.residents }),
-              forecast.residents > 0, !forecast.lasts
+              let town = world.islandPlaces.filter({ $0.owner == .player }).max(by: { $0.residents < $1.residents }),
+              town.residents > 0
         else { return nil }
+        let forecast = world.winterFood(on: town.islandID)
+        guard !forecast.lasts else { return nil }
         let text = switch forecast.farms {
         case 0: GameText.string("note.winter.text.none", forecast.residents)
         case 1: GameText.string("note.winter.text.one", forecast.feeds, forecast.residents)
