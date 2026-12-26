@@ -47,6 +47,9 @@ public struct HousePopulation: Hashable, Sendable {
     /// consume food and planks.
     public static let consumptionIntervalTicks: UInt64 = 100
 
+    /// Residents that eat one food per consumption interval.
+    static let residentsPerFood = 2
+
     public var capacity: UInt32 {
         tier.capacity
     }
@@ -60,7 +63,7 @@ public struct HousePopulation: Hashable, Sendable {
     /// without its own rate is eaten one per eight residents.
     static func amount(of good: Good, residents: UInt32) -> Int {
         switch good {
-        case .food: Int((residents + 1) / 2)
+        case .food: Int((residents + (UInt32(residentsPerFood) - 1)) / UInt32(residentsPerFood))
         case .planks: 1
         default: Int((residents + 7) / 8)
         }
