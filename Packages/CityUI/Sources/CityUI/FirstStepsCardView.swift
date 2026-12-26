@@ -14,6 +14,7 @@ struct FirstStepsCardView: View {
     /// A row that leads somewhere was tapped.
     let onRow: (GuideTap) -> Void
     let onFold: () -> Void
+    var headingFont: Font = .headline
 
     static let width: CGFloat = 300
     static let capsuleHeight: CGFloat = 32
@@ -85,6 +86,7 @@ struct FirstStepsCardView: View {
         }
         .background(.thinMaterial, in: shape)
         .clipShape(shape)
+        .anchorPreference(key: GuideCardBounds.self, value: .bounds) { $0 }
         .onTapGesture { if layout.collapsesFirstSteps { hud.foldFirstSteps() } }
         .accessibilityElement(children: .contain)
         .accessibilityValue(layout.collapsesFirstSteps ? GameText.string("a11y.expanded") : "")
@@ -97,12 +99,7 @@ struct FirstStepsCardView: View {
 
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(guide.title).font(.headline)
-                Text(verbatim: "\(guide.metCount)/\(guide.stepCount)")
-                    .font(.system(.subheadline, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+            GuideHeading(title: guide.title, count: "\(guide.metCount)/\(guide.stepCount)", font: headingFont) {
                 Button(action: onFold) {
                     Image(systemName: "chevron.up")
                         .font(.footnote.weight(.bold))
