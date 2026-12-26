@@ -43,6 +43,23 @@ struct RichLookTests {
         #expect(problems.isEmpty, "\(problems)")
     }
 
+    /// The pieces of cloth each build had before it was dressed: awnings, sacking and the like.
+    @Test("every town center and market carries dressing of its own", arguments: [
+        ("building-town-center", 3), ("building-town-center-east-asian", 28),
+        ("building-town-center-mediterranean", 0), ("building-town-center-middle-eastern", 2),
+        ("building-marketplace", 10), ("building-marketplace-east-asian", 19),
+        ("building-marketplace-mediterranean", 10), ("building-marketplace-middle-eastern", 10)
+    ])
+    func publicBuildingsAreDressed(id: String, bare: Int) throws {
+        let recipe = try #require(Recipes.all.first { $0.id == id })
+        let cloth = Finish.namePrefix + Skin.namePrefix + Skin.cloth.rawValue
+        let pieces = materials(recipe.build(stage: .finished, look: .rich)).filter { $0.name == cloth }.count
+        #expect(pieces >= bare + 5, "\(pieces) pieces of cloth")
+        let problems = RecipeRules.problems(in: recipe, look: .rich)
+            + CellFit.problems(in: CellFit.fitted(recipe, look: .rich), look: .rich)
+        #expect(problems.isEmpty, "\(problems)")
+    }
+
     @Test("scenario: Night lights keep their panes in the richer look")
     func richLookKeepsThePanes() {
         for recipe in Recipes.all where Recipes.lit.contains(recipe.id) {

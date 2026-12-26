@@ -26,6 +26,7 @@ extension Recipes {
         Recipe(id: "building-marketplace", cell: SpriteCell(footprint: 2, heightPx: 144)) { kit, _ in
             marketHall(kit, paving: .cobbles, posts: .timber, awnings: [Palette.shutterRed, Palette.sailcloth])
             marketTopNorth(kit)
+            kit.dressMarket()
         },
         marketLook("east-asian", height: 128) { kit in
             marketHall(kit, paving: .paint(Civic.gravel), posts: .paint(Civic.lacquer), awnings: [Market.indigo, Market.cream])
@@ -36,12 +37,14 @@ extension Recipes {
                 overhang: 1.0,
                 finish: .slate
             ))
+            kit.dressMarketEastAsian()
         },
         marketLook("mediterranean", height: 128) { kit in
             marketHall(kit, paving: .paint(Civic.travertine), posts: .plasterPale, awnings: [Civic.ochre, Market.cream])
             let lo = Market.lo - SCNVector3(0.2, 0, 0.2), hi = Market.hi + SCNVector3(0.2, 0, 0.2)
             kit.block(SCNVector3(lo.x, 2.6, lo.z), SCNVector3(hi.x, 3.1, hi.z), .plasterPale)
             kit.hipRoof(RoofSpec(lo: SCNVector3(lo.x, 3.1, lo.z), hi: hi, pitchDegrees: 22, finish: .tile))
+            kit.dressMarketMediterranean()
         },
         marketLook("middle-eastern", height: 128) { kit in
             marketHall(kit, paving: .paint(Market.sand), posts: .ashlar, awnings: [Trade.blueTile, Civic.ochre])
@@ -50,6 +53,7 @@ extension Recipes {
             for x in [CGFloat(2.6), 5.2] {
                 kit.ball(SCNVector3(x, 3.2, 3.5), radius: 1.0, Trade.blueTile, scale: SCNVector3(1, 0.8, 1))
             }
+            kit.dressMarketMiddleEastern()
         }
     ]
 
