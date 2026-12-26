@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The game says why a family moved back down
-When the simulation reports the first family that lost the luxury, the game SHALL show one banner. It SHALL say that a family moved back down, that none of the luxury is left, and that a ship can bring its crop from the island of the player's where the crop grows, by name. While the market still sells some this season, it SHALL say that the player's stores have none instead of that none is left. Its one button, "Show me <island>", SHALL do what the same button of "A house asks for the luxury" does. When the crop grows on none of the player's islands, the banner SHALL say instead when the market has more, or that the market still has some, and its button SHALL open the market. A cross and 20 seconds of play SHALL close it. It SHALL NOT pause the game or take the focus, and SHALL wait while another banner or a panel has the player's attention. It SHALL NOT show when a ship brings the luxury or its raw good home by the time it could.
+When the simulation reports the first family that lost the luxury, the game SHALL show one banner. It SHALL say that a family moved back down, that none of the luxury is left, and that a ship can bring its crop from the island of the player's where the crop grows, by name. While the market still sells some this season, it SHALL say that the player's stores have none instead of that none is left. Its one button, "Show me <island>", SHALL do what the same button of "A house asks for the luxury" does. When the crop grows on none of the player's islands, the banner SHALL say instead when the market has more, or that the market still has some, and its button SHALL open the market. A cross and 20 seconds of play SHALL close it. It SHALL NOT pause the game or take the focus, and SHALL wait while another banner or a panel has the player's attention. It SHALL NOT show when a ship brings the luxury or its raw good home by the time it could, nor while one of the player's stores holds the luxury then.
 
 #### Scenario: The banner names the way out
 - **WHEN** the first family falls back for want of beer and hops grow on Kelpwall
@@ -26,6 +26,10 @@ When the simulation reports the first family that lost the luxury, the game SHAL
 #### Scenario: A route set up meanwhile silences the banner
 - **WHEN** the banner waits behind a panel, and the player starts a route that brings hops home before closing it
 - **THEN** no banner is shown
+
+#### Scenario: Beer bought meanwhile silences the banner
+- **WHEN** the banner waits behind a panel, and the player buys beer before closing it
+- **THEN** no banner is shown, because the stores hold beer
 
 ### Requirement: The house card says why the luxury is missing
 In an island game the card of a player's house that lacks only the luxury SHALL say why, for as long as that is so, also after its family has fallen back. A house of citizens SHALL first say that only the luxury is missing to move up, in place of the line about the next tier. A house of merchants SHALL first show its shortage as before.

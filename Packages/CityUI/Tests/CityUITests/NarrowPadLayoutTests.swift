@@ -304,6 +304,8 @@ func narrowingKeepsOnePanel() {
     #expect(session.phonePanel == .stocks)
 
     let other = makeSession()
+    other.enqueue(.place(.road, at: site))
+    other.step()
     other.hud.toggleStocksTray()
     other.selectedTile = site
     resize(other, to: narrow)

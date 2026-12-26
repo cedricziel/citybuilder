@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.1](https://github.com/cedricziel/citybuilder/compare/v0.3.0...v0.3.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **cityui:** don't count a selection with no card as an open panel ([fcb298e](https://github.com/cedricziel/citybuilder/commit/fcb298e81b67091d6574a0a9f8b87eaddc68257e))
+* **cityui:** don't count a selection with no card as an open panel ([77ab666](https://github.com/cedricziel/citybuilder/commit/77ab6667931be706ce047c2a82969971a516ba96)), closes [#800](https://github.com/cedricziel/citybuilder/issues/800)
+* **ui:** give the Mac's Standings sheet room for its list ([ce08fce](https://github.com/cedricziel/citybuilder/commit/ce08fce85b670c2439acc7ec43e0fd48d059cfcd))
+* **ui:** give the Mac's Standings sheet room for its list ([720eb46](https://github.com/cedricziel/citybuilder/commit/720eb464320185932cc47deb66bf903152aa8874)), closes [#794](https://github.com/cedricziel/citybuilder/issues/794)
+* **ui:** put the Mac's Statistics Done on the parchment ([69c72a4](https://github.com/cedricziel/citybuilder/commit/69c72a4612c8e4b4a5b8bc513ea66a6e32c8360b))
+* **ui:** put the Mac's Statistics Done on the parchment ([17f0b3f](https://github.com/cedricziel/citybuilder/commit/17f0b3f730854b4f3d5d54a88272bc953cfaa768)), closes [#795](https://github.com/cedricziel/citybuilder/issues/795)
+* **web:** show every design system card story whole, with all goods and icons ([2e322b9](https://github.com/cedricziel/citybuilder/commit/2e322b9ad3fb75ba7f0477f3714bfa86752b8bfc))
+
 ## [0.3.0](https://github.com/cedricziel/citybuilder/compare/v0.2.24...v0.3.0) (2026-12-26)
 
 

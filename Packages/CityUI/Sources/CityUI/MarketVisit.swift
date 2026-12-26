@@ -129,7 +129,7 @@ extension GameSession {
     /// market, The market panel on iPad and Mac.
     private func isMarketCovered(_ townCenter: EntityID) -> Bool {
         isGameOver || holdsForCard || chapterCard != nil || isWinSheetPresented || !world.hasMarket(at: townCenter)
-            || cardTile == nil
+            || !isBuildingCardOpen
     }
 
     /// Closes the market before what covers it shows. The pause menu closes it as it opens.

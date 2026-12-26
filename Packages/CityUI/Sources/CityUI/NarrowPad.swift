@@ -33,7 +33,7 @@ extension GameSession {
             withBuildRail { $0.turnDrawerIntoTray(in: self) }
             isOrdersPresented = boardWasOpen
         }
-        if selectedTile != nil || selectedTool != .inspect { hud.closeStocksTray() }
+        if selectsBuilding || selectedTool != .inspect { hud.closeStocksTray() }
         if phonePanel != .none || isPlacementPending { hud.collapseFirstSteps() }
         closeRivalStocks()
         noteStocksPanelGoods()

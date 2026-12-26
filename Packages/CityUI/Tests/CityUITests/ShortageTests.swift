@@ -8,7 +8,7 @@ import Testing
 
 /// An island game's town at home that has everything but beer.
 @MainActor
-private struct DryTown {
+struct DryTown {
     static let houseSpot = TileCoordinate(x: 17, y: 5)
     static let centerSpot = TileCoordinate(x: 17, y: 8)
 
@@ -234,6 +234,28 @@ struct LostLuxuryBannerTests {
         dry.fall()
         let note = try #require(dry.session.shownNote)
         #expect(note.text == "Your stores have no beer. The market still has some.")
+    }
+
+    @Test("scenario: beer bought under a panel silences the banner", arguments: [true, false])
+    func silencedByAStock(atHome: Bool) {
+        let dry = DryTown()
+        dry.session.isUnderSheet = true
+        dry.fall()
+        dry.town.store(1, .beer, in: atHome ? dry.center : dry.town.colonyPort)
+        dry.session.isUnderSheet = false
+        dry.town.step()
+        #expect(dry.session.shownNote == nil, "the banner would say the stores have no beer")
+    }
+
+    @Test("a banner a panel held back shows once the panel is closed")
+    func shownAfterThePanel() {
+        let dry = DryTown()
+        dry.session.isUnderSheet = true
+        dry.fall()
+        #expect(dry.session.shownNote == nil)
+        dry.session.isUnderSheet = false
+        dry.town.step()
+        #expect(dry.session.shownNote?.title == "A family moved back down")
     }
 
     @Test("scenario: a route set up meanwhile silences the banner")

@@ -35,7 +35,7 @@ Rivals' houses, and every game that is not an island game, SHALL stay as they ar
 - **THEN** the house of citizens takes none
 
 #### Scenario: Beer nobody needs goes to the next market
-- **WHEN** a town center holds 4 beer, both houses of citizens it serves take one, and a marketplace on the same road serves a house of citizens without beer
+- **WHEN** a town center holds 4 beer, both houses of citizens it serves take one, and a marketplace on the same road serves a house of citizens without beer, no merchants' house and no house that is ready to move up
 - **THEN** the marketplace fetches beer from the town center, and its house keeps one
 
 #### Scenario: Other games leave the beer in store
