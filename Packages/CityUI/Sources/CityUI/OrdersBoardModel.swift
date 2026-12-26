@@ -35,6 +35,12 @@ public struct OrdersBoardModel: Equatable {
         public let showsFavour: Bool
         /// Why the order is over, on a card that only holds its place; nil while it is open.
         public let closedNote: String?
+
+        /// What VoiceOver reads on a short card's amount line, led by the title the card leaves out.
+        var spokenAmount: String {
+            [title, "\(quantity) \(GameText.inSentence(goodName))", reward, showsFavour ? favour : nil]
+                .compactMap(\.self).joined(separator: ", ")
+        }
     }
 
     public struct FavourRow: Equatable, Identifiable {
@@ -51,6 +57,12 @@ public struct OrdersBoardModel: Equatable {
     public let acceptedCount: Int
     /// The game is over: every control is disabled.
     public let isLocked: Bool
+
+    /// "2 offers", beside a short board's title; nil with none waiting.
+    var offerCountText: String? {
+        let count = cards.count { !$0.isAccepted && $0.closedNote == nil }
+        return count > 0 ? GameText.string("orders.offerCount", count) : nil
+    }
 
     /// The crown's colour on the board: gold, like the player's own.
     static let crownColourHex = RivalColour.playerHex
