@@ -362,8 +362,11 @@ extension GameSession {
     private func playerBuildingProblems(in snapshot: WorldSnapshot) -> [EntityID: String] {
         var problems: [EntityID: String] = [:]
         let isPlayers = { (id: EntityID) in snapshot.buildings[id]?.owner == .player }
+        var winterBlame: [IslandID: Bool] = [:]
         for (id, issue) in snapshot.buildingIssues where isPlayers(id) && !issue.isRoadProblem {
-            problems[id] = InspectorViewModel.problemText(issue)
+            problems[id] = InspectorViewModel.problemText(
+                issue, blamesWinter: world.buildings[id].map { world.blamesWinter($0, known: &winterBlame) } ?? false
+            )
         }
         return problems
     }

@@ -2798,13 +2798,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liefere bis {deadline}: {bread} Brote und {luxury} {luxuryGood}. Nimm beides auf der Auftragstafel an. Häuser nahe dem Markt steigen dann ein Jahr lang schneller auf und zahlen mehr Steuern."
+            "value" : "Liefere bis {deadline}: {bread} Brote und {luxury} {luxuryGood}. Nimm beides unter „Aufträge“ an. Häuser nahe dem Markt steigen dann ein Jahr lang schneller auf und zahlen mehr Steuern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deliver {bread} bread and {luxury} {luxuryGood} by {deadline}. Accept both on the order board. Houses near the market then advance faster and pay more tax for a year."
+            "value" : "Deliver {bread} bread and {luxury} {luxuryGood} by {deadline}. Accept both under \"Orders\". Houses near the market then advance faster and pay more tax for a year."
           }
         }
       }

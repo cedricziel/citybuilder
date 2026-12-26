@@ -8863,6 +8863,96 @@
         }
       }
     },
+    "note.winter.button" : {
+      "comment" : "The winter card's button: the build tray opens at the farm.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hof bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a farm"
+          }
+        }
+      }
+    },
+    "note.winter.text.many" : {
+      "comment" : "%1$lld is the town's farms, %2$lld the people they feed in winter, %3$lld the residents.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Winter geben Höfe nur die Hälfte. Deine %1$lld Höfe ernähren dann etwa %2$lld Leute, du hast %3$lld. Baue mehr Höfe oder kaufe jetzt Nahrung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farms give half as much in winter. Your %1$lld farms will feed about %2$lld people, and you have %3$lld. Build more farms, or buy food now."
+          }
+        }
+      }
+    },
+    "note.winter.text.none" : {
+      "comment" : "%lld is the residents.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Winter geben Höfe nur die Hälfte, und noch ernährt keiner deine Stadt. Du hast %lld Leute. Baue Höfe mit Straße oder kaufe jetzt Nahrung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farms give half as much in winter, and none of yours feeds the town yet. You have %lld people. Build farms with a road, or buy food now."
+          }
+        }
+      }
+    },
+    "note.winter.text.one" : {
+      "comment" : "%1$lld is the people the one farm feeds in winter, %2$lld the residents.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Winter geben Höfe nur die Hälfte. Dein Hof ernährt dann etwa %1$lld Leute, du hast %2$lld. Baue mehr Höfe oder kaufe jetzt Nahrung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farms give half as much in winter. Your farm will feed about %1$lld people, and you have %2$lld. Build more farms, or buy food now."
+          }
+        }
+      }
+    },
+    "note.winter.title" : {
+      "comment" : "Title of the note card on the first day of autumn.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Winter kommt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winter is coming"
+          }
+        }
+      }
+    },
     "note.idle.cutOff" : {
       "comment" : "Note card: a road joined to no store.",
       "extractionState" : "manual",
@@ -9632,13 +9722,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per Schiff nach %1$@. Angebot gilt bis Ende %2$@"
+            "value" : "Mit deinem eigenen Schiff nach %1$@. Angebot gilt bis Ende %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "By ship to %1$@. Offer ends with %2$@"
+            "value" : "With your own ship to %1$@. Offer ends with %2$@"
           }
         }
       }
@@ -9697,6 +9787,42 @@
         }
       }
     },
+    "orders.planRoute" : {
+      "comment" : "An accepted order by ship: %1$@ is the good, %2$@ the neighbour's town.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plane eine Route unter „Schiffe & Inseln“: %1$@ in deinem Hafen laden, in %2$@ entladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan a route under \"Ships & islands\": load %1$@ in your port, unload it in %2$@."
+          }
+        }
+      }
+    },
+    "orders.routeSet" : {
+      "comment" : "An accepted order by ship with its route: %1$@ is the good, %2$@ the neighbour's town.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Route bringt %1$@ nach %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your route brings %1$@ to %2$@."
+          }
+        }
+      }
+    },
     "orders.send" : {
       "comment" : "Sends an order's goods.",
       "extractionState" : "manual",
@@ -9711,6 +9837,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send"
+          }
+        }
+      }
+    },
+    "orders.shipBusy" : {
+      "comment" : "Follows orders.planRoute while the only ship has a route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schiff ist unterwegs. Eine Werft baut ein weiteres."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ship is busy. A shipyard builds another."
+          }
+        }
+      }
+    },
+    "orders.shipsBusy" : {
+      "comment" : "Follows orders.planRoute while every ship has a route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle deine Schiffe sind unterwegs. Eine Werft baut ein weiteres."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All your ships are busy. A shipyard builds another."
           }
         }
       }
@@ -9747,24 +9909,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", too late to send"
-          }
-        }
-      }
-    },
-    "orders.unloadAtPort" : {
-      "comment" : "A rival's order needs a ship to unload there.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In ihrem Hafen entladen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unload at their port"
           }
         }
       }
@@ -10737,6 +10881,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Short of %@: residents will leave"
+          }
+        }
+      }
+    },
+    "problem.shortWinter" : {
+      "comment" : "A hungry house in winter, when winter is the main cause.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mangel an Nahrung: Im Winter geben Höfe nur die Hälfte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Short of food: farms give half in winter"
           }
         }
       }

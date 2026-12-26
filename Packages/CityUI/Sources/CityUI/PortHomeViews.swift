@@ -234,7 +234,7 @@ struct RouteBannerView: View {
     }
 }
 
-/// The question, the thanks, the idle ship or the family that fell back.
+/// The question, the thanks, the idle ship, the family that fell back or the winter ahead.
 struct SailingNoteView: View {
     let note: SailingNote
     let onAccept: () -> Void
@@ -263,6 +263,7 @@ struct SailingNoteView: View {
         switch note.kind {
         case .question, .thanks, .lostLuxury: BuildingIconLoader.image(for: .house)
         case .idleShip, .routeNeedsShip: Image(systemName: "ferry.fill")
+        case .winter: BuildingIconLoader.image(for: .farm)
         case let .idleBuilding(_, kind): BuildingIconLoader.image(for: kind)
         }
     }
