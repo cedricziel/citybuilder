@@ -45,6 +45,11 @@ func farmsFeedTwoAndAHalfPeopleEachInWinter(farms: Int, people: Int) {
     #expect(town(farms: farms).forecast.feeds == people)
 }
 
+@Test func aMealIsRoundedUpWithoutOverflowing() {
+    #expect(HousePopulation.amount(of: .food, residents: 5) == 3)
+    #expect(HousePopulation.amount(of: .food, residents: .max - 1) == Int(UInt32.max / 2))
+}
+
 @Test("scenario: a full store covers the winter")
 func aFullStoreCoversTheWinter() {
     var town = town()

@@ -63,7 +63,7 @@ public struct HousePopulation: Hashable, Sendable {
     /// without its own rate is eaten one per eight residents.
     static func amount(of good: Good, residents: UInt32) -> Int {
         switch good {
-        case .food: Int((residents + UInt32(residentsPerFood) - 1) / UInt32(residentsPerFood))
+        case .food: Int((residents + (UInt32(residentsPerFood) - 1)) / UInt32(residentsPerFood))
         case .planks: 1
         default: Int((residents + 7) / 8)
         }
