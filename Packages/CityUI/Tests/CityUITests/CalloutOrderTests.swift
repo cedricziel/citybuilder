@@ -25,24 +25,24 @@ private func layOut(_ session: GameSession, on phone: CalloutPhone) -> (Record, 
     let view = InspectorCalloutView(
         session: session, viewModel: session.inspector, tile: session.selectedTile ?? offRoad,
         layout: layout, showsMinimap: true, isExpanded: .constant(false)
-    ) {}
-        .overlayPreferenceValue(CalloutPartsKey.self) { anchors in
-            GeometryReader { proxy in
-                let parts = anchors.mapValues { proxy[$0] }
-                Color.clear.onChange(of: parts, initial: true) { record.parts = parts }
-            }
+    )
+    .overlayPreferenceValue(CalloutPartsKey.self) { anchors in
+        GeometryReader { proxy in
+            let parts = anchors.mapValues { proxy[$0] }
+            Color.clear.onChange(of: parts, initial: true) { record.parts = parts }
         }
-        .overlayPreferenceValue(CalloutCardFrame.self) { anchor in
-            GeometryReader { proxy in
-                let card = anchor.map { proxy[$0] } ?? .zero
-                Color.clear.onChange(of: card, initial: true) { record.card = card }
-            }
+    }
+    .overlayPreferenceValue(CalloutCardFrame.self) { anchor in
+        GeometryReader { proxy in
+            let card = anchor.map { proxy[$0] } ?? .zero
+            Color.clear.onChange(of: card, initial: true) { record.card = card }
         }
-        .environment(\.calloutTouchMinimum, 44)
-        // A phone's scroll bars take no width. A Mac that always shows them, as CI's does, narrows
-        // the card, and the parts in its scroll view are then reported where they are not drawn.
-        .scrollIndicators(.never)
-        .frame(width: safe.width, height: safe.height)
+    }
+    .environment(\.calloutTouchMinimum, 44)
+    // A phone's scroll bars take no width. A Mac that always shows them, as CI's does, narrows
+    // the card, and the parts in its scroll view are then reported where they are not drawn.
+    .scrollIndicators(.never)
+    .frame(width: safe.width, height: safe.height)
     let host = NSHostingView(rootView: AnyView(view))
     host.frame = CGRect(origin: .zero, size: phone.size)
     host.additionalSafeAreaInsets = phone.insets

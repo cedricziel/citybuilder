@@ -116,7 +116,7 @@ The deficit hint and chapter cards also stop the simulation, but they wait for a
 ### D10: Docked callout
 In portrait on iPhone, `DockedCalloutView` replaces the floating callout. It reuses the callout's models (title, tier, key lines, chips, problem), so no text or rule changes. Landscape keeps the callout beside the building.
 
-Actions opens the existing long-press tile menu for the selected tile. Demolish asks first, as today.
+The card has no Actions button: on an occupied tile the long-press menu holds only Demolish (#788). Demolish asks first, as today.
 
 The market is not in the docked callout. The change `open-market-sheet` opens it as a sheet.
 

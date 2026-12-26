@@ -2,7 +2,7 @@
 
 ### Requirement: Inspector callout beside the building
 
-Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. It MUST also stay clear of the open stocks tray and a session banner wherever a part of that area below, above or beside them holds it; where none does, as with tray and banner together on a short landscape phone, they draw over it. In a free area under 260 points tall the header scrolls with the details, so the footer stays on screen. While the callout stays open on the same building, with the same camera, screen size and Details state, lines that come and go, such as a warning, MUST grow and shrink it above its footer, so its buttons don't move. A house's or producer's callout that shows no warning yet SHALL open at least 90 points under the free area's top where it still fits there, so it has that room to grow. This room MUST NOT move a callout that stands above its building down from its place; where that leaves less room than a warning needs, the buttons move by what is missing. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise the lines of "A card shows what the player can use", followed by the building's issue when it has one, shown with a warning symbol. Details SHALL show for a house and a port only, holds their other lines and controls, and stays open for the session once chosen. A button in the callout that is off SHALL be drawn clearly lighter than one that works, its text still readable on the paper. On iOS and iPadOS, Details, Actions and Demolish SHALL take taps, and give VoiceOver a frame, at least 44 points wide and tall, without changing how the callout looks and without one covering another's. A Demolish that demolishes without asking (see "Demolish asks first") MUST take no tap outside the card; in two rows it is then as tall as the card's padding and the gap between the rows allow, about 30 points. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
+Selecting a building SHALL show the inspector as a callout next to it: 14 points right of the building's edge when the build controls are in the rail, 12 points below it when they are in the dock. When that side has no room the callout MUST flip to the other side, and it MUST stay inside the area the status pill, menus, rail and dock leave free. It MUST also stay clear of the open stocks tray and a session banner wherever a part of that area below, above or beside them holds it; where none does, as with tray and banner together on a short landscape phone, they draw over it. In a free area under 260 points tall the header scrolls with the details, so the footer stays on screen. While the callout stays open on the same building, with the same camera, screen size and Details state, lines that come and go, such as a warning, MUST grow and shrink it above its footer, so its buttons don't move. A house's or producer's callout that shows no warning yet SHALL open at least 90 points under the free area's top where it still fits there, so it has that room to grow. This room MUST NOT move a callout that stands above its building down from its place; where that leaves less room than a warning needs, the buttons move by what is missing. The callout SHALL show the building's name with a house's tier beside it, a residents meter for a house, and its key lines: residents for a house, its needs shown as chips instead of a line (see "Callout shows goods as icons"), then, below its top tier, "Next: <tier> need <goods>" naming the goods the next tier needs that its own tier does not, otherwise the lines of "A card shows what the player can use", followed by the building's issue when it has one, shown with a warning symbol. Details SHALL show for a house and a port only, holds their other lines and controls, and stays open for the session once chosen. A button in the callout that is off SHALL be drawn clearly lighter than one that works, its text still readable on the paper. On iOS and iPadOS, Details and Demolish SHALL take taps, and give VoiceOver a frame, at least 44 points wide and tall, without changing how the callout looks and without one covering another's. A Demolish that demolishes without asking (see "Demolish asks first") MUST take no tap outside the card; in two rows it is then as tall as the card's padding and the gap between the rows allow, about 30 points. The callout SHALL offer Demolish for the player's buildings, which demolishes the selected tile as in "Demolish asks first" and clears the selection once the demolish command is enqueued.
 
 #### Scenario: A button that is off is faded
 - **WHEN** the treasury can't pay for "Clear ruins" or "Commission art"
@@ -10,7 +10,7 @@ Selecting a building SHALL show the inspector as a callout next to it: 14 points
 
 #### Scenario: A callout button has a 44 point target
 - **WHEN** the callout's footer is in one row, or in two, and Demolish asks first
-- **THEN** Details, Actions and Demolish each take taps in an area of at least 44 by 44 points, and no two areas overlap
+- **THEN** Details and Demolish each take taps in an area of at least 44 by 44 points, and no two areas overlap
 
 #### Scenario: A Demolish that does not ask stays inside the card
 - **WHEN** the callout shows a road, ruins or a burning building
@@ -187,7 +187,7 @@ The HUD's chrome (the status pill, the More and menu buttons, the First steps ca
 
 #### Scenario: The building card stays on screen at the largest text
 - **WHEN** the text size is accessibility 5 on an iPhone 375 by 667 or 402 by 874 points in portrait, and a house or a lumberjack is selected
-- **THEN** the card keeps its `accessibility1` size, and Details, Actions and Demolish are on screen
+- **THEN** the card keeps its `accessibility1` size, and Details and Demolish are on screen
 
 ## ADDED Requirements
 
@@ -196,11 +196,11 @@ A building's card MUST NOT show its kind, anchor, footprint, state, build ticks 
 
 #### Scenario: Nothing is wrong, so nothing is said
 - **WHEN** the player selects a working warehouse on a road
-- **THEN** its card shows its picture, its name, its lines about the houses it serves if it has any, Actions and Demolish, and no Details button
+- **THEN** its card shows its picture, its name, its lines about the houses it serves if it has any, and Demolish, and no Details button
 
 #### Scenario: A road keeps its card
 - **WHEN** the player selects a road tile
-- **THEN** its card shows with its name, Actions and Demolish and no line
+- **THEN** its card shows with its name and Demolish and no line
 
 #### Scenario: A town center speaks plainly
 - **WHEN** the player selects a town center that serves 5 houses with 1 of 2 porters out

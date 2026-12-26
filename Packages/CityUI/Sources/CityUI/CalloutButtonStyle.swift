@@ -35,6 +35,7 @@ struct CalloutFooterButtonStyle: PrimitiveButtonStyle {
         let configuration: PrimitiveButtonStyle.Configuration
         let reach: CalloutTouchReach
         @Environment(\.calloutTouchMinimum) private var minimum
+        @Environment(\.dynamicTypeSize) private var typeSize
 
         var body: some View {
             let area = CalloutTouchArea(minimum: minimum, reach: reach)
@@ -45,7 +46,7 @@ struct CalloutFooterButtonStyle: PrimitiveButtonStyle {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(CalloutButtonStyle())
-                .anchorPreference(key: CalloutTouchFrames.self, value: .bounds) { [CalloutTouchFrame(target: $0)] }
+                .anchorPreference(key: CalloutTouchFrames.self, value: .bounds) { [CalloutTouchFrame(target: $0, typeSize: typeSize)] }
             }
             .transformAnchorPreference(key: CalloutTouchFrames.self, value: .bounds) { frames, label in
                 for index in frames.indices {
@@ -127,6 +128,7 @@ private struct CalloutTouchFootprint: Layout {
 struct CalloutTouchFrame {
     var label: Anchor<CGRect>?
     let target: Anchor<CGRect>
+    let typeSize: DynamicTypeSize
 }
 
 /// Where the callout's footer buttons are, for tests to read.

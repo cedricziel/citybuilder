@@ -74,7 +74,6 @@ func scenarioTileMenuStaysShutAfterGameOver() throws {
     let session = lostSession()
     let center = try #require(session.world.goodsBuffers(of: .player).first).anchor
     session.selectedTile = center
-    #expect(!session.offersTileMenu)
     session.applyMenuChoice(.build(.road), at: TileCoordinate(x: center.x + 4, y: center.y + 4))
     session.applyMenuChoice(.demolish, at: center)
     #expect(session.selectedTool == .inspect)

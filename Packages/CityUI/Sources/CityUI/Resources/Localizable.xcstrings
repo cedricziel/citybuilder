@@ -17380,24 +17380,6 @@
         }
       }
     },
-    "touch.actions" : {
-      "comment" : "Opens the tile's actions.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aktionen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actions"
-          }
-        }
-      }
-    },
     "touch.buildHint" : {
       "comment" : "First-time hint on iPhone. Names the thumb bar's Build button (thumbBar.build).",
       "extractionState" : "manual",

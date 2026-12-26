@@ -32,7 +32,7 @@ public struct InspectorViewModel: Sendable {
     /// The problem is one a missing road causes, so the card can offer to show the way.
     var hasRoadNotice = false
     /// Demolish when it costs money (ruins, a burning building), nil when free.
-    public let demolish: DemolishButton?
+    public internal(set) var demolish: DemolishButton?
     /// A house's needs, one chip each; empty for other buildings.
     public let needChips: [NeedChip]
     /// What a producer takes in and makes per cycle, nil for other buildings.
