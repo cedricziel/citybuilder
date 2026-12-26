@@ -73,7 +73,7 @@ extension RemoteInputMapper {
             } else {
                 authoring.removeLastWaypoint()
             }
-        } else if session.selectedTile != nil {
+        } else if session.selectsBuilding {
             session.selectedTile = nil
         } else {
             session.isPaused = true

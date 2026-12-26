@@ -8,7 +8,7 @@ import Testing
 
 /// An island game's town at home that has everything but beer.
 @MainActor
-private struct DryTown {
+struct DryTown {
     static let houseSpot = TileCoordinate(x: 17, y: 5)
     static let centerSpot = TileCoordinate(x: 17, y: 8)
 

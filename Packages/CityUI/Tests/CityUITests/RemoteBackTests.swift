@@ -162,6 +162,8 @@ func scenarioBackInRouteModeRemovesTheLastStop() {
 @MainActor
 func backClosesTheTileMenuThenClearsTheSelection() {
     let session = makeSession()
+    session.enqueue(.place(.road, at: tile(5, 5)))
+    session.step()
     session.handleLongPress(at: tile(5, 5))
     var mapper = RemoteInputMapper()
     _ = mapper.handle(.back, at: 0, session: session)
