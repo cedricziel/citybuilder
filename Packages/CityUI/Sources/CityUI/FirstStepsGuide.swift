@@ -42,8 +42,15 @@ struct FirstStep: Equatable {
     /// Empty once the step needs none.
     let reason: String
     let isMet: Bool
-    /// The sailing step a tap goes to; First steps has none.
-    var sailingStep: SailingSteps.Step?
+    /// Where a tap on the row goes; none for First steps and for a met row.
+    var tap: GuideTap?
+}
+
+enum GuideTap: Equatable {
+    case sailing(SailingSteps.Step)
+    case good(Good)
+    case build(BuildingKind)
+    case research(Tech)
 }
 
 /// The first-hour guide: five steps and one collection's ledger. Spec:
@@ -131,10 +138,17 @@ struct FirstStepsGuide: Equatable {
 /// The menu's line for the guide that is up, or hidden. Spec: `platform-shells` / The menu hides
 /// and shows the guide.
 enum FirstStepsMenu {
-    case show, hide, hideSailing
+    case show, hide, hideSailing, showGoal, hideGoal
+
+    /// The entry brings a hidden guide back.
+    var shows: Bool {
+        self == .show || self == .showGoal
+    }
 
     var title: String {
         switch self {
+        case .showGoal: GameText.string("goal.show")
+        case .hideGoal: GameText.string("goal.hide")
         case .show: GameText.string("hud.showFirstSteps")
         case .hide: GameText.string("hud.hideFirstSteps")
         case .hideSailing: GameText.string("hud.hideSailing")
@@ -157,14 +171,15 @@ extension GameSession {
     var firstStepsMenu: FirstStepsMenu? {
         if isGameOver { return nil }
         if sailing.card != nil { return .hideSailing }
+        if nextGoalGuide != nil { return isFirstStepsHidden ? .showGoal : .hideGoal }
         guard hasOpenFirstSteps, !isFirstStepsDone else { return nil }
         return isFirstStepsHidden ? .show : .hide
     }
 
     func chooseFirstStepsMenu() {
         switch firstStepsMenu {
-        case .hide: keepFirstSteps(hidden: true)
-        case .show: keepFirstSteps(hidden: false)
+        case .hide, .hideGoal: keepFirstSteps(hidden: true)
+        case .show, .showGoal: keepFirstSteps(hidden: false)
         case .hideSailing: hideSailingCard()
         case nil: break
         }
@@ -189,7 +204,7 @@ extension GameSession {
             if firstStepsMet.count == FirstStepsGuide.Step.allCases.count {
                 isFirstStepsDone = true
                 // A town loaded with every step met knows the basics already.
-                if hasOpenFirstSteps, !isFirstStepsHidden { show(Self.firstStepsDoneBanner) }
+                if hasOpenFirstSteps, !isFirstStepsHidden { show(firstStepsDoneBanner) }
             } else {
                 hasOpenFirstSteps = true
                 if !isFirstStepsHidden { guide = FirstStepsGuide(met: firstStepsMet, ledger: ledger) }
@@ -201,8 +216,9 @@ extension GameSession {
         refreshNextGoal()
     }
 
-    private static var firstStepsDoneBanner: SessionBanner {
-        SessionBanner(title: GameText.string("firstSteps.done.title"), description: GameText.string("firstSteps.done.text"))
+    private var firstStepsDoneBanner: SessionBanner {
+        let text = hasNextGoal ? "firstSteps.done.text.goal" : "firstSteps.done.text"
+        return SessionBanner(title: GameText.string("firstSteps.done.title"), description: GameText.string(text))
     }
 
     /// The tool strip's warning for the armed building while the guide

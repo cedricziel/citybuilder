@@ -160,6 +160,8 @@ public final class HUDViewModel {
 
     /// The First steps capsule is expanded into its card, where it collapses.
     public private(set) var isFirstStepsExpanded = false
+    /// The technology the next goal's card sends the research sheet to.
+    var researchFocus: Tech?
 
     /// The player folded the guide, so a wide screen shows the capsule too.
     public private(set) var isFirstStepsFolded = false

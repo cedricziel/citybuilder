@@ -4,15 +4,15 @@ import SwiftUI
 /// The guide under the top-right HUD buttons: a card with its steps, or on a
 /// narrow or short screen a one-line capsule that expands when activated. The
 /// first-hour guide adds its ledger. Spec: `platform-shells` / First-hour
-/// guide, Sailing steps.
+/// guide, Sailing steps, A next goal follows First steps.
 struct FirstStepsCardView: View {
     let guide: GuideCard
     let layout: HUDLayout
     /// Holds whether the capsule is expanded and whether the stocks tray is open beside it.
     let hud: HUDViewModel
     let onExpand: () -> Void
-    /// An open sailing step was tapped.
-    let onStep: (SailingSteps.Step) -> Void
+    /// A row that leads somewhere was tapped.
+    let onRow: (GuideTap) -> Void
     let onFold: () -> Void
 
     static let width: CGFloat = 300
@@ -117,6 +117,9 @@ struct FirstStepsCardView: View {
             // The target reaches into the card's padding, so the heading stays where it was.
             .padding(.vertical, -6)
             .padding(.trailing, -8)
+            if let subtitle = guide.subtitle {
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+            }
             if let amounts = guide.ledger {
                 ledger(amounts)
                 Text(l10n: "firstSteps.perCollection")
@@ -124,10 +127,11 @@ struct FirstStepsCardView: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(guide.rows(idiom: layout.idiom), id: \.title) { step in
-                if let sailingStep = step.sailingStep, !step.isMet {
+                if guide.isList { Divider() }
+                if let tap = step.tap {
                     Button {
                         if layout.collapsesFirstSteps { hud.collapseFirstSteps() }
-                        onStep(sailingStep)
+                        onRow(tap)
                     } label: {
                         row(step).contentShape(Rectangle())
                     }
@@ -155,8 +159,15 @@ struct FirstStepsCardView: View {
                     Text(step.reason).font(.caption).foregroundStyle(.secondary)
                 }
             }
+            if guide.isList, step.tap != nil {
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: step.sailingStep == nil ? nil : 44, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: guide.isList || step.tap != nil ? 44 : nil, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityValue(step.isMet ? GameText.string("a11y.done") : GameText.string("a11y.open"))
     }

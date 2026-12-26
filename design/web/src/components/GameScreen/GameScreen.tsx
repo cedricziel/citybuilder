@@ -21,6 +21,7 @@ import { PlacementBar, type PlacementBarProps } from "../PlacementBar/PlacementB
 import { DemolishQuestion, type DemolishQuestionProps } from "../DemolishQuestion/DemolishQuestion";
 import { Button } from "../Button/Button";
 import { FirstStepsCard, type FirstStepsCardProps } from "../FirstStepsCard/FirstStepsCard";
+import { NextGoalCard, type NextGoalCardProps } from "../NextGoalCard/NextGoalCard";
 import { AreaCountCapsule, type AreaCountTone } from "../AreaCountCapsule/AreaCountCapsule";
 import "./GameScreen.css";
 
@@ -64,6 +65,8 @@ export interface GameScreenProps {
   banner?: { title: string; description: string; onResume?: () => void };
   /** The first-hour guide in the right column, as a card or (`collapsed`) a capsule. */
   firstSteps?: FirstStepsCardProps;
+  /** The card in the same place once First steps are done. */
+  nextGoal?: NextGoalCardProps;
   /** Show the corner minimap. Default: on except on a phone. */
   minimap?: boolean;
   /** Inspector content (inspect mode only). */
@@ -138,6 +141,7 @@ export function GameScreen({
   rejection,
   banner,
   firstSteps,
+  nextGoal,
   minimap,
   inspector,
   coachmark,
@@ -308,7 +312,7 @@ export function GameScreen({
           </div>
           <div className="cb-game__right">
             {layout === "dock" ? map : null}
-            {firstSteps ? <FirstStepsCard {...firstSteps} /> : null}
+            {firstSteps ? <FirstStepsCard {...firstSteps} /> : nextGoal ? <NextGoalCard {...nextGoal} /> : null}
           </div>
         </div>
         {placementBar ??

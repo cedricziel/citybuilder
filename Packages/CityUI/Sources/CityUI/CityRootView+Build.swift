@@ -230,7 +230,7 @@ extension CityRootView {
             if showsGuide, let card {
                 FirstStepsCardView(
                     guide: card, layout: layout, hud: session.hud, onExpand: session.expandFirstSteps,
-                    onStep: { session.showSailingStep($0, animated: !reduceMotion) },
+                    onRow: { session.follow($0, animated: !reduceMotion) },
                     onFold: session.hud.foldFirstSteps
                 )
                 // Folded, the card shrinks toward its capsule's corner.

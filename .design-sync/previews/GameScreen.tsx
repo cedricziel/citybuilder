@@ -58,6 +58,8 @@ export const StocksAndFirstSteps = () => (
   <GameScreen width={W} height={H} stocksOpen firstSteps={{ ledger: { tax: 8, upkeep: 24 } }} />
 );
 
+export const PadNextGoal = () => <GameScreen width={W} height={H} nextGoal={{}} />;
+
 export const DeficitHint = () => (
   <GameScreen
     width={W}

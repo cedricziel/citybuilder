@@ -18747,6 +18747,708 @@
           }
         }
       }
+    },
+    "goal.title" : {
+      "comment" : "Next goal card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Ziel: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next goal: %@"
+          }
+        }
+      }
+    },
+    "goal.title.age.medieval" : {
+      "comment" : "Next goal card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Ziel: das Mittelalter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next goal: The Middle Ages"
+          }
+        }
+      }
+    },
+    "goal.title.age.renaissance" : {
+      "comment" : "Next goal card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Ziel: die Renaissance"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next goal: The Renaissance"
+          }
+        }
+      }
+    },
+    "goal.title.age.industrial" : {
+      "comment" : "Next goal card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Ziel: das Industriezeitalter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next goal: The Industrial Age"
+          }
+        }
+      }
+    },
+    "goal.title.age.modern" : {
+      "comment" : "Next goal card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Ziel: die Moderne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next goal: The Modern Age"
+          }
+        }
+      }
+    },
+    "goal.progress" : {
+      "comment" : "The folded card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld/%3$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld/%3$lld"
+          }
+        }
+      }
+    },
+    "goal.a11y.collapsed" : {
+      "comment" : "VoiceOver, the folded card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Ziel %1$@, %2$lld von %3$lld erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next goal %1$@, %2$lld of %3$lld done"
+          }
+        }
+      }
+    },
+    "goal.tier.sub" : {
+      "comment" : "Next goal card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie zahlen doppelt so viel Steuern wie Bürger. Ein volles Haus steigt auf, sobald deine Stadt all das hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They pay twice the tax of citizens. A full house moves up once your town has all of this."
+          }
+        }
+      }
+    },
+    "goal.tier.ready" : {
+      "comment" : "Next goal card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles ist da. Bald steigt ein volles Haus auf."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything is there. A full house moves up soon."
+          }
+        }
+      }
+    },
+    "goal.food" : {
+      "comment" : "Row of the next goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahrung das ganze Jahr"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Food all year round"
+          }
+        }
+      }
+    },
+    "goal.food.why" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Hof ernährt etwa 5 Leute, im Winter 2 bis 3."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A farm feeds about 5 people, in winter 2 or 3."
+          }
+        }
+      }
+    },
+    "goal.bread" : {
+      "comment" : "Row of the next goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backe Brot"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bake bread"
+          }
+        }
+      }
+    },
+    "goal.bread.why" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getreidehof, Handmühle und Bäckerei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grain farm, quern house and bakery."
+          }
+        }
+      }
+    },
+    "goal.bread.why.windmill" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getreidehof, Windmühle und Bäckerei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grain farm, windmill and bakery."
+          }
+        }
+      }
+    },
+    "goal.cloth" : {
+      "comment" : "Row of the next goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webe Tuch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weave cloth"
+          }
+        }
+      }
+    },
+    "goal.cloth.why.research" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforsche Webkunst, dann Schäferei und Weberei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Research Weaving, then sheep farm and weaver."
+          }
+        }
+      }
+    },
+    "goal.cloth.why" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schäferei und Weberei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sheep farm and weaver."
+          }
+        }
+      }
+    },
+    "goal.luxury.beer" : {
+      "comment" : "Row of the next goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braue Bier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brew beer"
+          }
+        }
+      }
+    },
+    "goal.luxury.wine" : {
+      "comment" : "Row of the next goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keltere Wein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make wine"
+          }
+        }
+      }
+    },
+    "goal.luxury.coffee" : {
+      "comment" : "Row of the next goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Röste Kaffee"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roast coffee"
+          }
+        }
+      }
+    },
+    "goal.luxury.tea" : {
+      "comment" : "Row of the next goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereite Tee zu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make tea"
+          }
+        }
+      }
+    },
+    "goal.luxury.beer.why" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfengarten und Brauerei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hop garden and brewery."
+          }
+        }
+      }
+    },
+    "goal.luxury.wine.why" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weinberg und Kelterei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vineyard and winery."
+          }
+        }
+      }
+    },
+    "goal.luxury.coffee.why" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaffeehain und Rösterei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee grove and roastery."
+          }
+        }
+      }
+    },
+    "goal.luxury.tea.why" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teegarten und Teehaus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea garden and tea house."
+          }
+        }
+      }
+    },
+    "goal.tools" : {
+      "comment" : "Row of the next goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle Werkzeug her"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make tools"
+          }
+        }
+      }
+    },
+    "goal.tools.why.research" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforsche Bergbau und Metallkunde. Dann Bergwerk, Köhlerei, Schmelzhütte und Schmiede."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Research Mining and Metallurgy. Then mine, charcoal burner, smelter and toolsmith."
+          }
+        }
+      }
+    },
+    "goal.tools.why.metallurgy" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforsche Metallkunde. Dann Bergwerk, Köhlerei, Schmelzhütte und Schmiede."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Research Metallurgy. Then mine, charcoal burner, smelter and toolsmith."
+          }
+        }
+      }
+    },
+    "goal.tools.why" : {
+      "comment" : "Second line of the row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bergwerk, Köhlerei, Schmelzhütte und Schmiede."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mine, charcoal burner, smelter and toolsmith."
+          }
+        }
+      }
+    },
+    "goal.why.first" : {
+      "comment" : "A research still to do, then the way to the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforsche zuerst %1$@. %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Research %1$@ first. %2$@"
+          }
+        }
+      }
+    },
+    "goal.age.residents" : {
+      "comment" : "Row of the next goal. Count, tier, count now.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld %2$@: du hast %3$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld %2$@: you have %3$lld"
+          }
+        }
+      }
+    },
+    "goal.age.research" : {
+      "comment" : "Row of the next goal.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erforsche: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Research %@"
+          }
+        }
+      }
+    },
+    "goal.show" : {
+      "comment" : "Menu entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Ziel zeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Next Goal"
+          }
+        }
+      }
+    },
+    "goal.hide" : {
+      "comment" : "Menu entry.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Ziel ausblenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Next Goal"
+          }
+        }
+      }
+    },
+    "firstSteps.done.text.goal" : {
+      "comment" : "Banner when the card of the next goal follows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kennst die Grundlagen. Dein nächstes Ziel steht hier oben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You know the basics. Your next goal is up here."
+          }
+        }
+      }
+    },
+    "goal.luxury.beer.why.away" : {
+      "comment" : "Second line of the row, where the crop grows on another island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfengärten auf der anderen Insel, per Schiff geholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hop gardens on the other island, shipped home."
+          }
+        }
+      }
+    },
+    "goal.luxury.wine.why.away" : {
+      "comment" : "Second line of the row, where the crop grows on another island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weinberge auf der anderen Insel, per Schiff geholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vineyards on the other island, shipped home."
+          }
+        }
+      }
+    },
+    "goal.luxury.coffee.why.away" : {
+      "comment" : "Second line of the row, where the crop grows on another island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaffeehaine auf der anderen Insel, per Schiff geholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee groves on the other island, shipped home."
+          }
+        }
+      }
+    },
+    "goal.luxury.tea.why.away" : {
+      "comment" : "Second line of the row, where the crop grows on another island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teegärten auf der anderen Insel, per Schiff geholt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea gardens on the other island, shipped home."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

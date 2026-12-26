@@ -14,8 +14,8 @@ Each section is one PR. "D" numbers point to `design.md`. Build this change last
 
 ## 2. M2 — The card (about 200 lines)
 
-- [ ] 2.1 Tests-first: turn the scenarios on the place, taps, hiding and chapters into failing tests.
-- [ ] 2.2 Implement to green: the third kind of guide card (D1), its capsule, the taps (D3) and the More menu.
+- [x] 2.1 Tests-first: turn the scenarios on the place, taps, hiding and chapters into failing tests.
+- [x] 2.2 Implement to green: the third kind of guide card (D1), its capsule, the taps (D3) and the More menu.
 - [ ] 2.3 Add the texts of D7 for the three cultures' names, and change the text for finished First steps. Verify: `make l10n-check` passes, and card and capsule show every text whole in English and German on iPhone SE, 375 points, landscape, and at the largest text size.
 - [ ] 2.4 Verify on iPad, Mac and Apple TV: the card stands where First steps stood, keeps clear of the callout, and the remote reaches each row.
 - [ ] 2.5 `design/web`: add `NextGoalCard` with previews for open, all ticked and the next age, in English and German, and show it in `GameScreen`. Verify: `npm run typecheck` and `npm run build` pass. Name them in the PR's `## Design system`.

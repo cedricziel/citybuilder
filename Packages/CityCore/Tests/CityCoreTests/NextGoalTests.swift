@@ -257,3 +257,28 @@ func aSaveWithoutStatistics() throws {
     _ = world.testRun(ticks: 50)
     #expect(loaded == world)
 }
+
+// MARK: - The chain behind a row
+
+@Test("the bread chain starts at the grain, with the mill the town can build")
+func theBreadChain() {
+    var world = town().world
+    #expect(world.chain(for: .bread) == [.grainFarm, .quernHouse, .bakery])
+
+    world.research.markResearched(.milling)
+    #expect(world.chain(for: .bread) == [.grainFarm, .windmill, .bakery])
+}
+
+@Test("the tools chain lists every building that feeds the toolsmith")
+func theToolsChain() {
+    let chain = town().world.chain(for: .tools)
+
+    #expect(chain.last == .toolsmith)
+    #expect(chain.filter { [.mine, .charcoalBurner, .smelter].contains($0) } == [.mine, .charcoalBurner, .smelter])
+    #expect(Set(chain) == [.mine, .lumberjackHut, .charcoalBurner, .smelter, .sawmill, .toolsmith])
+}
+
+@Test("a good out of reach has no chain")
+func noChainOutOfReach() {
+    #expect(town(age: .antiquity).world.chain(for: .tools) == [])
+}
