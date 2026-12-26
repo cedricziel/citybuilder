@@ -94,6 +94,8 @@ public final class AudioStack {
         self.music = music
         self.ambientBed = ambientBed
         self.ambientScene = AmbientScene(section: bindings.ambient, player: player)
+        // Placing is the first thing a player does; its takes are long stereo ones.
+        player.preload(bindings.bindings["buildingPlaced"]?.map(\.file) ?? [])
         self.settingsSync = cloudStore.map { AudioSettingsSync(store: $0, defaults: userDefaults) }
         // Pull any cloud-stored values into UserDefaults at launch so the
         // engine starts with the latest cross-device volumes.
