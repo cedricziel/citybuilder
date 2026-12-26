@@ -363,8 +363,11 @@ extension GameSession {
         for id in snapshot.roadDisconnectedBuildings where isPlayers(id) {
             problems[id] = InspectorViewModel.problemText(.noRoad)
         }
+        var winterBlame: [IslandID: Bool] = [:]
         for (id, issue) in snapshot.buildingIssues where isPlayers(id) {
-            problems[id] = InspectorViewModel.problemText(issue)
+            problems[id] = InspectorViewModel.problemText(
+                issue, blamesWinter: world.buildings[id].map { world.blamesWinter($0, known: &winterBlame) } ?? false
+            )
         }
         return problems
     }

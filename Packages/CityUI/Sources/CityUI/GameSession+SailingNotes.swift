@@ -17,8 +17,8 @@ struct BannerCountdown: Equatable {
     }
 }
 
-/// The question, the thanks, the idle ship and the route without one, told
-/// once each.
+/// The question, the thanks, the idle ship, the route without one and the winter
+/// ahead, told once each.
 struct SailingNote: Equatable {
     enum Kind: Equatable {
         /// A house asked; the crop grows on the island.
@@ -29,6 +29,8 @@ struct SailingNote: Equatable {
         case routeNeedsShip(RouteID)
         /// A family fell back for want of the luxury.
         case lostLuxury(ShortageNote.Action)
+        /// The food won't last the winter.
+        case winter
     }
 
     let kind: Kind
@@ -46,12 +48,16 @@ struct SailingNote: Equatable {
         case .thanks: GameText.string("sailing.thanks.button")
         case .idleShip, .routeNeedsShip: GameText.string("sailing.idle.button")
         case let .lostLuxury(action): action.title
+        case .winter: GameText.string("note.winter.button")
         }
     }
 
     /// A cross closes it.
     var hasCross: Bool {
-        if case .lostLuxury = kind { true } else { false }
+        switch kind {
+        case .lostLuxury, .winter: true
+        default: false
+        }
     }
 
     /// The main button is green where another control dismisses the note.
@@ -67,6 +73,7 @@ enum SailingMoment: Equatable {
     case idleShip(EntityID)
     case routeNeedsShip(RouteID)
     case lostLuxury(house: EntityID)
+    case winter
 }
 
 /// The planner's Commit, until the route exists.
@@ -89,7 +96,7 @@ struct SailingNotes {
 
 /// Spec: `platform-shells` / A house asks for the luxury, The first luxury
 /// after sailing, A ship that waits too long, The game says why a family moved
-/// back down, A planned route without a ship says so.
+/// back down, A planned route without a ship says so, A note warns of a hungry winter.
 extension GameSession {
     /// The written note, while nothing else has the player's attention.
     var shownNote: SailingNote? {
@@ -113,6 +120,9 @@ extension GameSession {
                 notes.waiting.append(.idleShip(ship))
             case let .familyLostLuxury(house):
                 notes.waiting.append(.lostLuxury(house: house))
+            case .seasonChanged(.autumn):
+                notes.waiting.removeAll { $0 == .winter }
+                notes.waiting.append(.winter)
             default:
                 continue
             }
@@ -186,6 +196,8 @@ extension GameSession {
             return routeNeedsShipNote(route)
         case let .lostLuxury(house):
             return lostLuxuryNote(house: house)
+        case .winter:
+            return winterNote()
         }
     }
 
@@ -248,6 +260,8 @@ extension GameSession {
             isRoutesPresented = true
         case let .lostLuxury(action):
             follow(action, animated: animated)
+        case .winter:
+            withBuildRail { $0.reveal(.farm, in: self) }
         }
     }
 
