@@ -1,0 +1,119 @@
+#if canImport(AppKit)
+import AppKit
+import SwiftUI
+import Testing
+@testable import CityCore
+@testable import CityUI
+
+// Spec: `platform-shells` / Orders by ship name the player's own ship, An accepted order by ship says what to do.
+
+private let plan = #"Plan a route under "Ships & islands": load food in your port, unload it in Kestrel."#
+private let rivalPort = EntityID(raw: 7000)
+private let ownShip = EntityID(raw: 9001)
+
+/// A board with one offer or order of 50 food from the neighbour.
+@MainActor
+private func shipSession(
+    state: OrderState = .accepted, ships: Int = 1, routed: Int = 0, change: (inout World) -> Void = { _ in }
+) -> GameSession {
+    return boardSession([order(1, issuer: .rival(1), good: .food, quantity: 50, state: state)]) { world in
+        world.rivals = [RivalTown(
+            id: 1, name: "Kestrel", islandID: 0, culture: .mediterranean, colour: .azure, age: world.age,
+            treasury: 100, townCenterID: rivalPort, ai: RivalAIState()
+        )]
+        world.buildings[rivalPort] = Building(
+            id: rivalPort, kind: .port, anchor: TileCoordinate(x: 1, y: 1), state: .operational, owner: .rival(1)
+        )
+        for index in 0 ..< ships {
+            let id = EntityID(raw: ownShip.raw + UInt32(index))
+            let route = index < routed ? RouteID(raw: 8000 + UInt32(index)) : nil
+            world.ships[id] = Ship(
+                id: id, position: Fixed2D(TileCoordinate(x: 12, y: 2)), heading: .zero, routeID: route,
+                waypointIdx: 0, cargo: [:], state: .idle, shipClass: .default
+            )
+            if let route {
+                world.routes[route] = Route(id: route, waypoints: [], manifest: [:], speed: .zero, state: .active)
+            }
+        }
+        change(&world)
+    }
+}
+
+/// Makes the first ship's route unload `good` at the neighbour's port.
+private func unload(_ good: Good, in world: inout World) {
+    world.routes[RouteID(raw: 8000)]?.manifest = [rivalPort: [.unloadUpTo(good: good, qty: 40)]]
+}
+
+@MainActor
+struct OrderShipWordsTests {
+    private func card(_ session: GameSession) -> OrdersBoardModel.Card {
+        session.ordersBoard.cards[0]
+    }
+
+    @Test("scenario: the card of a neighbour's offer")
+    func offer() {
+        let card = card(shipSession(state: .offered))
+        #expect(card.status.hasPrefix("With your own ship to Kestrel. Offer ends with "))
+        #expect(card.shipNote == nil)
+    }
+
+    @Test("scenario: a free ship")
+    func freeShip() {
+        #expect(card(shipSession()).shipNote == plan)
+    }
+
+    @Test("scenario: the only ship brings hops home")
+    func onlyShipBusy() {
+        #expect(card(shipSession(routed: 1)).shipNote == plan + " Your ship is busy. A shipyard builds another.")
+    }
+
+    @Test("with several ships, all of them are busy")
+    func allShipsBusy() {
+        let note = card(shipSession(ships: 2, routed: 2)).shipNote
+        #expect(note == plan + " All your ships are busy. A shipyard builds another.")
+        #expect(card(shipSession(ships: 2, routed: 1)).shipNote == plan)
+    }
+
+    @Test("without a ship nothing is said to be busy")
+    func noShip() {
+        #expect(card(shipSession(ships: 0)).shipNote == plan)
+    }
+
+    @Test("scenario: the route is planned")
+    func routePlanned() {
+        let session = shipSession(routed: 1) { unload(.food, in: &$0) }
+        #expect(card(session).shipNote == "Your route brings food to Kestrel.")
+    }
+
+    @Test("a route that unloads something else, or has no ship, brings nothing")
+    func otherRoutes() {
+        let wood = shipSession(routed: 1) { unload(.wood, in: &$0) }
+        #expect(card(wood).shipNote?.hasPrefix(plan) == true)
+        let shipless = shipSession(routed: 1) { world in
+            unload(.food, in: &world)
+            world.ships[ownShip]?.routeID = nil
+        }
+        #expect(card(shipless).shipNote == plan)
+    }
+
+    @Test("an order for the crown has no ship's words")
+    func crown() {
+        let session = boardSession([order(1, state: .accepted)])
+        #expect(card(session).shipNote == nil)
+        #expect(card(session).shipRoom == nil)
+    }
+
+    private func height(of session: GameSession, width: CGFloat) -> CGFloat {
+        OrderCardViewTests().height(of: card(session), in: session, width: width)
+    }
+
+    /// The narrow width stacks the buttons, as the largest text sizes do.
+    @Test("scenario: accepting moves no card", arguments: [CGFloat(268), 150], [0, 1])
+    func acceptingMovesNoCard(width: CGFloat, routed: Int) {
+        let offer = height(of: shipSession(state: .offered, routed: routed), width: width)
+        #expect(height(of: shipSession(routed: routed), width: width) == offer)
+        let planned = shipSession(routed: 1) { unload(.food, in: &$0) }
+        #expect(height(of: planned, width: width) == offer)
+    }
+}
+#endif

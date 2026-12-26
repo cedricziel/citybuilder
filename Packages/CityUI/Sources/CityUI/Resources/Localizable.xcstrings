@@ -9650,13 +9650,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per Schiff nach %1$@. Angebot gilt bis Ende %2$@"
+            "value" : "Mit deinem eigenen Schiff nach %1$@. Angebot gilt bis Ende %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "By ship to %1$@. Offer ends with %2$@"
+            "value" : "With your own ship to %1$@. Offer ends with %2$@"
           }
         }
       }
@@ -9715,6 +9715,42 @@
         }
       }
     },
+    "orders.planRoute" : {
+      "comment" : "An accepted order by ship: %1$@ is the good, %2$@ the neighbour's town.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plane eine Route unter „Schiffe & Inseln“: %1$@ in deinem Hafen laden, in %2$@ entladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan a route under \"Ships & islands\": load %1$@ in your port, unload it in %2$@."
+          }
+        }
+      }
+    },
+    "orders.routeSet" : {
+      "comment" : "An accepted order by ship with its route: %1$@ is the good, %2$@ the neighbour's town.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Route bringt %1$@ nach %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your route brings %1$@ to %2$@."
+          }
+        }
+      }
+    },
     "orders.send" : {
       "comment" : "Sends an order's goods.",
       "extractionState" : "manual",
@@ -9729,6 +9765,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send"
+          }
+        }
+      }
+    },
+    "orders.shipBusy" : {
+      "comment" : "Follows orders.planRoute while the only ship has a route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schiff ist unterwegs. Eine Werft baut ein weiteres."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ship is busy. A shipyard builds another."
+          }
+        }
+      }
+    },
+    "orders.shipsBusy" : {
+      "comment" : "Follows orders.planRoute while every ship has a route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle deine Schiffe sind unterwegs. Eine Werft baut ein weiteres."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All your ships are busy. A shipyard builds another."
           }
         }
       }
@@ -9765,24 +9837,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : ", too late to send"
-          }
-        }
-      }
-    },
-    "orders.unloadAtPort" : {
-      "comment" : "A rival's order needs a ship to unload there.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In ihrem Hafen entladen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unload at their port"
           }
         }
       }
