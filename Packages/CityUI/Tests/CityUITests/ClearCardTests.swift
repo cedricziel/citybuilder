@@ -81,6 +81,15 @@ func aMissingRoadIsTheProblem(_ kind: BuildingKind) {
     #expect(inspect(id, in: world).problem == "No road: connect it to a road")
 }
 
+@Test("A forester without a road is not told to get one", arguments: [BuildingState.operational, .constructing])
+func aForesterWithoutARoadIsNotToldToGetOne(_ state: BuildingState) {
+    let (world, id) = offTheRoad(.forester, state: state)
+    let card = inspect(id, in: world)
+    #expect(card.title == "Forester")
+    #expect(card.problem?.hasPrefix("No road") != true)
+    #expect(!card.frontLines.contains { $0.contains("No road") })
+}
+
 @Test("a building site without a road says so too")
 func aBuildingSiteWithoutARoadSaysSo() {
     let (world, id) = offTheRoad(.warehouse, state: .constructing)
