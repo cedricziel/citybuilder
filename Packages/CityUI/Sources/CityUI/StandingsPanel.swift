@@ -61,6 +61,8 @@ struct StandingsPanelView: View {
                 ToolbarItem(placement: .confirmationAction) { Button(GameText.string("common.done"), action: done).cancelActionHotkey() }
             }
         }
+        // A `List` gives a Mac sheet no height of its own.
+        .macSheetFloor()
     }
 }
 
