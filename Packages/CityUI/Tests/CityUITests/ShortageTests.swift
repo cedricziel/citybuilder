@@ -278,21 +278,35 @@ struct ShortageMarketAndResearchTests {
         #expect(marketLine(DryTown()) == nil)
     }
 
-    private func steamPower(in age: Age, merchants: UInt32) -> String {
+    private func steamPower(in age: Age, merchants: UInt32) throws -> ResearchPanelModel.Row {
         let dry = DryTown()
         let house = dry.addMerchants(at: 19)
         dry.session.world.populations[house]?.population = merchants
         dry.session.world.age = age
-        return ResearchPanelModel.requirements(of: .steamPower, in: dry.session.world)
+        dry.session.world.research = ResearchState(researched: [.printingPress])
+        return try #require(ResearchPanelModel(world: dry.session.world).rows.first { $0.tech == .steamPower })
     }
 
     @Test("scenario: the count stands next to the need")
-    func countNextToNeed() {
-        #expect(steamPower(in: .renaissance, merchants: 23) == "Printing Press, 40 merchants (you have 23)")
+    func countNextToNeed() throws {
+        #expect(try steamPower(in: .renaissance, merchants: 23).prerequisites == "Printing Press, 40 merchants (you have 23)")
+    }
+
+    @Test("the next age's count is bold, on a row that nothing fades")
+    func countStandsOut() throws {
+        let row = try steamPower(in: .renaissance, merchants: 23)
+        let line = row.requiresLine
+        let bold = line.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }
+        #expect(bold.map { String(line[$0.range].characters) } == ["(you have 23)"])
+        #expect(row.state == .locked)
+        #expect(!row.isButton, "a disabled button would fade the line")
     }
 
     @Test("scenario: later ages show no count")
-    func laterAges() {
-        #expect(steamPower(in: .medieval, merchants: 12) == "Printing Press, 40 merchants")
+    func laterAges() throws {
+        let row = try steamPower(in: .medieval, merchants: 12)
+        #expect(row.prerequisites == "Printing Press, 40 merchants")
+        #expect(row.requiresLine.runs.allSatisfy { $0.inlinePresentationIntent == nil })
+        #expect(row.isButton)
     }
 }

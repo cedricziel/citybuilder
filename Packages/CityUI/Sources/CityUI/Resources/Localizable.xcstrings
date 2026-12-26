@@ -10609,23 +10609,6 @@
         }
       }
     },
-    "research.haveResidents" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (du hast %2$lld)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (you have %2$lld)"
-          }
-        }
-      }
-    },
     "research.locked" : {
       "comment" : "Tech state.",
       "extractionState" : "manual",
@@ -10748,6 +10731,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ age"
+          }
+        }
+      }
+    },
+    "research.youHave" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(du hast %lld)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(you have %lld)"
           }
         }
       }
