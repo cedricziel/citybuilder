@@ -73,11 +73,19 @@ After the player cancels a gap view that opened by itself, none SHALL open by it
 - **THEN** the gap view opens
 
 ### Requirement: The tool strip names a missing road
-On a device without the placement bar, the tool strip's hint SHALL end with the text of the placement bar's road line while the armed building's candidate site has a road problem. The strip SHALL keep its width.
+On a device without the placement bar, the tool strip SHALL show the bar's road line under its hint while the armed building's site has a road problem. The site is one the player chose (pending ghost, pointer or Apple TV cursor), never the camera centre. While a building that needs a road is armed, the strip SHALL be as wide as the longest of the hint and both road lines, so the line changes only its height.
 
 #### Scenario: The Mac says it under the pointer
 - **WHEN** the farm is armed on a Mac and the pointer moves from beside the town center's road to 3 tiles away
-- **THEN** the strip's hint ends with "No road here yet. It won't work without one."
+- **THEN** the strip shows "No road here yet. It won't work without one." under its hint
+
+#### Scenario: The strip keeps its width
+- **WHEN** the armed farm's site is beside the town center's road, then without a road, then beside a road that leads nowhere
+- **THEN** the strip is equally wide at all three, and no text is cut off
+
+#### Scenario: An iPad before the first tap
+- **WHEN** the farm is armed on an iPad, no ghost is placed and no pointer is over the map, while the tile at the camera's centre has no road
+- **THEN** the strip says nothing about a road
 
 ### Requirement: An idle building without a road speaks up
 When a building of the player's has had a road problem for 600 ticks and a way to close it can be shown, the session SHALL show a note card with the building's name, what the missing road stops, and "Show me", which opens the gap view. Farms SHALL come first, then the building that has waited longest. Each building SHALL be named at most once per session, and two such cards SHALL be at least 600 ticks apart. The card SHALL close by itself as the other note cards do.

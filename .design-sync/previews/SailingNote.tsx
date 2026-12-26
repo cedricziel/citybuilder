@@ -82,3 +82,15 @@ export const WinterIsComingGerman = () => (
     />
   </OnMap>
 );
+
+export const ABuildingStandsIdle = () => (
+  <OnMap h={200}>
+    <SailingNote kind="idleBuilding" art="farm" title="Farm stands idle" text="Without a road, its food never reaches the town." action="Show me" />
+  </OnMap>
+);
+
+export const ABuildingStandsIdleGerman = () => (
+  <OnMap h={200}>
+    <SailingNote kind="idleBuilding" art="farm" title="Hof steht still" text="Ohne Straße kommt seine Nahrung nie in der Stadt an." action="Zeig es mir" />
+  </OnMap>
+);

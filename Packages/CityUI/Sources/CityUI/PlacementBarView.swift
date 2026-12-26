@@ -32,7 +32,16 @@ struct PlacementBarView: View, Equatable {
             if let reason = content.reason {
                 reasonStrip(reason)
                     .transition(.opacity.animation(.easeIn(duration: 0.15)))
-            } else if let line = content.waitLine {
+            }
+            if let line = content.roadLine {
+                roadStrip(line, ink: Parchment.onWaits, fill: Parchment.waits)
+                    .transition(.opacity.animation(.easeIn(duration: 0.15)))
+            }
+            if let line = content.nextLine {
+                roadStrip(line, ink: .white, fill: Parchment.next)
+                    .transition(.opacity.animation(.easeIn(duration: 0.15)))
+            }
+            if content.reason == nil, let line = content.waitLine {
                 waitStrip(line)
                     .transition(.opacity.animation(.easeIn(duration: 0.15)))
             }
@@ -63,6 +72,12 @@ struct PlacementBarView: View, Equatable {
         strip(reason, icon: "exclamationmark.triangle.fill", ink: Parchment.onAlert, fill: Parchment.alert)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(GameText.string("a11y.cantPlace", reason))
+    }
+
+    /// The missing road, or what an offered view is about. The details' element reads it.
+    private func roadStrip(_ line: String, ink: Color, fill: Color) -> some View {
+        strip(line, icon: "road.lanes", ink: ink, fill: fill)
+            .accessibilityHidden(true)
     }
 
     private func waitStrip(_ line: String) -> some View {

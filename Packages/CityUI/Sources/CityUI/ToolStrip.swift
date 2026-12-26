@@ -130,14 +130,18 @@ struct ToolStripView: View {
                     .accessibilityElement(children: .combine)
                     .accessibilitySortPriority(3)
                     .toolStripPart(.title)
-                Text(ToolStripText.hint(
-                    for: tool, idiom: idiom, paintingRoad: session.isPaintingRoad,
-                    inReach: session.armedInReachCount(idiom: idiom), warning: session.armedWarning(idiom: idiom)
-                ))
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(ToolStripText.hint(
+                        for: tool, idiom: idiom, paintingRoad: session.isPaintingRoad,
+                        inReach: session.armedInReachCount(idiom: idiom), warning: session.armedWarning(idiom: idiom)
+                    ))
+                    .lineLimit(Self.captionLines(idiom: idiom))
+                    .fixedSize(horizontal: false, vertical: true)
+                    roadLine
+                }
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .lineLimit(Self.captionLines(idiom: idiom))
-                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
                 .accessibilitySortPriority(1)
                 .toolStripPart(.hint)
                 if let breakdown = session.armedCostBreakdown, !breakdown.isEmpty {
@@ -166,6 +170,18 @@ struct ToolStripView: View {
             }
             .accessibilityElement(children: .contain)
             .hudChromeTypeSize()
+        }
+    }
+
+    /// The road line under the hint. Both lines it can be are laid out unseen and flat, so the
+    /// strip is as wide with the line as without it.
+    @ViewBuilder
+    private var roadLine: some View {
+        ForEach(session.roadLineReserve(idiom: idiom), id: \.self) { line in
+            Text(line).lineLimit(1).hidden().frame(height: 0)
+        }
+        if let line = session.armedRoadLine(idiom: idiom) {
+            Text(line).fixedSize(horizontal: false, vertical: true)
         }
     }
 

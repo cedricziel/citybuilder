@@ -146,9 +146,12 @@ public extension GameSession {
         guard let pending = pendingPlacement, !refusesPlacement(pending.kind, at: pending.anchor) else { return }
         enqueuePlacement(pending.kind, at: pending.anchor)
         pendingPlacement = nil
+        // On wide screens one click places the next building at once, so nothing opens there.
+        if showsPhonePanels { roadOffer.site = (pending.kind, pending.anchor) }
     }
 
     func cancelPendingPlacement() {
+        if pendingRoadGap?.isOffered == true { roadOffer.isRefused = true }
         pendingPlacement = nil
         pendingRoadGap = nil
     }

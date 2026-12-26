@@ -18,7 +18,7 @@ struct BannerCountdown: Equatable {
 }
 
 /// The question, the thanks, the idle ship, the route without one and the winter
-/// ahead, told once each.
+/// ahead, told once each, and a building that stands idle without a road.
 struct SailingNote: Equatable {
     enum Kind: Equatable {
         /// A house asked; the crop grows on the island.
@@ -31,6 +31,7 @@ struct SailingNote: Equatable {
         case lostLuxury(ShortageNote.Action)
         /// The food won't last the winter.
         case winter
+        case idleBuilding(EntityID, BuildingKind)
     }
 
     let kind: Kind
@@ -49,13 +50,14 @@ struct SailingNote: Equatable {
         case .idleShip, .routeNeedsShip: GameText.string("sailing.idle.button")
         case let .lostLuxury(action): action.title
         case .winter: GameText.string("note.winter.button")
+        case .idleBuilding: GameText.string("roadGap.show")
         }
     }
 
     /// A cross closes it.
     var hasCross: Bool {
         switch kind {
-        case .lostLuxury, .winter: true
+        case .lostLuxury, .winter, .idleBuilding: true
         default: false
         }
     }
@@ -74,6 +76,7 @@ enum SailingMoment: Equatable {
     case routeNeedsShip(RouteID)
     case lostLuxury(house: EntityID)
     case winter
+    case idleBuilding(EntityID)
 }
 
 /// The planner's Commit, until the route exists.
@@ -157,6 +160,9 @@ extension GameSession {
             notes.shown = note
         }
         guard notes.shown == nil, !isNoteCovered else { return }
+        // A sailing note comes once a game, so it goes before an idle building.
+        if case .idleBuilding = notes.waiting.first, notes.waiting.count > 1 { notes.waiting.append(notes.waiting.removeFirst()) }
+        if notes.waiting.isEmpty, let idle = nameIdleBuilding() { notes.waiting.append(.idleBuilding(idle)) }
         while let moment = notes.waiting.first {
             if let note = note(for: moment, in: snapshot) {
                 notes.shown = note
@@ -198,6 +204,8 @@ extension GameSession {
             return lostLuxuryNote(house: house)
         case .winter:
             return winterNote()
+        case let .idleBuilding(building):
+            return idleNote(building, in: snapshot)
         }
     }
 
@@ -262,6 +270,9 @@ extension GameSession {
             follow(action, animated: animated)
         case .winter:
             withBuildRail { $0.reveal(.farm, in: self) }
+        case let .idleBuilding(building, _):
+            guard let gap = wayToShow(to: building) else { return }
+            openRoadGap(to: building, gap)
         }
     }
 

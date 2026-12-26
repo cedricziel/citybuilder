@@ -158,11 +158,7 @@ public struct InspectorViewModel: Sendable {
             shipyard: yard
         )
         card.shortage = shortage
-        card.hasRoadNotice = switch issue {
-        case .noRoad, .noRouteToStorage, .noRoadToMarket: true
-        case nil: lacksRoad
-        default: false
-        }
+        card.hasRoadNotice = issue?.isRoadProblem ?? lacksRoad
         return card
     }
 

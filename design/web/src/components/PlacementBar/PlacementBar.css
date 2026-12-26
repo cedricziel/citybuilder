@@ -7,7 +7,8 @@
 }
 
 .cb-place-bar__why,
-.cb-place-bar__waits {
+.cb-place-bar__waits,
+.cb-place-bar__next {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -26,6 +27,11 @@
 .cb-place-bar__waits {
   background: var(--cb-waits);
   color: var(--cb-on-waits);
+}
+
+.cb-place-bar__next {
+  background: #1d4f74;
+  color: #fff;
 }
 
 .cb-place-bar__row {

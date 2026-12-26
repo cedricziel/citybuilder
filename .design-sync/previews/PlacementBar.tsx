@@ -63,3 +63,55 @@ export const RoadGapTooFar = () => (
     <PlacementBar name="Too far away" note="to the warehouse" art="road" offersOthers={false} confirmLabel="Build" confirmOff />
   </OnMap>
 );
+
+export const NoRoad = () => (
+  <OnMap width={375}>
+    <PlacementBar
+      name="Farm"
+      art="farm"
+      cost={60}
+      materials={[{ good: "wood", have: 18, need: 2 }]}
+      roadLine="No road here yet. It won’t work without one."
+    />
+  </OnMap>
+);
+
+export const NoRoadGerman = () => (
+  <OnMap width={320}>
+    <PlacementBar
+      name="Hof"
+      art="farm"
+      cost={60}
+      materials={[{ good: "wood", have: 0, need: 2 }]}
+      roadLine="Noch keine Straße. Ohne sie geht hier nichts."
+    />
+  </OnMap>
+);
+
+export const ItsRoadNext = () => (
+  <OnMap width={375}>
+    <PlacementBar
+      nextLine="Next: its road"
+      name="3 tiles missing"
+      note="to the town center"
+      art="road"
+      cost={15}
+      offersOthers={false}
+      confirmLabel="Build"
+    />
+  </OnMap>
+);
+
+export const ItsRoadNextGerman = () => (
+  <OnMap width={320}>
+    <PlacementBar
+      nextLine="Als Nächstes: die Straße"
+      name="3 Felder fehlen"
+      note="zum Rathaus"
+      art="road"
+      cost={15}
+      offersOthers={false}
+      confirmLabel="Bauen"
+    />
+  </OnMap>
+);

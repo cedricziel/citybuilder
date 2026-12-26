@@ -74,12 +74,12 @@ func houseOffTheMarketsRoadRaisesNoBanner() {
     session.hideFirstSteps()
     let problem = InspectorViewModel.problemText(.noRoadToMarket)
 
-    for _ in 0 ..< Int(GameSession.problemHintDelayTicks) + 50 where !session.hintedProblems.contains(problem) {
+    for _ in 0 ..< Int(GameSession.problemHintDelayTicks) + 50 {
         session.step()
     }
 
     #expect(!session.hintedDistantHouses)
-    #expect(session.hintedProblems.contains(problem))
+    #expect(!session.hintedProblems.contains(problem), "a road problem has its own note card")
 }
 
 @MainActor

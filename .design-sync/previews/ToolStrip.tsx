@@ -59,3 +59,26 @@ export const Demolish = () => (
     <ToolStrip tool="Demolish" hint="Tap a building to demolish" />
   </OnMap>
 );
+
+const roadLines = ["No road here yet. It won’t work without one.", "This road doesn’t reach the town center."];
+const roadLinesGerman = ["Noch keine Straße. Ohne sie geht hier nichts.", "Diese Straße erreicht das Rathaus nicht."];
+const wood = [{ good: "wood" as const, have: 18, need: 2 }];
+
+/** Beside a road: as wide as with the line. */
+export const BesideTheRoad = () => (
+  <OnMap>
+    <ToolStrip tool="Farm" art="farm" cost={60} hint="Click or drag to place farm" roadReserve={roadLines} materials={wood} />
+  </OnMap>
+);
+
+export const NoRoad = () => (
+  <OnMap h={110}>
+    <ToolStrip tool="Farm" art="farm" cost={60} hint="Click or drag to place farm" roadLine={roadLines[0]} roadReserve={roadLines} materials={wood} />
+  </OnMap>
+);
+
+export const NoRoadGerman = () => (
+  <OnMap h={110}>
+    <ToolStrip tool="Hof" art="farm" cost={60} hint="Klicke oder ziehe, um Hof zu bauen" roadLine={roadLinesGerman[0]} roadReserve={roadLinesGerman} materials={wood} />
+  </OnMap>
+);
