@@ -208,6 +208,7 @@ extension Builder {
 
     /// A date palm: a leaning ringed trunk and drooping fronds.
     func palm(at base: SCNVector3) {
+        if look == .rich { palmFoot(at: base) }
         add(
             SCNCylinder(radius: 0.14, height: 3.4),
             Finish.wood.material(),
