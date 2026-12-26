@@ -1,7 +1,7 @@
 import { BuildDrawer, WorldBackdrop, gatherDrawerTiles } from "@citybuilder/ui";
 
 const OnMap = ({ children }: { children: React.ReactNode }) => (
-  <WorldBackdrop width={460} height={340} zoom={2}>
+  <WorldBackdrop width={460} height={390} zoom={2}>
     <div style={{ position: "absolute", left: 16, top: 16 }}>{children}</div>
   </WorldBackdrop>
 );
