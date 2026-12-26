@@ -58,9 +58,9 @@ public enum CellFit {
     }
 
     /// What each check covers: every construction stage, or for a unit every frame with its moving part.
-    static func fitBuilds(of recipe: Recipe) -> [(label: String, root: SCNNode)] {
-        guard recipe.unit else { return recipe.allStages.map { ("\($0)", recipe.build(stage: $0)) } }
-        return (0 ..< recipe.operationalFrames).map { ("frame \($0)", recipe.unitModel($0)) }
+    static func fitBuilds(of recipe: Recipe, look: Look = .shipped) -> [(label: String, root: SCNNode)] {
+        guard recipe.unit else { return recipe.allStages.map { ("\($0)", recipe.build(stage: $0, look: look)) } }
+        return (0 ..< recipe.operationalFrames).map { ("frame \($0)", recipe.unitModel($0, look: look)) }
     }
 
     /// Where the sun casts `point` onto the ground.
@@ -97,9 +97,9 @@ public enum CellFit {
 
     /// How far a building's baked shadow reaches from the cell's centre line, at any stage. The body is
     /// checked on its own: its plot spans the cell's full width on purpose.
-    static func shadowHalfSpan(of recipe: Recipe) -> CGFloat {
+    static func shadowHalfSpan(of recipe: Recipe, look: Look = .shipped) -> CGFloat {
         let centre = CGFloat(recipe.cell.widthPx) / 2
-        return fitBuilds(of: recipe).flatMap { _, root in
+        return fitBuilds(of: recipe, look: look).flatMap { _, root in
             corners(of: root, castersOnly: true).filter { $0.y > 0.01 }
                 .map { abs(Projection.screen(shadow(of: $0), in: recipe.cell).x - centre) }
         }.max() ?? 0
@@ -107,19 +107,32 @@ public enum CellFit {
 
     /// `recipe` in a cell wide enough for its shadow, in 16 pt steps, centred on the same anchor; a
     /// recipe that already fits keeps its cell.
-    public static func roomForShadow(_ recipe: Recipe) -> Recipe {
-        let needed = 2 * (shadowHalfSpan(of: recipe) + buildingShadowMargin)
+    public static func roomForShadow(_ recipe: Recipe, look: Look = .shipped) -> Recipe {
+        let needed = 2 * (shadowHalfSpan(of: recipe, look: look) + buildingShadowMargin)
         guard needed > CGFloat(recipe.cell.widthPx) else { return recipe }
         let width = Int((needed / 16).rounded(.up)) * 16
         let cell = recipe.cell
         return recipe.with(cell: SpriteCell(footprint: cell.footprint, rows: cell.rows, heightPx: cell.heightPx, widthPx: width))
     }
 
+    /// `recipe` in a cell that holds what `look` builds. Cells are declared and sized for the shipped look;
+    /// another look's overhangs may need a wider or taller one, in the same 16 pt steps.
+    public static func fitted(_ recipe: Recipe, look: Look) -> Recipe {
+        guard look != .shipped, !recipe.unit else { return recipe }
+        let wide = roomForShadow(recipe, look: look)
+        let top = fitBuilds(of: wide, look: look)
+            .flatMap { corners(of: $0.root).map { Projection.screen($0, in: wide.cell).y } }.max() ?? 0
+        let height = Int((top / 16).rounded(.up)) * 16
+        guard height > wide.cell.heightPx else { return wide }
+        let cell = wide.cell
+        return wide.with(cell: SpriteCell(footprint: cell.footprint, rows: cell.rows, heightPx: height, widthPx: cell.widthPx))
+    }
+
     /// Human-readable problems, one per clipped edge; empty when the recipe fits at every stage.
-    public static func problems(in recipe: Recipe) -> [String] {
+    public static func problems(in recipe: Recipe, look: Look = .shipped) -> [String] {
         var problems: [String] = []
         let edgeTolerance = edgeTolerance(for: recipe)
-        for (stage, root) in fitBuilds(of: recipe) {
+        for (stage, root) in fitBuilds(of: recipe, look: look) {
             let world = corners(of: root), casters = corners(of: root, castersOnly: true)
             if recipe.unit {
                 problems += unitProblems(recipe, stage, world, casters: casters)
