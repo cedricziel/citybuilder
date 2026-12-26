@@ -5,6 +5,8 @@ import SceneKit
 /// How a surface answers light; one material each.
 enum Skin: String {
     case stone, plaster, wood, straw, tile, metal, cloth, leaf, earth
+    /// Plain dyed matter with no world-space grain, for things that walk.
+    case figure
 
     /// Follows `Finish.namePrefix` in a material's name.
     static let namePrefix = "rich-"
@@ -87,6 +89,8 @@ enum Skin: String {
             float moss = smoothstep(0.58, 0.78, isoFbm(p * 1.3 + 2.0));
             _surface.diffuse.rgb = mix(_surface.diffuse.rgb, float3(0.11, 0.13, 0.045), moss * 0.35);
             """
+        case .figure:
+            ""
         case .cloth, .leaf, .metal:
             Self.world + "_surface.diffuse.rgb *= 0.86 + 0.28 * isoFbm(p * 6.0);\n"
         }
