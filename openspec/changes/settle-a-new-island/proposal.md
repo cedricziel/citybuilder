@@ -30,7 +30,7 @@ Not in this change: rivals that settle, large houses (release 4), soil and ore p
 ## Impact
 
 - **CityCore:** the archipelago's islands, `IslandGame` (three new fields, each with a default), ownership of islands, one command to send and one to call back, a small voyage system, regrowth, and content for the numbers.
-- **CityUI:** the goal card's foot, an offer card, two notes, the list. About 25 texts in English and German.
+- **CityUI:** the goal card's foot, an offer card, two notes, the list. About 35 texts in English and German (`design.md` D11).
 - **design/web:** `NextGoalCard`, `SailingNote`, `GameScreen`, and a new `IslandOfferCard`. The ships list has no counterpart today; the PR says so.
 - **Saves:** no version bump.
 - **Balance:** changes island games only. Checked by a new sweep before any UI is built.

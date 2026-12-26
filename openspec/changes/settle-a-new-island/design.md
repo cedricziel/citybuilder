@@ -42,7 +42,7 @@ With today's site rule their town centers would stand 17 to 44 tiles from the po
 
 Proposed here, not edited:
 
-- **#440, D9:** the seat rule becomes `min(rivals, islands − 3)` in island games. One island beside home and hops is always left to settle. With `islands − 2` a five-island map on Hard has none. Its default of five islands then seats two rivals on Hard, so Hard needs six to keep three.
+- **#440, D9:** the seat rule becomes `min(rivals, islands − 3)` in island games. One island beside home and hops is always left to settle. The orchestrator accepted this on 2026-12-26, and it is noted on both PRs. With `islands − 2` a five-island map on Hard has none. Its default of five islands then seats two rivals on Hard, so Hard needs six to keep three.
 - **#439, D14:** the same rule, since both state it.
 - **#439, M2:** "forest richness" exists as a planned label. This change makes one value of it a rule: old forest. When M2 comes, it takes over the field, and the islands of this change count as its richest forest. Nothing else of M2 is needed: no soil, no ore.
 
@@ -119,7 +119,9 @@ The place holds one card, in the order of #759: "Set sail", First steps, next go
 - A player who hid the card finds the offer in "Ships & islands".
 - "Set sail" is still first. A player in the middle of it doesn't see the line.
 
-**Options on the canvas:** A, the line (recommended). B, a goal of its own before "Merchants": clear, but "Save $9,000" is mostly waiting and hides what the player can do meanwhile. C, only the list and one note: quiet, but the player learns what to save for only when they already have the money.
+**iPhone on its side.** An iPhone SE has 375 points of height there, and 307 below the top row. The open goal card is taller than that. So its title and its foot are fixed, the line under the title is left out, and the goal's rows scroll between them. The offer card fits whole, at 291 points in German. While it is open, the goal card and its capsule make way. When larger text doesn't fit, the text above the button scrolls and the button stays fixed.
+
+**Options on the canvas** (A and 2 approved by the orchestrator on 2026-12-26)**:** A, the line (recommended). B, a goal of its own before "Merchants": clear, but "Save $9,000" is mostly waiting and hides what the player can do meanwhile. C, only the list and one note: quiet, but the player learns what to save for only when they already have the money.
 
 **The arrival:** 1, a note that says it is done. 2, a note with "Watch", then the town center goes up (recommended). 3, a full page: it takes the player out of the town for something they can see on the map.
 
@@ -137,7 +139,20 @@ The place holds one card, in the order of #759: "Set sail", First steps, next go
 | Goal 3 | Small town at minute 60: under $5,000 with two |
 | Goal 4 | 4 of 5 testers can say after an hour what they want next (playtest, not the sweep) |
 | Gate 1 | No bankruptcies, and the till never below zero in the ten minutes after paying |
-| Gate 2 | Renaissance and 40 merchants no later than the twin, on any map |
+| Gate 2 | Growing town: the median minute of the Renaissance and of the 40th merchant is no later than the twins', and no single map is more than 1 minute later |
+
+**Where they hold.** Both gates hold on Easy, Normal and Hard, each difficulty with its own ten maps and its own median. A town that doesn't get there within the hour, while its twin does, counts as more than 1 minute later. Goals 1 to 3 are pass or fail on Normal only. On Easy and Hard the sweep reports the same numbers and never fails on them:
+
+| Reported per difficulty and town | Normal | Easy, Hard |
+|---|---|---|
+| Maps with a first and with a second purchase in the hour, of 10 | goal 1 | reported |
+| Minute of the first and second purchase: earliest, median, latest | reported | reported |
+| Small town's money at minute 60 after one and after two islands: lowest, median, highest | goals 2 and 3 | reported |
+| The same for the twin that never settles | reported | reported |
+
+If Hard buys nothing within the hour, or Easy buys everything, that is a finding for the price decision, not a failed test.
+
+**Why not "no later on any map".** Two games that differ in one purchase drift apart by chance, so a few ticks later on one map says nothing. The table still lists every map that is later than its twin, with both minutes.
 
 It also prints: minute of each purchase, minute of the first wood home, wood brought home in an hour, money from selling wood, and the lowest till. If selling the new wood earns the price back within 20 minutes, the island is a money machine, and we look at D5 before going on.
 
@@ -151,13 +166,55 @@ Its small town uses one hut and buys a second island only if it can pay. If a go
 - **Rejected:** offering the untouched free islands of old saves for money. It would take away something the player has, and on Hard there is none to offer.
 - To get the offer, start a new game. The release notes say so.
 
+### D11: Texts
+
+"Town center" is "Rathaus" in German, as everywhere in the game. Names of islands and all numbers are placeholders.
+
+| Where | English | German |
+|---|---|---|
+| Line, saving | Save for %@ | Spare für %@ |
+| | %1$@ of %2$@ · wood grows back | %1$@ von %2$@ · Holz wächst nach |
+| Line, can pay | Settle %@ now | %@ jetzt besiedeln |
+| | Old forest: wood that grows back | Alter Wald: Holz wächst nach |
+| Line, under way | Settlers on their way | Siedler sind unterwegs |
+| | They land on %1$@ in about %2$lld seconds | Landung auf %1$@ in etwa %2$lld Sekunden |
+| Line, no port | %@: build a port | %@: Baue einen Hafen |
+| | Then ships can bring the wood home | Dann holen Schiffe das Holz heim |
+| Line, no route | Bring the wood home | Hol das Holz heim |
+| | Tap the port on %@ | Tippe auf den Hafen von %@ |
+| Offer | Nobody lives here yet | Hier wohnt noch niemand |
+| | Old forest | Alter Wald |
+| | Felled trees grow back by themselves. Lumberjacks here need no foresters. | Gefällte Bäume wachsen von selbst nach. Holzfäller brauchen hier keine Förster. |
+| | Settlers, a ship, %1$lld wood and %2$lld planks | Siedler, ein Schiff, %1$lld Holz und %2$lld Bretter |
+| | Stays in your till | Bleibt in deiner Kasse |
+| | Send settlers · %@ | Siedler schicken · %@ |
+| | Until they land you can call them back. You get everything back. | Bis zur Landung kannst du sie zurückrufen. Dann bekommst du alles zurück. |
+| Offer, too early | %@ more and they can sail | Noch %@, dann segeln sie los |
+| | The island costs %1$@. %2$@ always stays in your till. | Die Insel kostet %1$@. %2$@ bleiben immer in deiner Kasse. |
+| Offer, not its turn | %@ comes first | Zuerst kommt %@ |
+| Voyage | Settlers sail to %@ | Siedler segeln nach %@ |
+| | They land in about %1$lld seconds. If you call them back, your %2$@ comes back too. | Sie landen in etwa %1$lld Sekunden. Rufst du sie zurück, bekommst du auch deine %2$@ zurück. |
+| | Follow ship / Call back | Schiff folgen / Zurückrufen |
+| Called back | Your settlers are back | Deine Siedler sind zurück |
+| | %1$@ is in your till again. %2$@ can wait. | %1$@ sind wieder in deiner Kasse. %2$@ kann warten. |
+| Landing | Your settlers have landed | Deine Siedler sind gelandet |
+| | They are building a town center on %@. | Sie bauen auf %@ ein Rathaus. |
+| | Watch / Not now | Ansehen / Nicht jetzt |
+| Yours | %@ is yours | %@ gehört dir |
+| | %1$lld wood and %2$lld planks are in the new town center. The ship stays with you, too. | Im neuen Rathaus liegen %1$lld Holz und %2$lld Bretter. Auch das Schiff bleibt bei dir. |
+| | Build a port / Later | Hafen bauen / Später |
+| List | Nobody lives here · old forest | Unbewohnt · alter Wald |
+| | You can settle %@ | Du kannst %@ besiedeln |
+| Rejected | Nobody lives on %@ yet. Send settlers first. | Auf %@ wohnt noch niemand. Schick zuerst Siedler. |
+| | No ship can reach %@. | Kein Schiff kommt nach %@. |
+
 ## Determinism
 
 The voyage and the regrowth are part of the world, run in the tick in a fixed order, and use no random numbers. Sending and calling back are commands.
 
 ## Risks / Trade-offs
 
-- [A growing town pays at minute 18 and its merchants come later, because the first wood takes time] → gate 2 checks it on every map. If it fails, a lower price or more wood in the ship comes first, not a later offer.
+- [A growing town pays at minute 18 and its merchants come later, because the first wood takes time] → gate 2 checks it, and the table names each map that is later. If it fails, a lower price or more wood in the ship comes first, not a later offer.
 - [The player pays and doesn't know what to do on the island] → one next step at a time on the line, and a playtest question.
 - [Wood without limit makes foresters useless] → only on these islands, and it must be shipped. The sweep prints both.
 - [The card gets 70 points taller on a 375-point iPhone] → it still ends above the bar, and it folds.

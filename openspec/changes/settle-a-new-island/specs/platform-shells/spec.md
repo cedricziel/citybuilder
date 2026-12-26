@@ -19,6 +19,21 @@ While an island is offered, the next goal card SHALL have one line at its foot w
 - **WHEN** a town in the last age has an island to settle
 - **THEN** the line shows alone in the card's place
 
+### Requirement: Line and button stay in sight on a low screen
+When the screen is too low for the whole goal card, its title and its foot SHALL stay fixed and the rows between them SHALL scroll. While the offer card is open and there is no room for both, the goal card and its capsule SHALL make way. When the offer card is too tall, the text above its button SHALL scroll and the button SHALL stay fixed. No tap area of either SHALL be cut off or covered.
+
+#### Scenario: The foot on an iPhone SE on its side
+- **WHEN** the goal card with five rows is open at 667 by 375 points, in German
+- **THEN** the foot "Spare für Stillwiek" is wholly on screen without scrolling, and the last row can be scrolled to
+
+#### Scenario: The button on an iPhone SE on its side
+- **WHEN** the offer opens at 667 by 375 points with $9,640 in the till, in German
+- **THEN** "Siedler schicken · $8.000" is wholly on screen without scrolling, clear of the top row and the bar, and can be tapped
+
+#### Scenario: The largest text
+- **WHEN** the offer opens at 667 by 375 points at the largest text size
+- **THEN** the button is wholly on screen, and the text above it scrolls
+
 ### Requirement: The line leads on after paying
 From sending on, the line SHALL show the first of these that is open: the settlers are under way; the settled island needs a port; its wood can be brought home. A tap SHALL lead to the ship, to the port in the build tray, or to the island's port. After that it SHALL save for the next island, if one is left.
 

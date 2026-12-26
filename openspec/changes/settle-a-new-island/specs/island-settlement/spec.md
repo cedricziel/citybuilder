@@ -106,12 +106,27 @@ A sweep SHALL play the first hour with a scripted player that settles an island 
 - **THEN** its line reports a landing, a port and a hut on the island, and wood unloaded at home
 
 ### Requirement: What the prices must keep
-In the sweep's games a small town SHALL end the first hour with less than $15,000 after settling one island and less than $5,000 after two. No game SHALL go bankrupt, and no till SHALL fall below zero in the 6000 ticks after paying. The Renaissance and the 40th merchant SHALL come no later than in the same game without settling.
+In the sweep's games on Normal a small town SHALL end the first hour with less than $15,000 after settling one island and less than $5,000 after two. The sweep SHALL report the same numbers for Easy and Hard without failing on them. At every difficulty no game SHALL go bankrupt, and no till SHALL fall below zero in the 6000 ticks after paying.
 
 #### Scenario: Paying ruins nobody
 - **WHEN** a small town on Hard pays as soon as the offer opens
 - **THEN** its till stays at or above zero for the next 6000 ticks
 
-#### Scenario: Settling delays no merchants
-- **WHEN** a growing town on Normal settles an island, for seeds 0 to 4
-- **THEN** its 40th merchant comes no later than in the same game without settling
+#### Scenario: Easy and Hard are reported
+- **WHEN** no small town on Hard settles an island within the hour
+- **THEN** the sweep reports 0 of 10 purchases and the money at minute 60 for Hard, and does not fail
+
+### Requirement: Settling delays no merchants
+In the sweep's growing towns, at each difficulty, the median time of the Renaissance and the median time of the 40th merchant SHALL be no later than in the same games without settling. On no single map SHALL either come more than 600 ticks later. A town that does not get there within the hour while its twin does SHALL count as more than 600 ticks later. The sweep SHALL list every map that is later than its twin, with both times.
+
+#### Scenario: A few ticks later is no failure
+- **WHEN** one map's Renaissance comes 40 ticks later than its twin's, and the medians are equal
+- **THEN** the gate holds, and the sweep lists that map with both times
+
+#### Scenario: One map far behind
+- **WHEN** one map's 40th merchant comes 601 ticks later than its twin's, and the median is earlier
+- **THEN** the gate fails and names that map
+
+#### Scenario: The median slips
+- **WHEN** no map is more than 600 ticks later and the median Renaissance is later than the twins'
+- **THEN** the gate fails
