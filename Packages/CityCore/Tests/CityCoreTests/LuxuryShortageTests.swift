@@ -73,6 +73,16 @@ private struct DryTown {
 
 // MARK: - The first family that loses the luxury is reported
 
+@Test("The player's stores hold the luxury; a rival's store is not the player's")
+func storesHoldTheLuxury() {
+    var town = DryTown()
+    #expect(!town.sea.world.storesHoldLuxury)
+    _ = town.sea.world.stockpiles[town.hub]?.deposit(.beer, amount: 1)
+    #expect(town.sea.world.storesHoldLuxury)
+    town.sea.world.buildings[town.hub]?.owner = .rival(1)
+    #expect(!town.sea.world.storesHoldLuxury)
+}
+
 @Test("A card passes the house's hub from the snapshot and reads the same")
 func aCardPassesTheHousesHubFromTheSnapshot() {
     var town = DryTown()

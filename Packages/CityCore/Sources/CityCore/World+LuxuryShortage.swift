@@ -54,6 +54,11 @@ public extension World {
         return LuxurySupply(soldOutUntil: isSoldOut ? date.season.next : nil, source: luxurySource)
     }
 
+    /// Whether any of the player's stores holds the culture's luxury.
+    var storesHoldLuxury: Bool {
+        goodsBuffers(of: .player).contains { hubHolds(culture.luxury, $0.id) }
+    }
+
     /// Units of the luxury the player's merchants drink in a season when none
     /// runs short. Spec: `population-and-needs` / The town knows what its merchants drink.
     var merchantsLuxuryPerSeason: Int {

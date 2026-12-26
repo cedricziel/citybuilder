@@ -200,9 +200,10 @@ extension GameSession {
         )
     }
 
-    /// Nil once a ship brings the luxury. Its button leads to the crop's island, else to the market.
+    /// Nil once a ship brings the luxury, or a store holds some again, as the text says none does.
+    /// Its button leads to the crop's island, else to the market.
     private func lostLuxuryNote(house: EntityID) -> SailingNote? {
-        guard !world.shipsLuxuryHome, let supply = world.luxurySupply,
+        guard !world.shipsLuxuryHome, !world.storesHoldLuxury, let supply = world.luxurySupply,
               let action = ShortageNote.Action.island(of: supply, in: world)
               ?? .market(near: world.buildings[house], in: world)
         else { return nil }

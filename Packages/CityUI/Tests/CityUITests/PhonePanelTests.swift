@@ -42,6 +42,8 @@ func stocksCloseTheTray() {
 @Test("scenario: a selection closes the stocks")
 func selectionClosesTheStocks() {
     let session = makeSession()
+    session.enqueue(.place(.road, at: site))
+    session.step()
     session.toggleStocks()
     session.handleTap(at: site)
     #expect(session.phonePanel == .callout)
