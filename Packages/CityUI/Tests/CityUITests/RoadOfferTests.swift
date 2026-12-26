@@ -365,9 +365,9 @@ func theMacSaysItUnderThePointer() {
     session.confirmsBuildingPlacement = false
     session.selectTool(.place(.farm))
     session.handleHover(at: beside)
-    #expect(session.armedWarning(idiom: .mac) == nil)
+    #expect(session.armedRoadLine(idiom: .mac) == nil)
     session.handleHover(at: away)
-    #expect(session.armedWarning(idiom: .mac) == noRoad)
+    #expect(session.armedRoadLine(idiom: .mac) == noRoad)
 }
 
 @MainActor
@@ -377,32 +377,60 @@ func anIPadBeforeTheFirstTap() {
     world.camera = Camera(centerX: Double(away.x), centerY: Double(away.y), zoom: 1)
     let session = wide(world)
     session.selectTool(.place(.farm))
-    #expect(session.armedWarning(idiom: .pad) == nil)
+    #expect(session.armedRoadLine(idiom: .pad) == nil)
     session.beginPendingPlacement(kind: .farm, at: away)
-    #expect(session.armedWarning(idiom: .pad) == noRoad)
-    #expect(session.armedWarning(idiom: .phone) == nil)
+    #expect(session.armedRoadLine(idiom: .pad) == noRoad)
+    #expect(session.armedRoadLine(idiom: .phone) == nil)
 }
 
-/// The strip as SwiftUI lays it out between the rail and the minimap.
+/// The strip as SwiftUI lays it out: as wide as it likes, or in a room `width` points wide.
 @MainActor
-private func stripHeight(_ session: GameSession, idiom: HUDIdiom) -> Int {
-    let view = ToolStripView(session: session, idiom: idiom).frame(width: 560)
-    return ImageRenderer(content: view).cgImage?.height ?? 0
+private func stripSize(_ session: GameSession, idiom: HUDIdiom, width: CGFloat? = nil) -> CGSize {
+    let renderer = ImageRenderer(content: ToolStripView(session: session, idiom: idiom))
+    renderer.proposedSize = ProposedViewSize(width: width, height: nil)
+    return renderer.cgImage.map { CGSize(width: $0.width, height: $0.height) } ?? .zero
 }
 
 @MainActor
-@Test("the strip wraps the road line instead of cutting it", arguments: [HUDIdiom.pad, .mac, .tv])
-func theStripWrapsTheRoadLine(idiom: HUDIdiom) {
-    Language.$scoped.withValue(.de) {
-        let session = wide()
+@Test("scenario: the strip keeps its width", arguments: Language.shipped)
+func theStripKeepsItsWidth(language: Language) {
+    Language.$scoped.withValue(language) {
+        var world = town()
+        layRoads(4 ... 5, y: 14, in: &world)
+        let session = wide(world)
         session.confirmsBuildingPlacement = false
         session.selectTool(.place(.farm))
-        session.handleHover(at: beside)
-        let without = stripHeight(session, idiom: idiom)
-        session.handleHover(at: away)
-        #expect(session.armedWarning(idiom: idiom) != nil)
-        #expect(stripHeight(session, idiom: idiom) > without)
+        for idiom in [HUDIdiom.pad, .mac, .tv] {
+            var lines: [String?] = []
+            var sizes: [CGSize] = []
+            var narrow: [CGSize] = []
+            for site in [beside, away, at(x: 4, y: 12)] {
+                session.handleHover(at: site)
+                lines.append(session.armedRoadLine(idiom: idiom))
+                sizes.append(stripSize(session, idiom: idiom))
+                narrow.append(stripSize(session, idiom: idiom, width: 360))
+            }
+            #expect(lines == [nil, GameText.string("placement.bar.noRoad"), GameText.string("placement.bar.cutOff")])
+            #expect(Set(sizes.map(\.width)).count == 1, "\(idiom): \(sizes.map(\.width))")
+            #expect(Set(narrow.map(\.width)).count == 1)
+            // The line adds height, and where the room is short it wraps instead of being cut.
+            #expect(sizes[1].height > sizes[0].height && sizes[2].height > sizes[0].height)
+            #expect(narrow[2].height - narrow[0].height > sizes[2].height - sizes[0].height)
+        }
     }
+}
+
+@MainActor
+@Test("the strip keeps room for the road lines only while a road is needed")
+func theStripKeepsRoomOnlyForARoad() {
+    let session = wide()
+    session.selectTool(.place(.farm))
+    #expect(session.roadLineReserve(idiom: .mac) == [noRoad, cutOff])
+    #expect(session.roadLineReserve(idiom: .phone).isEmpty)
+    session.selectTool(.place(.forester))
+    #expect(session.roadLineReserve(idiom: .mac).isEmpty)
+    session.selectTool(.place(.road))
+    #expect(session.roadLineReserve(idiom: .mac).isEmpty)
 }
 
 // MARK: - The first step

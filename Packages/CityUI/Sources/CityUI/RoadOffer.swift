@@ -94,6 +94,15 @@ extension GameSession {
         return roadLine(for: kind, at: tile)
     }
 
+    /// The lines the tool strip keeps room for while the armed building needs a road.
+    func roadLineReserve(idiom: HUDIdiom) -> [String] {
+        // Whatever the site: the answer is nil only for a kind that needs no road.
+        guard idiom != .phone, case let .place(kind) = selectedTool,
+              world.roadAccess(for: kind, at: TileCoordinate(x: 0, y: 0)) != nil
+        else { return [] }
+        return [GameText.string("placement.bar.noRoad"), GameText.string("placement.bar.cutOff")]
+    }
+
     /// Opens the gap view for what the bar has just placed, if it stands without its road and the
     /// way can be built and paid for now.
     func offerRoad() {

@@ -45,7 +45,7 @@ A kind that needs a road, on an island where nothing exists to link to, still sh
 
 ### D4: The view opens after the check mark
 
-`confirmPendingPlacement` notes the anchor. When a building of the player's stands there after a later tick, the session asks `roadGap(of:)` once. With a way that is open and affordable, it sets `PendingRoadGap` with `isOffered = true`, which adds the line "Next: its road" on top of the bar. Everything else is the view of today, with the same shield against a second tap.
+`confirmPendingPlacement` notes the anchor. When a building of the player's stands there after a later tick, the session asks `roadGap(of:)` once. With a way that is open and affordable, it sets `PendingRoadGap` with `isOffered = true`, which adds the line "Next: its road" on top of the bar. That line is blue (white on `#1D4F74`), as on the canvas: it names the next step, and nothing is wrong. Everything else is the view of today, with the same shield against a second tap.
 
 - **Paused:** the building stands only after time runs, so the view opens then. The line before the check mark works while paused.
 - **No way, blocked or not affordable:** the view does not open.

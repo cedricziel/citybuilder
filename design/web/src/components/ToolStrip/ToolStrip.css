@@ -44,7 +44,9 @@
   color: var(--cb-secondary-label);
 }
 
-.cb-tool-strip__hint {
+.cb-tool-strip__hint,
+.cb-tool-strip__reserve,
+.cb-tool-strip__road {
   overflow: hidden;
   font-size: 11px;
   line-height: 13px;
@@ -52,7 +54,13 @@
   text-overflow: ellipsis;
 }
 
-.cb-tool-strip__hint--wraps {
+/* Unseen and flat: it only holds the width the road line will need. */
+.cb-tool-strip__reserve {
+  height: 0;
+  visibility: hidden;
+}
+
+.cb-tool-strip__road {
   white-space: normal;
 }
 

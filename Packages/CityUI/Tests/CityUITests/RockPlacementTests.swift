@@ -42,7 +42,7 @@ func scenarioTheToolStripNamesTheRock(idiom: HUDIdiom) {
     session.handleHover(at: rock)
     #expect(session.armedWarning(idiom: idiom) == message)
     session.handleHover(at: meadow)
-    #expect(session.armedWarning(idiom: idiom) != message)
+    #expect(session.armedWarning(idiom: idiom) == nil)
     session.selectTool(.place(.road))
     session.handleHover(at: rock)
     #expect(session.armedWarning(idiom: idiom) == nil)

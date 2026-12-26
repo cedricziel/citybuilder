@@ -20,8 +20,10 @@ export interface ToolStripProps {
    * lumberjack and the first-hour guide's warning (" · No farm yet: residents need food").
    */
   hint: string;
-  /** The hint may take a second line: it carries the road warning, which is too long for one. */
-  wraps?: boolean;
+  /** The road warning, on a line of its own under the hint. */
+  roadLine?: string;
+  /** Both road lines while the armed building needs a road: the strip is as wide as the longest. */
+  roadReserve?: string[];
   /** The materials the building takes, as have/need chips: beside the name, or on a row of their own. */
   materials?: CostLine[];
   onCancel?: () => void;
@@ -40,7 +42,7 @@ const minimumText = 140;
  * iPhone the `PlacementBar` takes its place while a building waits for
  * confirmation.
  */
-export function ToolStrip({ tool, art, cost, hint, wraps, materials = [], onCancel }: ToolStripProps) {
+export function ToolStrip({ tool, art, cost, hint, roadLine, roadReserve = [], materials = [], onCancel }: ToolStripProps) {
   const start = useRef<HTMLSpanElement>(null);
   const [stacked, setStacked] = useState(false);
   useLayoutEffect(() => {
@@ -71,7 +73,13 @@ export function ToolStrip({ tool, art, cost, hint, wraps, materials = [], onCanc
           {tool}
           {cost ? <span className="cb-tool-strip__cost"> · ${cost.toLocaleString("en-US")}</span> : null}
         </span>
-        <span className={`cb-tool-strip__hint${wraps ? " cb-tool-strip__hint--wraps" : ""}`}>{hint}</span>
+        <span className="cb-tool-strip__hint">{hint}</span>
+        {roadReserve.map((line) => (
+          <span key={line} className="cb-tool-strip__reserve" aria-hidden="true">
+            {line}
+          </span>
+        ))}
+        {roadLine ? <span className="cb-tool-strip__road">{roadLine}</span> : null}
       </span>
       {chips.length > 0 && !stacked ? (
         <>
