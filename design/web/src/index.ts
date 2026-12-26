@@ -19,6 +19,7 @@ export * from "./components/BuildTray/BuildTray";
 export * from "./components/ThumbBar/ThumbBar";
 export * from "./components/AreaCountCapsule/AreaCountCapsule";
 export * from "./components/FirstStepsCard/FirstStepsCard";
+export * from "./components/NextGoalCard/NextGoalCard";
 export * from "./components/AppIcon/AppIcon";
 export * from "./components/AnimatedSprite/AnimatedSprite";
 export * from "./components/WalkerSprite/WalkerSprite";
