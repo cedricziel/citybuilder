@@ -9,6 +9,7 @@ changing a seed or the order of random draws changes what is heard.
 
 from __future__ import annotations
 
+import copy
 import math
 
 import numpy as np
@@ -272,10 +273,13 @@ def talker(rng: Rng, seconds: float, pitch: float) -> np.ndarray:
     return out / (exact.std(out) + 1e-9)
 
 
-def harbour() -> np.ndarray:
+def harbour() -> tuple[np.ndarray, np.ndarray]:
+    """The quay scene as two layers in one room: the shore (sea, wind, gulls), which any coast has,
+    and the quay (people, cooper, moorings, a hull and a ship's bell), which only a harbour has.
+    One stream of random draws places both, so added together they are the scene as approved."""
     rng, seconds = np.random.default_rng(4207), 36.0
-    stage = Stage(seconds, True)
-    n = stage.n
+    shore, quay = Stage(seconds, True), Stage(seconds, True)
+    n = shore.n
     swell = wander(n, rng, 0.16)
     for side in range(2):
         own = np.random.default_rng(4220 + side)
@@ -284,37 +288,38 @@ def harbour() -> np.ndarray:
         breeze = shaped(n, own, band(180, 900, 1.5))
         gusts = wander(n, own, 0.12)
         wind = breeze * (gusts * gusts) * 0.22
-        stage.dry[side] += (sea + wind) * 0.05
-        stage.send[side] += sea * 0.01
+        shore.dry[side] += (sea + wind) * 0.05
+        shore.send[side] += sea * 0.01
     # Water slapping the piles: each slap is a wash with a cloud of bubbles behind it.
     at = 0.3
     while at < seconds:
         pan, force = rng.uniform(-0.75, 0.75), rng.uniform(0.4, 1)
         m = int(rng.uniform(0.35, 0.8) * SR)
         x = np.arange(m) / m
-        stage.put(shaped(m, rng, band(260, 2600, 1)) * np.minimum(1, x / 0.12) * power(1 - x, 2.2), at, 0.055 * force, pan)
+        shore.put(shaped(m, rng, band(260, 2600, 1)) * np.minimum(1, x / 0.12) * power(1 - x, 2.2), at, 0.055 * force, pan)
         for _ in range(int(26 * force)):
-            bubble(stage, rng, at + 0.04 + rng.gamma(2, 0.13), 0.055 * force, pan)
+            bubble(shore, rng, at + 0.04 + rng.gamma(2, 0.13), 0.055 * force, pan)
         at += rng.uniform(0.7, 2.1)
     for at, length in ((2.4, 1.3), (9.1, 0.9), (13.2, 1.7), (21.5, 1.1), (27.8, 1.5), (33.6, 0.8)):  # moorings
-        stage.put(creak(rng, length, 16, rng.uniform(48, 85)), at, 0.085, rng.uniform(-0.6, -0.1), 0.15)
+        quay.put(creak(rng, length, 16, rng.uniform(48, 85)), at, 0.085, rng.uniform(-0.6, -0.1), 0.15)
     for at in (3.9, 10.3, 15.2, 22.9, 29.6):  # a hull nudging the quay
         hull = modes(0.5, np.array([96, 151, 233, 342, 518]) * rng.uniform(0.93, 1.07), [0.13, 0.1, 0.07, 0.05, 0.03], [1, 0.9, 0.6, 0.4, 0.2], rng)
-        stage.put(hull, at, 0.05, -0.35, 0.2)
+        quay.put(hull, at, 0.05, -0.35, 0.2)
     for at, count, pan, far in ((5.0, 5, 0.6, 0.45), (12.0, 2, -0.7, 0.7), (18.6, 7, 0.1, 0.3), (26.2, 3, -0.3, 0.6), (31.0, 2, 0.8, 0.75)):
         pitch = rng.uniform(820, 1010)
         for k in range(count):
             length = 0.62 if k == 0 else rng.uniform(0.24, 0.36)
-            stage.put(gull(rng, length, pitch * (1 - 0.02 * k), rng.uniform(0.18, 0.4)), at, 0.085 * (1 - 0.07 * k), pan + 0.05 * k, far)
+            shore.put(gull(rng, length, pitch * (1 - 0.02 * k), rng.uniform(0.18, 0.4)), at, 0.085 * (1 - 0.07 * k), pan + 0.05 * k, far)
             at += length * rng.uniform(1.0, 1.25)
     for person in range(9):  # the quay's people, too far off to follow
-        stage.put(talker(rng, seconds, rng.uniform(95, 135) if person % 3 else rng.uniform(185, 235)), 0, 0.0065, rng.uniform(-0.2, 0.9), 0.62)
+        quay.put(talker(rng, seconds, rng.uniform(95, 135) if person % 3 else rng.uniform(185, 235)), 0, 0.0065, rng.uniform(-0.2, 0.9), 0.62)
     for at in (7.6, 7.95, 8.32, 16.9, 17.3, 24.1, 24.45, 24.8):  # a cooper at work, further up
-        stage.put(modes(0.3, np.array([310, 497, 760, 1130, 1660]) * rng.uniform(0.96, 1.04), [0.05, 0.04, 0.03, 0.02, 0.012], [1, 0.8, 0.6, 0.4, 0.3], rng), at, 0.045, 0.55, 0.6)
+        quay.put(modes(0.3, np.array([310, 497, 760, 1130, 1660]) * rng.uniform(0.96, 1.04), [0.05, 0.04, 0.03, 0.02, 0.012], [1, 0.8, 0.6, 0.4, 0.3], rng), at, 0.045, 0.55, 0.6)
     bell = np.array([0.5, 1, 1.183, 1.506, 2, 2.514, 2.662, 3.011, 4.166, 5.43])
     for at in (14.3, 14.75):  # a ship's bell
-        stage.put(modes(3.5, 987 * bell, 1.5 / (0.6 + bell), [0.3, 0.8, 0.5, 0.3, 0.7, 0.2, 0.2, 0.3, 0.2, 0.1], rng), at, 0.022, -0.6, 0.55)
-    return stage.mix(rng, tail=1.8, wet=0.38, dark=0.55, first=0.03)
+        quay.put(modes(3.5, 987 * bell, 1.5 / (0.6 + bell), [0.3, 0.8, 0.5, 0.3, 0.7, 0.2, 0.2, 0.3, 0.2, 0.1], rng), at, 0.022, -0.6, 0.55)
+    same_room = copy.deepcopy(rng)
+    return tuple(stage.mix(draws, tail=1.8, wet=0.38, dark=0.55, first=0.03) for stage, draws in ((shore, rng), (quay, same_room)))
 
 
 # MARK: a building set down
@@ -354,3 +359,13 @@ def finish(x: np.ndarray, rms: float | None = None, peak: float = 0.84) -> np.nd
     over = np.abs(x) > knee
     x[over] = np.sign(x[over]) * (knee + (peak - knee) * exact.tanh((np.abs(x[over]) - knee) / (peak - knee)))
     return x
+
+
+def finish_layers(layers, rms: float, peak: float = 0.84) -> list[np.ndarray]:
+    """Each layer at the gain that brings their sum to `rms`, as `finish` would bring the sum. Their
+    files add back to that only while the sum stays under the soft knee, so it must."""
+    centred = [x - np.array([[exact.mean(side)] for side in x]) for x in layers]
+    whole = sum(centred[1:], centred[0])
+    gain = rms / math.sqrt(exact.mean(whole * whole))
+    assert np.abs(whole).max() * gain <= 0.7 * peak, "the layers' sum would reach the soft knee"
+    return [x * gain for x in centred]

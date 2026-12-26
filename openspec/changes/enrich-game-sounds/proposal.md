@@ -6,7 +6,7 @@ The game's sound is thin: workshop loops of 3 to 4 seconds that repeat, everythi
 
 The rollout has three steps. This change builds step 1; steps 2 and 3 are planned here and get their own tasks and specs when they start.
 
-1. **The three approved sounds.** The smithy replaces `loop/forge.caf` (smelter and toolsmith), the harbour replaces `ambient/coast.caf`, and the set-down takes replace `ui/place-thunk*.caf`. Playback learns to place stereo loops, start loops of one sound apart, and read the placement takes ahead.
+1. **The three approved sounds.** The smithy replaces `loop/forge.caf` (smelter and toolsmith), the harbour replaces `ambient/coast.caf` and adds `ambient/harbour.caf`, and the set-down takes replace `ui/place-thunk*.caf`. Playback learns to place stereo loops, start loops of one sound apart, and read the placement takes ahead.
 2. **The other workshops** as long stereo loops, with more distinct voices than today's nine.
 3. **Ambience** by zoom, place and night.
 
@@ -17,7 +17,7 @@ The rollout has three steps. This change builds step 1; steps 2 and 3 are planne
 - Loops lean to their side of the isometric screen. The environment node's listener faces up the screen, which also corrects the mono loops.
 - Apple's environment node places only mono sources, so the game sets a stereo loop's distance fade and balance itself, with the node's inverse distance law.
 - Levels stay where they were: stereo loops play 3 dB down, as the mixer already does to mono ones, and the set-down cue's volume drops from 0.8 to 0.6.
-- The harbour takes the coast bed's place, as compared in the study. It therefore plays at any shore, built on or not. Step 3 can split open coast from harbour.
+- The approved harbour is split, so no empty shore claims people or ships: the sea, wind and gulls are the coast bed, and the rest is a harbour bed heard only near the player's working port or shipyard. Near means within 6 tiles of the view's centre, fading out at 12. The two add back to the approved scene.
 
 ## Estimates for steps 2 and 3
 

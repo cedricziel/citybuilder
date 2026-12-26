@@ -1,19 +1,24 @@
 import CityCore
 
 /// Mixes the ambient beds by context: the current season's bed, softened
-/// near the sea, and the coastal bed swelling with the share of water
-/// around the listener. Gains glide toward their targets by wall-clock
+/// near the sea, the coastal bed swelling with the share of water
+/// around the listener, and the harbour bed over it by a port or shipyard. Gains glide toward their targets by wall-clock
 /// time, so beds crossfade at the same pace at any game speed and while
 /// paused. Spec: `audio-playback` / Ambient beds follow season
 /// and shore.
 @MainActor
 public final class AmbientScene {
     static let radius = 6
+    /// Tiles from a harbour to its nearest listener: heard in full within the first, not at all
+    /// from the second on.
+    static let harbourFull = 6.0
+    static let harbourGone = 12.0
     /// Gain change per second: a full crossfade takes 4 seconds.
     static let ratePerSecond: Float = 0.25
 
     private let seasons: [Season: String]
     private let coast: String?
+    private let harbour: String?
     private let start: (String) -> Void
     private let setGain: (String, Float) -> Void
     private let stop: (String) -> Void
@@ -27,12 +32,14 @@ public final class AmbientScene {
     init(
         seasons: [Season: String],
         coast: String?,
+        harbour: String? = nil,
         start: @escaping (String) -> Void,
         setGain: @escaping (String, Float) -> Void,
         stop: @escaping (String) -> Void
     ) {
         self.seasons = seasons
         self.coast = coast
+        self.harbour = harbour
         self.start = start
         self.setGain = setGain
         self.stop = stop
@@ -46,6 +53,7 @@ public final class AmbientScene {
         self.init(
             seasons: seasons,
             coast: section?.coast,
+            harbour: section?.harbour,
             start: { [weak player] path in
                 let cue = Bindings.Cue(file: path, bus: .ambient, volume: 0, loop: true, spatialize: false)
                 player?.play(DispatchedCue(cue: cue))
@@ -62,8 +70,16 @@ public final class AmbientScene {
         for (each, path) in seasons {
             targets[path] = each == season ? Float(1 - seaShare / 2) : 0
         }
+        let surf = Float(min(1, seaShare * 1.5))
         if let coast {
-            targets[coast] = Float(min(1, seaShare * 1.5))
+            targets[coast] = surf
+        }
+        if let harbour {
+            // The shore bed's own gain at a harbour, so the two keep the balance they were made with.
+            let near = snapshot.flatMap { snapshot in
+                listener.map { Self.harbourNearness(in: snapshot, from: $0) }
+            }
+            targets[harbour] = surf * Float(near ?? 0)
         }
         return targets
     }
@@ -121,6 +137,23 @@ public final class AmbientScene {
     private func updateSeaShare() {
         guard let snapshot, let listener else { return }
         seaShare = Self.seaShare(in: snapshot, around: listener)
+    }
+
+    /// How much of the harbour bed reaches `listener`, 0 to 1, by the distance to the nearest tile
+    /// of one of the player's working ports and shipyards. Building sites, burning buildings, ruins
+    /// and rival towns are silent.
+    static func harbourNearness(in snapshot: WorldSnapshot, from listener: TileCoordinate) -> Double {
+        var nearest = Double.infinity
+        let working = snapshot.buildings.values.filter { building in
+            (building.kind == .port || building.kind == .shipyard)
+                && building.state == .operational && building.owner == .player
+        }
+        for building in working {
+            for tile in building.footprint.tiles(anchor: building.anchor) {
+                nearest = min(nearest, LoopSelection.distance(listener, tile))
+            }
+        }
+        return max(0, min(1, (harbourGone - nearest) / (harbourGone - harbourFull)))
     }
 
     /// The share of on-map tiles within `radius` of `tile` that are water.

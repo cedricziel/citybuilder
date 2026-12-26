@@ -8,6 +8,7 @@ wrap around to the start, so the end flows into the beginning.
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 from typing import Callable
 
@@ -664,7 +665,8 @@ SOUNDS = [
     Sound("ambient/summer-meadow.caf", "Summer: crickets, cicadas and a lazy breeze", "ambient", summer_meadow),
     Sound("ambient/autumn-wind.caf", "Autumn: gusts through dry leaves, a distant crow", "ambient", autumn_wind),
     Sound("ambient/winter-wind.caf", "Winter: a cold wind whistling", "ambient", winter_wind),
-    Sound("ambient/coast.caf", "A harbour: water, moorings, gulls, people and a ship's bell", "ambient", lambda: _harbour(), stereo=True),
+    Sound("ambient/coast.caf", "Coast: the sea, wind and gulls", "ambient", lambda: _shore(), stereo=True),
+    Sound("ambient/harbour.caf", "A harbour: voices, a cooper, moorings and a ship's bell", "ambient", lambda: _harbour(), stereo=True),
     Sound("ui/tap.caf", "A light wooden tick", "sfx", lambda: tick(1000, 239)),
     Sound("ui/select.caf", "Two quick bright ticks", "sfx", ui_select),
     Sound("ui/toggle.caf", "A latch clicking over", "sfx", ui_toggle),
@@ -691,10 +693,20 @@ def _smithy() -> tuple[list[float], list[float]]:
     return _sides(rich.finish(rich.smithy(), LEVELS["loop"]))
 
 
-def _harbour() -> tuple[list[float], list[float]]:
+@functools.lru_cache(maxsize=None)
+def _quay_scene() -> list:
+    """The harbour scene's two layers, rendered once for both files."""
     from audio import rich
 
-    return _sides(rich.finish(rich.harbour(), LEVELS["ambient"]))
+    return rich.finish_layers(rich.harbour(), LEVELS["ambient"])
+
+
+def _shore() -> tuple[list[float], list[float]]:
+    return _sides(_quay_scene()[0])
+
+
+def _harbour() -> tuple[list[float], list[float]]:
+    return _sides(_quay_scene()[1])
 
 
 def _placed(take: int) -> tuple[list[float], list[float]]:

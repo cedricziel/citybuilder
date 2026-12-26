@@ -28,6 +28,38 @@ A spatialized building loop, mono or stereo, SHALL lean to the side of the scree
 - **WHEN** a stereo loop plays up, down, right or left of the listener on screen
 - **THEN** it is centred, centred, leaning right and leaning left
 
+### Requirement: The harbour is heard only at a harbour
+
+The approved harbour scene SHALL ship as two ambient beds that add back to it: a shore bed (sea, wind, gulls), heard at every coast by the share of water around the listener, and a harbour bed (voices, cooper, moorings, hull, ship's bell). The harbour bed SHALL be heard only near one of the player's operational ports or shipyards: at the shore bed's gain within 6 tiles of the listener, fading to silence at 12, measured to the nearest tile the building covers. A building site, a burning building, ruins or a rival's port MUST NOT count. The bed SHALL glide to its gain as the other beds do.
+
+#### Scenario: An empty shore has no harbour
+- **WHEN** the listener is on a coast with no port or shipyard near
+- **THEN** the shore bed plays and the harbour bed does not
+
+#### Scenario: A working port or shipyard brings in the harbour
+- **WHEN** the listener is by an operational port or shipyard
+- **THEN** the harbour bed plays at the shore bed's gain
+
+#### Scenario: A site, a fire, ruins or a rival's port is no harbour
+- **WHEN** the only building nearby is a site, is burning, is ruins, belongs to a rival or is no harbour
+- **THEN** the harbour bed does not play
+
+#### Scenario: The harbour fades with distance
+- **WHEN** the nearest harbour is 6, 9 and 12 tiles away
+- **THEN** it is heard in full, at half and not at all
+
+#### Scenario: The harbour comes and goes without a jump
+- **WHEN** a port is finished or demolished, or the view pans to or from one
+- **THEN** the harbour bed's gain changes by no more than the beds' glide each tick
+
+#### Scenario: The shipped bindings name the harbour bed
+- **WHEN** the shipped bindings are loaded
+- **THEN** they name the harbour bed, and its file is bundled
+
+#### Scenario: The shore bed holds nothing of the quay
+- **WHEN** the two beds are rendered
+- **THEN** the ship's bell is heard in the harbour bed and not in the shore bed
+
 ### Requirement: Loops of one sound start apart
 
 Building loops that share a file SHALL start at different places in it, so they are not heard in step.

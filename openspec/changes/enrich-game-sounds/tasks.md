@@ -6,6 +6,8 @@
 - [x] 1.4 Stereo IMA4 writer, portable numpy maths, and the three recipes
 - [x] 1.5 Render, bind at matched levels, and compare with the study's samples
 
+- [x] 1.6 Split the harbour into a shore bed and a harbour bed heard only at a harbour
+
 ## 2. The other workshops (not started)
 
 - [ ] 2.1 Long stereo loops for the other workshop sounds
