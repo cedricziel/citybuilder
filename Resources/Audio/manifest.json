@@ -10,7 +10,7 @@
     },
     {
       "path": "ui/place-thunk.caf",
-      "title": "A beam dropped into its footing",
+      "title": "A frame set down and pegged",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
@@ -87,7 +87,7 @@
     },
     {
       "path": "loop/forge.caf",
-      "title": "Forge: anvil and bellows",
+      "title": "A smithy: anvil, bellows, fire and quench",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
@@ -234,7 +234,7 @@
     },
     {
       "path": "ambient/coast.caf",
-      "title": "Coast: waves on a beach and gulls",
+      "title": "A harbour: water, moorings, gulls, people and a ship's bell",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
@@ -339,14 +339,14 @@
     },
     {
       "path": "ui/place-thunk-2.caf",
-      "title": "A beam dropped into its footing",
+      "title": "A frame set down and pegged",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"
     },
     {
       "path": "ui/place-thunk-3.caf",
-      "title": "A beam dropped into its footing",
+      "title": "A frame set down and pegged",
       "author": "Citybuilder sound generator",
       "source": "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio",
       "license": "CC0"

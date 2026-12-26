@@ -3,10 +3,10 @@
     cd scripts && python3 -m audio.generate          # write the files
     cd scripts && python3 -m audio.generate --check  # fail if any differs
 
-Pure standard-library Python with our own sine and exponential, so the
-bytes are the same on every machine and every Python from 3.9 on
-(checked with 3.9, 3.10 and 3.14; avoid built-in sum() on floats, which
-3.12 changed).
+The bytes are the same on every machine: the mono recipes are pure
+standard-library Python with our own sine and exponential (avoid built-in
+sum() on floats, which 3.12 changed), and the stereo ones in `rich.py`
+use numpy through `exact.py`.
 """
 
 from __future__ import annotations
@@ -23,8 +23,17 @@ MANIFEST = AUDIO_DIR / "manifest.json"
 SOURCE = "https://github.com/cedricziel/citybuilder/tree/main/scripts/audio"
 
 
+def encode(sound: sounds.Sound, signal) -> bytes:
+    """The file bytes of `sound`, rendered as `signal`."""
+    if not sound.stereo:
+        return caf.write_caf(signal, sounds.SR)
+    from audio import rich
+
+    return caf.write_caf_stereo(*signal, rich.SR)
+
+
 def render_bytes(sound: sounds.Sound) -> bytes:
-    return caf.write_caf(sounds.render(sound), sounds.SR)
+    return encode(sound, sounds.render(sound))
 
 
 def manifest_entry(sound: sounds.Sound) -> dict[str, str]:

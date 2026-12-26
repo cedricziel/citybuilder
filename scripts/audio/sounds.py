@@ -1,6 +1,7 @@
 """Recipes for the game's procedural sounds.
 
-Each recipe returns mono samples at its sample rate. Loops are periodic:
+Each recipe returns mono samples at `SR`, except the stereo ones from
+`audio.rich`. Loops are periodic:
 events are scheduled into a buffer of the loop's length and their tails
 wrap around to the start, so the end flows into the beginning.
 """
@@ -12,7 +13,7 @@ from typing import Callable
 
 from audio import dsp
 
-SR = 44100  # every sound renders at this rate
+SR = 44100  # the rate of every mono sound
 
 # Loudness targets per bus, as linear RMS. One-shots are measured over their
 # loudest 50 ms, loops and beds over their whole length, so a coin and a
@@ -26,6 +27,9 @@ class Sound:
     title: str
     bus: str
     render: Callable[[], list[float]]
+    # Stereo recipes come from `audio.rich`: they return (left, right) already at
+    # their level, at `rich.SR`.
+    stereo: bool = False
 
 
 def room(signal: list[float], sr: int, wrap: bool = False, wet: float = 0.35) -> list[float]:
@@ -126,15 +130,6 @@ def forest_birds() -> list[float]:
     return out
 
 
-def metal_strike(sr: int, pitch: float, rng: dsp.Rng, length: float = 0.9) -> list[float]:
-    """Hammer on an anvil: a bright click, then inharmonic ringing modes."""
-    n = int(length * sr)
-    out = dsp.mul(dsp.highpass(dsp.white(n, rng), 3000, sr), dsp.decay_env(n, 0.0003, 0.003, sr))
-    for ratio, decay, amp in ((1.0, 0.35, 0.6), (2.76, 0.22, 0.5), (5.40, 0.12, 0.35), (8.93, 0.07, 0.2)):
-        dsp.mix_into(out, dsp.mode(n, pitch * ratio, decay, sr, amp), 0)
-    return out
-
-
 def swell(n: int, rng: dsp.Rng, cutoff: float, sr: int, rate: float) -> list[float]:
     """Filtered noise breathing in and out `rate` times over its length."""
     noise = dsp.lowpass(dsp.lowpass(dsp.white(n, rng), cutoff, sr), cutoff, sr)
@@ -174,17 +169,6 @@ def oven() -> list[float]:
         dsp.mix_into(out, crack, int(t * SR), rng.uniform(0.2, 0.9), wrap=True)
         t += rng.uniform(0.03, 0.35)
     return out
-
-
-def forge() -> list[float]:
-    """A smith at the anvil: two heavy blows and a light one, with the bellows breathing."""
-    rng = dsp.Rng(73)
-    n = int(3.0 * SR)
-    bellows = dsp.loop_crossfade(dsp.bandpass(swell(n + SR // 2, rng, 1200, SR, 1), 320, 0.8, SR), n)
-    out = dsp.scale(bellows, 0.8)
-    for at, pitch, gain in ((0.2, 860.0, 1.0), (0.75, 870.0, 0.95), (1.15, 1240.0, 0.4)):
-        dsp.mix_into(out, metal_strike(SR, pitch, rng), int(at * SR), gain, wrap=True)
-    return room(out, SR, wrap=True)
 
 
 def mine() -> list[float]:
@@ -308,36 +292,6 @@ def winter_wind() -> list[float]:
     whistle = dsp.loop_crossfade(shaped, n)
     for i in range(n):
         out[i] += whistle[i] * 0.4
-    return out
-
-
-def coast() -> list[float]:
-    """A beach: waves swelling in and breaking every few seconds, gulls overhead."""
-    rng = dsp.Rng(191)
-    n = int(18.0 * SR)
-    out = bed(18.0, 193, 300, 3, 1.0)[0]
-    for at in (0.0, 6.2, 11.8):  # each wave: a rising wash, a break, a long hiss back
-        m = int(6.5 * SR)
-        wash = dsp.lowpass(dsp.white(m, rng), 1600, SR)
-        hiss = dsp.highpass(dsp.white(m, rng), 2500, SR)
-        wave = []
-        for i in range(m):
-            t = i / m
-            rise = t / 0.35 if t < 0.35 else dsp.exp(-(t - 0.35) * 5)
-            wave.append(wash[i] * rise + hiss[i] * rise * rise * 0.35)
-        wave = dsp.fade_edges(wave, 0.0, 0.02, SR)
-        dsp.mix_into(out, wave, int(at * SR), 0.9, wrap=True)
-    for at in (2.5, 9.0, 14.5):  # gull: a high cry falling away, twice
-        for k in range(2):
-            m = int(0.35 * SR)
-            phase = 0.0
-            cry = []
-            for i in range(m):
-                t = i / m
-                phase += (1500 - 500 * t) / SR
-                env = dsp.sin_turns(t / 2)
-                cry.append(env * (dsp.sin_turns(phase) + 0.4 * dsp.sin_turns(2 * phase) + 0.2 * dsp.sin_turns(3 * phase)))
-            dsp.mix_into(out, cry, int((at + k * 0.45) * SR), 0.12, wrap=True)
     return out
 
 
@@ -572,19 +526,6 @@ def moving_band(noise: list[float], centre: Callable[[int], float], q: float) ->
     return out
 
 
-def place_thunk(take: int) -> list[float]:
-    """One solid blow: a beam dropped into its footing, soil giving under it.
-    A single brighter hit, where `rejected` is two dull falling knocks."""
-    rng = dsp.Rng(1001 + take)
-    out = dsp.silence(int(0.4 * SR))
-    base = rng.uniform(385, 425)
-    dsp.mix_into(out, struck(0.35, base, TIMBER, 0.085, 0.00022, rng, 0.6), 0, 0.8)
-    dsp.mix_into(out, burst(0.08, 0.009, 900, 5200, rng), 0, 1.4)
-    dsp.mix_into(out, struck(0.2, 105, (1.0, 1.6), 0.04, 0.002, rng), 0, 0.45)
-    dsp.mix_into(out, grains(0.22, 50, 900, 3800, rng), int(0.008 * SR), 0.6)
-    return yard(out, 0.2, 1101 + take)
-
-
 def goods_down(take: int) -> list[float]:
     """A carrier's load set down softly: a crate, a sack, a basket or a small barrel."""
     rng = dsp.Rng(1201 + take)
@@ -702,7 +643,7 @@ SOUNDS = [
     Sound("loop/fields.caf", "Fields: gusts, a scythe and a hoe", "loop", fields),
     Sound("loop/mill.caf", "Mill: millstones and a creaking shaft", "loop", mill),
     Sound("loop/oven.caf", "Oven: a crackling wood fire", "loop", oven),
-    Sound("loop/forge.caf", "Forge: anvil and bellows", "loop", forge),
+    Sound("loop/forge.caf", "A smithy: anvil, bellows, fire and quench", "loop", lambda: _smithy(), stereo=True),
     Sound("loop/mine.caf", "Mine: a pick on rock", "loop", mine),
     Sound("loop/brewing.caf", "Brewing: a bubbling vat", "loop", brewing),
     Sound("loop/shipwright.caf", "Shipwright: caulking mallet", "loop", shipwright),
@@ -723,16 +664,16 @@ SOUNDS = [
     Sound("ambient/summer-meadow.caf", "Summer: crickets, cicadas and a lazy breeze", "ambient", summer_meadow),
     Sound("ambient/autumn-wind.caf", "Autumn: gusts through dry leaves, a distant crow", "ambient", autumn_wind),
     Sound("ambient/winter-wind.caf", "Winter: a cold wind whistling", "ambient", winter_wind),
-    Sound("ambient/coast.caf", "Coast: waves on a beach and gulls", "ambient", coast),
+    Sound("ambient/coast.caf", "A harbour: water, moorings, gulls, people and a ship's bell", "ambient", lambda: _harbour(), stereo=True),
     Sound("ui/tap.caf", "A light wooden tick", "sfx", lambda: tick(1000, 239)),
     Sound("ui/select.caf", "Two quick bright ticks", "sfx", ui_select),
     Sound("ui/toggle.caf", "A latch clicking over", "sfx", ui_toggle),
     Sound("ui/open.caf", "Parchment unfurling", "sfx", ui_open),
     Sound("ui/close.caf", "Parchment rolled up", "sfx", ui_close),
     Sound("ui/click.caf", "A soft wooden click", "sfx", ui_click),
-    Sound("ui/place-thunk.caf", "A beam dropped into its footing", "sfx", lambda: place_thunk(0)),
-    Sound("ui/place-thunk-2.caf", "A beam dropped into its footing", "sfx", lambda: place_thunk(1)),
-    Sound("ui/place-thunk-3.caf", "A beam dropped into its footing", "sfx", lambda: place_thunk(2)),
+    Sound("ui/place-thunk.caf", "A frame set down and pegged", "sfx", lambda: _placed(0), stereo=True),
+    Sound("ui/place-thunk-2.caf", "A frame set down and pegged", "sfx", lambda: _placed(1), stereo=True),
+    Sound("ui/place-thunk-3.caf", "A frame set down and pegged", "sfx", lambda: _placed(2), stereo=True),
     Sound("construction/chime.caf", "Two hammer taps and a small bell", "sfx", lambda: work_finished(0)),
     Sound("construction/chime-2.caf", "Two hammer taps and a small bell", "sfx", lambda: work_finished(1)),
     Sound("construction/chime-3.caf", "Two hammer taps and a small bell", "sfx", lambda: work_finished(2)),
@@ -744,7 +685,32 @@ SOUNDS = [
 ]
 
 
-def render(sound: Sound) -> list[float]:
+def _smithy() -> tuple[list[float], list[float]]:
+    from audio import rich  # numpy, which the other recipes don't need
+
+    return _sides(rich.finish(rich.smithy(), LEVELS["loop"]))
+
+
+def _harbour() -> tuple[list[float], list[float]]:
+    from audio import rich
+
+    return _sides(rich.finish(rich.harbour(), LEVELS["ambient"]))
+
+
+def _placed(take: int) -> tuple[list[float], list[float]]:
+    from audio import rich
+
+    return _sides(rich.finish(rich.placed(take)))
+
+
+def _sides(signal) -> tuple[list[float], list[float]]:
+    return signal[0].tolist(), signal[1].tolist()
+
+
+def render(sound: Sound):
+    """The samples of `sound`: a list, or (left, right) for a stereo one."""
+    if sound.stereo:
+        return sound.render()
     signal = sound.render()
     if sound.bus == "sfx":
         measured = dsp.loudest_window_rms(signal, SR // 20)

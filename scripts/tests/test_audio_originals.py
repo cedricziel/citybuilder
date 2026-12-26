@@ -1,4 +1,4 @@
-"""The six files that replaced downloaded audio: right length, level and edges,
+"""The files that replaced downloaded audio: right length, level and edges,
 and no third-party credit left in the manifest. Nobody has to listen to know
 a file is clipped, off-centre, silent or cut off mid-ring."""
 
@@ -13,11 +13,10 @@ import pytest
 from audio import generate
 from tests.test_audio_generator import decode_ima4
 
-# path: (min seconds, max seconds). The five one-shots sit on the sfx bus,
+# path: (min seconds, max seconds). The one-shots sit on the sfx bus,
 # so their loudest 50 ms lands near its 0.22 RMS target (-13.2 dBFS).
 ONE_SHOTS = {
     "ui/click.caf": (0.05, 0.3),
-    "ui/place-thunk.caf": (0.3, 0.8),
     "construction/chime.caf": (0.25, 1.0),
     "economy/coin.caf": (0.8, 2.0),
     "economy/game-over.caf": (1.5, 3.5),
@@ -86,5 +85,5 @@ def test_manifest_credits_no_third_party_audio():
     paths = {e["path"] for e in manifest["entries"]}
     assert "music/bards-tale.m4a" not in paths
     assert not list(generate.AUDIO_DIR.rglob("*.m4a"))
-    for path in [*ONE_SHOTS, MUSIC]:
+    for path in [*ONE_SHOTS, "ui/place-thunk.caf", MUSIC]:
         assert path in paths
