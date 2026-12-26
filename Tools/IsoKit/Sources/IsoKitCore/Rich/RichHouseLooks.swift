@@ -43,7 +43,10 @@ extension Builder {
             hen(at: SCNVector3(2.9, 0, 7.2), facing: 2.6, RGB(0.90, 0.86, 0.78))
             bush(at: SCNVector3(7.2, 0, 6.6), size: 0.8, rose)
         case 1:
-            washing(from: SCNVector3(7.3, 0, 5.9), to: SCNVector3(7.3, 0, 2.2))
+            washing(
+                from: SCNVector3(7.3, 0, 5.9), to: SCNVector3(7.3, 0, 2.2),
+                [RGB(0.90, 0.88, 0.82), RGB(0.55, 0.62, 0.72), RGB(0.86, 0.82, 0.72), RGB(0.66, 0.36, 0.28)]
+            )
             sacks(at: SCNVector3(2.9, 0, 6.45), count: 4)
             flowerBox(south, along: 5.73, y: 1.75, rose)
             bush(at: SCNVector3(0.9, 0, 6.9), size: 0.6, pot: Tone.brick)
@@ -54,55 +57,5 @@ extension Builder {
             bush(at: SCNVector3(7.3, 0, 6.5), size: 0.65, rose)
             hen(at: SCNVector3(1.4, 0, 7.0), facing: 5.2, RGB(0.32, 0.26, 0.22))
         }
-    }
-
-    func hen(at foot: SCNVector3, facing: Float, _ colour: RGB) {
-        var body = Mesh(), legs = Mesh()
-        let base = foot.simd, ahead = SIMD3(cos(facing), 0, sin(facing))
-        body.blob(base + [0, 0.2, 0], [0.15, 0.12, 0.15], colour, lumps: 0.05, seed: 2)
-        body.blob(base + ahead * 0.13 + [0, 0.33, 0], [0.055, 0.075, 0.055], colour, lumps: 0.02, seed: 2)
-        body.tri(
-            [base - ahead * 0.1 + [0, 0.24, 0], base - ahead * 0.26 + [0, 0.38, 0.03], base - ahead * 0.18 + [0, 0.2, 0]],
-            Mesh.linear(colour.scaled(0.6))
-        )
-        body.blob(base + ahead * 0.14 + [0, 0.41, 0], [0.03, 0.035, 0.02], RGB(0.75, 0.12, 0.08), lumps: 0, seed: 2)
-        for side in [Float(-0.04), 0.04] {
-            legs.rod(base + [side, 0, side], base + [side, 0.12, side], Rod(radius: 0.012, sides: 4), RGB(0.7, 0.5, 0.2))
-        }
-        put(body, .cloth)
-        put(legs, .wood)
-    }
-
-    /// Washing on a line between two poles.
-    func washing(from start: SCNVector3, to end: SCNVector3) {
-        var rng = rng(start.x, 2, end.z)
-        var wood = Mesh(), cloth = Mesh()
-        for foot in [start, end] {
-            wood.rod(foot.simd, foot.simd + [0, 1.75, 0], Rod(radius: 0.05, sides: 6), Tone.board.scaled(0.7))
-        }
-        let run = (end - start).simd
-        func line(_ part: Float) -> SIMD3<Float> {
-            start.simd + run * part + [0, 1.68 - 0.55 * part * (1 - part), 0]
-        }
-        for index in 0 ..< 12 {
-            wood.rod(line(Float(index) / 12), line(Float(index + 1) / 12), Rod(radius: 0.012, sides: 4), Tone.pale)
-        }
-        let linen = [RGB(0.90, 0.88, 0.82), RGB(0.55, 0.62, 0.72), RGB(0.86, 0.82, 0.72), RGB(0.66, 0.36, 0.28)]
-        let out = simd_normalize(simd_cross(run, [0, 1, 0]))
-        var at: Float = 0.08
-        for piece in 0 ..< 5 where at < 0.86 {
-            let wide = 0.10 + 0.07 * Float(rng.next()), drop = 0.5 + 0.35 * Float(rng.next())
-            let colour = Mesh.linear(linen[piece % linen.count].varied(&rng, 0.1))
-            for column in 0 ..< 5 {
-                let near = at + wide * Float(column) / 5, far = at + wide * Float(column + 1) / 5
-                let ripple = out * 0.05 * sin(Float(column) * 1.7), next = out * 0.05 * sin(Float(column + 1) * 1.7)
-                cloth.quad(
-                    [line(near) - [0, drop, 0] + ripple, line(far) - [0, drop, 0] + next, line(far), line(near)], colour
-                )
-            }
-            at += wide + 0.035
-        }
-        put(wood, .wood)
-        put(cloth, .cloth)
     }
 }

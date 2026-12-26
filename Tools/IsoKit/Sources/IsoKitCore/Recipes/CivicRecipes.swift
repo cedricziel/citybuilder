@@ -323,6 +323,7 @@ extension Builder {
 
     /// A door or window with a round head: a slab and a half-disc above it.
     func archDoor(_ face: Face, along: CGFloat, width: CGFloat, height: CGFloat, base: CGFloat = 0, finish: Finish = .planks) {
+        if !finish.isGlass { doorway(face, along: along, width: width, top: base + height) }
         if look == .rich {
             return richArch(face, FaceRect(along: along, y: base + height / 2, width: width, height: height), finish: finish)
         }
