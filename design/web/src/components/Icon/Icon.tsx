@@ -351,6 +351,9 @@ const glyphs: Record<IconName, ReactElement> = {
   ),
 };
 
+/** Every symbol `Icon` draws. */
+export const iconNames = Object.keys(glyphs) as IconName[];
+
 /** An SF Symbol from the app, as an inline SVG that takes the text color. */
 export function Icon({ name, size = 17, color, label, style }: IconProps) {
   return (

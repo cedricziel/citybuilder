@@ -25,7 +25,16 @@ struct StatisticsSheetView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .padding(.horizontal)
-                content
+                // The empty state would not fill the sheet by itself.
+                content.frame(maxHeight: .infinity)
+                // A Mac sheet's bottom bar keeps the system's look, where dark
+                // ink can't be read (#795): there Done sits on the parchment.
+                #if os(macOS)
+                doneButton
+                    .buttonStyle(PortButtonStyle(isPrimary: false))
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding([.horizontal, .bottom])
+                #endif
             }
             .navigationDestination(for: Good.self) { good in
                 ScrollView { StatisticsGoodDetailView(model: model, good: good).padding() }
@@ -33,9 +42,11 @@ struct StatisticsSheetView: View {
             .background { tabHotkeys }
             .background(Parchment.paper)
             .navigationTitle(GameText.string("stats.title"))
+            #if !os(macOS)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(GameText.string("common.done"), action: done).cancelActionHotkey() }
+                ToolbarItem(placement: .confirmationAction) { doneButton }
             }
+            #endif
         }
         // Spec: `platform-shells` / Parchment panels.
         .foregroundStyle(Parchment.ink)
@@ -53,6 +64,10 @@ struct StatisticsSheetView: View {
                 if fresh != model { model = fresh }
             }
         }
+    }
+
+    private var doneButton: some View {
+        Button(GameText.string("common.done"), action: done).cancelActionHotkey()
     }
 
     /// Command-1 to command-4 pick a tab, on the Mac and iPad keyboards.

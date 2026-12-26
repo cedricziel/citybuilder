@@ -27,7 +27,7 @@ The HUD SHALL show a "Ships & islands" button when the player owns a port, a shi
 
 ### Requirement: Route mode
 
-The player SHALL enter route mode from New Route in the route list, or from Route from here on any port's inspector, which adds that port as the first stop. Entering SHALL clear a pending placement, the tile menu and the route selection and SHALL reset the tool to inspect. While route mode is on, a world tap SHALL go to the route-authoring view-model (ports of any owner and water tiles add stops, land is rejected) and SHALL NOT select a tile or enqueue a command, a long-press SHALL do nothing, and the build palette and inspector SHALL be hidden. A bottom overlay SHALL list the stops and offer Undo (remove the last stop), Cancel and Commit. Its message SHALL read "Tap ports and water to add stops.", "Ships can't stop on land." after a rejected land tap, "A route needs at least two ports." after a commit with fewer than two ports, and "A red leg crosses land. Add water stops around it." after a commit with a red segment. A successful commit SHALL enqueue `CreateRoute` and leave route mode; a rejected commit SHALL stay in route mode.
+The player SHALL enter route mode from New Route in the route list, or from Route from here on any port's inspector, which adds that port as the first stop. Entering SHALL clear the selected tile, a pending placement, the tile menu and the route selection and SHALL reset the tool to inspect. While route mode is on, a world tap SHALL go to the route-authoring view-model (ports of any owner and water tiles add stops, land is rejected) and SHALL NOT select a tile or enqueue a command, a long-press SHALL do nothing, and the build palette and inspector SHALL be hidden. A bottom overlay SHALL list the stops and offer Undo (remove the last stop), Cancel and Commit. Its message SHALL read "Tap ports and water to add stops.", "Ships can't stop on land." after a rejected land tap, "A route needs at least two ports." after a commit with fewer than two ports, and "A red leg crosses land. Add water stops around it." after a commit with a red segment. A successful commit SHALL enqueue `CreateRoute` and leave route mode; a rejected commit SHALL stay in route mode.
 
 The overlay SHALL also offer "Ports", a menu of every port in the world but the one that is the last stop: the player's own first, named by their island, then the rivals', named by their town. Picking one SHALL add it as the next stop, centre the map on it, and add the water stops in between when the straight line from the last stop crosses land. Undo SHALL then remove the port together with those stops. When no water joins the two, the port SHALL be added alone, and its leg is red as after a tap. The menu SHALL be disabled while it is empty.
 
@@ -45,6 +45,11 @@ The overlay SHALL also offer "Ports", a menu of every port in the world but the 
 
 - **WHEN** route mode is on and the player long-presses a tile
 - **THEN** no tile menu is requested
+
+#### Scenario: The overlay's buttons are not broken
+
+- **WHEN** Undo, Cancel and Commit do not fit on one line, as in German on a narrow phone
+- **THEN** Undo shows its symbol alone, and takes a line of its own where that is still too wide; no label breaks inside a word
 
 #### Scenario: Commit message for a lone port
 
@@ -73,7 +78,7 @@ The overlay SHALL also offer "Ports", a menu of every port in the world but the 
 
 #### Scenario: A picked port brings its water stops
 
-- **WHEN** the straight line from the last stop to the picked port crosses land
+- **WHEN** the straight line from the last stop to the picked port crosses land, and water joins the two
 - **THEN** water stops are added before the port, no leg is red, and one Undo removes the port and those stops
 
 ### Requirement: New Game offers rival towns
@@ -184,7 +189,7 @@ When a `bringHome` command makes a route or adds a good to one, a banner SHALL s
 - **THEN** the camera stays where the player puts it
 
 ### Requirement: Ships and islands
-The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. The player's islands SHALL be those with a building of the player's: home first, then the colony island, then the rest. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and in an island game that the luxury's crop grows there; tapping it SHALL close the list and move the camera to that island's town center, or to the player's oldest building there when it has none. A ship's row SHALL say "At anchor", its cargo and the two islands it sails between (only the island it sails to, when it carries nothing that its last stop loads), its cargo and the island in whose port it lies, or that it turns back, and tapping it SHALL close the list and follow the ship. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. An island with a rival's town SHALL be listed once, as the rival's, even when a building of the player's stands on it. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
+The "Ships & islands" list SHALL have three sections: the open wish of "A house asks for the luxury", if any; the player's islands; and the ships with their routes. The player's islands SHALL be those with a building of the player's: home first, then the colony island, then the rest. An island's row SHALL show its name and its population, or "Your island" when nobody lives there, and in an island game that the luxury's crop grows there; tapping it SHALL close the list and move the camera to that island's town center, or to the player's oldest building there when it has none. A ship's row SHALL say "At anchor", its cargo and the two islands it sails between (only the island it sails to, when it carries nothing that its last stop loads), its cargo and the island in whose port it lies, what it waits for there, or that it turns back, and tapping it SHALL close the list and follow the ship. While a ship waits in port, its row SHALL say instead "Waiting for <good>" when the port cannot give the good its current action loads, "Waiting: the port is full" when the player's port cannot take what it unloads, "Waiting: no buyer for <good>" when a rival's port does not buy what it unloads, and "Waiting: the ship is full" when the ship has no room for what it loads. The row of a ship on a home route SHALL have a "Stop" button that does what the port's does. Rivals' islands SHALL be listed last, under their town's name. An island with a rival's town SHALL be listed once, as the rival's, even when a building of the player's stands on it. On iPhone in portrait the island's name in the top row SHALL be a button that opens the list; in every other layout the menus SHALL hold a "Ships & islands" button.
 
 #### Scenario: An island is two taps away
 - **WHEN** an iPhone player in portrait taps the island's name and then "Kelpwall"
@@ -195,8 +200,16 @@ The "Ships & islands" list SHALL have three sections: the open wish of "A house 
 - **THEN** its row names 40 hops and Ashford
 
 #### Scenario: A ship in port does not claim to sail
-- **WHEN** the player's only ship waits in Kelpwall's port for hops
+- **WHEN** the player's only ship lies in Kelpwall's port
 - **THEN** its row names Kelpwall and no other island
+
+#### Scenario: A waiting ship says what for
+- **WHEN** the player's only ship waits in Kelpwall's port for hops the port does not have
+- **THEN** its row reads "Waiting for hops", in German "Wartet auf Hopfen"
+
+#### Scenario: A rival that stopped buying is named as the reason
+- **WHEN** the player's ship tries to unload planks at a rival's port whose town buys no more planks
+- **THEN** its row reads "Waiting: no buyer for planks", in German "Wartet: Kein Käufer für Bretter"
 
 #### Scenario: The list stops a route
 - **WHEN** the only ship sails a home route and the player taps Stop in its row
@@ -218,7 +231,7 @@ In an island game, when the player has three inhabited houses of citizens or hig
 Afterwards the wish SHALL stay at the top of the "Ships & islands" list, with the same "Show me" button, until the player has brought that good or its raw good home by ship. That the question was asked SHALL persist with the save. It SHALL NOT be asked once a ship sails a route that brings that good or its raw good home, or has brought it.
 
 #### Scenario: The house asks once
-- **WHEN** the third house at home becomes citizens, the player taps "Not now", and a fourth house becomes citizens
+- **WHEN** no ship brings hops or beer home, the third house at home becomes citizens, the player taps "Not now", and a fourth house becomes citizens
 - **THEN** the banner is shown once, and none for the fourth, in this session or after a save and load
 
 #### Scenario: A small town does not ask yet
@@ -292,15 +305,19 @@ Tapping an open step of the "Set sail" card SHALL move the camera to the island 
 - **THEN** Kelpwall's port is selected, with the button "Bring hops home"
 
 ### Requirement: The house card says what the luxury brings
-In an island game, the card of a player's house of citizens SHALL say, below the line for its next tier, that its luxury would bring $2 more tax, or that it has the luxury and pays that much more. The first of the two SHALL wait until a house has asked or a ship has brought the luxury or its raw good home.
+In an island game, the card of a player's house of citizens SHALL say, below the line for its next tier, that its luxury would bring $2 more tax, or that it has the luxury and pays that much more. The first of the two SHALL wait until a house has asked or a ship has brought the luxury or its raw good home, and SHALL NOT show while the market that serves the house also serves a merchants' house.
 
 #### Scenario: The house card says what a beer brings
 - **WHEN** a house has asked, a house of citizens without beer is selected, and it gets a beer
 - **THEN** its card reads "Beer would bring $2 more tax", and then "Has beer: $2 more tax"
 
 #### Scenario: The house card waits for the question
-- **WHEN** a house of citizens without beer is selected before any house has asked
+- **WHEN** a house of citizens without beer is selected before any house has asked and before a ship has brought beer or hops home
 - **THEN** its card says nothing about beer beyond the line for its next tier
+
+#### Scenario: The house card promises no beer that merchants get
+- **WHEN** a house has asked, and a house of citizens without beer shares its market with a merchants' house
+- **THEN** its card does not say that beer would bring more tax
 
 ### Requirement: The first luxury after sailing
 In an island game, the first time a house on the home island gets a unit of its culture's luxury to keep, or moves up to merchants, after a ship has brought that luxury or its raw good home, a banner SHALL say so: the good is there thanks to that ship, the island it came from, by name, and that the family now pays more tax. A landing SHALL count only when the ship's route loads that good on an island other than home, and that island SHALL be the one named; other cargo counts for nothing, and the next trip that does load it gets the credit. It SHALL show once per game.

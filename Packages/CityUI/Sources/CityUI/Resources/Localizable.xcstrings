@@ -14076,6 +14076,78 @@
         }
       }
     },
+    "ships.waiting.for" : {
+      "comment" : "A ship in port waits for a good its route loads there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for %@"
+          }
+        }
+      }
+    },
+    "ships.waiting.noBuyer" : {
+      "comment" : "A ship at a rival's port cannot sell: the rival does not buy the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet: Kein Käufer für %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: no buyer for %@"
+          }
+        }
+      }
+    },
+    "ships.waiting.portFull" : {
+      "comment" : "A ship in port cannot unload: the port has no room.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet: Der Hafen ist voll"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: the port is full"
+          }
+        }
+      }
+    },
+    "ships.waiting.shipFull" : {
+      "comment" : "A ship in port cannot load: it has no room left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet: Das Schiff ist voll"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: the ship is full"
+          }
+        }
+      }
+    },
     "ships.wish.title" : {
       "comment" : "Card of the four steps.",
       "extractionState" : "manual",

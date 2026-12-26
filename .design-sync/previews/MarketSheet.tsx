@@ -127,6 +127,7 @@ export const AppleTV = () => (
     <div style={{ position: "absolute", right: 80, top: 146 }}>
       <MarketSheet
         variant="tv"
+        height={854}
         focused="buy"
         money="$1,000"
         wish="Your citizens want beer"

@@ -12,7 +12,7 @@ const stocks = [
 ] as const;
 
 const OnMap = ({ children, season }: { children: React.ReactNode; season?: "summer" | "autumn" | "winter" }) => (
-  <WorldBackdrop width={760} height={130} zoom={2} season={season}>
+  <WorldBackdrop width={760} height={150} zoom={2} season={season}>
     <div style={{ padding: 16, display: "flex" }}>{children}</div>
   </WorldBackdrop>
 );

@@ -14,7 +14,7 @@ func theListIsReadWhileOpen() {
     _ = town.openList()
     town.sail(.docked, next: 0)
     town.step(1)
-    #expect(town.session.shipsList?.ships.first?.detail.hasSuffix(town.colonyName) == true)
+    #expect(town.session.shipsList?.ships.first?.detail == "Waiting for hops")
     let read = town.session.shipsList
     town.session.isRoutesPresented = false
     town.session.world.ships[town.ship]?.state = .returning
@@ -210,4 +210,57 @@ func theListIsOfferedWithAPortShipOrRoute() {
         id: EntityID(raw: 1), waypoints: [], manifest: [:], speed: ShipClass.default.baseSpeed, state: .paused
     )
     #expect(routed.session.showsRoutesButton)
+}
+
+@MainActor
+@Test("scenario: a ship that waits in port says what for")
+func aShipThatWaitsSaysWhatFor() {
+    let town = PortTown.islandGame()
+    _ = town.openList()
+    func detail() -> String? {
+        town.step(1)
+        return town.session.shipsList?.ships.first?.detail
+    }
+    // The colony port has no hops to give.
+    town.sail(.docked, next: 0)
+    #expect(detail() == "Waiting for hops")
+    Language.$scoped.withValue(.de) {
+        #expect(detail() == "Wartet auf Hopfen")
+    }
+
+    // The home port has no room for more.
+    let home = town.id(at: PortTown.homePortSpot)
+    town.sail(.docked, next: 1, cargo: [.hops: 5])
+    town.store(10000, .hops, in: home)
+    #expect(detail() == "Waiting: the port is full")
+    Language.$scoped.withValue(.de) {
+        #expect(detail() == "Wartet: Der Hafen ist voll")
+    }
+
+    // A full ship cannot take what the route loads.
+    town.sail(.docked, next: 0, isHome: false, cargo: [.wood: ShipClass.default.capacity])
+    #expect(detail() == "Waiting: the ship is full")
+    Language.$scoped.withValue(.de) {
+        #expect(detail() == "Wartet: Das Schiff ist voll")
+    }
+}
+
+@MainActor
+@Test("scenario: a rival that stopped buying is named as the reason")
+func aShipAtARivalThatStoppedBuyingSaysSo() {
+    let town = PortTown.islandGame()
+    town.settleRival()
+    let port = town.colonyPort
+    town.session.world.buildings[port]?.owner = .rival(1)
+    // A rival with this many planks buys no more.
+    town.store(10000, .planks, in: town.session.world.rivals[0].townCenterID)
+    let route = town.sail(.docked, next: 0, isHome: false, cargo: [.planks: 1])
+    town.session.world.routes[route]?.manifest[port] = [.unloadUpTo(good: .planks, qty: 1)]
+    _ = town.openList()
+    town.step(1)
+    #expect(town.session.shipsList?.ships.first?.detail == "Waiting: no buyer for planks")
+    Language.$scoped.withValue(.de) {
+        town.step(1)
+        #expect(town.session.shipsList?.ships.first?.detail == "Wartet: Kein Käufer für Bretter")
+    }
 }

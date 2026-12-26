@@ -114,7 +114,7 @@ const festivalBeer: OrderCard = {
 
 export const FestivalBesideTheLimit = () => (
   <OnMap>
-    <OrdersBoard cards={[crownTimber, ravenmoorBread, festivalBread, festivalBeer]} favour={favour} height={560} />
+    <OrdersBoard cards={[crownTimber, ravenmoorBread, festivalBread, festivalBeer]} favour={favour} height={528} />
   </OnMap>
 );
 
