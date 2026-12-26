@@ -16,6 +16,12 @@ public enum SpriteContentGate {
     /// and bottom edges from its base sprite's.
     public static let silhouetteTolerance = 2
 
+    /// How high above the canvas bottom a building's solid pixels may end, in points. A richer plot
+    /// thins out towards the bottom vertex: its solid pixels stop up to 3 pt short of it.
+    public static let softEdge = 4
+    /// The faintest alpha that still shows a plot reaching the ground.
+    public static let visibleAlpha: UInt8 = 8
+
     public enum Reason: String, Sendable {
         case terrainCoverageBelowThreshold = "terrain_coverage_below_threshold"
         case terrainOutsideDiamond = "terrain_outside_diamond"
@@ -72,13 +78,23 @@ public enum SpriteContentGate {
                 if isMisaligned(name, in: images, sweptEdge: catalog.entry(forSprite: name)?.sweptEdge) {
                     failures.append(.init(file: name, reason: .frameMisaligned))
                 }
-                if isBuildingBase(name), let bounds = image.opaqueBounds, bounds.maxY < image.height - 2 {
+                if isBuildingBase(name), isFloating(image, scale: SpriteFile(name).scale) {
                     failures.append(.init(file: name, reason: .notGrounded))
                 }
             }
             failures += KitRules.failures(images: images, catalog: catalog)
         }
         return failures.sorted { ($0.file, $0.reason.rawValue) < ($1.file, $1.reason.rawValue) }
+    }
+
+    /// A building stands on the bottom vertex of its footprint, where the renderer anchors it. The
+    /// faint end of a plot must reach the bottom row, within a point, and the solid picture must end
+    /// no more than `softEdge` above it, so that a shadow alone grounds nothing.
+    static func isFloating(_ image: RGBAImage, scale: Int) -> Bool {
+        guard let solid = image.lowestRow(alphaAtLeast: RGBAImage.opaqueAlpha),
+              let visible = image.lowestRow(alphaAtLeast: visibleAlpha)
+        else { return false }
+        return image.height - 1 - visible > scale || image.height - 1 - solid > softEdge * scale
     }
 
     /// Trees and outcrops (`terrain-forest-dense-v1`, change `terrain-v2`) stand over their tile
@@ -247,6 +263,11 @@ public struct RGBAImage: Sendable {
 
     public func alpha(x: Int, y: Int) -> UInt8 {
         rgba[(y * width + x) * 4 + 3]
+    }
+
+    /// The bottom-most row holding a pixel at least this opaque, or nil when there is none.
+    public func lowestRow(alphaAtLeast threshold: UInt8) -> Int? {
+        (0 ..< height).reversed().first { y in (0 ..< width).contains { alpha(x: $0, y: y) >= threshold } }
     }
 
     /// Inclusive pixel bounds of the opaque region, or nil when empty.
