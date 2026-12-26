@@ -20,7 +20,7 @@ export interface SessionBannerProps {
 
 /**
  * The parchment card announcing a history event, a new age, a finished
- * monument or a hint (a good piling up unused, the treasury in the red):
+ * monument, an order's offer or a hint (a good piling up unused, the treasury in the red):
  * brown ink on cream with a 2px leather edge. The game's only non-system
  * surface; keep it for in-world announcements.
  */

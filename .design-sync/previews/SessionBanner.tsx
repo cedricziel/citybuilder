@@ -59,3 +59,25 @@ export const KeptTwiceDuringPlay = () => (
     <SessionBanner title="Both towns are kept" description="Another Apple TV played Saltmere. You go on in “Saltmere 2”." />
   </OnMap>
 );
+
+export const OfferFromNeighbour = () => (
+  <WorldBackdrop width={460} height={130} zoom={2}>
+    <div style={{ padding: "16px 24px", display: "flex", justifyContent: "center" }}>
+      <SessionBanner
+        title="Tidemoor wants 23 planks"
+        description="Planks for a neighbour, by Spring 1205. Your own ship has to bring it. Pays $73 and 2 favour. Accept it under &quot;Orders&quot; in the menu before winter."
+      />
+    </div>
+  </WorldBackdrop>
+);
+
+export const OfferFromNeighbourGerman = () => (
+  <WorldBackdrop width={460} height={130} zoom={2}>
+    <div style={{ padding: "16px 24px", display: "flex", justifyContent: "center" }}>
+      <SessionBanner
+        title="Tidenmoor fragt an: 23 Bretter"
+        description="Bretter für die Nachbarn, bis Frühling 1205. Dein eigenes Schiff muss die Ware bringen. Lohn: $73 und 2 Gunst. Vor dem Winter unter „Aufträge“ im Menü annehmen."
+      />
+    </div>
+  </WorldBackdrop>
+);

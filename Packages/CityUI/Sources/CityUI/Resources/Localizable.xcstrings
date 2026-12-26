@@ -1436,13 +1436,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Bringt %3$@ und %4$lld Gunst. Öffne die Auftragstafel, um anzunehmen."
+            "value" : "%1$@, %2$@. Lohn: %3$@ und %4$lld Gunst. %5$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Pays %3$@ and %4$lld favour. Open the board to accept."
+            "value" : "%1$@, %2$@. Pays %3$@ and %4$lld favour. %5$@"
           }
         }
       }
@@ -1454,13 +1454,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Per Schiff. Bringt %3$@ und %4$lld Gunst. Öffne die Auftragstafel, um anzunehmen."
+            "value" : "%1$@, %2$@. Dein eigenes Schiff muss die Ware bringen. Lohn: %3$@ und %4$lld Gunst. %5$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. By ship. Pays %3$@ and %4$lld favour. Open the board to accept."
+            "value" : "%1$@, %2$@. Your own ship has to bring it. Pays %3$@ and %4$lld favour. %5$@"
           }
         }
       }
@@ -8913,6 +8913,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accept"
+          }
+        }
+      }
+    },
+    "orders.acceptUnder.button" : {
+      "comment" : "The last sentence of an offer banner where Orders has a button of its own. %@ is one of orders.before.*.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ unter „Aufträge“ annehmen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept it under \"Orders\" %@."
+          }
+        }
+      }
+    },
+    "orders.acceptUnder.menu" : {
+      "comment" : "The last sentence of an offer banner where Orders is a line in the More menu. %@ is one of orders.before.*.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ unter „Aufträge“ im Menü annehmen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accept it under \"Orders\" in the menu %@."
+          }
+        }
+      }
+    },
+    "orders.before.autumn" : {
+      "comment" : "Until when to accept an offer. Starts the German sentence in orders.acceptUnder.*, so it is capitalised there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Herbst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "before autumn"
+          }
+        }
+      }
+    },
+    "orders.before.spring" : {
+      "comment" : "Until when to accept an offer. Starts the German sentence in orders.acceptUnder.*, so it is capitalised there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Frühling"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "before spring"
+          }
+        }
+      }
+    },
+    "orders.before.summer" : {
+      "comment" : "Until when to accept an offer. Starts the German sentence in orders.acceptUnder.*, so it is capitalised there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Sommer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "before summer"
+          }
+        }
+      }
+    },
+    "orders.before.winter" : {
+      "comment" : "Until when to accept an offer. Starts the German sentence in orders.acceptUnder.*, so it is capitalised there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor dem Winter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "before winter"
           }
         }
       }
