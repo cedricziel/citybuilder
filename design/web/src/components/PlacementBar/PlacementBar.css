@@ -6,25 +6,49 @@
   pointer-events: auto;
 }
 
-.cb-place-bar__why {
+.cb-place-bar__why,
+.cb-place-bar__waits {
   display: flex;
   align-items: center;
   gap: 6px;
   min-height: 26px;
   padding: 5px 12px;
-  background: #8a2a1a;
-  color: #fbeedd;
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
+}
+
+.cb-place-bar__why {
+  background: #8a2a1a;
+  color: #fbeedd;
+}
+
+.cb-place-bar__waits {
+  background: var(--cb-waits);
+  color: var(--cb-on-waits);
 }
 
 .cb-place-bar__row {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 64px;
+  min-height: 64px;
   padding: 8px;
+}
+
+/* A second line and wrapping text grow the bar upwards: the buttons keep the bottom. */
+.cb-place-bar__row--note {
+  align-items: flex-end;
+}
+
+.cb-place-bar__row--note .cb-place-bar__text {
+  white-space: normal;
+}
+
+.cb-place-bar__note {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--cb-secondary-label);
 }
 
 .cb-place-bar__art {
@@ -41,6 +65,10 @@
   background: rgba(120, 120, 128, 0.16);
   cursor: pointer;
   position: relative;
+}
+
+.cb-place-bar__art--fixed {
+  cursor: default;
 }
 
 .cb-place-bar__more {
@@ -103,6 +131,10 @@
 
 .cb-place-bar__short {
   color: var(--cb-red);
+}
+
+.cb-place-bar__waited {
+  color: #7a4300;
 }
 
 .cb-place-bar__cancel,

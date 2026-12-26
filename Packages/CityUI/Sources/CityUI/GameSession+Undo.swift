@@ -21,7 +21,10 @@ struct UndoPill: Equatable {
     /// For a narrow pill: without the tile count.
     var shortTitle: String {
         if isWaiting { return GameText.string("undo.waiting.short") }
-        return GameText.string("undo.built", kind.displayName, HUDViewModel.formatMoney(refund))
+        let money = HUDViewModel.formatMoney(refund)
+        // A road stands at once; a building may still wait for its materials.
+        if kind == .road { return GameText.string("undo.built", kind.displayName, money) }
+        return GameText.string("undo.placed", kind.displayName, money)
     }
 }
 
@@ -62,7 +65,7 @@ extension GameSession {
     /// The pill to draw now: it gives way to whatever else needs its place. On
     /// iPhone that is also the First steps card, the stocks and the callout.
     var visibleUndoPill: UndoPill? {
-        guard showsUndoPill, pendingPlacement == nil, demolishRequest == nil, tileMenuRequest == nil,
+        guard showsUndoPill, !isPlacementPending, demolishRequest == nil, tileMenuRequest == nil,
               !isOrdersPresented
         else { return nil }
         if showsPhonePanels, hud.isFirstStepsExpanded || phonePanel == .stocks || phonePanel == .callout {

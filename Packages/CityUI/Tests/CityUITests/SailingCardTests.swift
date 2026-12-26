@@ -42,7 +42,7 @@ struct SailingCardTests {
         ])
         #expect(rows.map(\.reason) == [
             "Ships load and unload there.",
-            "Their hops go straight to the port.",
+            "Join them to the port by road, so the hops reach the ship.",
             "The brewery turns hops into beer.",
             "Tap the port on \(town.colonyName)."
         ])
@@ -141,5 +141,70 @@ struct SailingCardTests {
         let site = try #require(town.session.world.freeShoreSite(for: .port, on: town.colonyIsland))
         town.session.showSailingStep(.port, animated: false)
         #expect(town.centre == site)
+        #expect(town.session.buildRail.leadingTile == .port)
+    }
+
+    @Test("scenario: the next step is one tap away")
+    func nextStep() {
+        let town = PortTown.islandGame()
+        town.session.showSailingSteps()
+        town.session.showSailingStep(.homePortAndWorkshop, animated: false)
+        #expect(town.session.buildRail.openDrawer == BuildCategory.of(.brewery))
+        #expect(town.session.buildRail.leadingTile == .brewery)
+        town.session.showSailingStep(.gardens, animated: false)
+        #expect(town.session.buildRail.leadingTile == .hopGarden)
+    }
+
+    @Test("without a home port, the home step starts with it")
+    func homePortFirst() {
+        let town = PortTown.islandGame(homePort: false)
+        town.session.showSailingSteps()
+        town.session.showSailingStep(.homePortAndWorkshop, animated: false)
+        #expect(town.session.buildRail.leadingTile == .port)
+    }
+
+    @Test("a step whose buildings are on their way only moves the map")
+    func underConstruction() {
+        let town = PortTown.islandGame()
+        let brewery = town.inject(.brewery, at: TileCoordinate(x: 21, y: 4))
+        town.session.world.buildings[brewery]?.state = .constructing
+        town.session.showSailingSteps()
+        town.session.showSailingStep(.homePortAndWorkshop, animated: false)
+        #expect(town.session.buildRail.openDrawer == nil)
+        #expect(town.centre == town.session.world.harbour(on: town.homeIsland))
+    }
+
+    @Test("scenario: the last step opens the port")
+    func lastStep() {
+        let town = PortTown.islandGame()
+        town.session.showSailingSteps()
+        town.session.showSailingStep(.bringHome, animated: false)
+        #expect(town.session.selectedTile == PortTown.colonyPortSpot)
+        #expect(town.session.buildRail.openDrawer == nil)
+    }
+
+    @Test("scenario: the tray leaves the place free", arguments: [CGSize(width: 375, height: 667), CGSize(width: 667, height: 375)])
+    func trayLeavesThePlaceFree(size: CGSize) {
+        let town = PortTown.islandGame(colonyPort: false)
+        town.session.showsPhonePanels = true
+        town.session.updateCamera { $0.setZoom(Camera.maxZoom) }
+        town.session.setSail(to: town.colonyIsland, animated: false)
+        #expect(town.session.buildRail.openDrawer != nil)
+
+        let layout = HUDLayout.make(size: size, idiom: .phone)
+        let plot = PlacementHUDLayout.plotFrame(
+            anchor: town.centre, footprint: BuildingCatalog.spec(for: .port).footprint,
+            camera: town.session.world.camera, viewSize: size
+        )
+        let paper = 2 * BuildTrayLayout.padding
+        if layout.placement == .bottomDock {
+            // The dock's buttons are 54 points with 4 around them, and the tray stands 8 above.
+            let top = size.height - layout.margin - 62 - 8 - BuildTrayLayout.tileHeight - paper
+            #expect(plot.maxY < top)
+        } else {
+            let end = layout.margin + layout.railInset + BuildTrayLayout.tileWidth(screenWidth: size.width) + paper
+            #expect(plot.minX > end)
+        }
+        #expect(CGRect(origin: .zero, size: size).contains(plot))
     }
 }

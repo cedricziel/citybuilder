@@ -41,3 +41,12 @@ func roadsAreNeverListed() {
     world.tick()
     #expect(world.snapshot().roadDisconnectedBuildings.isEmpty)
 }
+
+@Test("A forester needs no road, so it is never listed")
+func aForesterIsNeverRoadDisconnected() throws {
+    var world = World.fixtureWithTerrain(width: 8, height: 8, fill: .grass, seed: 1)
+    world.enqueue(.place(.forester, at: TileCoordinate(x: 2, y: 2)))
+    world.tick()
+    let forester = try #require(world.occupiedTiles[TileCoordinate(x: 2, y: 2)])
+    #expect(!world.snapshot().roadDisconnectedBuildings.contains(forester))
+}

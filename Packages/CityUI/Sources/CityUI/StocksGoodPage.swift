@@ -141,11 +141,11 @@ struct StocksGoodPageBody: View {
                     Text(verbatim: waiting.text).wraps()
                 }
                 .font(metrics.note)
-                .foregroundStyle(Parchment.onWaiting)
+                .foregroundStyle(Parchment.onWaits)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 7)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Parchment.waiting, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Parchment.waits, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

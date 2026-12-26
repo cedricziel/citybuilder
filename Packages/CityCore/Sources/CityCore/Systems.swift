@@ -105,22 +105,4 @@ extension World {
         else { return }
         terrainGrid[tile.y * mapWidth + tile.x] = .grass
     }
-
-    /// The operational goods buffers and the road network's components,
-    /// listed once for a pass that asks which buffers share a road.
-    struct SupplyReach {
-        /// Each operational buffer, in entity order, with the road
-        /// component of its first adjacent road (nil without one).
-        let buffers: [(id: EntityID, component: Int?)]
-        let roadComponents: [TileCoordinate: Int]
-    }
-
-    func supplyReach() -> SupplyReach {
-        let components = roadGraph.componentLabels()
-        let buffers = goodsBuffers().filter { $0.state == .operational }.map { buffer in
-            let road = anyAdjacentRoad(anchor: buffer.anchor, footprint: buffer.footprint)
-            return (buffer.id, road.flatMap { components[$0] })
-        }
-        return SupplyReach(buffers: buffers, roadComponents: components)
-    }
 }

@@ -31,23 +31,17 @@ public enum BuildingIssue: Hashable, Sendable {
 }
 
 public extension World {
-    /// The first issue of each operational player house and producer, in
-    /// the order a player has to fix them. A read-only query: it never
+    /// The first issue of each operational player house, producer and port,
+    /// in the order a player has to fix them. A read-only query: it never
     /// touches simulation state.
     func buildingIssues() -> [EntityID: BuildingIssue] {
         buildingIssues(tileToIsland: tileToIslandMap(), service: hubService())
     }
 
     internal func buildingIssues(tileToIsland: [TileCoordinate: IslandID], service: HubService) -> [EntityID: BuildingIssue] {
-        let components = roadComponents()
-        let storageComponents = Set(goodsBuffers(of: .player).compactMap { buffer -> Int? in
-            guard buffer.state == .operational else { return nil }
-            let footprint = buffer.footprint
-            return anyAdjacentRoad(anchor: buffer.anchor, footprint: footprint).flatMap { components[$0] }
-        })
-        let marketComponents = Set(service.hubs.filter { $0.owner == .player }.flatMap { hub in
-            adjacentRoads(anchor: hub.anchor, footprint: hub.footprint).compactMap { components[$0] }
-        })
+        let components = roadGraph.componentLabels()
+        let storageComponents = roadNetworks(beside: goodsBuffers(of: .player).filter { $0.state == .operational })
+        let marketComponents = roadNetworks(beside: service.hubs.filter { $0.owner == .player })
         var issues: [EntityID: BuildingIssue] = [:]
         for building in buildings.values where building.owner == .player && building.state == .operational {
             // A forester needs no road and no route to storage.
@@ -58,10 +52,17 @@ public extension World {
                 }
                 continue
             }
+            if building.kind == .port {
+                // Without a road it reads "No road" already.
+                if isCutOffPort(building, tileToIsland: tileToIsland) {
+                    issues[building.id] = .noRouteToStorage
+                }
+                continue
+            }
             let recipe = Self.activeRecipe(of: building)
             guard building.kind == .house || recipe != nil else { continue }
-            let footprint = building.footprint
-            guard let road = anyAdjacentRoad(anchor: building.anchor, footprint: footprint) else {
+            let roads = accessRoads(of: building)
+            guard roads.first != nil else {
                 issues[building.id] = .noRoad
                 continue
             }
@@ -75,14 +76,12 @@ public extension World {
                 if service.hubOf[building.id] != nil {
                     issues[building.id] = shortageIssue(of: building)
                 } else {
-                    // Any of its roads will do, so all of them count.
-                    let reachesMarket = adjacentRoads(anchor: building.anchor, footprint: footprint)
-                        .contains { components[$0].map(marketComponents.contains) ?? false }
+                    let reachesMarket = roads.contains { components[$0].map(marketComponents.contains) ?? false }
                     issues[building.id] = reachesMarket ? .noMarketInReach : .noRoadToMarket
                 }
                 continue
             }
-            guard let component = components[road], storageComponents.contains(component) else {
+            guard roads.contains(where: { components[$0].map(storageComponents.contains) ?? false }) else {
                 issues[building.id] = .noRouteToStorage
                 continue
             }
@@ -123,23 +122,5 @@ extension World {
             return .outputStuck(first)
         }
         return nil
-    }
-
-    /// Connected-component label of every road tile.
-    private func roadComponents() -> [TileCoordinate: Int] {
-        var labels: [TileCoordinate: Int] = [:]
-        var next = 0
-        for start in roadGraph.roadTiles where labels[start] == nil {
-            var stack = [start]
-            labels[start] = next
-            while let tile = stack.popLast() {
-                for neighbor in roadGraph.adjacency[tile] ?? [] where labels[neighbor] == nil {
-                    labels[neighbor] = next
-                    stack.append(neighbor)
-                }
-            }
-            next += 1
-        }
-        return labels
     }
 }

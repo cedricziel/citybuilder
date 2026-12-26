@@ -51,8 +51,9 @@ extension CityRootView {
             // A ghost keeps its bar over route mode, so it can still be cancelled.
             if let authoring = session.routeAuthoring, !replacesBuildControls(layout: layout) {
                 VStack {
-                    Spacer()
-                    RouteAuthoringOverlay(session: session, authoring: authoring)
+                    // Some map stays free above the panel for the next tap.
+                    Spacer(minLength: layout.isCompactHeight ? 56 : 120)
+                    RouteAuthoringOverlay(session: session, authoring: authoring, isCompactHeight: layout.isCompactHeight)
                         .tvFocusSection()
                 }
                 .panelTransition(.slide(.bottom))
@@ -282,6 +283,12 @@ extension CityRootView {
             ) {
                 ToolStripView(session: session, idiom: layout.idiom)
             }
+            // The iPhone's bar takes the build controls' place; elsewhere it stands above them.
+            if !layout.isPhone, session.pendingRoadGap != nil {
+                PlacementBarHost(session: session)
+                    .frame(width: PlacementBarLayout.landscapeWidth)
+                    .tvFocusSection()
+            }
         }
         .panelAnimation(value: session.routeBanner != nil || session.shownNote != nil)
     }
@@ -410,89 +417,5 @@ extension CityRootView {
                 .panelTransition(.rise)
             }
         }
-    }
-}
-
-/// The height of the controls along the bottom edge, which a full-width
-/// session banner sits above.
-struct BottomControlsHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
-    }
-}
-
-/// The HUD's focus sections that a test measures.
-enum HUDFocusSection {
-    case buildRail, leftColumn
-}
-
-/// Their frames.
-struct HUDFocusSectionFramesKey: PreferenceKey {
-    static let defaultValue: [HUDFocusSection: CGRect] = [:]
-
-    static func reduce(value: inout [HUDFocusSection: CGRect], nextValue: () -> [HUDFocusSection: CGRect]) {
-        value.merge(nextValue()) { first, _ in first }
-    }
-}
-
-extension View {
-    /// A focus section, measured so a test can keep it out of the way of what lies around it.
-    func hudFocusSection(_ section: HUDFocusSection) -> some View {
-        tvFocusSection().background(GeometryReader { proxy in
-            Color.clear.preference(key: HUDFocusSectionFramesKey.self, value: [section: proxy.frame(in: .global)])
-        })
-    }
-
-    func measuringBottomControls() -> some View {
-        background(GeometryReader { proxy in
-            Color.clear.preference(key: BottomControlsHeightKey.self, value: proxy.size.height)
-        })
-    }
-}
-
-/// The controls under the map that the placement buttons stay above.
-struct PlacementControlsHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
-    }
-}
-
-/// The frames of the panels that the inspector callout stays clear of.
-struct HUDPanelFramesKey: PreferenceKey {
-    static let defaultValue: [CGRect] = []
-
-    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
-        value += nextValue()
-    }
-}
-
-extension View {
-    /// Keeps what the HUD layer measured, for the views drawn over the map.
-    func recordingHUDMeasurements(in hud: HUDViewModel) -> some View {
-        onPreferenceChange(PlacementControlsHeightKey.self) { height in
-            MainActor.assumeIsolated { hud.placementControlsHeight = height }
-        }
-        .onPreferenceChange(HUDPanelFramesKey.self) { frames in
-            MainActor.assumeIsolated { hud.panelFrames = frames }
-        }
-        .onPreferenceChange(SessionBannerFrameKey.self) { banner in
-            MainActor.assumeIsolated { hud.messageBanner = banner }
-        }
-    }
-
-    func measuringPlacementControls() -> some View {
-        background(GeometryReader { proxy in
-            Color.clear.preference(key: PlacementControlsHeightKey.self, value: proxy.size.height)
-        })
-    }
-
-    func measuringHUDPanel() -> some View {
-        background(GeometryReader { proxy in
-            Color.clear.preference(key: HUDPanelFramesKey.self, value: [proxy.frame(in: .global)])
-        })
     }
 }

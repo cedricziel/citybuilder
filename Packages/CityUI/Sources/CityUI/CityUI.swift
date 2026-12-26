@@ -229,8 +229,10 @@ public final class GameSession {
 
     /// The sailing steps' card (`GameSession+SailingSteps.swift`).
     var sailing = SailingState()
-    /// The question, the thanks and the idle ship (`GameSession+SailingNotes.swift`).
+    /// The sailing notes (`GameSession+SailingNotes.swift`).
     var notes = SailingNotes()
+    /// The route the ships list scrolls to when it opens.
+    var routeToReveal: RouteID?
     /// The order board is open. Session state, never saved.
     public var isOrdersPresented = false {
         didSet {
@@ -257,7 +259,9 @@ public final class GameSession {
             isPaintingRoad = false
             // A ghost belongs to the tool it was started with.
             pendingPlacement = nil
+            pendingRoadGap = nil
             closeMarketIfCovered()
+            refreshRoadGap()
         }
     }
 
@@ -353,6 +357,7 @@ public final class GameSession {
     public var selectedTile: TileCoordinate? {
         didSet {
             if selectedTile != oldValue { closeMarket() }
+            refreshRoadGap()
             guard selectedTile != nil else { return }
             if ordersReplaceInspector { isOrdersPresented = false }
             giveThePlaceToTheCallout()
@@ -366,12 +371,29 @@ public final class GameSession {
             if pendingPlacement == nil { isChoosingBuilding = false }
             noteBarSwap(wasUp: wasUp)
             guard (oldValue == nil) != (pendingPlacement == nil) else { return }
-            if pendingPlacement != nil {
-                hud.collapseFirstSteps()
-                yieldToPhonePanel()
-            }
-            holdOrShowBanners()
+            placementStartedOrEnded()
         }
+    }
+
+    /// The road gap view's state, never saved.
+    public internal(set) var pendingRoadGap: PendingRoadGap? {
+        didSet {
+            guard (oldValue == nil) != (pendingRoadGap == nil) else { return }
+            noteBarSwap(wasUp: oldValue != nil)
+            placementStartedOrEnded()
+        }
+    }
+
+    /// The inspected building whose missing road can be shown.
+    var roadGapOffer: EntityID?
+    @ObservationIgnored var roadGapCache = RoadGapCache()
+
+    private func placementStartedOrEnded() {
+        if isPlacementPending {
+            hud.collapseFirstSteps()
+            yieldToPhonePanel()
+        }
+        holdOrShowBanners()
     }
 
     /// The bar's picture opened the tray over the pending building, and the bar stands aside.
@@ -460,7 +482,8 @@ public final class GameSession {
             // The tool `handleTap` uses (Inspect once the game is over), and not while authoring a route.
             inspectingProvider: { [weak self] in self?.activeTool == .inspect && self?.routeAuthoring == nil },
             areaOfEffectProvider: { [weak self] in self?.areaOfEffect() },
-            routeOverlayProvider: { [weak self] in self?.routeOverlay() }
+            routeOverlayProvider: { [weak self] in self?.routeOverlay() },
+            roadGapProvider: { [weak self] in self?.pendingRoadGap?.gap }
         )
     }
 }

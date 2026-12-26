@@ -24,11 +24,15 @@ The card of every building of the player's with a road problem, whatever its kin
 - **THEN** its card has no "Show me" button
 
 ### Requirement: The gap view is seen over everything
-The gap view SHALL light the road network to reach, mark the building's own road, and show each missing tile as a ghost with a dashed edge, above trees and buildings. Night and snow MUST NOT dim ghosts, light or edge. The camera SHALL move so that all missing tiles and both road ends lie between the top bar and the placement bar, over 0.35 seconds, or at once with Reduce Motion.
+The gap view SHALL light the road network to reach, mark the building's own road, and show each missing tile as a ghost with a dashed edge, above trees and buildings. Night and snow MUST NOT dim ghosts, light or edge. The camera SHALL move so that all missing tiles and both road ends lie between the top bar and the placement bar where they fit at the smallest zoom, else so that the building's end of the gap does, over 0.35 seconds, or at once with Reduce Motion.
 
 #### Scenario: The gap clears the bars
 - **WHEN** the gap view opens on a 402 × 874 screen for a gap behind a watchtower
 - **THEN** every ghost lies below the top bar and above the placement bar, and is drawn over the watchtower
+
+#### Scenario: A way too wide for the screen is shown from the building's end
+- **WHEN** the gap view opens on a 375 × 667 screen for a way that does not fit at the smallest zoom
+- **THEN** the camera stands at the smallest zoom with the building's end of the gap between the top bar and the placement bar
 
 #### Scenario: The gap is readable on every ground
 - **WHEN** the gap view opens on autumn grass, on snow by day, on snow at night and on sand
@@ -67,3 +71,15 @@ With too little money, confirm SHALL look disabled and the reason SHALL read "No
 #### Scenario: Water blocks the way
 - **WHEN** the shortest way crosses water
 - **THEN** the bar reads "Can't build on water"
+
+### Requirement: A card says what stops the building first
+
+The inspector card SHALL say what stops the building right under its title and meters, with "Show me" for a road notice, then what a waiting site misses and what helps, then the rest of the card. No text SHALL be cut off on a 375-point phone in English or German.
+
+#### Scenario: A waiting site has no road
+- **WHEN** the card of a building site that waits for materials and has no road is open
+- **THEN** the road notice and "Show me" come before the waiting lines, the help and the button to the market
+
+#### Scenario: A house with beer has no road
+- **WHEN** the card of a citizens' house with beer and no road is open
+- **THEN** the road notice and "Show me" come before the needs and the beer line

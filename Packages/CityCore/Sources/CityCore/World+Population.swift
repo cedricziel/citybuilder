@@ -13,6 +13,7 @@ extension World {
         let tracked = HouseTier.allNeeds(in: culture)
         let inbound = porterInbound()
         let feverHeld = Set(feverHouses().map(\.id))
+        var takers = LuxuryTakers()
         for building in houses {
             var pop = populations[building.id] ?? HousePopulation()
             let modifiers = houseModifiers(of: building, sources: sources)
@@ -30,14 +31,21 @@ extension World {
             let takesLuxury = isIslandGame && building.owner == .player && tier.next == .merchants
             let waits = takesLuxury && !pastGrace && missing == [culture.luxury]
             let advance: Advance = missing?.isEmpty == true ? .ready : waits ? .waiting : .no
+            let ranOut = pop.shortIntervals(of: culture.luxury) >= declineGrace(of: tier)
             updateTier(&pop, advance: advance, modifiers: modifiers, pastGrace: pastGrace, festive: festive.contains(building.id))
-            if takesLuxury, pop.tier == .merchants, let hub, pop.addStock(culture.luxury, amount: 1) == 1 {
+            if takesLuxury, pop.tier == .merchants, pop.stock(of: culture.luxury) == 0, let hub {
+                pop.addStock(culture.luxury, amount: 1)
                 stockpiles[hub]?.withdraw(culture.luxury, amount: 1)
             }
             populations[building.id] = pop
-            if isIslandGame, missing == [culture.luxury] { askForLuxury(building, events: &events) }
+            if pop.tier == .citizens { askForLuxury(building, events: &events) }
             if tier < pop.tier, pop.tier == .merchants { thankTheShip(building, events: &events) }
+            if ranOut, pop.tier < tier { noteLostLuxury(building, events: &events) }
+            if isIslandGame, building.owner == .player, let hub {
+                takers.note(building, pop, luxury: culture.luxury, missing: missing, hub: hub)
+            }
         }
+        serveCitizensLuxury(takers, events: &events)
     }
 
     private mutating func consumeIfDue(_ pop: inout HousePopulation, building: Building) {
@@ -126,7 +134,7 @@ extension World {
 
     /// The goods a full house still lacks to move up a tier; nil while it
     /// has room for residents or no tier above.
-    private func missingToAdvance(
+    func missingToAdvance(
         _ pop: HousePopulation, building: Building, modifiers: HouseModifiers, hub: EntityID?
     ) -> [Good]? {
         guard let next = pop.tier.next, pop.population >= modifiers.capacity(of: pop.tier) else { return nil }
@@ -134,9 +142,11 @@ extension World {
         // A need the house already eats counts while it is met: porters keep
         // its stock, and they may have just emptied the hub into it. A need
         // the next tier adds counts only while the serving hub holds it.
+        // The luxury also counts while the house keeps one of its own.
         let eaten = Set(pop.tier.needs(in: culture))
+        let keepsLuxury = keepsLuxury(pop, owner: building.owner)
         return bindingNeeds(of: next, for: building.owner, advancing: true).filter { good in
-            !(eaten.contains(good) ? pop.isSatisfied(good) : hubHolds(good, hub))
+            !(eaten.contains(good) ? pop.isSatisfied(good) : hubHolds(good, hub) || (keepsLuxury && good == culture.luxury))
         }
     }
 

@@ -15,6 +15,7 @@ Painted by `scripts/art/ground.py`. The meadow under snow: cool white cover with
 - `terrain-grass-winter` — canonical static base
 - `terrain-grass-winter-0` — animation frame 0
 - `terrain-grass-winter-1` — animation frame 1
+- `terrain-grass-beach-t0-winter` — patch of grass among beach corners
 - `terrain-grass-beach-t1-winter` — transition, mask 1
 - `terrain-grass-beach-t2-winter` — transition, mask 2
 - `terrain-grass-beach-t3-winter` — transition, mask 3

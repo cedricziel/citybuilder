@@ -18,9 +18,25 @@ public struct ResearchPanelModel: Equatable {
         public let progress: Int
         public let prerequisites: String
         public let unlocks: String
+        /// "(you have 8)", on the technology that opens the next age.
+        public let count: String?
 
         public var id: Tech {
             tech
+        }
+
+        /// The requirements line, its count in bold.
+        public var requiresLine: AttributedString {
+            var line = AttributedString(GameText.string("research.requires", prerequisites))
+            if let count, let range = line.range(of: count) {
+                line[range].inlinePresentationIntent = .stronglyEmphasized
+            }
+            return line
+        }
+
+        /// A disabled button fades its label, so a row that shows the count is one only while it can be chosen.
+        public var isButton: Bool {
+            count == nil || state == .available
         }
     }
 
@@ -49,7 +65,8 @@ public struct ResearchPanelModel: Equatable {
                 prerequisites: Self.requirements(of: tech, in: world),
                 unlocks: tech.era.map { GameText.string("research.unlocksAge", $0.displayName) }
                     ?? tech.unlocks.filter { $0.isBuildable(in: world.culture) }
-                    .map { BuildTool.place($0).displayName }.joined(separator: ", ")
+                    .map { BuildTool.place($0).displayName }.joined(separator: ", "),
+                count: Self.count(toward: tech, in: world)
             )
         }
     }
@@ -59,11 +76,18 @@ public struct ResearchPanelModel: Equatable {
     static func requirements(of tech: Tech, in world: World) -> String {
         var parts = tech.prerequisites.map(\.displayName)
         if let gate = tech.eraGate {
-            parts.append("\(gate.residents) \(GameText.inSentence(gate.tier.displayName(in: world.culture)))")
+            let need = "\(gate.residents) \(GameText.inSentence(gate.tier.displayName(in: world.culture)))"
+            parts.append([need, count(toward: tech, in: world)].compactMap(\.self).joined(separator: " "))
         } else if tech.age > world.age {
             parts.append(GameText.string("research.waitsForAge", tech.age.displayName))
         }
         return parts.joined(separator: ", ")
+    }
+
+    /// How far the town still is, only for the technology that opens the next age.
+    private static func count(toward tech: Tech, in world: World) -> String? {
+        guard let gate = tech.eraGate, tech.era == world.age.next else { return nil }
+        return GameText.string("research.youHave", world.residents(atLeast: gate.tier))
     }
 }
 
@@ -75,26 +99,16 @@ struct ResearchPanelView: View {
     var body: some View {
         NavigationStack {
             List(model.rows) { row in
-                Button {
-                    choose(row.tech)
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(row.tech.displayName).font(.headline)
-                            Spacer()
-                            Text(stateLabel(row)).font(.caption).foregroundStyle(.secondary)
-                        }
-                        Text(l10n: "research.unlocks", row.unlocks).font(.caption)
-                        if !row.prerequisites.isEmpty {
-                            Text(l10n: "research.requires", row.prerequisites).font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                        if row.state == .inProgress {
-                            ProgressView(value: Double(row.progress), total: Double(row.cost))
-                        }
+                if row.isButton {
+                    Button {
+                        choose(row.tech)
+                    } label: {
+                        content(row)
                     }
+                    .disabled(row.state != .available)
+                } else {
+                    content(row).accessibilityElement(children: .combine)
                 }
-                .disabled(row.state != .available)
             }
             .navigationTitle(GameText.string("research.title"))
             .toolbar {
@@ -102,6 +116,24 @@ struct ResearchPanelView: View {
                     Button(GameText.string("common.done"), action: dismiss)
                         .cancelActionHotkey()
                 }
+            }
+        }
+    }
+
+    private func content(_ row: ResearchPanelModel.Row) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text(row.tech.displayName).font(.headline)
+                Spacer()
+                Text(stateLabel(row)).font(.caption).foregroundStyle(.secondary)
+            }
+            Text(l10n: "research.unlocks", row.unlocks).font(.caption)
+            if !row.prerequisites.isEmpty {
+                Text(row.requiresLine).font(.caption2)
+                    .foregroundStyle(row.count == nil ? HierarchicalShapeStyle.secondary : .primary)
+            }
+            if row.state == .inProgress {
+                ProgressView(value: Double(row.progress), total: Double(row.cost))
             }
         }
     }

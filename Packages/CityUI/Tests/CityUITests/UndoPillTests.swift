@@ -54,7 +54,7 @@ func aPlacementOffersAnUndo() {
     build(in: session)
     #expect(session.visibleUndoPill?.kind == .lumberjackHut)
     #expect(session.visibleUndoPill?.refund == 80)
-    #expect(session.visibleUndoPill?.title == "Lumberjack built · \(HUDViewModel.formatMoney(80))")
+    #expect(session.visibleUndoPill?.title == "Lumberjack placed · \(HUDViewModel.formatMoney(80))")
 }
 
 @MainActor

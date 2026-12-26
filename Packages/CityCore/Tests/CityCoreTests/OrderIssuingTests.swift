@@ -138,7 +138,21 @@ private func rivalFixture(treasury: Int64 = 1000, stock: [Good: Int] = [.planks:
     var fixture = TradeFixture(treasury: treasury)
     fixture.world.calendar = CalendarState(startYear: 1200, isActive: true)
     fixture.setStock(stock)
+    fixture.dockShip(at: fixture.playerPort, actions: [])
     return fixture
+}
+
+/// What a rival's order needs besides the shortage, each taken away in turn.
+private enum Missing: CaseIterable {
+    case playerPort, ship, rivalPort
+
+    func set(_ isThere: Bool, in fixture: inout TradeFixture) {
+        switch self {
+        case .playerPort: fixture.world.buildings[fixture.playerPort]?.state = isThere ? .operational : .constructing
+        case .rivalPort: fixture.world.buildings[fixture.rivalPort]?.state = isThere ? .operational : .constructing
+        case .ship: if isThere { fixture.dockShip(at: fixture.playerPort, actions: []) } else { fixture.world.ships = [:] }
+        }
+    }
 }
 
 private func cross(_ fixture: inout TradeFixture, season: Int, output: [Good: Int] = [.planks: 30]) {
@@ -180,6 +194,22 @@ func scenarioARivalHasOneOpenOrderAtATime() {
     fixture.world.testAddOrder(.rival(1), good: .planks, state: .accepted, deadline: 99999)
     cross(&fixture, season: 5)
     #expect(fixture.world.orders.orders.count == 1)
+}
+
+@Test("scenario: a rival asks only when a ship can deliver", arguments: Missing.allCases)
+private func scenarioARivalAsksOnlyWhenAShipCanDeliver(missing: Missing) {
+    var fixture = rivalFixture()
+    cross(&fixture, season: 4)
+    missing.set(false, in: &fixture)
+    // The building under construction must not finish before the slot.
+    fixture.world.tickCount = 5 * CalendarState.ticksPerSeason - 2
+    cross(&fixture, season: 5)
+    #expect(fixture.world.orders.orders.isEmpty)
+
+    missing.set(true, in: &fixture)
+    fixture.setStock([.planks: 6])
+    cross(&fixture, season: 7)
+    #expect(fixture.world.orders.orders.first?.issuer == .rival(1))
 }
 
 @Test("scenario: a rival that cannot pay posts nothing")

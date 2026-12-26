@@ -91,7 +91,7 @@ extension World {
     }
 
     /// The lowest-ID town center standing on the island.
-    func townCenter(onIsland islandID: IslandID, tileToIsland: [TileCoordinate: IslandID]) -> Building? {
+    public func townCenter(onIsland islandID: IslandID, tileToIsland: [TileCoordinate: IslandID]) -> Building? {
         buildings.values
             .filter { $0.kind == .townCenter && buildingIsOnIsland($0, islandID: islandID, tileToIsland: tileToIsland) }
             .min { $0.id.raw < $1.id.raw }

@@ -17,7 +17,17 @@ private extension TwoIslands {
             }
         }
     }
+
+    /// As many full citizen houses as it takes until one asks; returns the first.
+    @discardableResult
+    mutating func addWishingTown() -> EntityID {
+        let spots = [(17, 5), (19, 5), (21, 5)].map { TileCoordinate(x: $0.0, y: $0.1) }
+        precondition(spots.count == World.housesUntilTheWish)
+        return spots.map { addCitizens(at: $0) }[0]
+    }
 }
+
+private let nextSpot = TileCoordinate(x: 20, y: 8)
 
 // MARK: - A house asks for the luxury
 
@@ -27,35 +37,88 @@ func scenarioTheHouseAsksOnce() throws {
     let colony = try #require(sea.world.colonyIslandID)
     _ = sea.addHomeStore()
     #expect(sea.world.luxuryWish == nil)
-    let house = sea.addCitizens()
+    let house = sea.addWishingTown()
     #expect(sea.told(within: 5) == [.houseAskedForLuxury(house: house)])
     let wish = try #require(sea.world.luxuryWish)
     #expect(wish.chain == sea.world.culture.luxuryChain)
     #expect(wish.islandID == colony)
 
-    sea.addCitizens(at: TileCoordinate(x: 19, y: 5))
+    sea.addCitizens(at: nextSpot)
     #expect(sea.told(within: 5).isEmpty)
     try sea.saveAndLoad()
     #expect(sea.told(within: 5).isEmpty)
     #expect(sea.world.luxuryWish == wish)
 }
 
-@Test("scenario: a house that lacks more does not ask")
-func scenarioAHouseThatLacksMoreDoesNotAsk() {
+@Test("The snapshot knows the luxury once a house asked for it or a ship brought it")
+func theSnapshotKnowsTheLuxury() {
     var sea = TwoIslands.islandGame()
-    _ = sea.addHomeStore(without: [.beer, .cloth])
-    sea.addCitizens()
-    #expect(sea.told(within: 5).isEmpty)
-    #expect(sea.world.luxuryWish == nil)
+    #expect(!sea.world.snapshot().isLuxuryKnown)
+    sea.world.islandGame?.askedFrom = 1
+    #expect(sea.world.snapshot().isLuxuryKnown)
+    sea.world.islandGame?.askedFrom = nil
+    sea.world.islandGame?.luxuryFrom = 2
+    #expect(sea.world.snapshot().isLuxuryKnown)
 }
 
-@Test("A house with room for more residents does not ask")
-func aHouseWithRoomDoesNotAsk() {
+@Test("scenario: a small town does not ask yet")
+func scenarioASmallTownDoesNotAskYet() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore()
-    let house = sea.addCitizens()
-    sea.world.populations[house]?.population -= 1
+    let house = sea.addWishingTown()
+    let empty = sea.addCitizens(at: nextSpot)
+    sea.world.populations[empty]?.population = 0
+    sea.world.buildings[house]?.owner = .rival(1)
     #expect(sea.told(within: 5).isEmpty)
+    #expect(sea.world.luxuryWish == nil)
+
+    sea.world.buildings[house]?.owner = .player
+    #expect(sea.told(within: 1) == [.houseAskedForLuxury(house: house)])
+}
+
+@Test("scenario: the wish stays when houses are lost")
+func scenarioTheWishStaysWhenHousesAreLost() throws {
+    var sea = TwoIslands.islandGame()
+    _ = sea.addHomeStore()
+    sea.addWishingTown()
+    #expect(sea.told(within: 5).count == 1)
+    let wish = try #require(sea.world.luxuryWish)
+    let houses = sea.world.populations
+    for house in houses.keys {
+        sea.world.populations[house] = HousePopulation()
+    }
+    #expect(sea.told(within: 5).isEmpty)
+    #expect(sea.world.luxuryWish == wish)
+
+    try sea.saveAndLoad()
+    for (house, population) in houses {
+        sea.world.populations[house] = population
+    }
+    #expect(sea.told(within: 5).isEmpty)
+    #expect(sea.world.luxuryWish == wish)
+}
+
+@Test("scenario: a house that lacks more asks too")
+func scenarioAHouseThatLacksMoreAsksToo() {
+    var sea = TwoIslands.islandGame()
+    _ = sea.addHomeStore(without: [.bread, .tools, .cloth, .beer])
+    let house = sea.addWishingTown()
+    sea.world.populations[house]?.population -= 1
+    #expect(sea.told(within: 5) == [.houseAskedForLuxury(house: house)])
+}
+
+@Test("Peasants do not ask, and the house asks on the tick it becomes citizens")
+func theHouseAsksAsItBecomesCitizens() throws {
+    var sea = TwoIslands.islandGame()
+    _ = sea.addHomeStore()
+    sea.addWishingTown()
+    let house = try #require(sea.world.populations.keys.max { $0.raw < $1.raw })
+    sea.world.populations[house]?.tier = .peasants
+    sea.world.populations[house]?.population = 4
+    let asked = sea.told(within: Int(HousePopulation.tierChangeTicks) - 1)
+    #expect(asked.isEmpty)
+    #expect(sea.told(within: 5) == [.houseAskedForLuxury(house: house)])
+    #expect(sea.world.populations[house]?.tier == .citizens)
 }
 
 @Test("scenario: sailors are not asked")
@@ -67,7 +130,7 @@ func scenarioSailorsAreNotAsked() {
     #expect(!sea.world.shipsLuxuryHome)
     sea.bringHome(.hops)
     #expect(sea.world.shipsLuxuryHome)
-    sea.addCitizens()
+    sea.addWishingTown()
     #expect(sea.told(within: 5).isEmpty)
 }
 
@@ -79,7 +142,7 @@ func aRouteForWoodDoesNotAnswerTheWish() {
     sea.store(12, .wood, in: sea.colonyPort)
     sea.bringHome(.wood)
     #expect(!sea.world.shipsLuxuryHome)
-    let house = sea.addCitizens()
+    let house = sea.addWishingTown()
     #expect(sea.told(within: 5) == [.houseAskedForLuxury(house: house)])
 }
 
@@ -90,7 +153,7 @@ func aHouseWhereTheCropGrowsDoesNotAsk() throws {
     _ = sea.addHomeStore()
     let index = try #require(sea.world.islands.firstIndex { $0.id == home })
     sea.world.islands[index].climate = .temperate
-    sea.addCitizens()
+    sea.addWishingTown()
     #expect(sea.told(within: 5).isEmpty)
 }
 
@@ -99,7 +162,7 @@ func scenarioNobodyAsksInOtherGames() {
     var sea = TwoIslands()
     _ = sea.addHomeStore()
     sea.addShip()
-    sea.addCitizens()
+    sea.addWishingTown()
     #expect(sea.told(within: 5).isEmpty)
     #expect(sea.world.luxuryWish == nil)
     sea.world.tickCount = 3 * CalendarState.ticksPerYear - 1
@@ -137,7 +200,7 @@ func scenarioTheShipGetsTheCredit() throws {
 func theWishEndsWhenTheCropLands() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore()
-    sea.addCitizens()
+    sea.addWishingTown()
     sea.run(5)
     #expect(sea.world.luxuryWish != nil)
     sea.addShip()
@@ -160,15 +223,15 @@ func scenarioCargoTheRouteDoesNotLoadGivesNoCredit() throws {
     sea.run(1200)
     #expect(sea.stock(.hops, in: sea.homePort) > 0)
     sea.store(60, .beer, in: store)
-    let first = sea.addCitizens()
-    #expect(sea.told(within: 200).isEmpty)
+    let first = sea.addWishingTown()
+    #expect(sea.told(within: 200) == [.houseAskedForLuxury(house: first)])
     #expect(sea.world.populations[first]?.tier == .merchants)
 
     // The next ordinary trip gets the credit.
     sea.store(12, .hops, in: sea.colonyPort)
     sea.bringHome(.hops)
     sea.run(1200)
-    let second = sea.addCitizens(at: TileCoordinate(x: 19, y: 5))
+    let second = sea.addCitizens(at: nextSpot)
     #expect(sea.told(within: 200) == [.shipThankedForLuxury(house: second, from: colony)])
 }
 
@@ -227,12 +290,27 @@ func theLoadingIslandGetsTheCredit() {
     #expect(sea.world.islandGame?.luxuryFrom == loading)
 }
 
+@Test("scenario: the ship gets the credit for a beer the citizens keep")
+func scenarioTheShipGetsTheCreditForABeerTheCitizensKeep() throws {
+    var sea = TwoIslands.islandGame()
+    let colony = try #require(sea.world.colonyIslandID)
+    let store = sea.addHomeStore(without: [.beer, .bread, .tools, .cloth])
+    sea.world.islandGame?.luxuryFrom = colony
+    let house = sea.addCitizens()
+    #expect(sea.told(within: 5).isEmpty)
+    sea.store(2, .beer, in: store)
+    #expect(sea.told(within: 5) == [.shipThankedForLuxury(house: house, from: colony)])
+    #expect(sea.world.populations[house]?.tier == .citizens)
+    sea.addCitizens(at: TileCoordinate(x: 19, y: 5))
+    #expect(sea.told(within: 5).isEmpty)
+}
+
 @Test("scenario: imported beer gives no credit")
 func scenarioImportedBeerGivesNoCredit() {
     var sea = TwoIslands.islandGame()
     _ = sea.addHomeStore(without: [])
-    let house = sea.addCitizens()
-    #expect(sea.told(within: 200).isEmpty)
+    let house = sea.addWishingTown()
+    #expect(sea.told(within: 200) == [.houseAskedForLuxury(house: house)])
     #expect(sea.world.populations[house]?.tier == .merchants)
 }
 
@@ -274,7 +352,7 @@ func scenarioTheHouseStillAsks() {
     let ship = sea.addShip()
     sea.world.tickCount = 3 * CalendarState.ticksPerYear - 1
     #expect(sea.told(within: 1) == [.shipStillIdle(ship: ship)])
-    let house = sea.addCitizens()
+    let house = sea.addWishingTown()
     #expect(sea.told(within: 5) == [.houseAskedForLuxury(house: house)])
 }
 
@@ -309,7 +387,7 @@ func theSeededWishLaysItsRoad() {
         world.occupiedTiles[road.anchor] = nil
     }
     world.seedLuxuryWish()
-    #expect(world.buildings.values.count { $0.kind == .road } == 1)
+    #expect(world.buildings.values.contains { $0.kind == .road })
 
     for _ in 0 ..< 5 {
         _ = world.tick()

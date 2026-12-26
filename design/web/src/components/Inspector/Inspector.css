@@ -57,6 +57,19 @@
   background: #5c7a2e;
 }
 
+.cb-inspector__wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: var(--cb-waits);
+  color: var(--cb-on-waits);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
 .cb-inspector__chips,
 .cb-inspector__recipe {
   display: flex;
@@ -91,6 +104,11 @@
 .cb-inspector__line {
   font-size: 12px;
   line-height: 16px;
+}
+
+.cb-inspector__shortage {
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .cb-inspector__problem {

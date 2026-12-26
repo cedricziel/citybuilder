@@ -41,6 +41,33 @@ public extension ManifestEditorModel {
         }
     }
 
+    /// What a port's row in the route planner says: a line for each action,
+    /// or the first and how many more from three on.
+    static func shortLines(for actions: [ManifestAction], atRival: Bool) -> [String] {
+        guard actions.count > 2 else { return actions.map { shortLine(for: $0, atRival: atRival) } }
+        return [shortLine(for: actions[0], atRival: atRival), GameText.string("routes.line.more", actions.count - 1)]
+    }
+
+    /// "Load 20 planks", or "Buy 20 planks · $10 each" at a rival's port.
+    static func shortLine(for action: ManifestAction, atRival: Bool) -> String {
+        switch action {
+        case let .loadUpTo(good, qty): shortLine(.load, good: good, quantity: qty, atRival: atRival)
+        case let .unloadUpTo(good, qty): shortLine(.unload, good: good, quantity: qty, atRival: atRival)
+        }
+    }
+
+    private static func shortLine(_ verb: ManifestVerb, good: Good, quantity: Int, atRival: Bool) -> String {
+        let name = GameText.inSentence(good.name(counting: quantity))
+        guard atRival else {
+            return verb == .load
+                ? GameText.string("routes.line.load", quantity, name)
+                : GameText.string("routes.line.unload", quantity, name)
+        }
+        return verb == .load
+            ? GameText.string("routes.line.buy", quantity, name, price(of: good, verb))
+            : GameText.string("routes.line.sell", quantity, name, price(of: good, verb))
+    }
+
     private func line(_ verb: ManifestVerb, good: Good, quantity: Int) -> String {
         let text = "\(label(for: verb)) \(quantity) \(good.name(counting: quantity))"
         guard rival != nil else { return text }

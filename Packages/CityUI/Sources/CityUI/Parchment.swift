@@ -21,10 +21,12 @@ enum Parchment {
     static let onAlert = Color(rgb: 0xFBEEDD)
     static let short = Color(rgb: 0xE9B67A)
     static let onShort = Color(rgb: 0x5C2A00)
+    /// Something waits and will go on by itself: amber, where `alert` stops the player.
+    static let waits = Color(rgb: 0xF2C063)
+    static let onWaits = Color(rgb: 0x2A1700)
+    /// The short count of a building that will wait, on the placement bar.
+    static let waitsInk = Color(rgb: 0x7A4300)
     static let meter = Color(rgb: 0x5C7A2E)
-    /// What waits for a good.
-    static let waiting = Color(rgb: 0xF2C063)
-    static let onWaiting = Color(rgb: 0x2A1700)
     static let edgeWidth: CGFloat = 2
 
     static func title(_ style: Font.TextStyle = .headline) -> Font {
@@ -40,6 +42,11 @@ extension Color {
             green: Double((rgb >> 8) & 0xFF) / 255,
             blue: Double(rgb & 0xFF) / 255
         )
+    }
+
+    /// Amber words that ask for attention, lifted for a dark material.
+    static func amberText(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color(red: 0.96, green: 0.65, blue: 0.29) : Color(hex: "#552E00")
     }
 }
 

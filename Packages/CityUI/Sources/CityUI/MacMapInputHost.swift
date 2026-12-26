@@ -131,6 +131,11 @@ struct MacMapInputHost: NSViewRepresentable {
                 return true
             }
             guard modifiers.isEmpty else { return false }
+            if MacMapInput.confirms(characters, in: session) {
+                // A held Return must not build the next gap too.
+                if !event.isARepeat { session.confirmPendingPlacement() }
+                return true
+            }
             if characters == "\u{1B}" {
                 // Holding Esc must not run down the whole chain.
                 if !event.isARepeat { onEscape?() }

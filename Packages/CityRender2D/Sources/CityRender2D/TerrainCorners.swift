@@ -1,7 +1,8 @@
 import CityCore
 
 /// A corner-mask transition tile: `terrain-<upper>-<lower>-t<mask>`, with mask bits
-/// N=1, E=2, S=4, W=8 marking the corners that carry `upper`.
+/// N=1, E=2, S=4, W=8 marking the corners that carry `upper`. Masks 0 and 15 have no such mix: the
+/// tile is a patch of its own ground among corners that are all the other kind.
 public struct TerrainTransition: Hashable, Sendable {
     public let upper: TerrainType
     public let lower: TerrainType
@@ -53,20 +54,24 @@ public enum TerrainCorners {
         return .grass
     }
 
-    /// The transition tile for `coord`, or nil when its corners agree. Every kind blends: forest and
-    /// mountain stand on grass, with their trees and rocks on top (terrain-v2, design D3).
+    /// The transition tile for `coord`, or nil when its corners all have its own ground. Every kind
+    /// blends: forest and mountain stand on grass, with their trees and rocks on top (terrain-v2,
+    /// design D3).
     public static func transition(at coord: TileCoordinate, terrain: (TileCoordinate) -> TerrainType?) -> TerrainTransition? {
-        guard terrain(coord) != nil else { return nil }
+        guard let own = terrain(coord).map(blendClass) else { return nil }
         let corners = cornerOffsets.compactMap { dx, dy in
             vertex(TileCoordinate(x: coord.x + dx, y: coord.y + dy), terrain: terrain)
         }
-        return transition(corners: corners)
+        return transition(own: own, corners: corners)
     }
 
-    /// The transition for corner terrains N, E, S, W, or nil when they agree.
-    static func transition(corners: [TerrainType]) -> TerrainTransition? {
-        guard corners.count == 4, Set(corners).count == 2 else { return nil }
-        let pair: (upper: TerrainType, lower: TerrainType) = corners.contains(.grass) ? (.grass, .beach) : (.beach, .water)
+    /// The transition for a tile of `own` ground with corner terrains N, E, S, W, or nil when all five
+    /// agree. The tile's own ground counts, so a tip whose corners are all its neighbours' ground
+    /// blends too instead of standing out as a plain diamond (issue #722).
+    static func transition(own: TerrainType, corners: [TerrainType]) -> TerrainTransition? {
+        let kinds = Set(corners).union([own])
+        guard corners.count == 4, kinds.count == 2 else { return nil }
+        let pair: (upper: TerrainType, lower: TerrainType) = kinds.contains(.grass) ? (.grass, .beach) : (.beach, .water)
         let mask = corners.enumerated().reduce(0) { mask, corner in corner.element == pair.upper ? mask | (1 << corner.offset) : mask }
         return TerrainTransition(upper: pair.upper, lower: pair.lower, mask: mask)
     }
@@ -103,7 +108,8 @@ public struct TerrainTransitionMap: Sendable {
         for y in 0 ..< height {
             for x in 0 ..< width {
                 let corners = TerrainCorners.cornerOffsets.compactMap { dx, dy in vertices[(y + dy) * (width + 1) + x + dx] }
-                transitions[y * width + x] = TerrainCorners.transition(corners: corners)
+                let own = TerrainCorners.blendClass(grid[y * width + x])
+                transitions[y * width + x] = TerrainCorners.transition(own: own, corners: corners)
             }
         }
         self.transitions = transitions

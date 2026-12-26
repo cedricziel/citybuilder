@@ -73,6 +73,19 @@ export interface AreaOfEffect {
   planted?: TileCoordinate[];
 }
 
+/**
+ * The road a building lacks, as the gap view draws it over the night: its own
+ * road lit white, the one to reach lit warm, a blue ghost on every missing
+ * tile and a crossed red one where a road is refused.
+ */
+export interface RoadGap {
+  own: TileCoordinate[];
+  joined: TileCoordinate[];
+  /** Every missing tile, the blocked ones among them. */
+  missing: TileCoordinate[];
+  blocked?: TileCoordinate[];
+}
+
 export interface WorldBackdropProps {
   /** Viewport width in px. Default 100% of the parent. */
   width?: number | string;
@@ -100,6 +113,8 @@ export interface WorldBackdropProps {
   selected?: { x: number; y: number };
   /** An area of effect on the ground: the gold ring of #242. */
   area?: AreaOfEffect;
+  /** The road gap view's overlay. */
+  roadGap?: RoadGap;
   /** Walkers, carriers, animals and ships on the map. */
   units?: PlacedUnit[];
   /** HUD and overlays drawn above the map. */
@@ -173,6 +188,7 @@ export function WorldBackdrop({
   focusY = 0.5,
   selected,
   area,
+  roadGap,
   units = [],
   children,
   style,
@@ -278,6 +294,7 @@ export function WorldBackdrop({
         {standing.map((item) => item.node)}
         {night ? <div className="cb-world__night" /> : null}
         {standing.map((item) => item.lights)}
+        {roadGap ? <RoadGapOverlay gap={roadGap} at={at} /> : null}
       </div>
       {children ? <div className="cb-world__overlay">{children}</div> : null}
     </div>
@@ -312,6 +329,46 @@ function AreaRing({ area, at }: { area: AreaOfEffect; at: (x: number, y: number)
       ))}
       <path d={outline} className="cb-world__area-under" />
       <path d={outline} className="cb-world__area-ring" />
+    </svg>
+  );
+}
+
+/** The gap view's tiles, seen over the night and the lit windows. */
+function RoadGapOverlay({ gap, at }: { gap: RoadGap; at: (x: number, y: number) => { left: number; top: number } }) {
+  const diamond = ({ x, y }: TileCoordinate, grow = 1) => {
+    const { left, top } = at(x, y);
+    const w = HALF_W * grow;
+    const h = HALF_H * grow;
+    return `${left},${top - h} ${left + w},${top} ${left},${top + h} ${left - w},${top}`;
+  };
+  const key = ({ x, y }: TileCoordinate) => `${x},${y}`;
+  const blocked = new Set(gap.blocked?.map(key));
+  const isBlocked = (tile: TileCoordinate) => blocked.has(key(tile));
+  const cross = ({ x, y }: TileCoordinate) => {
+    const { left, top } = at(x, y);
+    return `M${left - 10},${top - 5}l20,10M${left - 10},${top + 5}l20,-10`;
+  };
+  return (
+    <svg className="cb-world__road-gap" width="1" height="1" aria-hidden="true">
+      {gap.joined.map((tile) => (
+        <polygon key={`j${key(tile)}`} points={diamond(tile)} className="cb-world__road-gap-joined" />
+      ))}
+      {gap.own.map((tile) => (
+        <polygon key={`o${key(tile)}`} points={diamond(tile)} className="cb-world__road-gap-own" />
+      ))}
+      {/* Every dark line first, so the ghosts cover the ones between neighbours. */}
+      {gap.missing.map((tile) => (
+        <polygon key={`u${key(tile)}`} points={diamond(tile, 1.16)} className="cb-world__road-gap-under" />
+      ))}
+      {gap.missing.map((tile) => (
+        <polygon key={`m${key(tile)}`} points={diamond(tile)} className={isBlocked(tile) ? "cb-world__road-gap-blocked" : "cb-world__road-gap-missing"} />
+      ))}
+      {gap.missing.filter(isBlocked).map((tile) => (
+        <g key={`x${key(tile)}`}>
+          <path d={cross(tile)} className="cb-world__road-gap-cross-under" />
+          <path d={cross(tile)} className="cb-world__road-gap-cross" />
+        </g>
+      ))}
     </svg>
   );
 }

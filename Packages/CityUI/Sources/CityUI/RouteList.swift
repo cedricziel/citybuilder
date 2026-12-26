@@ -18,6 +18,9 @@ public final class RouteListViewModel {
     /// refreshes it every tick.
     public var snapshot: WorldSnapshot?
 
+    /// The ports, to name a route's stops as the planner does.
+    var ports: [RoutePort] = []
+
     /// Sink the view-model uses to enqueue lifecycle commands.
     public var commandSink: (Command) -> Void
 
@@ -68,12 +71,16 @@ public final class RouteListViewModel {
         for case let routeID? in snapshot.ships.map(\.routeID) {
             shipCounts[routeID, default: 0] += 1
         }
+        let portTitles = Dictionary(uniqueKeysWithValues: ports.filter { !$0.name.isEmpty }.map { ($0.id, $0.title) })
         return routes.enumerated().map { index, route in
-            RouteListRow(route: route, position: index + 1, ships: shipCounts[route.id] ?? 0, snapshot: snapshot)
+            RouteListRow(
+                route: route, position: index + 1, ships: shipCounts[route.id] ?? 0,
+                snapshot: snapshot, portTitles: portTitles
+            )
         }
     }
 
-    private nonisolated static func isIdle(_ ship: Ship) -> Bool {
+    nonisolated static func isIdle(_ ship: Ship) -> Bool {
         ship.owner == .player && ship.state == .idle && ship.routeID == nil
     }
 
@@ -105,12 +112,14 @@ public struct RouteListRow: Identifiable, Hashable, Sendable {
     public let status: String
     public let isPaused: Bool
 
-    init(route: Route, position: Int, ships: Int, snapshot: WorldSnapshot) {
+    init(route: Route, position: Int, ships: Int, snapshot: WorldSnapshot, portTitles: [EntityID: String]) {
         id = route.id
         title = GameText.string("routes.routeNumber", position)
         stops = route.waypoints
-            .filter { if case .port = $0 { true } else { false } }
-            .map { RouteStopLabel.text(for: $0, in: snapshot) }
+            .compactMap { waypoint in
+                guard case let .port(port) = waypoint else { return nil }
+                return portTitles[port] ?? RouteStopLabel.text(for: waypoint, in: snapshot)
+            }
             .joined(separator: " → ")
         let state = switch route.state {
         case .active: GameText.string("routes.active")
@@ -122,7 +131,7 @@ public struct RouteListRow: Identifiable, Hashable, Sendable {
     }
 }
 
-/// How a route stop reads in the overlay and the route list.
+/// How a route stop reads for a port that has no name.
 public enum RouteStopLabel {
     /// "Your port (3, 4)", "<rival>'s port" or "Sea".
     public static func text(for waypoint: Waypoint, in snapshot: WorldSnapshot) -> String {

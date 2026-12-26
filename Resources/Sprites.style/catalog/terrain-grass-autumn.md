@@ -15,6 +15,7 @@ Painted by `scripts/art/ground.py`. The meadow in autumn: olive and ochre patche
 - `terrain-grass-autumn` — canonical static base
 - `terrain-grass-autumn-0` — animation frame 0
 - `terrain-grass-autumn-1` — animation frame 1
+- `terrain-grass-beach-t0-autumn` — patch of grass among beach corners
 - `terrain-grass-beach-t1-autumn` — transition, mask 1
 - `terrain-grass-beach-t2-autumn` — transition, mask 2
 - `terrain-grass-beach-t3-autumn` — transition, mask 3

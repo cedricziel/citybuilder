@@ -30,6 +30,8 @@ export const Seasons = () => <Row list={["grass", "grass-autumn", "grass-winter"
 
 export const Shores = () => <Row list={["grass-beach-t3", "grass-beach-t6", "grass-beach-t12", "beach-water-t3", "beach-water-t9", "beach-water-t14"]} />;
 
+export const Patches = () => <Row list={["grass-beach-t0", "beach-water-t0", "beach-water-t15"]} />;
+
 export const Trees = () => <Objects list={["forest-sparse", "forest-medium", "forest-dense", "forest-dense-autumn", "forest-dense-winter"]} />;
 
 export const Rocks = () => (

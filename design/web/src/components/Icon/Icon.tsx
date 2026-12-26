@@ -27,7 +27,10 @@ export type IconName =
   | "camera.macro"
   | "leaf.fill"
   | "snowflake"
+  | "eye"
   | "arrow.right"
+  | "arrow.uturn.backward"
+  | "clock"
   | "exclamationmark.triangle.fill"
   | "arrow.up.right"
   | "arrow.down.right"
@@ -262,6 +265,18 @@ const glyphs: Record<IconName, ReactElement> = {
       <path d="m9.5 4.2 2.5 2 2.5-2M9.5 19.8l2.5-2 2.5 2" />
     </g>
   ),
+  eye: (
+    <>
+      <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" {...stroke} strokeWidth={2} />
+      <circle cx="12" cy="12" r="3" fill="currentColor" />
+    </>
+  ),
+  clock: (
+    <g {...stroke} strokeWidth={2.4}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5.5l3.5 2" />
+    </g>
+  ),
   "arrow.right": (
     <g {...stroke} strokeWidth={2.6}>
       <path d="M4 12h15" />
@@ -285,6 +300,7 @@ const glyphs: Record<IconName, ReactElement> = {
       <path d="M3.5 21c0-5 3.8-8 8.5-8s8.5 3 8.5 8Z" />
     </g>
   ),
+  "arrow.uturn.backward": <path d="M8.5 4.5 4 9l4.5 4.5M4 9h10a5.5 5.5 0 0 1 0 11h-3" {...stroke} strokeWidth={2.2} />,
   "chevron.down": <path d="m6 9 6 6 6-6" {...stroke} strokeWidth={2.4} />,
   "chevron.right": <path d="m9 6 6 6-6 6" {...stroke} strokeWidth={2.4} />,
   "chevron.up": <path d="m6 15 6-6 6 6" {...stroke} strokeWidth={2.4} />,

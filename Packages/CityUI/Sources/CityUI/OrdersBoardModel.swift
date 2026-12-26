@@ -113,7 +113,9 @@ public struct OrdersBoardModel: Equatable {
         var status = ""
         if !isAccepted {
             let ends = GameText.inSentence(GameText.string(world.calendar.date(atTick: order.offerEndsTick &- 1).season.nameKey))
-            status = GameText.string("orders.offerEnds", ends)
+            status = byShip
+                ? GameText.string("orders.offerEnds.byShip", name(of: order.issuer, in: world), ends)
+                : GameText.string("orders.offerEnds", ends)
         } else if byShip {
             status = GameText.string("orders.deliveredByShip", order.delivered, order.quantity)
         } else if order.delivered > 0 || inTransit > 0 {

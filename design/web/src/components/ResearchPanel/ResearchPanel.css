@@ -34,6 +34,10 @@
   color: var(--cb-secondary-label);
 }
 
+.cb-tech__requires--count {
+  color: var(--cb-label);
+}
+
 .cb-progress {
   height: 4px;
   margin-top: 4px;

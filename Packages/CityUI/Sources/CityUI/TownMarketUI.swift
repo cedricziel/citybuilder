@@ -80,6 +80,14 @@ public struct TownMarketSection: Equatable, Sendable {
 
     /// Only the home town center of an island game has it; under the luxury's row.
     public var delivery: Delivery?
+    /// What the merchants drink, under the luxury's row.
+    var thirst: Thirst?
+
+    /// The line that compares what the market sells with what the town drinks.
+    struct Thirst: Equatable, Sendable {
+        let good: Good
+        let line: String
+    }
 
     /// The goods the market sells, the goods the island holds or
     /// produces, and any good traded this season, in catalog order.
@@ -118,12 +126,19 @@ public struct TownMarketSection: Equatable, Sendable {
 }
 
 public extension GameSession {
-    /// The market of the selected town center; nil unless it is the
+    /// The town center whose market is open, else the selected building.
+    internal var marketCenter: EntityID? {
+        marketVisit?.townCenter ?? selectedTile.flatMap { world.occupiedTiles[$0] }
+    }
+
+    /// The market of the open or selected town center; nil unless it is the
     /// player's and operational.
     var townMarket: TownMarketSection? {
-        guard let tile = selectedTile, let id = world.occupiedTiles[tile], let reach = world.marketReach(at: id),
-              let anchor = world.buildings[id]?.anchor
-        else {
+        marketCenter.flatMap(market(at:))
+    }
+
+    internal func market(at id: EntityID) -> TownMarketSection? {
+        guard let reach = world.marketReach(at: id), let anchor = world.buildings[id]?.anchor else {
             return nil
         }
         let tileToIsland = world.tileToIslandMap()
@@ -134,6 +149,13 @@ public extension GameSession {
             quotes: world.marketQuotes, reach: reach, balance: world.economy.balance, isGameOver: isGameOver,
             produced: produced
         )
+        let drinks = world.isIslandGame ? world.merchantsLuxuryPerSeason : 0
+        if drinks > 0 {
+            let luxury = world.culture.luxury
+            let sells = world.marketQuote(luxury).buyLimit
+            let line = ShortageWords.drinks(sells: sells, drinks: drinks, culture: world.culture)
+            section.thirst = TownMarketSection.Thirst(good: luxury, line: line)
+        }
         if let offer = world.regularDelivery, offer.townCenter == id {
             let pending = world.pendingCommands.compactMap { command in
                 if case let .setRegularDelivery(on) = command { on } else { nil }
@@ -148,9 +170,9 @@ public extension GameSession {
         enqueue(.setRegularDelivery(on))
     }
 
-    /// Buy or sell `quantity` of `good` at the selected town center.
+    /// Buy or sell `quantity` of `good` at the open or selected town center.
     func tradeAtMarket(_ direction: TradeDirection, _ good: Good, _ quantity: Int) {
-        guard let tile = selectedTile, let id = world.occupiedTiles[tile], world.hasMarket(at: id) else { return }
+        guard let id = marketCenter, world.hasMarket(at: id) else { return }
         enqueue(direction == .bought ? .marketBuy(id, good, quantity) : .marketSell(id, good, quantity))
     }
 }

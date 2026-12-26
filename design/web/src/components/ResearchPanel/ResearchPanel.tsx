@@ -14,6 +14,11 @@ export interface ResearchRow {
   unlocks: string;
   /** Prerequisites: "Masonry, 40 citizens". Omit when there are none. */
   requires?: string;
+  /**
+   * "(you have 12)", after `requires` on the tech that opens the next age. It is bold, and the row is a button only
+   * while the tech can be chosen, so that nothing fades the count.
+   */
+  youHave?: string;
 }
 
 export interface ResearchPanelProps {
@@ -38,30 +43,44 @@ function stateLabel(row: ResearchRow): string {
 }
 
 /**
- * The research sheet: every tech as a button row. Only `available` rows are
- * tappable (accent text); the rest dim. The tech in progress shows a bar.
+ * The research sheet: every tech as a row. Only `available` rows are tappable
+ * (accent text); the rest dim, except the one with `youHave`, which stays in
+ * normal text. The tech in progress shows a bar.
  */
 export function ResearchPanel({ techs, width, height, onChoose, onDone }: ResearchPanelProps) {
   return (
     <Sheet title="Research" onDone={onDone} width={width} height={height}>
       <InsetList>
-        {techs.map((row) => (
-          <ListRow key={row.name} button disabled={row.state !== "available"} onClick={() => onChoose?.(row.name)}>
-            <div className="cb-tech">
-              <div className="cb-tech__head">
-                <span className="cb-tech__name">{row.name}</span>
-                <span className="cb-tech__state">{stateLabel(row)}</span>
-              </div>
-              <div className="cb-tech__unlocks">Unlocks: {row.unlocks}</div>
-              {row.requires ? <div className="cb-tech__requires">Requires: {row.requires}</div> : null}
-              {row.state === "inProgress" ? (
-                <div className="cb-progress" role="progressbar" aria-valuenow={row.progress ?? 0} aria-valuemax={row.cost}>
-                  <div className="cb-progress__fill" style={{ width: `${Math.min(100, ((row.progress ?? 0) / row.cost) * 100)}%` }} />
+        {techs.map((row) => {
+          const isButton = !row.youHave || row.state === "available";
+          return (
+            <ListRow
+              key={row.name}
+              button={isButton}
+              disabled={isButton && row.state !== "available"}
+              onClick={isButton ? () => onChoose?.(row.name) : undefined}
+            >
+              <div className="cb-tech">
+                <div className="cb-tech__head">
+                  <span className="cb-tech__name">{row.name}</span>
+                  <span className="cb-tech__state">{stateLabel(row)}</span>
                 </div>
-              ) : null}
-            </div>
-          </ListRow>
-        ))}
+                <div className="cb-tech__unlocks">Unlocks: {row.unlocks}</div>
+                {row.requires ? (
+                  <div className={row.youHave ? "cb-tech__requires cb-tech__requires--count" : "cb-tech__requires"}>
+                    Requires: {row.requires}
+                    {row.youHave ? <strong> {row.youHave}</strong> : null}
+                  </div>
+                ) : null}
+                {row.state === "inProgress" ? (
+                  <div className="cb-progress" role="progressbar" aria-valuenow={row.progress ?? 0} aria-valuemax={row.cost}>
+                    <div className="cb-progress__fill" style={{ width: `${Math.min(100, ((row.progress ?? 0) / row.cost) * 100)}%` }} />
+                  </div>
+                ) : null}
+              </div>
+            </ListRow>
+          );
+        })}
       </InsetList>
     </Sheet>
   );

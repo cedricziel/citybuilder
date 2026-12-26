@@ -111,6 +111,10 @@ public final class IsoWorldScene: SKScene {
     /// Route overlay from the session.
     public var routeOverlayProvider: (() -> RouteOverlay?)?
     let routeLayer = RouteLayerNode()
+    /// The road a building lacks, polled every frame. Spec: `rendering-2_5d`
+    /// / The missing road is drawn.
+    public var roadGapProvider: (() -> RoadGap?)?
+    let roadGapLayer = RoadGapLayerNode()
     let shipLayer = ShipLayerNode()
     /// Chimney smoke and steam. Spec: `rendering-2_5d` / Chimneys smoke.
     let ambientLayer = AmbientLayerNode()
@@ -298,6 +302,7 @@ public final class IsoWorldScene: SKScene {
         prepareNextGroundLooks(now: currentTime)
         reconcileCarriers(with: snapshot, now: currentTime)
         reconcileRoutes(with: snapshot)
+        reconcileRoadGap()
         reconcileShips(with: snapshot)
         reconcileStrollers(with: snapshot, now: currentTime)
         reconcilePlazaCrowd(with: snapshot, now: currentTime)

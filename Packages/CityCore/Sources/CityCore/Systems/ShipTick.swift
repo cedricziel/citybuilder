@@ -19,6 +19,19 @@ public extension World {
     /// simulated minutes at 10 Hz.
     static let shipDockTimeout = 3000
 
+    /// The manifest action a docked ship could not move a unit for on its
+    /// last turn, and the rival whose port it lies in; nil while it works,
+    /// sails or is held by a paused route.
+    func stalledAction(of ship: Ship) -> (action: ManifestAction, rival: RivalID?)? {
+        guard ship.state == .docked, ship.dockedTicksWaited > 0, let route = ship.routeID.flatMap({ routes[$0] }),
+              route.state == .active, !route.waypoints.isEmpty,
+              case let .port(port) = route.waypoints[ship.waypointIdx % route.waypoints.count]
+        else { return nil }
+        let actions = route.isHomeRoute ? homeDockActions(ship, on: route, portID: port) : route.manifest[port] ?? []
+        guard actions.indices.contains(ship.dockedManifestIndex) else { return nil }
+        return (actions[ship.dockedManifestIndex], buildings[port]?.owner.rivalID)
+    }
+
     /// Per-tick ship system. Drives the four-state machine, ship
     /// integration, dock manifest execution, and the
     /// route-broken / returning transitions. Called once per tick
@@ -116,8 +129,10 @@ public extension World {
         // unload that frees capacity lets a subsequent load proceed
         // without waiting another tick.
         while ship.dockedManifestIndex < actions.count {
-            let action = actions[ship.dockedManifestIndex]
-            let progressed = applyManifestAction(action, ship: &ship, portID: portID, events: &events)
+            var progressed = true
+            if let action = due(actions[ship.dockedManifestIndex], stop: idx, on: route, ship: ship) {
+                progressed = applyManifestAction(action, ship: &ship, portID: portID, events: &events)
+            }
             if progressed {
                 ship.dockedManifestIndex &+= 1
                 ship.dockedTicksWaited = 0
@@ -236,6 +251,40 @@ public extension World {
     }
 
     // MARK: - Manifest execution
+
+    /// `action`, the ship's current one, as it runs now; nil when there is
+    /// nothing to do. A load fills the ship up to what the route wants on
+    /// board, so it asks only for what is missing. An unload of a good the
+    /// ship has none of has nothing to wait for. Spec: `sea-transport` /
+    /// Manifest actions.
+    private func due(_ action: ManifestAction, stop: Int, on route: Route, ship: Ship) -> ManifestAction? {
+        switch action {
+        case let .loadUpTo(good, _):
+            let missing = wanted(good, stop: stop, on: route, at: ship.dockedManifestIndex) - (ship.cargo[good] ?? 0)
+            return missing > 0 ? .loadUpTo(good: good, qty: missing) : nil
+        case let .unloadUpTo(good, _):
+            return ship.cargo[good] == nil ? nil : action
+        }
+    }
+
+    /// The units of `good` the route's loads ask for since its last unload
+    /// of it, up to and including action `index` at `stop`. A route that
+    /// never unloads it counts from its first stop.
+    private func wanted(_ good: Good, stop: Int, on route: Route, at index: Int) -> Int {
+        let stops = route.waypoints.map { waypoint -> [ManifestAction] in
+            guard case let .port(id) = waypoint else { return [] }
+            return route.manifest[id] ?? []
+        }
+        let before = stops[..<stop].joined() + stops[stop].prefix(index + 1)
+        let lap = stops[stop].dropFirst(index + 1) + stops[(stop + 1)...].joined()
+        let isUnload = { (action: ManifestAction) in
+            if case .unloadUpTo(good, _) = action { true } else { false }
+        }
+        let since = (lap + before).contains(where: isUnload) ? Array(lap + before) : Array(before)
+        return since.reversed().prefix { !isUnload($0) }.reduce(0) { sum, action in
+            if case .loadUpTo(good, let qty) = action { sum + qty } else { sum }
+        }
+    }
 
     /// Apply one manifest action and return `true` if any cargo
     /// transfer occurred (so the caller advances to the next

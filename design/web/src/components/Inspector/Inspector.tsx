@@ -22,6 +22,26 @@ export interface InspectorRecipe {
   ships?: number;
 }
 
+/** A building site short of materials. */
+export interface InspectorWait {
+  /** One line per missing good: "Waiting for planks: 0 of 4". */
+  missing: { good: Good; have: number; need: number }[];
+  /** What helps with the first one: "Made on this island. The next delivery comes here first." */
+  help?: string;
+  /** The island's market sells the first one: the green "To the market" button. */
+  toMarket?: boolean;
+}
+
+/** A house without its luxury: its card says why and drops the next-tier and tax lines. */
+export interface InspectorShortage {
+  /** In bold, for citizens: "Only beer is missing to move up." */
+  lead?: string;
+  /** "The market is sold out until spring. Hops grow on Kelpwall." */
+  reason: string;
+  /** The green button below the card: "Show me Kelpwall" or "Go to the market". */
+  action?: string;
+}
+
 export interface InspectorPort {
   /** What sails from this port already, with its Stop button. */
   voyage?: {
@@ -74,12 +94,18 @@ export interface InspectorProps {
   needs?: InspectorNeed[];
   /** A producer's recipe: inputs, an arrow, outputs. */
   recipe?: InspectorRecipe;
-  /** A shipyard's line, above the problem, and its button, below it. */
+  /** A shipyard's line, among the card's lines, and its button, below them. */
   shipyard?: InspectorShipyard;
-  /** What stops the building: "Output stuck: no room for bread", on a dark red band. */
+  /** What stops the building: "Output stuck: no room for bread", on a dark red band right under the meters. */
   problem?: string;
+  /** "Show me", under a road notice: opens the view of the missing road. */
+  showRoadGap?: string;
   /** A building site's share of work done, 0 to 1: a bar like the residents' meter. */
   progress?: number;
+  /** Why the house has no luxury, under what stops it. */
+  shortage?: InspectorShortage;
+  /** What the site waits for, under its bar and what stops it. */
+  wait?: InspectorWait;
   /**
    * The lines every card shows, in caption type: "Trees in reach: 9",
    * "Next: Citizens need planks". What stops the building goes in `problem`.
@@ -104,9 +130,12 @@ export interface InspectorProps {
   onBring?: (good: Good) => void;
   onStop?: () => void;
   onShowMe?: () => void;
+  onShowRoadGap?: () => void;
   onOtherGoods?: () => void;
   onMarket?: () => void;
   onShipyard?: (order: boolean) => void;
+  onToMarket?: () => void;
+  onShortage?: () => void;
 }
 
 /** The inspector callout beside the selected building, on parchment. */
@@ -122,6 +151,8 @@ export function Inspector({
   shipyard,
   problem,
   progress,
+  shortage,
+  wait,
   lines,
   details,
   expanded,
@@ -134,9 +165,13 @@ export function Inspector({
   onBring,
   onStop,
   onShowMe,
+  showRoadGap,
+  onShowRoadGap,
   onOtherGoods,
   onMarket,
   onShipyard,
+  onToMarket,
+  onShortage,
 }: InspectorProps) {
   if (lines.length === 0 && !title) return null;
   return (
@@ -160,6 +195,37 @@ export function Inspector({
         <div className="cb-inspector__meter" role="img" aria-label={`Being built, ${Math.round(progress * 100)} percent`}>
           <i style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
+      ) : null}
+      {problem ? (
+        <div className="cb-inspector__problem">
+          <Icon name="exclamationmark.triangle.fill" size={12} />
+          <span>{problem}</span>
+        </div>
+      ) : null}
+      {showRoadGap ? (
+        <Button variant="bordered" icon="eye" onClick={onShowRoadGap} style={{ alignSelf: "stretch", justifyContent: "center", minHeight: 44 }}>
+          {showRoadGap}
+        </Button>
+      ) : null}
+      {shortage ? (
+        <div className="cb-inspector__shortage">
+          {shortage.lead ? <b>{shortage.lead} </b> : null}
+          {shortage.reason}
+        </div>
+      ) : null}
+      {wait?.missing.map((item) => (
+        <div key={item.good} className="cb-inspector__wait">
+          <GoodIcon good={item.good} size={22} />
+          <span>
+            Waiting for {goodName(item.good).toLowerCase()}: {item.have} of {item.need}
+          </span>
+        </div>
+      ))}
+      {wait?.help ? <div className="cb-inspector__line">{wait.help}</div> : null}
+      {wait?.toMarket ? (
+        <PortButton primary onClick={onToMarket}>
+          To the market
+        </PortButton>
       ) : null}
       {needs && needs.length > 0 ? (
         <div className="cb-inspector__chips">
@@ -208,12 +274,6 @@ export function Inspector({
         </div>
       ))}
       {shipyard ? <div className="cb-inspector__line">{shipyard.line}</div> : null}
-      {problem ? (
-        <div className="cb-inspector__problem">
-          <Icon name="exclamationmark.triangle.fill" size={12} />
-          <span>{problem}</span>
-        </div>
-      ) : null}
       {shipyard ? (
         <PortButton
           primary={shipyard.order}
@@ -281,6 +341,11 @@ export function Inspector({
             </div>
           ))
         : null}
+      {shortage?.action ? (
+        <PortButton primary onClick={onShortage}>
+          {shortage.action}
+        </PortButton>
+      ) : null}
       {details ? (
         <Button variant="borderless" size="small" onClick={onToggleDetails} style={{ alignSelf: "flex-start" }}>
           {expanded ? "Less" : "Details"}

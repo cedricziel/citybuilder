@@ -45,7 +45,7 @@ public extension GameSession {
     /// Enters route mode, optionally starting at `port`.
     func beginRouteAuthoring(from port: EntityID? = nil) {
         guard !isGameOver else { return }
-        pendingPlacement = nil
+        cancelPendingPlacement()
         tileMenuRequest = nil
         selectedTile = nil
         selectedTool = .inspect
@@ -56,12 +56,14 @@ public extension GameSession {
             authoring.tapHandler(target: .port(id: port))
         }
         routeAuthoring = authoring
+        refreshRoutePorts()
     }
 
     func commitRouteAuthoring() {
-        if routeAuthoring?.commit() == true {
-            routeAuthoring = nil
-        }
+        // `commit` empties the plan, so its stops are read first.
+        guard let stops = routeAuthoring?.inProgressWaypoints, routeAuthoring?.commit() == true else { return }
+        routeAuthoring = nil
+        notes.committed = CommittedRoute(stops: stops, routesBefore: Set(world.routes.keys))
     }
 
     func cancelRouteAuthoring() {

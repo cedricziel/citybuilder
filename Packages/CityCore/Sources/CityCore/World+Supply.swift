@@ -71,14 +71,15 @@ extension World {
         // Dispatching moves goods, not buildings: list the buffers once.
         let buffers = goodsBuffers().filter { $0.state == .operational }
         for (consumer, needs) in consumers {
-            guard let consumerRoad = anyAdjacentRoad(anchor: consumer.anchor, footprint: consumer.footprint) else { continue }
+            let consumerRoads = accessRoads(of: consumer)
+            guard consumerRoads.first != nil else { continue }
             let vehicle = CarrierConfig.vehicle(in: age(of: consumer.owner))
             for good in Good.allCases {
                 guard let amount = needs[good] else { continue }
                 while supplyCarrierCount(to: consumer.id) < CarrierConfig.perProducerCap {
                     let short = shortfall(of: good, at: consumer.id, amount: amount)
                     guard short > 0,
-                          let (bufferID, path) = nearestBuffer(holding: good, toRoad: consumerRoad, among: buffers)
+                          let (bufferID, path) = nearestBuffer(holding: good, toRoads: consumerRoads, among: buffers)
                     else { break }
                     let held = stockpiles[bufferID]?.quantity(of: good) ?? 0
                     let haul = CarrierConfig.haul(ready: min(held, short), along: path, vehicle: vehicle)
@@ -104,8 +105,8 @@ extension World {
             spare(good, in: building.id, reserves: reserves)
         }
         for hub in service.hubs {
-            guard let spec = hub.kind.hub, let hubRoad = anyAdjacentRoad(anchor: hub.anchor, footprint: hub.footprint)
-            else { continue }
+            let hubRoads = accessRoads(of: hub)
+            guard let spec = hub.kind.hub, hubRoads.first != nil else { continue }
             let buffers = goodsBuffers(of: hub.owner).filter { $0.state == .operational && $0.id != hub.id }
             let vehicle = CarrierConfig.vehicle(in: age(of: hub.owner))
             for (good, reserve) in (reserves[hub.id] ?? [:]).sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
@@ -114,9 +115,9 @@ extension World {
                 let stores = buffers.filter { $0.kind.hub == nil }
                 // Stores, then other hubs' surplus, and a granary's reserve last.
                 guard short > 0, inboundUnits(to: hub.id, good: good).ofGood == 0,
-                      let (source, path) = nearestBuffer(holding: good, toRoad: hubRoad, among: stores.filter { !Self.isDrawnLast($0) })
-                      ?? nearestBuffer(holding: good, toRoad: hubRoad, among: otherHubs)
-                      ?? nearestBuffer(holding: good, toRoad: hubRoad, among: stores.filter(Self.isDrawnLast))
+                      let (source, path) = nearestBuffer(holding: good, toRoads: hubRoads, among: stores.filter { !Self.isDrawnLast($0) })
+                      ?? nearestBuffer(holding: good, toRoads: hubRoads, among: otherHubs)
+                      ?? nearestBuffer(holding: good, toRoads: hubRoads, among: stores.filter(Self.isDrawnLast))
                 else { continue }
                 let spare = buildings[source]?.kind.hub == nil
                     ? stockpiles[source]?.quantity(of: good) ?? 0
@@ -149,13 +150,16 @@ extension World {
 
     /// What `houses` eat of each good per interval, in `Good` order, counting
     /// the needs their next tier adds too: a house advances only while its
-    /// hub holds those, so the hub keeps them before anyone eats them.
+    /// hub holds those, so the hub keeps them before anyone eats them. A
+    /// luxury the house already keeps is no such need: the hub's is free for
+    /// the next market. Spec: `population-and-needs` / Citizens keep one of their luxury.
     private func consumption(of houses: [EntityID]) -> [(Good, Int)] {
         var eaten: [Good: Int] = [:]
         for house in houses {
-            guard let pop = populations[house] else { continue }
+            guard let pop = populations[house], let owner = buildings[house]?.owner else { continue }
             let needs = pop.tier.needs(in: culture) + (pop.tier.next?.needs(in: culture) ?? [])
-            for good in Set(needs) {
+            let hasLuxury = keepsLuxury(pop, owner: owner)
+            for good in Set(needs) where !(hasLuxury && good == culture.luxury) {
                 eaten[good, default: 0] += pop.nextConsumption(of: good)
             }
         }
@@ -275,29 +279,26 @@ extension World {
     }
 
     /// Operational goods buffer holding `good` with the shortest road
-    /// path to `road`; ties go to the lower entity ID. A granary only when
+    /// path to `roads`; ties go to the lower entity ID. A granary only when
     /// no other buffer qualifies (`isDrawnLast`).
     /// `buffers` are the operational buffers in entity order, when the
     /// caller has listed them already.
     func nearestBuffer(
-        holding good: Good, toRoad road: TileCoordinate, among buffers: [Building]? = nil
+        holding good: Good, toRoads roads: AccessRoads, among buffers: [Building]? = nil
     ) -> (EntityID, [TileCoordinate])? {
         let candidates = buffers ?? goodsBuffers().filter { $0.state == .operational }
-        return nearestBuffer(holding: good, toRoad: road, in: candidates.filter { !Self.isDrawnLast($0) })
-            ?? nearestBuffer(holding: good, toRoad: road, in: candidates.filter(Self.isDrawnLast))
+        return nearestBuffer(holding: good, toRoads: roads, in: candidates.filter { !Self.isDrawnLast($0) })
+            ?? nearestBuffer(holding: good, toRoads: roads, in: candidates.filter(Self.isDrawnLast))
     }
 
     private func nearestBuffer(
-        holding good: Good, toRoad road: TileCoordinate, in buffers: [Building]
+        holding good: Good, toRoads roads: AccessRoads, in buffers: [Building]
     ) -> (EntityID, [TileCoordinate])? {
         var best: (EntityID, [TileCoordinate])?
         for buffer in buffers {
             guard (stockpiles[buffer.id]?.quantity(of: good) ?? 0) > 0,
-                  let bufferRoad = anyAdjacentRoad(
-                      anchor: buffer.anchor,
-                      footprint: buffer.footprint
-                  ),
-                  let path = roadPath(from: bufferRoad, to: road)
+                  let (end, start) = joinedRoads(roads, accessRoads(of: buffer)),
+                  let path = roadPath(from: start, to: end)
             else { continue }
             if best.map({ path.count < $0.1.count }) ?? true {
                 best = (buffer.id, path)
@@ -344,9 +345,9 @@ extension World {
         with other: TileCoordinate,
         _ otherFootprint: Footprint
     ) -> Bool {
-        guard let from = anyAdjacentRoad(anchor: anchor, footprint: footprint),
-              let to = anyAdjacentRoad(anchor: other, footprint: otherFootprint)
-        else { return false }
-        return roadPath(from: from, to: to) != nil
+        let roads = joinedRoads(
+            accessRoads(anchor: anchor, footprint: footprint), accessRoads(anchor: other, footprint: otherFootprint)
+        )
+        return roads.map { roadPath(from: $0.start, to: $0.goal) != nil } ?? false
     }
 }

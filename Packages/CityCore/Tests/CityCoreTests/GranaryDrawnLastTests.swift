@@ -20,14 +20,14 @@ private func granaryFixture(warehouseFood: Int, granaryFood: Int) -> (fixture: O
 func storesBeforeTheGranary() {
     // Houses draw through their hub's restock, which picks its source like every supply carrier.
     let (fixture, _) = granaryFixture(warehouseFood: 3, granaryFood: 20)
-    let source = fixture.world.nearestBuffer(holding: .food, toRoad: TileCoordinate(x: 13, y: 12))
+    let source = fixture.world.nearestBuffer(holding: .food, toRoads: AccessRoads(TileCoordinate(x: 13, y: 12)))
     #expect(source?.0 == fixture.warehouse)
 }
 
 @Test("scenario: The granary feeds the town in a shortage")
 func granaryInAShortage() {
     let (fixture, granary) = granaryFixture(warehouseFood: 0, granaryFood: 20)
-    let source = fixture.world.nearestBuffer(holding: .food, toRoad: TileCoordinate(x: 13, y: 12))
+    let source = fixture.world.nearestBuffer(holding: .food, toRoads: AccessRoads(TileCoordinate(x: 13, y: 12)))
     #expect(source?.0 == granary)
 }
 

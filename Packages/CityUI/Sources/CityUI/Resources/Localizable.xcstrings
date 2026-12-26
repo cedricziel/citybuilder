@@ -379,6 +379,24 @@
         }
       }
     },
+    "a11y.roadGap" : {
+      "comment" : "VoiceOver: what is missing, where to, and the price.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@, %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@, %3$@"
+          }
+        }
+      }
+    },
     "a11y.shown" : {
       "comment" : "A shown tray.",
       "extractionState" : "manual",
@@ -1425,6 +1443,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@. Pays %3$@ and %4$lld favour. Open the board to accept."
+          }
+        }
+      }
+    },
+    "banner.order.offered.text.byShip" : {
+      "comment" : "A neighbour asks: %1$@ is the order, %2$@ its deadline, %3$@ the pay.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@. Per Schiff. Bringt %3$@ und %4$lld Gunst. Öffne die Auftragstafel, um anzunehmen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@. By ship. Pays %3$@ and %4$lld favour. Open the board to accept."
           }
         }
       }
@@ -6222,6 +6258,42 @@
         }
       }
     },
+    "inspector.luxury.has" : {
+      "comment" : "House card of citizens; %1$@ is the luxury they keep.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat %1$@: $%2$lld mehr Steuern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has %1$@: $%2$lld more tax"
+          }
+        }
+      }
+    },
+    "inspector.luxury.wants" : {
+      "comment" : "House card of citizens; %1$@ is the luxury they want.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ brächte $%2$lld mehr Steuern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ would bring $%2$lld more tax"
+          }
+        }
+      }
+    },
     "inspector.market" : {
       "comment" : "Serving market and its distance.",
       "extractionState" : "manual",
@@ -7104,6 +7176,295 @@
         }
       }
     },
+    "lostLuxury.marketHasSome.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Kaffee. Der Markt hat noch welchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no coffee. The market still has some."
+          }
+        }
+      }
+    },
+    "lostLuxury.marketHasSome.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Bier. Der Markt hat noch welches."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no beer. The market still has some."
+          }
+        }
+      }
+    },
+    "lostLuxury.marketHasSome.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Tee. Der Markt hat noch welchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no tea. The market still has some."
+          }
+        }
+      }
+    },
+    "lostLuxury.marketHasSome.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Wein. Der Markt hat noch welchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no wine. The market still has some."
+          }
+        }
+      }
+    },
+    "lostLuxury.ship.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Kaffee mehr. Ein Schiff kann Kaffeekirschen von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no coffee left. A ship can bring coffee cherries from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.ship.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein Bier mehr. Ein Schiff kann Hopfen von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no beer left. A ship can bring hops from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.ship.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Tee mehr. Ein Schiff kann Teeblätter von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no tea left. A ship can bring tea leaves from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.ship.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Wein mehr. Ein Schiff kann Trauben von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no wine left. A ship can bring grapes from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.shipAndMarket.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Kaffee. Ein Schiff kann Kaffeekirschen von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no coffee. A ship can bring coffee cherries from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.shipAndMarket.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Bier. Ein Schiff kann Hopfen von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no beer. A ship can bring hops from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.shipAndMarket.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Tee. Ein Schiff kann Teeblätter von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no tea. A ship can bring tea leaves from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.shipAndMarket.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinen Lagern ist kein Wein. Ein Schiff kann Trauben von %@ holen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your stores have no wine. A ship can bring grapes from %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.soldOut.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Kaffee mehr. Im %@ hat der Markt neuen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no coffee left. The market has more in %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.soldOut.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein Bier mehr. Im %@ hat der Markt neues."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no beer left. The market has more in %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.soldOut.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Tee mehr. Im %@ hat der Markt neuen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no tea left. The market has more in %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.soldOut.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Wein mehr. Im %@ hat der Markt neuen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no wine left. The market has more in %@."
+          }
+        }
+      }
+    },
+    "lostLuxury.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Familie ist abgestiegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A family moved back down"
+          }
+        }
+      }
+    },
     "mac.gameMenu" : {
       "comment" : "Mac menu bar menu.",
       "extractionState" : "manual",
@@ -7735,6 +8096,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sell"
+          }
+        }
+      }
+    },
+    "market.drinks.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld je Jahreszeit. Deine Kaufleute trinken bis zu %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld each season. Your merchants drink up to %2$lld."
+          }
+        }
+      }
+    },
+    "market.drinks.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld je Jahreszeit. Deine Kaufleute trinken bis zu %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld each season. Your merchants drink up to %2$lld."
+          }
+        }
+      }
+    },
+    "market.drinks.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld je Jahreszeit. Deine Gelehrten trinken bis zu %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld each season. Your scholars drink up to %2$lld."
+          }
+        }
+      }
+    },
+    "market.drinks.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld je Jahreszeit. Deine Patrizier trinken bis zu %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld each season. Your patricians drink up to %2$lld."
+          }
+        }
+      }
+    },
+    "market.goTo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Markt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to the market"
           }
         }
       }
@@ -8939,6 +9385,24 @@
         }
       }
     },
+    "orders.offerEnds.byShip" : {
+      "comment" : "%1$@ is the neighbour, %2$@ a season.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per Schiff nach %1$@. Angebot gilt bis Ende %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By ship to %1$@. Offer ends with %2$@"
+          }
+        }
+      }
+    },
     "orders.onTheRoad" : {
       "comment" : "Amount being carried.",
       "extractionState" : "manual",
@@ -9403,6 +9867,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "placement.bar.waits" : {
+      "comment" : "The placement bar, before a building that will wait for materials. %@ lists what is missing, as \"4 planks\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst anfangen. Es wartet auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can start. It waits for %@"
           }
         }
       }
@@ -10249,6 +10731,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ age"
+          }
+        }
+      }
+    },
+    "research.youHave" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(du hast %lld)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(you have %lld)"
           }
         }
       }
@@ -11531,6 +12030,204 @@
         }
       }
     },
+    "roadGap.blocked" : {
+      "comment" : "Title of the road gap bar when something is in the way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Weg ist versperrt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The way is blocked"
+          }
+        }
+      }
+    },
+    "roadGap.build" : {
+      "comment" : "VoiceOver action that builds the missing road.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build"
+          }
+        }
+      }
+    },
+    "roadGap.missing.many" : {
+      "comment" : "Title of the road gap bar: how many tiles of road are missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Felder fehlen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tiles missing"
+          }
+        }
+      }
+    },
+    "roadGap.missing.one" : {
+      "comment" : "Title of the road gap bar when one tile of road is missing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Feld fehlt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 tile missing"
+          }
+        }
+      }
+    },
+    "roadGap.show" : {
+      "comment" : "Button under a road notice: shows the missing road on the map.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeig es mir"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show me"
+          }
+        }
+      }
+    },
+    "roadGap.to.granary" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Kornspeicher"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the granary"
+          }
+        }
+      }
+    },
+    "roadGap.to.marketplace" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Marktplatz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the marketplace"
+          }
+        }
+      }
+    },
+    "roadGap.to.port" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Hafen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the port"
+          }
+        }
+      }
+    },
+    "roadGap.to.townCenter" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Rathaus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the town center"
+          }
+        }
+      }
+    },
+    "roadGap.to.warehouse" : {
+      "comment" : "Where the missing road leads.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis zum Lagerhaus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to the warehouse"
+          }
+        }
+      }
+    },
+    "roadGap.tooFar" : {
+      "comment" : "Title of the road gap bar when the way is too long to offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu weit weg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too far away"
+          }
+        }
+      }
+    },
     "routeBanner.eta" : {
       "comment" : "%@ is a count of seconds.",
       "extractionState" : "manual",
@@ -11729,6 +12426,24 @@
         }
       }
     },
+    "routes.askGoods" : {
+      "comment" : "The route has two ports and no goods.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was soll das Schiff laden? Tippe auf Waren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What should the ship carry? Tap Goods."
+          }
+        }
+      }
+    },
     "routes.assignShip" : {
       "comment" : "Gives a route an idle ship.",
       "extractionState" : "manual",
@@ -11819,6 +12534,42 @@
         }
       }
     },
+    "routes.goods" : {
+      "comment" : "Button on a port's row in the route planner.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goods"
+          }
+        }
+      }
+    },
+    "routes.goodsAt" : {
+      "comment" : "VoiceOver label of the Goods button on a port's row. %@ names the port.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waren, %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goods, %@"
+          }
+        }
+      }
+    },
     "routes.idleShips" : {
       "comment" : "%lld is the number of ships without a route.",
       "extractionState" : "manual",
@@ -11861,6 +12612,96 @@
         }
       }
     },
+    "routes.line.buy" : {
+      "comment" : "%lld how many, %@ the good, %@ the price of one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %@ kaufen · je %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buy %lld %@ · %@ each"
+          }
+        }
+      }
+    },
+    "routes.line.load" : {
+      "comment" : "%lld how many, %@ the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %@ laden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load %lld %@"
+          }
+        }
+      }
+    },
+    "routes.line.more" : {
+      "comment" : "%lld is how many more actions a port has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "und %lld weitere"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more"
+          }
+        }
+      }
+    },
+    "routes.line.sell" : {
+      "comment" : "%lld how many, %@ the good, %@ the price of one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %@ verkaufen · je %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sell %lld %@ · %@ each"
+          }
+        }
+      }
+    },
+    "routes.line.unload" : {
+      "comment" : "%lld how many, %@ the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %@ entladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unload %lld %@"
+          }
+        }
+      }
+    },
     "routes.missingPort" : {
       "comment" : "A stop whose port is gone.",
       "extractionState" : "manual",
@@ -11875,6 +12716,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Missing port"
+          }
+        }
+      }
+    },
+    "routes.needsGoods" : {
+      "comment" : "Commit refused: no port has goods.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Waren: Das Schiff würde leer fahren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No goods yet: the ship would sail empty."
           }
         }
       }
@@ -11897,6 +12756,24 @@
         }
       }
     },
+    "routes.neighbourPorts" : {
+      "comment" : "Heading over the rival towns' ports in the route planner's menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachbarstädte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neighbours"
+          }
+        }
+      }
+    },
     "routes.newRouteTitle" : {
       "comment" : "Heading while drawing a ship route.",
       "extractionState" : "manual",
@@ -11911,6 +12788,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New route"
+          }
+        }
+      }
+    },
+    "routes.noGoodsYet" : {
+      "comment" : "A port of the route where the ship does nothing yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Waren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No goods yet"
           }
         }
       }
@@ -11983,6 +12878,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paused"
+          }
+        }
+      }
+    },
+    "routes.ports" : {
+      "comment" : "Button in the route planner: a menu of every port by name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ports"
+          }
+        }
+      }
+    },
+    "routes.noPortLoads" : {
+      "comment" : "Route planner hint: a good is unloaded somewhere and loaded nowhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Hafen lädt %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No port loads %@."
+          }
+        }
+      }
+    },
+    "routes.noPortUnloads" : {
+      "comment" : "Route planner hint: a good is loaded somewhere and unloaded nowhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Hafen entlädt %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No port unloads %@."
+          }
+        }
+      }
+    },
+    "routes.ready" : {
+      "comment" : "Nothing is missing from the route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig. Tippe auf Häfen und Wasser für weitere Halte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready. Tap ports and water to add more stops."
           }
         }
       }
@@ -12095,24 +13062,6 @@
         }
       }
     },
-    "routes.stop" : {
-      "comment" : "A route stop with no name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop"
-          }
-        }
-      }
-    },
     "routes.title" : {
       "comment" : "Ship routes list title and button.",
       "extractionState" : "manual",
@@ -12145,6 +13094,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your port (%1$@, %2$@)"
+          }
+        }
+      }
+    },
+    "routes.yourPortOn" : {
+      "comment" : "%@ is the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Hafen auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your port on %@"
+          }
+        }
+      }
+    },
+    "routes.yourPorts" : {
+      "comment" : "Heading over the player's ports in the route planner's menu.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Häfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your ports"
           }
         }
       }
@@ -12312,91 +13297,91 @@
       }
     },
     "sailing.question.text.coffee-grove" : {
-      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "comment" : "The text of the house that asks; %@ is an island.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie würden %1$@, aber es fehlt Kaffee. Kaffee wächst hier nicht, aber auf %2$@, einer deiner Inseln."
+            "value" : "Mit Kaffee zahlen sie mehr Steuern und können später aufsteigen. Kaffee wächst hier nicht, aber auf %@, einer deiner Inseln."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They would become %1$@, but there is no coffee. Coffee doesn't grow here, but it does on %2$@, another island of yours."
+            "value" : "With coffee they pay more tax, and later they can move up. Coffee doesn't grow here, but it does on %@, another island of yours."
           }
         }
       }
     },
     "sailing.question.text.hop-garden" : {
-      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "comment" : "The text of the house that asks; %@ is an island.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie würden %1$@, aber es fehlt Bier. Hopfen wächst hier nicht, aber auf %2$@, einer deiner Inseln."
+            "value" : "Mit Bier zahlen sie mehr Steuern und können später aufsteigen. Hopfen wächst hier nicht, aber auf %@, einer deiner Inseln."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They would become %1$@, but there is no beer. Hops don't grow here, but they do on %2$@, another island of yours."
+            "value" : "With beer they pay more tax, and later they can move up. Hops don't grow here, but they do on %@, another island of yours."
           }
         }
       }
     },
     "sailing.question.text.tea-garden" : {
-      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "comment" : "The text of the house that asks; %@ is an island.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie würden %1$@, aber es fehlt Tee. Tee wächst hier nicht, aber auf %2$@, einer deiner Inseln."
+            "value" : "Mit Tee zahlen sie mehr Steuern und können später aufsteigen. Tee wächst hier nicht, aber auf %@, einer deiner Inseln."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They would become %1$@, but there is no tea. Tea doesn't grow here, but it does on %2$@, another island of yours."
+            "value" : "With tea they pay more tax, and later they can move up. Tea doesn't grow here, but it does on %@, another island of yours."
           }
         }
       }
     },
     "sailing.question.text.vineyard" : {
-      "comment" : "%1$@ is the tier, %2$@ the island.",
+      "comment" : "The text of the house that asks; %@ is an island.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie würden %1$@, aber es fehlt Wein. Trauben wachsen hier nicht, aber auf %2$@, einer deiner Inseln."
+            "value" : "Mit Wein zahlen sie mehr Steuern und können später aufsteigen. Trauben wachsen hier nicht, aber auf %@, einer deiner Inseln."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "They would become %1$@, but there is no wine. Grapes don't grow here, but they do on %2$@, another island of yours."
+            "value" : "With wine they pay more tax, and later they can move up. Grapes don't grow here, but they do on %@, another island of yours."
           }
         }
       }
     },
     "sailing.question.title" : {
-      "comment" : "Banner of the house that asks.",
+      "comment" : "Banner of the house that asks; %1$@ is the tier, %2$@ the luxury.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine Familie will aufsteigen"
+            "value" : "Deine ersten %1$@ wollen %2$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A family wants to move up"
+            "value" : "Your first %1$@ want %2$@"
           }
         }
       }
@@ -12552,13 +13537,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Kaffeekirschen kommen direkt in den Hafen."
+            "value" : "Verbinde sie per Straße mit dem Hafen, damit die Kaffeekirschen zum Schiff kommen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their coffee cherries go straight to the port."
+            "value" : "Join them to the port by road, so the coffee cherries reach the ship."
           }
         }
       }
@@ -12588,13 +13573,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr Hopfen kommt direkt in den Hafen."
+            "value" : "Verbinde sie per Straße mit dem Hafen, damit der Hopfen zum Schiff kommt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their hops go straight to the port."
+            "value" : "Join them to the port by road, so the hops reach the ship."
           }
         }
       }
@@ -12624,13 +13609,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Teeblätter kommen direkt in den Hafen."
+            "value" : "Verbinde sie per Straße mit dem Hafen, damit die Teeblätter zum Schiff kommen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their tea leaves go straight to the port."
+            "value" : "Join them to the port by road, so the tea leaves reach the ship."
           }
         }
       }
@@ -12660,13 +13645,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Trauben kommen direkt in den Hafen."
+            "value" : "Verbinde sie per Straße mit dem Hafen, damit die Trauben zum Schiff kommen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their grapes go straight to the port."
+            "value" : "Join them to the port by road, so the grapes reach the ship."
           }
         }
       }
@@ -12851,6 +13836,60 @@
         }
       }
     },
+    "sailing.routeNeedsShip.free" : {
+      "comment" : "Note after Commit when a ship is free to take the new route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Schiff befördert sie nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It carries nothing until a ship sails it."
+          }
+        }
+      }
+    },
+    "sailing.routeNeedsShip.none" : {
+      "comment" : "Note after Commit when no ship is free.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baue eines in der Werft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build one in a shipyard."
+          }
+        }
+      }
+    },
+    "sailing.routeNeedsShip.title" : {
+      "comment" : "Title of the note after Commit of a route without a ship.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route braucht ein Schiff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route needs a ship"
+          }
+        }
+      }
+    },
     "sailing.thanks.button" : {
       "comment" : "Button.",
       "extractionState" : "manual",
@@ -12876,13 +13915,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der erste Kaffee aus den Kaffeekirschen von %@ ist da. Eine Familie ist aufgestiegen."
+            "value" : "Der erste Kaffee aus den Kaffeekirschen von %@ ist da. Diese Familie zahlt jetzt mehr Steuern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first coffee from %@'s coffee cherries is here. A family has moved up."
+            "value" : "The first coffee from %@'s coffee cherries is here. This family now pays more tax."
           }
         }
       }
@@ -12894,13 +13933,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das erste Bier aus dem Hopfen von %@ ist da. Eine Familie ist aufgestiegen."
+            "value" : "Das erste Bier aus dem Hopfen von %@ ist da. Diese Familie zahlt jetzt mehr Steuern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first beer from %@'s hops is here. A family has moved up."
+            "value" : "The first beer from %@'s hops is here. This family now pays more tax."
           }
         }
       }
@@ -12912,13 +13951,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der erste Tee aus den Teeblättern von %@ ist da. Eine Familie ist aufgestiegen."
+            "value" : "Der erste Tee aus den Teeblättern von %@ ist da. Diese Familie zahlt jetzt mehr Steuern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first tea from %@'s tea leaves is here. A family has moved up."
+            "value" : "The first tea from %@'s tea leaves is here. This family now pays more tax."
           }
         }
       }
@@ -12930,19 +13969,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der erste Wein aus den Trauben von %@ ist da. Eine Familie ist aufgestiegen."
+            "value" : "Der erste Wein aus den Trauben von %@ ist da. Diese Familie zahlt jetzt mehr Steuern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first wine from %@'s grapes is here. A family has moved up."
+            "value" : "The first wine from %@'s grapes is here. This family now pays more tax."
           }
         }
       }
     },
     "sailing.thanks.title" : {
-      "comment" : "Banner; %@ is the tier.",
+      "comment" : "Banner; %@ is the luxury.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -12973,6 +14012,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ships & islands"
+          }
+        }
+      }
+    },
+    "ships.waiting.for" : {
+      "comment" : "A ship in port waits for a good its route loads there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for %@"
+          }
+        }
+      }
+    },
+    "ships.waiting.noBuyer" : {
+      "comment" : "A ship at a rival's port cannot sell: the rival does not buy the good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet: Kein Käufer für %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: no buyer for %@"
+          }
+        }
+      }
+    },
+    "ships.waiting.portFull" : {
+      "comment" : "A ship in port cannot unload: the port has no room.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet: Der Hafen ist voll"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: the port is full"
+          }
+        }
+      }
+    },
+    "ships.waiting.shipFull" : {
+      "comment" : "A ship in port cannot load: it has no room left.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet: Das Schiff ist voll"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting: the ship is full"
           }
         }
       }
@@ -13891,6 +15002,370 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frame and tick times over the map, for testing. Frames are counted over the last 10 seconds."
+          }
+        }
+      }
+    },
+    "shortage.grows.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaffee wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee grows on %@."
+          }
+        }
+      }
+    },
+    "shortage.grows.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfen wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hops grow on %@."
+          }
+        }
+      }
+    },
+    "shortage.grows.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tee wächst auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea grows on %@."
+          }
+        }
+      }
+    },
+    "shortage.grows.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trauben wachsen auf %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grapes grow on %@."
+          }
+        }
+      }
+    },
+    "shortage.marketHasSome" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Markt hat noch %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The market still has %@."
+          }
+        }
+      }
+    },
+    "shortage.nowhere.coffee-grove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf keiner deiner Inseln wächst Kaffee."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee grows on none of your islands."
+          }
+        }
+      }
+    },
+    "shortage.nowhere.hop-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf keiner deiner Inseln wächst Hopfen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hops grow on none of your islands."
+          }
+        }
+      }
+    },
+    "shortage.nowhere.tea-garden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf keiner deiner Inseln wächst Tee."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tea grows on none of your islands."
+          }
+        }
+      }
+    },
+    "shortage.nowhere.vineyard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf keiner deiner Inseln wachsen Trauben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grapes grow on none of your islands."
+          }
+        }
+      }
+    },
+    "shortage.onlyMissing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Aufstieg fehlt nur %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ is missing to move up."
+          }
+        }
+      }
+    },
+    "shortage.soldOut" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Markt ist bis zum %@ ausverkauft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The market is sold out until %@."
+          }
+        }
+      }
+    },
+    "shortage.tooLittle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was dein Schiff bringt, reicht nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What your ship brings is not enough."
+          }
+        }
+      }
+    },
+    "shortage.waits.many" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %2$@ warten %1$@, und dein Schiff hat keine Route."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wait on %2$@, and your ship has no route."
+          }
+        }
+      }
+    },
+    "shortage.waits.one" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %2$@ wartet %1$@, und dein Schiff hat keine Route."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ waits on %2$@, and your ship has no route."
+          }
+        }
+      }
+    },
+    "site.madeHere" : {
+      "comment" : "A waiting building site whose missing good is made on the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wird auf dieser Insel hergestellt. Die nächste Lieferung kommt zuerst hierher."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on this island. The next delivery comes here first."
+          }
+        }
+      }
+    },
+    "site.makerStopped" : {
+      "comment" : "A waiting building site: every building on the island that makes the good has stopped. %@ is one of them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wird auf dieser Insel hergestellt, aber die Arbeit steht still. Sieh nach: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on this island, but the work has stopped. Check: %@."
+          }
+        }
+      }
+    },
+    "site.notMadeHere" : {
+      "comment" : "A waiting building site, the good is sold at the market. %@ is a building that makes it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wird auf dieser Insel nicht hergestellt. Kauf die Ware am Markt oder baue: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not made on this island. Buy some at the market, or build: %@."
+          }
+        }
+      }
+    },
+    "site.notMadeHere.noMarket" : {
+      "comment" : "A waiting building site where no market sells the good. %@ is a building that makes it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wird auf dieser Insel nicht hergestellt. Baue: %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not made on this island. Build: %@."
+          }
+        }
+      }
+    },
+    "site.olderFirst" : {
+      "comment" : "A waiting building site behind an older one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das wird auf dieser Insel hergestellt. Eine ältere Baustelle ist zuerst dran."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made on this island. An older building site is served first."
+          }
+        }
+      }
+    },
+    "site.toMarket" : {
+      "comment" : "Button on a waiting building site's card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Markt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To the market"
+          }
+        }
+      }
+    },
+    "site.waits" : {
+      "comment" : "A waiting building site's missing good: the good, what the site has, what it needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf %1$@: %2$lld von %3$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for %1$@: %2$lld of %3$lld"
           }
         }
       }
@@ -16777,6 +18252,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hold to undo"
+          }
+        }
+      }
+    },
+    "undo.placed" : {
+      "comment" : "Pill after placing a building: building, then the money an undo gives back. The building may still wait for materials, so it does not say built.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ gesetzt · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ placed · %2$@"
           }
         }
       }

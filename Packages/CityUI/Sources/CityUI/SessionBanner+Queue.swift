@@ -34,7 +34,7 @@ extension GameSession {
     /// would run out unread; only the market's sheet shows an urgent one itself. Spec:
     /// `platform-shells` / Banners wait while a building is placed, Banners wait behind sheets.
     func holds(_ banner: QueuedBanner) -> Bool {
-        if keptNotice != nil || showsPhonePanels && pendingPlacement != nil { return true }
+        if keptNotice != nil || showsPhonePanels && isPlacementPending { return true }
         if banner.isUrgent, showsMarketSheet { return false }
         return isCovered || showsMarketSheet
     }

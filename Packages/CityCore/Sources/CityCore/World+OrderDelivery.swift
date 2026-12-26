@@ -52,20 +52,17 @@ extension World {
 
     private func reachableSources() -> [Source] {
         let centers = playerTownCenters
-        let labels = roadGraph.componentLabels()
         var sources: [Source] = []
         for store in goodsBuffers(of: .player) where store.state == .operational {
             if store.kind == .townCenter {
                 sources.append(Source(store: store, center: store.id, path: []))
                 continue
             }
-            guard let road = anyAdjacentRoad(anchor: store.anchor, footprint: store.footprint),
-                  let component = labels[road]
-            else { continue }
+            let roads = accessRoads(of: store)
             var best: (center: EntityID, path: [TileCoordinate])?
             for center in centers {
-                guard let centerRoad = anyAdjacentRoad(anchor: center.anchor, footprint: center.footprint),
-                      labels[centerRoad] == component, let path = roadPath(from: road, to: centerRoad)
+                guard let (start, goal) = joinedRoads(roads, accessRoads(of: center)),
+                      let path = roadPath(from: start, to: goal)
                 else { continue }
                 if best == nil || path.count < best!.path.count { best = (center.id, path) }
             }

@@ -27,7 +27,7 @@ extension CityRootView {
             session.dismissHeldCard()
         } else if state.overviewOpen {
             state.overviewOpen = false
-        } else if session.pendingPlacement != nil {
+        } else if session.isPlacementPending {
             session.cancelPendingPlacement()
             session.clearTool()
         } else if state.rail.openDrawer != nil {

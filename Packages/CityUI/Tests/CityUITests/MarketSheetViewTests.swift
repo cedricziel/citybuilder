@@ -11,9 +11,10 @@ final class Targets {
     var frames: [MarketTarget: CGRect] = [:]
     /// The card, or the panel in its place.
     var card: CGRect = .zero
+    var route: [RouteTarget: CGRect] = [:]
 }
 
-/// A view hosted at a size, whose market targets can be read again after the game moves on.
+/// A view hosted at a size, whose targets can be read again after the game moves on.
 @MainActor
 struct TargetHost {
     let record = Targets()
@@ -33,6 +34,12 @@ struct TargetHost {
                 GeometryReader { proxy in
                     let frame = anchor.map { proxy[$0] } ?? .zero
                     Color.clear.onChange(of: frame, initial: true) { record.card = frame }
+                }
+            }
+            .overlayPreferenceValue(RouteTargets.self) { anchors in
+                GeometryReader { proxy in
+                    let frames = anchors.mapValues { proxy[$0] }
+                    Color.clear.onChange(of: frames, initial: true) { record.route = frames }
                 }
             }
             .frame(width: size.width, height: size.height)

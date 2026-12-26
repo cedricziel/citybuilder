@@ -106,6 +106,26 @@ func scenarioACardShowsWhatTheOrderNeeds() throws {
 }
 
 @MainActor
+@Test("scenario: a neighbour's offer says that it goes by ship")
+func scenarioANeighboursOfferSaysThatItGoesByShip() throws {
+    let session = boardSession([order(1, issuer: .rival(1), good: .bread, quantity: 24)]) { world in
+        world.rivals = [RivalTown(
+            id: 1, name: "Mosshold", islandID: 1, culture: .mediterranean, colour: .crimson,
+            age: world.age, treasury: 100, townCenterID: EntityID(raw: 9), ai: RivalAIState()
+        )]
+    }
+    let card = try #require(session.ordersBoard.cards.first)
+    #expect(card.status == "By ship to Mosshold. Offer ends with summer")
+    Language.$scoped.withValue(.de) {
+        #expect(session.ordersBoard.cards.first?.status == "Per Schiff nach Moosburg. Angebot gilt bis Ende Sommer")
+    }
+    session.noteBannerEvents(in: [.orderOffered(order: 1, issuer: .rival(1))])
+    let banner = try #require(session.banner)
+    #expect(banner.title.hasPrefix("Mosshold wants 24 "))
+    #expect(banner.description.contains(", by Spring 1203. By ship. Pays $540"))
+}
+
+@MainActor
 @Test("scenario: accept and decline enqueue commands")
 func scenarioAcceptAndDeclineEnqueueCommands() {
     let session = boardSession([order(1), order(2)])

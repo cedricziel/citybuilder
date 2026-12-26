@@ -14,6 +14,14 @@ extension Fixed2D {
     }
 }
 
+public extension World {
+    /// The water stops between two stops of a route: none when the straight
+    /// line is clear, `nil` when no water joins them.
+    func waterStops(from stop: Waypoint, to next: Waypoint) -> [TileCoordinate]? {
+        course(from: waypointPosition(stop), to: waypointPosition(next)).map { Array($0.dropFirst().dropLast()) }
+    }
+}
+
 extension World {
     /// The way for a ship from `start` to `goal`: both tiles and the stops
     /// between them. A ship can sail every leg in both directions. `nil`

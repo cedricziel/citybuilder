@@ -156,7 +156,7 @@ const granary = {
 
 /** The undo pill sits directly above the strip, under a rejection. */
 export const PadUndo = () => (
-  <GameScreen tool={{ ...granary, materials: [...granary.materials] }} undo={{ title: "Granary built · $90" }} rejection="Needs a road" />
+  <GameScreen tool={{ ...granary, materials: [...granary.materials] }} undo={{ title: "Granary placed · $90" }} rejection="Needs a road" />
 );
 
 export const PhoneUndoSideways = () => (
@@ -165,6 +165,49 @@ export const PhoneUndoSideways = () => (
     height={375}
     device="phone"
     tool={{ ...granary, materials: [...granary.materials] }}
-    undo={{ title: "Granary built · $90" }}
+    undo={{ title: "Granary placed · $90" }}
+  />
+);
+
+// A sawmill's road stops two tiles short of the town center's.
+const gapTown = [
+  { art: "town-center", x: 7, y: 6 },
+  { art: "road", x: 3, y: 9 },
+  { art: "road", x: 4, y: 9 },
+  { art: "road", x: 7, y: 9 },
+  { art: "road", x: 8, y: 9 },
+  { art: "road", x: 9, y: 9 },
+  { art: "sawmill", x: 3, y: 7 },
+] as const;
+
+const gapWorld = (blocked: boolean) => ({
+  buildings: [...gapTown, ...(blocked ? [{ art: "house", x: 6, y: 9 } as const] : [])],
+  center: { x: 5.5, y: 8 },
+  season: "winter" as const,
+  night: true,
+  roadGap: {
+    own: [{ x: 3, y: 9 }, { x: 4, y: 9 }],
+    joined: [{ x: 7, y: 9 }, { x: 8, y: 9 }, { x: 9, y: 9 }],
+    missing: [{ x: 5, y: 9 }, { x: 6, y: 9 }],
+    blocked: blocked ? [{ x: 6, y: 9 }] : [],
+  },
+});
+
+export const PhoneRoadGap = () => (
+  <GameScreen
+    width={402}
+    height={H + 60}
+    device="phone"
+    world={gapWorld(false)}
+    roadGapBar={{ name: "2 tiles missing", note: "to the town center", cost: 10 }}
+  />
+);
+
+export const PadRoadGapBlocked = () => (
+  <GameScreen
+    width={W}
+    height={H}
+    world={gapWorld(true)}
+    roadGapBar={{ name: "The way is blocked", note: "to the town center", reason: "Tile occupied" }}
   />
 );

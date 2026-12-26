@@ -332,6 +332,17 @@ struct MacHUDKeyTests {
         #expect(session.selectedTool == .demolish)
     }
 
+    @Test("Return builds the gap view and is used up, so no focused button hears it")
+    func returnBuildsTheGapOnce() {
+        let session = gapViewSession()
+        #expect(press("\r", isRepeat: true, in: session).used)
+        #expect(session.pendingRoadGap != nil)
+        #expect(press("\r", in: session).used)
+        #expect(session.pendingRoadGap == nil)
+        #expect(gapTiles.allSatisfy { session.world.pendingCommands.contains(.place(.road, at: $0)) })
+        #expect(!press("\r", in: session).used)
+    }
+
     enum NoRail: CaseIterable {
         case planningARoute, gameOver
     }

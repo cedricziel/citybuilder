@@ -69,3 +69,17 @@ func aSeaPathStartsAndEndsOnWater() {
 func aSeaPathToTheTileItselfIsThatTile() {
     #expect(sea().seaPath(from: tile(5, 5), to: tile(5, 5)) == [tile(5, 5)])
 }
+
+@Test("A route needs no water stop on open water and one around a headland")
+func waterStopsBetweenRouteStops() throws {
+    let from = Waypoint.sea(position: Fixed2D(tile(2, 2))), to = Waypoint.sea(position: Fixed2D(tile(14, 2)))
+    #expect(sea().waterStops(from: from, to: to) == [])
+
+    let world = sea(land: (0 ... 11).map { tile(8, $0) })
+    let stops = try #require(world.waterStops(from: from, to: to))
+    #expect((1 ... 2).contains(stops.count))
+    #expect(isClear([tile(2, 2)] + stops + [tile(14, 2)], in: world))
+
+    let wall = sea(land: (0 ... 15).map { tile(8, $0) })
+    #expect(wall.waterStops(from: from, to: to) == nil)
+}

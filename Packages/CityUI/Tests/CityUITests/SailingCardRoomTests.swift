@@ -1,3 +1,6 @@
+#if canImport(AppKit)
+import AppKit
+#endif
 import SwiftUI
 import Testing
 @testable import CityCore
@@ -61,4 +64,25 @@ struct SailingCardRoomTests {
         #expect(!town.session.hud.isFirstStepsExpanded)
         #expect(town.session.banner?.title == "Dry autumn ahead")
     }
+
+    #if canImport(AppKit)
+    /// macOS draws captions smaller than an iPhone, so the words are measured
+    /// at the iPhone's 12 points, in the column a row of the card leaves them.
+    @Test("why the gardens takes three lines at most on an iPhone", arguments: Language.shipped)
+    func gardensReasonFits(language: Language) {
+        let font = NSFont.systemFont(ofSize: 12)
+        // The card's padding, then the row's circle and its gap.
+        let column = FirstStepsCardView.width - 2 * 14 - 20 - 8
+        Language.$scoped.withValue(language) {
+            for garden in Culture.allCases.map(\.luxuryChain.garden) {
+                let why = GameText.string("sailing.step.gardens.\(garden.rawValue).why")
+                let height = (why as NSString).boundingRect(
+                    with: CGSize(width: column, height: 1000), options: .usesLineFragmentOrigin, attributes: [.font: font]
+                ).height
+                let line = font.ascender - font.descender + font.leading
+                #expect((height / line).rounded() <= 3, "\(why)")
+            }
+        }
+    }
+    #endif
 }

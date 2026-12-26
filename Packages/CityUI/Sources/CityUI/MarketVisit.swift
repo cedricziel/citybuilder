@@ -28,15 +28,17 @@ struct MarketVisit: Equatable, Sendable {
     let firstFocus: MarketTarget
     private var amounts: [Good: MarketAmount] = [:]
 
-    init(townCenter: EntityID, market: TownMarketSection, wished: Good?) {
+    /// `asked` is the good a building site sent the player for: first and open, before the wish.
+    init(townCenter: EntityID, market: TownMarketSection, wished: Good?, asked: Good? = nil) {
         self.townCenter = townCenter
         self.wished = wished
-        openGood = wished
+        let open = asked ?? wished
+        openGood = open
         goods = market.rows.map(\.good)
-        if let first = wished ?? market.delivery?.good, let index = goods.firstIndex(of: first) {
+        if let first = open ?? market.delivery?.good, let index = goods.firstIndex(of: first) {
             goods.insert(goods.remove(at: index), at: 0)
         }
-        firstFocus = if let wished, goods.first == wished, market.row(wished)?.canBuy == true {
+        firstFocus = if let open, goods.first == open, market.row(open)?.canBuy == true {
             .buy
         } else {
             goods.first.map(MarketTarget.row) ?? .done
@@ -91,10 +93,16 @@ extension GameSession {
 
     /// Opens the market of the selected town center.
     func openMarket() {
-        guard let market = townMarket, let tile = selectedTile, let id = world.occupiedTiles[tile],
-              !isMarketCovered(id)
-        else { return }
-        marketVisit = MarketVisit(townCenter: id, market: market, wished: world.luxuryWish?.chain.good)
+        guard let id = selectedTile.flatMap({ world.occupiedTiles[$0] }) else { return }
+        openMarket(at: id, first: nil)
+    }
+
+    /// Opens `townCenter`'s market, selected or not, with `good` first and open.
+    func openMarket(at townCenter: EntityID, first good: Good?) {
+        guard let market = market(at: townCenter), !isMarketCovered(townCenter) else { return }
+        marketVisit = MarketVisit(
+            townCenter: townCenter, market: market, wished: world.luxuryWish?.chain.good, asked: good
+        )
     }
 
     func closeMarket() {

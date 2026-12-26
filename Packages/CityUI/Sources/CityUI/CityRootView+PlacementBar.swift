@@ -39,9 +39,9 @@ extension CityRootView {
 }
 
 /// The bar fed from the session, saying each refusal aloud.
-private struct PlacementBarHost: View {
+struct PlacementBarHost: View {
     let session: GameSession
-    let chooseAnother: () -> Void
+    var chooseAnother: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {

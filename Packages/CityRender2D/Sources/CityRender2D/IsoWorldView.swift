@@ -20,6 +20,7 @@ public struct IsoWorldView: View {
         demolishingProvider: (@MainActor @Sendable () -> Bool)? = nil,
         areaOfEffectProvider: (@MainActor @Sendable () -> AreaOfEffect?)? = nil,
         routeOverlayProvider: (@MainActor @Sendable () -> IsoWorldScene.RouteOverlay?)? = nil,
+        roadGapProvider: (@MainActor @Sendable () -> RoadGap?)? = nil,
         cameraListener: (@MainActor @Sendable (TileCoordinate) -> Void)? = nil,
         showsStats: Bool = false
     ) {
@@ -51,6 +52,9 @@ public struct IsoWorldView: View {
         }
         if let routeOverlayProvider {
             prepared.routeOverlayProvider = { routeOverlayProvider() }
+        }
+        if let roadGapProvider {
+            prepared.roadGapProvider = { roadGapProvider() }
         }
         if let cameraListener {
             prepared.cameraListener = { tile in cameraListener(tile) }

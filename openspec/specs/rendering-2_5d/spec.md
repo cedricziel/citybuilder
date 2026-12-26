@@ -300,7 +300,7 @@ When a build tool is armed and the player is hovering over a tile, the ghost pre
 
 ### Requirement: Road-access marker
 
-The world snapshot SHALL list every building, other than roads, that has no road tile orthogonally adjacent to its footprint. The renderer MUST show the no-road status icon ("Buildings show a status icon while something is wrong") above each listed building, and MUST remove it as soon as a road touches the building. The building inspector MUST show a "Road:" line that reads "connected" or "none".
+The world snapshot SHALL list every building, other than roads and foresters, that has no road tile orthogonally adjacent to its footprint. A forester needs no road (see `forestry`). The renderer MUST show the no-road status icon ("Buildings show a status icon while something is wrong") above each listed building, and MUST remove it as soon as a road touches the building. The building inspector MUST show a "Road:" line that reads "connected" or "none".
 
 #### Scenario: Snapshot lists a building without an adjacent road
 
@@ -1337,8 +1337,8 @@ Drawing a season's looks SHALL copy each sprite image back from the GPU only onc
 
 #### Scenario: Plain ground follows the terrain
 
-- **WHEN** a water tile turns to land
-- **THEN** the backdrop draws it as grass, and the water round it, which now has shore transitions, gets sprites
+- **WHEN** water tiles turn to land
+- **THEN** the backdrop draws the land with land all round it as grass, and the shore round it, which now has transitions, gets sprites
 
 #### Scenario: Trees and rocks keep their place over the backdrop
 

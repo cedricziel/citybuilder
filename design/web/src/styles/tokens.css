@@ -31,6 +31,9 @@
   --cb-parchment: #edddb3;
   --cb-parchment-ink: #3d2914;
   --cb-parchment-edge: #6b4a29;
+  /* Something waits and will go on by itself: amber, with its ink. */
+  --cb-waits: #f2c063;
+  --cb-on-waits: #2a1700;
   --cb-world: #4f7d3a;
 
   /* World overlays, the same in both appearances: the night overlay at its darkest, and the gold

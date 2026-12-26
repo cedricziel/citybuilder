@@ -49,6 +49,11 @@ public extension World {
         marketTownCenter(id) != nil
     }
 
+    /// The island's town center, where its market sells; nil while it has no market.
+    func marketCenter(onIsland island: IslandID, tileToIsland: [TileCoordinate: IslandID]) -> Building? {
+        townCenter(onIsland: island, tileToIsland: tileToIsland).flatMap { hasMarket(at: $0.id) ? $0 : nil }
+    }
+
     /// The reach of the market at `townCenter`; nil unless it is an
     /// operational player town center.
     func marketReach(at townCenter: EntityID) -> MarketReach? {
@@ -118,10 +123,9 @@ extension World {
     /// center, then stores on its road network before the rest, ports
     /// after warehouses, each by entity ID (`market-buys-use-island-stores` D2).
     private func purchaseBuffers(of center: Building) -> [Building] {
-        let components = Dictionary(uniqueKeysWithValues: supplyReach().buffers.map { ($0.id, $0.component) })
-        let centerComponent = components[center.id] ?? nil
+        let centerRoads = accessRoads(of: center)
         let others = marketBuffers(of: center).filter { $0.id != center.id }.map { buffer in
-            let reached = centerComponent != nil && components[buffer.id] ?? nil == centerComponent
+            let reached = joinedRoads(centerRoads, accessRoads(of: buffer)) != nil
             return (buffer, rank: (reached ? 0 : 1, buffer.kind == .port ? 1 : 0, buffer.id.raw))
         }
         return [center] + others.sorted { $0.rank < $1.rank }.map(\.0)

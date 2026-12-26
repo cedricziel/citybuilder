@@ -29,7 +29,7 @@ struct CitybuilderMacApp: App {
         self.fullscreenTracker = MacFullscreenTracker()
         UISounds.sink = { [audio] sound in audio.playInterfaceSound(sound.rawValue) }
         SnapshotRendererRegistry.shared
-            .factory = { [audio] provider, tapSink, dragSink, hoverSink, longPressSink, ghost, selection, inspect, area, route, demolish in
+            .factory = { [audio] provider, tapSink, dragSink, hover, longPress, ghost, selection, inspect, area, route, demolish, gap in
                 AnyView(
                     IsoWorldView(
                         snapshotProvider: provider,
@@ -38,8 +38,8 @@ struct CitybuilderMacApp: App {
                             case let .tapTile(coord): tapSink(coord)
                             case let .dragTile(coord): dragSink(.tile(coord))
                             case let .dragEnded(completed): dragSink(.ended(completed: completed))
-                            case let .hoverTile(coord): hoverSink(coord)
-                            case let .longPressTile(coord): longPressSink(coord)
+                            case let .hoverTile(coord): hover(coord)
+                            case let .longPressTile(coord): longPress(coord)
                             // The scene never emits these; the placement HUD drives
                             // the session directly.
                             case .touchDown, .panCamera, .pinchZoom, .confirmPlacement, .cancelPlacement, .nudgePlacement: break
@@ -58,6 +58,7 @@ struct CitybuilderMacApp: App {
                                 IsoWorldScene.RouteOverlay(waypoints: $0.waypoints, redSegments: $0.redSegments, flash: $0.flash)
                             }
                         },
+                        roadGapProvider: gap,
                         cameraListener: { tile in audio.setListenerPosition(tile) },
                         showsStats: UITestSeed.showsStats(fromArguments: ProcessInfo.processInfo.arguments)
                     )

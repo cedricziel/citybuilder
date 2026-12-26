@@ -41,13 +41,13 @@ extension World {
             .filter { $0.kind == .caravanserai && $0.state == .operational && $0.exportGood != nil }
             .sorted { $0.id.raw < $1.id.raw }
         for exporter in exporters {
-            guard let good = exporter.exportGood, var wanted = exportWanted(exporter.id, good: good),
-                  let road = anyAdjacentRoad(anchor: exporter.anchor, footprint: exporter.footprint)
+            let roads = accessRoads(of: exporter)
+            guard let good = exporter.exportGood, var wanted = exportWanted(exporter.id, good: good), roads.first != nil
             else { continue }
             var surplus = islandStock(of: good, around: exporter, tileToIsland: tileToIsland) - Self.exportReserve
             // A granary's reserve stays home.
             let stores = goodsBuffers().filter { $0.state == .operational && !Self.isDrawnLast($0) }
-            while wanted > 0, surplus > 0, let (bufferID, path) = nearestBuffer(holding: good, toRoad: road, among: stores) {
+            while wanted > 0, surplus > 0, let (bufferID, path) = nearestBuffer(holding: good, toRoads: roads, among: stores) {
                 dispatchSupply(good, from: bufferID, to: exporter.id, along: path, events: &events)
                 wanted -= 1
                 surplus -= 1

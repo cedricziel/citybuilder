@@ -35,8 +35,10 @@ public extension GameSession {
         noteHomeRouteOrder()
         boardPlaces?.follow(world)
         noteSailingEvents(in: events)
+        noteCommittedRoute()
         refreshSailingCard()
         refreshFirstSteps()
+        refreshRoadGap()
         refreshMarket()
         noteIdleGoods()
         let snapshot = snapshot
@@ -49,6 +51,7 @@ public extension GameSession {
         routeList.snapshot = snapshot
         refreshShipsList()
         routeAuthoring?.snapshot = snapshot
+        refreshRoutePorts()
         minimap.apply(snapshot)
         // Push the snapshot to audio before the matching events so the
         // coordinator's primaryEntityID → tile resolution sees these ticks'

@@ -29,6 +29,8 @@ public struct InspectorViewModel: Sendable {
     public let routeStartPort: EntityID?
     /// What stops the building working, nil when nothing does.
     public let problem: String?
+    /// The problem is one a missing road causes, so the card can offer to show the way.
+    var hasRoadNotice = false
     /// Demolish when it costs money (ruins, a burning building), nil when free.
     public let demolish: DemolishButton?
     /// A house's needs, one chip each; empty for other buildings.
@@ -37,10 +39,19 @@ public struct InspectorViewModel: Sendable {
     public let recipe: RecipeSummary?
     /// The shipyard's line and button, nil for other buildings.
     public let shipyard: ShipyardCard?
+    /// Why a house that lacks only the luxury has none, nil otherwise.
+    public private(set) var shortage: ShortageNote?
+    /// What a site waits for and what helps; needs the world, so `GameSession.inspector` sets it.
+    public internal(set) var siteWait: SiteWait?
+
+    /// Every text whose coming or going changes the card's height.
+    var lines: [String] {
+        frontLines + detailLines + [problem].compactMap(\.self) + (shortage?.texts ?? []) + (siteWait?.texts ?? [])
+    }
 
     /// Whether the card lists a control of the building's own without Details.
     var hasControls: Bool {
-        commission != nil || exportPicker != nil || shipyard != nil
+        commission != nil || exportPicker != nil || shipyard != nil || shortage?.action != nil
     }
 
     public init(
@@ -86,7 +97,8 @@ public struct InspectorViewModel: Sendable {
     public static func make(
         from snapshot: WorldSnapshot, tile: TileCoordinate, buildings: [EntityID: Building],
         fireWatchCover: (Building) -> Int = { _ in 0 },
-        shipyard: (Building) -> ShipyardCard? = { _ in nil }
+        shipyard: (Building) -> ShipyardCard? = { _ in nil },
+        shortage: (Building) -> ShortageNote? = { _ in nil }
     ) -> InspectorViewModel {
         guard let entityID = snapshot.occupiedTiles[tile],
               let building = buildings[entityID]
@@ -100,14 +112,16 @@ public struct InspectorViewModel: Sendable {
         var tier: String?
         var residentsFill: Double?
         var needChips: [NeedChip] = []
+        let shortage = shortage(building)
         if let pop = snapshot.housePopulations[entityID] {
             let modifiers = snapshot.houseModifiers[entityID]
             let capacity = (modifiers ?? .none).capacity(of: pop.tier)
             tier = pop.tier.displayName(in: culture)
             residentsFill = capacity > 0 ? min(1, Double(pop.population) / Double(capacity)) : 0
             needChips = NeedChip.chips(for: pop, in: culture)
-            houseLines = [GameText.string("inspector.residents", pop.population, capacity)]
-                + Self.nextTierLine(after: pop.tier, in: culture)
+            // The reason says it all: what moves the house up, and worth more than the tax.
+            let outlook = shortage == nil ? outlookLines(pop, of: building, culture: culture, in: snapshot) : []
+            houseLines = [GameText.string("inspector.residents", pop.population, capacity)] + outlook
             houseDetails = houseNotes(modifiers)
                 + houseMarketLines(house: entityID, population: pop, culture: culture, in: snapshot)
                 + residentLines(house: entityID, population: pop, culture: culture)
@@ -122,7 +136,7 @@ public struct InspectorViewModel: Sendable {
             + fireWatchLines(for: building, covering: fireWatchCover(building), in: snapshot)
             + physicianLines(for: building, in: snapshot)
         let yard = shipyard(building)
-        return InspectorViewModel(
+        var card = InspectorViewModel(
             frontLines: houseLines + reach + signature + events + [yard?.line].compactMap(\.self),
             detailLines: houseDetails,
             buildProgress: buildProgress(of: building),
@@ -141,6 +155,20 @@ public struct InspectorViewModel: Sendable {
             recipe: RecipeSummary(kind: building.kind),
             shipyard: yard
         )
+        card.shortage = shortage
+        card.hasRoadNotice = switch issue {
+        case .noRoad, .noRouteToStorage, .noRoadToMarket: true
+        case nil: lacksRoad
+        default: false
+        }
+        return card
+    }
+
+    private static func outlookLines(
+        _ pop: HousePopulation, of building: Building, culture: Culture, in snapshot: WorldSnapshot
+    ) -> [String] {
+        nextTierLine(after: pop.tier, in: culture)
+            + (building.owner == .player ? luxuryLine(pop, house: building.id, in: snapshot) : [])
     }
 
     private static func buildProgress(of building: Building) -> Double? {
@@ -286,6 +314,20 @@ extension InspectorViewModel {
         let added = next.needs(in: culture).filter { !current.contains($0) }.map(goodName)
         guard !added.isEmpty else { return [] }
         return [GameText.string("inspector.next", next.displayName(in: culture), added.joined(separator: ", "))]
+    }
+
+    /// What the luxury brings a citizens' house of an island game. Spec:
+    /// `platform-shells` / The house card says what the luxury brings.
+    static func luxuryLine(_ population: HousePopulation, house: EntityID, in snapshot: WorldSnapshot) -> [String] {
+        let luxury = snapshot.culture.luxury, tax = snapshot.citizensLuxuryTax
+        guard tax > 0, population.tier == .citizens else { return [] }
+        if population.stock(of: luxury) > 0 {
+            return [GameText.string("inspector.luxury.has", goodName(luxury), tax)]
+        }
+        // A town too small to ask would only spend its first money on it, and
+        // a market with merchants gives the citizens none.
+        let isForMerchants = snapshot.marketServing[house].map { snapshot.marketsWithMerchants.contains($0.hub) } ?? false
+        return snapshot.isLuxuryKnown && !isForMerchants ? [GameText.string("inspector.luxury.wants", luxury.displayName, tax)] : []
     }
 
     /// Trees in reach of a hut, or open grass in reach of a forester.

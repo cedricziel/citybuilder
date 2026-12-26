@@ -27,23 +27,69 @@ struct RouteRowView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            HStack {
-                if row.isPaused {
-                    Button(GameText.string("routes.resume"), systemImage: "play.fill") { list.resume(row.id) }
-                } else {
-                    Button(GameText.string("routes.pause"), systemImage: "pause.fill") { list.pause(row.id) }
+            // At large text one line would break the words, so the buttons stand under one another.
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    pauseButton
+                    assignButton
+                    Spacer()
+                    deleteButton
                 }
-                Button(canAssignShip ? GameText.string("routes.assignShip") : GameText.string("routes.noIdleShip"), systemImage: "ferry") {
-                    list.assignIdleShip(to: row.id)
+                VStack(alignment: .leading, spacing: 10) {
+                    pauseButton
+                    assignButton
+                    deleteButton
                 }
-                .disabled(!canAssignShip)
-                Spacer()
-                Button(GameText.string("common.delete"), systemImage: "trash", role: .destructive) { list.delete(row.id) }
-                    .labelStyle(.iconOnly)
             }
             .buttonStyle(.borderless)
             .font(.callout)
         }
+    }
+
+    private var pauseButton: some View {
+        Group {
+            if row.isPaused {
+                Button(GameText.string("routes.resume"), systemImage: "play.fill") { list.resume(row.id) }
+            } else {
+                Button(GameText.string("routes.pause"), systemImage: "pause.fill") { list.pause(row.id) }
+            }
+        }
+        .routeRowPart(.pause)
+    }
+
+    private var assignButton: some View {
+        Button(canAssignShip ? GameText.string("routes.assignShip") : GameText.string("routes.noIdleShip"), systemImage: "ferry") {
+            list.assignIdleShip(to: row.id)
+        }
+        .disabled(!canAssignShip)
+        .routeRowPart(.assign)
+    }
+
+    private var deleteButton: some View {
+        Button(GameText.string("common.delete"), systemImage: "trash", role: .destructive) { list.delete(row.id) }
+            .labelStyle(.iconOnly)
+            .routeRowPart(.delete)
+    }
+}
+
+/// The parts of a route's row a layout test measures.
+enum RouteRowPart: Hashable {
+    case pause, assign, delete
+}
+
+struct RouteRowParts: PreferenceKey {
+    static var defaultValue: [RouteRowPart: Anchor<CGRect>] {
+        [:]
+    }
+
+    static func reduce(value: inout [RouteRowPart: Anchor<CGRect>], nextValue: () -> [RouteRowPart: Anchor<CGRect>]) {
+        value.merge(nextValue()) { first, _ in first }
+    }
+}
+
+private extension View {
+    func routeRowPart(_ part: RouteRowPart) -> some View {
+        anchorPreference(key: RouteRowParts.self, value: .bounds) { [part: $0] }
     }
 }
 

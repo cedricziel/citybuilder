@@ -10,8 +10,8 @@ export const AHouseAsks = () => (
   <OnMap>
     <SailingNote
       kind="question"
-      title="A family wants to move up"
-      text="They would become merchants, but there is no beer. Hops don't grow here, but they do on Kelpwall, another island of yours."
+      title="Your first citizens want beer"
+      text="With beer they pay more tax, and later they can move up. Hops don't grow here, but they do on Kelpwall, another island of yours."
       action="Show me Kelpwall"
     />
   </OnMap>
@@ -21,8 +21,8 @@ export const ThanksToYourShip = () => (
   <OnMap h={180}>
     <SailingNote
       kind="thanks"
-      title="Merchants, thanks to your ship"
-      text="The first beer from Kelpwall's hops is here. A family has moved up."
+      title="Beer, thanks to your ship"
+      text="The first beer from Kelpwall's hops is here. This family now pays more tax."
       action="Go to the house"
     />
   </OnMap>
@@ -35,6 +35,28 @@ export const StillAtAnchor = () => (
       title="Your ship is still at anchor"
       text="Goods wait on Kelpwall: 40 wood, 20 planks."
       action="Ships & islands"
+    />
+  </OnMap>
+);
+
+export const ARouteNeedsAShip = () => (
+  <OnMap h={180}>
+    <SailingNote
+      kind="needsShip"
+      title="Route needs a ship"
+      text="It carries nothing until a ship sails it."
+      action="Ships & islands"
+    />
+  </OnMap>
+);
+
+export const AFamilyMovedBackDown = () => (
+  <OnMap>
+    <SailingNote
+      kind="lostLuxury"
+      title="A family moved back down"
+      text="There is no beer left. A ship can bring hops from Kelpwall."
+      action="Show me Kelpwall"
     />
   </OnMap>
 );

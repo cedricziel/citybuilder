@@ -11,11 +11,17 @@ struct PlacementBarContent: Equatable {
         /// For a narrow bar: "4", "2" or "4/6".
         let compactText: String
         let isShort: Bool
+        /// What the building will wait for, as "4 planks"; nil unless it may be placed while short.
+        var waited: String?
         /// The amounts in words, for VoiceOver.
         let spoken: String
 
         var id: Good {
             good
+        }
+
+        var isWaited: Bool {
+            waited != nil
         }
     }
 
@@ -25,13 +31,38 @@ struct PlacementBarContent: Equatable {
     let materials: [Material]
     /// Why the check would not build here; nil when it would.
     let reason: String?
+    /// A second line, such as where a missing road leads. It wraps, and the bar grows with it.
+    var note: String?
+    /// Whether the picture opens the tray.
+    var offersOthers = true
+    /// What the check is called.
+    var confirmKey = "touch.place"
+    /// The check is off with nothing to name as the reason.
+    var refusesConfirm = false
+    /// Read instead of the name, price and materials.
+    var spoken: String?
 
-    var spokenSummary: String {
-        ([name, price] + materials.map(\.spoken)).joined(separator: ", ")
+    var canConfirm: Bool {
+        reason == nil && !refusesConfirm
     }
 
+    /// Before the tap: the building can start, and what it will wait for.
+    var waitLine: String? {
+        let waited = materials.compactMap(\.waited)
+        return waited.isEmpty ? nil : Self.waitLine(waited)
+    }
+
+    var spokenSummary: String {
+        spoken ?? ([name, price] + materials.map(\.spoken)).joined(separator: ", ")
+    }
+
+    static func waitLine(_ amounts: [String]) -> String {
+        GameText.string("placement.bar.waits", amounts.joined(separator: ", "))
+    }
+
+    /// `canStart` is false when the placement is refused; a short good is then not waited for.
     @MainActor
-    static func materials(_ breakdown: [Good: GhostCost]) -> [Material] {
+    static func materials(_ breakdown: [Good: GhostCost], canStart: Bool = false) -> [Material] {
         Good.allCases.compactMap { good in
             guard let cost = breakdown[good] else { return nil }
             let need = GameText.number(cost.need)
@@ -44,7 +75,9 @@ struct PlacementBarContent: Equatable {
             }
             return Material(
                 good: good, text: text, compactText: cost.isShort ? "\(GameText.number(cost.have))/\(need)" : need,
-                isShort: cost.isShort, spoken: ToolStripView.label(for: good, cost: cost)
+                isShort: cost.isShort,
+                waited: canStart && cost.isShort ? PortHomeSection.amount(cost.need - cost.have, good) : nil,
+                spoken: ToolStripView.label(for: good, cost: cost, canStart: canStart)
             )
         }
     }
@@ -65,14 +98,17 @@ enum BarSwapGuard {
 extension GameSession {
     /// The bar's content; nil unless a placement is pending.
     var placementBar: PlacementBarContent? {
-        guard let pending = pendingPlacement else { return nil }
+        guard let pending = pendingPlacement else { return roadGapBar }
         let spec = BuildingCatalog.spec(for: pending.kind)
+        let refusal = placementRefusal(pending.kind, at: pending.anchor)
         return PlacementBarContent(
             kind: pending.kind,
             name: BuildTool.place(pending.kind).displayName,
             price: HUDViewModel.formatMoney(spec.cost, locale: Language.current.locale),
-            materials: PlacementBarContent.materials(costBreakdown(for: pending.kind, anchor: pending.anchor) ?? [:]),
-            reason: placementRefusal(pending.kind, at: pending.anchor)?.message(in: world)
+            materials: PlacementBarContent.materials(
+                costBreakdown(for: pending.kind, anchor: pending.anchor) ?? [:], canStart: refusal == nil
+            ),
+            reason: refusal?.message(in: world)
         )
     }
 
@@ -101,16 +137,16 @@ extension GameSession {
             if showsPendingBar {
                 // The bar is back, and its own buttons must work.
                 hud.spotShield = BarSpotShield()
-            } else if pendingPlacement == nil, let screen = hud.placementScreen {
+            } else if !isPlacementPending, let screen = hud.placementScreen {
                 // Only the iPhone's bar records a screen. Its buttons are shielded once the
                 // building is gone, not while the tray stands in for them.
                 hud.spotShield.cover(PlacementBarLayout.buttonFrames(on: screen), at: now)
             }
         }
-        if pendingPlacement == nil { hud.placementScreen = nil }
+        if !isPlacementPending { hud.placementScreen = nil }
     }
 
     private func clearRefusalWithItsGhost() {
-        if pendingPlacement == nil { hud.clearRejection() }
+        if !isPlacementPending { hud.clearRejection() }
     }
 }

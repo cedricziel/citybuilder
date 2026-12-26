@@ -22,6 +22,28 @@ export const House = () => (
   </OnMap>
 );
 
+export const HouseWithoutBeer = () => (
+  <OnMap h={260}>
+    <Inspector
+      title="House"
+      art="house-tier2"
+      tier="Citizens"
+      residentsFill={0.75}
+      shortage={{
+        lead: "Only beer is missing to move up.",
+        reason: "The market is sold out until spring. Hops grow on Kelpwall.",
+        action: "Show me Kelpwall",
+      }}
+      needs={[
+        { good: "food", met: true },
+        { good: "planks", met: true },
+        { good: "beer", met: false },
+      ]}
+      lines={["Residents: 6/8"]}
+    />
+  </OnMap>
+);
+
 export const HouseDetails = () => (
   <OnMap h={300}>
     <Inspector
@@ -34,6 +56,39 @@ export const HouseDetails = () => (
       details={["Stock: food 0/2", "Market: town center, 8 road tiles", "Residents leave in 0:15"]}
       expanded
       problem="Short of food: residents will leave"
+    />
+  </OnMap>
+);
+
+export const SiteWaiting = () => (
+  <OnMap h={240}>
+    <Inspector
+      title="House"
+      art="house"
+      progress={0}
+      wait={{
+        missing: [{ good: "planks", have: 0, need: 4 }],
+        help: "Not made on this island. Buy some at the market, or build: Sawmill.",
+        toMarket: true,
+      }}
+      lines={[]}
+    />
+  </OnMap>
+);
+
+export const SiteBehindAnOlderOne = () => (
+  <OnMap h={220}>
+    <Inspector
+      title="Physician"
+      progress={0}
+      wait={{
+        missing: [
+          { good: "wood", have: 1, need: 2 },
+          { good: "planks", have: 0, need: 3 },
+        ],
+        help: "Made on this island. An older building site is served first.",
+      }}
+      lines={[]}
     />
   </OnMap>
 );
@@ -89,6 +144,19 @@ export const UnderConstruction = () => (
       progress={0.2}
       lines={[]}
       problem="No road: connect it to a road"
+    />
+  </OnMap>
+);
+
+export const RoadNotice = () => (
+  <OnMap h={280}>
+    <Inspector
+      title="Sawmill"
+      art="sawmill"
+      recipe={{ inputs: [{ good: "wood", amount: 1 }], outputs: [{ good: "planks", amount: 1 }] }}
+      lines={[]}
+      problem="Its road doesn't reach a warehouse, marketplace or the town center"
+      showRoadGap="Show me"
     />
   </OnMap>
 );
