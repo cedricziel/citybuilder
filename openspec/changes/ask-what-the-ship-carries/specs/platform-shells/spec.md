@@ -76,7 +76,7 @@ A row SHALL say what the ship does at its port: "No goods yet" without an action
 
 ### Requirement: The route planner says what comes next
 
-The route planner's message SHALL say what is missing: stops while there are fewer than two ports, then goods, then water stops around a red leg. When nothing is missing it SHALL read "Ready. Tap ports and water to add more stops." After a rejected land tap it SHALL read "Ships can't stop on land." until the next accepted tap.
+The route planner's message SHALL say what is missing: stops while there are fewer than two ports, then goods, then water stops around a red leg. When nothing is missing but a good is loaded at some port and unloaded at none, it SHALL read "No port unloads <good>."; for a good that is unloaded and nowhere loaded, "No port loads <good>.". This is a hint, and Commit SHALL NOT refuse the route for it. When nothing is missing and every good goes both ways it SHALL read "Ready. Tap ports and water to add more stops." After a rejected land tap it SHALL read "Ships can't stop on land." until the next accepted tap.
 
 #### Scenario: Two ports ask for goods
 
@@ -85,8 +85,13 @@ The route planner's message SHALL say what is missing: stops while there are few
 
 #### Scenario: Goods make the route ready
 
-- **WHEN** the route has two ports, no red leg and "buy 20 planks" at the first port
+- **WHEN** the route has two ports and no red leg, loads 20 planks at one port and unloads them at the other
 - **THEN** the message reads "Ready. Tap ports and water to add more stops."
+
+#### Scenario: A good that only goes one way
+
+- **WHEN** the route has two ports, no red leg and "load 20 planks" at one port and nothing else
+- **THEN** the message reads "No port unloads planks.", in German "Kein Hafen entlädt Bretter.", and Commit takes the route
 
 #### Scenario: A red leg is not ready
 

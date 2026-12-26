@@ -262,7 +262,7 @@ struct SailingNoteView: View {
     private var icon: Image {
         switch note.kind {
         case .question, .thanks, .lostLuxury: BuildingIconLoader.image(for: .house)
-        case .idleShip: Image(systemName: "ferry.fill")
+        case .idleShip, .routeNeedsShip: Image(systemName: "ferry.fill")
         }
     }
 }

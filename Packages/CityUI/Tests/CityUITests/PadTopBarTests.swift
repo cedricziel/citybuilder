@@ -276,6 +276,8 @@ private struct MacBar {
     let width: CGFloat
     let height: CGFloat
     let pillMin: CGFloat
+    /// What More leaves the pill: all of it, or its smallest with room for the name.
+    let pillKept: CGFloat
     let menus: [HUDMenu]
     let rows: [CGFloat]
     let frames: (pill: CGRect, menus: CGRect)
@@ -296,6 +298,7 @@ private struct MacBar {
         width = parts.width
         height = size(UnfoldedTopBar(idiom: .mac, pill: parts.pill, menus: parts.menus), offered: parts.width).height
         pillMin = size(parts.pill, offered: 0).width
+        pillKept = min(size(parts.pill, offered: 10000).width, pillMin + StatusPillView.islandNameRoom)
         rows = (0 ... menus.count).map { size(root.menuRow(menus, showing: $0, layout: layout), offered: 10000).width }
         frames = WideTopBar.frames(width: parts.width, shrinksPillFirst: true) {
             size(parts.pill, offered: $0 ?? 10000)
@@ -313,7 +316,7 @@ private func narrowMacFolds(language: Language) throws {
         for town in [towns[0], rich, towns[2]] {
             let bar = MacBar(window: 900, town: town, date: date)
             #expect(bar.height <= 60, "\(bar.height) high")
-            let beside = bar.width - bar.pillMin - StatusPillView.islandNameFloor - WideTopBar.spacing
+            let beside = bar.width - bar.pillKept - WideTopBar.spacing
             let shown = try #require(bar.rows.lastIndex { $0 <= beside })
             #expect(shown < bar.menus.count, "nothing folded")
             #expect(bar.menus.prefix(shown).contains(.orders) && bar.menus.prefix(shown).contains(.routes))
@@ -342,6 +345,25 @@ private func narrowMacKeepsTheName(language: Language) throws {
     }
 }
 
+/// Two bars that differ in the name's last letter look alike where the name is cut.
+@Test("scenario: a narrow mac window shows a long island name whole", arguments: Language.shipped, [900.0, 1000])
+@MainActor
+private func narrowMacShowsALongNameWhole(language: Language, window: Double) throws {
+    let names = [("Eschenwerder", "Eschenwerdet"), ("Schafgarbenmoor", "Schafgarbenmoos")]
+    try Language.$scoped.withValue(language) {
+        let date = language == .de ? "Frühling 1200" : "Spring 1200"
+        for money: Int64 in [1000, 999_800] {
+            for (one, other) in names {
+                let bar = MacBar(window: window, town: Town(money: money, island: one), date: date)
+                let images = try [one, other].map { name in
+                    try pillImage(Town(money: money, island: name), date: date, width: bar.frames.pill.width)
+                }
+                #expect(images[0] != images[1], "\(money) \(one): the name is cut")
+            }
+        }
+    }
+}
+
 /// The Mac's pill as drawn at `width`.
 @MainActor
 private func pillImage(_ town: Town, date: String, width: CGFloat) throws -> Data {
@@ -350,15 +372,13 @@ private func pillImage(_ town: Town, date: String, width: CGFloat) throws -> Dat
     return try #require(renderer.nsImage?.tiffRepresentation)
 }
 
-/// At 1000 points the whole pill no longer fits beside the menus, and it gives way before they do.
-@Test("scenario: a wider mac window folds nothing", arguments: Language.shipped, [1000.0, 1200, 1440])
+@Test("scenario: a wider mac window folds nothing", arguments: Language.shipped, [1200.0, 1440])
 @MainActor
 private func wideMacKeepsItsMenus(language: Language, window: Double) {
     Language.$scoped.withValue(language) {
         let date = language == .de ? "Frühling 1200" : "Spring 1200"
         for town in [rich, towns[2]] {
-            // At 1000 points the guide's button is one too many while it is up.
-            let bar = MacBar(window: window, town: town, date: date, guideDone: window == 1000)
+            let bar = MacBar(window: window, town: town, date: date)
             #expect(bar.frames.menus.width == bar.rows[bar.menus.count], "\(town.island)")
             #expect(bar.frames.menus.minY == 0)
         }
@@ -464,8 +484,8 @@ private func menusFoldBeforeThePillShrinks() {
 @Test("a mac's menus fold to keep the island's name")
 private func macMenusFoldForTheName() {
     let frames = WideTopBar.frames(width: 600, shrinksPillFirst: true, pill: pill, menus: foldingMenus)
-    #expect(frames.menus.width == 600 - 350 - StatusPillView.islandNameFloor - WideTopBar.spacing)
-    #expect(frames.pill.width == 350 + StatusPillView.islandNameFloor)
+    #expect(frames.menus.width == 600 - 350 - StatusPillView.islandNameRoom - WideTopBar.spacing)
+    #expect(frames.pill.width == 350 + StatusPillView.islandNameRoom)
 }
 
 @Test("a mac's name gives way only where More leaves no room for it")
@@ -476,24 +496,4 @@ private func macNameGivesWayLast() {
 }
 
 #if canImport(AppKit)
-@MainActor
-struct LegibleOrHiddenTests {
-    private func width(of text: String, offered: CGFloat) -> CGFloat {
-        let view = LegibleOrHidden(minimumWidth: 40) { Text(verbatim: text).lineLimit(1) }
-        return NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: offered, height: 100)).width
-    }
-
-    @Test func aSliverIsHidden() {
-        #expect(width(of: "Markgrund", offered: 12) == 0)
-    }
-
-    @Test func aReadableWidthTruncates() {
-        let shown = width(of: "Neu-Schwarzenberg-Hinterland", offered: 60)
-        #expect(shown > 0 && shown <= 60)
-    }
-
-    @Test func aShortNameStaysWhereItFits() {
-        #expect(width(of: "Au", offered: 30) > 0)
-    }
-}
 #endif

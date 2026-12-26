@@ -44,7 +44,7 @@ struct WideTopBar: Layout {
         pill: (CGFloat?) -> CGSize, menus menuSize: (CGFloat) -> CGSize
     ) -> (pill: CGRect, menus: CGRect) {
         let ideal = pill(nil)
-        let kept = shrinksPillFirst ? min(ideal.width, pill(0).width + StatusPillView.islandNameFloor) : ideal.width
+        let kept = shrinksPillFirst ? min(ideal.width, pill(0).width + StatusPillView.islandNameRoom) : ideal.width
         let menus = menuSize(max(width - kept - spacing, 0))
         let beside = width - menus.width - spacing
         let fitsBeside = pill(0).width <= beside

@@ -12,27 +12,37 @@ struct ShipsListView: View {
     var body: some View {
         let list = session.shipsList ?? ShipsList()
         return NavigationStack {
-            List {
-                if let wish = list.wish {
-                    Section {
-                        WishRow(wish: wish) { session.showWish(wish, animated: !reduceMotion) }
+            ScrollViewReader { proxy in
+                List {
+                    if let wish = list.wish {
+                        Section {
+                            WishRow(wish: wish) { session.showWish(wish, animated: !reduceMotion) }
+                        }
+                    }
+                    Section(GameText.string("ships.islands")) {
+                        ForEach(list.islands) { islandRow($0) }
+                    }
+                    Section(GameText.string("ships.section")) {
+                        ForEach(list.ships) { ship in
+                            ShipRow(
+                                ship: ship, isGameOver: session.isGameOver,
+                                follow: { session.followFromList(ship.id) },
+                                stop: session.stopFromList
+                            )
+                        }
+                        planRow
+                    }
+                    if !list.routes.isEmpty {
+                        routes(list.routes)
                     }
                 }
-                Section(GameText.string("ships.islands")) {
-                    ForEach(list.islands) { islandRow($0) }
-                }
-                Section(GameText.string("ships.section")) {
-                    ForEach(list.ships) { ship in
-                        ShipRow(
-                            ship: ship, isGameOver: session.isGameOver,
-                            follow: { session.followFromList(ship.id) },
-                            stop: session.stopFromList
-                        )
-                    }
-                    planRow
-                }
-                if !list.routes.isEmpty {
-                    routes(list.routes)
+                .task {
+                    // Brings the row of the route a note was about into view.
+                    guard let route = session.routeToReveal else { return }
+                    session.routeToReveal = nil
+                    // The list lays its rows out first.
+                    await Task.yield()
+                    proxy.scrollTo(route, anchor: .center)
                 }
             }
             .navigationTitle(GameText.string("ships.title"))

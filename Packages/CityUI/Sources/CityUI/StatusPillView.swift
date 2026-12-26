@@ -201,6 +201,10 @@ struct StatusPillView: View {
     /// Room for a few letters of the island's name. With less, the name is left out.
     static let islandNameFloor: CGFloat = 40
 
+    /// What a Mac's bar keeps for the island's name before More takes another
+    /// menu: most names whole.
+    static let islandNameRoom: CGFloat = 90
+
     /// On a full bar only the chevron is left, which still opens the tray.
     @ViewBuilder
     private func islandName(_ name: String) -> some View {

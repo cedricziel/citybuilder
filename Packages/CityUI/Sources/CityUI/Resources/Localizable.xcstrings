@@ -12900,6 +12900,42 @@
         }
       }
     },
+    "routes.noPortLoads" : {
+      "comment" : "Route planner hint: a good is unloaded somewhere and loaded nowhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Hafen lädt %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No port loads %@."
+          }
+        }
+      }
+    },
+    "routes.noPortUnloads" : {
+      "comment" : "Route planner hint: a good is loaded somewhere and unloaded nowhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Hafen entlädt %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No port unloads %@."
+          }
+        }
+      }
+    },
     "routes.ready" : {
       "comment" : "Nothing is missing from the route.",
       "extractionState" : "manual",
@@ -13796,6 +13832,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ships load and unload there."
+          }
+        }
+      }
+    },
+    "sailing.routeNeedsShip.free" : {
+      "comment" : "Note after Commit when a ship is free to take the new route.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Schiff befördert sie nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It carries nothing until a ship sails it."
+          }
+        }
+      }
+    },
+    "sailing.routeNeedsShip.none" : {
+      "comment" : "Note after Commit when no ship is free.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baue eines in der Werft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build one in a shipyard."
+          }
+        }
+      }
+    },
+    "sailing.routeNeedsShip.title" : {
+      "comment" : "Title of the note after Commit of a route without a ship.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route braucht ein Schiff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Route needs a ship"
           }
         }
       }
