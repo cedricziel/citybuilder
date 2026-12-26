@@ -158,7 +158,7 @@ A phone in landscape is too short for that card, so its board SHALL take a short
 - the favour pills SHALL follow the cards;
 - a card SHALL show the issuer and the deadline, then the good and quantity with the reward and favour beside them, then the buttons side by side, each half the card wide and at least 44 points tall, then the status;
 - an offer that is filled by ship SHALL show a ferry symbol beside the issuer, read by VoiceOver as "By ship", because the status line can be below the fold;
-- text SHALL stop growing at accessibility size 1 on this board only, and at accessibility sizes the good and quantity SHALL lead, with the buttons next and the reward, favour, issuer, deadline and status below them.
+- text SHALL stop growing at accessibility size 1 on this board only, and at accessibility sizes the good and quantity SHALL lead, with the buttons next and the reward, favour, issuer, deadline and status below them. That is an offer's order; an accepted order SHALL keep its progress and status together with its buttons.
 
 #### Scenario: Board stays clear of the minimap and the build rail
 
