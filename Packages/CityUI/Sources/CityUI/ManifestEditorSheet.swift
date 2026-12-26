@@ -41,11 +41,12 @@ struct ManifestEditorSheet: View {
                     .onDelete { draft.remove(atOffsets: $0) }
                 }
                 Section(GameText.string("manifest.addSection")) {
-                    Picker(GameText.string("manifest.action"), selection: $verb) {
-                        Text(model.label(for: .load)).tag(ManifestVerb.load)
-                        Text(model.label(for: .unload)).tag(ManifestVerb.unload)
-                    }
-                    .pickerStyle(.segmented)
+                    SegmentRow(
+                        label: GameText.string("manifest.action"),
+                        values: [ManifestVerb.load, .unload],
+                        title: model.label(for:),
+                        selection: $verb
+                    )
                     Picker(GameText.string("manifest.good"), selection: $good) {
                         ForEach(model.rows(for: verb), id: \.good) { row in
                             Text(row.title).tag(row.good)

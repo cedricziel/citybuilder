@@ -17,14 +17,8 @@ struct StatisticsSheetView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 12) {
-                Picker(GameText.string("stats.view"), selection: tabBinding) {
-                    ForEach(model.tabs) { tab in
-                        Text(tab.title).tag(tab)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .padding(.horizontal)
+                SegmentRow(label: GameText.string("stats.view"), values: model.tabs, title: \.title, selection: tabBinding)
+                    .padding(.horizontal)
                 // The empty state would not fill the sheet by itself.
                 content.frame(maxHeight: .infinity)
                 // A Mac sheet's bottom bar keeps the system's look, where dark
