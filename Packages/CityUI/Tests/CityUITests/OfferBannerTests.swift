@@ -23,27 +23,43 @@ private let seasons = [
     Upcoming(season: 12, en: "spring", de: "Frühling")
 ]
 
-/// The banner of an offer that lapses when `season` begins, on an upright phone, where Orders is a
-/// line in More, or on a screen with an Orders button.
+/// On an upright iPhone Orders is a line in More; the other screens have an Orders button.
+private enum Screen {
+    case uprightPhone, sidewaysPhone, pad
+
+    var layout: HUDLayout {
+        switch self {
+        case .uprightPhone: HUDLayout.make(size: CGSize(width: 375, height: 667), idiom: .phone)
+        case .sidewaysPhone: HUDLayout.make(size: CGSize(width: 667, height: 375), idiom: .phone)
+        case .pad: HUDLayout.make(size: CGSize(width: 834, height: 1210), idiom: .pad)
+        }
+    }
+}
+
+private func offer(from issuer: OrderIssuer, lapsingAt season: UInt64) -> Order {
+    let isCrown = issuer == .crown
+    return order(
+        1, issuer: issuer, good: isCrown ? .planks : .tools, template: isCrown ? .crownTimber : .rivalTools,
+        offerEnds: season * CalendarState.ticksPerSeason
+    )
+}
+
+/// An offer of 50 food that lapses when spring begins.
+private let winterFoodOffer = order(
+    1, issuer: .rival(1), good: .food, quantity: 50, template: .rivalRations,
+    offerEnds: 12 * CalendarState.ticksPerSeason
+)
+
 @MainActor
-private func offerBanner(
-    from issuer: OrderIssuer, lapsingAt season: UInt64, inMenu: Bool
-) throws -> SessionBanner {
-    let template: OrderTemplate = issuer == .crown ? .crownTimber : .rivalTools
-    let session = boardSession([
-        order(
-            1, issuer: issuer, good: template == .crownTimber ? .planks : .tools, template: template,
-            offerEnds: season * CalendarState.ticksPerSeason
-        )
-    ]) { world in
+private func offerBanner(_ offer: Order, on screen: Screen) throws -> SessionBanner {
+    let session = boardSession([offer]) { world in
         world.rivals = [RivalTown(
-            id: 1, name: "Mosshold", islandID: 1, culture: .mediterranean, colour: .crimson,
+            id: 1, name: "Tidemoor", islandID: 1, culture: .mediterranean, colour: .crimson,
             age: world.age, treasury: 100, townCenterID: EntityID(raw: 9), ai: RivalAIState()
         )]
     }
-    let screen = inMenu ? CGSize(width: 375, height: 667) : CGSize(width: 667, height: 375)
-    session.adopt(HUDLayout.make(size: screen, idiom: .phone))
-    session.noteBannerEvents(in: [.orderOffered(order: 1, issuer: issuer)])
+    session.adopt(screen.layout)
+    session.noteBannerEvents(in: [.orderOffered(order: offer.id, issuer: offer.issuer)])
     return try #require(session.banner)
 }
 
@@ -52,21 +68,46 @@ private func offerBanner(
 func theBannerNamesTheSeasonTheOfferEndsAt(index: Int, inMenu: Bool) throws {
     let season = seasons[index]
     let place = inMenu ? " in the menu" : ""
-    let crown = try offerBanner(from: .crown, lapsingAt: season.season, inMenu: inMenu)
+    let screen: Screen = inMenu ? .uprightPhone : .sidewaysPhone
+    let crown = try offerBanner(offer(from: .crown, lapsingAt: season.season), on: screen)
     #expect(crown.description ==
         "Timber for the fleet, by Spring 1203. Pays $540 and 2 favour. Accept it under \"Orders\"\(place) before \(season.en).")
-    let rival = try offerBanner(from: .rival(1), lapsingAt: season.season, inMenu: inMenu)
+    let rival = try offerBanner(offer(from: .rival(1), lapsingAt: season.season), on: screen)
     #expect(rival.description == "Tools for a neighbour, by Spring 1203. Your own ship has to bring it. " +
         "Pays $540 and 2 favour. Accept it under \"Orders\"\(place) before \(season.en).")
 
     try Language.$scoped.withValue(.de) {
         let ort = inMenu ? " im Menü" : ""
-        let crown = try offerBanner(from: .crown, lapsingAt: season.season, inMenu: inMenu)
+        let crown = try offerBanner(offer(from: .crown, lapsingAt: season.season), on: screen)
         #expect(crown.description == "Bretter für die Flotte, bis Frühling 1203. Lohn: $540 und 2 Gunst. " +
             "Vor dem \(season.de) unter „Aufträge“\(ort) annehmen.")
-        let rival = try offerBanner(from: .rival(1), lapsingAt: season.season, inMenu: inMenu)
+        let rival = try offerBanner(offer(from: .rival(1), lapsingAt: season.season), on: screen)
         #expect(rival.description == "Werkzeug für die Nachbarn, bis Frühling 1203. Dein eigenes Schiff muss die Ware " +
             "bringen. Lohn: $540 und 2 Gunst. Vor dem \(season.de) unter „Aufträge“\(ort) annehmen.")
+    }
+}
+
+@MainActor
+@Test("scenario: the banner of a neighbour's offer")
+func theBannerOfANeighboursOffer() throws {
+    let text = try offerBanner(winterFoodOffer, on: .uprightPhone).description
+    #expect(text.contains("Your own ship has to bring it."))
+    #expect(text.contains("Accept it under \"Orders\" in the menu before spring."))
+}
+
+@MainActor
+@Test("scenario: a screen with an Orders button")
+func aScreenWithAnOrdersButton() throws {
+    let text = try offerBanner(winterFoodOffer, on: .pad).description
+    #expect(text.contains("Accept it under \"Orders\" before spring."))
+}
+
+@MainActor
+@Test("scenario: the banner of the crown's offer")
+func theBannerOfTheCrownsOffer() throws {
+    try Language.$scoped.withValue(.de) {
+        let banner = try offerBanner(offer(from: .crown, lapsingAt: 12), on: .uprightPhone)
+        #expect(banner.description.hasSuffix("Vor dem Frühling unter „Aufträge“ im Menü annehmen."))
     }
 }
 

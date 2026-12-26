@@ -93,6 +93,15 @@ struct WinterNoteTests {
         #expect(town.session.shownNote == nil)
     }
 
+    @Test("scenario: an old save's town")
+    func oldSavesTown() {
+        let town = WinterTown()
+        town.remember(autumn: 18, winter: 18)
+        town.begin(.summer)
+        town.begin(.autumn)
+        #expect(town.session.shownNote == nil)
+    }
+
     @Test("scenario: people left last winter")
     func peopleLeft() {
         let town = WinterTown()
