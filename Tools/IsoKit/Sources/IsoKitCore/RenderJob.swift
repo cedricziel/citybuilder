@@ -7,11 +7,13 @@ public struct RenderJob {
     public let recipes: [Recipe]
     public let output: URL
     public let scales: [Int]
+    public let look: Look
 
-    public init(recipes: [Recipe], output: URL, scales: [Int] = [1, 2]) {
+    public init(recipes: [Recipe], output: URL, scales: [Int] = [1, 2], look: Look = .shipped) {
         self.recipes = recipes
         self.output = output
         self.scales = scales
+        self.look = look
     }
 
     /// Writes every sprite; returns the file names written, in order.
@@ -19,7 +21,7 @@ public struct RenderJob {
     public func run(log: (String) -> Void = { _ in }) throws -> [String] {
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         var written: [String] = []
-        for recipe in recipes {
+        for recipe in recipes.map({ CellFit.fitted($0, look: look) }) {
             let started = Date()
             for scale in scales {
                 written += try render(recipe, scale: scale)
@@ -37,19 +39,17 @@ public struct RenderJob {
     func render(_ recipe: Recipe, scale: Int) throws -> [String] {
         if recipe.unit {
             let frames = try (0 ..< recipe.operationalFrames).map { index in
-                try ("\(recipe.id)-\(index)", Renderer.image(recipe.unitFrame(index), cell: recipe.cell, scale: scale))
+                try ("\(recipe.id)-\(index)", unit(recipe, frame: index, scale: scale))
             }
             return try write(frames, scale: scale)
         }
-        let base = try Renderer.image(recipe.scene(stage: .finished), cell: recipe.cell, scale: scale)
+        let base = try building(recipe, stage: .finished, scale: scale)
         // A moving part belongs to the idle sprite too (a mill at rest still has sails): idle shows frame 0.
-        let overlays = try (0 ..< max(recipe.operationalFrames, 1)).map { frame in
-            try recipe.movingFrame(frame).map { try Renderer.image($0, cell: recipe.cell, scale: scale) }
-        }
+        let overlays = try (0 ..< max(recipe.operationalFrames, 1)).map { try overlay(recipe, frame: $0, scale: scale) }
         let idle = try overlays[0].map { try Renderer.composite(base, $0) } ?? base
         var images: [(String, CGImage)] = [(recipe.id, idle)]
         for index in 0 ..< recipe.constructionFrames {
-            let frame = try Renderer.image(recipe.scene(stage: .constructing(index)), cell: recipe.cell, scale: scale)
+            let frame = try building(recipe, stage: .constructing(index), scale: scale)
             images.append(("\(recipe.id)-constructing-\(index)", frame))
         }
         for index in 0 ..< recipe.operationalFrames {
@@ -60,6 +60,31 @@ public struct RenderJob {
         return try write(images, scale: scale)
     }
 
+    private func building(_ recipe: Recipe, stage: Stage, scale: Int) throws -> CGImage {
+        switch look {
+        case .classic: try Renderer.image(recipe.scene(stage: stage), cell: recipe.cell, scale: scale)
+        case .rich: try RichRenderer.image(recipe.build(stage: stage, look: look), cell: recipe.cell, scale: scale)
+        }
+    }
+
+    private func unit(_ recipe: Recipe, frame: Int, scale: Int) throws -> CGImage {
+        switch look {
+        case .classic: try Renderer.image(recipe.unitFrame(frame), cell: recipe.cell, scale: scale)
+        case .rich: try RichRenderer.image(recipe.unitModel(frame, look: look), cell: recipe.cell, scale: scale)
+        }
+    }
+
+    /// One moving-part frame, without the building's colour; nil for a building with no moving part.
+    private func overlay(_ recipe: Recipe, frame: Int, scale: Int) throws -> CGImage? {
+        switch look {
+        case .classic: try recipe.movingFrame(frame).map { try Renderer.image($0, cell: recipe.cell, scale: scale) }
+        case .rich:
+            try recipe.movingModel(frame, look: look).map {
+                try RichRenderer.image($0, cell: recipe.cell, scale: scale, ground: false)
+            }
+        }
+    }
+
     /// The night-lights variants, `<id>-lights-<n>`. A variant whose lit panes all hide behind the
     /// building's own walls is reseeded; a building with no visible pane at all gets no lights, so the
     /// game never picks a variant that is missing.
@@ -68,7 +93,7 @@ public struct RenderJob {
         for variant in 0 ..< NightLights.variants {
             var found: CGImage?
             for attempt in 0 ..< 8 where found == nil {
-                guard let scene = recipe.lightsScene(variant: variant, attempt: attempt) else { return [] }
+                guard let scene = recipe.lightsScene(variant: variant, attempt: attempt, look: look) else { return [] }
                 let image = try Renderer.image(scene, cell: recipe.cell, scale: scale)
                 if Renderer.hasVisiblePixel(image) { found = image }
             }

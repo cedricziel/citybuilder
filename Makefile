@@ -1,4 +1,4 @@
-.PHONY: sprite-data help l10n-check test-town audio audio-check music music-check generate build gamedata gamedata-check test test-coverage test-scenarios test-citycore-framework-free test-cli-no-audio test-audio-manifest lint format hooks clean sprites-venv sprites-test sprites sprites-verify sprites-content sprites-art-verify sprites-svg-verify sprites-check app-icon
+.PHONY: sprite-data help l10n-check test-town audio audio-check music music-check generate build gamedata gamedata-check test test-coverage test-scenarios test-citycore-framework-free test-cli-no-audio test-audio-manifest lint format hooks clean sprites-venv sprites-test sprites sprites-verify sprites-content sprites-art-verify sprites-svg-verify sprites-check sprites-check-rich app-icon
 
 WORKSPACE := Citybuilder.xcworkspace
 PROJECT := Citybuilder.xcodeproj
@@ -170,6 +170,10 @@ sprites-svg-verify:
 # Recipe/catalog agreement and cell fit, without a GPU.
 sprites-check:
 	$(ISOKIT) check --catalog $(CATALOG)
+
+# The same checks in the richer look. Release build: the look's geometry is slow in debug.
+sprites-check-rich:
+	$(SWIFT) run -q -c release --package-path Tools/IsoKit isokit check --catalog $(CATALOG) --look rich
 
 # Tolerance check of the art pipeline, then the content gate.
 sprites-verify: sprites-art-verify sprites-content

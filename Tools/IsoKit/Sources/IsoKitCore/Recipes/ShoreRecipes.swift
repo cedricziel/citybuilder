@@ -289,7 +289,7 @@ extension Builder {
         let (out, along) = Self.cranePosition(in: frame)
         let post = frame.point(out, 0, along)
         let toQuay: CGFloat = frame.side == .s || frame.side == .w ? 1 : -1
-        let jib = Builder()
+        let jib = Builder(look: look)
         let (jibLo, jibHi) = frame.box(out: out - 0.6 ... out + 2.4, y: 4.6 ... 4.85, along: along - 0.12 ... along + 0.12)
         jib.block(jibLo, jibHi, .timber)
         let (ropeLo, ropeHi) = frame.box(out: out + 2.2 ... out + 2.26, y: pose.crateY + 0.55 ... 4.6, along: along - 0.03 ... along + 0.03)
@@ -309,9 +309,9 @@ extension Builder {
     /// the shore buildings stage their works this way so the full-footprint quay gets no scaffold.
     func staged(_ stage: Stage, _ body: (Builder) -> Void) {
         guard case let .constructing(index) = stage else { return body(self) }
-        let works = Builder()
+        let works = Builder(look: look)
         body(works)
-        ConstructionStages.cut(works.root, frame: index, frames: 3)
+        ConstructionStages.cut(works.root, frame: index, look: look)
         for child in works.root.childNodes {
             root.addChildNode(child)
         }
@@ -328,7 +328,7 @@ extension Builder {
 
     /// Builds `body` in a frame turned by `yaw` about the vertical axis through `centre`.
     func yawed(_ yaw: CGFloat, about centre: SCNVector3, _ body: (Builder) -> Void) {
-        let local = Builder()
+        let local = Builder(look: look)
         body(local)
         let pivot = SCNNode()
         pivot.position = centre

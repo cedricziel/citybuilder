@@ -283,7 +283,7 @@ extension Builder {
 
     /// Builds `body` (facing +x, standing on the origin) turned to `facing` and scaled, standing on `ground`.
     func turned(_ facing: WalkerFacing, at ground: SCNVector3, scale: CGFloat = 1, _ body: (Builder) -> Void) {
-        let local = Builder()
+        let local = Builder(look: look)
         body(local)
         local.root.position = ground
         local.root.eulerAngles = SCNVector3(0, facing.yaw, 0)

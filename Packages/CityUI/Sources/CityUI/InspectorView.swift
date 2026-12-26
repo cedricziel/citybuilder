@@ -98,7 +98,8 @@ public struct InspectorViewModel: Sendable {
         from snapshot: WorldSnapshot, tile: TileCoordinate, buildings: [EntityID: Building],
         fireWatchCover: (Building) -> Int = { _ in 0 },
         shipyard: (Building) -> ShipyardCard? = { _ in nil },
-        shortage: (Building) -> ShortageNote? = { _ in nil }
+        shortage: (Building) -> ShortageNote? = { _ in nil },
+        blamesWinter: (Building) -> Bool = { _ in false }
     ) -> InspectorViewModel {
         guard let entityID = snapshot.occupiedTiles[tile],
               let building = buildings[entityID]
@@ -129,7 +130,8 @@ public struct InspectorViewModel: Sendable {
         }
         // The map marks the player's buildings without a road, so their cards say why.
         let lacksRoad = building.owner == .player && snapshot.roadDisconnectedBuildings.contains(entityID)
-        let problem = issue.map(problemText) ?? (lacksRoad ? GameText.string("problem.noRoad") : nil)
+        let problem = issue.map { problemText($0, blamesWinter: blamesWinter(building)) }
+            ?? (lacksRoad ? GameText.string("problem.noRoad") : nil)
         let reach = inReachLine(for: building.kind, count: snapshot.catchments[entityID]) + hubLines(for: building, in: snapshot)
         let signature = signatureLines(for: building, in: snapshot)
         let events = fireLines(for: building, in: snapshot) + seasonalEventLines(for: building, in: snapshot)
@@ -173,8 +175,8 @@ public struct InspectorViewModel: Sendable {
         return min(1, Double(building.ticksSincePlacement) / Double(ticks))
     }
 
-    /// Spec: `platform-shells` / Inspector names what stops a building.
-    static func problemText(_ issue: BuildingIssue) -> String {
+    /// Spec: `platform-shells` / Inspector names what stops a building, A hungry house names winter.
+    static func problemText(_ issue: BuildingIssue, blamesWinter: @autoclosure () -> Bool = false) -> String {
         switch issue {
         case .noRoad: GameText.string("problem.noRoad")
         case .noRouteToStorage: GameText.string("problem.noRouteToStorage")
@@ -186,7 +188,9 @@ public struct InspectorViewModel: Sendable {
             GameText.string("problem.waitingFor", goods.map(goodName).joined(separator: ", "))
         case let .outputStuck(good): GameText.string("problem.outputStuck", goodName(good))
         case let .runningShort(good, _, _):
-            if issue.isDeclining {
+            if good == .food, blamesWinter() {
+                GameText.string("problem.shortWinter")
+            } else if issue.isDeclining {
                 GameText.string("problem.shortLeaving", GameText.inSentence(good.dativeName))
             } else {
                 GameText.string("problem.shortWillLeave", GameText.inSentence(good.dativeName))
