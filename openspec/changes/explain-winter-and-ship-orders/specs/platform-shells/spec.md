@@ -1,0 +1,77 @@
+## ADDED Requirements
+
+### Requirement: A note warns of a hungry winter
+On the first tick of autumn, when the food of the player's most peopled island will not last the winter, the session SHALL show a note card that names the farms, the people they feed in winter and the people who live there. It SHALL show only when no recorded winter was lived through with residents, or when the last winter ended with fewer residents than the autumn before. Its button SHALL open the build tray at the farm. It SHALL show at most once per autumn and SHALL NOT pause the game.
+
+#### Scenario: The first winter with people
+- **WHEN** autumn begins in a town with 3 farms on its road, 18 residents, no food in store and no earlier winter with residents
+- **THEN** the card reads "Your 3 farms will feed about 7 people, and you have 18."
+
+#### Scenario: Enough food stays quiet
+- **WHEN** autumn begins and the food will last the winter
+- **THEN** no card shows
+
+#### Scenario: A town that knows its winters
+- **WHEN** autumn begins, food will not last, and the last winter ended with as many residents as the autumn before
+- **THEN** no card shows
+
+#### Scenario: People left last winter
+- **WHEN** autumn begins, food will not last, and the last winter ended with 13 residents after an autumn with 30
+- **THEN** the card shows again
+
+#### Scenario: An old save's town
+- **WHEN** a save from before this change is loaded in summer, with a winter in its statistics that lost nobody
+- **THEN** no card shows in the following autumn
+
+#### Scenario: The button leads to the farm
+- **WHEN** the player taps "Build a farm" on the card
+- **THEN** the build tray is open at the farm
+
+### Requirement: A hungry house names winter
+In winter, the problem of a player's house short of food SHALL read "Short of food: farms give half in winter" when the island's farms cover its houses' meals in summer. Otherwise, and in every other season, the text SHALL stay as it is.
+
+#### Scenario: Hungry in winter only
+- **WHEN** a house runs short of food in winter on an island whose farms feed everyone in summer
+- **THEN** its card reads "Short of food: farms give half in winter"
+
+#### Scenario: Too few farms in any season
+- **WHEN** a house runs short of food in winter on an island with 1 farm and 18 residents
+- **THEN** its card reads "Short of food: residents will leave" or "Short of food: residents are leaving"
+
+#### Scenario: Spring takes the reason away
+- **WHEN** spring begins and that house is still short of food
+- **THEN** the text no longer names winter
+
+### Requirement: Orders by ship name the player's own ship
+The banner and the card of an offer that goes by ship SHALL say that the player's own ship has to bring the goods. Every banner for an offer SHALL say where to accept it in the words of the screen's own button or menu line. No text the player reads SHALL call the Orders screen "the board".
+
+#### Scenario: The banner of a neighbour's offer
+- **WHEN** Tidemoor offers an order for 50 food on an iPhone
+- **THEN** the banner says "Your own ship has to bring it." and "Accept it under "Orders" in the menu."
+
+#### Scenario: The card of a neighbour's offer
+- **WHEN** that offer ends with summer
+- **THEN** its card reads "With your own ship to Tidemoor. Offer ends with summer"
+
+#### Scenario: A screen with an Orders button
+- **WHEN** the same offer comes on an iPad whose top bar shows the Orders button
+- **THEN** the banner says "Accept it under "Orders"."
+
+### Requirement: An accepted order by ship says what to do
+The card of an accepted order by ship SHALL say to plan a route under "Ships & islands", what to load and in which town to unload it, until a route of the player's unloads that good there. While every ship of the player's has a route, it SHALL add that a shipyard builds another ship. The text SHALL NOT be cut off, and accepting an offer SHALL NOT move the cards below.
+
+#### Scenario: A free ship
+- **WHEN** the player has accepted Tidemoor's order for food and a ship lies at anchor without a route
+- **THEN** the card reads "Plan a route under "Ships & islands": load food in your port, unload it in Tidemoor."
+
+#### Scenario: The only ship brings hops home
+- **WHEN** the player's only ship sails the home route
+- **THEN** the card adds "Your ship is busy. A shipyard builds another."
+
+#### Scenario: The route is planned
+- **WHEN** a route of the player's unloads food in Tidemoor
+- **THEN** the card reads "Your route brings food to Tidemoor."
+
+#### Scenario: Accepting moves no card
+- **WHEN** the player accepts the first of two offers by ship at the largest text size
+- **THEN** the second card keeps its place
