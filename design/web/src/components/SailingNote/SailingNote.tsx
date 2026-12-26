@@ -41,7 +41,7 @@ export function SailingNote({ kind, title, text, action, onAccept, onDismiss }: 
         ) : null}
       </div>
       <div className="cb-route-banner__actions">
-        <PortButton primary={kind === "question"} onClick={onAccept}>
+        <PortButton primary={kind === "question" || kind === "lostLuxury"} onClick={onAccept}>
           {action}
         </PortButton>
         {kind === "question" ? <PortButton onClick={onDismiss}>Not now</PortButton> : null}

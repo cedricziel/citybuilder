@@ -6,6 +6,10 @@
 
 .cb-sailing-note--closable {
   position: relative;
+}
+
+/* Only the title makes room for the cross; the text below runs the full width. */
+.cb-sailing-note--closable .cb-sailing-note__head {
   padding-right: 36px;
 }
 
