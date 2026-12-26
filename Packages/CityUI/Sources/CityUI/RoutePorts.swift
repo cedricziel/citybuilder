@@ -15,9 +15,15 @@ struct RoutePort: Equatable, Identifiable {
 }
 
 extension RoutePort {
-    /// Every port, yours first; two of one name are told apart by their place.
-    /// Looks at every building.
-    static func all(in world: World) -> [RoutePort] {
+    /// Every port named anew once one was built or demolished, else nil. Finding
+    /// their islands maps the whole world, so not on every tick.
+    static func renamed(_ known: [RoutePort], in world: World) -> [RoutePort]? {
+        let standing = world.buildings.values.lazy.filter { $0.kind == .port }.map(\.id)
+        return Set(standing) == Set(known.map(\.id)) ? nil : all(in: world)
+    }
+
+    /// Yours first; two of one name are told apart by their place.
+    private static func all(in world: World) -> [RoutePort] {
         let buildings = world.buildings.values.filter { $0.kind == .port }.sorted { $0.id.raw < $1.id.raw }
         var ports = buildings.map { named($0, in: world) }
         let sharing = Dictionary(grouping: ports, by: \.name)
@@ -37,13 +43,9 @@ extension RoutePort {
 }
 
 extension GameSession {
-    /// Names every port anew when one was built or demolished. Finding their
-    /// islands maps the whole world, so not on every tick.
     func refreshRoutePorts() {
-        guard let routeAuthoring else { return }
-        let standing = world.buildings.values.lazy.filter { $0.kind == .port }.map(\.id)
-        guard Set(standing) != Set(routeAuthoring.ports.map(\.id)) else { return }
-        routeAuthoring.ports = RoutePort.all(in: world)
+        guard let routeAuthoring, let ports = RoutePort.renamed(routeAuthoring.ports, in: world) else { return }
+        routeAuthoring.ports = ports
     }
 
     /// Makes `port` the next stop, with the water stops that lead there, and

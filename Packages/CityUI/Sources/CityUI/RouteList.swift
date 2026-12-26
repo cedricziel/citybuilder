@@ -18,8 +18,8 @@ public final class RouteListViewModel {
     /// refreshes it every tick.
     public var snapshot: WorldSnapshot?
 
-    /// The ports by name, as the planner calls them; set with the snapshot.
-    var portTitles: [EntityID: String] = [:]
+    /// The ports, to name a route's stops as the planner does.
+    var ports: [RoutePort] = []
 
     /// Sink the view-model uses to enqueue lifecycle commands.
     public var commandSink: (Command) -> Void
@@ -71,6 +71,7 @@ public final class RouteListViewModel {
         for case let routeID? in snapshot.ships.map(\.routeID) {
             shipCounts[routeID, default: 0] += 1
         }
+        let portTitles = Dictionary(uniqueKeysWithValues: ports.filter { !$0.name.isEmpty }.map { ($0.id, $0.title) })
         return routes.enumerated().map { index, route in
             RouteListRow(
                 route: route, position: index + 1, ships: shipCounts[route.id] ?? 0,
