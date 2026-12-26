@@ -13,7 +13,8 @@ func scenarioToolStripChipsWithoutHover() throws {
     #expect(session.hoveredTile == nil)
     let breakdown = try #require(session.armedCostBreakdown)
     #expect(breakdown[.wood] == GhostCost(need: 4, have: 6, status: .ok))
-    #expect(breakdown[.planks] == GhostCost(need: 1, have: 5, status: .ok))
+    // The town's first sawmill needs no plank.
+    #expect(breakdown[.planks] == nil)
 }
 
 @Test("scenario: the phone's hint is short beside the costs")
