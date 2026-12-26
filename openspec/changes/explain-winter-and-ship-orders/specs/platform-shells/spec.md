@@ -28,15 +28,23 @@ On the first tick of autumn, when the food of the player's most peopled island w
 - **THEN** the build tray is open at the farm
 
 ### Requirement: A hungry house names winter
-In winter, the problem of a player's house short of food SHALL read "Short of food: farms give half in winter" when the island's farms cover its houses' meals in summer. Otherwise, and in every other season, the text SHALL stay as it is.
+In winter, the problem of a player's house short of food SHALL read "Short of food: farms give half in winter" when winter is the main cause of the island's shortage (`goods-and-production`). Otherwise, and in every other season, the text SHALL stay as it is.
 
-#### Scenario: Hungry in winter only
-- **WHEN** a house runs short of food in winter on an island with 2 farms on the town's road and 10 residents, 6 in a house of citizens and 4 in a house of peasants, who eat 5 food per meal: the farms make 5 in summer and 2.5 in winter
+#### Scenario: Winter is the larger part
+- **WHEN** a house runs short of food in winter on an island with 3 farms on the town's road and 18 residents in three houses
 - **THEN** its card reads "Short of food: farms give half in winter"
 
-#### Scenario: Too few farms in any season
-- **WHEN** a house runs short of food in winter on an island with 1 farm and 18 residents
+#### Scenario: Far too few farms in any season
+- **WHEN** a house runs short of food in winter on an island with 1 farm and 18 residents in three houses
 - **THEN** its card reads "Short of food: residents will leave" or "Short of food: residents are leaving"
+
+#### Scenario: An exact match names winter
+- **WHEN** a house runs short of food in winter on an island with 4 farms on the town's road and 30 residents in five houses of 6
+- **THEN** its card reads "Short of food: farms give half in winter"
+
+#### Scenario: People leaving keep the text
+- **WHEN** the island with 3 farms falls from 18 to 10 residents during the winter, and a house is still short of food
+- **THEN** its card still reads "Short of food: farms give half in winter"
 
 #### Scenario: Spring takes the reason away
 - **WHEN** spring begins and that house is still short of food

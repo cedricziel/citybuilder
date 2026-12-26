@@ -9,7 +9,7 @@ Two things in a newcomer's first hour on 0.3 stayed unexplained.
 ## What Changes
 
 - On the first day of autumn, a note card says what the town's farms will feed in winter and how many people live there. It comes only when food won't last, and has a button that opens the build tray at the farm.
-- In winter, a house short of food gives winter as the reason, if the same farms feed the town in summer.
+- In winter, a house short of food gives winter as the reason, if winter costs more food than was already missing in summer.
 - Order texts say "your own ship". An accepted order says where to plan the route, what to load and where to unload it, and says so when no ship is free.
 - "The board" goes from every text the player reads.
 

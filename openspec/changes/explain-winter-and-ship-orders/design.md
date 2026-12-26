@@ -18,7 +18,7 @@
 - `feeds`: the people they feed in winter, rounded down: 2 people for each food made in 100 ticks. One farm feeds 2.5 people, 3 farms feed 7.
 - `residents`: the people living there.
 - `lasts`: whether the food in the island's stores plus what the farms make in 600 winter ticks covers 6 meals of every house.
-- `lastsInSummer`: whether the farms alone cover one meal of every house per 100 ticks at full speed. An exact match counts as covered. 2 farms make 5 food in that time, which is one meal of a house of 6 and a house of 4.
+- `isWinterTheMainCause`: whether winter costs the houses more food than was already missing in summer. With M for the houses' meals and S for the farms' summer output, both as whole units over one season, it is `2 × M ≤ 3 × S`. An exact match counts as true. 3 farms and three houses of 6 give M = 54 and S = 45, so it is true: 108 ≤ 135.
 
 The numbers come from the game data and the constants for season and meal, not from copies. Speed-ups, blight and travel are left out, so the text says "about".
 
@@ -37,7 +37,13 @@ Its button opens the build tray at the farm, as a guide step does.
 
 ### D3: The reason on the house
 
-In winter, `problemText` for food reads `problem.shortWinter` when `lastsInSummer` is true for the house's island. Otherwise the farms are too few in any season, and today's text stays. The new text takes the place of both "will leave" and "are leaving": the residents bar and the line with the time until they leave stand on the card already. The banner for a standing problem picks the text up by itself.
+In winter, `problemText` for food reads `problem.shortWinter` when `isWinterTheMainCause` is true for the house's island. Otherwise the farms are far too few in any season, and today's text stays. The new text takes the place of both "will leave" and "are leaving": the residents bar and the line with the time until they leave stand on the card already. The banner for a standing problem picks the text up by itself.
+
+Winter takes half of the summer output, S / 2. What was already missing in summer is M − S. Winter is the larger part exactly when M ≤ 1.5 × S. People who leave make M smaller, so the text doesn't change while a town shrinks in winter.
+
+- *Alternative: only when the same farms cover the summer (M ≤ S).* This was the first version. A town grows until its farms no longer quite feed it in summer, so the rule fails in most growing towns, and it can turn true halfway through a winter as people leave. Rejected.
+
+The numbers come from the newcomer's run A2. People left in 19 of its winters. On the first day of winter, the first version held in 6 of them, and this one in all 19. This is worked out from the run's four saves and their season statistics, not replayed.
 
 ### D4: The ship's words
 
@@ -79,6 +85,7 @@ The forecast reads the world and changes nothing.
 
 ## Risks / Trade-offs
 
+- [A town that is a little short in summer too reads only about winter while winter lasts] → in every other season it reads today's text.
 - [The sum on the card is wrong for a town with many speed-ups] → "about", and the card stays away when the stores cover the winter.
 - [The card comes a minute before winter at normal speed, and a farm takes 25 ticks to build] → enough for several farms, and half a minute at double speed.
 - [Longer order texts on a small iPhone] → they wrap, and the board scrolls.
