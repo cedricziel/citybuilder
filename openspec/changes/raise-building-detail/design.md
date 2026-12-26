@@ -52,12 +52,16 @@ A lower alpha alone was rejected for that reason.
 
 Step 4 renders every sprite in one PR, people, animals, ships and effects included, so that no light differs within a town.
 
-### D8. Renders are slimmed in the atlas
+Measured at the switch, both atlases compiled with `TextureAtlas`:
 
-The soft light leaves halos too faint to see and noise in every colour, and both cost space: the compiled pages grew by 21 MB and `@2x` texture memory by 34 MB. `art.atlas` therefore draws alpha of 8 or less as nothing, so SpriteKit trims the halo, and rounds colour and soft alpha to steps of 4. The largest visible difference at game size is 9 of 255, in the halos. Drawn art (terrain, roads, icons) stays exact.
+| | classic | rich |
+|---|---|---|
+| Sprite files | 2800 | 2848 |
+| `Kit.atlas` in the repo (indexed PNG) | 16.1 MB | 21.9 MB |
+| Compiled pages, as the app bundles them | 41.2 MB | 49.6 MB |
+| `@2x` texture memory, every page loaded | 150 MB | 164 MB |
 
-Rejected: 4096 px pages (10 MB less memory, 1 MB more app, coarser loading), RGB in steps of 8 (visible banding risk). Not decided: `TextureAtlas`'s compressed page format would shrink the pages much further without loss, but its load time is not measured.
-
+Memory on a device and frame rate are not measured.
 ### D7. Three looks per house (decided: option B)
 
 A house look is one more sprite per house, so three looks multiply the atlas.
@@ -80,7 +84,15 @@ C is the cheapest, but overlays must fit a strip free of every house's walls, so
 
 **Decided: B.** Look 1 of each house carries dressing in all five ages at no extra cost; the other two looks, `<name>-v1` and `-v2`, exist for the base age. Later ages can follow one by one after step 5 measures memory, with no code change, because a missing variant falls back. `IsoWorldScene.shippedHouseLooks` stays 1 until the switch, so the classic set ships and asks for no variant.
 
+### D8. Renders are slimmed in the atlas
+
+The soft light leaves halos too faint to see and noise in every colour, and both cost space: unslimmed, the compiled pages grew by 21 MB and `@2x` texture memory by 34 MB. Slimmed they grow by 8 MB and 13 MB, of which the two further house looks are about 3 MB and 9 MB. `art.atlas` therefore draws alpha of 8 or less as nothing, so SpriteKit trims the halo, and rounds colour and soft alpha to steps of 4. The largest visible difference at game size is 9 of 255, in the halos. Drawn art (terrain, roads, icons) stays exact.
+
+Rejected: 4096 px pages (10 MB less memory, 1 MB more app, coarser loading), RGB in steps of 8 (visible banding risk). Not decided: `TextureAtlas`'s compressed page format would shrink the pages much further without loss, but its load time is not measured.
+
 ## Risks / Trade-offs
+
+- **[Winter reads as sand]** The winter ground averages RGB (220, 197, 168), as warm as summer grass (red exceeds blue by 52) and close to the beach's hue. `art.ground`'s snow albedo (0.84, 0.90, 0.98) is cool, but the sun (1.0, 0.80, 0.56) and sky light it turns cream. It is also flat (luma 190 to 209) and brighter than most of a building, so pale walls and roofs merge with it. A snowier look would change `art.ground`'s winter palette and light (bluer shade, more relief), the winter grass tiles and their transitions, `GroundTiles`, the winter forest and mountain objects, and the macro field's winter tint. It needs a design canvas first.
 
 - **[Judged off the ground]** The sheets use flat green. Step 4 judges the set on all four season grounds in the game.
 - **[Walking figures shimmer]** Surface noise is fixed in the world, so it can crawl across a moving figure's frames. Not yet checked; step 2 looks at walk cycles.

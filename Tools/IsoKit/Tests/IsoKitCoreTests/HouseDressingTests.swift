@@ -18,7 +18,7 @@ struct HouseDressingTests {
     @Test("the classic set has no variant; the richer one has two per base-age house")
     func onlyTheRichSetHasVariants() {
         #expect(!Recipes.set(.classic).contains { isVariant($0.id) })
-        #expect(Look.shipped == .rich || !Recipes.all.contains { isVariant($0.id) })
+        #expect(Recipes.all.contains { isVariant($0.id) } == (Look.shipped == .rich))
         let variants = Recipes.set(.rich).map(\.id).filter(isVariant)
         #expect(variants.count == 24)
         #expect(Set(variants) == Set(HouseLook.baseIDs.flatMap { ["\($0)-v1", "\($0)-v2"] }))

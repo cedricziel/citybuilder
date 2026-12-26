@@ -21,7 +21,8 @@ struct RenderTests {
         let image = try Renderer.image(recipe.scene(stage: .finished), cell: recipe.cell, scale: 1)
         #expect(image.width == recipe.cell.widthPx && image.width >= 128)
         let lowest = try #require(PixelScan.lowestOpaqueRow(image))
-        #expect(lowest == image.height - 1, "lowest opaque row \(lowest) of \(image.height)")
+        // The plot fades out towards the vertex, so the lowest solid row may sit up to 4 pt higher.
+        #expect(lowest >= image.height - 5, "lowest opaque row \(lowest) of \(image.height)")
         let span = try #require(PixelScan.opaqueSpan(image, row: lowest))
         #expect(abs((span.lowerBound + span.upperBound) / 2 - image.width / 2) <= 2)
     }

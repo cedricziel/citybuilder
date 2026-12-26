@@ -18,6 +18,12 @@ Rendered by IsoKit in the shared light rig. Sandstone houses with flat roofs beh
 - `building-house-middle-eastern` — a cottage with a striped awning, a sack and a date palm
 - `building-house-tier2-middle-eastern` — craftsmen: two storeys with a projecting wooden lattice bay and a rooftop room behind its own parapet
 - `building-house-tier3-middle-eastern` — merchants: three storeys with three lattice bays and a slotted wind tower on the roof
+- `building-house-middle-eastern-v1` — a further look of `building-house-middle-eastern`
+- `building-house-middle-eastern-v2` — a further look of `building-house-middle-eastern`
+- `building-house-tier2-middle-eastern-v1` — a further look of `building-house-tier2-middle-eastern`
+- `building-house-tier2-middle-eastern-v2` — a further look of `building-house-tier2-middle-eastern`
+- `building-house-tier3-middle-eastern-v1` — a further look of `building-house-tier3-middle-eastern`
+- `building-house-tier3-middle-eastern-v2` — a further look of `building-house-tier3-middle-eastern`
 
 ## Recipe
 

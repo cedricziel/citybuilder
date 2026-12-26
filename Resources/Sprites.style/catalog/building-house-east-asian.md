@@ -18,6 +18,12 @@ Rendered by IsoKit in the shared light rig. Pale plaster halls between dark timb
 - `building-house-east-asian` — a single-storey hall under a slate hip roof, straw bales in the yard
 - `building-house-tier2-east-asian` — artisans: two storeys, a pent roof skirting the ground floor and a hip roof above
 - `building-house-tier3-east-asian` — scholars: three storeys over a dark slate plinth wall, two pent roofs, red-lacquered posts and a crown roof
+- `building-house-east-asian-v1` — a further look of `building-house-east-asian`
+- `building-house-east-asian-v2` — a further look of `building-house-east-asian`
+- `building-house-tier2-east-asian-v1` — a further look of `building-house-tier2-east-asian`
+- `building-house-tier2-east-asian-v2` — a further look of `building-house-tier2-east-asian`
+- `building-house-tier3-east-asian-v1` — a further look of `building-house-tier3-east-asian`
+- `building-house-tier3-east-asian-v2` — a further look of `building-house-tier3-east-asian`
 
 ## Recipe
 
