@@ -10,6 +10,9 @@ extension GameSession {
     func refreshShipsList() {
         guard isRoutesPresented else { return }
         routeList.snapshot = snapshot
+        routeList.portTitles = Dictionary(
+            uniqueKeysWithValues: RoutePort.all(in: world).filter { !$0.name.isEmpty }.map { ($0.id, $0.title) }
+        )
         let list = ShipsList.make(world: world, routes: routeList.rows)
         if list != shipsList { shipsList = list }
     }

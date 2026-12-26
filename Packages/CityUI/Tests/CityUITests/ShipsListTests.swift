@@ -163,6 +163,24 @@ func routeRowsKeepTheirNumbers() {
 }
 
 @MainActor
+@Test("A route's row names a port by its island, as the planner does, never by coordinates alone")
+func aRouteNamesItsPortsByIsland() throws {
+    let town = PortTown.islandGame()
+    let route = EntityID(raw: town.session.world.nextEntityRaw)
+    town.session.world.routes[route] = Route(
+        id: route, waypoints: [.port(id: town.colonyPort), .port(id: town.id(at: PortTown.homePortSpot))],
+        manifest: [:], speed: ShipClass.default.baseSpeed, state: .active
+    )
+    #expect(town.openList().routes.first?.stops == "Your port on \(town.colonyName) → Your port on \(town.homeName)")
+
+    // Two ports on one island are told apart as in the planner.
+    town.add(.port, at: PortTown.secondPortSpot)
+    let spot = PortTown.colonyPortSpot
+    let stops = try #require(town.openList().routes.first?.stops)
+    #expect(stops.hasPrefix("Your port on \(town.colonyName) (\(spot.x), \(spot.y)) → "))
+}
+
+@MainActor
 @Test("scenario: not now leaves a way back, as the list's first row")
 func notNowLeavesAWayBack() {
     let town = PortTown.islandGame()

@@ -34,9 +34,7 @@ extension RouteAuthoringViewModel {
         guard let known, !known.name.isEmpty else {
             return snapshot.map { RouteStopLabel.text(for: .port(id: port), in: $0) } ?? ""
         }
-        return known.isYours
-            ? GameText.string("routes.yourPortOn", known.name)
-            : GameText.string("routes.rivalPort", known.name)
+        return known.title
     }
 }
 
