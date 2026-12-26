@@ -57,8 +57,8 @@ func run() throws -> Int32 {
     let options = try Options(CommandLine.arguments)
     let catalog = try Catalog.load(directory: options.catalog)
     let only = options.only.map { Set($0.split(separator: ",").map(String.init)) }
-    // Prototypes are drawn only when named.
-    let checked = only.map { ids in (Recipes.all + Recipes.houseLookPrototypes).filter { ids.contains($0.id) } } ?? Recipes.all
+    let recipeSet = Recipes.set(options.look)
+    let checked = recipeSet.filter { only?.contains($0.id) ?? true }
     if let unknown = only?.subtracting(checked.map(\.id)), !unknown.isEmpty {
         throw UsageError("no recipe \(unknown.sorted().joined(separator: ", "))")
     }
@@ -87,9 +87,9 @@ func run() throws -> Int32 {
             return 1
         }
         guard let output = options.output else { throw UsageError("render needs --out <dir>") }
-        var recipes = options.all ? Recipes.all : RenderSelection.recipes(Recipes.all, migratedIn: catalog)
+        var recipes = options.all ? recipeSet : RenderSelection.recipes(recipeSet, migratedIn: catalog)
         if let only {
-            recipes = recipes.filter { only.contains($0.id) } + checked.filter { $0.id.hasPrefix("building-house-v") }
+            recipes = recipes.filter { only.contains($0.id) }
         }
         let started = Date()
         let job = RenderJob(recipes: recipes, output: output, scales: options.scales, look: options.look)
