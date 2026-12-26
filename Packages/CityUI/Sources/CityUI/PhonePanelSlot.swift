@@ -11,7 +11,7 @@ extension GameSession {
         if buildRail.openDrawer != nil { return .tray }
         if hud.isStocksTrayOpen { return .stocks }
         if selectedTool != .inspect { return .toolStrip }
-        return selectedTile == nil ? .none : .callout
+        return selectsBuilding ? .callout : .none
     }
 
     /// Changes the rail on a copy: the change calls back into the session, which may read it.
@@ -81,9 +81,15 @@ extension GameSession {
         routeAuthoring == nil ? inspectedTile : nil
     }
 
+    /// A tap on empty ground leaves a selection that no card, ring or button shows, so it must
+    /// not count as an open panel.
+    var selectsBuilding: Bool {
+        selectedTile.flatMap { world.occupiedTiles[$0] }.flatMap { world.buildings[$0] } != nil
+    }
+
     /// The selection's card is up.
     var isBuildingCardOpen: Bool {
-        cardTile != nil && inspector.title != nil
+        cardTile != nil && selectsBuilding
     }
 
     /// A tile was selected: its callout takes the place.

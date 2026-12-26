@@ -40,7 +40,7 @@ extension CityRootView {
             session.isOrdersPresented = false
         } else if session.marketVisit != nil {
             session.closeMarket()
-        } else if session.selectedTile != nil {
+        } else if session.selectsBuilding {
             // Details stays chosen on a card without them, and there is nothing to close.
             if state.inspectorExpanded, session.inspector.hasDetails {
                 state.inspectorExpanded = false

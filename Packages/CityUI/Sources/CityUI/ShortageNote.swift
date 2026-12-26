@@ -68,7 +68,7 @@ extension GameSession {
             setSail(to: island, animated: animated)
         case let .market(townCenter):
             // The market opens on a card: without one, the town center takes the selection.
-            if cardTile == nil, let center = world.buildings[townCenter] {
+            if !isBuildingCardOpen, let center = world.buildings[townCenter] {
                 selectedTile = center.anchor
                 centerCamera(on: center, animated: animated)
             }
