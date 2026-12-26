@@ -64,7 +64,7 @@ public enum Recipes {
     }
 
     /// Stage 0: plinth and bare frame. 1: walls. 2: roof boards. 3: thatched, with garden and woodpile.
-    static func housePeasant(_ kit: Builder, stage: Int) {
+    static func housePeasant(_ kit: Builder, stage: Int, shutters: NSColor = Palette.shutterGreen) {
         let lo = SCNVector3(1.4, 0, 1.8), hi = SCNVector3(6.6, 0, 6.0)
         let base: CGFloat = 0.35, wallTop: CGFloat = 2.95
         kit.block(SCNVector3(lo.x - 0.1, 0, lo.z - 0.1), SCNVector3(hi.x + 0.1, base, hi.z + 0.1), .rubble)
@@ -78,8 +78,8 @@ public enum Recipes {
         }
         kit.block(SCNVector3(lo.x, base, lo.z), SCNVector3(hi.x, wallTop, hi.z), .plaster)
         kit.door(south, along: lo.x + 0.87, base: base)
-        kit.window(south, along: lo.x + 2.6, y: 1.75, shutters: Palette.shutterGreen)
-        kit.window(south, along: lo.x + 4.33, y: 1.75, shutters: Palette.shutterGreen)
+        kit.window(south, along: lo.x + 2.6, y: 1.75, shutters: shutters)
+        kit.window(south, along: lo.x + 4.33, y: 1.75, shutters: shutters)
         kit.window(east, along: lo.z + 1.05, y: 1.75)
         kit.window(east, along: lo.z + 3.15, y: 1.75)
         guard stage >= 2 else {

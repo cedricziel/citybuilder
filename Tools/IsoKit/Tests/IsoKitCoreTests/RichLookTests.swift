@@ -60,6 +60,23 @@ struct RichLookTests {
         #expect(problems.isEmpty, "\(problems)")
     }
 
+    @Test("the house look prototypes differ, fit, and add no window pane")
+    func houseLooksDifferAndKeepThePanes() throws {
+        let looks = Recipes.houseLookPrototypes
+        #expect(Set(looks.map(\.id)).count == 3)
+        #expect(Recipes.all.allSatisfy { !looks.map(\.id).contains($0.id) })
+        let base = try #require(Recipes.all.first { $0.id == "building-house" })
+        let panes = materials(base.build(stage: .finished, look: .rich)).filter(Finish.isPane).count
+        var builds: Set<Int> = []
+        for recipe in looks {
+            let used = materials(recipe.build(stage: .finished, look: .rich))
+            #expect(used.filter(Finish.isPane).count == panes, "\(recipe.id)")
+            #expect(CellFit.problems(in: recipe, look: .rich).isEmpty, "\(CellFit.problems(in: recipe, look: .rich))")
+            builds.insert(CellFit.corners(of: recipe.build(stage: .finished, look: .rich), exact: true).count)
+        }
+        #expect(builds.count == 3)
+    }
+
     @Test("scenario: Night lights keep their panes in the richer look")
     func richLookKeepsThePanes() {
         for recipe in Recipes.all where Recipes.lit.contains(recipe.id) {
