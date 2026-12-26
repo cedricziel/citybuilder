@@ -29,7 +29,7 @@ private final class RecordingVoice: LoopVoice {
 @MainActor
 private final class Recorder {
     var voices: [RecordingVoice] = []
-    lazy var mixer = EntityLoopMixer { [unowned self] dispatched in
+    lazy var mixer = EntityLoopMixer { [unowned self] dispatched, _ in
         let voice = RecordingVoice(entity: dispatched.entity!)
         voices.append(voice)
         return voice

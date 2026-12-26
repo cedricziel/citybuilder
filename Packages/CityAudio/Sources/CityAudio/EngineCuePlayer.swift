@@ -37,7 +37,7 @@ public final class EngineCuePlayer {
     private lazy var buildingLoops = EntityLoopMixer(
         perSound: loopsPerSound,
         arrival: { [unowned self] in arrival(fromTiles: $0) },
-        makeVoice: { [unowned self] in makeVoice(for: $0) }
+        makeVoice: { [unowned self] in makeVoice(for: $0, phase: $1) }
     )
 
     private let loopsPerSound: Int?
@@ -119,8 +119,8 @@ public final class EngineCuePlayer {
 
     /// Sets the volume of the path-keyed loop for `path`, if it plays.
     public func setLoopVolume(path: String, volume: Float) {
-        guard let player = loopPlayers[path] else { return }
-        engine.nodes.setVolume(volume, of: player)
+        guard let player = loopPlayers[path], let file = loadFile(at: path) else { return }
+        engine.nodes.setVolume(volume * LoopMix.trim(channels: file.processingFormat.channelCount), of: player)
     }
 
     /// Halts the building loop of `entity`; another wanted loop may take its place.
@@ -149,10 +149,20 @@ public final class EngineCuePlayer {
         )
     }
 
-    private func makeVoice(for dispatched: DispatchedCue) -> LoopVoice? {
+    private func makeVoice(for dispatched: DispatchedCue, phase: Double) -> LoopVoice? {
         guard let file = loadFile(at: dispatched.cue.file) else { return nil }
         let node = startLoopPlayer(dispatched: dispatched, file: file)
-        return PlayerVoice(node: node, file: file, engine: engine, volume: dispatched.cue.volume ?? 1)
+        let channels = file.processingFormat.channelCount
+        let (frames, sampleRate) = (file.length, file.processingFormat.sampleRate)
+        return PlayerVoice(
+            node: node, file: file, engine: engine,
+            volume: (dispatched.cue.volume ?? 1) * LoopMix.trim(channels: channels),
+            // The environment node leaves stereo where it is, full and centred.
+            placesItself: channels > 1
+        ) {
+            let now = ProcessInfo.processInfo.systemUptime
+            return LoopPhase.startFrame(phase: phase, uptime: now, frames: frames, sampleRate: sampleRate)
+        }
     }
 
     private func detach(_ player: AVAudioPlayerNode) {
@@ -188,6 +198,27 @@ public final class EngineCuePlayer {
         return buffer
     }
 
+    /// Reads the one-shots at `paths` off the main thread, so their first cue doesn't stop to
+    /// decode and convert. Spec: `audio-playback` / The placement sound is loaded ahead.
+    @discardableResult
+    func preload(_ paths: [String]) -> Task<Void, Never> {
+        let urls = paths.compactMap { path in url(for: path).map { (path, $0) } }
+        return Task { [weak self] in
+            let loaded = await Task.detached(priority: .utility) {
+                urls.compactMap { path, url in OneShotBuffer.load(url).map { AudioNodeQueue.Box((path, $0)) } }
+            }.value
+            for box in loaded {
+                let (path, buffer) = box.value
+                self?.bufferCache[path] = self?.bufferCache[path] ?? buffer
+            }
+        }
+    }
+
+    /// Whether the one-shot at `path` is read, for tests.
+    func isBuffered(_ path: String) -> Bool {
+        bufferCache[path] != nil
+    }
+
     private func playLoop(dispatched: DispatchedCue, file: AVAudioFile) {
         let cue = dispatched.cue
         // Idempotent at this level too — if a loop is already playing for
@@ -205,14 +236,16 @@ public final class EngineCuePlayer {
     /// A new player for a loop cue, attached and routed, not yet scheduled.
     private func startLoopPlayer(dispatched: DispatchedCue, file: AVAudioFile) -> AVAudioPlayerNode {
         let player = AVAudioPlayerNode()
-        let routing = Self.loopRouting(for: dispatched, environmentAvailable: engine.environmentNode != nil)
+        // The environment node only places mono.
+        let placeable = engine.environmentNode != nil && file.processingFormat.channelCount == 1
+        let routing = Self.loopRouting(for: dispatched, environmentAvailable: placeable)
         let target = node(for: routing.target, dispatched: dispatched)
         engine.underlyingEngine.attach(player)
         engine.underlyingEngine.connect(player, to: target, format: file.processingFormat)
         if let position = routing.position {
             player.position = position
         }
-        player.volume = dispatched.cue.volume ?? 1
+        player.volume = (dispatched.cue.volume ?? 1) * LoopMix.trim(channels: file.processingFormat.channelCount)
         return player
     }
 
@@ -303,7 +336,7 @@ public final class EngineCuePlayer {
         let index = OneShotPool.pick(slots, now: now, from: nextPoolIndex[bus] ?? 0)
         let wasFree = slots[index].endsAt <= now
         let seconds = Double(buffer.frameLength) / buffer.format.sampleRate
-        slots[index] = OneShotPool.Slot(endsAt: now + seconds, isLong: seconds > OneShotPool.longSeconds)
+        slots[index] = OneShotPool.slot(seconds: seconds, now: now)
         poolSlots[bus] = slots
         nextPoolIndex[bus] = (index + 1) % nodes.count
         return (nodes[index], wasFree)
@@ -316,6 +349,12 @@ public final class EngineCuePlayer {
 
     private func loadFile(at path: String) -> AVAudioFile? {
         if let cached = fileCache[path] { return cached }
+        guard let url = url(for: path), let file = try? AVAudioFile(forReading: url) else { return nil }
+        fileCache[path] = file
+        return file
+    }
+
+    private func url(for path: String) -> URL? {
         // `path` is a relative manifest path like "music/lanterns-on-the-quay.caf".
         // `Bundle.url(forResource:...)` expects the *basename* without the
         // extension, plus an optional subdirectory — passing the full
@@ -335,13 +374,6 @@ public final class EngineCuePlayer {
             bundle.url(forResource: basename, withExtension: ext, subdirectory: subdir),
             bundle.url(forResource: basename, withExtension: ext)
         ]
-        guard let url = candidates.compactMap(\.self).first else { return nil }
-        do {
-            let file = try AVAudioFile(forReading: url)
-            fileCache[path] = file
-            return file
-        } catch {
-            return nil
-        }
+        return candidates.compactMap(\.self).first
     }
 }

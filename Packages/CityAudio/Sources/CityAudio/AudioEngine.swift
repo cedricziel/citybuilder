@@ -202,6 +202,11 @@ public final class AudioEngine: @unchecked Sendable {
                 env.distanceAttenuationParameters.maximumDistance = Self.defaultMaxDistance
                 env.distanceAttenuationParameters.distanceAttenuationModel = .inverse
                 env.distanceAttenuationParameters.rolloffFactor = 1.0
+                // Loops sit at (column, 0, row). The listener faces up the screen, which the
+                // isometric map draws toward falling column and row, so ears match what is seen.
+                env.listenerVectorOrientation = AVAudio3DVectorOrientation(
+                    forward: AVAudio3DVector(x: -1, y: 0, z: -1), up: AVAudio3DVector(x: 0, y: 1, z: 0)
+                )
             }
             environment = env
             engine.disconnectNodeOutput(env)

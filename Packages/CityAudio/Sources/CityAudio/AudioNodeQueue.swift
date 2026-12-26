@@ -66,6 +66,21 @@ final class AudioNodeQueue: @unchecked Sendable {
         }
     }
 
+    /// Queues `file` on `node` from `frame` to its end.
+    func schedule(_ file: AVAudioFile, from frame: AVAudioFramePosition, on node: AVAudioPlayerNode) {
+        let file = Box(file)
+        run(node) { [self] node in
+            let rest = file.value.length - frame
+            guard rest > 0 else { return }
+            node.scheduleSegment(file.value, startingFrame: frame, frameCount: AVAudioFrameCount(rest), at: nil)
+            note(node, .schedule)
+        }
+    }
+
+    func setPan(_ pan: Float, of node: AVAudioPlayerNode) {
+        run(node) { $0.pan = pan }
+    }
+
     /// Stops `node` and detaches it from `engine`, after every call queued before.
     func stopAndDetach(_ node: AVAudioPlayerNode, from engine: AVAudioEngine) {
         let engine = Box(engine)

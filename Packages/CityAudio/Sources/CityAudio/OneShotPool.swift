@@ -4,12 +4,17 @@ import Foundation
 /// One-shots don't cut off long sounds.
 enum OneShotPool {
     /// Cues longer than this are long: a peal or a great bell.
-    static let longSeconds: TimeInterval = 1.5
+    static let longSeconds: TimeInterval = 2
 
     struct Slot: Equatable {
         /// When the node's current cue finishes, on the uptime clock.
         var endsAt: TimeInterval
         var isLong: Bool
+    }
+
+    /// The slot of a cue `seconds` long, started at `now`.
+    static func slot(seconds: TimeInterval, now: TimeInterval) -> Slot {
+        Slot(endsAt: now + seconds, isLong: seconds > longSeconds)
     }
 
     /// The first free node from `start` in rotation; failing that, the

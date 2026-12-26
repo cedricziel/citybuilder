@@ -15,6 +15,10 @@ final class PlayerVoice: LoopVoice {
     private let engine: AudioEngine
     private let volume: Float
     private let loops: Bool
+    /// Whether the mixer sets this loop's distance and side, as for a stereo one.
+    let placesItself: Bool
+    /// The frame of the file a loop starts at, asked when it starts.
+    private let startFrame: () -> AVAudioFramePosition
     /// The node's volume as last set.
     private var level: Float = 1
     /// The share of `volume` it plays at.
@@ -29,12 +33,17 @@ final class PlayerVoice: LoopVoice {
         case idle, playing, stopped
     }
 
-    init(node: AVAudioPlayerNode, file: AVAudioFile, engine: AudioEngine, volume: Float, loops: Bool = true) {
+    init(
+        node: AVAudioPlayerNode, file: AVAudioFile, engine: AudioEngine, volume: Float, loops: Bool = true,
+        placesItself: Bool = false, startFrame: @escaping () -> AVAudioFramePosition = { 0 }
+    ) {
         self.node = node
         self.file = file
         self.engine = engine
         self.volume = volume
         self.loops = loops
+        self.placesItself = placesItself
+        self.startFrame = startFrame
     }
 
     func start() {
@@ -47,6 +56,11 @@ final class PlayerVoice: LoopVoice {
         if phase == .playing { ramp(to: volume * gain, over: Self.loopFadeSeconds) {} }
     }
 
+    func setPan(_ pan: Float) {
+        // With spatial audio off, every loop is centred.
+        engine.nodes.setPan(engine.environmentNode == nil ? 0 : pan, of: node)
+    }
+
     func stop() {
         stop(fade: Self.loopFadeSeconds)
     }
@@ -56,6 +70,11 @@ final class PlayerVoice: LoopVoice {
         phase = .playing
         setLevel(fade > 0 ? 0 : volume * gain)
         if loops {
+            // The rest of the file from the start frame, then whole copies.
+            let from = startFrame()
+            if from > 0 {
+                engine.nodes.schedule(file, from: from, on: node)
+            }
             // Two copies queued, one more each time one finishes: the next
             // copy is always waiting, so there's no gap at the wrap.
             schedule()
