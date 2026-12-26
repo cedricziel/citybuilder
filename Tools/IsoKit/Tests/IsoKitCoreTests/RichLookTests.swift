@@ -1,0 +1,94 @@
+import SceneKit
+import Testing
+@testable import IsoKitCore
+
+/// The richer look (change `raise-building-detail`). None of these render, so they run in CI.
+struct RichLookTests {
+    private func materials(_ root: SCNNode) -> [SCNMaterial] {
+        var found: [SCNMaterial] = []
+        root.enumerateHierarchy { node, _ in found += node.geometry?.materials ?? [] }
+        return found
+    }
+
+    private func isRich(_ material: SCNMaterial) -> Bool {
+        material.name?.hasPrefix(Finish.namePrefix + Skin.namePrefix) == true
+    }
+
+    @Test("scenario: The richer look ships switched off")
+    func richLookShipsSwitchedOff() {
+        #expect(Look.shipped == .classic)
+        for recipe in Recipes.all {
+            #expect(!materials(recipe.build(stage: .finished)).contains(where: isRich), "\(recipe.id)")
+        }
+    }
+
+    @Test("scenario: The same recipes build richer parts")
+    func sameRecipesBuildRicherParts() throws {
+        let house = try #require(Recipes.all.first { $0.id == "building-house" })
+        #expect(materials(house.build(stage: .finished, look: .rich)).contains(where: isRich))
+    }
+
+    /// A sample with every kind of part: building all recipes in this look takes minutes in a debug
+    /// build. `make sprites-check-rich` checks them all.
+    private static let sample = [
+        "building-house", "building-warehouse", "building-brewery", "building-mine", "building-windmill",
+        "building-grain-farm", "building-library-east-asian", "building-town-center"
+    ]
+
+    @Test("scenario: Every recipe passes the rules and fits its cell in the richer look", arguments: sample)
+    func recipePassesInTheRichLook(id: String) throws {
+        let recipe = try #require(Recipes.all.first { $0.id == id })
+        let problems = RecipeRules.problems(in: recipe, look: .rich)
+            + CellFit.problems(in: CellFit.fitted(recipe, look: .rich), look: .rich)
+        #expect(problems.isEmpty, "\(problems)")
+    }
+
+    @Test("scenario: Night lights keep their panes in the richer look")
+    func richLookKeepsThePanes() {
+        for recipe in Recipes.all where Recipes.lit.contains(recipe.id) {
+            let classic = materials(recipe.build(stage: .finished)).filter(Finish.isPane).count
+            let rich = materials(recipe.build(stage: .finished, look: .rich)).filter(Finish.isPane).count
+            #expect(classic == rich, "\(recipe.id): \(classic) panes, \(rich) rich")
+        }
+    }
+
+    /// Anything a recipe puts on a wall (a door at 1 cm, a painted opening at 2 cm) stays in front of it.
+    @Test("scenario: Wall relief stays behind the wall face", arguments: ["rubble", "ashlar", "brick", "planks"])
+    func wallReliefStaysBehindTheFace(name: String) throws {
+        let finish = try #require([Finish.rubble, .ashlar, .brick, .planks].first { name == "\($0)" })
+        let kit = Builder(look: .rich)
+        kit.block(SCNVector3(1, 0, 1), SCNVector3(5, 3, 4), finish)
+        let bounds = CellFit.worldBounds(of: kit.root)
+        #expect(bounds.max.x <= 5.005 && bounds.max.z <= 4.005, "\(bounds.max.x), \(bounds.max.z)")
+    }
+
+    /// Huts have their eaves right above the door: a taller door case pokes out through the roof.
+    @Test("scenario: A door case stays within the classic one")
+    func doorCaseStaysUnderTheEaves() {
+        let kit = Builder(look: .rich)
+        kit.door(Face.south(wallZ: 4), along: 3, base: 0.25)
+        let top = CellFit.worldBounds(of: kit.root).max.y
+        #expect(top <= 0.25 + 2.0 + 0.055, "\(top)")
+    }
+
+    @Test("trees and bushes are leaves, not smooth shapes, in the richer look")
+    func greenShapesAreLeaves() {
+        let kit = Builder(look: .rich)
+        kit.sapling(at: SCNVector3(4, 0, 4))
+        #expect(!kit.root.childNodes.contains { $0.geometry is SCNCone })
+    }
+
+    @Test("a flame keeps its own self-lit finish in the richer look")
+    func flamesStayFlames() {
+        let kit = Builder(look: .rich)
+        let box = kit.block(SCNVector3(1, 0, 1), SCNVector3(2, 1, 2), .flame(.orange))
+        #expect(box.geometry?.materials.allSatisfy(Finish.isFlame) == true)
+    }
+
+    @Test("outcrops are broken rock, not smooth boxes, in the richer look")
+    func outcropsAreRough() {
+        let kit = Builder(look: .rich)
+        let node = kit.add(SCNBox(width: 3, height: 2, length: 2, chamferRadius: 0.15), Finish.rock.material(), at: SCNVector3(4, 1, 4))
+        #expect(!(node.geometry is SCNBox))
+    }
+}

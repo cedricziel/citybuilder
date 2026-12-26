@@ -81,7 +81,7 @@ struct RecipeRulesTests {
 
     @Test("every shipped recipe passes the rules at every stage and moving-part frame")
     func shippedRecipesPassTheRules() {
-        #expect(Recipes.all.flatMap(RecipeRules.problems).isEmpty)
+        #expect(Recipes.all.flatMap { RecipeRules.problems(in: $0) }.isEmpty)
     }
 
     @Test("scenario: A recipe taller than its cell is rejected")

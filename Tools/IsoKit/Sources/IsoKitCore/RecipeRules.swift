@@ -5,11 +5,11 @@ import SceneKit
 /// in effects only. `isokit check` and the tests both run them.
 public enum RecipeRules {
     /// Every node tree a recipe can produce: each stage, and each moving-part frame.
-    static func builds(of recipe: Recipe) -> [(label: String, root: SCNNode)] {
-        var builds = recipe.allStages.map { ("\($0)", recipe.build(stage: $0)) }
+    static func builds(of recipe: Recipe, look: Look = .shipped) -> [(label: String, root: SCNNode)] {
+        var builds = recipe.allStages.map { ("\($0)", recipe.build(stage: $0, look: look)) }
         if let moving = recipe.moving {
             for frame in 0 ..< max(recipe.operationalFrames, 1) {
-                let part = Builder()
+                let part = Builder(look: look)
                 moving.build(part, frame)
                 builds.append(("\(moving.name) frame \(frame)", part.root))
             }
@@ -17,9 +17,9 @@ public enum RecipeRules {
         return builds
     }
 
-    public static func problems(in recipe: Recipe) -> [String] {
+    public static func problems(in recipe: Recipe, look: Look = .shipped) -> [String] {
         var problems: [String] = []
-        for (label, root) in builds(of: recipe) {
+        for (label, root) in builds(of: recipe, look: look) {
             root.enumerateHierarchy { node, _ in
                 if node.light != nil {
                     problems.append("\(recipe.id) \(label): adds a light")

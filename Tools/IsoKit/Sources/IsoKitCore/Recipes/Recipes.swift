@@ -47,7 +47,7 @@ public enum Recipes {
             forester(kit)
         }
     ] + gather + craft + civic + market + shore + culture + ages + events)
-        .map(CellFit.roomForShadow) + walkers + porters + handcarts + animals
+        .map { CellFit.roomForShadow($0) } + walkers + porters + handcarts + animals
         + [fire]
 
     /// Recipes that get night lights: every house look, the workshops and the fire watch's lantern.

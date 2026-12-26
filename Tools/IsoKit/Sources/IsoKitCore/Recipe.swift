@@ -90,8 +90,8 @@ public struct Recipe {
     }
 
     /// The recipe's own nodes, without lights or ground.
-    public func build(stage: Stage) -> SCNNode {
-        builder(stage: stage).root
+    public func build(stage: Stage, look: Look = .shipped) -> SCNNode {
+        builder(stage: stage, look: look).root
     }
 
     /// Where the finished sprite's chimney top sits, as fractions of the sprite: x from the left, y from
@@ -102,12 +102,12 @@ public struct Recipe {
         return CGPoint(x: point.x / CGFloat(cell.widthPx), y: 1 - point.y / CGFloat(cell.heightPx))
     }
 
-    func builder(stage: Stage) -> Builder {
-        let kit = Builder()
+    func builder(stage: Stage, look: Look = .shipped) -> Builder {
+        let kit = Builder(look: look)
         if let plot { kit.plot(width: cell.sizeMetres, depth: cell.depthMetres, plot) }
         if case let .constructing(index) = stage, !customStages {
             body(kit, .finished)
-            ConstructionStages.cut(kit.root, frame: index, frames: constructionFrames)
+            ConstructionStages.cut(kit.root, frame: index, look: look)
         } else {
             body(kit, stage)
         }
@@ -135,10 +135,10 @@ public struct Recipe {
     }
 
     /// A unit frame's own nodes: the body with that frame's moving part, without lights or ground.
-    func unitModel(_ frame: Int) -> SCNNode {
-        let root = build(stage: .finished)
+    func unitModel(_ frame: Int, look: Look = .shipped) -> SCNNode {
+        let root = build(stage: .finished, look: look)
         if let moving {
-            let part = Builder()
+            let part = Builder(look: look)
             moving.build(part, frame)
             root.addChildNode(part.root)
         }
@@ -148,17 +148,23 @@ public struct Recipe {
     /// Overlay frame: the building writes depth only, so it occludes and shadows the part
     /// without being drawn; no ground, so the building's shadow is not drawn twice.
     public func movingFrame(_ frame: Int) -> SCNNode? {
+        guard let root = movingModel(frame) else { return nil }
+        Rig.add(to: root, cell: cell)
+        return root
+    }
+
+    /// `movingFrame` without the lights.
+    func movingModel(_ frame: Int, look: Look = .shipped) -> SCNNode? {
         guard let moving else { return nil }
         let root = SCNNode()
-        let building = build(stage: .finished)
+        let building = build(stage: .finished, look: look)
         building.enumerateHierarchy { node, _ in
             node.geometry?.materials.forEach { $0.colorBufferWriteMask = [] }
         }
         root.addChildNode(building)
-        let part = Builder()
+        let part = Builder(look: look)
         moving.build(part, frame)
         root.addChildNode(part.root)
-        Rig.add(to: root, cell: cell)
         return root
     }
 }
@@ -166,7 +172,7 @@ public struct Recipe {
 /// Generic construction frames for recipes that don't stage themselves: keep the geometry that
 /// starts below a rising cut, and stand scaffold poles at the corners of what remains.
 enum ConstructionStages {
-    static func cut(_ root: SCNNode, frame: Int, frames _: Int) {
+    static func cut(_ root: SCNNode, frame: Int, look: Look) {
         let top = CellFit.worldBounds(of: root).max.y
         let fractions: [CGFloat] = [0.12, 0.55, 0.85]
         let cutY = top * fractions[min(frame, fractions.count - 1)] + (frame == 0 ? 0.3 : 0)
@@ -181,7 +187,7 @@ enum ConstructionStages {
             }
         }
         let body = CellFit.worldBounds(of: structure)
-        let kit = Builder()
+        let kit = Builder(look: look)
         let poleTop = min(max(cutY, 1.5), top)
         // The three corners the camera sees; the back corner is hidden and would project highest.
         let corners = [(body.min.x, body.max.z), (body.max.x, body.max.z), (body.max.x, body.min.z)]

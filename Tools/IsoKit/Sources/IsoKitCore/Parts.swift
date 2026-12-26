@@ -40,9 +40,17 @@ struct RoofSpec {
     }
 }
 
+extension SCNGeometry {
+    func painted(_ material: SCNMaterial) -> SCNGeometry {
+        materials = [material]
+        return self
+    }
+}
+
 /// Collects a recipe's nodes. Recipes only call its part methods.
 public final class Builder {
     let root = SCNNode()
+    let look: Look
     /// The top centres of the chimneys built.
     var chimneyTops: [SCNVector3] = []
 
@@ -52,7 +60,9 @@ public final class Builder {
         chimneyTops.max { $0.x + $0.z < $1.x + $1.z }
     }
 
-    public init() {}
+    public init(look: Look = .shipped) {
+        self.look = look
+    }
 
     @discardableResult
     func add(
@@ -61,7 +71,7 @@ public final class Builder {
         at position: SCNVector3,
         euler: SCNVector3 = SCNVector3(0, 0, 0)
     ) -> SCNNode {
-        geometry.materials = [material]
+        let geometry = look == .rich ? richGeometry(geometry, material) : geometry.painted(material)
         let node = SCNNode(geometry: geometry)
         node.position = position
         node.eulerAngles = euler
@@ -72,6 +82,7 @@ public final class Builder {
     /// Axis-aligned block between two corners; the texture repeats every `metresPerRepeat`.
     @discardableResult
     func block(_ lo: SCNVector3, _ hi: SCNVector3, _ finish: Finish, metresPerRepeat: CGFloat = 2) -> SCNNode {
+        if look == .rich, finish.hasRelief { return richBlock(lo, hi, finish) }
         let size = hi - lo
         let box = SCNBox(width: size.x, height: size.y, length: size.z, chamferRadius: 0)
         // Thin slabs (paving, yards) show their top face: map V across the slab, not its height.
@@ -82,6 +93,7 @@ public final class Builder {
 
     /// A thin member standing proud of a face: post, beam, brace, frame, shutter.
     func onFace(_ face: Face, _ rect: FaceRect, depth: CGFloat, finish: Finish, roll: CGFloat = 0) {
+        if look == .rich, finish.hasRelief { return richOnFace(face, rect, depth: depth, finish: finish, roll: roll) }
         let centre = face.point(along: rect.along, y: rect.y, out: depth / 2)
         switch face {
         case .south:
@@ -153,6 +165,7 @@ extension Builder {
     /// Gable roof of two thick slabs plus gable triangles. Returns the ridge height.
     @discardableResult
     func gableRoof(_ spec: RoofSpec) -> CGFloat {
+        if look == .rich { return richGableRoof(spec) }
         let length = spec.ridgeAlongX ? spec.hi.x - spec.lo.x : spec.hi.z - spec.lo.z
         let depth = spec.ridgeAlongX ? spec.hi.z - spec.lo.z : spec.hi.x - spec.lo.x
         let rise = depth / 2 * spec.tanPitch
@@ -213,7 +226,11 @@ extension Builder {
         let faces: [[SCNVector3]] = alongX
             ? [[sw, se, ridgeB, ridgeA], [ne, nw, ridgeA, ridgeB], [se, ne, ridgeB], [nw, sw, ridgeA]]
             : [[sw, se, ridgeB], [ne, nw, ridgeA], [se, ne, ridgeA, ridgeB], [nw, sw, ridgeB, ridgeA]]
-        polygons(faces, finish: spec.finish)
+        if look == .rich {
+            richHipRoof(faces, folds: [(sw, ridgeA), (se, ridgeB), (ne, alongX ? ridgeB : ridgeA), (ridgeA, ridgeB)], finish: spec.finish)
+        } else {
+            polygons(faces, finish: spec.finish)
+        }
         return top
     }
 }
@@ -251,6 +268,7 @@ extension Builder {
     }
 
     func window(_ face: Face, along: CGFloat, y: CGFloat, shutters: NSColor? = nil) {
+        if look == .rich { return richWindow(face, along: along, y: y, shutters: shutters) }
         onFace(face, FaceRect(along: along, y: y, width: 0.86, height: 1.0), depth: 0.06, finish: .timber)
         onFace(face, FaceRect(along: along, y: y, width: 0.64, height: 0.8), depth: 0.09, finish: .glass)
         onFace(face, FaceRect(along: along, y: y - 0.55, width: 1.0, height: 0.1), depth: 0.16, finish: .timber)
@@ -262,6 +280,7 @@ extension Builder {
     }
 
     func door(_ face: Face, along: CGFloat, base: CGFloat, width: CGFloat = 1.0, height: CGFloat = 2.0) {
+        if look == .rich { return richDoor(face, along: along, base: base, width: width, height: height) }
         onFace(face, FaceRect(along: along, y: base + height / 2, width: width + 0.2, height: height + 0.1), depth: 0.06, finish: .timber)
         onFace(face, FaceRect(along: along, y: base + height / 2, width: width, height: height), depth: 0.08, finish: .planks)
     }

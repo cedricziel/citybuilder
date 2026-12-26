@@ -53,7 +53,7 @@ Never bare `swift`. Rendering needs a Mac GPU; CI never renders.
 - A recipe is parts + numbers, 19–38 lines. `id` is the sprite stem; `entry`
   is the catalog brief. One brief can own several recipes (house tiers).
 - The rendered names must equal the brief's `## Sprites` list, or `isokit
-  check` fails. Mirror the atlas you replace: count the `-constructing-N` and
+check` fails. Mirror the atlas you replace: count the `-constructing-N` and
   `-operational-N` files that exist today.
 - **Plot:** every recipe gets a slab over its whole footprint, 3 cm below yard
   slabs (no z-fighting), overhanging the two front edges by 12 cm. Without it,
@@ -94,6 +94,18 @@ Never bare `swift`. Rendering needs a Mac GPU; CI never renders.
   in-game shot shows a sprite, composite it on grass sampled from a screenshot.
 - Weathering reads at sprite scale through geometry: a darker, greyer eave
   course on thatch (`Finish.thatchEave`) does more than texture noise.
+
+## The richer look (change `raise-building-detail`)
+
+- `Look.shipped` is the one switch and stays `classic` until every family is
+  ready; old and new art never ship together. Review with
+  `isokit render --only <id>[,<id>] --look rich`; check all with
+  `make sprites-check-rich`.
+- Rich parts live in `Rich/`. A recipe keeps calling the same parts; a
+  sub-`Builder` must inherit `look`.
+- Wall relief ends at the block face, and a door case stays within the classic
+  one: huts have their eaves right above the door.
+- Cells grow per look (`CellFit.fitted`); anchors don't move.
 
 ## Atlases and filtering (design D7)
 
@@ -168,7 +180,7 @@ files it lists as outside tolerance.
 ## Terrain objects (scripts/art/flora.py, rocks.py, terrain_objects.py)
 
 - One object per forest or mountain tile: `terrain-<forest|mountain>-<density>
-  [-<autumn|winter>][-v<n>]`. Forest densities are `sparse`, `medium`, `dense`;
+[-<autumn|winter>][-v<n>]`. Forest densities are `sparse`, `medium`, `dense`;
   mountain adds `peak`, and has only a winter look. `SpriteContentGate.isTerrainObject`
   holds the grammar; the briefs' Sheet lists must enumerate every name, and
   `TextureFiltering.kitRenderedStems` must list every stem.
@@ -202,6 +214,7 @@ files it lists as outside tolerance.
   follows terrain and season only, so placing a building leaves it alone.
 - Both build off the main thread, throttled to one build per 250 ms, with
   pending requests collapsed into the latest.
+
 ## In-game before/after
 
 Debug builds take `-uiTestSeedTown`: the seed-0 island with four finished peasant
