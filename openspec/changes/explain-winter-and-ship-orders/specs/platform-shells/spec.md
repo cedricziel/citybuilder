@@ -31,7 +31,7 @@ On the first tick of autumn, when the food of the player's most peopled island w
 In winter, the problem of a player's house short of food SHALL read "Short of food: farms give half in winter" when the island's farms cover its houses' meals in summer. Otherwise, and in every other season, the text SHALL stay as it is.
 
 #### Scenario: Hungry in winter only
-- **WHEN** a house runs short of food in winter on an island whose farms feed everyone in summer
+- **WHEN** a house runs short of food in winter on an island with 2 farms on the town's road and 10 residents, 6 in a house of citizens and 4 in a house of peasants, who eat 5 food per meal: the farms make 5 in summer and 2.5 in winter
 - **THEN** its card reads "Short of food: farms give half in winter"
 
 #### Scenario: Too few farms in any season

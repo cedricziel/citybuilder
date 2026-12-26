@@ -18,7 +18,7 @@
 - `feeds`: the people they feed in winter, rounded down: 2 people for each food made in 100 ticks. One farm feeds 2.5 people, 3 farms feed 7.
 - `residents`: the people living there.
 - `lasts`: whether the food in the island's stores plus what the farms make in 600 winter ticks covers 6 meals of every house.
-- `lastsInSummer`: whether the farms alone cover one meal of every house per 100 ticks at full speed.
+- `lastsInSummer`: whether the farms alone cover one meal of every house per 100 ticks at full speed. An exact match counts as covered. 2 farms make 5 food in that time, which is one meal of a house of 6 and a house of 4.
 
 The numbers come from the game data and the constants for season and meal, not from copies. Speed-ups, blight and travel are left out, so the text says "about".
 

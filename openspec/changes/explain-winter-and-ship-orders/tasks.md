@@ -18,7 +18,7 @@ Each section is one PR. "D" numbers point to `design.md`. Build this change seco
 - [ ] 2.8 `design/web`: `SailingNote` gets the winter card, `Inspector` the winter reason, `OrdersBoard` the three lines, `SessionBanner` the new order text, with previews in English and German. Verify: `npm run typecheck` and `npm run build` pass. Name them in the PR's `## Design system`.
 - [ ] 2.9 Refactor under a green bar, and verify `make test-scenarios` is clean for this change.
 
-**Acceptance, in the simulator:** on a 375-point iPhone, run a town with 3 farms and 18 people into autumn, read the card, tap its button, and read a hungry house in winter. Accept a neighbour's order with the ship on the home route, then with a free ship, then with a route to that town. In English and German, with before and after shots.
+**Acceptance, in the simulator:** on a 375-point iPhone, run two towns, both without food in store. The first has 3 farms and 18 people: run it into autumn, read the card and tap its button. The second has 2 farms on the road, a full house of citizens (6) and a full house of peasants (4), and starts in autumn: its farms just cover the summer, so read the winter reason on a hungry house in winter, and today's text again in spring if the house is still short. Accept a neighbour's order with the ship on the home route, then with a free ship, then with a route to that town. In English and German, with before and after shots.
 
 ## 3. What a playtest must confirm
 
