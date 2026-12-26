@@ -160,6 +160,9 @@ public struct Recipe {
         let building = build(stage: .finished, look: look)
         building.enumerateHierarchy { node, _ in
             node.geometry?.materials.forEach { $0.colorBufferWriteMask = [] }
+            // Occluders first, or a part behind the building can draw over it. Rich only: today's
+            // overlays are as committed.
+            if look == .rich { node.renderingOrder = -1 }
         }
         root.addChildNode(building)
         let part = Builder(look: look)

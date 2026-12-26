@@ -121,4 +121,15 @@ struct RichLookTests {
         #expect(!(dome.geometry is SCNSphere) && !(heap.geometry is SCNCone))
         #expect(lamp.geometry is SCNSphere)
     }
+
+    @Test("sacks and awnings are cloth, not plain cylinders and slabs")
+    func sacksAndAwningsAreCloth() {
+        let kit = Builder(look: .rich)
+        let sack = kit.add(
+            SCNCylinder(radius: 0.3, height: 0.7), Finish.paint(Trade.flour).material(), at: SCNVector3(1, 0.35, 1)
+        )
+        kit.awning(at: SCNVector3(3, 2, 3), width: 1.8)
+        #expect(!(sack.geometry is SCNCylinder))
+        #expect(!kit.root.childNodes.contains { $0.geometry is SCNBox })
+    }
 }
