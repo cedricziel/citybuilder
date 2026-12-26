@@ -11,9 +11,9 @@
 
 One PR per family: render it with `--look rich`, check it on game ground, fix its faults.
 
-- [ ] 2.1 Library and its variants: windows are flat black slabs, arched openings flat and dark
-- [ ] 2.2 Caravanserai, gallery and the Renaissance and Mediterranean house: flat dark arches; the gallery's sign is a blank white panel
-- [ ] 2.3 Modern houses and power plant: flat glass bands
+- [x] 2.1 Library and its variants: windows are flat black slabs, arched openings flat and dark
+- [x] 2.2 Caravanserai, gallery and the Renaissance and Mediterranean house: flat dark arches; the gallery's sign is a blank white panel
+- [x] 2.3 Modern houses and power plant: flat glass bands
 - [ ] 2.4 Domes (caravanserai, roastery, Middle Eastern house, library, town center, marketplace): smooth single colour
 - [ ] 2.5 Heaps (mine, smelter, steam engine) and the charcoal burner's turf mound: smooth
 - [ ] 2.6 Awnings and porch slabs of antiquity looks: flat orange; the weaver's cloths are flat rectangles, and its wheel frame draws over the cloth line in some renders (also today)

@@ -104,8 +104,10 @@ extension Builder {
     func loggiaTower(_ box: AgeBox) {
         let lo = SCNVector3(box.lo.x + 0.5, box.top, box.lo.z + 0.5), hi = SCNVector3(box.lo.x + 2.9, box.top + 2.2, box.lo.z + 2.9)
         block(lo, hi, .paint(Civic.ochre))
-        arcade(Face.south(wallZ: hi.z), from: lo.x + 0.2, to: hi.x - 0.2, base: lo.y + 0.1)
-        arcade(Face.east(wallX: hi.x), from: lo.z + 0.2, to: hi.z - 0.2, base: lo.y + 0.1)
+        // Today's arches poke through the roof; the richer ones, with their stones, stay under it.
+        let height: CGFloat = look == .rich ? 1.8 : 2.4
+        arcade(Face.south(wallZ: hi.z), from: lo.x + 0.2, to: hi.x - 0.2, base: lo.y + 0.1, height: height)
+        arcade(Face.east(wallX: hi.x), from: lo.z + 0.2, to: hi.z - 0.2, base: lo.y + 0.1, height: height)
         hipRoof(RoofSpec(lo: SCNVector3(lo.x, hi.y, lo.z), hi: hi, pitchDegrees: 22, overhang: 0.3, finish: .tile))
     }
 

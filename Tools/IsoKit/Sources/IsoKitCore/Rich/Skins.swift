@@ -131,6 +131,13 @@ enum Tone {
 }
 
 extension Finish {
+    var isGlass: Bool {
+        switch self {
+        case .glass, .glazing: true
+        default: false
+        }
+    }
+
     /// Panes stay panes, so the night lights find them, and a flame stays self-lit.
     var hasRelief: Bool {
         switch self {

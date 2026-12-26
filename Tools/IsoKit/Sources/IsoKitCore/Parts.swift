@@ -93,7 +93,10 @@ public final class Builder {
 
     /// A thin member standing proud of a face: post, beam, brace, frame, shutter.
     func onFace(_ face: Face, _ rect: FaceRect, depth: CGFloat, finish: Finish, roll: CGFloat = 0) {
-        if look == .rich, finish.hasRelief { return richOnFace(face, rect, depth: depth, finish: finish, roll: roll) }
+        if look == .rich {
+            if finish.hasRelief { return richOnFace(face, rect, depth: depth, finish: finish, roll: roll) }
+            if finish.isGlass, rect.width >= 0.4, rect.height >= 0.5 { return richGlazing(face, rect, finish: finish) }
+        }
         let centre = face.point(along: rect.along, y: rect.y, out: depth / 2)
         switch face {
         case .south:

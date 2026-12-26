@@ -149,12 +149,7 @@ extension Recipes {
         kit.add(SCNSphere(radius: 1.3), Finish.paint(Trade.blueTile).material(), at: SCNVector3(2.2, 5.2, 2.2))
         kit.block(SCNVector3(3.6, 0, 10.8), SCNVector3(11.2, 1.6, 11.2), .ashlar)
         kit.block(SCNVector3(6.6, 0, 10.7), SCNVector3(8.4, 3.4, 11.3), .ashlar)
-        kit.onFace(
-            Face.south(wallZ: 11.3),
-            FaceRect(along: 7.5, y: 1.2, width: 1.1, height: 2.4),
-            depth: 0.03,
-            finish: .paint(Crops.opening)
-        )
+        kit.gate(Face.south(wallZ: 11.3), along: 7.5, width: 1.1, height: 2.4)
         kit.palm(at: SCNVector3(9.6, 0, 6.0))
         kit.crate(at: SCNVector3(5.4, 0, 6.2))
     }
@@ -214,12 +209,7 @@ extension Recipes {
         for along in [2.0, 6.0] as [CGFloat] {
             kit.window(Face.south(wallZ: hi.z), along: along, y: 4.7)
         }
-        kit.onFace(
-            Face.south(wallZ: hi.z),
-            FaceRect(along: 4.0, y: 4.7, width: 0.9, height: 1.6),
-            depth: 0.04,
-            finish: .paint(Civic.travertine)
-        )
+        kit.plaque(Face.south(wallZ: hi.z), FaceRect(along: 4.0, y: 4.7, width: 0.9, height: 1.6))
         kit.block(SCNVector3(lo.x - 0.25, 6.4, lo.z - 0.25), SCNVector3(hi.x + 0.25, 6.8, hi.z + 0.25), .paint(Civic.travertine))
         let roof = RoofSpec(
             lo: SCNVector3(lo.x + 0.2, 6.8, lo.z + 0.2),
@@ -333,6 +323,9 @@ extension Builder {
 
     /// A door or window with a round head: a slab and a half-disc above it.
     func archDoor(_ face: Face, along: CGFloat, width: CGFloat, height: CGFloat, base: CGFloat = 0, finish: Finish = .planks) {
+        if look == .rich {
+            return richArch(face, FaceRect(along: along, y: base + height / 2, width: width, height: height), finish: finish)
+        }
         onFace(
             face,
             FaceRect(along: along, y: base + (height - width / 2) / 2, width: width, height: height - width / 2),
@@ -345,8 +338,23 @@ extension Builder {
         add(head, finish.material(), at: centre, euler: facing)
     }
 
+    /// A square-headed gateway into the dark; arched in the richer look.
+    func gate(_ face: Face, along: CGFloat, width: CGFloat, height: CGFloat) {
+        let opening = Finish.paint(Crops.opening)
+        if look == .rich {
+            return richArch(face, FaceRect(along: along, y: height / 2, width: width, height: height), finish: opening)
+        }
+        onFace(face, FaceRect(along: along, y: height / 2, width: width, height: height), depth: 0.03, finish: opening)
+    }
+
+    /// The gallery's blank stone tablet; carved in the richer look.
+    func plaque(_ face: Face, _ rect: FaceRect) {
+        if look == .rich { return richPlaque(face, rect) }
+        onFace(face, rect, depth: 0.04, finish: .paint(Civic.travertine))
+    }
+
     /// Arches along a face between `from` and `to`, about 1.6 m apart.
-    func arcade(_ face: Face, from start: CGFloat, to end: CGFloat, base: CGFloat) {
+    func arcade(_ face: Face, from start: CGFloat, to end: CGFloat, base: CGFloat, height: CGFloat = 2.4) {
         let count = max(Int((end - start) / 1.6), 1)
         let step = (end - start) / CGFloat(count)
         for index in 0 ..< count {
@@ -354,7 +362,7 @@ extension Builder {
                 face,
                 along: start + step * (CGFloat(index) + 0.5),
                 width: step * 0.62,
-                height: 2.4,
+                height: height,
                 base: base,
                 finish: .paint(Crops.opening)
             )

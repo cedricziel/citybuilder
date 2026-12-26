@@ -91,4 +91,22 @@ struct RichLookTests {
         let node = kit.add(SCNBox(width: 3, height: 2, length: 2, chamferRadius: 0.15), Finish.rock.material(), at: SCNVector3(4, 1, 4))
         #expect(!(node.geometry is SCNBox))
     }
+
+    @Test("an arched window gets a stone surround and keeps its two panes")
+    func archedWindowIsBuilt() {
+        let kit = Builder(look: .rich)
+        kit.archDoor(Face.south(wallZ: 4), along: 2, width: 0.8, height: 1.6, base: 1, finish: .glass)
+        let used = materials(kit.root)
+        #expect(used.filter(Finish.isPane).count == 2)
+        #expect(used.contains { $0.name == Finish.namePrefix + "rich-stone" })
+    }
+
+    @Test("a glass band is framed and keeps its one pane")
+    func glassBandIsFramed() {
+        let kit = Builder(look: .rich)
+        kit.onFace(Face.east(wallX: 4), FaceRect(along: 2, y: 2, width: 3, height: 1.1), depth: 0.06, finish: .glazing)
+        let used = materials(kit.root)
+        #expect(used.filter(Finish.isPane).count == 1)
+        #expect(used.contains { $0.name?.hasPrefix(Finish.namePrefix + "rich-") == true })
+    }
 }
