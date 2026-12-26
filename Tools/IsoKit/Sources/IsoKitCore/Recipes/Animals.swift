@@ -59,7 +59,9 @@ extension Builder {
             ? SCNVector3(half * 1.15, 0.12 + 0.03 * chew, 0)
             : shoulder + SCNVector3(half * 0.35, beast.girth * 0.9, 0)
         if walks {
-            neck(shoulder, head, girth: beast.girth, beast.points)
+            // A grazing neck reaches down from the chest, and is drawn leaner so it does not read as a fifth leg.
+            let root = grazing ? shoulder - SCNVector3(0, beast.girth * 0.3, 0) : shoulder
+            neck(root, head, girth: grazing ? beast.girth * 0.66 : beast.girth, beast.points)
         } else {
             limb(shoulder, head, radius: beast.girth * 0.38, beast.points)
         }
