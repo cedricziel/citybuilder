@@ -213,7 +213,7 @@ extension GameSession {
     }
 
     /// The event chip's tap: the warning of the event warned or under way
-    /// again, or that a fire burns. Spec: `platform-shells` / Seasonal events
+    /// again, or the next burning building and that it burns. Spec: `platform-shells` / Seasonal events
     /// show banners and a chip.
     public func replaySeasonalWarning(animated: Bool = true) {
         // Spec: `platform-shells`: for blight and fever the chip also shows the marked area.
@@ -224,13 +224,16 @@ extension GameSession {
             let (minY, maxY) = (max(0, box.minY), min(world.mapHeight - 1, box.maxY))
             centerCamera(onX: Double(minX + maxX + 1) / 2, y: Double(minY + maxY + 1) / 2, animated: animated)
         }
-        guard let banner = seasonalChipBanner() else { return }
+        let fire = nextChipFire()
+        if let fire { centerCamera(on: fire, animated: animated) }
+        guard let banner = seasonalChipBanner(for: fire) else { return }
         // On iPhone the details take the open card's place.
         yieldToPhonePanel()
         // The player asked: it takes the slot at once, paused or not, and the
-        // banner it interrupts comes back next.
-        bannerQueue.removeAll { $0.banner == banner }
-        if bannerState?.banner != banner { requeueShownBanner() }
+        // banner it interrupts comes back next. One with the same title is
+        // about the same event, another fire's say, and is replaced.
+        bannerQueue.removeAll { $0.banner.title == banner.title }
+        if bannerState?.banner.title != banner.title { requeueShownBanner() }
         let replay = QueuedBanner(banner: banner, isUrgent: false, expiresAtTick: nil)
         if holds(replay) {
             bannerQueue.insert(replay, at: 0)

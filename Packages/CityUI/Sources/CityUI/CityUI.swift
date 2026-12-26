@@ -138,6 +138,8 @@ public final class GameSession {
     var bannerState: ShownBanner?
     /// Banners waiting their turn, urgent ones ("Fire!") first.
     var bannerQueue: [QueuedBanner] = []
+    /// The fires the event chip has moved the view to, so that each tap goes to another.
+    @ObservationIgnored var chipFiresShown: Set<EntityID> = []
     /// True while a tick's events queue their banners, so the slot goes to
     /// the most urgent of them, not the first.
     var isQueueingTickBanners = false
