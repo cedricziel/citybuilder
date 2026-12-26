@@ -146,4 +146,16 @@ struct RichLookTests {
         #expect(!(statue.geometry is SCNCylinder) && !(basket.geometry is SCNCylinder))
         #expect(!kit.root.childNodes.contains { $0.geometry is SCNBox })
     }
+
+    @Test("the ship is a planked hull and a bellied sail, and fits its cell in every facing")
+    func shipsAreBuilt() {
+        for recipe in Recipes.all where recipe.id.hasPrefix("ship-") {
+            var boxes = 0
+            recipe.unitModel(0, look: .rich).enumerateHierarchy { node, _ in
+                if node.geometry is SCNBox { boxes += 1 }
+            }
+            #expect(boxes == 0, "\(recipe.id)")
+            #expect(CellFit.problems(in: recipe, look: .rich) == [])
+        }
+    }
 }
