@@ -1,5 +1,58 @@
 # Changelog
 
+## [0.3.0](https://github.com/cedricziel/citybuilder/compare/v0.2.24...v0.3.0) (2026-12-26)
+
+
+### Features
+
+* **cityui:** ask what the ship carries when planning a route ([a6de68e](https://github.com/cedricziel/citybuilder/commit/a6de68e296e80864834c5e44d68bebd8a594afa3))
+* **cityui:** say after Commit that the new route needs a ship ([7687f91](https://github.com/cedricziel/citybuilder/commit/7687f9193abdcd0ce02e20b839e43962c0f0e603)), closes [#752](https://github.com/cedricziel/citybuilder/issues/752)
+* **cityui:** say why the luxury ran out ([2cd0975](https://github.com/cedricziel/citybuilder/commit/2cd0975fd9a956049a168cf1c05457d2e886a28d))
+* **cityui:** show the missing road and build it in two taps ([602e5b7](https://github.com/cedricziel/citybuilder/commit/602e5b7fd66eab292ffcba456a270079b1970fbd))
+* **core:** report the first family that runs out of beer, and say why ([b3e0f42](https://github.com/cedricziel/citybuilder/commit/b3e0f428e022d24ba4a93d232bbc0d207ff201ad))
+* **design-web:** add the road gap view ([37b306c](https://github.com/cedricziel/citybuilder/commit/37b306cd5ece209c96494e7689ed2ed05013ac57))
+* **render:** draw the road a building lacks ([2b0e2c1](https://github.com/cedricziel/citybuilder/commit/2b0e2c10aa1338dd90194d94ac3daf3cdae35c98))
+* say in the ships list what a ship in port waits for ([0a033bb](https://github.com/cedricziel/citybuilder/commit/0a033bb59d26c9edac00989a532810459af3d353)), closes [#750](https://github.com/cedricziel/citybuilder/issues/750)
+* **web:** mirror the "out of beer" card, banner, market and research lines ([49fb13d](https://github.com/cedricziel/citybuilder/commit/49fb13deb3fa43c8cb3cb09e3fce9a4bc8ba1112))
+* **web:** show a row for each port in the route planner ([41a0cd4](https://github.com/cedricziel/citybuilder/commit/41a0cd4a75f3498b9c01ecf36aa05cd5c1d40965))
+
+
+### Bug Fixes
+
+* **art:** break the surf round the sea patches ([23b473d](https://github.com/cedricziel/citybuilder/commit/23b473dac82c4f2e04d4b054bfe739eb162e85ff))
+* **audio:** handle the event of a family moving back down ([01255ea](https://github.com/cedricziel/citybuilder/commit/01255ea05ff50f6ce7f113f8fd9c2243d0cf957d))
+* **citycore:** do not report a forester as having no road ([5513b20](https://github.com/cedricziel/citybuilder/commit/5513b205e88cf7f2cc459a31677fcf702778b347)), closes [#754](https://github.com/cedricziel/citybuilder/issues/754)
+* **cityui:** bring the refusal into view on every refused Commit ([7613de6](https://github.com/cedricziel/citybuilder/commit/7613de6df2d533107041597eded49f7673acd40e))
+* **cityui:** end the gap view on a game over and say when its way changed ([e75befd](https://github.com/cedricziel/citybuilder/commit/e75befd58d835dda4df8e421870be853eaf5e27c))
+* **cityui:** keep the island's name whole in a narrow Mac window ([5febab9](https://github.com/cedricziel/citybuilder/commit/5febab9c0532861bcdf6c2b2f007fd1dac151835)), closes [#749](https://github.com/cedricziel/citybuilder/issues/749)
+* **cityui:** keep the next age's count readable in Research ([e901c23](https://github.com/cedricziel/citybuilder/commit/e901c236fee2beb6513d9330ebe03e6344083e98))
+* **cityui:** make the fall banner true, green and crossed in its corner ([4e2c0f0](https://github.com/cedricziel/citybuilder/commit/4e2c0f0e24dea526349afdf9ce78f5bfd3bd00bf))
+* **cityui:** name a port by its island in the ships list ([5b4134b](https://github.com/cedricziel/citybuilder/commit/5b4134b914584e28374f452913774f87c69d78de)), closes [#753](https://github.com/cedricziel/citybuilder/issues/753)
+* **cityui:** name the ships list's ports only when one is built or lost ([9fed63f](https://github.com/cedricziel/citybuilder/commit/9fed63f8f70ace46f2de018e6cf78e2858af553b))
+* **cityui:** point out a good that is carried only one way ([2ad5db8](https://github.com/cedricziel/citybuilder/commit/2ad5db878b7811b981ca662b6aeda8629958bf01)), closes [#751](https://github.com/cedricziel/citybuilder/issues/751)
+* **cityui:** raise the contrast of the planner's refusal and "No goods yet" ([d1b058f](https://github.com/cedricziel/citybuilder/commit/d1b058f7dfd94e7796d30ca657e4511f97fcfcbb))
+* **cityui:** say a building was placed, not built ([a4159a5](https://github.com/cedricziel/citybuilder/commit/a4159a5ff90da3452278a4f03d766eadfa325fcb)), closes [#756](https://github.com/cedricziel/citybuilder/issues/756)
+* **cityui:** say a rival port has no buyer, not that it is full ([ca0d137](https://github.com/cedricziel/citybuilder/commit/ca0d13768e938850f7803cd0791e4cf358ecf071))
+* **cityui:** say the gardens need a road to the port ([917b199](https://github.com/cedricziel/citybuilder/commit/917b199193b3258517618987e6962dbaebee717a))
+* **cityui:** say what stops a building first on its card ([b6c1ad8](https://github.com/cedricziel/citybuilder/commit/b6c1ad8cbf00c19c4fbff02d84a43edae8ee4e97))
+* **cityui:** stack a route's buttons when their words do not fit ([dc65f02](https://github.com/cedricziel/citybuilder/commit/dc65f02bf22468a9aacc684d48d0ef4ef41739eb)), closes [#755](https://github.com/cedricziel/citybuilder/issues/755)
+* **core:** count only the same good in what a route wants on board ([b315b0c](https://github.com/cedricziel/citybuilder/commit/b315b0ced2f72d9cee8a0ef06f850ad928cc5a13))
+* **core:** don't wait to unload a good the ship has none of ([8227a88](https://github.com/cedricziel/citybuilder/commit/8227a887da288489de4e9003aac87d4281ad5bfa))
+* **core:** link a building to a nearer port without a road ([5844b3a](https://github.com/cedricziel/citybuilder/commit/5844b3af913c8025a5cf28bd0dae3bf4c5c18946))
+* **web:** let Undo take back a route of water stops ([992eb39](https://github.com/cedricziel/citybuilder/commit/992eb39d71b5aa64a9d5c7d413a7f9d9c3c0a2f2))
+* **web:** mirror the fall banner and the research count ([420dc70](https://github.com/cedricziel/citybuilder/commit/420dc70efb23f2d3f1c5bf26e3faed343b6e6b49))
+* **web:** raise the contrast of the route planner's warnings ([af084d5](https://github.com/cedricziel/citybuilder/commit/af084d5b652915c2e77717279597074c62d2b64c))
+
+
+### Performance
+
+* **cityui:** read the shortage with the hub the snapshot already worked out ([1205e28](https://github.com/cedricziel/citybuilder/commit/1205e28fe071a95fe0d23257f4ee06d48022b821))
+
+
+### Miscellaneous
+
+* release 0.3.0 ([6c7fee4](https://github.com/cedricziel/citybuilder/commit/6c7fee4e26be872b6c9b7aa8b1b55881cd28a698))
+
 ## [0.2.24](https://github.com/cedricziel/citybuilder/compare/v0.2.23...v0.2.24) (2026-12-25)
 
 
