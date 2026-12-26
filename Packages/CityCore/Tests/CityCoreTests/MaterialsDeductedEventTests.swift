@@ -22,6 +22,8 @@ func scenarioSuccessfulPlacementEmitsMaterialsDeducted() {
 func scenarioMaterialsDeductedCarriesThePerGoodAmounts() throws {
     var world = World.fixtureWithTerrain(width: 6, height: 6, fill: .grass, seed: 1)
     world.economy.credit(10000)
+    // Not the town's first sawmill, so it takes its plank too.
+    SignatureFixture.inject(.sawmill, at: TileCoordinate(x: 3, y: 3), in: &world, state: .constructing)
     world.pendingCommands.append(.place(.sawmill, at: TileCoordinate(x: 1, y: 1)))
     let result = world.tick()
     var deducted: [Good: Int]?

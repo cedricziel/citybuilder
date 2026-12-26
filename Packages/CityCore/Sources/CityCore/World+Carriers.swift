@@ -389,7 +389,7 @@ extension World {
         among candidates: DestinationCandidates
     ) -> (EntityID, [TileCoordinate])? {
         for site in candidates.waitingSites {
-            let cost = BuildingCatalog.spec(for: site.kind).materialCost
+            let cost = site.materialCost
             let onTheWay = (site.materialsDelivered[good] ?? 0) + candidates.inbound.count(of: good, to: site.id)
             guard (cost[good] ?? 0) > onTheWay else { continue }
             if let islandID, !buildingIsOnIsland(site, islandID: islandID, tileToIsland: candidates.tileToIsland) {

@@ -62,16 +62,30 @@ extension World {
         return shortfall.isEmpty ? nil : .insufficientMaterials(shortfall)
     }
 
-    /// The materials `kind` costs `owner`. Wood producers cost no one any
-    /// materials (`add-forestry` D4). A rival's port costs none either: it
-    /// has no road, so no carrier could bring them, and a rival's stock
+    /// What a new building of `kind` is let off for `owner`. The player's
+    /// first sawmill needs no plank: only a sawmill makes planks, and a
+    /// waiting house takes each one they buy (#837).
+    func waivedMaterials(of kind: BuildingKind, for owner: Owner) -> [Good: Int]? {
+        owner == .player && isFirstSawmill(kind, of: owner) ? [.planks: 1] : nil
+    }
+
+    /// Standing or being built; a ruin is no sawmill.
+    private func isFirstSawmill(_ kind: BuildingKind, of owner: Owner) -> Bool {
+        kind == .sawmill && !buildings.values.contains { $0.owner == owner && $0.kind == .sawmill }
+    }
+}
+
+public extension World {
+    /// The materials a new `kind` costs `owner`. Wood producers cost no one
+    /// any materials (`add-forestry` D4). A rival's port costs none either:
+    /// it has no road, so no carrier could bring them, and a rival's stock
     /// rarely holds them all at once (`add-rival-trade` D1). Nor does a
     /// rival's first sawmill: residents eat planks, and a town whose last
     /// plank went before it had a sawmill could never make another
     /// (`rival-ai-viability` D2).
     func materialCost(of kind: BuildingKind, for owner: Owner) -> [Good: Int] {
-        guard owner != .player else { return BuildingCatalog.spec(for: kind).materialCost }
-        let firstSawmill = kind == .sawmill && !buildings.values.contains { $0.owner == owner && $0.kind == .sawmill }
-        return kind == .port || firstSawmill ? [:] : BuildingCatalog.spec(for: kind).materialCost
+        let cost = BuildingCatalog.spec(for: kind).materialCost
+        guard owner != .player else { return cost.less(waivedMaterials(of: kind, for: owner)) }
+        return kind == .port || isFirstSawmill(kind, of: owner) ? [:] : cost
     }
 }

@@ -75,6 +75,8 @@ func scenarioPlacementRejectedWhenNeitherWarehousesNorProducersCanSupply() throw
     var world = World.newGame()
     world.economy.credit(100_000)
     emptyTownCenter(in: &world)
+    // Not the town's first sawmill, so it needs its plank.
+    SignatureFixture.inject(.sawmill, at: TileCoordinate(x: 0, y: 0), in: &world, state: .constructing)
     let anchor = try #require(firstFreeGrassAnchor2x2(in: world))
     let result = world.canPlace(.sawmill, at: anchor)
     switch result {
