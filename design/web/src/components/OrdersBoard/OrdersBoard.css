@@ -155,3 +155,41 @@
   border-radius: 3px;
   background: var(--cb-green);
 }
+
+/* A phone in landscape: tighter, and the buttons share the row. */
+.cb-orders--compact {
+  gap: 8px;
+}
+
+.cb-orders--compact .cb-orders__card {
+  padding: 6px 12px;
+}
+
+.cb-orders--compact .cb-orders__row--body {
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.cb-orders--compact .cb-orders__row--body > .cb-orders__grow {
+  flex-basis: 0;
+  white-space: nowrap;
+}
+
+.cb-orders--compact .cb-orders__scroll > * {
+  flex: none;
+}
+
+.cb-orders__halves {
+  display: flex;
+  gap: 8px;
+}
+
+.cb-orders__halves > * {
+  flex: 1 1 0;
+  display: flex;
+}
+
+.cb-orders__halves button {
+  min-height: 44px;
+  white-space: nowrap;
+}
