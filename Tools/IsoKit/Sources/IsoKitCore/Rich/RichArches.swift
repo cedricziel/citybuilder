@@ -121,12 +121,37 @@ extension Builder {
             )
             parts.wood.slab(arch.frame, back, Tone.beam.scaled(0.32))
         }
-        leaf(arch, depth: 0.028, top: arch.floor + (arch.spring - arch.floor) * 0.62, Tone.board.scaled(0.6), &parts)
+        // Only a way in at street level has a door; a tower or gallery arch stands open.
+        if arch.floor < 0.5 {
+            leaf(arch, depth: 0.028, top: arch.floor + (arch.spring - arch.floor) * 0.62, Tone.board.scaled(0.6), &parts)
+        }
         let reveal = Slab(
             across: span(arch.mid - arch.radius, arch.mid - arch.radius + 0.07), rise: span(arch.floor, arch.spring),
             depth: 0 ... 0.06, bevel: 0.008
         )
         parts.stone.slab(arch.frame, reveal, Tone.ashlar.scaled(0.7))
+    }
+
+    /// A bell hung from a yoke in an arched opening of the given whole size.
+    func richBell(_ face: Face, _ rect: FaceRect) {
+        richArch(face, rect, finish: .paint(Crops.opening))
+        var mesh = Mesh()
+        let frame = Frame.wall(face)
+        let mid = Float(rect.along), top = Float(rect.y + rect.height / 2), radius = Float(rect.width) / 2
+        let bronze = RGB(0.72, 0.53, 0.22), crown = top - radius * 0.55, lip = crown - radius * 1.1
+        mesh.rod(
+            frame.at(mid - radius, crown + 0.05, 0.1), frame.at(mid + radius, crown + 0.05, 0.1),
+            Rod(radius: 0.045, sides: 6), Tone.board
+        )
+        let mouth = Rod(radius: radius * 0.72, tip: radius * 0.34, sides: 14)
+        mesh.rod(frame.at(mid, lip, 0.13), frame.at(mid, crown - 0.04, 0.13), mouth, bronze)
+        mesh.blob(frame.at(mid, crown - 0.04, 0.13), SIMD3(repeating: radius * 0.34), bronze, lumps: 0, seed: 1)
+        mesh.rod(
+            frame.at(mid, lip - 0.01, 0.13), frame.at(mid, lip + 0.05, 0.13),
+            Rod(radius: radius * 0.8, sides: 14), bronze.scaled(1.2)
+        )
+        mesh.blob(frame.at(mid, lip - 0.05, 0.13), [0.05, 0.06, 0.05], Tone.iron, lumps: 0, seed: 2)
+        put(mesh, .metal)
     }
 
     /// The panes sit where the classic ones do, as two nodes, so the night lights light the same.
