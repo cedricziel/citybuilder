@@ -55,12 +55,22 @@ extension GameSession {
         }
     }
 
-    /// What the event chip shows again: while a fire burns, that it burns,
-    /// else the warning.
-    func seasonalChipBanner() -> SessionBanner? {
+    /// The burning building the chip's next tap goes to: the first in the
+    /// order they caught fire that it hasn't gone to, and round again.
+    func nextChipFire() -> Building? {
+        let burning = (world.seasonalEvents.fire?.fires ?? []).compactMap { world.buildings[$0.building] }
+        if burning.allSatisfy({ chipFiresShown.contains($0.id) }) { chipFiresShown = [] }
+        let next = burning.first { !chipFiresShown.contains($0.id) }
+        if let next { chipFiresShown.insert(next.id) }
+        return next
+    }
+
+    /// What the event chip shows again: of a burning building, that it
+    /// burns, else the warning.
+    func seasonalChipBanner(for fire: Building?) -> SessionBanner? {
         // The same banner as the ignition's, covered or not, so it matches the one on screen.
-        if let fire = world.seasonalEvents.fire?.fires.first, let kind = world.buildings[fire.building]?.kind {
-            return seasonalEventBanner(for: .buildingCaughtFire(building: fire.building, kind: kind))
+        if let fire {
+            return seasonalEventBanner(for: .buildingCaughtFire(building: fire.id, kind: fire.kind))
         }
         return world.currentSeasonalEvent.flatMap(warningBanner)
     }
