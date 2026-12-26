@@ -5,6 +5,7 @@ import { Glass } from "../Glass/Glass";
 import { GoodIcon, goodName } from "../GoodIcon/GoodIcon";
 import { Icon } from "../Icon/Icon";
 import "./PlacementBar.css";
+import { retina } from "../retina";
 
 export interface PlacementBarProps {
   /** The building's name: "House", "Warehouse". */
@@ -98,7 +99,7 @@ export function PlacementBar({
       <div className={`cb-place-bar__row${note ? " cb-place-bar__row--note" : ""}`}>
         {offersOthers ? (
           <button type="button" className="cb-place-bar__art" aria-label="Change building" onClick={onChooseBuilding}>
-            <img src={buildingSprites[art]} alt="" />
+            <img {...retina(buildingSprites[art])} alt="" />
             {/* The only sign that the picture opens the tray. */}
             <span className="cb-place-bar__more">
               <Icon name="chevron.up" size={11} />
@@ -106,7 +107,7 @@ export function PlacementBar({
           </button>
         ) : (
           <span className="cb-place-bar__art cb-place-bar__art--fixed">
-            <img src={buildingSprites[art]} alt="" />
+            <img {...retina(buildingSprites[art])} alt="" />
           </span>
         )}
         <span className="cb-place-bar__text">

@@ -4,6 +4,7 @@ import { Glass } from "../Glass/Glass";
 import { Icon } from "../Icon/Icon";
 import type { GameSpeed } from "../StatusPill/StatusPill";
 import "./ThumbBar.css";
+import { retina } from "../retina";
 
 export type ThumbBarItem = "Build" | "Road" | "Demolish" | "Stocks" | "Done" | "Town" | "Gather" | "Craft";
 
@@ -61,7 +62,7 @@ export function ThumbBar({
         return (
           <Item key={item} label={item} labels={labels} on={active === item} onClick={() => onSelect?.(item)}>
             {sprite ? (
-              <img src={buildingSprites[sprite]} alt="" />
+              <img {...retina(buildingSprites[sprite])} alt="" />
             ) : item === "Done" ? (
               <Icon name="chevron.down" size={20} />
             ) : (
