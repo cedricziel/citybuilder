@@ -39,6 +39,7 @@ The answer SHALL name the season in which the market sells more, or that it stil
 #### Scenario: A house after the fall knows what is missing
 - **WHEN** a house of merchants without beer falls back to citizens with the market sold out in spring
 - **THEN** before and after the fall it answers that the market is sold out until summer and that hops grow on the colony
+- **AND** the house is still full after the fall, with 6 citizens; a smaller one gives no answer until it is full again, because it also lacks residents
 
 #### Scenario: Card and market turn with the season together
 - **WHEN** a house lacks only beer, the market is sold out and the season changes
