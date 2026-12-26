@@ -231,7 +231,8 @@ extension Builder {
     /// Any shape a recipe adds itself: outcrop boxes become broken rock, green shapes leaves, and other
     /// painted shapes take a noisy skin.
     func richGeometry(_ geometry: SCNGeometry, _ material: SCNMaterial) -> SCNGeometry {
-        if let form = richForm(geometry, material) ?? richSoft(geometry, material) { return form }
+        let built = richForm(geometry, material) ?? richSoft(geometry, material) ?? richGoods(geometry, material)
+        if let built { return built }
         if let box = geometry as? SCNBox, material.name == Finish.namePrefix + "\(Finish.rock)" {
             return crag([Float(box.width), Float(box.height), Float(box.length)])
         }
