@@ -215,7 +215,27 @@ public final class RouteAuthoringViewModel {
         if portStops.count < 2 { return GameText.string("routes.addStops") }
         if manifest.isEmpty { return GameText.string("routes.askGoods") }
         if !redSegments.isEmpty { return GameText.string("routes.crossesLand") }
-        return GameText.string("routes.ready")
+        return oneWayHint ?? GameText.string("routes.ready")
+    }
+
+    /// A good taken on and put down nowhere, or the other way round. A hint:
+    /// Commit takes the route as it is.
+    private var oneWayHint: String? {
+        var loaded: Set<Good> = []
+        var unloaded: Set<Good> = []
+        for action in manifest.values.joined() {
+            switch action {
+            case let .loadUpTo(good, _): loaded.insert(good)
+            case let .unloadUpTo(good, _): unloaded.insert(good)
+            }
+        }
+        // `allCases` order, so the same manifest names the same good.
+        if let good = Good.allCases.first(where: { loaded.contains($0) && !unloaded.contains($0) }) {
+            return GameText.string("routes.noPortUnloads", InspectorViewModel.goodName(good))
+        }
+        return Good.allCases.first { unloaded.contains($0) && !loaded.contains($0) }.map {
+            GameText.string("routes.noPortLoads", InspectorViewModel.goodName($0))
+        }
     }
 
     private func reset() {

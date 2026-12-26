@@ -35,8 +35,32 @@ func scenarioGoodsMakeTheRouteReady() throws {
     let fixture = try RouteFixture()
     let planner = try fixture.plan()
     planner.setManifest(load, forPort: fixture.playerPort)
+    planner.setManifest([.unloadUpTo(good: .planks, qty: 20)], forPort: fixture.rivalPort)
     #expect(planner.message == "Ready. Tap ports and water to add more stops.")
     #expect(!planner.isWarning)
+}
+
+@MainActor
+@Test("scenario: a good that only goes one way is pointed out, not refused")
+func scenarioAGoodThatOnlyGoesOneWayIsPointedOut() throws {
+    let fixture = try RouteFixture()
+    let planner = try fixture.plan()
+    planner.setManifest(load, forPort: fixture.playerPort)
+    #expect(planner.message == "No port unloads planks.")
+    #expect(!planner.isWarning)
+    Language.$scoped.withValue(.de) {
+        #expect(planner.message == "Kein Hafen entlädt Bretter.")
+    }
+
+    planner.setManifest([], forPort: fixture.playerPort)
+    planner.setManifest([.unloadUpTo(good: .planks, qty: 20)], forPort: fixture.rivalPort)
+    #expect(planner.message == "No port loads planks.")
+    Language.$scoped.withValue(.de) {
+        #expect(planner.message == "Kein Hafen lädt Bretter.")
+    }
+
+    fixture.session.commitRouteAuthoring()
+    #expect(fixture.session.routeAuthoring == nil)
 }
 
 @MainActor

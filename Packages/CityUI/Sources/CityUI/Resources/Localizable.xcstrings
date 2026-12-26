@@ -12900,6 +12900,42 @@
         }
       }
     },
+    "routes.noPortLoads" : {
+      "comment" : "Route planner hint: a good is unloaded somewhere and loaded nowhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Hafen lädt %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No port loads %@."
+          }
+        }
+      }
+    },
+    "routes.noPortUnloads" : {
+      "comment" : "Route planner hint: a good is loaded somewhere and unloaded nowhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Hafen entlädt %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No port unloads %@."
+          }
+        }
+      }
+    },
     "routes.ready" : {
       "comment" : "Nothing is missing from the route.",
       "extractionState" : "manual",
