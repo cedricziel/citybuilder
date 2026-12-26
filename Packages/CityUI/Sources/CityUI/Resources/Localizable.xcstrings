@@ -8917,6 +8917,24 @@
         }
       }
     },
+    "orders.byShip.a11y" : {
+      "comment" : "VoiceOver's name for the ferry symbol on an offer that is filled by ship.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per Schiff"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By ship"
+          }
+        }
+      }
+    },
     "orders.acceptUnder.button" : {
       "comment" : "The last sentence of an offer banner where Orders has a button of its own. %@ is one of orders.before.*.",
       "extractionState" : "manual",
@@ -9471,6 +9489,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No town center to send to"
+          }
+        }
+      }
+    },
+    "orders.offerCount" : {
+      "comment" : "How many offers wait, beside the order board's title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Angebot"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Angebote"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld offer"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld offers"
+                }
+              }
+            }
           }
         }
       }
