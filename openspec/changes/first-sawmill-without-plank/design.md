@@ -20,3 +20,4 @@ A sawmill that burnt down is a ruin and does not count, and neither does a demol
 - An older app that reads a save with the key ignores it. A first sawmill that was still waiting then waits for its plank too, as it would have before this change.
 - Every bot game with a player places a first sawmill, so sweep numbers move. `tasks.md` records them before and after.
 - The island game's "buys, delivery" script is fragile: $12 more at the start, the price of the plank it no longer buys, gives the old rule the same result as the new one, four of five seeds short of the Renaissance. The number to judge the rule by is not this script's.
+- The pacing bot's one-island games on Easy and Normal shift with $12: the old rule with $12 more at the start gives the same 60 result lines as the new rule.
