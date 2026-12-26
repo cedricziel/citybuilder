@@ -31,7 +31,7 @@ extension Builder {
     @discardableResult
     func put(_ mesh: Mesh, _ skin: Skin, faded: Bool = false, under parent: SCNNode? = nil) -> SCNNode? {
         guard !mesh.points.isEmpty else { return nil }
-        let node = SCNNode(geometry: mesh.geometry(skin, faded: faded))
+        let node = SCNNode(geometry: mesh.geometry(walks ? .figure : skin, faded: faded))
         (parent ?? root).addChildNode(node)
         return node
     }
@@ -242,7 +242,7 @@ extension Builder {
         else { return geometry.painted(material) }
         let tone = RGB(colour)
         if tone.isFoliage, let leafy = foliage(geometry, tone) { return leafy }
-        let skinned = Skin.cloth.material()
+        let skinned = (walks ? Skin.figure : .cloth).material()
         skinned.diffuse.contents = colour
         return geometry.painted(skinned)
     }
