@@ -66,6 +66,11 @@ CityUI on iOS SHALL show a one-time coach mark on first launch: "Tap Build and p
 - **WHEN** the player launches the app on iOS with the stored coach-mark flag set to `true`
 - **THEN** the coach-mark overlay is not presented
 
+#### Scenario: The hint is whole at any text size
+
+- **WHEN** the coach mark shows at an accessibility text size on an iPhone 375 points wide
+- **THEN** its sentence wraps to as many lines as it needs, and its dismiss button stands below it, at least 44 points tall and with its whole title
+
 #### Scenario: The coach mark leaves the build controls free
 
 - **WHEN** the coach mark shows on an iPhone or an iPad

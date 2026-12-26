@@ -46,6 +46,11 @@ The overlay SHALL also offer "Ports", a menu of every port in the world but the 
 - **WHEN** route mode is on and the player long-presses a tile
 - **THEN** no tile menu is requested
 
+#### Scenario: The overlay's buttons are not broken
+
+- **WHEN** Undo, Cancel and Commit do not fit on one line, as in German on a narrow phone
+- **THEN** Undo shows its symbol alone, and takes a line of its own where that is still too wide; no label breaks inside a word
+
 #### Scenario: Commit message for a lone port
 
 - **WHEN** the player commits a route with one port stop
