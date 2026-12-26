@@ -114,7 +114,7 @@ Each `.sailing` ship SHALL advance its position toward the position of `route.wa
 - **THEN** no `Double`, `Float`, or `CGFloat` value is read or written by code reachable from that system call
 
 ### Requirement: Dock timeout policy
-A `.docked` ship that cannot fully complete its current manifest action (port stock empty for a `.loadUpTo`, port capacity full for an `.unloadUpTo`) SHALL wait at most `dockTimeout` ticks (catalog-tuned, default 3000 ticks = 5 simulated minutes) and then advance to the next manifest action, applying it against whatever the port can now offer. Once all actions in the manifest have been attempted, the ship MUST transition back to `.sailing` toward the next waypoint regardless of whether actions fully succeeded. The world SHALL say, without changing anything, which manifest action a docked ship of an active route could not move a unit for on its last turn.
+A `.docked` ship that cannot fully complete its current manifest action (port stock empty for a `.loadUpTo`, port capacity full for an `.unloadUpTo`) SHALL wait at most `dockTimeout` ticks (catalog-tuned, default 3000 ticks = 5 simulated minutes) and then advance to the next manifest action, applying it against whatever the port can now offer. Once all actions in the manifest have been attempted, the ship MUST transition back to `.sailing` toward the next waypoint regardless of whether actions fully succeeded. The world SHALL say, without changing anything, which manifest action a docked ship of an active route could not move a unit for on its last turn, and which rival's port it lies in, if any.
 
 #### Scenario: A waiting ship can be asked what it waits for
 - **WHEN** a docked ship's current action loads hops and the port has none

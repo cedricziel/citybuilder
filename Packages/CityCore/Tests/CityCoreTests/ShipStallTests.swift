@@ -24,7 +24,7 @@ private func route(
 }
 
 private func stall(_ sea: TwoIslands, _ ship: EntityID) throws -> ManifestAction? {
-    try sea.world.stalledAction(of: #require(sea.world.ships[ship]))
+    try sea.world.stalledAction(of: #require(sea.world.ships[ship]))?.action
 }
 
 @Test("scenario: a ship waits at the load its port has nothing for")
@@ -44,6 +44,7 @@ func scenarioAShipWaitsAtTheUnloadItsPortHasNoRoomFor() throws {
     sea.store(10000, .wood, in: sea.colonyPort)
     sea.run(1)
     #expect(try stall(sea, ship) == .unloadUpTo(good: .wood, qty: 5))
+    #expect(try sea.world.stalledAction(of: #require(sea.world.ships[ship]))?.rival == nil)
 }
 
 @Test("A paused route's ship waits for nothing")
@@ -70,4 +71,15 @@ func scenarioAHomeRouteShipWaitsForRoomAtHome() throws {
         Issue.record("not waiting to unload wood")
         return
     }
+}
+
+@Test("A stall at a rival's port names the rival")
+func aStallAtARivalsPortNamesTheRival() throws {
+    var fixture = TradeFixture()
+    fixture.setStock([.planks: 1000])
+    let ship = fixture.dockShip(at: fixture.rivalPort, actions: [.unloadUpTo(good: .planks, qty: 1)], cargo: [.planks: 1])
+    _ = fixture.dock()
+    let stall = try fixture.world.stalledAction(of: #require(fixture.world.ships[ship]))
+    #expect(stall?.action == .unloadUpTo(good: .planks, qty: 1))
+    #expect(stall?.rival == 1)
 }

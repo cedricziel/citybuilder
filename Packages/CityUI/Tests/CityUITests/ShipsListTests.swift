@@ -226,3 +226,23 @@ func aShipThatWaitsSaysWhatFor() {
         #expect(detail() == "Wartet: Das Schiff ist voll")
     }
 }
+
+@MainActor
+@Test("scenario: a rival that stopped buying is named as the reason")
+func aShipAtARivalThatStoppedBuyingSaysSo() {
+    let town = PortTown.islandGame()
+    town.settleRival()
+    let port = town.colonyPort
+    town.session.world.buildings[port]?.owner = .rival(1)
+    // A rival with this many planks buys no more.
+    town.store(10000, .planks, in: town.session.world.rivals[0].townCenterID)
+    let route = town.sail(.docked, next: 0, isHome: false, cargo: [.planks: 1])
+    town.session.world.routes[route]?.manifest[port] = [.unloadUpTo(good: .planks, qty: 1)]
+    _ = town.openList()
+    town.step(1)
+    #expect(town.session.shipsList?.ships.first?.detail == "Waiting: no buyer for planks")
+    Language.$scoped.withValue(.de) {
+        town.step(1)
+        #expect(town.session.shipsList?.ships.first?.detail == "Wartet: Kein Käufer für Bretter")
+    }
+}

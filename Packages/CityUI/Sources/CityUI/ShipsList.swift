@@ -119,7 +119,7 @@ extension ShipsList {
         case let .inPort(island, sailed):
             route = sailed
             let port = name(of: island, in: world)
-            detail = world.stalledAction(of: ship).map { waiting(at: $0, ship: ship) }
+            detail = world.stalledAction(of: ship).map { waiting(at: $0.action, rival: $0.rival, ship: ship) }
                 ?? cargo.map { GameText.string("ships.inPort", $0, port) }
                 ?? GameText.string("ships.inPort.empty", port)
         case let .sailing(from, to, sailed):
@@ -146,12 +146,14 @@ extension ShipsList {
     }
 
     /// Why a ship stays in port.
-    private static func waiting(at action: ManifestAction, ship: Ship) -> String {
+    private static func waiting(at action: ManifestAction, rival: RivalID?, ship: Ship) -> String {
         switch action {
         case .loadUpTo where ship.freeSpace == 0:
             GameText.string("ships.waiting.shipFull")
         case let .loadUpTo(good, _):
             GameText.string("ships.waiting.for", InspectorViewModel.goodName(good))
+        case let .unloadUpTo(good, _) where rival != nil:
+            GameText.string("ships.waiting.noBuyer", InspectorViewModel.goodName(good))
         case .unloadUpTo:
             GameText.string("ships.waiting.portFull")
         }

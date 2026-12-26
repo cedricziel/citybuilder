@@ -20,14 +20,16 @@ public extension World {
     static let shipDockTimeout = 3000
 
     /// The manifest action a docked ship could not move a unit for on its
-    /// last turn; nil while it works, sails or is held by a paused route.
-    func stalledAction(of ship: Ship) -> ManifestAction? {
+    /// last turn, and the rival whose port it lies in; nil while it works,
+    /// sails or is held by a paused route.
+    func stalledAction(of ship: Ship) -> (action: ManifestAction, rival: RivalID?)? {
         guard ship.state == .docked, ship.dockedTicksWaited > 0, let route = ship.routeID.flatMap({ routes[$0] }),
               route.state == .active, !route.waypoints.isEmpty,
               case let .port(port) = route.waypoints[ship.waypointIdx % route.waypoints.count]
         else { return nil }
         let actions = route.isHomeRoute ? homeDockActions(ship, on: route, portID: port) : route.manifest[port] ?? []
-        return actions.indices.contains(ship.dockedManifestIndex) ? actions[ship.dockedManifestIndex] : nil
+        guard actions.indices.contains(ship.dockedManifestIndex) else { return nil }
+        return (actions[ship.dockedManifestIndex], buildings[port]?.owner.rivalID)
     }
 
     /// Per-tick ship system. Drives the four-state machine, ship
