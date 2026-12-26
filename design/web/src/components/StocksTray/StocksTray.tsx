@@ -23,6 +23,11 @@ export interface StocksTrayProps {
   columns?: number;
 }
 
+/** As many 96pt columns as fit `width`, up to 6 (`StocksTrayLayout.columns` in CityUI). */
+export function stocksTrayColumns(width: number): number {
+  return Math.min(6, Math.floor((width - 28 + 14) / 110));
+}
+
 /** The current island's stocks, dropped down from the status pill's island button. */
 export function StocksTray({ island, stocks, columns = 3 }: StocksTrayProps) {
   if (stocks.length === 0) return null;

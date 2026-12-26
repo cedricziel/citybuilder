@@ -71,9 +71,10 @@ export const DeficitHint = () => (
   />
 );
 
+// 900pt is the narrowest window the Mac app allows.
 export const MacRejection = () => (
   <GameScreen
-    width={W}
+    width={900}
     height={H}
     device="mac"
     rejection="Needs a road"

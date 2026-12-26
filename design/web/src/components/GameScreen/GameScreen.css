@@ -40,8 +40,10 @@
   min-width: 0;
 }
 
+/* The menus keep their width: the pill stays centred while it fits, then moves left. */
 .cb-game__top-side--end {
   justify-content: flex-end;
+  min-width: max-content;
 }
 
 /* The phone's top bar: the row, then the menus at their own width, 44pt targets 8pt apart. */
@@ -82,11 +84,7 @@
   min-height: 36px;
 }
 
-/* On an iPad the menus keep their width: the pill stays centred while it fits, then moves left. The
-   menus fold into More to leave it whole; only then does it shrink. */
-.cb-game--pad .cb-game__top-side--end {
-  min-width: max-content;
-}
+/* An iPad's menus fold into More to leave the pill whole; only then does it shrink. */
 
 .cb-game--pad .cb-status-pill {
   min-width: 0;

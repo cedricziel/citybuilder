@@ -4,7 +4,7 @@ import type { HUDFrameProps } from "../HUDFrame/HUDFrame";
 import { HUDMenuButtons, type HUDMenuButtonsProps } from "../HUDButton/HUDButton";
 import { StatusPill, type GameSpeed } from "../StatusPill/StatusPill";
 import { StocksPanel } from "../StocksPanel/StocksPanel";
-import { StocksTray } from "../StocksTray/StocksTray";
+import { StocksTray, stocksTrayColumns } from "../StocksTray/StocksTray";
 import { BuildRail, type BuildRailItem } from "../BuildRail/BuildRail";
 import { ThumbBar, type ThumbBarItem } from "../ThumbBar/ThumbBar";
 import { BuildDrawer, type BuildDrawerProps } from "../BuildDrawer/BuildDrawer";
@@ -25,7 +25,7 @@ import { AreaCountCapsule, type AreaCountTone } from "../AreaCountCapsule/AreaCo
 import "./GameScreen.css";
 
 export interface GameScreenProps {
-  /** Screen size in px. Default 1180x820 (iPad landscape). iPhone landscape 844x390, iPad portrait 820x1180, Mac 1280x800. */
+  /** Screen size in px. Default 1180x820 (iPad landscape). iPhone landscape 844x390, iPad portrait 820x1180, Mac 1280x800 and never under 900x600. */
   width?: number;
   height?: number;
   /**
@@ -264,6 +264,10 @@ export function GameScreen({
     setStacked(floor + 16 + menus.offsetWidth > top.clientWidth);
   });
   const places = phone ? phonePlaces : padPlaces;
+  // The stocks tray drops columns to fit beside the right column.
+  const centerRef = useRef<HTMLDivElement>(null);
+  const [centerWidth, setCenterWidth] = useState(0);
+  useLayoutEffect(() => setCenterWidth(centerRef.current?.clientWidth ?? 0));
   return (
     <WorldBackdrop width={width} height={height} {...worldProps}>
       <div className={`cb-game cb-game--${layout} ${phone ? "cb-game--phone" : ""} ${kind === "pad" ? "cb-game--pad" : ""} ${stacked ? "cb-game--stacked" : ""} ${openTray ? "cb-game--tray" : ""}`}>
@@ -285,8 +289,8 @@ export function GameScreen({
           </span>
         </div>
         <div className="cb-game__middle">
-          <div className="cb-game__center">
-            {!phone && stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={6} /> : null}
+          <div className="cb-game__center" ref={centerRef}>
+            {!phone && stocksOpen && hud.island ? <StocksTray island={hud.island} stocks={hud.stocks ?? []} columns={stocksTrayColumns(centerWidth)} /> : null}
             {banner ? <SessionBanner title={banner.title} description={banner.description} onResume={banner.onResume} /> : null}
           </div>
           <div className="cb-game__right">

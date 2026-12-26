@@ -1,6 +1,6 @@
 import { SailingNote, WorldBackdrop } from "@citybuilder/ui";
 
-const OnMap = ({ children, h = 210 }: { children: React.ReactNode; h?: number }) => (
+const OnMap = ({ children, h = 240 }: { children: React.ReactNode; h?: number }) => (
   <WorldBackdrop width={460} height={h} zoom={2}>
     <div style={{ padding: 16 }}>{children}</div>
   </WorldBackdrop>
@@ -18,7 +18,7 @@ export const AHouseAsks = () => (
 );
 
 export const ThanksToYourShip = () => (
-  <OnMap h={180}>
+  <OnMap h={220}>
     <SailingNote
       kind="thanks"
       title="Beer, thanks to your ship"

@@ -120,6 +120,69 @@ func twoLoadsAtOneStopAddUp() {
     #expect(round.onBoard == 40)
 }
 
+/// Two manifest lines that load the same good at one stop: at the player's
+/// port, or buying at a rival's. The other stop takes it all.
+private struct TwiceLoaded {
+    var round: Round
+    let loading: Int
+
+    init(atRival: Bool) {
+        let load: [ManifestAction] = [.loadUpTo(good: .planks, qty: 30), .loadUpTo(good: .planks, qty: 10)]
+        let unload: [ManifestAction] = [.unloadUpTo(good: .planks, qty: 40)]
+        round = atRival ? Round(home: unload, rival: load) : Round(home: load, rival: unload)
+        loading = atRival ? 1 : 0
+        round.fixture.world.economy.balance = 10000
+        // Unloading away from home needs a second port of the player's.
+        if !atRival { round.fixture.world.buildings[round.fixture.rivalPort]?.owner = .player }
+    }
+
+    /// Leaves `planks` to be had where the ship loads, and empties the other stop.
+    mutating func restock(_ planks: Int) {
+        // A rival keeps its reserve back.
+        let onSale: [Good: Int] = [.planks: planks + RivalMarket.sellReserve]
+        round.restock(home: loading == 0 ? [.planks: planks] : [:], rival: loading == 1 ? onSale : [:])
+    }
+
+    /// Adds to the emptied loading stop.
+    mutating func arrive(_ planks: Int) {
+        if loading == 1 { return round.fixture.setStock([.planks: planks + RivalMarket.sellReserve]) }
+        _ = round.fixture.world.stockpiles[round.fixture.playerPort]?.deposit(.planks, amount: planks)
+    }
+
+    mutating func unload() -> Ship? {
+        round.dock(at: 1 - loading)
+    }
+}
+
+@Test("scenario: two loads of one good at a stop add up, lap after lap", arguments: [false, true])
+func scenarioTwoLoadsOfOneGoodAddUp(atRival: Bool) {
+    var trip = TwiceLoaded(atRival: atRival)
+    for lap in 1 ... 2 {
+        trip.restock(60)
+        let ship = trip.round.dock(at: trip.loading)
+        #expect(ship?.cargo == [.planks: 40], "lap \(lap)")
+        #expect(ship?.state == .sailing, "lap \(lap)")
+        #expect(trip.unload()?.cargo == [:], "lap \(lap)")
+    }
+}
+
+@Test("scenario: the second load waits for what is not there yet", arguments: [false, true])
+func scenarioTheSecondLoadWaits(atRival: Bool) {
+    var trip = TwiceLoaded(atRival: atRival)
+    for lap in 1 ... 2 {
+        trip.restock(30)
+        let waiting = trip.round.dock(at: trip.loading)
+        #expect(waiting?.cargo == [.planks: 30], "lap \(lap)")
+        #expect(waiting?.state == .docked, "lap \(lap)")
+        trip.arrive(10)
+        _ = trip.round.fixture.dock()
+        let ship = trip.round.fixture.world.ships[trip.round.ship]
+        #expect(ship?.cargo == [.planks: 40], "lap \(lap)")
+        #expect(ship?.state == .sailing, "lap \(lap)")
+        #expect(trip.unload()?.cargo == [:], "lap \(lap)")
+    }
+}
+
 @Test("scenario: each good fills up to its own loads, lap after lap")
 func scenarioEachGoodFillsUpToItsOwnLoads() {
     var round = Round(
