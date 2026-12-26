@@ -41,7 +41,11 @@ extension Builder {
         let node = SCNNode()
         root.addChildNode(node)
         let size = hi - lo
-        if size.y < 0.3, size.x > 1.2, size.z > 1.2 {
+        if case let .paint(colour) = finish, colour == Events.ink {
+            let burnt = SCNNode(geometry: charred([Float(size.x), Float(size.y), Float(size.z)]))
+            burnt.position = lo + size * 0.5
+            node.addChildNode(burnt)
+        } else if size.y < 0.3, size.x > 1.2, size.z > 1.2 {
             paving(lo, hi, finish, under: node)
         } else if case let .paint(colour) = finish, RGB(colour).isFoliage, size.y >= 0.4, min(size.x, size.z) < 0.5 {
             var mesh = Mesh()
@@ -62,17 +66,21 @@ extension Builder {
         let (tone, skin) = finish.relief
         var rng = rng(lo.x, lo.y + size.y, lo.z + size.x)
         var mesh = Mesh()
-        switch finish {
-        case .ashlar: mesh = stones(lo, hi, tone, .ashlar, &rng)
+        // Pale painted stone (steps, a cella, a cornice) is cut and laid like ashlar.
+        var dressed = false
+        if case let .paint(colour) = finish { dressed = colour == Civic.travertine }
+        switch dressed ? .ashlar : finish {
+        case .ashlar: mesh = stones(lo, hi, dressed ? RGB(Civic.travertine) : tone, .ashlar, &rng)
         case .rubble: mesh = stones(lo, hi, tone, .rubble, &rng)
         case .brick: mesh = stones(lo, hi, tone, .brick, &rng)
         case .planks, .wood: mesh = boards(lo, hi, tone, &rng)
         case .thatch, .wheat: mesh.box(lo.simd, hi.simd, bevel: 0.05, tone)
         default: mesh.box(lo.simd, hi.simd, bevel: 0.03, tone)
         }
-        put(mesh, skin, under: node)
+        let surface = dressed ? .stone : skin
+        put(mesh, surface, under: node)
         // A broad stone top (quay, flat roof) is paved, not one bare face.
-        if skin == .stone, size.x > 1.2, size.z > 1.2 {
+        if surface == .stone, size.x > 1.2, size.z > 1.2 {
             paving(SCNVector3(lo.x, hi.y - 0.02, lo.z), hi, .ashlar, under: node)
         }
     }
@@ -221,6 +229,7 @@ extension Builder {
     /// Any shape a recipe adds itself: outcrop boxes become broken rock, green shapes leaves, and other
     /// painted shapes take a noisy skin.
     func richGeometry(_ geometry: SCNGeometry, _ material: SCNMaterial) -> SCNGeometry {
+        if let form = richForm(geometry, material) { return form }
         if let box = geometry as? SCNBox, material.name == Finish.namePrefix + "\(Finish.rock)" {
             return crag([Float(box.width), Float(box.height), Float(box.length)])
         }
