@@ -27,7 +27,7 @@ private let cards = [
             "With beer they pay more tax, and later they can move up. "
                 + "Hops don't grow here, but they do on Kelpwall, another island of yours."
         ),
-        gardens: ("Plant 2 hop gardens beside it", "Their hops go straight to the port."),
+        gardens: ("Plant 2 hop gardens beside it", "Join them to the port by road, so the hops reach the ship."),
         home: ("Build a port and a brewery in Ashford", "The brewery turns hops into beer."),
         bring: "Bring the hops home",
         thanks: ("Beer, thanks to your ship", "The first beer from Kelpwall's hops is here. This family now pays more tax.")
@@ -39,7 +39,7 @@ private let cards = [
             "Mit Bier zahlen sie mehr Steuern und können später aufsteigen. "
                 + "Hopfen wächst hier nicht, aber auf Kelpwall, einer deiner Inseln."
         ),
-        gardens: ("Lege daneben 2 Hopfengärten an", "Ihr Hopfen kommt direkt in den Hafen."),
+        gardens: ("Lege daneben 2 Hopfengärten an", "Verbinde sie per Straße mit dem Hafen, damit der Hopfen zum Schiff kommt."),
         home: ("Baue Hafen und Brauerei in Ashford", "Die Brauerei macht aus Hopfen Bier."),
         bring: "Hol den Hopfen heim",
         thanks: ("Bier, dank deinem Schiff", "Das erste Bier aus dem Hopfen von Kelpwall ist da. Diese Familie zahlt jetzt mehr Steuern.")
@@ -51,7 +51,7 @@ private let cards = [
             "With wine they pay more tax, and later they can move up. "
                 + "Grapes don't grow here, but they do on Kelpwall, another island of yours."
         ),
-        gardens: ("Plant 2 vineyards beside it", "Their grapes go straight to the port."),
+        gardens: ("Plant 2 vineyards beside it", "Join them to the port by road, so the grapes reach the ship."),
         home: ("Build a port and a winery in Ashford", "The winery turns grapes into wine."),
         bring: "Bring the grapes home",
         thanks: ("Wine, thanks to your ship", "The first wine from Kelpwall's grapes is here. This family now pays more tax.")
@@ -63,7 +63,7 @@ private let cards = [
             "Mit Wein zahlen sie mehr Steuern und können später aufsteigen. "
                 + "Trauben wachsen hier nicht, aber auf Kelpwall, einer deiner Inseln."
         ),
-        gardens: ("Lege daneben 2 Weinberge an", "Ihre Trauben kommen direkt in den Hafen."),
+        gardens: ("Lege daneben 2 Weinberge an", "Verbinde sie per Straße mit dem Hafen, damit die Trauben zum Schiff kommen."),
         home: ("Baue Hafen und Kelterei in Ashford", "Die Kelterei macht aus Trauben Wein."),
         bring: "Hol die Trauben heim",
         thanks: ("Wein, dank deinem Schiff", "Der erste Wein aus den Trauben von Kelpwall ist da. Diese Familie zahlt jetzt mehr Steuern.")
@@ -75,7 +75,7 @@ private let cards = [
             "With tea they pay more tax, and later they can move up. "
                 + "Tea doesn't grow here, but it does on Kelpwall, another island of yours."
         ),
-        gardens: ("Plant 2 tea gardens beside it", "Their tea leaves go straight to the port."),
+        gardens: ("Plant 2 tea gardens beside it", "Join them to the port by road, so the tea leaves reach the ship."),
         home: ("Build a port and a tea house in Ashford", "The tea house turns tea leaves into tea."),
         bring: "Bring the tea leaves home",
         thanks: ("Tea, thanks to your ship", "The first tea from Kelpwall's tea leaves is here. This family now pays more tax.")
@@ -87,7 +87,7 @@ private let cards = [
             "Mit Tee zahlen sie mehr Steuern und können später aufsteigen. "
                 + "Tee wächst hier nicht, aber auf Kelpwall, einer deiner Inseln."
         ),
-        gardens: ("Lege daneben 2 Teegärten an", "Ihre Teeblätter kommen direkt in den Hafen."),
+        gardens: ("Lege daneben 2 Teegärten an", "Verbinde sie per Straße mit dem Hafen, damit die Teeblätter zum Schiff kommen."),
         home: ("Baue Hafen und Teehaus in Ashford", "Das Teehaus macht aus Teeblättern Tee."),
         bring: "Hol die Teeblätter heim",
         thanks: (
@@ -102,7 +102,7 @@ private let cards = [
             "With coffee they pay more tax, and later they can move up. "
                 + "Coffee doesn't grow here, but it does on Kelpwall, another island of yours."
         ),
-        gardens: ("Plant 2 coffee groves beside it", "Their coffee cherries go straight to the port."),
+        gardens: ("Plant 2 coffee groves beside it", "Join them to the port by road, so the coffee cherries reach the ship."),
         home: ("Build a port and a roastery in Ashford", "The roastery turns coffee cherries into coffee."),
         bring: "Bring the coffee cherries home",
         thanks: (
@@ -117,7 +117,7 @@ private let cards = [
             "Mit Kaffee zahlen sie mehr Steuern und können später aufsteigen. "
                 + "Kaffee wächst hier nicht, aber auf Kelpwall, einer deiner Inseln."
         ),
-        gardens: ("Lege daneben 2 Kaffeehaine an", "Ihre Kaffeekirschen kommen direkt in den Hafen."),
+        gardens: ("Lege daneben 2 Kaffeehaine an", "Verbinde sie per Straße mit dem Hafen, damit die Kaffeekirschen zum Schiff kommen."),
         home: ("Baue Hafen und Rösterei in Ashford", "Die Rösterei macht aus Kaffeekirschen Kaffee."),
         bring: "Hol die Kaffeekirschen heim",
         thanks: (

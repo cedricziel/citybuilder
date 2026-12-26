@@ -13537,13 +13537,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Kaffeekirschen kommen direkt in den Hafen."
+            "value" : "Verbinde sie per Straße mit dem Hafen, damit die Kaffeekirschen zum Schiff kommen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their coffee cherries go straight to the port."
+            "value" : "Join them to the port by road, so the coffee cherries reach the ship."
           }
         }
       }
@@ -13573,13 +13573,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihr Hopfen kommt direkt in den Hafen."
+            "value" : "Verbinde sie per Straße mit dem Hafen, damit der Hopfen zum Schiff kommt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their hops go straight to the port."
+            "value" : "Join them to the port by road, so the hops reach the ship."
           }
         }
       }
@@ -13609,13 +13609,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Teeblätter kommen direkt in den Hafen."
+            "value" : "Verbinde sie per Straße mit dem Hafen, damit die Teeblätter zum Schiff kommen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their tea leaves go straight to the port."
+            "value" : "Join them to the port by road, so the tea leaves reach the ship."
           }
         }
       }
@@ -13645,13 +13645,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ihre Trauben kommen direkt in den Hafen."
+            "value" : "Verbinde sie per Straße mit dem Hafen, damit die Trauben zum Schiff kommen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Their grapes go straight to the port."
+            "value" : "Join them to the port by road, so the grapes reach the ship."
           }
         }
       }
