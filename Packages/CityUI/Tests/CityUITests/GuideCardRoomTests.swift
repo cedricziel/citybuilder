@@ -12,6 +12,7 @@ import Testing
 private final class Record {
     var words: [CGRect] = []
     var controls: CGFloat = 0
+    var card: CGRect?
 }
 
 private let headline: CGFloat = 53
@@ -93,7 +94,7 @@ struct GuideCardRoomTests {
     }
 
     @Test("the open card ends above the controls along the bottom")
-    func endsAboveTheControls() throws {
+    func endsAboveTheControls() async throws {
         let session = GameSession(world: World.newGame(layout: .singleIsland, seed: 0))
         session.hud.expandFirstSteps()
         #expect(session.guideCard != nil)
@@ -102,27 +103,40 @@ struct GuideCardRoomTests {
         let view = CityRootView(session: session, pauseMenu: nil) { EmptyView() }
             .onPreferenceChange(BottomControlsHeightKey.self) { record.controls = $0 }
             .frame(width: size.width, height: size.height)
+            .overlayPreferenceValue(GuideCardBounds.self) { anchor in
+                GeometryReader { proxy in
+                    let frame = anchor.map { proxy[$0] }
+                    Color.clear.onChange(of: frame, initial: true) { record.card = frame }
+                }
+            }
         let host = NSHostingView(rootView: view)
         host.frame = CGRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = host
         defer { window.close() }
-        for _ in 0 ..< 10 {
+        let margin = HUDLayout.make(size: size, idiom: HUDMetrics.idiom).margin
+        func endsAbove() -> Bool {
+            guard let card = record.card, record.controls > 0 else { return false }
+            return card.height > 0 && card.maxY <= size.height - margin - record.controls
+        }
+        // The HUD settles over several passes, and a loaded runner takes long for them.
+        let deadline = ContinuousClock.now + .seconds(30)
+        while !endsAbove(), ContinuousClock.now < deadline {
             host.layoutSubtreeIfNeeded()
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+            turnRunLoop()
+            try await Task.sleep(for: .milliseconds(10))
         }
 
-        let card = try #require(scrollViews(in: host).first { $0.frame.width == FirstStepsCardView.width })
-        let frame = card.convert(card.bounds, to: host)
-        let margin = HUDLayout.make(size: size, idiom: HUDMetrics.idiom).margin
+        let card = try #require(record.card)
         #expect(record.controls > 0)
-        #expect(frame.maxY <= size.height - margin - record.controls, "\(frame) over controls of \(record.controls)")
+        #expect(endsAbove(), "\(card) over controls of \(record.controls)")
     }
 }
 
+/// SwiftUI updates a hosted view as the run loop turns.
 @MainActor
-private func scrollViews(in view: NSView) -> [NSScrollView] {
-    (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
+private func turnRunLoop() {
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
 }
 #endif

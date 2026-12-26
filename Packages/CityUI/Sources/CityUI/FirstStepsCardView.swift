@@ -86,6 +86,7 @@ struct FirstStepsCardView: View {
         }
         .background(.thinMaterial, in: shape)
         .clipShape(shape)
+        .anchorPreference(key: GuideCardBounds.self, value: .bounds) { $0 }
         .onTapGesture { if layout.collapsesFirstSteps { hud.foldFirstSteps() } }
         .accessibilityElement(children: .contain)
         .accessibilityValue(layout.collapsesFirstSteps ? GameText.string("a11y.expanded") : "")
