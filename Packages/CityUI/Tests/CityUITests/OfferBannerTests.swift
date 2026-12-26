@@ -119,7 +119,7 @@ func theBannerOfTheCrownsOffer() throws {
 @Test("scenario: the longest offer banner fits a small phone at the largest text", arguments: [320.0, 375.0])
 func theLongestOfferBannerFitsASmallPhone(width: Double) throws {
     try Language.$scoped.withValue(.de) {
-        let banner = try offerBanner(from: .rival(1), lapsingAt: 12, inMenu: true)
+        let banner = try offerBanner(offer(from: .rival(1), lapsingAt: 12), on: .uprightPhone)
         // 24 points outside the card on each side and 14 inside it.
         let column = width - 2 * 24 - 2 * 14
         func height(_ text: String, _ font: NSFont) -> Double {
