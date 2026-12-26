@@ -172,6 +172,7 @@ public enum Recipes {
         kit.barrel(at: SCNVector3(11.2, 0, 6.0))
         kit.crate(at: SCNVector3(7.8, 0, 10.7))
         kit.crate(at: SCNVector3(8.4, 0, 10.9))
+        kit.dressTownCenter()
     }
 
     /// The tower flag: furled against the pole (frame 0), then flying (frame 1).

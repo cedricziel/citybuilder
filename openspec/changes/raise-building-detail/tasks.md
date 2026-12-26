@@ -29,7 +29,7 @@ One PR per family: render it with `--look rich`, check it on game ground, fix it
 ## 3. Dressing and variants
 
 - [ ] 3.1 Three looks per house, picked per building
-- [ ] 3.2 Dressing for the town center and the market
+- [x] 3.2 Dressing for the town center and the market
 
 ## 4. Switch on
 
