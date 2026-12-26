@@ -44,6 +44,7 @@ The words are those of option B on the canvas, approved on 2026-12-25. Each plac
 > Es gibt kein Bier mehr. Ein Schiff kann Hopfen von Kelpwall holen.
 > [Kelpwall zeigen] ✕
 
+- **While the market still has some,** the first sentence is "Your stores have no beer." / "In deinen Lagern ist kein Bier.", because "There is no beer left" would be untrue. The ship sentence and its button stay.
 - It shows once per game, for the player's houses in an island game, when a house of merchants falls back and the luxury was short past its grace.
 - It stays silent once a ship sails a route that brings the luxury or its crop home, or has brought it. This is the condition of the first question.
 - It uses the look, the place, the 20 seconds and the queue of the first question. "Show me" moves the camera to the port site and starts the "Set sail" steps, which also ask for the brewery at home. So the banner need not explain the way.
