@@ -14,6 +14,7 @@ The rollout has three steps. This change builds step 1; steps 2 and 3 are planne
 
 - The approved sounds keep their recipes' numbers and seeds. `scripts/audio/exact.py` supplies the FFT and elementary functions so renders are bit-exact on every machine.
 - The files stay IMA4, like the rest of the audio. A 48 kHz stereo second costs about 51 KB, against 23 KB for a 44.1 kHz mono second.
+- Loops lean to their side of the isometric screen. The environment node's listener faces up the screen, which also corrects the mono loops.
 - Apple's environment node places only mono sources, so the game sets a stereo loop's distance fade and balance itself, with the node's inverse distance law.
 - Levels stay where they were: stereo loops play 3 dB down, as the mixer already does to mono ones, and the set-down cue's volume drops from 0.8 to 0.6.
 - The harbour takes the coast bed's place, as compared in the study. It therefore plays at any shore, built on or not. Step 3 can split open coast from harbour.

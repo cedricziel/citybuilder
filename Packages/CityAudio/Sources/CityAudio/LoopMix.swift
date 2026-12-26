@@ -19,11 +19,13 @@ enum LoopMix {
         channels == 2 ? Float(0.5.squareRoot()) : 1
     }
 
-    /// Which side a stereo loop at `tile` leans to for a listener at `listener`. It stops short of
-    /// one side alone, so the loop stays wide, and fades out near the listener.
+    /// Which side a stereo loop at `tile` leans to for a listener at `listener`: its side of the
+    /// screen, where the isometric map draws a tile by column minus row. It stops short of one side
+    /// alone, so the loop stays wide, and fades out near the listener.
     static func pan(from listener: TileCoordinate, to tile: TileCoordinate) -> Float {
+        let right = Double((tile.x - listener.x) - (tile.y - listener.y)) / 2.0.squareRoot()
         let reach = max(Double(AudioEngine.defaultReferenceDistance), LoopSelection.distance(listener, tile))
-        return Float(0.6 * Double(tile.x - listener.x) / reach)
+        return Float(0.6 * right / reach)
     }
 
     /// How much of a loop `tiles` away arrives, as the environment node's inverse distance model

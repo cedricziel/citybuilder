@@ -2,19 +2,31 @@
 
 ### Requirement: Stereo loops are placed by the game
 
-A stereo loop MUST NOT be routed into the environment node's spatialization, which leaves stereo sources unplaced. It SHALL play through its bus's mixer, and a stereo building loop SHALL fade with distance by the environment node's inverse distance law and lean toward its building's side. A stereo loop SHALL play 3 dB below its cue's volume, level with a mono loop of the same file loudness.
+A stereo loop MUST NOT be routed into the environment node's spatialization, which leaves stereo sources unplaced. It SHALL play through its bus's mixer, and a stereo building loop SHALL fade with distance by the environment node's inverse distance law and lean toward its building's side of the screen. A stereo loop SHALL play 3 dB below its cue's volume, level with a mono loop of the same file loudness.
 
 #### Scenario: A stereo loop stays off the environment node
 - **WHEN** a building loop with a stereo file starts with spatial audio enabled
 - **THEN** its player feeds the loop mixer, while a mono one feeds the environment node
 
 #### Scenario: A stereo workshop fades and leans with its place
-- **WHEN** the listener moves from west of a stereo workshop to east of it
-- **THEN** the loop is turned down by its distance and moves from the right side to the left
+- **WHEN** the listener moves from screen left of a stereo workshop to screen right of it
+- **THEN** the loop is turned down by its distance and moves from the right ear to the left
 
 #### Scenario: A stereo loop plays at the level of a mono one
 - **WHEN** a stereo and a mono loop have the same volume
 - **THEN** the stereo one is played 3 dB down
+
+### Requirement: Loops sound from their side of the screen
+
+A spatialized building loop, mono or stereo, SHALL lean to the side of the screen its building is drawn on. The map is isometric, so that side follows column minus row: the environment node's listener SHALL face up the screen, and a building straight up or down the screen SHALL be centred.
+
+#### Scenario: A mono loop sounds from its side of the screen
+- **WHEN** a mono loop plays up, down, right or left of the listener on screen
+- **THEN** it is heard centred, centred, on the right and on the left
+
+#### Scenario: A stereo loop leans to its side of the screen
+- **WHEN** a stereo loop plays up, down, right or left of the listener on screen
+- **THEN** it is centred, centred, leaning right and leaning left
 
 ### Requirement: Loops of one sound start apart
 
