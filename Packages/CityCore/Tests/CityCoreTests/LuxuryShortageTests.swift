@@ -292,6 +292,16 @@ func scenarioNoIslandGrowsTheCrop() {
     #expect(town.shortage == LuxurySupply(soldOutUntil: .summer, source: .nowhere))
 }
 
+@Test("A supply names the island to fetch the crop from, where it has one")
+func aSupplyNamesTheIslandToFetchFrom() {
+    let island: IslandID = 3
+    #expect(LuxurySupply.Source.grows(on: island).island == island)
+    #expect(LuxurySupply.Source.waits(units: 12, on: island).island == island)
+    #expect(LuxurySupply.Source.tooLittle(from: island).island == island)
+    #expect(LuxurySupply.Source.onTheWay.island == nil)
+    #expect(LuxurySupply.Source.nowhere.island == nil)
+}
+
 // MARK: - The town knows what its merchants drink
 
 @Test("scenario: full houses drink for a whole season")
