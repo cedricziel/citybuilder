@@ -7,8 +7,9 @@ import Testing
 
 /// A town that has met every First step: a town center, a farm, the planks
 /// buildings and three houses of citizens on a road.
-private func knowsTheBasics(age: Age = .medieval) -> World {
+func knowsTheBasics(age: Age = .medieval, culture: Culture = .northernEuropean) -> World {
     var world = town([.farm, .lumberjackHut, .sawmill, .townCenter])
+    world.culture = culture
     world.age = age
     world.research = World.initialResearch(for: age)
     addHousesOnRoad(3, in: &world)

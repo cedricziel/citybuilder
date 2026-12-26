@@ -93,6 +93,14 @@ When the first house moves up to merchants while playing, a note card says so an
 | `goal.luxury.wine` | Make wine | Keltere Wein |
 | `goal.luxury.coffee` | Roast coffee | Röste Kaffee |
 | `goal.luxury.tea` | Make tea | Bereite Tee zu |
+| `goal.luxury.beer.why` | Hop garden and brewery. | Hopfengarten und Brauerei. |
+| `goal.luxury.wine.why` | Vineyard and winery. | Weinberg und Kelterei. |
+| `goal.luxury.coffee.why` | Coffee grove and roastery. | Kaffeehain und Rösterei. |
+| `goal.luxury.tea.why` | Tea garden and tea house. | Teegarten und Teehaus. |
+| `goal.luxury.beer.why.away` | Hop gardens on the other island, shipped home. | Hopfengärten auf der anderen Insel, per Schiff geholt. |
+| `goal.luxury.wine.why.away` | Vineyards on the other island, shipped home. | Weinberge auf der anderen Insel, per Schiff geholt. |
+| `goal.luxury.coffee.why.away` | Coffee groves on the other island, shipped home. | Kaffeehaine auf der anderen Insel, per Schiff geholt. |
+| `goal.luxury.tea.why.away` | Tea gardens on the other island, shipped home. | Teegärten auf der anderen Insel, per Schiff geholt. |
 | `goal.tools` | Make tools | Stelle Werkzeug her |
 | `goal.tools.why.research` | Research Mining and Metallurgy. Then mine, charcoal burner, smelter and toolsmith. | Erforsche Bergbau und Metallkunde. Dann Bergwerk, Köhlerei, Schmelzhütte und Schmiede. |
 | `goal.tools.why.metallurgy` | Research Metallurgy. Then mine, charcoal burner, smelter and toolsmith. | Erforsche Metallkunde. Dann Bergwerk, Köhlerei, Schmelzhütte und Schmiede. |
@@ -103,9 +111,17 @@ When the first house moves up to merchants while playing, a note card says so an
 | `note.merchants.text` | This family has everything it wished for. With 20 merchants you can research Printing Press, and the Renaissance begins. | Diese Familie hat alles, was sie sich gewünscht hat. Mit 20 Kaufleuten kannst du den Buchdruck erforschen: Dann beginnt die Renaissance. |
 | `note.merchants.button` | Go to the house | Zum Haus |
 | `goal.show` / `goal.hide` | Show Next Goal / Hide Next Goal | Nächstes Ziel zeigen / ausblenden |
-| First steps done | You know the basics. Your next goal is up here. | Du kennst die Grundlagen. Dein nächstes Ziel steht hier oben. |
+| `goal.title.age.medieval` | Next goal: The Middle Ages | Nächstes Ziel: das Mittelalter |
+| `goal.title.age.renaissance` | Next goal: The Renaissance | Nächstes Ziel: die Renaissance |
+| `goal.title.age.industrial` | Next goal: The Industrial Age | Nächstes Ziel: das Industriezeitalter |
+| `goal.title.age.modern` | Next goal: The Modern Age | Nächstes Ziel: die Moderne |
+| `goal.progress` | %1$@ %2$lld/%3$lld | %1$@ %2$lld/%3$lld |
+| `goal.a11y.collapsed` | Next goal %1$@, %2$lld of %3$lld done | Nächstes Ziel %1$@, %2$lld von %3$lld erledigt |
+| `goal.bread.why.windmill` | Grain farm, windmill and bakery. | Getreidehof, Windmühle und Bäckerei. |
+| `goal.why.first` | Research %1$@ first. %2$@ | Erforsche zuerst %1$@. %2$@ |
+| `firstSteps.done.text.goal` | You know the basics. Your next goal is up here. | Du kennst die Grundlagen. Dein nächstes Ziel steht hier oben. |
 
-The luxury row takes its second line from the garden step of "Set sail". The note's sentence exists once per name of the tier, because German needs "Mit 20 Kaufleuten / Patriziern / Gelehrten". The number is a placeholder that comes from the research.
+The luxury row names its garden and workshop (`goal.luxury.*.why`). In island games the crop does not grow at home, so the line says it is shipped home (`goal.luxury.*.why.away`). `goal.why.first` puts a research still to do in front of a line that has no wording of its own for it. The note's sentence exists once per name of the tier, because German needs "Mit 20 Kaufleuten / Patriziern / Gelehrten". The number is a placeholder that comes from the research.
 
 Outside island games, and while a building of the culture has another name, the names in the second lines come from the building's own name.
 

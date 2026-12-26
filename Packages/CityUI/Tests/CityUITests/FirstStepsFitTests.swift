@@ -32,7 +32,7 @@ struct FirstStepsFitTests {
         let card = FirstStepsCardView(
             guide: .firstSteps(FirstStepsGuide(met: [], ledger: FirstStepsLedger(tax: 52, upkeep: 22))),
             layout: HUDLayout.make(size: CGSize(width: 750, height: 381), idiom: .phone),
-            hud: hud, onExpand: {}, onStep: { _ in }, onFold: {}
+            hud: hud, onExpand: {}, onRow: { _ in }, onFold: {}
         )
         let host = NSHostingView(rootView: VStack(spacing: 0) {
             card.background(GeometryReader(content: probe.record))
@@ -56,7 +56,7 @@ struct FirstStepsFitTests {
             let layout = HUDLayout.make(size: CGSize(width: 375, height: 667), idiom: .phone)
             let line = FirstStepsCardView(
                 guide: .firstSteps(FirstStepsGuide(met: [], ledger: FirstStepsLedger(tax: 0, upkeep: 36))),
-                layout: layout, hud: HUDViewModel(), onExpand: {}, onStep: { _ in }, onFold: {}
+                layout: layout, hud: HUDViewModel(), onExpand: {}, onRow: { _ in }, onFold: {}
             )
             let chip = EventChip(SeasonalEventOnset(event: .fire, season: .summer))
             let rowWidth = 375 - 2 * layout.margin

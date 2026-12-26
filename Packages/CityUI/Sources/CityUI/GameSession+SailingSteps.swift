@@ -16,9 +16,10 @@ extension GameSession {
         sailing.card
     }
 
-    /// The card under the top-right buttons.
+    /// The card under the top-right buttons. A player who hid the guide has no next goal either.
     var guideCard: GuideCard? {
         sailing.card.map(GuideCard.sailing) ?? firstStepsGuide.map(GuideCard.firstSteps)
+            ?? (isFirstStepsHidden ? nil : nextGoalGuide.map(GuideCard.nextGoal))
     }
 
     /// Puts the card up, in First steps' place.

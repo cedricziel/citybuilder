@@ -93,21 +93,28 @@ public struct ResearchPanelModel: Equatable {
 
 struct ResearchPanelView: View {
     let model: ResearchPanelModel
+    /// The row to show first.
+    var focus: Tech?
     let choose: (Tech) -> Void
     let dismiss: () -> Void
 
     var body: some View {
         NavigationStack {
-            List(model.rows) { row in
-                if row.isButton {
-                    Button {
-                        choose(row.tech)
-                    } label: {
-                        content(row)
+            ScrollViewReader { proxy in
+                List(model.rows) { row in
+                    if row.isButton {
+                        Button {
+                            choose(row.tech)
+                        } label: {
+                            content(row)
+                        }
+                        .disabled(row.state != .available)
+                    } else {
+                        content(row).accessibilityElement(children: .combine)
                     }
-                    .disabled(row.state != .available)
-                } else {
-                    content(row).accessibilityElement(children: .combine)
+                }
+                .onAppear {
+                    if let focus { proxy.scrollTo(focus, anchor: .center) }
                 }
             }
             .navigationTitle(GameText.string("research.title"))
@@ -211,13 +218,17 @@ public extension GameSession {
 
 extension View {
     func researchSheet(isPresented: Binding<Bool>, session: GameSession) -> some View {
-        sheet(isPresented: isPresented) {
+        sheet(isPresented: isPresented, onDismiss: { session.hud.researchFocus = nil }, content: {
             ResearchPanelView(
                 model: ResearchPanelModel(world: session.world),
+                focus: session.hud.researchFocus,
                 choose: { session.chooseResearch($0) },
                 dismiss: { isPresented.wrappedValue = false }
             )
             .hudSheetDetents()
+        })
+        .onChange(of: session.hud.researchFocus) { _, tech in
+            if tech != nil { isPresented.wrappedValue = true }
         }
     }
 }

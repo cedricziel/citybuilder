@@ -63,7 +63,7 @@ func theLastStepShowsABanner() {
     session.refreshFirstSteps()
     #expect(session.firstStepsGuide == nil)
     #expect(session.banner?.title == "First steps done")
-    #expect(session.banner?.description == "You know the basics. \"Orders\" in the menu has your next goals.")
+    #expect(session.banner?.description == "You know the basics. Your next goal is up here.")
 }
 
 @MainActor
@@ -71,6 +71,9 @@ func theLastStepShowsABanner() {
 func nothingToShowOnceMet() {
     var world = almostDone()
     world.market.record(5, of: .planks, .sold)
+    // The entry is the next goal's from here on; in the last age there is none.
+    #expect(session(world).firstStepsMenu == .hideGoal)
+    world.age = .modern
     #expect(session(world).firstStepsMenu == nil)
 }
 
@@ -80,7 +83,8 @@ func aLoadedTownShowsNoBanner() {
     var world = almostDone()
     world.market.record(5, of: .planks, .sold)
     let session = session(world)
-    #expect(session.guideCard == nil)
+    #expect(session.firstStepsGuide == nil)
+    #expect(session.guideCard?.title == "Next goal: Merchants")
     #expect(session.banner == nil)
 }
 
@@ -92,7 +96,8 @@ func aHiddenGuideEndsQuietly() {
     session.world.market.record(5, of: .planks, .sold)
     session.refreshFirstSteps()
     #expect(session.banner == nil)
-    #expect(session.firstStepsMenu == nil)
+    #expect(session.guideCard == nil)
+    #expect(session.firstStepsMenu == .showGoal)
 }
 
 @MainActor
