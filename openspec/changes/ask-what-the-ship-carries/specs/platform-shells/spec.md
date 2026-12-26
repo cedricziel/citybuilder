@@ -46,6 +46,11 @@ Undo SHALL remove the last stop, and a port picked from "Ports" together with th
 - **WHEN** the player has stops port A, sea, port B with a manifest for B and taps Undo
 - **THEN** the stops are port A and sea, and B's manifest is gone
 
+#### Scenario: The overlay's buttons are not broken
+
+- **WHEN** Undo, Cancel and Commit do not fit on one line, as in German on a narrow phone
+- **THEN** Undo shows its symbol alone, and takes a line of its own where that is still too wide; no label breaks inside a word
+
 ### Requirement: A row for each port of the route
 
 The route planner SHALL list the route's ports in order, each as a row with its number, its name and a "Goods" button of at least 44 points, which opens the manifest editor for that port. A port of the player SHALL be named by its island, a rival's by its town. Water stops SHALL NOT be listed. When the rows don't fit, they SHALL scroll, and the row of a port just added SHALL be in view. No text SHALL be cut off.

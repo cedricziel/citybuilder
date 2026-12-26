@@ -23,7 +23,7 @@ export const House = () => (
 );
 
 export const HouseWithoutBeer = () => (
-  <OnMap h={260}>
+  <OnMap h={290}>
     <Inspector
       title="House"
       art="house-tier2"
@@ -45,7 +45,7 @@ export const HouseWithoutBeer = () => (
 );
 
 export const HouseDetails = () => (
-  <OnMap h={300}>
+  <OnMap h={320}>
     <Inspector
       title="House"
       art="house"
@@ -61,7 +61,7 @@ export const HouseDetails = () => (
 );
 
 export const SiteWaiting = () => (
-  <OnMap h={240}>
+  <OnMap h={260}>
     <Inspector
       title="House"
       art="house"

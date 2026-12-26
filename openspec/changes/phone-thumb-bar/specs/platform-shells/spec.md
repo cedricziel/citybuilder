@@ -586,7 +586,7 @@ The iPhone stocks panel SHALL first list only the goods the island holds, the go
 - **THEN** wine is missing from the short list and present under All goods
 
 ### Requirement: One panel at a time on iPhone
-On iPhone the build tray, the stocks panel, the inspector callout and the strip of Road and Demolish SHALL share one place, and opening one SHALL close the others. The guide's strip over the tray is no panel. Opening the tray SHALL clear the selection. Opening the stocks SHALL clear the selection and drop the tool. Selecting a tile SHALL close the tray and the stocks. The pause strip SHALL show there only while the place is otherwise empty.
+On iPhone the build tray, the stocks panel, the inspector callout and the strip of Road and Demolish SHALL share one place, and opening one SHALL close the others. The guide's strip over the tray is no panel. Opening the tray SHALL clear the selection. Opening the stocks SHALL clear the selection and drop the tool. Selecting a tile SHALL close the tray and the stocks. A selection with no callout, as of empty ground, SHALL NOT count as an open panel. The pause strip SHALL show there only while the place is otherwise empty.
 
 #### Scenario: Stocks close the tray
 - **WHEN** the tray is open with the house tool armed and the player opens the stocks
@@ -595,6 +595,10 @@ On iPhone the build tray, the stocks panel, the inspector callout and the strip 
 #### Scenario: A selection closes the stocks
 - **WHEN** the stocks panel is open and the player taps a building
 - **THEN** the callout is the only open panel
+
+#### Scenario: Empty ground is no panel
+- **WHEN** a note waits behind a building's callout and the player taps empty ground
+- **THEN** no panel is open and the note shows
 
 ### Requirement: First steps and orders yield to iPhone panels
 On iPhone, opening a panel at the bottom or starting a placement SHALL collapse an expanded First steps card and close the order board. Expanding the card or opening the board SHALL close the open panel. The First steps capsule SHALL sit under the top row with a target 44 points tall.

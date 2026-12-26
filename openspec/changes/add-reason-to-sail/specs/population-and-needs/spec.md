@@ -16,7 +16,9 @@ In an island game a player's house that moves up to merchants SHALL have 1 unit 
 - **THEN** all five become merchants
 
 ### Requirement: Citizens keep one of their luxury
-In an island game a player's inhabited house of citizens that has none of its culture's luxury SHALL take 1 unit from its hub into its own stock, houses in ascending entity ID order, while the hub holds any. A hub SHALL give none while it serves a merchants' house, or a house of citizens that lacks nothing else to move up. The house SHALL take no second unit, and SHALL NOT use it up while it is a house of citizens.
+In an island game a player's inhabited house of citizens that has none of its culture's luxury SHALL take 1 unit from its hub into its own stock, houses in ascending entity ID order, while the hub holds any. A hub SHALL give none while it serves a merchants' house, even one that has all the luxury it can hold, or a house of citizens that lacks nothing else to move up. The house SHALL take no second unit, and SHALL NOT use it up while it is a house of citizens.
+
+A house that keeps its unit SHALL NOT count towards the luxury its hub holds back for its own houses, so another market of the player's can fetch it. The house SHALL count again as soon as it has none, or becomes merchants.
 
 Rivals' houses, and every game that is not an island game, SHALL stay as they are.
 
@@ -31,6 +33,10 @@ Rivals' houses, and every game that is not an island game, SHALL stay as they ar
 #### Scenario: A hub with merchants keeps its beer for them
 - **WHEN** 1 beer reaches a hub that serves a house of citizens and a merchants' house
 - **THEN** the house of citizens takes none
+
+#### Scenario: Beer nobody needs goes to the next market
+- **WHEN** a town center holds 4 beer, both houses of citizens it serves take one, and a marketplace on the same road serves a house of citizens without beer
+- **THEN** the marketplace fetches beer from the town center, and its house keeps one
 
 #### Scenario: Other games leave the beer in store
 - **WHEN** a single-island game has houses of citizens and 2 beer in their hub
