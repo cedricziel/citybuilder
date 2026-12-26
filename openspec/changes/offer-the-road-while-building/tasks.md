@@ -2,15 +2,15 @@ Each section is one PR. "D" numbers point to `design.md`. Build this change firs
 
 ## 0. Before you start
 
-- [ ] 0.1 Check that the road search fix of D1 is on `main`: a garden one tile from a port without a road gets a way to the port, not to the town center. Stop and tell the orchestrator if it is not.
-- [ ] 0.2 Check that #754 is closed, or fix it in M1 with a test that a forester without a road has no icon and no notice.
+- [x] 0.1 Check that the road search fix of D1 is on `main`: a garden one tile from a port without a road gets a way to the port, not to the town center. Stop and tell the orchestrator if it is not.
+- [x] 0.2 Check that #754 is closed, or fix it in M1 with a test that a forester without a road has no icon and no notice.
 - [ ] 0.3 Look at the canvas for comments of the owner. A comment overrides the approval.
 
 ## 1. M1 — Core: does this place have a road (about 80 lines)
 
-- [ ] 1.1 Tests-first: `roadAccess(for:at:)` for no road, a cut-off road, a joined road, a road to the port only, a house without a market hub, and a forester. Verify: for each, build the kind there, run it to operational, and compare with its real issue. The two must agree.
-- [ ] 1.2 Implement to green (D2). The notice, the icon and the query read one list of kinds that need a road.
-- [ ] 1.3 Test that 100 calls at 100 places add no entry to the road graph's search store.
+- [x] 1.1 Tests-first: `roadAccess(for:at:)` for no road, a cut-off road, a joined road, a road to the port only, a house without a market hub, and a forester. Verify: for each, build the kind there, run it to operational, and compare with its real issue. The two must agree.
+- [x] 1.2 Implement to green (D2). The notice, the icon and the query read one list of kinds that need a road.
+- [x] 1.3 Test that 100 calls at 100 places add no entry to the road graph's search store.
 - [ ] 1.4 Verify the determinism gate is unchanged. No balance checks: nothing in the simulation changes.
 
 ## 2. M2 — UI: the line, the offer and the note (about 250 lines)

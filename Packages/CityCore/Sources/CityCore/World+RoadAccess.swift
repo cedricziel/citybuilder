@@ -57,13 +57,19 @@ extension World {
 
     func accessRoads(anchor: TileCoordinate, footprint: Footprint) -> AccessRoads {
         roadGraph.searches.access(anchor: anchor, footprint: footprint) {
-            var roads = AccessRoads()
-            visitAdjacentRoads(anchor: anchor, footprint: footprint) {
-                roads.add($0, labels: roadGraph.componentLabels)
-                return true
-            }
-            return roads
+            scannedRoads(anchor: anchor, footprint: footprint)
         }
+    }
+
+    /// `accessRoads` without keeping the answer, for a footprint where
+    /// nothing stands.
+    func scannedRoads(anchor: TileCoordinate, footprint: Footprint) -> AccessRoads {
+        var roads = AccessRoads()
+        visitAdjacentRoads(anchor: anchor, footprint: footprint) {
+            roads.add($0, labels: roadGraph.componentLabels)
+            return true
+        }
+        return roads
     }
 
     func accessRoads(of building: Building) -> AccessRoads {

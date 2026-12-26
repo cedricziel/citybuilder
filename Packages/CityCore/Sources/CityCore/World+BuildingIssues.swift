@@ -60,7 +60,7 @@ public extension World {
                 continue
             }
             let recipe = Self.activeRecipe(of: building)
-            guard building.kind == .house || recipe != nil else { continue }
+            guard Self.needsRoad(building.kind), building.kind == .house || recipe != nil else { continue }
             let roads = accessRoads(of: building)
             guard roads.first != nil else {
                 issues[building.id] = .noRoad
