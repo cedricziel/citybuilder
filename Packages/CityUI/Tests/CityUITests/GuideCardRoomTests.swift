@@ -93,6 +93,39 @@ struct GuideCardRoomTests {
         }
     }
 
+    @Test("VoiceOver finds the fold button at the card's edge, where it is drawn")
+    func foldButtonIsReportedInItsPlace() throws {
+        let hud = HUDViewModel()
+        hud.expandFirstSteps()
+        let card = try #require(GameSession(world: World.newGame(layout: .singleIsland, seed: 0)).guideCard)
+        let view = FirstStepsCardView(
+            guide: card, layout: HUDLayout.make(size: CGSize(width: 375, height: 667), idiom: .phone),
+            hud: hud, onExpand: {}, onRow: { _ in }, onFold: {}
+        )
+        let host = NSHostingView(rootView: view)
+        host.frame = CGRect(x: 0, y: 0, width: FirstStepsCardView.width, height: 800)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        defer { window.close() }
+        // SwiftUI builds its accessibility tree only once something asks for it.
+        askForAccessibility(true)
+        defer { askForAccessibility(false) }
+
+        let name = GameText.string("firstSteps.collapse")
+        var button: NSRect?
+        let deadline = ContinuousClock.now + .seconds(30)
+        while button == nil, ContinuousClock.now < deadline {
+            host.layoutSubtreeIfNeeded()
+            turnRunLoop()
+            button = accessibilityFrame(labelled: name, in: host)
+        }
+
+        let right = try #require(button).maxX - window.frame.minX
+        // The target reaches 8 points into the card's 14 of padding.
+        #expect(abs(right - (FirstStepsCardView.width - 14 + 8)) <= 1, "ends at \(right)")
+    }
+
     @Test("the open card ends above the controls along the bottom")
     func endsAboveTheControls() async throws {
         let session = GameSession(world: World.newGame(layout: .singleIsland, seed: 0))
@@ -132,6 +165,28 @@ struct GuideCardRoomTests {
         #expect(record.controls > 0)
         #expect(endsAbove(), "\(card) over controls of \(record.controls)")
     }
+}
+
+/// What an assistive app sets on a running app.
+@MainActor
+private func askForAccessibility(_ isAsked: Bool) {
+    // By its selector: the method is deprecated, and nothing has taken its place.
+    NSApplication.shared.perform(
+        NSSelectorFromString("accessibilitySetValue:forAttribute:"),
+        with: NSNumber(value: isAsked), with: "AXEnhancedUserInterface"
+    )
+}
+
+/// The frame VoiceOver is told for the element labelled `label`, in screen coordinates.
+@MainActor
+private func accessibilityFrame(labelled label: String, in element: Any) -> NSRect? {
+    guard let element = element as? NSObject else { return nil }
+    let name = element.value(forKey: "accessibilityLabel") as? String
+    if name == label, let frame = element.value(forKey: "accessibilityFrame") as? NSValue {
+        return frame.rectValue
+    }
+    let children = element.value(forKey: "accessibilityChildren") as? [Any] ?? []
+    return children.lazy.compactMap { accessibilityFrame(labelled: label, in: $0) }.first
 }
 
 /// SwiftUI updates a hosted view as the run loop turns.

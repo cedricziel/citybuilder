@@ -25,6 +25,8 @@ struct GuideHeading<Fold: View>: View {
             HStack {
                 Text(title).accessibilityAddTraits(.isHeader)
                 countText
+                // The button stands at the card's edge, and VoiceOver is told so.
+                Spacer(minLength: 0)
                 fold
             }
         }
