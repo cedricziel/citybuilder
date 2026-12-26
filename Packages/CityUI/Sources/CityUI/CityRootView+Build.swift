@@ -91,7 +91,7 @@ extension CityRootView {
             // The event chip is the column's one control: Left and Right reach it, the section
             // being as tall as the screen. Under a building's card it ends with the column's
             // content: the remote cannot reach what a section lies over, such as the market.
-            .frame(maxHeight: inspectedTile == nil ? .infinity : nil, alignment: .top)
+            .frame(maxHeight: session.isBuildingCardOpen ? nil : .infinity, alignment: .top)
             .hudFocusSection(.leftColumn)
             .frame(maxHeight: .infinity, alignment: .top)
             .panelAnimation(presenceOf: session.banner)
@@ -398,24 +398,22 @@ extension CityRootView {
 
     @ViewBuilder
     private var inspectorCalloutContent: some View {
-        if let tile = session.cardTile {
+        if let tile = session.cardTile, session.selectsBuilding {
             let inspector = session.inspector
-            if inspector.title != nil {
-                GeometryReader { proxy in
-                    InspectorCalloutView(
-                        session: session,
-                        viewModel: inspector,
-                        tile: tile,
-                        layout: session.hudLayout(HUDMetrics.layout(for: proxy.size), showsBoard: false),
-                        showsMinimap: showsCornerMinimap,
-                        isExpanded: Bindable(session).inspectorExpanded
-                    ) {
-                        inspectorActionsButton
-                    }
-                    .tvFocusSection()
+            GeometryReader { proxy in
+                InspectorCalloutView(
+                    session: session,
+                    viewModel: inspector,
+                    tile: tile,
+                    layout: session.hudLayout(HUDMetrics.layout(for: proxy.size), showsBoard: false),
+                    showsMinimap: showsCornerMinimap,
+                    isExpanded: Bindable(session).inspectorExpanded
+                ) {
+                    inspectorActionsButton
                 }
-                .panelTransition(.rise)
+                .tvFocusSection()
             }
+            .panelTransition(.rise)
         }
     }
 }
