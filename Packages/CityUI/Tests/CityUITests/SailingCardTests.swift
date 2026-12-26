@@ -42,7 +42,7 @@ struct SailingCardTests {
         ])
         #expect(rows.map(\.reason) == [
             "Ships load and unload there.",
-            "Their hops go straight to the port.",
+            "Join them to the port by road, so the hops reach the ship.",
             "The brewery turns hops into beer.",
             "Tap the port on \(town.colonyName)."
         ])

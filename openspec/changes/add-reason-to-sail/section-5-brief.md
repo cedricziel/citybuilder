@@ -85,7 +85,7 @@ The canvas has these words on its board `Words`. Name at most three goods for th
 |---|---|---|
 | Question | They would become {tier}, but there is no beer. Hops don't grow here, but they do on {island}, another island of yours. | Sie würden {tier}, aber es fehlt Bier. Hopfen wächst hier nicht, aber auf {island}, einer deiner Inseln. |
 | Step 2 | Plant 2 hop gardens beside it | Lege daneben 2 Hopfengärten an |
-| Step 2, why | Their hops go straight to the port. | Ihr Hopfen kommt direkt in den Hafen. |
+| Step 2, why | Join them to the port by road, so the hops reach the ship. | Verbinde sie per Straße mit dem Hafen, damit der Hopfen zum Schiff kommt. |
 | Step 3 | Build a port and a brewery in {home} | Baue Hafen und Brauerei in {home} |
 | Step 3, why | The brewery turns hops into beer. | Die Brauerei macht aus Hopfen Bier. |
 | Step 4 | Bring the hops home | Hol den Hopfen heim |
@@ -97,7 +97,7 @@ The canvas has these words on its board `Words`. Name at most three goods for th
 |---|---|---|
 | Question | They would become {tier}, but there is no wine. Grapes don't grow here, but they do on {island}, another island of yours. | Sie würden {tier}, aber es fehlt Wein. Trauben wachsen hier nicht, aber auf {island}, einer deiner Inseln. |
 | Step 2 | Plant 2 vineyards beside it | Lege daneben 2 Weinberge an |
-| Step 2, why | Their grapes go straight to the port. | Ihre Trauben kommen direkt in den Hafen. |
+| Step 2, why | Join them to the port by road, so the grapes reach the ship. | Verbinde sie per Straße mit dem Hafen, damit die Trauben zum Schiff kommen. |
 | Step 3 | Build a port and a winery in {home} | Baue Hafen und Kelterei in {home} |
 | Step 3, why | The winery turns grapes into wine. | Die Kelterei macht aus Trauben Wein. |
 | Step 4 | Bring the grapes home | Hol die Trauben heim |
@@ -109,7 +109,7 @@ The canvas has these words on its board `Words`. Name at most three goods for th
 |---|---|---|
 | Question | They would become {tier}, but there is no tea. Tea doesn't grow here, but it does on {island}, another island of yours. | Sie würden {tier}, aber es fehlt Tee. Tee wächst hier nicht, aber auf {island}, einer deiner Inseln. |
 | Step 2 | Plant 2 tea gardens beside it | Lege daneben 2 Teegärten an |
-| Step 2, why | Their tea leaves go straight to the port. | Ihre Teeblätter kommen direkt in den Hafen. |
+| Step 2, why | Join them to the port by road, so the tea leaves reach the ship. | Verbinde sie per Straße mit dem Hafen, damit die Teeblätter zum Schiff kommen. |
 | Step 3 | Build a port and a tea house in {home} | Baue Hafen und Teehaus in {home} |
 | Step 3, why | The tea house turns tea leaves into tea. | Das Teehaus macht aus Teeblättern Tee. |
 | Step 4 | Bring the tea leaves home | Hol die Teeblätter heim |
@@ -121,7 +121,7 @@ The canvas has these words on its board `Words`. Name at most three goods for th
 |---|---|---|
 | Question | They would become {tier}, but there is no coffee. Coffee doesn't grow here, but it does on {island}, another island of yours. | Sie würden {tier}, aber es fehlt Kaffee. Kaffee wächst hier nicht, aber auf {island}, einer deiner Inseln. |
 | Step 2 | Plant 2 coffee groves beside it | Lege daneben 2 Kaffeehaine an |
-| Step 2, why | Their coffee cherries go straight to the port. | Ihre Kaffeekirschen kommen direkt in den Hafen. |
+| Step 2, why | Join them to the port by road, so the coffee cherries reach the ship. | Verbinde sie per Straße mit dem Hafen, damit die Kaffeekirschen zum Schiff kommen. |
 | Step 3 | Build a port and a roastery in {home} | Baue Hafen und Rösterei in {home} |
 | Step 3, why | The roastery turns coffee cherries into coffee. | Die Rösterei macht aus Kaffeekirschen Kaffee. |
 | Step 4 | Bring the coffee cherries home | Hol die Kaffeekirschen heim |

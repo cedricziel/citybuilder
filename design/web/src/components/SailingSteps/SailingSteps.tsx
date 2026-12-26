@@ -29,7 +29,7 @@ export interface SailingStepsProps {
 /** The steps to the first beer, none met. */
 export const defaultSailingSteps: SailingStep[] = [
   { title: "Build a port on Kelpwall", reason: "Ships load and unload there." },
-  { title: "Plant 2 hop gardens beside it", reason: "Their hops go straight to the port." },
+  { title: "Plant 2 hop gardens beside it", reason: "Join them to the port by road, so the hops reach the ship." },
   { title: "Build a port and a brewery in Ashford", reason: "The brewery turns hops into beer." },
   { title: "Bring the hops home", reason: "Tap the port on Kelpwall." },
 ];
