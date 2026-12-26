@@ -124,7 +124,7 @@ extension GameSession {
                 description: GameText.string(
                     isCrown ? "banner.order.offered.text" : "banner.order.offered.text.byShip",
                     order.template.title, OrdersBoardModel.deadlineText(order, in: world),
-                    HUDViewModel.formatMoney(order.reward), order.favourGain
+                    HUDViewModel.formatMoney(order.reward), order.favourGain, acceptSentence(for: order)
                 )
             ))
         case let .orderFulfilled(_, reward):
@@ -156,6 +156,19 @@ extension GameSession {
         default:
             return
         }
+    }
+
+    /// Where to accept an offer, and before which season: offers lapse as one begins.
+    private func acceptSentence(for order: Order) -> String {
+        let before = switch world.calendar.date(atTick: order.offerEndsTick).season {
+        case .spring: "orders.before.spring"
+        case .summer: "orders.before.summer"
+        case .autumn: "orders.before.autumn"
+        case .winter: "orders.before.winter"
+        }
+        return GameText.string(
+            ordersFoldIntoMore ? "orders.acceptUnder.menu" : "orders.acceptUnder.button", GameText.string(before)
+        )
     }
 
     /// "Steam engine" from the palette's "Steam Engine".

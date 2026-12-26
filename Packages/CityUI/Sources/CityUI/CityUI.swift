@@ -341,6 +341,8 @@ public final class GameSession {
 
     /// The layout is an iPhone's, where panels share one place. The root view sets it.
     var showsPhonePanels = false
+    /// The HUD folds Orders into its More menu. The root view sets it.
+    var ordersFoldIntoMore = false
     /// Picks the undo control: a pill on touch, a held select on Apple TV.
     var undoIdiom: HUDIdiom?
 
