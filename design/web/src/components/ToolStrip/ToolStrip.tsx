@@ -20,6 +20,8 @@ export interface ToolStripProps {
    * lumberjack and the first-hour guide's warning (" · No farm yet: residents need food").
    */
   hint: string;
+  /** The hint may take a second line: it carries the road warning, which is too long for one. */
+  wraps?: boolean;
   /** The materials the building takes, as have/need chips: beside the name, or on a row of their own. */
   materials?: CostLine[];
   onCancel?: () => void;
@@ -38,7 +40,7 @@ const minimumText = 140;
  * iPhone the `PlacementBar` takes its place while a building waits for
  * confirmation.
  */
-export function ToolStrip({ tool, art, cost, hint, materials = [], onCancel }: ToolStripProps) {
+export function ToolStrip({ tool, art, cost, hint, wraps, materials = [], onCancel }: ToolStripProps) {
   const start = useRef<HTMLSpanElement>(null);
   const [stacked, setStacked] = useState(false);
   useLayoutEffect(() => {
@@ -69,7 +71,7 @@ export function ToolStrip({ tool, art, cost, hint, materials = [], onCancel }: T
           {tool}
           {cost ? <span className="cb-tool-strip__cost"> · ${cost.toLocaleString("en-US")}</span> : null}
         </span>
-        <span className="cb-tool-strip__hint">{hint}</span>
+        <span className={`cb-tool-strip__hint${wraps ? " cb-tool-strip__hint--wraps" : ""}`}>{hint}</span>
       </span>
       {chips.length > 0 && !stacked ? (
         <>

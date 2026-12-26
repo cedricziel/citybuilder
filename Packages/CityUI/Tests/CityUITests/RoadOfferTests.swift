@@ -383,6 +383,28 @@ func anIPadBeforeTheFirstTap() {
     #expect(session.armedWarning(idiom: .phone) == nil)
 }
 
+/// The strip as SwiftUI lays it out between the rail and the minimap.
+@MainActor
+private func stripHeight(_ session: GameSession, idiom: HUDIdiom) -> Int {
+    let view = ToolStripView(session: session, idiom: idiom).frame(width: 560)
+    return ImageRenderer(content: view).cgImage?.height ?? 0
+}
+
+@MainActor
+@Test("the strip wraps the road line instead of cutting it", arguments: [HUDIdiom.pad, .mac, .tv])
+func theStripWrapsTheRoadLine(idiom: HUDIdiom) {
+    Language.$scoped.withValue(.de) {
+        let session = wide()
+        session.confirmsBuildingPlacement = false
+        session.selectTool(.place(.farm))
+        session.handleHover(at: beside)
+        let without = stripHeight(session, idiom: idiom)
+        session.handleHover(at: away)
+        #expect(session.armedWarning(idiom: idiom) != nil)
+        #expect(stripHeight(session, idiom: idiom) > without)
+    }
+}
+
 // MARK: - The first step
 
 @MainActor

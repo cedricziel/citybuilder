@@ -136,7 +136,7 @@ struct ToolStripView: View {
                 ))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .lineLimit(Self.captionLines(idiom: idiom))
+                .lineLimit(Self.captionLines(idiom: idiom, wraps: session.armedRoadLine(idiom: idiom) != nil))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilitySortPriority(1)
                 .toolStripPart(.hint)
@@ -226,9 +226,10 @@ struct ToolStripView: View {
         }
     }
 
-    /// An iPhone's strip is too narrow for the hint and a warning after it on one line.
-    static func captionLines(idiom: HUDIdiom) -> Int {
-        idiom == .phone ? 2 : 1
+    /// An iPhone's strip is too narrow for the hint and a warning after it on one line. The road
+    /// line is too long for that on any device, so it `wraps` too.
+    static func captionLines(idiom: HUDIdiom, wraps: Bool = false) -> Int {
+        idiom == .phone || wraps ? 2 : 1
     }
 
     static func color(for status: CostStatus) -> Color {
