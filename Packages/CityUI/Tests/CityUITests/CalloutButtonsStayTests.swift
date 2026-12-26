@@ -52,8 +52,8 @@ struct CalloutHost {
     let layout: HUDLayout
     /// The screen inside its safe area, which the hosted view gets as its frame.
     let safeSize: CGSize
-    /// The title of a button beside Details, long enough to put Demolish on a row of its own.
-    var action: String?
+    /// A Demolish title long enough to put the button on a row of its own.
+    var demolishTitle: String?
     /// The tile whose card this is.
     let tile: TileCoordinate
 
@@ -94,9 +94,7 @@ struct CalloutHost {
         let callout = InspectorCalloutView(
             session: session, viewModel: model(issue: issue), tile: tile,
             layout: layout, showsMinimap: true, isExpanded: .constant(isExpanded)
-        ) {
-            if let action { Button(action) {} }
-        }
+        )
         .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
             GeometryReader { proxy in
                 let targets = frames.map { proxy[$0.target] }
@@ -152,7 +150,9 @@ struct CalloutHost {
     }
 
     private func model(issue: BuildingIssue?) -> InspectorViewModel {
-        tile == plot ? house(issue: issue, in: session) : session.inspector
+        var model = tile == plot ? house(issue: issue, in: session) : session.inspector
+        if let demolishTitle { model.demolish = DemolishButton(title: demolishTitle, isEnabled: true) }
+        return model
     }
 
     /// The card that holds the game, the tallest banner there is.
@@ -430,9 +430,9 @@ func bottomBannerMovesTheFooterUp(phone: CalloutPhone, wraps: Bool) throws {
         for isExpanded in [false, true] {
             for row in stride(from: -4.0, through: 4, by: 2) {
                 var card = card(on: phone, row: row, isExpanded: isExpanded)
-                card.action = wraps ? "Alle Aktionen für dieses Gebäude" : "Aktionen"
+                card.demolishTitle = wraps ? "Dieses Gebäude vollständig abreißen" : nil
                 let opened = card.buttons(issue: nil)
-                try #require(opened.count == 3, "row \(row): \(opened)")
+                try #require(opened.count == 2, "row \(row): \(opened)")
                 let others = Array(card.record.labels.dropLast())
                 let footer = try #require(card.record.labels.map(\.maxY).max())
                 // A banner along the bottom only reaches a footer that stands low.

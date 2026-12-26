@@ -4,14 +4,13 @@ import Foundation
 import SwiftUI
 
 /// The inspector as a callout pinned next to the selected building.
-struct InspectorCalloutView<Actions: View>: View {
+struct InspectorCalloutView: View {
     let session: GameSession
     let viewModel: InspectorViewModel
     let tile: TileCoordinate
     let layout: HUDLayout
     let showsMinimap: Bool
     @Binding var isExpanded: Bool
-    @ViewBuilder let actions: () -> Actions
     @State var size = CGSize(width: InspectorCalloutLayout.width, height: 120)
     /// The scrolled content's full height, so its scroll view is no taller.
     @State private var detailsHeight: CGFloat = 0
@@ -348,11 +347,10 @@ struct InspectorCalloutView<Actions: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Details or Less, the actions, and Demolish. A paid demolish such as
-    /// "Clear ruins — $15" is too long to share the row on an iPad, so it
-    /// moves to a row of its own rather than wrap.
+    /// Details or Less, and Demolish. A paid demolish too long to share the row,
+    /// as with large text, moves to a row of its own rather than wrap.
     /// Their touch areas grow downwards, past the card's edge, clear of the buttons among the
-    /// details. In two rows, Actions is above Demolish and grows upwards.
+    /// details. In two rows, Details is above Demolish and grows upwards.
     /// A Demolish that goes at once (roads, ruins, fires) stays inside the card instead, where a
     /// near miss can't reach it. It grows upwards, over text: those have no buttons of their own.
     private var footer: some View {
@@ -369,16 +367,14 @@ struct InspectorCalloutView<Actions: View>: View {
             HStack(spacing: 8) {
                 toggleButton
                 Spacer(minLength: 0)
-                actions()
                 demolishButton
                     .buttonStyle(CalloutFooterButtonStyle(reach: oneRow))
             }
             VStack(alignment: .trailing, spacing: spacing) {
                 HStack(spacing: 8) {
                     toggleButton
-                    Spacer(minLength: 0)
-                    actions()
                         .buttonStyle(CalloutFooterButtonStyle(reach: aboveDemolish))
+                    Spacer(minLength: 0)
                 }
                 demolishButton
                     .buttonStyle(CalloutFooterButtonStyle(reach: ownRow))

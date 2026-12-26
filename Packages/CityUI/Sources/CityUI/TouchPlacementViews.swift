@@ -28,21 +28,6 @@ extension CityRootView {
         EmptyView()
         #endif
     }
-
-    /// "Actions" in the inspector callout: the same menu as a long-press, for
-    /// players who never find the gesture.
-    @ViewBuilder
-    var inspectorActionsButton: some View {
-        #if os(iOS)
-        if session.offersTileMenu, let tile = session.selectedTile {
-            Button(GameText.string("touch.actions")) {
-                session.tileMenuRequest = TileMenuRequest(tile: tile)
-            }
-        }
-        #else
-        EmptyView()
-        #endif
-    }
 }
 
 extension View {
@@ -75,18 +60,8 @@ private struct TouchPlacementDialogs: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog(
-                GameText.string("touch.tileActions"),
-                isPresented: Binding(
-                    get: { session.tileMenuRequest != nil },
-                    set: { if !$0 { session.tileMenuRequest = nil } }
-                ),
-                titleVisibility: .hidden,
-                presenting: session.tileMenuRequest
-            ) { request in
-                ForEach(session.tileMenuViewModel(for: request.tile).items, id: \.self) { item in
-                    menuButton(item, tile: request.tile)
-                }
+            .overlay {
+                TileMenuAnchor(session: session) { tileMenu }
             }
             .onAppear { session.showPinchZoomHintIfNew(using: coachmarks) }
             .onChange(of: isTrayOpen) { _, isOpen in
@@ -102,6 +77,25 @@ private struct TouchPlacementDialogs: ViewModifier {
                         hintVisible = false
                     }
                     .padding(.bottom, hintInset)
+                }
+            }
+    }
+
+    /// The long-press menu. It hangs on the pressed tile, where an iPad's popover opens.
+    private var tileMenu: some View {
+        Color.clear
+            .allowsHitTesting(false)
+            .confirmationDialog(
+                GameText.string("touch.tileActions"),
+                isPresented: Binding(
+                    get: { session.tileMenuRequest != nil },
+                    set: { if !$0 { session.tileMenuRequest = nil } }
+                ),
+                titleVisibility: .hidden,
+                presenting: session.tileMenuRequest
+            ) { request in
+                ForEach(session.tileMenuViewModel(for: request.tile).items, id: \.self) { item in
+                    menuButton(item, tile: request.tile)
                 }
             }
     }

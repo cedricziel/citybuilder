@@ -82,7 +82,7 @@ private func callout(_ world: World, at tile: TileCoordinate) throws -> NSBitmap
     return try draw(InspectorCalloutView(
         session: session, viewModel: session.inspector, tile: tile, layout: HUDMetrics.layout(for: canvas),
         showsMinimap: false, isExpanded: .constant(false)
-    ) { EmptyView() })
+    ))
 }
 
 private let plot = TileCoordinate(x: 6, y: 4)

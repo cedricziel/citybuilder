@@ -408,9 +408,7 @@ extension CityRootView {
                     layout: session.hudLayout(HUDMetrics.layout(for: proxy.size), showsBoard: false),
                     showsMinimap: showsCornerMinimap,
                     isExpanded: Bindable(session).inspectorExpanded
-                ) {
-                    inspectorActionsButton
-                }
+                )
                 .tvFocusSection()
             }
             .panelTransition(.rise)

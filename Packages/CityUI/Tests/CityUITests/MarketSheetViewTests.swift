@@ -157,7 +157,7 @@ private func marketButton(on session: GameSession, idiom: HUDIdiom) -> CGRect? {
     let card = InspectorCalloutView(
         session: session, viewModel: session.inspector, tile: session.selectedTile ?? TileCoordinate(x: 0, y: 0),
         layout: layout, showsMinimap: false, isExpanded: .constant(false)
-    ) { EmptyView() }
+    )
     return TargetHost(card, size: size).frames()[.open]
 }
 

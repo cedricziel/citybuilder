@@ -37,27 +37,38 @@ private func selection(_ kind: BuildingKind, _ state: BuildingState = .operation
     return session
 }
 
-/// The callout of the selection, with an Actions button standing in for the iOS one.
+/// The selection's view model, with another Demolish title where the test asks for one.
+@MainActor
+private func inspector(_ session: GameSession, demolish: String?) -> InspectorViewModel {
+    var model = session.inspector
+    if let demolish { model.demolish = DemolishButton(title: demolish, isEnabled: true) }
+    return model
+}
+
+/// A Demolish title long enough to put the button on a row of its own.
+private let longTitle = "Demolish and many more of them"
+
+/// The callout of the selection.
 @MainActor
 private func callout(
-    _ session: GameSession, actions: String, minimum: CGFloat, scale: CGFloat, record: Recorder
+    _ session: GameSession, demolish: String?, minimum: CGFloat, scale: CGFloat, record: Recorder
 ) -> (NSHostingView<some View>, NSWindow) {
     let view = InspectorCalloutView(
-        session: session, viewModel: session.inspector, tile: plot, layout: HUDMetrics.layout(for: canvas),
-        showsMinimap: false, isExpanded: .constant(false)
-    ) { Button(actions) {} }
-        .environment(\.calloutTouchMinimum, minimum)
-        .environment(\.displayScale, scale)
-        .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
-            GeometryReader { proxy in
-                let footer = Footer(
-                    labels: frames.compactMap { $0.label.map { proxy[$0] } },
-                    targets: frames.map { proxy[$0.target] }
-                )
-                Color.clear.onChange(of: footer.targets, initial: true) { record.footer = footer }
-            }
+        session: session, viewModel: inspector(session, demolish: demolish), tile: plot,
+        layout: HUDMetrics.layout(for: canvas), showsMinimap: false, isExpanded: .constant(false)
+    )
+    .environment(\.calloutTouchMinimum, minimum)
+    .environment(\.displayScale, scale)
+    .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
+        GeometryReader { proxy in
+            let footer = Footer(
+                labels: frames.compactMap { $0.label.map { proxy[$0] } },
+                targets: frames.map { proxy[$0.target] }
+            )
+            Color.clear.onChange(of: footer.targets, initial: true) { record.footer = footer }
         }
-        .frame(width: canvas.width, height: canvas.height)
+    }
+    .frame(width: canvas.width, height: canvas.height)
     let host = NSHostingView(rootView: view)
     host.frame = CGRect(origin: .zero, size: canvas)
     host.appearance = NSAppearance(named: .aqua)
@@ -73,12 +84,12 @@ private func callout(
 
 @MainActor
 private func footer(
-    _ kind: BuildingKind, _ state: BuildingState = .operational, actions: String = "Actions", minimum: CGFloat = 44,
+    _ kind: BuildingKind, _ state: BuildingState = .operational, demolish: String? = nil, minimum: CGFloat = 44,
     scale: CGFloat
 ) -> Footer {
     let record = Recorder()
     let session = selection(kind, state)
-    _ = callout(session, actions: actions, minimum: minimum, scale: scale, record: record)
+    _ = callout(session, demolish: demolish, minimum: minimum, scale: scale, record: record)
     var footer = record.footer
     footer.hasDetails = session.inspector.hasDetails
     return footer
@@ -99,8 +110,8 @@ private func rows(_ footer: Footer) -> Int {
 }
 
 private func expectTargets(_ footer: Footer, demolishHeight: CGFloat = 44, _ what: String = "") {
-    let heights: [CGFloat] = (footer.hasDetails ? [44] : []) + [44, demolishHeight]
-    #expect(footer.targets.count == heights.count, "Details where there are any, Actions and Demolish \(what)")
+    let heights: [CGFloat] = (footer.hasDetails ? [44] : []) + [demolishHeight]
+    #expect(footer.targets.count == heights.count, "Details where there are any, and Demolish \(what)")
     for ((label, target), height) in zip(zip(footer.labels, footer.targets), heights) {
         #expect(target.width >= 44 && target.height >= height - 0.5, "\(what) \(target.size) around a label of \(label.size)")
         #expect(target.insetBy(dx: -0.5, dy: -0.5).contains(label), "\(what) \(target) misses its label \(label)")
@@ -123,7 +134,7 @@ func footerRowTargets(scale: CGFloat) {
 @MainActor
 @Test("scenario: a stacked footer has 44 point targets that don't overlap", arguments: scales)
 func stackedFooterTargets(scale: CGFloat) {
-    let footer = footer(.house, actions: "Actions and many more of them", scale: scale)
+    let footer = footer(.house, demolish: longTitle, scale: scale)
     #expect(rows(footer) == 2, "expected two rows")
     expectTargets(footer)
 }
@@ -167,28 +178,28 @@ func demolishAtOnceStaysInTheCard(scale: CGFloat) throws {
         let target = try #require(footer.targets.last)
         #expect(target.maxY <= label.maxY + InspectorCalloutLayout.padding.height + 0.5, "\(kind) \(state): \(target)")
     }
-    // A long title stacks the footer, so both arrangements are covered.
-    let stacked = footer(.ruins, actions: "Actions and many more of them", scale: scale)
+    // A long title stacks the footer, so both arrangements are covered. A burning house has Details.
+    let stacked = footer(.house, .burning, demolish: longTitle, scale: scale)
     rowCounts.insert(rows(stacked))
-    expectTargets(stacked, demolishHeight: (stacked.labels.last?.height ?? 0) + 16, "stacked ruins:")
+    expectTargets(stacked, demolishHeight: (stacked.labels.last?.height ?? 0) + 16, "stacked fire:")
     let label = try #require(stacked.labels.last)
     let target = try #require(stacked.targets.last)
-    #expect(target.maxY <= label.maxY + InspectorCalloutLayout.padding.height + 0.5, "stacked ruins: \(target)")
+    #expect(target.maxY <= label.maxY + InspectorCalloutLayout.padding.height + 0.5, "stacked fire: \(target)")
     #expect(rowCounts == [1, 2])
 }
 
-/// Action labels a letter at a time, from seven short of the break to seven past it: beside
-/// "Clear ruins" the footer takes its second row at 30.
-private let aroundTheBreak = (23 ... 37).map { "A" + String(repeating: "i", count: $0) }
+/// Demolish titles a letter at a time, from seven short of the break to seven past it: beside
+/// Details the footer takes its second row at 47.
+private let aroundTheBreak = (40 ... 54).map { "A" + String(repeating: "i", count: $0) }
 
 @MainActor
 @Test("scenario: the larger targets don't change where the footer wraps", arguments: scales)
 func targetsDoNotChangeTheWrap(scale: CGFloat) {
     var rowCounts: Set<Int> = []
-    for actions in aroundTheBreak {
-        let plain = footer(.ruins, actions: actions, minimum: 0, scale: scale)
-        let large = footer(.ruins, actions: actions, scale: scale)
-        #expect(plain.labels == large.labels, "\(actions)")
+    for title in aroundTheBreak {
+        let plain = footer(.house, .burning, demolish: title, minimum: 0, scale: scale)
+        let large = footer(.house, .burning, demolish: title, scale: scale)
+        #expect(plain.labels == large.labels, "\(title)")
         rowCounts.insert(rows(large))
     }
     #expect(rowCounts == [1, 2], "the labels miss the break")
@@ -197,27 +208,17 @@ func targetsDoNotChangeTheWrap(scale: CGFloat) {
 @MainActor
 @Test("scenario: the larger targets leave the callout's look alone", arguments: scales)
 func targetsDoNotChangeTheLook(scale: CGFloat) throws {
-    func drawing(_ actions: String, minimum: CGFloat) throws -> Data {
-        let session = selection(.ruins)
-        let (host, window) = callout(session, actions: actions, minimum: minimum, scale: scale, record: Recorder())
+    func drawing(_ title: String, minimum: CGFloat) throws -> Data {
+        let session = selection(.house, .burning)
+        let (host, window) = callout(session, demolish: title, minimum: minimum, scale: scale, record: Recorder())
         defer { window.close() }
         let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: bitmap)
         return try #require(bitmap.tiffRepresentation)
     }
     // One row, two rows and the ones about the break between them.
-    for actions in ["Actions", "Actions and more"] + aroundTheBreak {
-        #expect(try drawing(actions, minimum: 0) == drawing(actions, minimum: 44), "\(actions)")
-    }
-}
-
-/// Reports the text size the callout hands its content.
-private struct TextSizeProbe: View {
-    @Environment(\.dynamicTypeSize) private var size
-    let seen: (DynamicTypeSize) -> Void
-
-    var body: some View {
-        Color.clear.frame(width: 1, height: 1).onChange(of: size, initial: true) { seen(size) }
+    for title in ["Demolish", "Demolish and more"] + aroundTheBreak {
+        #expect(try drawing(title, minimum: 0) == drawing(title, minimum: 44), "\(title)")
     }
 }
 
@@ -228,9 +229,12 @@ private func textSizeInCallout(under size: DynamicTypeSize) -> DynamicTypeSize? 
     let view = InspectorCalloutView(
         session: session, viewModel: session.inspector, tile: plot, layout: HUDMetrics.layout(for: canvas),
         showsMinimap: false, isExpanded: .constant(false)
-    ) { TextSizeProbe { seen = $0 } }
-        .environment(\.dynamicTypeSize, size)
-        .frame(width: canvas.width, height: canvas.height)
+    )
+    .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
+        Color.clear.onChange(of: frames.first?.typeSize, initial: true) { seen = frames.first?.typeSize }
+    }
+    .environment(\.dynamicTypeSize, size)
+    .frame(width: canvas.width, height: canvas.height)
     let host = NSHostingView(rootView: view)
     host.frame = CGRect(origin: .zero, size: canvas)
     host.layoutSubtreeIfNeeded()
@@ -238,7 +242,7 @@ private func textSizeInCallout(under size: DynamicTypeSize) -> DynamicTypeSize? 
     return seen
 }
 
-/// The Mac draws text at one size whatever this asks for, so the size the content reads is what a test
+/// The Mac draws text at one size whatever this asks for, so the size a footer button reads is what a test
 /// here can hold.
 @MainActor
 @Test("scenario: the building card stays on screen at the largest text: it keeps the HUD's cap")
@@ -257,15 +261,15 @@ private func phoneTargets(_ session: GameSession, on screen: CGSize) -> [CGRect]
     let view = InspectorCalloutView(
         session: session, viewModel: session.inspector, tile: plot, layout: HUDLayout.make(size: screen, idiom: .phone),
         showsMinimap: false, isExpanded: .constant(false)
-    ) { Button(GameText.string("touch.actions")) {} }
-        .environment(\.dynamicTypeSize, .accessibility5)
-        .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
-            GeometryReader { proxy in
-                let targets = frames.map { proxy[$0.target] }
-                Color.clear.onChange(of: targets, initial: true) { record.footer.targets = targets }
-            }
+    )
+    .environment(\.dynamicTypeSize, .accessibility5)
+    .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
+        GeometryReader { proxy in
+            let targets = frames.map { proxy[$0.target] }
+            Color.clear.onChange(of: targets, initial: true) { record.footer.targets = targets }
         }
-        .frame(width: screen.width, height: screen.height)
+    }
+    .frame(width: screen.width, height: screen.height)
     let host = NSHostingView(rootView: view)
     host.frame = CGRect(origin: .zero, size: screen)
     host.layoutSubtreeIfNeeded()
@@ -285,8 +289,8 @@ func footerStaysOnScreen(kind: BuildingKind, language: Language) {
         for screen in phones {
             let session = selection(kind, .operational)
             let targets = phoneTargets(session, on: screen)
-            let buttons = session.inspector.hasDetails ? 3 : 2
-            #expect(targets.count == buttons, "Details where there are any, Actions and Demolish \(screen)")
+            let buttons = session.inspector.hasDetails ? 2 : 1
+            #expect(targets.count == buttons, "Details where there are any, and Demolish \(screen)")
             for target in targets {
                 #expect(CGRect(origin: .zero, size: screen).contains(target), "\(target) leaves \(screen)")
             }

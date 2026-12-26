@@ -605,11 +605,16 @@ CityUI on iOS SHALL present a `TileContextMenu` whenever the controller receives
 2. A Demolish entry, visible only when the tile holds a player-owned building, rendered with the destructive role.
 3. A Cancel entry that dismisses the menu and keeps the inspector selection on the long-pressed tile.
 
-A long-press MUST also select the tile for the inspector, and the inspector SHALL offer an Actions button that opens the same menu for the selected tile.
+A long-press MUST also select the tile for the inspector. The menu SHALL open at the pressed tile: where iPadOS shows it as a popover, the popover points at that tile, not at a corner of the screen. The inspector callout SHALL NOT offer the menu: it shows for an occupied tile, where the menu holds no build it can do, and it has its own Demolish.
 
 Selecting a non-road Build entry MUST enter pending-placement mode at the long-pressed tile via `GameSession.beginPendingPlacement(kind:at:)`. Selecting the road Build entry MUST arm the road place tool via `selectedTool = .place(.road)` WITHOUT entering pending-placement mode (roads paint via drag). Selecting Demolish MUST demolish at the long-pressed tile as the demolish tool does (`platform-shells` / Demolish asks first). Selecting Cancel MUST be a no-op beyond dismissing the menu.
 
 The menu MUST NOT present on macOS; the Mac shell continues to use the palette + click model.
+
+#### Scenario: The menu opens at the pressed tile
+
+- **WHEN** the player long-presses a tile on iPad
+- **THEN** the menu opens at that tile
 
 #### Scenario: Menu lists every placeable building kind as a separate entry
 

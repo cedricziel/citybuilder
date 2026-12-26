@@ -1,5 +1,6 @@
 import CityCore
 import Foundation
+import SwiftUI
 
 /// A request to show the tile menu for `tile`. Spec: `rendering-2_5d` /
 /// Tile context menu on long-press.
@@ -90,10 +91,6 @@ public extension GameSession {
         TileMenuViewModel(tile: tile, world: world, money: world.economy.balance, isHidden: isObsolete)
     }
 
-    var offersTileMenu: Bool {
-        selectedTile != nil && !isGameOver
-    }
-
     /// Long-press on a tile: select it for the inspector and ask for the
     /// menu. Ignored while a placement is pending.
     func handleLongPress(at tile: TileCoordinate) {
@@ -118,5 +115,27 @@ public extension GameSession {
         case .dismiss:
             break
         }
+    }
+}
+
+/// The view the tile menu hangs on: a popover opens at it.
+struct TileMenuAnchor<Source: View>: View {
+    let session: GameSession
+    @ViewBuilder let source: () -> Source
+
+    var body: some View {
+        // Full-screen coordinates, the same space the world view projects into.
+        GeometryReader { proxy in
+            source()
+                .frame(width: 1, height: 1)
+                .position(point(in: proxy.size))
+        }
+        .ignoresSafeArea()
+    }
+
+    private func point(in size: CGSize) -> CGPoint {
+        // The camera is read only while the menu is open: the world changes every tick.
+        guard let tile = session.tileMenuRequest?.tile else { return CGPoint(x: size.width / 2, y: size.height / 2) }
+        return PlacementHUDLayout.viewPoint(forTile: tile, camera: session.world.camera, viewSize: size)
     }
 }
