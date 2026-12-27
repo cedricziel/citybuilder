@@ -1,4 +1,5 @@
 import CityCore
+import CityRender2D
 import Foundation
 import SwiftUI
 
@@ -98,6 +99,8 @@ struct TitleBackdrop: View {
             },
             { _ in }, { _ in }, { _ in }, { _ in }, { nil }, { nil }, { false }, { nil }, { nil }, { false }, { nil }
         )
+        // The drifting camera must not move what the game's sound hears.
+        .environment(\.reportsMapCamera, false)
     }
 
     // The default island with finished houses, under the new-game camera
