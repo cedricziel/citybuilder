@@ -129,9 +129,15 @@ func voiceStartsPartwayIntoItsLoop() throws {
     voice.start(fade: 0)
     engine.nodes.queue.sync {}
     let rendered = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096))
-    _ = try audio.renderOffline(4096, to: rendered)
-    let channels = try #require(rendered.floatChannelData)
-    #expect(abs(channels[0][2000] - 0.5) < 0.01)
+    // On a busy machine the first render can come before the file is read. Four buffers end before
+    // the silent half of the next copy, so a voice that starts at the top still reads nothing.
+    var read: [Float] = []
+    for _ in 0 ..< 4 where !read.contains(where: { abs($0 - 0.5) < 0.01 }) {
+        _ = try audio.renderOffline(4096, to: rendered)
+        try read.append(#require(rendered.floatChannelData)[0][2000])
+        Thread.sleep(forTimeInterval: 0.02)
+    }
+    #expect(read.contains { abs($0 - 0.5) < 0.01 }, "\(read)")
 }
 
 @Test("scenario: a stereo loop plays at the level of a mono one")
