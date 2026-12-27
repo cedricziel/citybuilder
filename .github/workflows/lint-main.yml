@@ -1,0 +1,41 @@
+# SwiftFormat and SwiftLint on main itself: two PRs can each pass lint and
+# break it together. ci.yml lints main too, but waits for a Mac, and the next
+# push cancels it. This runs on Ubuntu and has no concurrency group, so every
+# push gets a verdict.
+name: lint-main
+
+on:
+  push:
+    branches: [main]
+  # So a change to this job or to the pins runs before it merges.
+  pull_request:
+    paths:
+      - .github/workflows/lint-main.yml
+      - scripts/ci/install-pinned-tools.sh
+
+permissions:
+  contents: read
+
+jobs:
+  lint-main:
+    name: lint main (Ubuntu)
+    # Not ubuntu-latest, which lacks the libxml2.so.2 SwiftLint needs. The
+    # image's Swift toolchain provides SourceKit.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install pinned lint tools
+        run: scripts/ci/install-pinned-tools.sh lint
+
+      - name: SwiftFormat
+        run: pre-commit run swiftformat --all-files --show-diff-on-failure
+
+      - name: SwiftLint
+        if: always()
+        run: pre-commit run swiftlint --all-files

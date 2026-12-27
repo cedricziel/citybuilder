@@ -466,6 +466,8 @@ The live tests need a test host signed with the iCloud entitlement and a signed-
 
 The CI workflow runs `pre-commit run --all-files`, `make generate`, builds all targets, runs every `swift-testing` suite, and enforces `make test-coverage` (CityCore line ≥ 80% / branch ≥ 70%, diff-cover green) plus `make test-scenarios` (every spec `#### Scenario:` maps to a test).
 
+Two PRs can each pass lint and break it together, so `.github/workflows/lint-main.yml` runs SwiftFormat and SwiftLint, at the same pins, on Ubuntu after every push to `main`. It is not a required check: it reports a break, it doesn't prevent one.
+
 The Apple TV walkthroughs (`CitybuilderTVUITests`) run on no PR. `.github/workflows/tv-walkthrough.yml` runs them on `main` each night that `main` has moved, or by hand, and uploads the screenshots. It is not a required check.
 
 ## Releasing
