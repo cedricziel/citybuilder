@@ -82,3 +82,15 @@
 
   color-scheme: dark;
 }
+
+/* Increase Contrast: the status bar and pills turn more solid (HUDBarShade). */
+@media (prefers-contrast: more) {
+  .cb-root,
+  .cb-theme-light {
+    --cb-bar-shade: rgba(255, 255, 255, 0.6);
+  }
+
+  .cb-theme-dark {
+    --cb-bar-shade: rgba(0, 0, 0, 0.4);
+  }
+}

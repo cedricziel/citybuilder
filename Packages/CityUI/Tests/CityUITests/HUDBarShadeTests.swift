@@ -4,27 +4,66 @@ import Testing
 
 @Suite("HUD bar shade")
 struct HUDBarShadeTests {
-    /// The Orders pill's glass over winter snow by day, measured in the Mac app: the palest background
-    /// white HUD text sits on.
-    private static let glassOverSnow = [130.0, 132, 135]
+    struct Setting: CustomTestStringConvertible {
+        let scheme: ColorScheme
+        let testDescription: String
+        /// The bar's glass with nothing laid into it, over winter snow.
+        let glass: [Double]
+    }
 
-    private func contrastWithWhite(_ colour: [Double]) -> Double {
+    /// The glass by day and by night, as dark or darker (light appearance) and as pale or paler (dark
+    /// appearance) than measured. Dark is the Mac app's. Light allows for iPhone and iPad, worked back from
+    /// the 2.4 and 2.8 to 1 that #923 measured for the system's secondary grey.
+    static let settings = [
+        Setting(scheme: .dark, testDescription: "dark, day", glass: [130, 132, 135]),
+        Setting(scheme: .dark, testDescription: "dark, night", glass: [83, 89, 108]),
+        Setting(scheme: .light, testDescription: "light, day", glass: [170, 170, 174]),
+        Setting(scheme: .light, testDescription: "light, night", glass: [150, 152, 158])
+    ]
+
+    private func luminance(_ colour: [Double]) -> Double {
         let linear = colour.map { channel -> Double in
             let value = channel / 255
             return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
         }
-        return 1.05 / (0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] + 0.05)
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
     }
 
-    @Test("white text on the bar over winter snow reaches 4.5 to 1")
-    func whiteTextReadsOverSnow() {
-        let shade = HUDBarShade.opacity(in: .dark)
-        #expect(contrastWithWhite(Self.glassOverSnow.map { $0 * (1 - shade) }) >= 4.5)
-        #expect(shade < 0.2, "the glass look stays")
+    private func contrast(_ first: [Double], _ second: [Double]) -> Double {
+        let values = [luminance(first), luminance(second)].sorted()
+        return (values[1] + 0.05) / (values[0] + 0.05)
     }
 
-    @Test("the light appearance, with its dark text, keeps the glass as it was")
-    func lightAppearanceIsNotShaded() {
-        #expect(HUDBarShade.opacity(in: .light) == 0)
+    private func shaded(_ colour: [Double], by shade: HUDBarShade) -> [Double] {
+        colour.map { $0 * (1 - shade.opacity) + shade.white * 255 * shade.opacity }
+    }
+
+    private func textContrast(_ setting: Setting, _ increase: ColorSchemeContrast) -> Double {
+        let text = Array(repeating: HUDBarText.white(in: setting.scheme) * 255, count: 3)
+        return contrast(text, shaded(setting.glass, by: HUDBarShade.of(setting.scheme, increase)))
+    }
+
+    @Test("the date and captions reach 4.5 to 1 over snow", arguments: settings)
+    func textReadsOverSnow(setting: Setting) {
+        #expect(textContrast(setting, .standard) >= 4.5)
+    }
+
+    @Test("Increase Contrast visibly raises the contrast", arguments: settings)
+    func increaseContrastRaisesIt(setting: Setting) {
+        #expect(textContrast(setting, .increased) >= textContrast(setting, .standard) * 1.25)
+    }
+
+    @Test("the glass look stays without Increase Contrast")
+    func standardBarStaysLight() {
+        #expect(HUDBarShade.of(.light, .standard).opacity == 0)
+        #expect(HUDBarShade.of(.dark, .standard).opacity < 0.2)
+    }
+
+    @Test("the white status line reads over snow in the dark appearance")
+    func statusLineReadsOverSnow() {
+        let snow = [244.0, 243, 243]
+        let shade = StatusLineShade.opacity(in: .dark)
+        #expect(contrast([255, 255, 255], snow.map { $0 * (1 - shade) }) >= 4.5)
+        #expect(StatusLineShade.opacity(in: .light) == 0, "its clock is dark there, and reads")
     }
 }

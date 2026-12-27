@@ -108,7 +108,7 @@ struct StatusPillView: View {
         HStack(spacing: tight ?? spacing) {
             if !hud.dateText.isEmpty {
                 date(showsText: showsDateText)
-                    .foregroundStyle(.secondary)
+                    .hudBarText()
                     .lineLimit(1)
                     .accessibilityLabel(GameText.string("a11y.date", hud.dateText))
             }
@@ -167,7 +167,7 @@ struct StatusPillView: View {
                     Self.caption(name).fixedSize()
                     Image(systemName: "person.fill")
                         .font(.system(size: 9))
-                        .foregroundStyle(.secondary)
+                        .hudBarText()
                         .accessibilityLabel(name)
                 }
                 .frame(height: 12)
@@ -181,7 +181,7 @@ struct StatusPillView: View {
         Text(text.uppercased(with: Language.current.locale))
             .font(.system(size: 10))
             .tracking(0.3)
-            .foregroundStyle(.secondary)
+            .hudBarText()
     }
 
     func stat(_ label: String, _ value: Text, valueSize: CGFloat = 15) -> some View {
