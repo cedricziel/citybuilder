@@ -126,3 +126,57 @@ func heardAfterOutputChange(sound: PlayedSound) async throws {
     await changeConfiguration(of: rig.engine)
     #expect(try rig.peak() > before / 2)
 }
+
+@MainActor
+@Test("a late completion leaves a new voice under the same key alone")
+func lateCompletionLeavesANewVoiceAlone() throws {
+    let engine = AudioEngine()
+    let url = try #require(toneBundle?.url(forResource: "tune", withExtension: "wav"))
+    let file = try AVAudioFile(forReading: url)
+    let node = AVAudioPlayerNode()
+    func attach() {
+        engine.underlyingEngine.attach(node)
+        engine.underlyingEngine.connect(node, to: engine.bus(.music), format: file.processingFormat)
+    }
+    func queued() -> (generation: Int, files: Int)? {
+        let boxed = AudioNodeQueue.Box(node)
+        return engine.nodes.queue.sync { engine.nodes.queued(on: boxed.value) }
+    }
+
+    attach()
+    engine.nodes.schedule(file, on: node)
+    let old = try #require(queued()).generation
+    // The node goes, and another voice takes its key, as a new node at a freed one's address would.
+    engine.nodes.stopAndDetach(node, from: engine.underlyingEngine)
+    engine.nodes.settle()
+    attach()
+    engine.nodes.schedule(file, on: node)
+    #expect(try #require(queued()).generation != old)
+
+    let finished = NodeTrace()
+    let id = ObjectIdentifier(node)
+    let nodes = engine.nodes
+    nodes.queue.sync {
+        nodes.completeFile(of: id, generation: old) { finished.record(id, .drop) }
+    }
+    #expect(finished.steps.isEmpty)
+    #expect(try #require(queued()).files == 1)
+}
+
+@MainActor
+@Test("a completion with nothing left queued does nothing")
+func completionWithNothingQueued() throws {
+    let engine = AudioEngine()
+    let node = AVAudioPlayerNode()
+    let boxed = AudioNodeQueue.Box(node)
+    engine.underlyingEngine.attach(node)
+    engine.nodes.play(node)
+    let generation = try #require(engine.nodes.queue.sync { engine.nodes.queued(on: boxed.value) }).generation
+    let id = ObjectIdentifier(node)
+    let nodes = engine.nodes
+    let finished = NodeTrace()
+    nodes.queue.sync {
+        nodes.completeFile(of: id, generation: generation) { finished.record(id, .drop) }
+    }
+    #expect(finished.steps.isEmpty)
+}

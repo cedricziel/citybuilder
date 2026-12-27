@@ -28,12 +28,24 @@ final class AudioNodeQueue: @unchecked Sendable {
         let node: AVAudioPlayerNode
         var files: [(file: AVAudioFile, finished: (@Sendable () -> Void)?)] = []
         var wantsPlay = false
-        /// Counts the restarts: stopping a node completes its files, which haven't played.
-        var generation = 0
+        /// New for every voice and every restart, as stopping a node completes files that haven't
+        /// played, and a freed node's key can come back.
+        var generation: Int
     }
 
     /// Read and written on the queue only.
     private var voices: [ObjectIdentifier: Voice] = [:]
+    /// The last generation handed out, on the queue only.
+    private var generations = 0
+
+    private func nextGeneration() -> Int {
+        generations += 1
+        return generations
+    }
+
+    private func voice(of node: AVAudioPlayerNode) -> Voice {
+        voices[ObjectIdentifier(node)] ?? Voice(node: node, generation: nextGeneration())
+    }
 
     func note(_ node: AVAudioNode, _ step: Step) {
         trace?(ObjectIdentifier(node), step)
@@ -48,7 +60,9 @@ final class AudioNodeQueue: @unchecked Sendable {
     /// Starts `node`, or leaves it for `startWaiting` while its engine is stopped.
     func play(_ node: AVAudioPlayerNode) {
         run(node) { [self] node in
-            voices[ObjectIdentifier(node), default: Voice(node: node)].wantsPlay = true
+            var voice = voice(of: node)
+            voice.wantsPlay = true
+            voices[ObjectIdentifier(node)] = voice
             startIfRunning(node)
         }
     }
@@ -60,7 +74,7 @@ final class AudioNodeQueue: @unchecked Sendable {
         queue.async { [self] in
             for (id, voice) in voices where voice.wantsPlay && voice.node.engine?.isRunning == true {
                 if rescheduling {
-                    voices[id]?.generation += 1
+                    voices[id]?.generation = nextGeneration()
                     voice.node.stop()
                     note(voice.node, .stop)
                     for queued in voice.files {
@@ -95,23 +109,34 @@ final class AudioNodeQueue: @unchecked Sendable {
     func schedule(_ file: AVAudioFile, on node: AVAudioPlayerNode, finished: (@Sendable () -> Void)? = nil) {
         let file = Box(file)
         run(node) { [self] node in
-            voices[ObjectIdentifier(node), default: Voice(node: node)].files.append((file.value, finished))
+            var voice = voice(of: node)
+            voice.files.append((file.value, finished))
+            voices[ObjectIdentifier(node)] = voice
             enqueue(file.value, on: node, finished: finished)
         }
     }
 
     private func enqueue(_ file: AVAudioFile, on node: AVAudioPlayerNode, finished: (@Sendable () -> Void)?) {
         let id = ObjectIdentifier(node)
-        let generation = voices[id]?.generation
+        guard let generation = voices[id]?.generation else { return }
         node.scheduleFile(file, at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
             // Off the queue: a node's `stop()` waits for its completions.
-            self?.queue.async {
-                guard let self, self.voices[id]?.generation == generation else { return }
-                self.voices[id]?.files.removeFirst()
-                finished?()
-            }
+            self?.queue.async { self?.completeFile(of: id, generation: generation, finished: finished) }
         }
         note(node, .schedule)
+    }
+
+    /// A file queued under `generation` has completed; on the queue. One from before a restart, or
+    /// from a voice since gone, is dropped.
+    func completeFile(of id: ObjectIdentifier, generation: Int, finished: (@Sendable () -> Void)?) {
+        guard voices[id]?.generation == generation, voices[id]?.files.isEmpty == false else { return }
+        voices[id]?.files.removeFirst()
+        finished?()
+    }
+
+    /// The generation and queued files of `node`'s voice, on the queue, for tests.
+    func queued(on node: AVAudioPlayerNode) -> (generation: Int, files: Int)? {
+        voices[ObjectIdentifier(node)].map { ($0.generation, $0.files.count) }
     }
 
     /// Stops `node` and detaches it from `engine`, after every call queued before.
