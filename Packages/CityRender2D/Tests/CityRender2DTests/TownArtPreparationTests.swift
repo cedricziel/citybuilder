@@ -190,3 +190,58 @@ func preparationStartsAfterTheFirstUpdate() {
     scene.update(1.0 / 60)
     #expect(loader.started == ["building-warehouse"])
 }
+
+@MainActor
+@Test("by day, the masks and window art of the town are decoded once its sprites are prepared")
+func nightLightArtIsAskedForByDay() {
+    var town = Town(culture: .northernEuropean, age: .medieval)
+    town.add(.house)
+    SpriteAtlas.stub(["building-house": SKTexture(), "building-house-lights": SKTexture()])
+    defer { SpriteAtlas.stub([:]) }
+    var snapshot = town.world.snapshot()
+    snapshot.tickCount = 180
+    let source = FixedSnapshotSource(snapshot)
+    let loader = SlowLoader()
+    loader.nothingToLoad = Set(IsoWorldScene().townSpriteNames(in: snapshot))
+    let decoding = HeldDecoding()
+    let scene = IsoWorldScene()
+    scene.dataSource = source
+    scene.spriteLoader = loader
+    scene.nightLights.decode = decoding.decoder
+    scene.update(0)
+    #expect(decoding.waiting.isEmpty)
+    scene.update(1.0 / 60)
+    #expect(decoding.waiting.count == 2, "the house's mask and its window art")
+    scene.update(2.0 / 60)
+    #expect(decoding.waiting.count == 2)
+}
+
+@MainActor
+@Test("a town's light art is asked for over several frames, within the budget")
+func nightLightArtIsAskedForAFewBuildingsAFrame() {
+    var town = Town(culture: .northernEuropean, age: .medieval)
+    town.add(.house)
+    town.add(.granary)
+    SpriteAtlas.stub(["building-house": SKTexture(), "building-house-lights": SKTexture()])
+    defer { SpriteAtlas.stub([:]) }
+    var snapshot = town.world.snapshot()
+    snapshot.tickCount = 180
+    let source = FixedSnapshotSource(snapshot)
+    let loader = SlowLoader()
+    loader.nothingToLoad = Set(IsoWorldScene().townSpriteNames(in: snapshot))
+    let decoding = HeldDecoding()
+    let scene = IsoWorldScene()
+    scene.dataSource = source
+    scene.spriteLoader = loader
+    scene.nightLights.decode = decoding.decoder
+    // No time at all: one building a frame.
+    scene.nightLights.budget = .zero
+    scene.update(0)
+    scene.update(1.0 / 60)
+    let first = decoding.waiting.count
+    #expect(first == 1 || first == 2, "one building's mask and window art")
+    for frame in 2 ... 6 {
+        scene.update(Double(frame) / 60)
+    }
+    #expect(decoding.waiting.count > first)
+}

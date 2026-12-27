@@ -65,6 +65,7 @@ private func pixels(_ snapshot: WorldSnapshot) throws -> [UInt8] {
     scene.dataSource = source
     scene.nightLights.budget = .seconds(60)
     scene.nightLights.scale = 1
+    scene.nightLights.decode = { $0() }
     // Presented, so it has its camera and the night shade over the map.
     let view = SKView(frame: CGRect(origin: .zero, size: scene.size))
     view.presentScene(scene)
@@ -152,7 +153,9 @@ func aBurningHousesGlowIsClipped() throws {
 
 /// A scene that has drawn `snapshot` at night, and the source to move it on.
 @MainActor
-private func scene(_ snapshot: WorldSnapshot, scale: Int = 1) -> (IsoWorldScene, FixedSnapshotSource) {
+private func scene(
+    _ snapshot: WorldSnapshot, scale: Int = 1, decode: @escaping LightDecoder = { $0() }
+) -> (IsoWorldScene, FixedSnapshotSource) {
     let scene = IsoWorldScene()
     scene.size = CGSize(width: 1024, height: 768)
     let source = FixedSnapshotSource(snapshot)
@@ -161,6 +164,7 @@ private func scene(_ snapshot: WorldSnapshot, scale: Int = 1) -> (IsoWorldScene,
     scene.nightLights.budget = .seconds(60)
     // Not the screen's, so every machine bakes the same: the stubbed art is 1x.
     scene.nightLights.scale = scale
+    scene.nightLights.decode = decode
     scene.update(0)
     return (scene, source)
 }
@@ -243,7 +247,8 @@ func dayDropsEveryBakedTexture() throws {
         scene.update(1.0 / 60)
     }
     #expect(!lit.isBaked && !lit.isHidden && baked == nil)
-    #expect(scene.nightLights.lightArt.isEmpty && scene.nightLights.masks.isEmpty && scene.nightLights.pending.isEmpty)
+    #expect(scene.nightLights.pending.isEmpty)
+    scene.nightLights.decode = { _ in Issue.record("the town's art and masks are kept") }
     source.snapshot = town(others: others)
     scene.update(2.0 / 60)
     #expect(lit.isBaked, "dusk bakes it again")
@@ -285,6 +290,7 @@ func aLightNotBakedYetStaysHidden() throws {
     scene.dataSource = source
     // No time at all: one light a frame.
     scene.nightLights.budget = .zero
+    scene.nightLights.decode = { $0() }
     scene.update(0)
     let windows = try [back, other].map { try window(of: scene, at: $0) }
     #expect(windows.filter(\.isBaked).count == 1 && windows.filter(\.isHidden).count == 1)
@@ -343,6 +349,7 @@ private func lightAdded(_ snapshot: WorldSnapshot, inPlace: Bool) throws -> (add
     scene.nightLights.budget = .seconds(60)
     // The stubbed art is 1x, so bake at that scale too.
     scene.nightLights.scale = 1
+    scene.nightLights.decode = { $0() }
     let view = SKView(frame: CGRect(origin: .zero, size: scene.size))
     view.presentScene(scene)
     scene.update(0)
@@ -403,4 +410,45 @@ func aLightShowsAsIfDrawnInPlace(
     let wrong = zip(ours.added, truth.added).count { abs($0 - $1) > 24 }
     // Soft edges and the covers' own pixel grid leave a fringe.
     #expect(wrong <= lit / 20 + 4, "\(wrong) of \(lit) lit pixels differ")
+}
+
+@MainActor
+@Test("scenario: a presented scene warms up what the first bake of a launch needs")
+func theFirstBakeIsWarmedUp() async {
+    let scene = IsoWorldScene()
+    let view = SKView(frame: CGRect(x: 0, y: 0, width: 64, height: 64))
+    view.presentScene(scene)
+    #expect(await scene.nightLights.warmUp?.value == true)
+}
+
+/// The decoding a scene asks for, held until the test runs it.
+final class HeldDecoding: @unchecked Sendable {
+    private(set) var waiting: [@Sendable () -> Void] = []
+
+    var decoder: LightDecoder {
+        { self.waiting.append($0) }
+    }
+
+    func run() {
+        waiting.forEach { $0() }
+        waiting = []
+    }
+}
+
+@MainActor
+@Test("a covered window stays dark until its art and masks are decoded, then is clipped")
+func aCoveredWindowWaitsForItsDecoding() throws {
+    try SpriteAtlas.stub(art(["building-house", "building-town-center"]))
+    defer { SpriteAtlas.stub([:]) }
+    let held = HeldDecoding()
+    let (scene, _) = scene(town(others: [(.townCenter, TileCoordinate(x: 6, y: 7))]), decode: held.decoder)
+    scene.update(1.0 / 60)
+    let waiting = try window(of: scene, at: back)
+    #expect(waiting.isHidden && !waiting.isBaked)
+    #expect(scene.spriteReconcileCounts.lightsBaked == 0)
+    held.run()
+    scene.update(2.0 / 60)
+    let decoded = try window(of: scene, at: back)
+    #expect(decoded.isBaked || decoded.isHidden)
+    #expect(scene.nightLights.pending.isEmpty)
 }
