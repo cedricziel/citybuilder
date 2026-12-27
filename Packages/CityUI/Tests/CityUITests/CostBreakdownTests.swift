@@ -28,7 +28,8 @@ func scenarioGhostPreviewSurfacesMaterialCostWhenBuildToolIsArmed() throws {
     let ghost = try #require(session.ghostState())
     let breakdown = try #require(ghost.costBreakdown)
     #expect(breakdown[.wood]?.need == 4)
-    #expect(breakdown[.planks]?.need == 1)
+    // The town's first sawmill needs no plank.
+    #expect(breakdown[.planks] == nil)
 }
 
 @MainActor
@@ -39,7 +40,6 @@ func scenarioCostBreakdownReadsAvailableStockFromCurrentIsland() throws {
     let breakdown = try #require(ghost.costBreakdown)
     // Fresh world: town center starter inventory is 6 wood + 5 planks.
     #expect(breakdown[.wood]?.have == 6)
-    #expect(breakdown[.planks]?.have == 5)
 }
 
 @MainActor

@@ -13,7 +13,7 @@ struct SailingCard: Equatable {
         SailingSteps.Step.allCases.map { step in
             let (title, reason) = text(step, idiom: idiom)
             let isMet = met.contains(step)
-            return FirstStep(title: title, reason: isMet ? "" : reason, isMet: isMet, sailingStep: step)
+            return FirstStep(title: title, reason: isMet ? "" : reason, isMet: isMet, tap: isMet ? nil : .sailing(step))
         }
     }
 
@@ -38,23 +38,36 @@ struct SailingCard: Equatable {
     }
 }
 
-/// What the card under the top-right buttons shows: the first-hour guide, or
-/// the sailing steps in its place.
+/// What the card under the top-right buttons shows: the first-hour guide, then
+/// the next goal; the sailing steps take either's place.
 enum GuideCard: Equatable {
     case firstSteps(FirstStepsGuide)
     case sailing(SailingCard)
+    case nextGoal(NextGoalGuide)
 
     var title: String {
         switch self {
         case .firstSteps: GameText.string("firstSteps.title")
         case .sailing: GameText.string("sailing.card.title")
+        case let .nextGoal(guide): guide.title
         }
+    }
+
+    /// The line under the title.
+    var subtitle: String? {
+        if case let .nextGoal(guide) = self { guide.subtitle } else { nil }
+    }
+
+    /// The next goal's rows are a list of places to go: ruled, and each tall enough to tap.
+    var isList: Bool {
+        if case .nextGoal = self { true } else { false }
     }
 
     var metCount: Int {
         switch self {
         case let .firstSteps(guide): guide.metCount
         case let .sailing(card): card.met.count
+        case let .nextGoal(guide): guide.metCount
         }
     }
 
@@ -62,6 +75,7 @@ enum GuideCard: Equatable {
         switch self {
         case let .firstSteps(guide): guide.stepCount
         case .sailing: SailingSteps.Step.allCases.count
+        case let .nextGoal(guide): guide.rowCount
         }
     }
 
@@ -74,6 +88,7 @@ enum GuideCard: Equatable {
         switch self {
         case let .firstSteps(guide): guide.steps(idiom: idiom)
         case let .sailing(card): card.rows(idiom: idiom)
+        case let .nextGoal(guide): guide.rows()
         }
     }
 
@@ -81,6 +96,7 @@ enum GuideCard: Equatable {
         switch self {
         case .firstSteps: GameText.string("firstSteps.progress", metCount, stepCount)
         case .sailing: GameText.string("sailing.card.progress", metCount, stepCount)
+        case let .nextGoal(guide): guide.collapsedText
         }
     }
 
@@ -89,6 +105,7 @@ enum GuideCard: Equatable {
         case let .firstSteps(guide):
             GameText.string("firstSteps.a11y.collapsed", metCount, stepCount, FirstStepsLedger.spokenMoney(guide.ledger.net))
         case .sailing: GameText.string("sailing.card.a11y.collapsed", metCount, stepCount)
+        case let .nextGoal(guide): guide.spokenCollapsed
         }
     }
 }

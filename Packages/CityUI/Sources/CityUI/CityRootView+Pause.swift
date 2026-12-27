@@ -194,7 +194,7 @@ extension CityRootView {
                 Image(systemName: "checklist")
                     .hudIconFont()
                     .hudRoundButtonFace()
-                    .opacity(entry == .show ? 0.5 : 1)
+                    .opacity(entry.shows ? 0.5 : 1)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(entry.title)

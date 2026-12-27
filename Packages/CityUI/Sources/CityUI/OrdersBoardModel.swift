@@ -35,6 +35,10 @@ public struct OrdersBoardModel: Equatable {
         public let showsFavour: Bool
         /// Why the order is over, on a card that only holds its place; nil while it is open.
         public let closedNote: String?
+        /// What an accepted order by ship says to do.
+        public var shipNote: String?
+        /// The lines an order by ship keeps room for.
+        var shipRoom: OrderShipWords.Room?
 
         /// What VoiceOver reads on a short card's amount line, led by the title the card leaves out.
         var spokenAmount: String {
@@ -124,10 +128,9 @@ public struct OrdersBoardModel: Equatable {
         var progress = Double(order.delivered + inTransit) / Double(max(order.quantity, 1))
         var status = ""
         if !isAccepted {
-            let ends = GameText.inSentence(GameText.string(world.calendar.date(atTick: order.offerEndsTick &- 1).season.nameKey))
             status = byShip
-                ? GameText.string("orders.offerEnds.byShip", name(of: order.issuer, in: world), ends)
-                : GameText.string("orders.offerEnds", ends)
+                ? OrderShipWords.offerStatus(order, to: name(of: order.issuer, in: world), in: world)
+                : GameText.string("orders.offerEnds", OrderShipWords.lastOfferSeason(order, in: world))
         } else if byShip {
             status = GameText.string("orders.deliveredByShip", order.delivered, order.quantity)
         } else if order.delivered > 0 || inTransit > 0 {
@@ -141,7 +144,7 @@ public struct OrdersBoardModel: Equatable {
             progress = Double(stored) / Double(max(order.quantity, 1))
             if case .unavailable(.late) = dispatch { status += GameText.string("orders.tooLate") }
         }
-        return Card(
+        var card = Card(
             id: order.id,
             issuerName: name(of: order.issuer, in: world),
             issuerColourHex: colourHex(of: order.issuer, in: world),
@@ -163,6 +166,12 @@ public struct OrdersBoardModel: Equatable {
             showsFavour: order.state != .failed,
             closedNote: closedNote(of: order)
         )
+        if case let .rival(rival) = order.issuer {
+            let town = name(of: order.issuer, in: world)
+            card.shipRoom = OrderShipWords.room(order, to: town, in: world)
+            if isAccepted { card.shipNote = OrderShipWords.note(order, rival: rival, to: town, in: world) }
+        }
+        return card
     }
 
     private static func closedNote(of order: Order) -> String? {

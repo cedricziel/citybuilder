@@ -8,9 +8,12 @@ import Testing
 // openspec/changes/add-terrain-and-building-animations/specs/sprite-animation/spec.md
 // maps to one `@Test("scenario: <lowercased title>")` here.
 
+// Tests that expect the atlas to be empty run on the main actor, where other tests stub it.
+
 // MARK: - Atlas API
 
 @Test("scenario: walker lookup routes through the same api")
+@MainActor
 func scenarioWalkerLookupRoutesThroughTheSameApi() {
     // Both call sites resolve through the same internal `frames(for:)`
     // implementation. Walker frames are bundled with the resource path
@@ -28,6 +31,7 @@ func scenarioWalkerLookupRoutesThroughTheSameApi() {
 }
 
 @Test("scenario: missing frame returns nil")
+@MainActor
 func scenarioMissingFrameReturnsNil() {
     // Headless package test: there is no main bundle with sprite PNGs,
     // so every animation key MUST return nil rather than a truncated
@@ -163,6 +167,7 @@ func scenarioConstructionFrameIsDeterministic() {
 // MARK: - Scene wiring: terrain
 
 @Test("scenario: water tile arms a looped action")
+@MainActor
 func scenarioWaterTileArmsALoopedAction() {
     // The scene's terrain-node factory MUST arm a looped SKAction under
     // the key "anim" whenever the catalog declares more than one frame
@@ -221,6 +226,7 @@ func scenarioAllVisibleWaterTilesShareOneActionReference() {
 }
 
 @Test("scenario: missing water frames fall back to static")
+@MainActor
 func scenarioMissingWaterFramesFallBackToStatic() {
     // When frames are unavailable, loopingAction returns nil and the
     // scene MUST render the static terrain texture (or, in headless
@@ -234,6 +240,7 @@ func scenarioMissingWaterFramesFallBackToStatic() {
 }
 
 @Test("scenario: no bundle resources at all")
+@MainActor
 func scenarioNoBundleResourcesAtAll() {
     // In package test mode (the context this test runs in) there is no
     // bundled Resources/Sprites. Every atlas call MUST return nil; the

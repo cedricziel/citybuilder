@@ -28,8 +28,19 @@ struct OrderCardView: View {
             // The note stands over the hidden status and buttons: the card keeps its height,
             // and no card below it moves.
             ZStack(alignment: .topLeading) {
+                // An offer by ship with the longest words an accepted one has, unseen: every
+                // state of the card is as tall, so accepting it moves no card below.
+                if let room = card.shipRoom {
+                    VStack(alignment: .leading, spacing: 6) {
+                        statusLine(room.offerStatus)
+                        FittingButtonRow { offerButtons }.controlSize(buttonSize)
+                        OrderShipNote(text: room.note)
+                    }
+                    .hidden()
+                }
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(card.status).font(.caption).foregroundStyle(.secondary)
+                    statusLine(card.status)
+                    if let note = card.shipNote { OrderShipNote(text: note) }
                     buttons
                 }
                 .opacity(isClosed ? 0 : 1)
@@ -86,9 +97,6 @@ struct OrderCardView: View {
                     Button { session.sendOrder(card.id) } label: { label("orders.send", height: Self.borderedLabelHeight) }
                         .buttonStyle(.borderedProminent)
                         .disabled(!card.canSend)
-                } else {
-                    Label(GameText.string("orders.unloadAtPort"), systemImage: "ferry.fill")
-                        .font(.caption).foregroundStyle(.secondary)
                 }
                 // Its space stays once something is delivered, so the card keeps its height.
                 Button(role: .destructive) { session.abandonOrder(card.id) } label: {
@@ -99,14 +107,27 @@ struct OrderCardView: View {
                 .disabled(!card.canAbandon)
                 .accessibilityHidden(!card.canAbandon)
             } else {
-                Button { session.acceptOrder(card.id) } label: { label("orders.accept", height: Self.borderedLabelHeight) }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(!card.canAccept)
-                Button { session.declineOrder(card.id) } label: { label("orders.decline", height: Self.borderedLabelHeight) }
-                    .buttonStyle(.bordered)
+                offerButtons
             }
         }
-        .controlSize(isTV ? .large : Self.controlSize)
+        .controlSize(buttonSize)
+    }
+
+    @ViewBuilder
+    private var offerButtons: some View {
+        Button { session.acceptOrder(card.id) } label: { label("orders.accept", height: Self.borderedLabelHeight) }
+            .buttonStyle(.borderedProminent)
+            .disabled(!card.canAccept)
+        Button { session.declineOrder(card.id) } label: { label("orders.decline", height: Self.borderedLabelHeight) }
+            .buttonStyle(.bordered)
+    }
+
+    private var buttonSize: ControlSize {
+        isTV ? .large : Self.controlSize
+    }
+
+    private func statusLine(_ text: String) -> some View {
+        Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
     }
 
     private func label(_ key: String, height: CGFloat?) -> some View {
@@ -123,6 +144,17 @@ struct OrderCardView: View {
     private static let plainLabelHeight: CGFloat? = nil
     private static let controlSize = ControlSize.small
     #endif
+}
+
+/// What an accepted order by ship says to do, whole on as many lines as it takes.
+struct OrderShipNote: View {
+    let text: String
+
+    var body: some View {
+        Label(text, systemImage: "ferry.fill")
+            .font(.caption).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 }
 
 /// Who asks: the issuer's dot, or the town's party popper.

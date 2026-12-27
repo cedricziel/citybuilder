@@ -31,7 +31,7 @@ public extension World {
     /// not look at First steps, chapters or scenarios: the card does.
     func nextGoal() -> NextGoal? {
         guard let next = age.next else { return nil }
-        if !hasHadMerchants, let rows = merchantGoals() {
+        if !hasHad(.merchants), let rows = merchantGoals() {
             return .merchants(rows)
         }
         let opening = Tech.allCases.first { $0.era == next }
@@ -41,15 +41,21 @@ public extension World {
             required: gate.residents, residents: residents(atLeast: gate.tier)
         ))
     }
+
+    /// The buildings that turn nothing into `good`, inputs first, each the one
+    /// that needs the least research. Empty while the good is out of reach.
+    func chain(for good: Good) -> [BuildingKind] {
+        guard let kind = easiestProducer(of: good)?.kind else { return [] }
+        let inputs = ProductionCatalog.recipe(for: kind)?.inputs ?? [:]
+        var chain: [BuildingKind] = []
+        for input in Good.allCases where inputs[input] != nil {
+            chain += self.chain(for: input).filter { !chain.contains($0) }
+        }
+        return chain + [kind]
+    }
 }
 
 private extension World {
-    /// Merchants now, or in a kept season.
-    var hasHadMerchants: Bool {
-        residents(atLeast: .merchants) > 0
-            || statistics.seasons.contains { $0.residents[.merchants, default: 0] > 0 }
-    }
-
     /// The house's own list of what merchants need, plus food and without
     /// what citizens already need; nil while one of them is out of reach.
     func merchantGoals() -> [GoodGoal]? {
@@ -99,11 +105,16 @@ private extension World {
     /// The research the shortest chain to `good` still needs, nil when no
     /// chain can be built in this age.
     func missingResearch(for good: Good) -> [Tech]? {
+        easiestProducer(of: good)?.missing
+    }
+
+    /// The building that makes `good` with the least research still to do.
+    func easiestProducer(of good: Good) -> (kind: BuildingKind, missing: [Tech])? {
         BuildingKind.allCases
             .filter { ProductionCatalog.recipe(for: $0)?.outputs[good] != nil && $0.isBuildable(in: culture) }
             .filter { kind in !(kind.obsoletedBy.map(research.isResearched) ?? false) }
-            .compactMap(missingResearch(toRun:))
-            .min { $0.count < $1.count }
+            .compactMap { kind in missingResearch(toRun: kind).map { (kind: kind, missing: $0) } }
+            .min { $0.missing.count < $1.missing.count }
     }
 
     /// The research `kind` and the chain that feeds it still need.

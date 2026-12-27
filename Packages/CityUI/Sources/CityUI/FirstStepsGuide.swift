@@ -42,8 +42,15 @@ struct FirstStep: Equatable {
     /// Empty once the step needs none.
     let reason: String
     let isMet: Bool
-    /// The sailing step a tap goes to; First steps has none.
-    var sailingStep: SailingSteps.Step?
+    /// Where a tap on the row goes; none for First steps and for a met row.
+    var tap: GuideTap?
+}
+
+enum GuideTap: Equatable {
+    case sailing(SailingSteps.Step)
+    case good(Good)
+    case build(BuildingKind)
+    case research(Tech)
 }
 
 /// The first-hour guide: five steps and one collection's ledger. Spec:
@@ -107,7 +114,7 @@ struct FirstStepsGuide: Equatable {
         }
     }
 
-    /// The steps the player's own buildings, ledger and market meet now.
+    /// The steps the player's own buildings, ledger and market meet now, or met in a kept season.
     static func steps(metIn world: World, ledger: FirstStepsLedger) -> Set<Step> {
         var operational: [BuildingKind: Int] = [:]
         var housesOnRoads = 0
@@ -122,19 +129,39 @@ struct FirstStepsGuide: Equatable {
         if hasFarmOnRoad { met.insert(.farm) }
         if owns(.lumberjackHut), owns(.sawmill) { met.insert(.planks) }
         if housesOnRoads >= houses { met.insert(.houses) }
-        if ledger.tax > ledger.upkeep { met.insert(.tax) }
-        if world.market.sold.values.contains(where: { $0 > 0 }) { met.insert(.market) }
+        // The live figures first: this runs ten times a second, and the history is the longer read.
+        if ledger.tax > ledger.upkeep || world.statistics.holds({ $0.money.tax > $0.money.upkeep }) {
+            met.insert(.tax)
+        }
+        let soldNow = world.market.sold.values.contains { $0 > 0 }
+        if soldNow || world.statistics.holds({ season in season.goods.values.contains { $0.sold > 0 } }) {
+            met.insert(.market)
+        }
         return met
+    }
+}
+
+private extension StatisticsHistory {
+    /// Whether the running season or a kept one passes `test`.
+    func holds(_ test: (SeasonStatistics) -> Bool) -> Bool {
+        test(current) || seasons.contains(where: test)
     }
 }
 
 /// The menu's line for the guide that is up, or hidden. Spec: `platform-shells` / The menu hides
 /// and shows the guide.
 enum FirstStepsMenu {
-    case show, hide, hideSailing
+    case show, hide, hideSailing, showGoal, hideGoal
+
+    /// The entry brings a hidden guide back.
+    var shows: Bool {
+        self == .show || self == .showGoal
+    }
 
     var title: String {
         switch self {
+        case .showGoal: GameText.string("goal.show")
+        case .hideGoal: GameText.string("goal.hide")
         case .show: GameText.string("hud.showFirstSteps")
         case .hide: GameText.string("hud.hideFirstSteps")
         case .hideSailing: GameText.string("hud.hideSailing")
@@ -157,14 +184,15 @@ extension GameSession {
     var firstStepsMenu: FirstStepsMenu? {
         if isGameOver { return nil }
         if sailing.card != nil { return .hideSailing }
+        if nextGoalGuide != nil { return isFirstStepsHidden ? .showGoal : .hideGoal }
         guard hasOpenFirstSteps, !isFirstStepsDone else { return nil }
         return isFirstStepsHidden ? .show : .hide
     }
 
     func chooseFirstStepsMenu() {
         switch firstStepsMenu {
-        case .hide: keepFirstSteps(hidden: true)
-        case .show: keepFirstSteps(hidden: false)
+        case .hide, .hideGoal: keepFirstSteps(hidden: true)
+        case .show, .showGoal: keepFirstSteps(hidden: false)
         case .hideSailing: hideSailingCard()
         case nil: break
         }
@@ -175,6 +203,13 @@ extension GameSession {
         writable(firstStepsFlags).setFlag(hidden, forKey: Self.firstStepsHiddenKey)
         refreshFirstSteps()
         if !hidden { expandFirstSteps() }
+    }
+
+    /// The guide as a session starts: a town past the first hour opens on its next goal, with no
+    /// banner.
+    func openFirstSteps() {
+        isFirstStepsDone = world.isPastFirstSteps
+        refreshFirstSteps()
     }
 
     /// Recomputes the guide after a timer firing's ticks. A met step stays met for the
@@ -189,7 +224,7 @@ extension GameSession {
             if firstStepsMet.count == FirstStepsGuide.Step.allCases.count {
                 isFirstStepsDone = true
                 // A town loaded with every step met knows the basics already.
-                if hasOpenFirstSteps, !isFirstStepsHidden { show(Self.firstStepsDoneBanner) }
+                if hasOpenFirstSteps, !isFirstStepsHidden { show(firstStepsDoneBanner) }
             } else {
                 hasOpenFirstSteps = true
                 if !isFirstStepsHidden { guide = FirstStepsGuide(met: firstStepsMet, ledger: ledger) }
@@ -201,8 +236,9 @@ extension GameSession {
         refreshNextGoal()
     }
 
-    private static var firstStepsDoneBanner: SessionBanner {
-        SessionBanner(title: GameText.string("firstSteps.done.title"), description: GameText.string("firstSteps.done.text"))
+    private var firstStepsDoneBanner: SessionBanner {
+        let text = hasNextGoal ? "firstSteps.done.text.goal" : "firstSteps.done.text"
+        return SessionBanner(title: GameText.string("firstSteps.done.title"), description: GameText.string(text))
     }
 
     /// The tool strip's warning for the armed building while the guide

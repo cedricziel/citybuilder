@@ -38,7 +38,7 @@ enum FireEffect {
         let ridge = CGPoint(x: 0, y: height - 22 * scale)
         let window = CGPoint(x: windowFlameSpot.x * sprite.size.width, y: windowFlameSpot.y * height)
         // The glow is light: additive and over the night shade (95), like the hearth glows.
-        let glow = SKSpriteNode(texture: FireGlow.texture, size: CGSize(width: 100 * scale, height: 80 * scale))
+        let glow = NightLightSprite(texture: FireGlow.texture, size: CGSize(width: 100 * scale, height: 80 * scale))
         glow.name = glowName
         glow.blendMode = .add
         glow.alpha = 0.7

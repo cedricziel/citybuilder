@@ -28,8 +28,8 @@ extension World {
 
     /// Takes back what a finished building was counted to have used, when
     /// an undo returns it.
-    mutating func forgetConstruction(of kind: BuildingKind) {
-        for (good, amount) in BuildingCatalog.spec(for: kind).materialCost {
+    mutating func forgetConstruction(of building: Building) {
+        for (good, amount) in building.materialCost {
             let used = statistics.current.goods[good]?.usedByConstruction ?? 0
             statistics.current.goods[good]?.usedByConstruction = max(0, used - amount)
         }
@@ -45,9 +45,9 @@ extension World {
         switch event {
         case let .productionCycleCompleted(producer, _):
             recordCycle(of: producer)
-        case let .constructionCompleted(building, kind, _):
-            guard buildings[building]?.owner == .player else { return }
-            for (good, amount) in BuildingCatalog.spec(for: kind).materialCost {
+        case let .constructionCompleted(building, _, _):
+            guard let built = buildings[building], built.owner == .player else { return }
+            for (good, amount) in built.materialCost {
                 add(amount, to: \.usedByConstruction, of: good)
             }
         case let .marketTraded(good, quantity, total, direction),

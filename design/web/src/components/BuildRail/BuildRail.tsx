@@ -3,6 +3,7 @@ import type { BuildingArt } from "../BuildingSprite/BuildingSprite";
 import { Glass } from "../Glass/Glass";
 import { Icon } from "../Icon/Icon";
 import "./BuildRail.css";
+import { retina } from "../retina";
 
 export type BuildRailItem = "Town" | "Gather" | "Craft" | "Road" | "Demolish";
 
@@ -47,7 +48,7 @@ export function BuildRail({ placement = "rail", active, hotkeys = false, onSelec
             onClick={() => onSelect?.(item.label)}
           >
             <span className="cb-rail__art">
-              {item.art ? <img src={buildingSprites[item.art]} alt="" /> : <Icon name="xmark" size={20} color="var(--cb-red)" />}
+              {item.art ? <img {...retina(buildingSprites[item.art])} alt="" /> : <Icon name="xmark" size={20} color="var(--cb-red)" />}
             </span>
             <span className="cb-rail__label">{item.label}</span>
             {hotkeys ? <span className="cb-rail__hotkey">{item.hotkey}</span> : null}

@@ -37,18 +37,6 @@ extension GameSession {
         cameraDidMove()
     }
 
-    /// Changes the camera and nothing else of the world. A snapshot copies the camera and derives
-    /// nothing from it, so the one taken stays good with the new camera in it: a pan costs no
-    /// snapshot. Write the camera through this, not through `world`.
-    func updateCamera(_ change: (inout Camera) -> Void) {
-        var camera = world.camera
-        change(&camera)
-        let taken = takenSnapshot
-        world.camera = camera
-        takenSnapshot = taken
-        takenSnapshot?.camera = camera
-    }
-
     /// The camera move, in tiles, that shifts the content by `delta` on screen.
     nonisolated static func cameraDelta(forScreenDelta delta: CGSize, zoom: Double) -> (x: Double, y: Double) {
         let across = Double(delta.width) / tileWidth, down = Double(delta.height) / tileHeight

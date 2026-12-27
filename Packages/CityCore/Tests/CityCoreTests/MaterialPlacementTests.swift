@@ -123,6 +123,8 @@ func scenarioFreeOfMaterialsBuildingIgnoresMaterialCheck() throws {
 func scenarioRejectionReasonNamesTheShortfallPerGood() throws {
     var world = freshSingleIsland()
     resetTownCenter(in: &world, contents: [.wood: 1])
+    // Not the town's first sawmill, so it needs its plank.
+    SignatureFixture.inject(.sawmill, at: TileCoordinate(x: 0, y: 0), in: &world, state: .constructing)
     let anchor = try #require(firstFreeGrassAnchor2x2(in: world))
     let result = world.canPlace(.sawmill, at: anchor)
     switch result {

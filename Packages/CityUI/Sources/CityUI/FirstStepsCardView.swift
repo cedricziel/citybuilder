@@ -4,16 +4,17 @@ import SwiftUI
 /// The guide under the top-right HUD buttons: a card with its steps, or on a
 /// narrow or short screen a one-line capsule that expands when activated. The
 /// first-hour guide adds its ledger. Spec: `platform-shells` / First-hour
-/// guide, Sailing steps.
+/// guide, Sailing steps, A next goal follows First steps.
 struct FirstStepsCardView: View {
     let guide: GuideCard
     let layout: HUDLayout
     /// Holds whether the capsule is expanded and whether the stocks tray is open beside it.
     let hud: HUDViewModel
     let onExpand: () -> Void
-    /// An open sailing step was tapped.
-    let onStep: (SailingSteps.Step) -> Void
+    /// A row that leads somewhere was tapped.
+    let onRow: (GuideTap) -> Void
     let onFold: () -> Void
+    var headingFont: Font = .headline
 
     static let width: CGFloat = 300
     static let capsuleHeight: CGFloat = 32
@@ -85,6 +86,7 @@ struct FirstStepsCardView: View {
         }
         .background(.thinMaterial, in: shape)
         .clipShape(shape)
+        .anchorPreference(key: GuideCardBounds.self, value: .bounds) { $0 }
         .onTapGesture { if layout.collapsesFirstSteps { hud.foldFirstSteps() } }
         .accessibilityElement(children: .contain)
         .accessibilityValue(layout.collapsesFirstSteps ? GameText.string("a11y.expanded") : "")
@@ -97,12 +99,7 @@ struct FirstStepsCardView: View {
 
     private var cardContent: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(guide.title).font(.headline)
-                Text(verbatim: "\(guide.metCount)/\(guide.stepCount)")
-                    .font(.system(.subheadline, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                Spacer(minLength: 0)
+            GuideHeading(title: guide.title, count: "\(guide.metCount)/\(guide.stepCount)", font: headingFont) {
                 Button(action: onFold) {
                     Image(systemName: "chevron.up")
                         .font(.footnote.weight(.bold))
@@ -117,6 +114,9 @@ struct FirstStepsCardView: View {
             // The target reaches into the card's padding, so the heading stays where it was.
             .padding(.vertical, -6)
             .padding(.trailing, -8)
+            if let subtitle = guide.subtitle {
+                Text(subtitle).font(.caption).foregroundStyle(.secondary)
+            }
             if let amounts = guide.ledger {
                 ledger(amounts)
                 Text(l10n: "firstSteps.perCollection")
@@ -124,10 +124,11 @@ struct FirstStepsCardView: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(guide.rows(idiom: layout.idiom), id: \.title) { step in
-                if let sailingStep = step.sailingStep, !step.isMet {
+                if guide.isList { Divider() }
+                if let tap = step.tap {
                     Button {
                         if layout.collapsesFirstSteps { hud.collapseFirstSteps() }
-                        onStep(sailingStep)
+                        onRow(tap)
                     } label: {
                         row(step).contentShape(Rectangle())
                     }
@@ -155,8 +156,15 @@ struct FirstStepsCardView: View {
                     Text(step.reason).font(.caption).foregroundStyle(.secondary)
                 }
             }
+            if guide.isList, step.tap != nil {
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
         }
-        .frame(maxWidth: .infinity, minHeight: step.sailingStep == nil ? nil : 44, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: guide.isList || step.tap != nil ? 44 : nil, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityValue(step.isMet ? GameText.string("a11y.done") : GameText.string("a11y.open"))
     }

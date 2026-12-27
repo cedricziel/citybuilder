@@ -186,7 +186,7 @@ extension World {
         let id = placement.building
         guard let building = buildings[id] else { return }
         if inSameSeason, building.state == .operational {
-            forgetConstruction(of: building.kind)
+            forgetConstruction(of: building)
         }
         credit(placement.paid, to: .player)
         for (store, goods) in placement.materials {

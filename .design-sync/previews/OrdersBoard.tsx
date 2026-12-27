@@ -18,6 +18,12 @@ const crownTimber: OrderCard = {
   canAbandon: true,
 };
 
+const planBread = 'Plan a route under "Ships & islands": load bread in your port, unload it in Ravenmoor.';
+const breadRoom = {
+  offerStatus: "With your own ship to Ravenmoor. Offer ends with spring",
+  note: `${planBread} All your ships are busy. A shipyard builds another.`,
+};
+
 const ravenmoorBread: OrderCard = {
   id: 2,
   issuer: "Ravenmoor",
@@ -33,6 +39,8 @@ const ravenmoorBread: OrderCard = {
   byShip: true,
   progress: 8 / 24,
   status: "Delivered 8 of 24 by ship",
+  shipNote: planBread,
+  shipRoom: breadRoom,
 };
 
 const crownTools: OrderCard = {
@@ -77,7 +85,7 @@ export const OfferWaiting = () => (
           ...ravenmoorBread,
           accepted: false,
           progress: undefined,
-          status: "By ship to Ravenmoor. Offer ends with spring",
+          status: breadRoom.offerStatus,
           canAccept: true,
         },
       ]}
@@ -136,7 +144,7 @@ const neighbourOffer: OrderCard = {
   ...ravenmoorBread,
   accepted: false,
   progress: undefined,
-  status: "By ship to Ravenmoor. Offer ends with spring",
+  status: breadRoom.offerStatus,
   canAccept: true,
 };
 
@@ -163,4 +171,42 @@ export const PhoneLandscapeAccepted = () => (
   <OnPhone>
     <OrdersBoard cards={[crownTimber, ravenmoorBread]} favour={favour} width={300} height={307} compact />
   </OnPhone>
+);
+
+const planFood = "Plane eine Route unter „Schiffe & Inseln“: Nahrung in deinem Hafen laden, in Tidenmoor entladen.";
+const foodRoom = {
+  offerStatus: "Mit deinem eigenen Schiff nach Tidenmoor. Angebot gilt bis Ende Sommer",
+  note: `${planFood} Alle deine Schiffe sind unterwegs. Eine Werft baut ein weiteres.`,
+};
+const food: OrderCard = {
+  ...ravenmoorBread,
+  issuer: "Tidenmoor",
+  title: "Nahrung für die Nachbarn",
+  good: "food",
+  goodName: "Nahrung",
+  quantity: 50,
+  deadline: "bis Herbst 1205",
+  reward: "$80",
+  favour: "+2 Gunst",
+  status: "0 von 50 per Schiff geliefert",
+  progress: 0,
+  canAbandon: true,
+  shipRoom: foodRoom,
+};
+
+/** The three lines of an accepted order by ship, as the German game words them. */
+export const ShipNotesGerman = () => (
+  <WorldBackdrop width={420} height={720} zoom={2}>
+    <div style={{ padding: 16, display: "flex", justifyContent: "flex-end" }}>
+      <OrdersBoard
+        cards={[
+          { ...food, shipNote: planFood },
+          { ...food, id: 7, shipNote: `${planFood} Dein Schiff ist unterwegs. Eine Werft baut ein weiteres.` },
+          { ...food, id: 8, shipNote: "Deine Route bringt Nahrung nach Tidenmoor.", progress: 0.4, status: "20 von 50 per Schiff geliefert" },
+        ]}
+        favour={favour}
+        height={680}
+      />
+    </div>
+  </WorldBackdrop>
 );

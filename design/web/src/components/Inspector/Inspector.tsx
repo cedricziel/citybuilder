@@ -7,6 +7,7 @@ import { MenuPicker } from "../MenuPicker/MenuPicker";
 import { Parchment } from "../Parchment/Parchment";
 import { PortButton } from "./PortButton";
 import "./Inspector.css";
+import { retina } from "../retina";
 
 export interface InspectorNeed {
   good: Good;
@@ -178,7 +179,7 @@ export function Inspector({
     <Parchment radius={10} padding="10px 12px" className={`cb-inspector${port ? " cb-inspector--port" : ""}`}>
       {title ? (
         <div className="cb-inspector__head">
-          {art ? <img className="cb-pixel cb-inspector__art" src={buildingSprites[art]} alt="" /> : null}
+          {art ? <img className="cb-inspector__art" {...retina(buildingSprites[art])} alt="" /> : null}
           <div className="cb-inspector__titles">
             <span className="cb-parchment-title cb-inspector__title">{title}</span>
             {place ? <span className="cb-inspector__place">{place}</span> : null}

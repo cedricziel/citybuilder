@@ -278,6 +278,8 @@ func cancelledOrderGoodsStayTheIslandsStock() throws {
     #expect(summaries.map { $0.stockpile[.wood] ?? 0 }.reduce(0, +) == 20)
     #expect(summaries.map { $0.stockpile[.planks] ?? 0 }.reduce(0, +) == 10)
 
+    // Not the town's first sawmill, so it takes its plank too.
+    SignatureFixture.inject(.sawmill, at: TileCoordinate(x: 0, y: 8), in: &town.world, state: .constructing)
     let sawmill = try place(.sawmill, at: TileCoordinate(x: 4, y: 5), in: &town.world)
     let cost = BuildingCatalog.spec(for: .sawmill).materialCost
     #expect(town.world.buildings[sawmill]?.materialsDelivered == cost)

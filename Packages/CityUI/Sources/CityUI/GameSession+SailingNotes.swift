@@ -17,8 +17,8 @@ struct BannerCountdown: Equatable {
     }
 }
 
-/// The question, the thanks, the idle ship and the route without one, told
-/// once each, and a building that stands idle without a road.
+/// The question, the thanks, the idle ship, the route without one and the winter
+/// ahead, told once each, and a building that stands idle without a road.
 struct SailingNote: Equatable {
     enum Kind: Equatable {
         /// A house asked; the crop grows on the island.
@@ -29,6 +29,8 @@ struct SailingNote: Equatable {
         case routeNeedsShip(RouteID)
         /// A family fell back for want of the luxury.
         case lostLuxury(ShortageNote.Action)
+        /// The food won't last the winter.
+        case winter
         case idleBuilding(EntityID, BuildingKind)
     }
 
@@ -47,6 +49,7 @@ struct SailingNote: Equatable {
         case .thanks: GameText.string("sailing.thanks.button")
         case .idleShip, .routeNeedsShip: GameText.string("sailing.idle.button")
         case let .lostLuxury(action): action.title
+        case .winter: GameText.string("note.winter.button")
         case .idleBuilding: GameText.string("roadGap.show")
         }
     }
@@ -54,7 +57,7 @@ struct SailingNote: Equatable {
     /// A cross closes it.
     var hasCross: Bool {
         switch kind {
-        case .lostLuxury, .idleBuilding: true
+        case .lostLuxury, .winter, .idleBuilding: true
         default: false
         }
     }
@@ -72,6 +75,7 @@ enum SailingMoment: Equatable {
     case idleShip(EntityID)
     case routeNeedsShip(RouteID)
     case lostLuxury(house: EntityID)
+    case winter
     case idleBuilding(EntityID)
 }
 
@@ -91,11 +95,15 @@ struct SailingNotes {
     /// The time it has left.
     var countdown = BannerCountdown()
     var committed: CommittedRoute?
+    /// The layout folds the guide into a capsule: opened, its card takes a note's room.
+    var guideFolds = false
+    /// The opened guide card holds a note back.
+    var isHeldByGuide = false
 }
 
 /// Spec: `platform-shells` / A house asks for the luxury, The first luxury
 /// after sailing, A ship that waits too long, The game says why a family moved
-/// back down, A planned route without a ship says so.
+/// back down, A planned route without a ship says so, A note warns of a hungry winter.
 extension GameSession {
     /// The written note, while nothing else has the player's attention.
     var shownNote: SailingNote? {
@@ -105,7 +113,12 @@ extension GameSession {
     private var isNoteCovered: Bool {
         // On a narrow screen the order board is a sheet.
         homeRoutes.banner != nil || phonePanel != .none || routeAuthoring != nil || isCovered
-            || showsPhonePanels && isOrdersPresented
+            || showsPhonePanels && isOrdersPresented || isGuideCardOpen
+    }
+
+    /// Where the guide folds into a capsule, its card is open. A wide screen's card stands aside.
+    private var isGuideCardOpen: Bool {
+        notes.guideFolds && hud.isFirstStepsExpanded && guideCard != nil
     }
 
     func noteSailingEvents(in events: [WorldEvent]) {
@@ -119,6 +132,9 @@ extension GameSession {
                 notes.waiting.append(.idleShip(ship))
             case let .familyLostLuxury(house):
                 notes.waiting.append(.lostLuxury(house: house))
+            case .seasonChanged(.autumn):
+                notes.waiting.removeAll { $0 == .winter }
+                notes.waiting.append(.winter)
             default:
                 continue
             }
@@ -195,6 +211,8 @@ extension GameSession {
             return routeNeedsShipNote(route)
         case let .lostLuxury(house):
             return lostLuxuryNote(house: house)
+        case .winter:
+            return winterNote()
         case let .idleBuilding(building):
             return idleNote(building, in: snapshot)
         }
@@ -228,6 +246,15 @@ extension GameSession {
     /// One timer firing: a note keeps its full time until it can be read. A
     /// covered note is written again once it can.
     func ageSailingNote() {
+        if isGuideCardOpen {
+            // Written on a change only: every write redraws what shows the notes.
+            let held = !notes.waiting.isEmpty
+            if notes.isHeldByGuide != held { notes.isHeldByGuide = held }
+        } else if notes.isHeldByGuide, !isNoteCovered {
+            // The note returns as the card closes, in a paused game too.
+            notes.isHeldByGuide = false
+            return presentSailingNote(in: snapshot)
+        }
         guard notes.shown != nil else { return }
         if isNoteCovered {
             notes.shown = nil
@@ -259,6 +286,8 @@ extension GameSession {
             isRoutesPresented = true
         case let .lostLuxury(action):
             follow(action, animated: animated)
+        case .winter:
+            withBuildRail { $0.reveal(.farm, in: self) }
         case let .idleBuilding(building, _):
             guard let gap = wayToShow(to: building) else { return }
             openRoadGap(to: building, gap)
