@@ -54,7 +54,7 @@ private final class Town {
     private var cues: [EntityID: Bindings.Cue] = [:]
 
     init(arrival: @escaping (Double) -> Double = { _ in 1 }) {
-        mixer = EntityLoopMixer(perSound: 2, arrival: arrival) { _ in GainVoice() }
+        mixer = EntityLoopMixer(perSound: 2, arrival: arrival) { _, _ in GainVoice() }
         mixer.setListener(TileCoordinate(x: 0, y: 0))
     }
 

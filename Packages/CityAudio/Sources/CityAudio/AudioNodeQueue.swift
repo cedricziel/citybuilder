@@ -23,10 +23,17 @@ final class AudioNodeQueue: @unchecked Sendable {
         set { currentRun.withLock { $0 = newValue } }
     }
 
+    /// A file, or the rest of one from `start`, waiting on a node.
+    private struct Queued {
+        let file: AVAudioFile
+        let start: AVAudioFramePosition
+        let finished: (@Sendable () -> Void)?
+    }
+
     /// What a loop or music node has been asked to do, kept to start it again.
     private struct Voice {
         let node: AVAudioPlayerNode
-        var files: [(file: AVAudioFile, finished: (@Sendable () -> Void)?)] = []
+        var files: [Queued] = []
         var wantsPlay = false
         /// New for every voice and every restart, as stopping a node completes files that haven't
         /// played, and a freed node's key can come back.
@@ -78,7 +85,7 @@ final class AudioNodeQueue: @unchecked Sendable {
                     voice.node.stop()
                     note(voice.node, .stop)
                     for queued in voice.files {
-                        enqueue(queued.file, on: voice.node, finished: queued.finished)
+                        enqueue(queued, on: voice.node)
                     }
                 }
                 if !voice.node.isPlaying { startIfRunning(voice.node) }
@@ -109,19 +116,47 @@ final class AudioNodeQueue: @unchecked Sendable {
     func schedule(_ file: AVAudioFile, on node: AVAudioPlayerNode, finished: (@Sendable () -> Void)? = nil) {
         let file = Box(file)
         run(node) { [self] node in
-            var voice = voice(of: node)
-            voice.files.append((file.value, finished))
-            voices[ObjectIdentifier(node)] = voice
-            enqueue(file.value, on: node, finished: finished)
+            keep(Queued(file: file.value, start: 0, finished: finished), on: node)
         }
     }
 
-    private func enqueue(_ file: AVAudioFile, on node: AVAudioPlayerNode, finished: (@Sendable () -> Void)?) {
+    /// Queues `file` on `node` from `frame` to its end.
+    func schedule(_ file: AVAudioFile, from frame: AVAudioFramePosition, on node: AVAudioPlayerNode) {
+        let file = Box(file)
+        run(node) { [self] node in
+            guard file.value.length > frame else { return }
+            keep(Queued(file: file.value, start: frame, finished: nil), on: node)
+        }
+    }
+
+    /// Records `queued`, so a restart can give it to `node` again, and queues it.
+    private func keep(_ queued: Queued, on node: AVAudioPlayerNode) {
+        var voice = voice(of: node)
+        voice.files.append(queued)
+        voices[ObjectIdentifier(node)] = voice
+        enqueue(queued, on: node)
+    }
+
+    func setPan(_ pan: Float, of node: AVAudioPlayerNode) {
+        run(node) { $0.pan = pan }
+    }
+
+    private func enqueue(_ queued: Queued, on node: AVAudioPlayerNode) {
         let id = ObjectIdentifier(node)
         guard let generation = voices[id]?.generation else { return }
-        node.scheduleFile(file, at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+        let finished = queued.finished
+        let completed: @Sendable (AVAudioPlayerNodeCompletionCallbackType) -> Void = { [weak self] _ in
             // Off the queue: a node's `stop()` waits for its completions.
             self?.queue.async { self?.completeFile(of: id, generation: generation, finished: finished) }
+        }
+        if queued.start == 0 {
+            node.scheduleFile(queued.file, at: nil, completionCallbackType: .dataPlayedBack, completionHandler: completed)
+        } else {
+            node.scheduleSegment(
+                queued.file, startingFrame: queued.start,
+                frameCount: AVAudioFrameCount(queued.file.length - queued.start), at: nil,
+                completionCallbackType: .dataPlayedBack, completionHandler: completed
+            )
         }
         note(node, .schedule)
     }
