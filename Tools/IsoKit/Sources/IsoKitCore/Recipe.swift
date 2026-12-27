@@ -103,75 +103,87 @@ public struct Recipe {
     }
 
     func builder(stage: Stage, look: Look = .shipped) -> Builder {
-        let kit = Builder(look: look)
-        if let plot { kit.plot(width: cell.sizeMetres, depth: cell.depthMetres, plot) }
-        let house = entry.hasPrefix("building-house") ? HouseLook(id) : nil
-        if let house, house.variant > 0 { kit.shutterPaint = HouseLook.shutters[house.variant - 1] }
-        if case let .constructing(index) = stage, !customStages {
-            body(kit, .finished)
-            ConstructionStages.cut(kit.root, frame: index, look: look)
-        } else {
-            body(kit, stage)
-            if let house, stage == .finished { kit.dressHouse(house) }
+        released {
+            let kit = Builder(look: look)
+            if let plot { kit.plot(width: cell.sizeMetres, depth: cell.depthMetres, plot) }
+            let house = entry.hasPrefix("building-house") ? HouseLook(id) : nil
+            if let house, house.variant > 0 { kit.shutterPaint = HouseLook.shutters[house.variant - 1] }
+            if case let .constructing(index) = stage, !customStages {
+                body(kit, .finished)
+                ConstructionStages.cut(kit.root, frame: index, look: look)
+            } else {
+                body(kit, stage)
+                if let house, stage == .finished { kit.dressHouse(house) }
+            }
+            return kit
         }
-        return kit
     }
 
     /// The recipe plus the shared light rig and the shadow-catching ground.
     public func scene(stage: Stage) -> SCNNode {
-        let root = SCNNode()
-        root.addChildNode(build(stage: stage))
-        Rig.add(to: root, cell: cell)
-        root.addChildNode(Rig.shadowCatcher())
-        return root
+        released {
+            let root = SCNNode()
+            root.addChildNode(build(stage: stage))
+            Rig.add(to: root, cell: cell)
+            root.addChildNode(Rig.shadowCatcher())
+            return root
+        }
     }
 
     /// A unit frame: the whole scene with the moving part in it. A unit is small and its parts sit
     /// close together (a sail just ahead of the mast), so a depth-only overlay would not reliably
     /// keep them in order.
     public func unitFrame(_ frame: Int) -> SCNNode {
-        let root = SCNNode()
-        root.addChildNode(unitModel(frame))
-        Rig.add(to: root, cell: cell)
-        root.addChildNode(Rig.shadowCatcher())
-        return root
+        released {
+            let root = SCNNode()
+            root.addChildNode(unitModel(frame))
+            Rig.add(to: root, cell: cell)
+            root.addChildNode(Rig.shadowCatcher())
+            return root
+        }
     }
 
     /// A unit frame's own nodes: the body with that frame's moving part, without lights or ground.
     func unitModel(_ frame: Int, look: Look = .shipped) -> SCNNode {
-        let root = build(stage: .finished, look: look)
-        if let moving {
-            let part = Builder(look: look)
-            moving.build(part, frame)
-            root.addChildNode(part.root)
+        released {
+            let root = build(stage: .finished, look: look)
+            if let moving {
+                let part = Builder(look: look)
+                moving.build(part, frame)
+                root.addChildNode(part.root)
+            }
+            return root
         }
-        return root
     }
 
     /// Overlay frame: the building writes depth only, so it occludes and shadows the part
     /// without being drawn; no ground, so the building's shadow is not drawn twice.
     public func movingFrame(_ frame: Int) -> SCNNode? {
-        guard let root = movingModel(frame) else { return nil }
-        Rig.add(to: root, cell: cell)
-        return root
+        released {
+            guard let root = movingModel(frame) else { return nil }
+            Rig.add(to: root, cell: cell)
+            return root
+        }
     }
 
     /// `movingFrame` without the lights.
     func movingModel(_ frame: Int, look: Look = .shipped) -> SCNNode? {
-        guard let moving else { return nil }
-        let root = SCNNode()
-        let building = build(stage: .finished, look: look)
-        building.enumerateHierarchy { node, _ in
-            node.geometry?.materials.forEach { $0.colorBufferWriteMask = [] }
-            // Occluders first, or a part behind the building can draw over it. Rich only: today's
-            // overlays are as committed.
-            if look == .rich { node.renderingOrder = -1 }
+        released {
+            guard let moving else { return nil }
+            let root = SCNNode()
+            let building = build(stage: .finished, look: look)
+            building.enumerateHierarchy { node, _ in
+                node.geometry?.materials.forEach { $0.colorBufferWriteMask = [] }
+                // Occluders first, or a part behind the building can draw over it. Rich only: today's
+                // overlays are as committed.
+                if look == .rich { node.renderingOrder = -1 }
+            }
+            root.addChildNode(building)
+            let part = Builder(look: look)
+            moving.build(part, frame)
+            root.addChildNode(part.root)
+            return root
         }
-        root.addChildNode(building)
-        let part = Builder(look: look)
-        moving.build(part, frame)
-        root.addChildNode(part.root)
-        return root
     }
 }
 

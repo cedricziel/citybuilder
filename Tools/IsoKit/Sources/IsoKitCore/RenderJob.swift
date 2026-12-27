@@ -24,7 +24,7 @@ public struct RenderJob {
         for recipe in recipes.map({ CellFit.fitted($0, look: look) }) {
             let started = Date()
             for scale in scales {
-                written += try render(recipe, scale: scale)
+                written += try released { try render(recipe, scale: scale) }
             }
             log(String(
                 format: "%@: %d sprites in %.2fs",

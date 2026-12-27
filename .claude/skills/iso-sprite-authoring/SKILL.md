@@ -50,6 +50,9 @@ Never bare `swift`. Rendering needs a Mac GPU; CI never renders.
 
 ## Recipes
 
+- Anything that builds or measures a model does it inside `released { }` (`SceneMemory.swift`).
+  SceneKit otherwise keeps every node, and the run needs tens of gigabytes; `ModelMemoryTests`
+  checks it.
 - A recipe is parts + numbers, 19–38 lines. `id` is the sprite stem; `entry`
   is the catalog brief. One brief can own several recipes (house tiers).
 - The rendered names must equal the brief's `## Sprites` list, or `isokit
