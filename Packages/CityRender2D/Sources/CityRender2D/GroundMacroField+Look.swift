@@ -131,13 +131,15 @@ extension GroundMacroField {
                 floor = SIMD3(0.70, 0.68, 0.60)
                 worn = SIMD3(1.04, 0.92, 0.76)
             case .winter:
-                screeColour = SIMD3(0.80, 0.82, 0.86)
-                dry = SIMD3(1.03, 1.03, 1.02)
-                lush = SIMD3(0.96, 0.97, 0.99)
-                fallow = SIMD3(1, 1, 1)
-                mottle = 0.03
-                floor = SIMD3(0.92, 0.93, 0.96)
-                worn = .one
+                // Blue hollows and cold shores; round buildings the snow is trodden grey.
+                screeColour = SIMD3(0.80, 0.85, 0.93)
+                dry = SIMD3(1.05, 1.05, 1.05)
+                lush = SIMD3(0.92, 0.94, 0.985)
+                fallow = SIMD3(1.0, 0.99, 0.98)
+                mottle = 0.05
+                floor = SIMD3(0.80, 0.86, 0.95)
+                worn = SIMD3(0.90, 0.88, 0.87)
+                rock = SIMD3(0.92, 0.95, 1.0)
             }
         }
 

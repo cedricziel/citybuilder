@@ -24,6 +24,10 @@ SUN = np.array([-9.0, 30.0, 9.0]) / np.linalg.norm([-9.0, 30.0, 9.0])
 VIEW = np.array([0.612, 0.5, 0.612])
 SUN_RGB = np.array([1.0, 0.80, 0.56]) * 0.84
 SKY_RGB = np.array([0.74, 0.70, 0.70]) * 0.36
+# The warm sun turns white ground to sand, so snow gets a paler sun and a bluer sky: lit snow stays
+# white and its hollows go blue.
+WINTER_SUN_RGB = np.array([1.0, 0.96, 0.90]) * 0.82
+WINTER_SKY_RGB = np.array([0.74, 0.77, 0.86]) * 0.34
 
 
 @dataclass(frozen=True)
@@ -31,6 +35,7 @@ class Surface:
     height: np.ndarray  # metres, SIZE x SIZE
     albedo: np.ndarray  # linear-ish RGB 0..1, SIZE x SIZE x 3
     gloss: float = 0.0  # specular strength (water)
+    winter: bool = False
 
 
 def noise(seed: str, wavelength: float, sharp: float = 2.0) -> np.ndarray:
@@ -73,7 +78,8 @@ def shade(surface: Surface) -> np.ndarray:
         lit = np.minimum(lit, np.clip(1 - (ahead - h - rise) * 4, 0, 1))
     blurred = np.real(np.fft.ifft2(np.fft.fft2(h) * np.exp(-(np.hypot(*np.meshgrid(np.fft.fftfreq(SIZE), np.fft.fftfreq(SIZE), indexing="ij")) * SIZE / 6) ** 2)))
     cavity = np.clip(1 + (h - blurred) * 2.5, 0.55, 1.1)
-    light = SUN_RGB * (lambert * lit)[..., None] + SKY_RGB * cavity[..., None]
+    sun, sky = (WINTER_SUN_RGB, WINTER_SKY_RGB) if surface.winter else (SUN_RGB, SKY_RGB)
+    light = sun * (lambert * lit)[..., None] + sky * cavity[..., None]
     rgb = surface.albedo * light
     if surface.gloss:
         half = (SUN + VIEW) / np.linalg.norm(SUN + VIEW)
@@ -92,7 +98,7 @@ def to_data_uri(rgb: np.ndarray) -> str:
 GRASS = {
     "spring": [(0.20, 0.36, 0.15), (0.29, 0.47, 0.19), (0.40, 0.55, 0.25), (0.52, 0.60, 0.33)],
     "autumn": [(0.33, 0.36, 0.17), (0.45, 0.45, 0.22), (0.56, 0.50, 0.27), (0.64, 0.56, 0.34)],
-    "winter": [(0.36, 0.42, 0.28), (0.70, 0.76, 0.80), (0.84, 0.90, 0.98), (0.90, 0.95, 1.00)],
+    "winter": [(0.44, 0.44, 0.34), (0.74, 0.78, 0.86), (0.86, 0.89, 0.93), (0.93, 0.95, 0.97)],
 }
 
 
@@ -124,8 +130,10 @@ def grass(season: str = "spring", frame: int = 0, variant: int = 0) -> Surface:
     blades = framed("grass-blades", frame, 0.035, sharp=1.0)
     tone = 0.5 + 0.1 * broad + 0.18 * clumps + 0.1 * blades + (0.22 if season == "winter" else 0)
     albedo = mix(GRASS[season], tone)
-    height = 0.05 * clumps + 0.015 * blades
-    return Surface(height, albedo)
+    if season == "winter":
+        # Wind-packed drifts over the clumps, with the longest blades still showing.
+        return Surface(0.05 * broad + 0.04 * clumps + 0.006 * blades, albedo, winter=True)
+    return Surface(0.05 * clumps + 0.015 * blades, albedo)
 
 
 def beach(frame: int = 0) -> Surface:
@@ -165,7 +173,7 @@ def _grid() -> tuple[np.ndarray, np.ndarray]:
     return np.meshgrid(u, u, indexing="ij")
 
 
-SNOW = (0.84, 0.90, 0.98)  # cool, so the warm sun leaves it white rather than cream
+SNOW = (0.82, 0.93, 1.08)  # cool, so the sun leaves it white rather than cream
 
 
 def texture(name: str) -> np.ndarray:

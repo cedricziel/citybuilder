@@ -168,8 +168,9 @@ files it lists as outside tolerance.
   rsvg clamps the image at pattern-cell edges, so each cell holds 2×2 repeats
   starting half a tile early; with one repeat per cell the clamp draws a seam
   along every tile edge.
-- The warm sun yellows grass and turns snow cream: pick cooler albedos than
-  the target (snow `(0.84, 0.90, 0.98)`). Steep relief falls into shadow and
+- The warm sun yellows grass and turns snow sand-coloured, so winter ground has
+  its own paler sun and bluer sky (`WINTER_SUN_RGB`, `WINTER_SKY_RGB`) and the
+  snow albedo is cool (`ground.SNOW`). Steep relief falls into shadow and
   reads as mud; rock stays under ~1 m of relief per 4 m tile. Gridded tree
   crowns show the tile lattice; scatter them.
 - Judge terrain on a composed island, not single tiles: lay real @2x tiles out
