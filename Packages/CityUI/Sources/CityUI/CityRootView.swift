@@ -45,6 +45,7 @@ public struct CityRootView: View {
     }
 
     public var body: some View {
+        session.bodyProbe?(.root)
         @Bindable var sessionBinding = session
         return handlingBuildPanels(rootContent(isPaused: $sessionBinding.isPaused))
     }
@@ -58,6 +59,9 @@ public struct CityRootView: View {
                 #endif
             AreaCountCapsule(session: session, idiom: HUDMetrics.idiom)
             GeometryReader { proxy in
+                // A view builder takes no plain `_ =`.
+                // swiftlint:disable:next redundant_discardable_let
+                let _ = session.bodyProbe?(.hud)
                 let layout = HUDMetrics.layout(for: proxy.size)
                 let insets = proxy.safeAreaInsets
                 let hudInsets = proxy.hudInsets(for: layout)

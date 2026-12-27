@@ -107,7 +107,7 @@ struct CitybuilderiOSApp: App {
                     // Leaving the game silences its workshop loops.
                     session.onEnd = { audio.endSession() }
                     session.audioPauseConsumer = { audio.setGamePaused($0) }
-                    audio.beginSession()
+                    session.onReveal = { audio.beginSession() }
                     return session
                 },
                 // TitleScreenHost adds onQuitToTitle — spec `wire-quit-to-title` D2.

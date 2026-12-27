@@ -295,7 +295,16 @@ public final class IsoWorldScene: SKScene {
     }
     #endif
 
+    /// Runs once, when a frame showing the map has been drawn: on the `update` after the one
+    /// that built it, because SpriteKit draws between the two.
+    public var onFirstFrameDrawn: (() -> Void)?
+    private var hasBuiltMap = false
+
     override public func update(_ currentTime: TimeInterval) {
+        if hasBuiltMap, let report = onFirstFrameDrawn {
+            onFirstFrameDrawn = nil
+            report()
+        }
         guard let snapshot = dataSource?.currentSnapshot() else { return }
         applyCamera(snapshot.camera)
         applySeason(snapshot.date.season)
@@ -329,6 +338,7 @@ public final class IsoWorldScene: SKScene {
         reconcileSignatureRings(with: snapshot)
         reconcileAreaOfEffect(with: snapshot)
         pushListenerIfDue(currentTime: currentTime, camera: snapshot.camera)
+        hasBuiltMap = true
     }
 
     override public func didEvaluateActions() {

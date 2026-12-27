@@ -70,7 +70,8 @@ extension CityRootView {
         .panelAnimation(value: session.visibleUndoPill != nil)
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
         .recordingHUDMeasurements(in: session.hud)
-        .announcingBanners(session.banner)
+        // VoiceOver would read it over the title.
+        .announcingBanners(session.isUnderTitle ? nil : session.banner)
         .timingKeptNotice(of: session)
     }
 
