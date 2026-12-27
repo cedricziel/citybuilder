@@ -1,17 +1,16 @@
-# Throwaway: does an earlier ci-ok stand after a PR is marked ready? Never merge.
+# Throwaway: no ready_for_review trigger; a draft fails, as the release PR's does. Never merge.
 name: ci
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened]
 permissions:
   contents: read
 jobs:
   ci-ok:
-    name: ${{ github.event.action == 'ready_for_review' && !startsWith(github.head_ref, 'release-please--') && 'ci-ok (ready, no new code)' || 'ci-ok' }}
+    name: ci-ok
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      # The first run ends as this variant says; the ready run passes.
       - env:
-          ACTION: ${{ github.event.action }}
-        run: '[ "$ACTION" = ready_for_review ] || exit 1'
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: '[ "$DRAFT" != true ]'
