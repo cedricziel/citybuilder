@@ -19,3 +19,13 @@ func scenarioCameraCenterTileRoundsToIntegerCoords() {
     camera = Camera(centerX: -0.4, centerY: -1.1, zoom: 1)
     #expect(camera.centerTile() == TileCoordinate(x: -1, y: -2))
 }
+
+@Test("scenario: a zoom or a rotation is a new view")
+func scenarioAZoomOrARotationIsANewView() {
+    let camera = Camera(centerX: 5, centerY: 7, zoom: 1)
+    let view = CameraView(camera: camera, width: 390, height: 844)
+
+    #expect(view == CameraView(camera: camera, width: 390, height: 844))
+    #expect(view != CameraView(camera: Camera(centerX: 5, centerY: 7, zoom: 2), width: 390, height: 844))
+    #expect(view != CameraView(camera: camera, width: 844, height: 390))
+}

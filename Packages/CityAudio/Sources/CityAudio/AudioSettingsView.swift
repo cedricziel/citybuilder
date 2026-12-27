@@ -15,32 +15,21 @@ public struct AudioSettingsView: View {
     @State private var sfxVolume: Float
     @State private var isMuted: Bool
     @State private var spatialEnabled: Bool
-    @State private var spatialReference: Float
-    @State private var spatialMax: Float
-    @State private var advancedExpanded: Bool = false
     private let settings: AudioSettings
     /// Fired when the user toggles spatial audio. App shells wire this to
     /// `AudioEngine.setSpatialEnabled` so the loop chain rebuilds live.
     /// Spec `audio-playback` "Spatial audio settings".
     private let onSpatialEnabledChange: ((Bool) -> Void)?
-    /// Fired when reference / max distance changes. App shells wire this
-    /// to `AudioEngine.setSpatialDistances` for live re-attenuation.
-    private let onSpatialDistancesChange: ((Float, Float) -> Void)?
-
     public init(
         settings: AudioSettings,
-        onSpatialEnabledChange: ((Bool) -> Void)? = nil,
-        onSpatialDistancesChange: ((Float, Float) -> Void)? = nil
+        onSpatialEnabledChange: ((Bool) -> Void)? = nil
     ) {
         self.settings = settings
         self.onSpatialEnabledChange = onSpatialEnabledChange
-        self.onSpatialDistancesChange = onSpatialDistancesChange
         _musicVolume = State(initialValue: settings.musicVolume)
         _sfxVolume = State(initialValue: settings.sfxVolume)
         _isMuted = State(initialValue: settings.isMuted)
         _spatialEnabled = State(initialValue: settings.spatialAudioEnabled)
-        _spatialReference = State(initialValue: settings.spatialReferenceDistance)
-        _spatialMax = State(initialValue: settings.spatialMaxDistance)
     }
 
     public var body: some View {
@@ -67,31 +56,8 @@ public struct AudioSettingsView: View {
                         settings.spatialAudioEnabled = newValue
                         onSpatialEnabledChange?(newValue)
                     }
-                #if os(tvOS)
-                spatialDistanceControls
-                    .disabled(!spatialEnabled)
-                #else
-                DisclosureGroup(GameText.string("audio.advanced"), isExpanded: $advancedExpanded) {
-                    spatialDistanceControls
-                }
-                .disabled(!spatialEnabled)
-                #endif
             }
         }
-    }
-
-    @ViewBuilder
-    private var spatialDistanceControls: some View {
-        valueControl(GameText.string("audio.referenceDistance"), value: $spatialReference, range: 1 ... 16, step: 1, format: .integer)
-            .onChange(of: spatialReference) { _, newValue in
-                settings.spatialReferenceDistance = newValue
-                onSpatialDistancesChange?(newValue, spatialMax)
-            }
-        valueControl(GameText.string("audio.maxDistance"), value: $spatialMax, range: 8 ... 64, step: 4, format: .integer)
-            .onChange(of: spatialMax) { _, newValue in
-                settings.spatialMaxDistance = newValue
-                onSpatialDistancesChange?(spatialReference, newValue)
-            }
     }
 
     /// A slider on iOS and Mac; a −/+ pair on Apple TV, which has no slider.
