@@ -351,7 +351,7 @@ struct OrdersChipView: View {
                 .font(.subheadline)
                 .padding(.horizontal, 12)
                 .frame(minHeight: layout.focusableHeight(32))
-                .background(.thinMaterial, in: Capsule())
+                .hudBarGlass()
                 .overlay(alignment: .topTrailing) { badge }
             }
         }

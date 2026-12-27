@@ -16,6 +16,10 @@
   gap: 6px;
 }
 
+.cb-glass--capsule.cb-orders-chip__face {
+  background: linear-gradient(var(--cb-bar-shade), var(--cb-bar-shade)), var(--cb-material);
+}
+
 .cb-orders-chip__dot {
   position: absolute;
   top: -2px;

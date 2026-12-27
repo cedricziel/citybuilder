@@ -80,7 +80,7 @@ extension StatusPillView {
         }
         .frame(minWidth: width, maxWidth: width ?? .infinity)
         .frame(height: layout.controlHeight)
-        .background(.thinMaterial, in: Capsule())
+        .hudBarGlass()
         .modifier(SpokenTopRow(label: opensList ? nil : TopRowStat.spokenLabel(for: hud)))
     }
 
