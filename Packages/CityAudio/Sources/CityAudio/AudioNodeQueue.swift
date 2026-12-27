@@ -2,6 +2,8 @@ import AVFoundation
 import Foundation
 import os
 
+private let log = Logger(subsystem: "com.cedricziel.citybuilder", category: "Audio")
+
 /// The one serial queue every call on the engine's player nodes runs on: one-shots, loops and music
 /// alike. A node is then driven from one thread, `AVAudioPlayerNode.play()`, which waits for the
 /// engine's next I/O cycle, never runs on the main thread, and a node's calls run in the order they
@@ -39,6 +41,16 @@ final class AudioNodeQueue: @unchecked Sendable {
         /// played, and a freed node's key can come back.
         var generation: Int
     }
+
+    /// One connection on a node's way to the main mixer.
+    private struct Link {
+        let from: AVAudioNode
+        let to: AVAudioNode
+        let format: AVAudioFormat?
+    }
+
+    /// The way each player node was wired, on the queue only, to wire it again.
+    private var routes: [ObjectIdentifier: [Link]] = [:]
 
     /// Read and written on the queue only.
     private var voices: [ObjectIdentifier: Voice] = [:]
@@ -93,16 +105,65 @@ final class AudioNodeQueue: @unchecked Sendable {
         }
     }
 
-    /// Starts `node` now, on the queue, unless its engine has stopped; whether it started.
+    /// Starts `node` now, on the queue, unless its engine has stopped or it has no way to the main
+    /// mixer; whether it started.
     @discardableResult
     func startIfRunning(_ node: AVAudioPlayerNode) -> Bool {
-        guard node.engine?.isRunning == true else {
+        // `play()` on a node that leads nowhere throws, which closes the app.
+        guard node.engine?.isRunning == true, connect(node) else {
             note(node, .skipStart)
             return false
         }
         node.play()
         note(node, .start)
         return true
+    }
+
+    /// Whether `node` has a way to its engine's main mixer, wiring it again where one is missing.
+    /// On the queue. A few lookups, as it runs before every start and schedule.
+    @discardableResult
+    func connect(_ node: AVAudioPlayerNode) -> Bool {
+        guard let engine = node.engine else { return false }
+        if leadsToMainMixer(node, in: engine) { return true }
+        for link in routes[ObjectIdentifier(node)] ?? [] where link.from.engine === engine && link.to.engine === engine {
+            if engine.outputConnectionPoints(for: link.from, outputBus: 0).first?.node !== link.to {
+                engine.connect(link.from, to: link.to, format: link.format)
+            }
+        }
+        let connected = leadsToMainMixer(node, in: engine)
+        if connected {
+            log.error("Wired a sound's way to the output again")
+        } else {
+            log.error("Left out a sound with no way to the output")
+        }
+        return connected
+    }
+
+    private func leadsToMainMixer(_ node: AVAudioNode, in engine: AVAudioEngine) -> Bool {
+        let main = engine.mainMixerNode
+        var current = node
+        // The longest way has three connections: player, beds of work, bus, main mixer.
+        for _ in 0 ..< 3 {
+            guard let next = engine.outputConnectionPoints(for: current, outputBus: 0).first?.node else { return false }
+            if next === main { return true }
+            current = next
+        }
+        return false
+    }
+
+    /// Notes that `node` feeds `output`, which leads to the main mixer, through `onward` if given.
+    func route(
+        _ node: AVAudioPlayerNode, in engine: AVAudioEngine, feeding output: AVAudioNode, format: AVAudioFormat,
+        onward: AVAudioNode? = nil
+    ) {
+        let graph = Box((engine, output, format, onward))
+        run(node) { [self] node in
+            let (engine, output, format, onward) = graph.value
+            let way: [AVAudioNode?] = [output, onward, engine.mainMixerNode]
+            let mixers = way.compactMap(\.self)
+            routes[ObjectIdentifier(node)] = [Link(from: node, to: output, format: format)]
+                + zip(mixers, mixers.dropFirst()).map { Link(from: $0, to: $1, format: nil) }
+        }
     }
 
     func setVolume(_ volume: Float, of node: AVAudioPlayerNode) {
@@ -189,6 +250,7 @@ final class AudioNodeQueue: @unchecked Sendable {
         _ node: AVAudioPlayerNode, to engine: AVAudioEngine, feeding output: AVAudioNode, format: AVAudioFormat,
         onward: AVAudioNode? = nil
     ) {
+        route(node, in: engine, feeding: output, format: format, onward: onward)
         let graph = Box((engine, output, format, onward))
         run(node) { node in
             let (engine, output, format, onward) = graph.value
@@ -207,6 +269,8 @@ final class AudioNodeQueue: @unchecked Sendable {
     private func enqueue(_ queued: Queued, on node: AVAudioPlayerNode) {
         let id = ObjectIdentifier(node)
         guard let generation = voices[id]?.generation else { return }
+        // Scheduling needs the node's format, which comes with its connection.
+        connect(node)
         let finished = queued.finished
         let completed: @Sendable (AVAudioPlayerNodeCompletionCallbackType) -> Void = { [weak self] _ in
             // Off the queue: a node's `stop()` waits for its completions.
@@ -242,6 +306,7 @@ final class AudioNodeQueue: @unchecked Sendable {
         let engine = Box(engine)
         run(node) { [self] node in
             voices[ObjectIdentifier(node)] = nil
+            routes[ObjectIdentifier(node)] = nil
             ramps[ObjectIdentifier(node)] = nil
             node.stop()
             note(node, .stop)

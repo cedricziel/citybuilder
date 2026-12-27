@@ -1,5 +1,17 @@
 ## ADDED Requirements
 
+### Requirement: A missing connection never stops the app
+
+Before a player node is scheduled or started, the engine SHALL check that it has a way to the main mixer, and SHALL wire a missing part again. A sound that still has none SHALL be left out and logged.
+
+#### Scenario: A sound whose way was lost is wired again
+- **WHEN** a mixer on a sound's way has lost its connection before the sound starts
+- **THEN** the sound is heard and the app keeps running
+
+#### Scenario: Mono and stereo loops are all heard
+- **WHEN** mono and stereo workshop loops and the harbour bed start, in either order, on an engine that ran with nothing to play, and again after it stopped and started
+- **THEN** every one of them is in the output
+
 ### Requirement: Workshops are heard by their place on screen
 
 A building loop's level and side SHALL follow where the camera shows its building. A half-view is the distance from the middle of the view to its edge; the view SHALL count as no smaller than 128 points at zoom 1 from middle to edge. The level SHALL be full within a quarter of a half-view, fall steadily in decibels to -12 dB at the edge, and reach silence 1.6 half-views out. From zoom 0.9 down to 0.35 single loops SHALL fade out. A loop SHALL lean toward its side of the screen, short of hard left or right. A loop that opted out of placing, or whose place is unknown, SHALL play in the middle at its own level. Changes SHALL glide over 0.25 seconds.
