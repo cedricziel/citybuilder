@@ -1,3 +1,4 @@
+import CityCore
 import CoreGraphics
 import Foundation
 import SpriteKit
@@ -95,21 +96,22 @@ struct NightLightState {
     var budget = Duration.milliseconds(2)
     /// Pixels per point to bake at, in place of the screen's: tests that draw 1x art set it.
     var scale: Int?
-    /// Decoded art, kept while it is dark.
-    var lightArt: [String: (bitmap: LightBitmap, box: CGRect)] = [:]
-    var masks: [String: AlphaMask] = [:]
+    /// Decoded art and masks, kept for the town.
+    let lightArt = DecodedShelf<LightArt>()
+    let masks = DecodedShelf<AlphaMask>()
+    /// Where they are decoded: off the main thread; tests decode in place.
+    var decode: LightDecoder = { NightLightState.decoding.async(execute: $0) }
+    /// The town's buildings whose art and masks are still to be asked for ahead of dusk.
+    var unprepared: ArraySlice<SpriteSpec> = []
     /// The warm-up, true once all of it ran.
     var warmUp: Task<Bool, Never>?
 
-    /// The first bake of a launch pays once for the lit boxes' table, for the bundle's first look into the
-    /// art folders and for a first decode into a bitmap: long enough to drop a frame at dusk. This pays it
-    /// early, off the main thread.
-    nonisolated static func warmUp(scale: Int) -> Bool {
-        guard let name = SpriteData.litBoxes.keys.min(),
-              let light = SpriteData.lightArt(name, scale: scale),
-              let mask = SpriteData.coverMask("building-house", scale: scale)
-        else { return false }
-        return LightBitmap(light, width: light.width, height: light.height) != nil && AlphaMask(mask) != nil
+    private static let decoding = DispatchQueue(label: "city.lights.decode", qos: .userInitiated)
+
+    /// The first check of a launch reads the lit boxes' table: long enough to drop a frame at dusk. This
+    /// reads it early, off the main thread.
+    nonisolated static func warmUp() -> Bool {
+        !SpriteData.litBoxes.isEmpty
     }
 
     /// Lets everything it holds go, its settings aside.
@@ -117,10 +119,11 @@ struct NightLightState {
         changes = nil
         unchecked = []
         pending = []
-        lightArt = [:]
-        masks = [:]
     }
 }
+
+/// A light's lit pixels and the box they fill.
+typealias LightArt = (bitmap: LightBitmap, box: CGRect)
 
 struct LightBakeJob {
     weak var sprite: NightLightSprite?
@@ -237,26 +240,33 @@ extension IsoWorldScene {
         let start = clock.now
         let scale = nightLights.scale ?? Self.spriteScale
         var done = 0
+        var waiting: [LightBakeJob] = []
         repeat {
-            bake(nightLights.pending[done], scale: scale)
+            let job = nightLights.pending[done]
+            if !bake(job, scale: scale) { waiting.append(job) }
             done += 1
         } while done < nightLights.pending.count && clock.now - start < nightLights.budget
         nightLights.pending.removeFirst(done)
+        nightLights.pending += waiting
     }
 
-    private func bake(_ job: LightBakeJob, scale: Int) {
+    /// False where its art or a mask is still being decoded: it stays hidden for a later turn.
+    private func bake(_ job: LightBakeJob, scale: Int) -> Bool {
         // Gone with its building since it was queued.
-        guard let light = job.sprite, light.scene === self else { return }
+        guard let light = job.sprite, light.scene === self else { return true }
+        // All of them are asked for before any is waited on.
+        let masks = job.behind.map { (frame: $0.frame, mask: mask($0.name, scale: scale)) }
+        let art = art(of: light, scale: scale)
+        guard !art.isPending, !masks.contains(where: \.mask.isPending) else { return false }
         light.behind = job.behind
         light.isHidden = false
-        let covers = job.behind.compactMap { ref in
-            mask(ref.name, scale: scale).map { LightBake.Cover(frame: ref.frame, mask: $0) }
+        let covers = masks.compactMap { cover in
+            cover.mask.value.map { LightBake.Cover(frame: cover.frame, mask: $0) }
         }
-        guard let art = art(of: light, scale: scale) else {
+        guard let (bitmap, box) = art.value else {
             light.showArt()
-            return
+            return true
         }
-        let (bitmap, box) = art
         let frame = CGRect(
             x: job.frame.minX + box.minX * job.frame.width, y: job.frame.minY + box.minY * job.frame.height,
             width: box.width * job.frame.width, height: box.height * job.frame.height
@@ -268,39 +278,65 @@ extension IsoWorldScene {
             light.showArt()
             light.isHidden = true
         case let .baked(left):
-            guard let image = left.image else { return }
+            guard let image = left.image else { return true }
             let texture = SKTexture(cgImage: image)
             texture.filteringMode = light.artTexture?.filteringMode ?? .linear
             light.show(baked: texture, filling: box)
             spriteReconcileCounts.lightsBaked += 1
         }
+        return true
     }
 
     /// The light's lit pixels, at `scale` pixels per point of the size it is drawn, and the box they fill.
-    private func art(of light: NightLightSprite, scale: Int) -> (bitmap: LightBitmap, box: CGRect)? {
-        let width = max(1, Int((light.artSize.width * CGFloat(scale)).rounded()))
-        let height = max(1, Int((light.artSize.height * CGFloat(scale)).rounded()))
+    private func art(of light: NightLightSprite, scale: Int) -> Decoded<LightArt> {
         guard let texture = light.artTexture else {
             // A pane of plain colour.
-            return (LightBitmap(width: width, height: height, colour: light.color), CGRect(x: 0, y: 0, width: 1, height: 1))
+            let (width, height) = Self.pixels(light.artSize, scale: scale)
+            let pane = LightBitmap(width: width, height: height, colour: light.color)
+            return .done((pane, CGRect(x: 0, y: 0, width: 1, height: 1)))
         }
         let isGlow = texture === FireGlow.texture
-        guard let name = isGlow ? FireGlow.nodeName : SpriteAtlasCache.shared.name(of: texture) else { return nil }
-        // The glow is drawn at more than one size.
-        let key = "\(name)@\(width)x\(height)"
-        if let kept = nightLights.lightArt[key] { return kept }
-        let image = isGlow ? FireGlow.image : SpriteData.lightArt(name, scale: scale)
-        let made = image.flatMap { LightBitmap($0, width: width, height: height) }?.cropped()
-        nightLights.lightArt[key] = made
-        return made
+        guard let name = isGlow ? FireGlow.nodeName : SpriteAtlasCache.shared.name(of: texture) else { return .done(nil) }
+        return lightArt(named: name, size: light.artSize, scale: scale, image: isGlow ? FireGlow.image : nil)
     }
 
-    private func mask(_ name: String, scale: Int) -> AlphaMask? {
-        let key = "\(name)@\(scale)"
-        if let kept = nightLights.masks[key] { return kept }
-        let made = SpriteData.coverMask(name, scale: scale).flatMap(AlphaMask.init)
-        nightLights.masks[key] = made
-        return made
+    private static func pixels(_ size: CGSize, scale: Int) -> (width: Int, height: Int) {
+        (max(1, Int((size.width * CGFloat(scale)).rounded())), max(1, Int((size.height * CGFloat(scale)).rounded())))
+    }
+
+    /// The lit pixels of the lights sprite `name`, drawn at `size`; of `image` where it is given.
+    private func lightArt(named name: String, size: CGSize, scale: Int, image: CGImage? = nil) -> Decoded<LightArt> {
+        let (width, height) = Self.pixels(size, scale: scale)
+        // The glow is drawn at more than one size.
+        return nightLights.lightArt.value(for: "\(name)@\(width)x\(height)", decoder: nightLights.decode) {
+            (image ?? SpriteData.lightArt(name, scale: scale))
+                .flatMap { LightBitmap($0, width: width, height: height) }?.cropped()
+        }
+    }
+
+    /// The alpha of the sprite `name`.
+    private func mask(_ name: String, scale: Int) -> Decoded<AlphaMask> {
+        nightLights.masks.value(for: "\(name)@\(scale)", decoder: nightLights.decode) {
+            SpriteData.coverMask(name, scale: scale).flatMap(AlphaMask.init)
+        }
+    }
+
+    /// By day, has what the town's lights are clipped with decoded ahead: the masks of its buildings
+    /// and the lit pixels of their windows, a budget's worth of buildings a frame. Trees and rocks are
+    /// decoded when a light first meets them.
+    func prepareNightLights(with snapshot: WorldSnapshot) {
+        guard !nightLights.unprepared.isEmpty else { return }
+        let clock = ContinuousClock()
+        let start = clock.now
+        let scale = nightLights.scale ?? Self.spriteScale
+        repeat {
+            let spec = nightLights.unprepared.removeFirst()
+            let names = spriteNames(for: spec)
+            _ = mask(names.resting, scale: scale)
+            if let lights = windowLightsName(of: spec, names: names, in: snapshot) {
+                _ = lightArt(named: lights, size: textureOrPlaceholder(named: lights).size(), scale: scale)
+            }
+        } while !nightLights.unprepared.isEmpty && clock.now - start < nightLights.budget
     }
 
     private func addTreesAndRocks(to covers: inout LightCovers) {
