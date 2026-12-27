@@ -31,7 +31,7 @@ public final class IsoWorldScene: SKScene {
     /// Whether the atlas holds a sprite. Optional looks (culture and
     /// seasonal variants) check it before falling back; tests replace it
     /// because SwiftPM test bundles carry no atlases.
-    var hasSprite: (String) -> Bool = { SpriteAtlas.texture(named: $0) != nil }
+    var hasSprite: (String) -> Bool = SpriteAtlas.holds
 
     /// Looks per house the atlas holds. Tests raise it, for the richer set that has three.
     var houseLooks = IsoWorldScene.shippedHouseLooks

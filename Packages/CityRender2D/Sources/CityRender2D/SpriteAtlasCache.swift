@@ -20,12 +20,35 @@ final class SpriteAtlasCache: @unchecked Sendable {
         queue.sync { stubs = textures }
     }
 
+    /// The names `texture(named:)` is asked for within one task, for a test to read.
+    @TaskLocal static var askedNames: AskedNames?
+
+    final class AskedNames: @unchecked Sendable {
+        var names: Set<String> = []
+    }
+
     /// Routes a sprite name to its category `SKTextureAtlas` and returns
     /// the texture, or nil if the prefix is unknown or the name is not
     /// packed into that atlas (the asset is missing).
     func texture(named name: String) -> SKTexture? {
-        if let hit = queue.sync(execute: { stubs[name] ?? textures[name] }) { return hit }
+        Self.askedNames?.names.insert(name)
+        if let hit = loaded(name) { return hit }
+        guard let texture = packedTexture(named: name) else { return nil }
+        keep(texture, named: name)
+        return texture
+    }
 
+    /// Whether `texture(named:)` would answer, without loading anything.
+    func holds(_ name: String) -> Bool {
+        loaded(name) != nil || packingAtlas(for: name) != nil
+    }
+
+    private func loaded(_ name: String) -> SKTexture? {
+        queue.sync { stubs[name] ?? textures[name] }
+    }
+
+    /// The atlas `name` is packed into, nil if it is in none.
+    private func packingAtlas(for name: String) -> SKTextureAtlas? {
         guard let atlasName = SpriteAtlasRouting.atlasName(for: name) else { return nil }
         let atlas = atlas(forName: atlasName)
         let names = atlasNames(for: atlasName, atlas: atlas)
@@ -34,14 +57,22 @@ final class SpriteAtlasCache: @unchecked Sendable {
         // public-facing sprite names in this codebase are extension-less.
         // Accept either form so a future SpriteKit version that strips
         // the extension also resolves cleanly.
-        guard names.contains(name) || names.contains(name + ".png") else { return nil }
-        let texture = atlas.textureNamed(name)
+        return names.contains(name) || names.contains(name + ".png") ? atlas : nil
+    }
+
+    /// The atlas's texture for `name`, not yet decoded.
+    private func packedTexture(named name: String) -> SKTexture? {
+        packingAtlas(for: name)?.textureNamed(name)
+    }
+
+    /// Setting the filtering mode decodes the texture's page on the calling thread unless it has been
+    /// preloaded.
+    private func keep(_ texture: SKTexture, named name: String) {
         texture.filteringMode = TextureFiltering.mode(for: name)
         queue.sync {
             textures[name] = texture
             namesByTexture[ObjectIdentifier(texture)] = name
         }
-        return texture
     }
 
     /// The sprite name of a texture from `texture(named:)`, nil for any other.
