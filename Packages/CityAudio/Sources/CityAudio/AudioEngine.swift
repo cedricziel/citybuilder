@@ -19,6 +19,8 @@ import Foundation
 public final class AudioEngine: @unchecked Sendable {
     private let engine: AVAudioEngine
     private let buses: [AudioBus: AVAudioMixerNode]
+    /// Beds of work that play at the ambient volume and pause with the workshops.
+    private let workBeds = AVAudioMixerNode()
     private var environment: AVAudioEnvironmentNode?
     private var started = false {
         didSet { nodes.liveRun = started ? runCount : nil }
@@ -41,9 +43,13 @@ public final class AudioEngine: @unchecked Sendable {
     /// The engine stopped, rather than paused, so its players must be given their files again.
     private var lostPlayers = false
 
-    /// A factor on the loop bus, where the workshops play, for a paused game.
+    /// A factor on the work, for a paused game: the loop bus, where the workshops play, and the
+    /// beds of work.
     var workGain: Float = 1 {
-        didSet { apply(.loop) }
+        didSet {
+            apply(.loop)
+            workBeds.outputVolume = workGain
+        }
     }
 
     /// A factor on everything, for fading back in.
@@ -69,6 +75,7 @@ public final class AudioEngine: @unchecked Sendable {
         self.buses = buses
         self.spatialEnabled = spatialEnabled
         wireBuses()
+        engine.attach(workBeds)
         // The engine posts from a queue of its own, which an engine call on the main thread may wait
         // for. With a `queue`, the post would wait for the main thread in turn (#549).
         configurationObserver = NotificationCenter.default.addObserver(
@@ -108,6 +115,15 @@ public final class AudioEngine: @unchecked Sendable {
             preconditionFailure("AudioEngine: missing bus \(bus) — should be impossible by construction")
         }
         return mixer
+    }
+
+    /// Feeds `player` into the beds of work. Core Audio drops a mixer with nothing connected to it
+    /// when the engine starts, so the way on to the ambient bus is made again when it is missing.
+    func connectToWorkBeds(_ player: AVAudioPlayerNode, format: AVAudioFormat) {
+        engine.connect(player, to: workBeds, format: format)
+        if engine.outputConnectionPoints(for: workBeds, outputBus: 0).isEmpty {
+            engine.connect(workBeds, to: bus(.ambient), format: nil)
+        }
     }
 
     /// True once `start()` has been called (lazily or explicitly).

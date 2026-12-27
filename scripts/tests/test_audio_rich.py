@@ -15,8 +15,8 @@ np = pytest.importorskip("numpy")
 
 from audio import exact  # noqa: E402
 
-# path: (seconds, level per bus as linear RMS over both channels, or None)
-LOOPS = {"loop/forge.caf": (24.0, 0.10), "ambient/coast.caf": (36.0, 0.06)}
+# path: (seconds, level as linear RMS over both channels)
+LOOPS = {"loop/forge.caf": (24.0, 0.10), "ambient/coast.caf": (36.0, None), "ambient/harbour.caf": (36.0, None)}
 PLACED = ["ui/place-thunk.caf", "ui/place-thunk-2.caf", "ui/place-thunk-3.caf"]
 
 
@@ -89,12 +89,38 @@ def test_rich_loop_is_stereo_seamless_and_at_its_bus_level(path):
     (left, right), rate = load_stereo(path)
     assert rate == 48000 and len(left) == len(right) == int(seconds * rate)
     assert left != right
-    assert abs(20 * math.log10(rms(left + right) / level)) < 0.5
+    if level:
+        assert abs(20 * math.log10(rms(left + right) / level)) < 0.5
     for side in (left, right):
         assert max(abs(v) for v in side) <= 0.96
         # The wrap is no bigger a step than the loop takes anyway.
         steps = sorted(abs(b - a) for a, b in zip(side, side[1:]))
         assert abs(side[0] - side[-1]) <= steps[int(len(steps) * 0.999)]
+
+
+def test_shore_and_harbour_add_up_to_the_approved_level():
+    shore, _ = load_stereo("ambient/coast.caf")
+    quay, _ = load_stereo("ambient/harbour.caf")
+    together = [a + b for one, other in zip(shore, quay) for a, b in zip(one, other)]
+    assert abs(20 * math.log10(rms(together) / 0.06)) < 0.5
+
+
+def tone(x: list[float], hertz: float, rate: int) -> float:
+    """The strength of `hertz` in `x` (Goertzel)."""
+    coeff = 2 * math.cos(2 * math.pi * hertz / rate)
+    one = two = 0.0
+    for v in x:
+        one, two = v + coeff * one - two, one
+    return math.sqrt(max(one * one + two * two - coeff * one * two, 0.0)) / len(x)
+
+
+@pytest.mark.scenario("The shore bed holds nothing of the quay")
+def test_the_ship_bell_is_only_in_the_harbour_bed():
+    # The bell is struck at 14.3 s and 14.75 s, with a partial at 987 Hz.
+    (quay, _), rate = load_stereo("ambient/harbour.caf")
+    (shore, _), _ = load_stereo("ambient/coast.caf")
+    struck = slice(int(14.3 * rate), int(15.8 * rate))
+    assert tone(quay[struck], 987, rate) > 8 * tone(shore[struck], 987, rate)
 
 
 @pytest.mark.parametrize("path", PLACED)

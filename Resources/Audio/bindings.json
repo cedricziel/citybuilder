@@ -186,6 +186,7 @@
       "autumn": "ambient/autumn-wind.caf",
       "winter": "ambient/winter-wind.caf"
     },
-    "coast": "ambient/coast.caf"
+    "coast": "ambient/coast.caf",
+    "harbour": "ambient/harbour.caf"
   }
 }
