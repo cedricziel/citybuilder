@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.3.4](https://github.com/cedricziel/citybuilder/compare/v0.3.3...v0.3.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **audio:** go quiet out of sight and quieten a paused game ([f810f3e](https://github.com/cedricziel/citybuilder/commit/f810f3e3101ac037ecffcb920132bc55e48f60a3))
+* **audio:** go quiet out of sight and quieten a paused game ([25925f1](https://github.com/cedricziel/citybuilder/commit/25925f1b1eef974642b2170be78ec292859456ef)), closes [#870](https://github.com/cedricziel/citybuilder/issues/870)
+* **audio:** keep sound after the engine stops or pauses ([fb7763c](https://github.com/cedricziel/citybuilder/commit/fb7763c1108097e77fc3a4e7e872b5e7ae9506ed))
+* **audio:** never reuse a voice's generation ([874933c](https://github.com/cedricziel/citybuilder/commit/874933cf124abc610731c24565916036df10cff6))
+* **audio:** return without a click, and keep muted effects silent ([7b4f4e5](https://github.com/cedricziel/citybuilder/commit/7b4f4e5fd10254660825abb61950a3573083948e))
+* **cityrender2d:** report the map's first drawn frame ([428faa8](https://github.com/cedricziel/citybuilder/commit/428faa8f9c6630a38dd17cfa193f43db010f8989))
+* **cityui:** keep the title up until the map is drawn ([b0111ad](https://github.com/cedricziel/citybuilder/commit/b0111ad37e4517b2ac034e68a97e3490e9927fe3))
+* **cityui:** keep the title up until the map is drawn ([f72bbb0](https://github.com/cedricziel/citybuilder/commit/f72bbb011f8b02e39bbdf3c650f66a3ba45d3595))
+* **isokit:** free each model so a render stays within a few gigabytes ([0a8ff2b](https://github.com/cedricziel/citybuilder/commit/0a8ff2bb8fa310e9a3b5410e20eadc78e3e63f5a))
+* **render:** bake covered night lights instead of warping them ([32338f5](https://github.com/cedricziel/citybuilder/commit/32338f544b4695b75d3bc894b3082dc61b39a641))
+* **render:** keep night lights behind what stands in front of them ([a94baec](https://github.com/cedricziel/citybuilder/commit/a94baec917423615d5c121dbeb0be4a08b8e7cbd))
+* **render:** keep night lights behind what stands in front of them ([d1b9cd2](https://github.com/cedricziel/citybuilder/commit/d1b9cd28545eda5087646b4d6463656289a4f298)), closes [#865](https://github.com/cedricziel/citybuilder/issues/865)
+* **render:** walk carriers along the road instead of across buildings ([44fb167](https://github.com/cedricziel/citybuilder/commit/44fb167e936dda5670bb4ffd8c081512ee8b9289))
+* **render:** walk figures along the road between tiles ([253030d](https://github.com/cedricziel/citybuilder/commit/253030d386b7f208bead03eecd7d1af89a300ac0))
+
+
+### Performance
+
+* **render:** clip again only the night lights a change can reach ([2b8e0eb](https://github.com/cedricziel/citybuilder/commit/2b8e0eb829032cfedf8d09363836e1e88eeb172c))
+* **ui:** stop a camera move from redrawing the HUD ([5acb320](https://github.com/cedricziel/citybuilder/commit/5acb32093d3dc91ae15a9f9255da40acea68a137))
+* **ui:** stop a camera move from redrawing the HUD ([55a789c](https://github.com/cedricziel/citybuilder/commit/55a789cc267b3c39ccbbd0b5be7a8cfd703d3a88))
+
 ## [0.3.3](https://github.com/cedricziel/citybuilder/compare/v0.3.2...v0.3.3) (2026-12-26)
 
 
