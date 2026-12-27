@@ -1,5 +1,51 @@
 # Changelog
 
+## [0.3.3](https://github.com/cedricziel/citybuilder/compare/v0.3.2...v0.3.3) (2026-12-26)
+
+
+### Features
+
+* **apps:** show the richer citizen's house on the app icon ([0a8c0e5](https://github.com/cedricziel/citybuilder/commit/0a8c0e5e8f8d8ea02e1af488fe6413cffa957828))
+* **apps:** show the richer citizen's house on the app icon ([67e5299](https://github.com/cedricziel/citybuilder/commit/67e5299efd99115329d16f3a92df5bd5d8626e98))
+* **design:** take the [@2x](https://github.com/2x) building sprites and show a house's looks ([0419cf8](https://github.com/cedricziel/citybuilder/commit/0419cf86847834cee6bcba0cd4bf0151356354b4))
+* **design:** take the [@2x](https://github.com/2x) building sprites and show a house's looks ([a4ac856](https://github.com/cedricziel/citybuilder/commit/a4ac856bed38f41d953f2f5475f36ce9ccec4216))
+* **economy:** let the player's first sawmill need no plank ([ed423a6](https://github.com/cedricziel/citybuilder/commit/ed423a694d1e888249e9bb06b90567fb4986e5c0)), closes [#837](https://github.com/cedricziel/citybuilder/issues/837)
+* **gate:** count a richer building's soft plot edge as grounded ([d447a88](https://github.com/cedricziel/citybuilder/commit/d447a88a537638d238dc8b6615ea042c4d6cbf50))
+* **gate:** count a richer building's soft plot edge as grounded ([d94133c](https://github.com/cedricziel/citybuilder/commit/d94133c3d80f5a9be7640531f7015e5c6e48b8d0))
+* **isokit:** build the ship with a planked hull and rigging in the richer look ([1cc6340](https://github.com/cedricziel/citybuilder/commit/1cc6340ec4dbaa5697d2b3ba77e2d7b99d7fd756))
+* **isokit:** dress the town centers and markets in the richer look ([eff6723](https://github.com/cedricziel/citybuilder/commit/eff6723f3b06233b6e00f3e3a9007fa11422adc7))
+* **isokit:** dress the town centers and markets in the richer look ([f2968aa](https://github.com/cedricziel/citybuilder/commit/f2968aade35d609c941dd7c204907fdd893659c2))
+* **isokit:** dress three looks of every base-age house ([20eca18](https://github.com/cedricziel/citybuilder/commit/20eca18d186b75bcccb39ed8a2b34486040c311c))
+* **isokit:** dress three looks of every base-age house ([3099869](https://github.com/cedricziel/citybuilder/commit/30998699f1253846c27e61e885ddfadc5f5d8146))
+* **isokit:** finish the plain props left in the richer look ([8eef3d3](https://github.com/cedricziel/citybuilder/commit/8eef3d3a073a7fbdc7d359c4972b56872c86379f))
+* **isokit:** know where dressing fits on a house ([edd9d74](https://github.com/cedricziel/citybuilder/commit/edd9d74ae87017309cb35b09f4264a385667ac9c))
+* **isokit:** know where dressing fits on a house ([e9fe7ea](https://github.com/cedricziel/citybuilder/commit/e9fe7ea455bf200978a21ac7f0c8d95c6ed97561))
+* **isokit:** prototype the peasant house in three looks ([c418181](https://github.com/cedricziel/citybuilder/commit/c4181819c43c92e81a70838e09c0f5aecc3c2b30))
+* **isokit:** prototype the peasant house in three looks ([a8181f6](https://github.com/cedricziel/citybuilder/commit/a8181f66b34eff753e75583c685021661a8a100e))
+* **isokit:** round off walkers, carriers and animals in the richer look ([6a8972a](https://github.com/cedricziel/citybuilder/commit/6a8972a0fb08a03388c8523499e0f715103f82bf))
+* **isokit:** switch every sprite to the richer look ([0685827](https://github.com/cedricziel/citybuilder/commit/068582783a04b484e450ce26d79edc20350ee7dd))
+* **isokit:** switch every sprite to the richer look ([7729e21](https://github.com/cedricziel/citybuilder/commit/7729e211102e6a938b21990b7293501486610627))
+* **render:** show one of three looks per house, chosen by its anchor tile ([f065d19](https://github.com/cedricziel/citybuilder/commit/f065d19aa04835ed27796b545770cb554460fcdd))
+* **render:** show one of three looks per house, chosen by its anchor tile ([9c7c37b](https://github.com/cedricziel/citybuilder/commit/9c7c37b1ad206690380122161b7219df22dfc6da))
+* **ui:** show what a first sawmill costs ([789728e](https://github.com/cedricziel/citybuilder/commit/789728ee3c5d8683cba317cc0da09cc99aa1a3b9)), closes [#837](https://github.com/cedricziel/citybuilder/issues/837)
+
+
+### Bug Fixes
+
+* **economy:** let the player's first sawmill need no plank ([978453d](https://github.com/cedricziel/citybuilder/commit/978453dd3a54ca3caa264eb6031e686132736dba))
+* **isokit:** slim the grazing animals' necks in the richer look ([1c86e6f](https://github.com/cedricziel/citybuilder/commit/1c86e6fe1ae3afa7786d3cbe3a037e3224516633))
+* **isokit:** slim the grazing animals' necks in the richer look ([00ab8a2](https://github.com/cedricziel/citybuilder/commit/00ab8a296d6a0c0ad19d3cc97642691ce0d6716d))
+* **ui:** keep a tap off the map where a banner took the First steps card ([9057810](https://github.com/cedricziel/citybuilder/commit/90578107b9a63a7b8a1c581a4940fffba73bb694))
+* **ui:** keep the card's place dead when a banner takes it ([47bdebc](https://github.com/cedricziel/citybuilder/commit/47bdebcab78de2971dbce2a9306e6aabccd7c7d5)), closes [#839](https://github.com/cedricziel/citybuilder/issues/839)
+* **ui:** tell VoiceOver the fold button stands at the card's edge ([7dc0dee](https://github.com/cedricziel/citybuilder/commit/7dc0deebb445d0e8310ebaa5ad4f5a0bb769bb89))
+* **ui:** tell VoiceOver the fold button stands at the card's edge ([d9c1a52](https://github.com/cedricziel/citybuilder/commit/d9c1a52f0f86e046d4796ebfc9b3dfef1ec3e038))
+
+
+### Performance
+
+* **art:** drop faint alpha and colour noise from IsoKit renders ([30bb70f](https://github.com/cedricziel/citybuilder/commit/30bb70fd66ba47f9fbfac21fb519ffe080acdf0a))
+* **art:** drop faint alpha and colour noise from IsoKit renders ([2093986](https://github.com/cedricziel/citybuilder/commit/20939867cd0c0ef706299abee1c2be275ab3d211))
+
 ## [0.3.2](https://github.com/cedricziel/citybuilder/compare/v0.3.1...v0.3.2) (2026-12-26)
 
 
