@@ -99,3 +99,17 @@ final class SpriteAtlasCache: @unchecked Sendable {
         return names
     }
 }
+
+extension SpriteAtlasCache: SpriteLoading {
+    func startLoading(_ name: String, ready: @escaping @Sendable () -> Void) -> SKTexture? {
+        guard loaded(name) == nil, let texture = packedTexture(named: name) else { return nil }
+        texture.preload(completionHandler: ready)
+        return texture
+    }
+
+    /// Keeps the map's texture where it asked for one while this one was loading.
+    func adopt(_ texture: SKTexture, named name: String) {
+        guard loaded(name) == nil else { return }
+        keep(texture, named: name)
+    }
+}

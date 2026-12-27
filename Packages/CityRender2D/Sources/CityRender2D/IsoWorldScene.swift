@@ -33,6 +33,10 @@ public final class IsoWorldScene: SKScene {
     /// because SwiftPM test bundles carry no atlases.
     var hasSprite: (String) -> Bool = SpriteAtlas.holds
 
+    /// The town's art still to be decoded; tests replace the loader.
+    var townPreparation: SpritePreparation?
+    var spriteLoader: any SpriteLoading = SpriteAtlasCache.shared
+
     /// Looks per house the atlas holds. Tests raise it, for the richer set that has three.
     var houseLooks = IsoWorldScene.shippedHouseLooks
     /// Where the scene reports a missing sprite, variant or plain; tests give a scene its own log.
@@ -297,6 +301,8 @@ public final class IsoWorldScene: SKScene {
         applySeason(snapshot.date.season)
         reconcileGround(with: snapshot)
         applyLook(culture: snapshot.culture, age: snapshot.age)
+        // Before the reconcile, so it starts on the update after the one that drew the map.
+        prepareTownArt(with: snapshot)
         applyTimeOfDay(TimeOfDay(tick: snapshot.tickCount))
         reconcileSprites(with: snapshot)
         updateWindowGlow(with: snapshot)

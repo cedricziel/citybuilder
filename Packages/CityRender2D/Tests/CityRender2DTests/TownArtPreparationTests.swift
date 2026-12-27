@@ -3,7 +3,7 @@ import Testing
 @testable import CityCore
 @testable import CityRender2D
 
-// #883: the sprites prepared for a town are the ones it is drawn with.
+// #883: a building's art is decoded before it comes into view.
 
 private let shoreKinds: [BuildingKind] = [.port, .shipyard]
 
@@ -119,4 +119,74 @@ func preparedNamesAreTheNamesAskedFor(culture: Culture, age: Age) throws {
     #expect(prepared.subtracting(asked.names).sorted() == [])
     #expect(Set(ShoreOrientation.allCases.map { "building-port-\($0.rawValue)-operational-0" }).isSubset(of: prepared))
     #expect(prepared.contains { $0.contains("-lights") })
+}
+
+/// Hands out a texture per name and waits to be told it is ready.
+@MainActor
+private final class SlowLoader: SpriteLoading {
+    var started: [String] = []
+    var adopted: [String] = []
+    var nothingToLoad: Set<String> = []
+    private var ready: (@Sendable () -> Void)?
+
+    func startLoading(_ name: String, ready: @escaping @Sendable () -> Void) -> SKTexture? {
+        guard !nothingToLoad.contains(name) else { return nil }
+        started.append(name)
+        self.ready = ready
+        return SKTexture()
+    }
+
+    func adopt(_: SKTexture, named name: String) {
+        adopted.append(name)
+    }
+
+    func finish() {
+        ready?()
+    }
+}
+
+@MainActor
+@Test("one sprite loads at a time, and it is adopted before the next starts")
+func oneSpriteAtATime() {
+    let loader = SlowLoader()
+    loader.nothingToLoad = ["b"]
+    let preparation = SpritePreparation(names: ["a", "b", "c"], loader: loader)
+    preparation.advance()
+    preparation.advance()
+    #expect(loader.started == ["a"] && loader.adopted == [])
+    loader.finish()
+    preparation.advance()
+    #expect(loader.adopted == ["a"] && loader.started == ["a", "c"])
+    loader.finish()
+    preparation.advance()
+    #expect(loader.adopted == ["a", "c"])
+}
+
+@MainActor
+@Test("a stopped preparation starts nothing more")
+func stoppedPreparationStartsNothing() {
+    let loader = SlowLoader()
+    let preparation = SpritePreparation(names: ["a", "b"], loader: loader)
+    preparation.advance()
+    preparation.stop()
+    loader.finish()
+    preparation.advance()
+    #expect(loader.started == ["a"] && loader.adopted == [])
+}
+
+@MainActor
+@Test("the town's art starts loading after the map's first update, for buildings out of view too")
+func preparationStartsAfterTheFirstUpdate() {
+    var town = Town(culture: .northernEuropean, age: .medieval)
+    town.add(.warehouse)
+    town.world.camera = Camera(centerX: 150, centerY: 150, zoom: 1)
+    let source = FixedSnapshotSource(town.world.snapshot())
+    let loader = SlowLoader()
+    let scene = IsoWorldScene()
+    scene.dataSource = source
+    scene.spriteLoader = loader
+    scene.update(0)
+    #expect(loader.started == [])
+    scene.update(1.0 / 60)
+    #expect(loader.started == ["building-warehouse"])
 }
