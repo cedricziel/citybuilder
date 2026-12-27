@@ -64,6 +64,38 @@ The cue player SHALL keep at most one loop player per entity, so two workshops o
 - **WHEN** ten loops of different levels want to play
 - **THEN** the 8 loudest are chosen
 
+### Requirement: A town seen from above murmurs
+
+As single workshop loops fade out with zoom, one bed SHALL take their place: a town heard from above, made in code like every other sound, soft, with no recognisable beat and unlike any workshop's loop. Its level SHALL grow with the square root of the working workshops in view, each counted by its place, and be full at twelve. It SHALL play on the workshops' bus, so it follows their volume and goes quiet with them when the game is paused. It SHALL move by at most 0.5 per second, and take -28 dB to start and stop below -48 dB.
+
+#### Scenario: A town seen from above murmurs
+- **WHEN** a working town is seen at zoom 1, in between, and at zoom 0.25
+- **THEN** the murmur is silent, part way up, and full
+
+#### Scenario: The more work in view, the louder the murmur
+- **WHEN** no, three, thirty, or only off-screen workshops work
+- **THEN** the murmur is silent, half, full, and silent
+
+#### Scenario: The murmur comes and goes without a jump
+- **WHEN** work comes into view and leaves it
+- **THEN** the murmur's gain glides
+
+#### Scenario: A faint murmur does not start and stop
+- **WHEN** its level moves to and fro just above silence
+- **THEN** it starts only above -28 dB and stops only below -48 dB
+
+#### Scenario: The murmur plays with the workshops
+- **WHEN** the murmur starts
+- **THEN** its player feeds the loop bus
+
+#### Scenario: The shipped bindings name the murmur
+- **WHEN** the shipped bindings are loaded
+- **THEN** they name the murmur, and its file is bundled
+
+#### Scenario: The town's murmur is steady and has no beat
+- **WHEN** the murmur's loudness is followed through its loop
+- **THEN** it neither swells nor drops out, and it repeats at no pace
+
 ## MODIFIED Requirements
 
 ### Requirement: Per-bus volume control

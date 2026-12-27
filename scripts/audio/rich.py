@@ -322,6 +322,47 @@ def harbour() -> tuple[np.ndarray, np.ndarray]:
     return tuple(stage.mix(draws, tail=1.8, wet=0.38, dark=0.55, first=0.03) for stage, draws in ((shore, rng), (quay, same_room)))
 
 
+# MARK: a town from above
+
+def town() -> np.ndarray:
+    """A working town heard from high up: a low hum, many voices with no words, far knocks and carts.
+    Everything comes at its own random time, so there is no beat to pick out, and everything is far
+    off and dulled, so no single workshop stands forward."""
+    rng, seconds = np.random.default_rng(4401), 40.0
+    stage, distant = Stage(seconds, True), Stage(seconds, True)  # what is far off is dulled in one go
+    n = stage.n
+    for side in range(2):
+        own = np.random.default_rng(4410 + side)
+        hum = shaped(n, own, band(70, 320, 1.5)) * wander(n, own, 0.11, 0.6, 1)
+        stir = shaped(n, own, band(280, 1100, 1)) * wander(n, own, 0.23, 0.25, 1)
+        stage.dry[side] += hum * 0.022 + stir * 0.011
+        stage.send[side] += stir * 0.006
+    for person in range(7):  # each heard from two places, half a loop apart: as good as fourteen
+        voice = talker(rng, seconds, rng.uniform(95, 140) if person % 3 else rng.uniform(180, 240))
+        for start in (0, seconds / 2):
+            distant.put(voice, start, 0.0038, rng.uniform(-0.9, 0.9))
+    for _ in range(rng.poisson(1.7 * seconds)):  # work going on, too far off to name
+        pitch = float(exp(rng.uniform(float(exact.log(180.0)), float(exact.log(900.0)))))
+        ratios = np.array([1, 1.6, 2.4, 3.3]) * rng.uniform(0.9, 1.1, 4)
+        knock = modes(0.25, pitch * ratios, [0.05, 0.035, 0.025, 0.015], [1, 0.6, 0.35, 0.2], rng)
+        distant.put(knock, rng.uniform(0, seconds), float(power(rng.uniform(0.2, 1), 2)) * 0.022, rng.uniform(-0.8, 0.8))
+    for _ in range(9):  # carts crossing cobbles
+        m = int(rng.uniform(2.5, 5) * SR)
+        swell = sin(PI * np.arange(m) / m)
+        cart = shaped(m, rng, band(90, 600, 1.5)) * swell * swell * wander(m, rng, 9, 0.3, 1)
+        distant.put(cart, rng.uniform(0, seconds), 0.007, rng.uniform(-0.8, 0.8))
+    corner = rfreq(n) / 1200
+    dull = 1 / np.sqrt(1 + corner * corner)
+    for side in range(2):
+        far_off = filtered(distant.dry[side], dull, n)
+        stage.dry[side] += far_off * 0.4
+        stage.send[side] += far_off * 0.9
+    mixed = stage.mix(rng, tail=1.6, wet=0.55, dark=0.45, first=0.035)
+    edge = rfreq(n) / 2200
+    softer = 1 / np.sqrt(1 + edge * edge * edge * edge)
+    return np.stack([filtered(side, softer, n) for side in mixed])
+
+
 # MARK: a building set down
 
 def placed(take: int) -> np.ndarray:

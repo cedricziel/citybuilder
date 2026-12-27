@@ -187,6 +187,7 @@
       "winter": "ambient/winter-wind.caf"
     },
     "coast": "ambient/coast.caf",
-    "harbour": "ambient/harbour.caf"
+    "harbour": "ambient/harbour.caf",
+    "murmur": "ambient/town-murmur.caf"
   }
 }

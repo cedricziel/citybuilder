@@ -266,7 +266,8 @@ music/<piece>.caf`.
 A workshop is heard by where the camera shows it (`ScreenRule`): full in the
 middle of the view, 12 dB down at its edge and silent a little beyond, leaning
 to its side of the screen. Zoomed out, single workshops fade away and nature
-stays. The harbour bed follows the same rule.
+stays, and a soft murmur of the working town takes their place
+(`ambient/town-murmur.caf`). The harbour bed follows the same rule.
 
 - **Cue dispatch carries an optional `TileCoordinate`.** The coordinator
   resolves it from the event's primary entity against the last snapshot

@@ -16,7 +16,8 @@ np = pytest.importorskip("numpy")
 from audio import exact  # noqa: E402
 
 # path: (seconds, level as linear RMS over both channels)
-LOOPS = {"loop/forge.caf": (24.0, 0.10), "ambient/coast.caf": (36.0, None), "ambient/harbour.caf": (36.0, None)}
+LOOPS = {"loop/forge.caf": (24.0, 0.10), "ambient/coast.caf": (36.0, None), "ambient/harbour.caf": (36.0, None),
+         "ambient/town-murmur.caf": (40.0, 0.06)}
 PLACED = ["ui/place-thunk.caf", "ui/place-thunk-2.caf", "ui/place-thunk-3.caf"]
 
 
@@ -121,6 +122,22 @@ def test_the_ship_bell_is_only_in_the_harbour_bed():
     (shore, _), _ = load_stereo("ambient/coast.caf")
     struck = slice(int(14.3 * rate), int(15.8 * rate))
     assert tone(quay[struck], 987, rate) > 8 * tone(shore[struck], 987, rate)
+
+
+@pytest.mark.scenario("The town's murmur is steady and has no beat")
+def test_the_murmur_is_steady_and_has_no_beat():
+    (left, right), rate = load_stereo("ambient/town-murmur.caf")
+    step = rate // 20
+    loud = [rms(left[i : i + step] + right[i : i + step]) for i in range(0, len(left) - step + 1, step)]
+    average = sum(loud) / len(loud)
+    # Never a swell or a gap, unlike any workshop's loop.
+    assert max(loud) < 1.6 * average and min(loud) > average / 2
+    # Its loudness stops resembling itself within 1.5 s, and no pace brings it back.
+    apart = [v - average for v in loud]
+    power = sum(v * v for v in apart)
+    likeness = [sum(a * b for a, b in zip(apart, apart[k:] + apart[:k])) / power for k in range(121)]
+    first = next(k for k, v in enumerate(likeness) if v < 0.25)
+    assert first <= 30 and max(likeness[first:]) < 0.35
 
 
 @pytest.mark.parametrize("path", PLACED)
