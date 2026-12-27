@@ -19,19 +19,29 @@ private final class NoSaves: SaveStoreFacade, @unchecked Sendable {
     }
 }
 
+extension EnvironmentValues {
+    /// Marks the views under this test's title screen. The renderer registry is global, so maps that
+    /// other tests host use the stub too.
+    @Entry var countsMapReports = false
+}
+
 /// Stands in for the map: it tells whether the real one would report its camera.
 private struct ReportStub: View {
+    @Environment(\.countsMapReports) private var counts
     @Environment(\.reportsMapCamera) private var reports
     let mounted: (Bool) -> Void
 
     var body: some View {
-        Color.clear.onAppear { mounted(reports) }
+        Color.clear.onAppear {
+            if counts { mounted(reports) }
+        }
     }
 }
 
+/// The deadline is long, as the suite's other tests can hold the main actor for minutes.
 @MainActor
-private func wait(seconds: Double, until done: @MainActor () -> Bool) async throws {
-    let end = Date(timeIntervalSinceNow: seconds)
+private func wait(until done: @MainActor () -> Bool) async throws {
+    let end = Date(timeIntervalSinceNow: 600)
     while !done(), Date() < end {
         try await Task.sleep(for: .milliseconds(10))
     }
@@ -56,15 +66,17 @@ extension HostedTitleRevealTests {
             defer: false
         )
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: TitleScreenHost(viewModel: viewModel))
+        window.contentView = NSHostingView(
+            rootView: TitleScreenHost(viewModel: viewModel).environment(\.countsMapReports, true)
+        )
         defer { window.contentView = nil }
 
         // The title's town is built off the main thread first.
-        try await wait(seconds: 30) { !reports.isEmpty }
+        try await wait { !reports.isEmpty }
         #expect(reports == [false])
 
         viewModel.commit(world: World.newGame())
-        try await wait(seconds: 5) { reports.count > 1 }
+        try await wait { reports.count > 1 }
         #expect(reports == [false, true])
     }
 }
