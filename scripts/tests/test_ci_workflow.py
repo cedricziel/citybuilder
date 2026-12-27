@@ -182,3 +182,16 @@ def test_marking_ready_triggers_a_run_and_release_please_opens_drafts() -> None:
 
     assert "types: [opened, synchronize, reopened, ready_for_review]" in workflow
     assert config["draft-pull-request"] is True
+
+
+def test_only_the_long_fixture_run_is_a_release_build() -> None:
+    commands = [
+        line.strip() for line in WORKFLOW.read_text(encoding="utf-8").splitlines()
+        if "DeterminismFixture" in line and line.strip().startswith("swift run")
+    ]
+    release = [command for command in commands if " -c release " in command]
+
+    assert len(commands) == 4  # both lengths on macOS and on Linux
+    # The long drift check is nearly all the job's time; the short run stays
+    # a debug build, so its bytes are compared in that configuration too.
+    assert release == [command for command in commands if "DeterminismFixture 36000 " in command]
