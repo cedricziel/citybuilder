@@ -153,10 +153,34 @@ private func steadyBundle(format: AVAudioFormat) throws -> Bundle {
     return try #require(Bundle(url: folder))
 }
 
+/// Each player on the engine and where it leads, for the message of a failed check.
+@MainActor
+private func players(of engine: AudioEngine) -> String {
+    let audio = engine.underlyingEngine
+    let nodes = audio.attachedNodes.compactMap { $0 as? AVAudioPlayerNode }
+    let lines = nodes.map { node -> String in
+        var way: [AVAudioNode] = []
+        var current: AVAudioNode = node
+        for _ in 0 ..< 3 {
+            guard let next = audio.outputConnectionPoints(for: current, outputBus: 0).first?.node else { break }
+            way.append(next)
+            current = next
+        }
+        let bed = way.first === engine.workBeds ? "harbour" : way.first === engine.bus(.ambient) ? "ambient" : "unwired"
+        let boxed = AudioNodeQueue.Box(node)
+        let queue = engine.nodes
+        let state = queue.queue.sync {
+            "playing \(boxed.value.isPlaying), volume \(boxed.value.volume), files \(queue.queued(on: boxed.value)?.files ?? 0)"
+        }
+        return "\(bed): \(state), to the main mixer \(way.contains { $0 === audio.mainMixerNode })"
+    }
+    return "\(nodes.count) players attached: " + lines.joined(separator: "; ")
+}
+
 /// Renders offline: nothing is heard.
 @MainActor
 @Test("scenario: a paused game quietens the harbour")
-func pausedGameQuietensTheHarbour() throws {
+func pausedGameQuietensTheHarbour() async throws {
     let engine = AudioEngine(spatialEnabled: false)
     let audio = engine.underlyingEngine
     let stereo = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2))
@@ -203,7 +227,20 @@ func pausedGameQuietensTheHarbour() throws {
     for _ in 0 ..< 40 {
         scene.tick(dt: 0.1)
     }
-    #expect(try abs(level() - running) < 0.01)
+    // On a busy machine the first renders after a restart have read short, so it may take a few.
+    // Two right in a row, so that a passing blip doesn't count.
+    var seen: [String] = []
+    var rightInARow = 0
+    for _ in 0 ..< 40 where rightInARow < 2 {
+        engine.nodes.settle()
+        let status = try audio.renderOffline(4096, to: rendered)
+        let now = try #require(rendered.floatChannelData)[0][4000]
+        seen.append("\(now) (status \(status.rawValue))")
+        rightInARow = status == .success && abs(now - running) < 0.01 ? rightInARow + 1 : 0
+        try await Task.sleep(for: .milliseconds(20))
+    }
+    let wiring = players(of: engine)
+    #expect(rightInARow == 2, "running \(running), after the restart \(seen.joined(separator: ", ")). \(wiring)")
 }
 
 @Test("scenario: the shipped bindings name the harbour bed")

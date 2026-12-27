@@ -48,6 +48,9 @@ private func render(_ voices: [(file: AVAudioFile, from: AVAudioFramePosition)])
     defer { engine.stop() }
     players.forEach { $0.start(fade: 0) }
     engine.nodes.queue.sync {}
+    // The mix is compared sample for sample from the first frame, so every file is given time to be
+    // read before the first render.
+    Thread.sleep(forTimeInterval: 0.1)
     let chunk = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096))
     var out: [Float] = []
     while out.count < renderFrames {
