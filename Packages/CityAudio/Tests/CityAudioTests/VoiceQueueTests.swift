@@ -202,7 +202,11 @@ func twoNearLoopsShareTheLevel() async throws {
     rig.player.play(workshop(2, at: 2))
     try #require(rig.engine.isRunning, "no audio output to test against")
     let shared = Float(pow(2.0, -1.0 / 3))
-    try await rig.settle { loopVolumes(rig).allSatisfy { abs($0 - shared) < 0.001 } }
+    // The players are attached on the node queue, so at first there may be none.
+    try await rig.settle {
+        let volumes = loopVolumes(rig)
+        return volumes.count == 2 && volumes.allSatisfy { abs($0 - shared) < 0.001 }
+    }
     #expect(loopVolumes(rig).count == 2)
     #expect(loopVolumes(rig).allSatisfy { abs($0 - shared) < 0.001 }, "\(loopVolumes(rig))")
 }
@@ -216,7 +220,10 @@ func distantLoopLeavesANearOne() async throws {
     rig.player.play(workshop(1, at: 1))
     rig.player.play(workshop(2, at: 25))
     try #require(rig.engine.isRunning, "no audio output to test against")
-    try await rig.settle { (loopVolumes(rig).max() ?? 0) > 0.98 && (loopVolumes(rig).min() ?? 0) > 0.1 }
+    try await rig.settle {
+        let volumes = loopVolumes(rig)
+        return volumes.count == 2 && (volumes.max() ?? 0) > 0.98 && (volumes.min() ?? 0) > 0.1
+    }
     #expect(loopVolumes(rig).count == 2)
     #expect((loopVolumes(rig).max() ?? 0) > 0.98, "\(loopVolumes(rig))")
     #expect((loopVolumes(rig).min() ?? 1) < 0.3, "\(loopVolumes(rig))")
