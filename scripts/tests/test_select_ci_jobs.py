@@ -47,10 +47,10 @@ def repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_a_cityaudio_change_runs_cityaudio_and_the_cityui_tests_that_read_it(repo: Path) -> None:
+def test_a_cityaudio_change_runs_only_cityaudio(repo: Path) -> None:
     jobs = select(["Packages/CityAudio/Sources/CityAudio/Mixer.swift"], repo)
 
-    assert jobs.packages == ["CityAudio", "CityUI"]  # TapSafeControlsTests reads its sources
+    assert jobs.packages == ["CityAudio"]
     assert jobs.apps
     assert not jobs.sprites
     assert not jobs.gamedata_fixture

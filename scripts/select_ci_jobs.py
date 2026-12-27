@@ -71,9 +71,8 @@ SPRITE_SOURCES = re.compile(r"^(Tools/IsoKit|scripts/art|scripts/tests)/")
 AUDIO_SOURCES = re.compile(r"^(scripts/audio|Resources/Audio)/")
 APP_SOURCES = re.compile(r"^Apps/")
 # What the package graph does not show. CityUI: PlaytestKitTests and
-# ShellWiringTests read the app sources and the playtester agents,
-# TapSafeControlsTests reads CityAudio's sources.
-CITYUI_READS = re.compile(r"^(Apps/|\.claude/(agents|skills/playtest)/|Packages/CityAudio/Sources/)")
+# ShellWiringTests read the app sources and the playtester agents.
+CITYUI_READS = re.compile(r"^(Apps/|\.claude/(agents|skills/playtest)/)")
 # The sprite pytest: the app icons and two game sources.
 SPRITE_READS = re.compile(
     r"^(Apps/[^/]+/Assets\.xcassets/App ?Icon"
