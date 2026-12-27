@@ -398,12 +398,13 @@ BELL_PARTIALS = ((0.5, 0.5, 1.0), (1.0, 1.0, 0.7), (1.183, 0.6, 0.55), (1.506, 0
                  (2.0, 0.55, 0.35), (2.514, 0.25, 0.25), (3.011, 0.2, 0.18), (4.166, 0.12, 0.12))
 
 
-def bell(sr: int, pitch: float, ring: float, rng: dsp.Rng, length: float | None = None) -> list[float]:
+def bell(sr: int, pitch: float, ring: float, rng: dsp.Rng, length: float | None = None,
+         partials: tuple[tuple[float, float, float], ...] = BELL_PARTIALS) -> list[float]:
     """A struck bell at `pitch` (its prime), the hum ringing for about `ring` seconds."""
     n = int((length or ring * 1.6) * sr)
     out = dsp.mul(dsp.bandpass(dsp.white(n, rng), pitch * 3, 1.0, sr), dsp.decay_env(n, 0.0005, 0.008, sr))
     out = dsp.scale(out, 0.4)
-    for ratio, amp, life in BELL_PARTIALS:
+    for ratio, amp, life in partials:
         # A slight detuning beats against the partial, as in a real casting.
         for detune in (1.0, 1.0015):
             dsp.mix_into(out, dsp.mode(n, pitch * ratio * detune, ring * life, sr, amp * 0.5, rng.uniform(0, 1)), 0)
@@ -691,6 +692,100 @@ def fire_alarm() -> list[float]:
     return yard(dsp.fade_edges(out, 0.0005, 0.4, SR), 0.14, 1903)
 
 
+# MARK: Ships.
+
+# A ship's bell is struck in a pair and left to ring. It sits well above the work
+# bell (G5 to B5) and the fire handbell (D5), which is rung eight times.
+# A thin little bell: the strike note leads, with little of a church bell's hum.
+SHIP_BELL_PARTIALS = ((0.5, 0.12, 0.6), (1.0, 1.0, 0.8), (1.183, 0.35, 0.45), (1.506, 0.2, 0.35),
+                      (2.0, 0.6, 0.4), (2.514, 0.25, 0.25), (3.011, 0.15, 0.18))
+# pitch, seconds between the strokes, how long the hum rings
+SHIP_BELLS = ((E5 * 2, 0.42, 0.75), (E5 * 2, 0.24, 0.9), (G4 * 4, 0.36, 0.65))
+
+
+def ship_bell(take: int) -> list[float]:
+    pitch, gap, ring = SHIP_BELLS[take]
+    rng = dsp.Rng(2001 + take)
+    out = dsp.silence(int((gap + ring * 1.6) * SR))
+    for k in range(2):
+        # The clapper's return damps the first stroke, so the pair doesn't blur.
+        stroke = bell(SR, pitch, ring if k else ring * 0.45, rng, partials=SHIP_BELL_PARTIALS)
+        dsp.mix_into(out, stroke, int(k * gap * SR), 1.0 if k else 0.85)
+    return yard(dsp.fade_edges(out, 0.0005, 0.25, SR), 0.1, 2011 + take, 0.1)
+
+
+def creak(seconds: float, start_hz: float, end_hz: float, rng: dsp.Rng) -> list[float]:
+    """Rope or timber under strain: it sticks and slips, an uneven run of ticks
+    that rings a wooden body."""
+    n = int(seconds * SR)
+    ticks = dsp.silence(n)
+    t = 0.0
+    while t < seconds:
+        ticks[int(t * SR)] = rng.uniform(0.5, 1.0) * dsp.sin_turns(t / seconds / 2)
+        t += rng.uniform(0.8, 1.2) / (start_hz + (end_hz - start_hz) * t / seconds)
+    out = dsp.silence(n)
+    for centre, q, gain in ((560, 9.0, 8.0), (980, 11.0, 6.0), (1750, 12.0, 3.0)):
+        dsp.mix_into(out, dsp.bandpass(ticks, centre, q, SR), 0, gain)
+    return out
+
+
+def ship_cargo(take: int) -> list[float]:
+    """A winch takes the weight, its pawl clicking over, and the load comes down
+    in two thuds: crates, or barrels."""
+    rng = dsp.Rng(2101 + take)
+    out = dsp.silence(int(1.4 * SR))
+    t, step = 0.0, (0.075, 0.1)[take]
+    while t < 0.68:
+        dsp.mix_into(out, struck(0.09, rng.uniform(850, 950), NAIL, 0.012, 0.0003, rng), int(t * SR), 0.3)
+        dsp.mix_into(out, burst(0.02, 0.002, 1500, 5000, rng), int(t * SR), 0.3)
+        t += step + 0.02 * t
+    dsp.mix_into(out, creak(0.65, 60, 110, rng), 0, 0.25)
+    body, base = ((TIMBER[:6], 520), ((1.0, 1.72, 2.4, 3.6, 4.8), 430))[take]
+    for k, at in enumerate((0.8, 1.02)):
+        dsp.mix_into(out, struck(0.25, base * (1 + 0.12 * k), body, 0.05, 0.0008, rng), int(at * SR), 0.9 - 0.3 * k)
+        dsp.mix_into(out, burst(0.12, 0.022, 400, 2400, rng, 0.003), int(at * SR), 1.3 - 0.4 * k)
+    return yard(out, 0.18, 2111 + take, 0.1)
+
+
+def ship_sail(take: int) -> list[float]:
+    """Leaving port: the canvas fills and cracks, and the ropes take up. The second
+    take starts on the ropes."""
+    rng = dsp.Rng(2201 + take)
+    n = int(1.2 * SR)
+    out = dsp.silence(n)
+    start = (0.0, 0.3)[take]
+    m = int(0.75 * SR)
+    wind = moving_band(dsp.white(m, rng), lambda i: 500 + 1100 * dsp.sin_turns(i / m / 2), 0.8)
+    wind = [x * dsp.sin_turns(i / m / 2) ** 2 for i, x in enumerate(wind)]
+    dsp.mix_into(out, wind, int(start * SR), 0.5)
+    for at, power in ((0.3, 1.0), (0.45, 0.7), (0.66, 0.4)):
+        dsp.mix_into(out, burst(0.11, 0.018, 250, 2600, rng, 0.002), int((start + at) * SR), power)
+    dsp.mix_into(out, creak(0.6, 45, 90, rng), int((0.55, 0.0)[take] * SR), 0.45)
+    return yard(out, 0.14, 2211 + take, 0.1)
+
+
+def ship_water() -> list[float]:
+    """Eight seconds under way: the wash along the hull, waves slapping the planks
+    and the rigging working."""
+    rng = dsp.Rng(2301)
+    n = int(8.0 * SR)
+    total = n + SR
+    wash = dsp.highpass(dsp.lowpass(dsp.lowpass(dsp.white(total, rng), 1100, SR), 1100, SR), 220, SR)
+    wash = [x * (0.7 + 0.3 * dsp.sin_turns(3 * i / n)) for i, x in enumerate(wash)]
+    out = dsp.loop_crossfade(wash, n)
+    for at in (0.5, 1.7, 3.3, 4.2, 5.8, 7.3):
+        m = int(rng.uniform(0.28, 0.45) * SR)
+        slap = moving_band(dsp.white(m, rng), lambda i, m=m: 1500 - 1000 * i / m, 1.1)
+        slap = [x * dsp.sin_turns(min(i / m * 4, 1) / 4) * (1 - i / m) ** 2 for i, x in enumerate(slap)]
+        dsp.mix_into(out, slap, int(at * SR), rng.uniform(0.5, 0.9), wrap=True)
+        for _ in range(3):
+            drop = bubble(SR, rng.uniform(500, 1100), rng.uniform(0.03, 0.07))
+            dsp.mix_into(out, drop, int((at + rng.uniform(0.08, 0.4)) * SR), rng.uniform(0.02, 0.06), wrap=True)
+    for at in (2.5, 6.4):
+        dsp.mix_into(out, creak(0.7, 30, 55, rng), int(at * SR), 0.12, wrap=True)
+    return out
+
+
 SOUNDS = [
     Sound("loop/sawmill.caf", "Sawmill: frame saw", "loop", sawmill),
     Sound("loop/lumberjack.caf", "Lumberjack: axe on timber", "loop", lumberjack),
@@ -741,6 +836,14 @@ SOUNDS = [
     Sound("economy/coin-3.caf", "Coins into a purse", "sfx", lambda: purse(2)),
     Sound("economy/game-over.caf", "Two bells tolling down", "sfx", game_over),
     Sound("sfx/fire-alarm.caf", "A handbell rung for a fire", "sfx", fire_alarm),
+    Sound("sfx/ship-bell.caf", "A ship's bell, two strokes", "sfx", lambda: ship_bell(0)),
+    Sound("sfx/ship-bell-2.caf", "A ship's bell, two quick strokes", "sfx", lambda: ship_bell(1)),
+    Sound("sfx/ship-bell-3.caf", "A small ship's bell, two strokes", "sfx", lambda: ship_bell(2)),
+    Sound("sfx/ship-cargo.caf", "A winch and crates set down", "sfx", lambda: ship_cargo(0)),
+    Sound("sfx/ship-cargo-2.caf", "A winch and barrels set down", "sfx", lambda: ship_cargo(1)),
+    Sound("sfx/ship-sail.caf", "A sail filling, then ropes", "sfx", lambda: ship_sail(0)),
+    Sound("sfx/ship-sail-2.caf", "Ropes, then a sail filling", "sfx", lambda: ship_sail(1)),
+    Sound("ambient/ship-water.caf", "Water along a hull and working rigging", "ambient", ship_water),
 ]
 
 
