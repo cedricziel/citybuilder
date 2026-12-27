@@ -98,6 +98,19 @@ struct NightLightState {
     /// Decoded art, kept while it is dark.
     var lightArt: [String: (bitmap: LightBitmap, box: CGRect)] = [:]
     var masks: [String: AlphaMask] = [:]
+    /// The warm-up, true once all of it ran.
+    var warmUp: Task<Bool, Never>?
+
+    /// The first bake of a launch pays once for the lit boxes' table, for the bundle's first look into the
+    /// art folders and for a first decode into a bitmap: long enough to drop a frame at dusk. This pays it
+    /// early, off the main thread.
+    nonisolated static func warmUp(scale: Int) -> Bool {
+        guard let name = SpriteData.litBoxes.keys.min(),
+              let light = SpriteData.lightArt(name, scale: scale),
+              let mask = SpriteData.coverMask("building-house", scale: scale)
+        else { return false }
+        return LightBitmap(light, width: light.width, height: light.height) != nil && AlphaMask(mask) != nil
+    }
 
     /// Lets everything it holds go, its settings aside.
     mutating func clear() {

@@ -404,3 +404,12 @@ func aLightShowsAsIfDrawnInPlace(
     // Soft edges and the covers' own pixel grid leave a fringe.
     #expect(wrong <= lit / 20 + 4, "\(wrong) of \(lit) lit pixels differ")
 }
+
+@MainActor
+@Test("scenario: a presented scene warms up what the first bake of a launch needs")
+func theFirstBakeIsWarmedUp() async {
+    let scene = IsoWorldScene()
+    let view = SKView(frame: CGRect(x: 0, y: 0, width: 64, height: 64))
+    view.presentScene(scene)
+    #expect(await scene.nightLights.warmUp?.value == true)
+}
