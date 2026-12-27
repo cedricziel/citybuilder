@@ -83,14 +83,16 @@ struct CalloutHost {
         host = NSHostingView(rootView: AnyView(EmptyView()))
         host.frame = CGRect(origin: .zero, size: size)
         host.appearance = NSAppearance(named: .aqua)
-        window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
+        window = testWindow(contentRect: host.frame)
         window.contentView = host
         if let phone { host.additionalSafeAreaInsets = phone }
     }
 
     /// Where the footer's buttons are, on screen, with this issue and banner.
     func buttons(issue: BuildingIssue?, banner: CalloutBanner? = nil) -> [CGRect] {
+        // The view's closures must not hold `self`: the hosting view would then keep itself, and its
+        // ticking game, alive.
+        let record = record
         let callout = InspectorCalloutView(
             session: session, viewModel: model(issue: issue), tile: tile,
             layout: layout, showsMinimap: true, isExpanded: .constant(isExpanded)
@@ -200,7 +202,7 @@ private func expectButtonsStay(_ card: CalloutHost, _ issues: [BuildingIssue?], 
 }
 
 @MainActor
-@Test("scenario: a warning comes and goes without moving the callout's buttons", arguments: [
+@Test("scenario: a warning comes and goes without moving the callout's buttons", .closesWindows, arguments: [
     CGSize(width: 667, height: 375), CGSize(width: 375, height: 667), CGSize(width: 1180, height: 820),
     CGSize(width: 820, height: 1180)
 ], [CGFloat(1), 2])
@@ -221,7 +223,7 @@ func warningKeepsTheButtons(size: CGSize, scale: CGFloat) throws {
 }
 
 @MainActor
-@Test("scenario: the card still follows its building when the camera moves")
+@Test("scenario: the card still follows its building when the camera moves", .closesWindows)
 func heldCardFollowsTheCamera() {
     let size = CGSize(width: 1180, height: 820)
     let card = CalloutHost(size: size, row: 0, isExpanded: false, scale: 2)
@@ -252,7 +254,7 @@ private func overlap(_ first: CGRect, _ second: CGRect) -> CGFloat {
 }
 
 @MainActor
-@Test("scenario: a card never covers more of its building than without the room above it", arguments: [
+@Test("scenario: a card never covers more of its building than without the room above it", .closesWindows, arguments: [
     CGSize(width: 402, height: 874), CGSize(width: 874, height: 402), CGSize(width: 375, height: 667),
     CGSize(width: 667, height: 375)
 ])
@@ -331,7 +333,12 @@ func topBanner(_ phone: CalloutPhone) -> CalloutBanner {
 }
 
 @MainActor
-@Test("scenario: a message banner comes and goes without moving the callout's buttons", arguments: CalloutPhone.all, [false, true])
+@Test(
+    "scenario: a message banner comes and goes without moving the callout's buttons",
+    .closesWindows,
+    arguments: CalloutPhone.all,
+    [false, true]
+)
 func bannerLeavesTheButtons(phone: CalloutPhone, isExpanded: Bool) throws {
     try Language.$scoped.withValue(.de) {
         for row in rows {
@@ -351,7 +358,12 @@ func bannerLeavesTheButtons(phone: CalloutPhone, isExpanded: Bool) throws {
 }
 
 @MainActor
-@Test("scenario: a card opened under a banner keeps its buttons when the banner leaves", arguments: CalloutPhone.all, [false, true])
+@Test(
+    "scenario: a card opened under a banner keeps its buttons when the banner leaves",
+    .closesWindows,
+    arguments: CalloutPhone.all,
+    [false, true]
+)
 func openedUnderABannerStays(phone: CalloutPhone, isExpanded: Bool) {
     for row in rows {
         let card = card(on: phone, row: row, isExpanded: isExpanded)
@@ -361,7 +373,11 @@ func openedUnderABannerStays(phone: CalloutPhone, isExpanded: Bool) {
 }
 
 @MainActor
-@Test("scenario: Details opened with or without a banner up keeps its buttons as the banner comes and goes", arguments: CalloutPhone.all)
+@Test(
+    "scenario: Details opened with or without a banner up keeps its buttons as the banner comes and goes",
+    .closesWindows,
+    arguments: CalloutPhone.all
+)
 func detailsToggledAroundABannerStay(phone: CalloutPhone) throws {
     try Language.$scoped.withValue(.de) {
         for row in rows {
@@ -382,7 +398,12 @@ func detailsToggledAroundABannerStay(phone: CalloutPhone) throws {
 
 /// A warning moves the buttons only by what neither the room above the card nor its list can give.
 @MainActor
-@Test("scenario: a warning on a phone moves the buttons only where nothing can give", arguments: CalloutPhone.all, [false, true])
+@Test(
+    "scenario: a warning on a phone moves the buttons only where nothing can give",
+    .closesWindows,
+    arguments: CalloutPhone.all,
+    [false, true]
+)
 func warningTakesFromTheList(phone: CalloutPhone, isExpanded: Bool) throws {
     try Language.$scoped.withValue(.de) {
         for row in rows {
@@ -420,7 +441,7 @@ func warningTakesFromTheList(phone: CalloutPhone, isExpanded: Bool) throws {
 
 /// A bottom banner moves the card up; the finger that was on another button must not meet Demolish.
 @MainActor
-@Test("scenario: a bottom banner moves the card up and never covers its buttons", arguments: upright, [false, true])
+@Test("scenario: a bottom banner moves the card up and never covers its buttons", .closesWindows, arguments: upright, [false, true])
 func bottomBannerMovesTheFooterUp(phone: CalloutPhone, wraps: Bool) throws {
     try Language.$scoped.withValue(.de) {
         let measure = card(on: phone, row: 0, isExpanded: false)

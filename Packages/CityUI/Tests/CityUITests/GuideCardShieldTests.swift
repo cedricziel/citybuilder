@@ -7,6 +7,7 @@ import Testing
 /// The place of a First steps card that a notice takes off. Spec: `platform-shells` /
 /// A card taken off by a banner leaves its place dead for a moment.
 @MainActor
+@Suite(.closesWindows)
 struct GuideCardShieldTests {
     private nonisolated static let width: CGFloat = 386
 
@@ -158,7 +159,7 @@ struct GuideCardShieldTests {
         let height = try tightHeight()
         let stage = Stage()
         let host = host(Screen(stage: stage, height: height), height: height + Self.barHeight)
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let window = testWindow(contentRect: host.frame)
         window.contentView = host
         // Clicks reach only a window that is in the window list: far off every screen, and behind.
         window.setFrameOrigin(NSPoint(x: -5000, y: -5000))

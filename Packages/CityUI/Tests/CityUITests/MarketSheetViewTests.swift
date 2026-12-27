@@ -45,8 +45,7 @@ struct TargetHost {
             .frame(width: size.width, height: size.height)
         host = NSHostingView(rootView: AnyView(recorded))
         host.frame = CGRect(origin: .zero, size: size)
-        window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
+        window = testWindow(contentRect: host.frame)
         window.contentView = host
     }
 
@@ -65,7 +64,7 @@ struct TargetHost {
 }
 
 @MainActor
-@Test("scenario: Targets on the smallest phone")
+@Test("scenario: Targets on the smallest phone", .closesWindows)
 func everyMarketTargetIsBigEnough() throws {
     try Language.$scoped.withValue(.de) {
         let (session, _) = try beerWishSession()
@@ -88,7 +87,7 @@ func everyMarketTargetIsBigEnough() throws {
 }
 
 @MainActor
-@Test("scenario: Largest text")
+@Test("scenario: Largest text", .closesWindows)
 func largestTextStacksBuyAndSell() throws {
     let (session, _) = try beerWishSession()
     session.openMarket()
@@ -100,7 +99,7 @@ func largestTextStacksBuyAndSell() throws {
 }
 
 @MainActor
-@Test("The amounts stay on one line at the largest text, in German")
+@Test("The amounts stay on one line at the largest text, in German", .closesWindows)
 func theAmountsStayOnOneLine() throws {
     try Language.$scoped.withValue(.de) {
         let (session, _) = try beerWishSession()
@@ -133,7 +132,7 @@ func aGoodTheMarketOnlyBuysSaysSo() throws {
 }
 
 @MainActor
-@Test("scenario: A new season moves no row and no button")
+@Test("scenario: A new season moves no row and no button", .closesWindows)
 func aNewSeasonMovesNothing() throws {
     try Language.$scoped.withValue(.de) {
         let (session, _) = try beerWishSession { world, _ in world.market.record(3, of: .beer, .bought) }
@@ -162,7 +161,7 @@ private func marketButton(on session: GameSession, idiom: HUDIdiom) -> CGRect? {
 }
 
 @MainActor
-@Test("scenario: The town center's card has a Market button")
+@Test("scenario: The town center's card has a Market button", .closesWindows)
 func theCardOffersTheMarket() throws {
     let (phone, _) = try marketSession()
     let button = try #require(marketButton(on: phone, idiom: .phone))
@@ -192,7 +191,7 @@ func theButtonSaysTheGameIsOver() throws {
 }
 
 @MainActor
-@Test("scenario: No market at a rival town center, on an iPhone")
+@Test("scenario: No market at a rival town center, on an iPhone", .closesWindows)
 func aRivalsCardHasNoMarketButton() throws {
     var world = World.newGame(layout: .archipelago, seed: 0, difficulty: .normal)
     world.economy.balance = 1000

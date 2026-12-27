@@ -32,7 +32,7 @@ private extension CalloutHost {
 
 @MainActor
 @Test(
-    "scenario: a banner from the top leaves a list with buttons where it is",
+    "scenario: a banner from the top leaves a list with buttons where it is", .closesWindows,
     arguments: CalloutPhone.all
 )
 func bannerLeavesAListWithButtons(phone: CalloutPhone) throws {
@@ -53,7 +53,7 @@ func bannerLeavesAListWithButtons(phone: CalloutPhone) throws {
 
 @MainActor
 @Test(
-    "scenario: a list with buttons opened under a banner stays when the banner leaves",
+    "scenario: a list with buttons opened under a banner stays when the banner leaves", .closesWindows,
     arguments: CalloutPhone.all
 )
 func listOpenedUnderABannerStays(phone: CalloutPhone) throws {
@@ -75,5 +75,19 @@ func aListWithButtonsStaysUnderABanner() {
     }
     #expect(room(80).maxHeight == 350)
     #expect(room(310).area == CGRect(x: 0, y: 436, width: 386, height: 264))
+}
+
+/// A hosting view that keeps itself keeps its game ticking, which slows every later test.
+@MainActor
+@Test("a closed callout host lets go of its game", .closesWindows)
+func closedCalloutHostLetsGoOfItsGame() {
+    weak var session: GameSession?
+    autoreleasepool {
+        let card = CalloutHost(size: CGSize(width: 375, height: 667), row: 0, isExpanded: false, scale: 2)
+        _ = card.buttons(issue: nil)
+        session = card.session
+        card.window.contentView = nil
+    }
+    #expect(session == nil)
 }
 #endif

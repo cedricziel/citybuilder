@@ -9,6 +9,7 @@ import Testing
 /// ports the route has. Spec: `platform-shells` / A row for each port of the
 /// route.
 @MainActor
+@Suite(.closesWindows)
 struct RoutePlannerLayoutTests {
     private static let stops = 6
 

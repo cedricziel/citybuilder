@@ -262,17 +262,14 @@ struct MacGameMenuTests {
 }
 
 @MainActor
-@Suite("The Mac's build and minimap keys")
+@Suite("The Mac's build and minimap keys", .closesWindows)
 struct MacHUDKeyTests {
     /// The monitor sees a key before the window hands it to whatever has the focus, so the keys
     /// work after a click has left the map's view with it.
     private func press(
         _ characters: String, isRepeat: Bool = false, typing: Bool = false, in session: GameSession
     ) -> (used: Bool, minimap: Int) {
-        let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: false
-        )
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled])
         let view = MacMapInputHost.MonitorView()
         view.session = session
         var minimap = 0
@@ -295,10 +292,7 @@ struct MacHUDKeyTests {
     @Test("the monitor swallows a key the map used and hands back any other")
     func usedKeysAreSwallowed() throws {
         let session = makeSession()
-        let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: false
-        )
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled])
         let view = MacMapInputHost.MonitorView()
         view.session = session
         nonisolated(unsafe) var installed: ((NSEvent) -> NSEvent?)?
@@ -388,14 +382,11 @@ struct MacHUDKeyTests {
 /// A panel in the game window has no Esc of its own on the Mac: the step back chain closes it, so
 /// that one press closes one thing wherever the keyboard focus is.
 @MainActor
-@Suite("One Esc closes one thing on the Mac")
+@Suite("One Esc closes one thing on the Mac", .closesWindows)
 struct MacPanelEscapeTests {
     /// Whether a button in `view` answers Esc through its shortcut.
     private func takesEscape(_ view: some View) -> Bool {
-        let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 360, height: 600), styleMask: [.titled], backing: .buffered, defer: false
-        )
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: CGRect(x: 0, y: 0, width: 360, height: 600), styleMask: [.titled])
         window.contentView = NSHostingView(rootView: view)
         window.contentView?.layoutSubtreeIfNeeded()
         let event = NSEvent.keyEvent(

@@ -95,8 +95,7 @@ private final class HostedHUD {
             }
         let host = NSHostingView(rootView: view)
         host.frame = CGRect(x: 0, y: 0, width: 900, height: 700)
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: host.frame)
         window.contentView = host
         self.window = window
         try await settle()
@@ -142,7 +141,7 @@ private final class HostedHUD {
 private let stillBodies: [HUDBody] = [.root, .hud, .toolStrip]
 
 @MainActor
-@Suite("A drag over the map", .serialized)
+@Suite("A drag over the map", .serialized, .closesWindows)
 struct CameraRedrawTests {
     @Test("redraws no part of a HUD with nothing on the map")
     func redrawsNothing() async throws {

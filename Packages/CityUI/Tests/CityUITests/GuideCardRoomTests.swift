@@ -57,7 +57,7 @@ private func words(of card: GuideCard, font: Font) -> [CGRect] {
 }
 
 @MainActor
-@Suite("The guide card's room")
+@Suite("The guide card's room", .closesWindows)
 struct GuideCardRoomTests {
     @Test("no word of the heading is split at the largest text", arguments: Language.shipped)
     func wordsStayWhole(language: Language) throws {
@@ -104,8 +104,7 @@ struct GuideCardRoomTests {
         )
         let host = NSHostingView(rootView: view)
         host.frame = CGRect(x: 0, y: 0, width: FirstStepsCardView.width, height: 800)
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: host.frame)
         window.contentView = host
         defer { window.close() }
         // SwiftUI builds its accessibility tree only once something asks for it.
@@ -144,8 +143,7 @@ struct GuideCardRoomTests {
             }
         let host = NSHostingView(rootView: view)
         host.frame = CGRect(origin: .zero, size: size)
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: host.frame)
         window.contentView = host
         defer { window.close() }
         let margin = HUDLayout.make(size: size, idiom: HUDMetrics.idiom).margin
@@ -182,8 +180,7 @@ struct GuideCardRoomTests {
             }
         let host = NSHostingView(rootView: view)
         host.frame = CGRect(origin: .zero, size: size)
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: host.frame)
         window.contentView = host
         defer { window.close() }
         func turn(until done: () -> Bool) async throws {

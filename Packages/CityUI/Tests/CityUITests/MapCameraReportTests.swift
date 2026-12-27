@@ -61,11 +61,7 @@ extension HostedTitleRevealTests {
         let viewModel = TitleScreenViewModel(saveStore: NoSaves(), sessionFactory: { GameSession(world: $0) })
         viewModel.holdsGameUnderTitle = true
         viewModel.revealTimeout = .seconds(60)
-        let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled], backing: .buffered,
-            defer: false
-        )
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled])
         window.contentView = NSHostingView(
             rootView: TitleScreenHost(viewModel: viewModel).environment(\.countsMapReports, true)
         )

@@ -7,6 +7,7 @@ import Testing
 
 /// The order card as drawn, and the sheets the panels present themselves.
 @MainActor
+@Suite(.closesWindows)
 struct OrderCardViewTests {
     func height(of card: OrdersBoardModel.Card, in session: GameSession, width: CGFloat = 268) -> CGFloat {
         NSHostingView(
@@ -145,11 +146,7 @@ struct OrderCardViewTests {
     @Test("the board's sheet covers the game while it is up")
     func theOrdersSheetCoversTheGame() async throws {
         let session = boardSession([order(1)])
-        let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 400, height: 600), styleMask: [.borderless], backing: .buffered,
-            defer: false
-        )
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: CGRect(x: 0, y: 0, width: 400, height: 600))
         window.contentView = NSHostingView(rootView: OrdersBoardSheet(session: session))
         window.contentView?.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(200))
