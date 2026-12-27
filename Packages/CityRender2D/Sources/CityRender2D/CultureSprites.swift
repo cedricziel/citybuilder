@@ -1,5 +1,4 @@
 import CityCore
-import SpriteKit
 
 /// Culture-specific building looks. Spec: `rendering-2_5d` / Buildings
 /// render in the world's culture.
@@ -45,13 +44,13 @@ extension IsoWorldScene {
         return names
     }
 
-    /// The look variant's name and texture for a finished building, when
+    /// The look variant's sprite name for a finished building, when
     /// the atlas has one. Houses follow age and culture; the other
     /// culture kinds follow culture only. A rival's building uses the
     /// rival's culture and age, the player's the scene's.
-    func cultureTexture(
+    func cultureName(
         kind: BuildingKind, state: BuildingState, houseTier: HouseTier, rival: RivalLook?
-    ) -> (String, SKTexture)? {
+    ) -> String? {
         guard state != .constructing else { return nil }
         let culture = rival?.culture ?? culture
         let age = rival?.age ?? age
@@ -60,7 +59,6 @@ extension IsoWorldScene {
         } else {
             Self.cultureTextureName(kind: kind, houseTier: houseTier, culture: culture).map { [$0] } ?? []
         }
-        guard let name = candidates.first(where: hasSprite) else { return nil }
-        return (name, textureOrPlaceholder(named: name))
+        return candidates.first(where: hasSprite)
     }
 }

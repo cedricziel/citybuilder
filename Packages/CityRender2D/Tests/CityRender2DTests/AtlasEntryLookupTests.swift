@@ -58,3 +58,14 @@ func missingSpriteIsNotAsked() {
     #expect(cache(atlas).texture(named: "building-missing") == nil)
     #expect(atlas.asked == [])
 }
+
+@MainActor
+@Test("a sprite prepared ahead is asked for by its entry too")
+func preparingAsksByEntry() {
+    let atlas = FakeAtlas(pick: .twoX)
+    let lookup = cache(atlas)
+    _ = lookup.texture(named: "building-a")
+    atlas.asked = []
+    #expect(lookup.startLoading("building-b") {} != nil)
+    #expect(atlas.asked == ["building-b@2x.png"])
+}

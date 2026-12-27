@@ -56,7 +56,7 @@ enum BuildTrayLayout {
 extension GameSession {
     /// Every visible kind, category after category.
     var buildTrayTiles: [BuildTrayTile] {
-        let anchor = world.camera.centerTile()
+        let anchor = viewedTile
         let tileToIsland = world.tileToIslandMap()
         // Summed once an island, as the HUD rebuilds the tiles each tick. From a
         // centre over water, footprints of different sizes reach different islands.

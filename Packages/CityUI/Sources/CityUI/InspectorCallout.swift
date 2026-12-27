@@ -177,14 +177,16 @@ struct InspectorCalloutView: View {
 
     /// The building's center and half extent on screen, from its footprint.
     private func projection(viewSize: CGSize) -> (CGPoint, CGSize) {
+        // The card's reader asks once each time it is evaluated.
+        session.bodyProbe?(.callout)
         guard let id = session.world.occupiedTiles[tile], let building = session.world.buildings[id] else {
-            return (PlacementHUDLayout.viewPoint(forTile: tile, camera: session.world.camera, viewSize: viewSize), .zero)
+            return (PlacementHUDLayout.viewPoint(forTile: tile, camera: session.camera, viewSize: viewSize), .zero)
         }
         return projection(of: building, viewSize: viewSize)
     }
 
     private func projection(of building: Building, viewSize: CGSize) -> (CGPoint, CGSize) {
-        let camera = session.world.camera
+        let camera = session.camera
         let footprint = building.footprint
         let first = PlacementHUDLayout.viewPoint(forTile: building.anchor, camera: camera, viewSize: viewSize)
         let last = PlacementHUDLayout.viewPoint(
@@ -202,7 +204,7 @@ struct InspectorCalloutView: View {
     /// Screen rects of the buildings near the selection, taller than their footprint for the roof and
     /// the status icon above it.
     private func neighbourRects(viewSize: CGSize) -> [CGRect] {
-        let zoom = CGFloat(session.world.camera.zoom)
+        let zoom = CGFloat(session.camera.zoom)
         let headroom = 40 * zoom + 24
         return InspectorCalloutLayout.neighbours(of: tile, in: session.world).map { building in
             let (center, half) = projection(of: building, viewSize: viewSize)

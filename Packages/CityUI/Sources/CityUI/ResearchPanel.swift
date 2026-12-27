@@ -173,7 +173,7 @@ public extension GameSession {
     func islandElsewhere(for kind: BuildingKind) -> String? {
         guard world.isIslandGame, let climate = kind.climate, !isLocked(kind) else { return nil }
         let map = world.tileToIslandMap()
-        guard let view = world.islandID(for: kind, at: world.camera.centerTile(), tileToIsland: map),
+        guard let view = world.islandID(for: kind, at: viewedTile, tileToIsland: map),
               let island = world.islands.first(where: { $0.id == view }), island.climate != climate,
               let elsewhere = world.island(toGrow: kind, from: view)
         else { return nil }

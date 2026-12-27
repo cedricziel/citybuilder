@@ -33,9 +33,7 @@ extension IsoWorldScene {
         let glow = CGFloat(time.darkness / TimeOfDay.nightDarkness) * WindowLights.strength
         let bedtime = WindowLights.bedtime(at: time)
         for spec in buildingSpecs {
-            guard case let .building(kind, state, _, _, _, _, _, _, _) = spec.kind,
-                  state == .operational, kind != .road, let node = presentSprites[spec]
-            else { continue }
+            guard let kind = Self.windowedKind(of: spec), let node = presentSprites[spec] else { continue }
             let lit = glow > 0 && isLit(kind: kind, at: spec.coord, in: snapshot)
             if windowGlows[spec] == nil {
                 guard lit else { continue }
@@ -47,12 +45,18 @@ extension IsoWorldScene {
         }
     }
 
+    /// The kind of a building whose windows can light up: a finished one, but no road.
+    static func windowedKind(of spec: SpriteSpec) -> BuildingKind? {
+        guard case let .building(kind, .operational, _, _, _, _, _, _, _) = spec.kind, kind != .road else { return nil }
+        return kind
+    }
+
     /// The building's window glow, added to it: its lights art, else two panes for a house. A
     /// workshop without lights art has none, which is kept too.
-    private func makeGlow(for node: SKNode, kind: BuildingKind, id: EntityID?) -> WindowGlow {
+    func makeGlow(for node: SKNode, kind: BuildingKind, id: EntityID?) -> WindowGlow {
         let none = WindowGlow(glow: nil, sleeps: false)
         guard let sprite = node as? SKSpriteNode else { return none }
-        let lights = lightsTextureName(for: sprite, kind: kind, id: id)
+        let lights = lightsTextureName(kept: sprite.userData?[Self.textureNameKey] as? String, kind: kind, id: id)
         guard kind == .house || lights != nil else { return none }
         let made = lights.map(makeLightsGlow(named:)) ?? makeWindowGlow(spriteSize: sprite.size)
         node.addChild(made)
@@ -71,8 +75,8 @@ extension IsoWorldScene {
 
     /// This building's `<sprite stem>-lights-<n>`, else `<sprite stem>-lights`, when the atlas has it,
     /// remembered per name tried.
-    private func lightsTextureName(for sprite: SKSpriteNode, kind: BuildingKind, id: EntityID?) -> String? {
-        let stem = (sprite.userData?[Self.textureNameKey] as? String).map(TextureFiltering.stem(of:)) ?? "building-\(kind.rawValue)"
+    func lightsTextureName(kept: String?, kind: BuildingKind, id: EntityID?) -> String? {
+        let stem = kept.map(TextureFiltering.stem(of:)) ?? "building-\(kind.rawValue)"
         let candidates = WindowLights.candidates(stem: stem, id: id)
         if let known = lightsNames[candidates[0]] { return known }
         let found = candidates.first(where: hasSprite)

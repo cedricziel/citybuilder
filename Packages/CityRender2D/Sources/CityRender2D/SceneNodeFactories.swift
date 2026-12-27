@@ -144,85 +144,28 @@ extension IsoWorldScene {
     /// sprite's bottom diamond aligns with the actual iso footprint.
     /// See the design doc for the offset derivation.
     public func makeBuildingNode(for spec: SpriteSpec) -> SKNode {
-        guard case let .building(kind, state, footprint, frameIndex, orientation, waiting, houseTier, look, roadLink) = spec.kind else {
+        guard case let .building(kind, state, footprint, _, _, _, _, look, _) = spec.kind else {
             preconditionFailure("makeBuildingNode called with non-building spec kind")
         }
-        let coord = spec.coord
-        var texture: SKTexture
-        var textureName: String?
-        // The stem of a look with its own operational frames: a culture variant or a shore facing.
-        var animationBase: String?
-        let signature = signatureTexture(kind: kind, look: look, orientation: orientation)
-        if let (name, signatureTexture) = signature {
-            textureName = name
-            texture = signatureTexture
-        } else if let (name, cultureTexture) = cultureTexture(
-            kind: kind, state: state, houseTier: houseTier, rival: look.rival
-        ) {
-            textureName = name
-            animationBase = name
-            texture = cultureTexture
-        } else if kind == .house, houseTier != .peasants, state != .constructing {
-            // Spec: `rendering-2_5d` / Houses render their tier.
-            let name = "building-house-tier\(houseTier.rawValue)"
-            textureName = name
-            texture = textureOrPlaceholder(named: name)
-        } else if kind == .ruins {
-            // A ruin keeps the burnt building's footprint, and its sprite fits it.
-            textureName = SpriteAtlas.ruinsName(footprint: footprint)
-            texture = textureOrPlaceholder(named: SpriteAtlas.ruinsName(footprint: footprint))
-        } else if let roadLink, hasSprite(roadLink.assetName) {
-            // Spec: `rendering-2_5d` / Roads join their neighbours.
-            textureName = roadLink.assetName
-            texture = textureOrPlaceholder(named: roadLink.assetName)
-        } else if let orientation {
-            (texture, animationBase) = shoreLook(
-                kind: kind,
-                orientation: orientation,
-                state: state,
-                constructionFrame: frameIndex
-            )
-        } else {
-            texture = textureForBuilding(
-                kind: kind,
-                state: state,
-                constructionFrameIndex: frameIndex,
-                coord: coord
-            ) ?? SpriteAtlas.buildingTextureOrPlaceholder(for: kind, coord: coord)
-        }
-        if let name = houseVariantName(kind: kind, state: state, look: textureName, at: coord) {
-            (textureName, texture) = (name, textureOrPlaceholder(named: name))
+        let names = spriteNames(for: spec)
+        let texture = textureOrPlaceholder(named: names.picture)
+        for name in names.family {
+            _ = SpriteAtlas.texture(named: name)
         }
         let node = buildingSpriteNode(texture: texture, state: state, footprint: footprint)
-        if let textureName {
-            node.userData = [Self.textureNameKey: textureName]
+        if let kept = names.kept {
+            node.userData = [Self.textureNameKey: kept]
         }
         applyLook(look, to: node)
-        if state == .burning { FireEffect.dress(node, footprint: footprint, reduceMotion: reduceMotion) }
+        if names.showsFlames { FireEffect.dress(node, footprint: footprint, reduceMotion: reduceMotion) }
         addPennant(for: look, kind: kind, to: node)
-        if signature == nil {
-            armAnimation(on: node, kind: kind, state: state, animationBase: animationBase)
+        if let loop = names.loop {
+            armAnimation(on: node, key: loop)
         }
-        if waiting, state == .constructing {
+        if names.showsWaitingBadge {
             node.addChild(makeWaitingBadgeNode())
         }
         return node
-    }
-
-    /// A shore building's texture and the stem its operational frames hang off. Shore buildings
-    /// live under the `building-<kind>-<orientation>-*` grammar; resolve the right state-keyed name
-    /// and skip the non-orientation fallback (which would magenta out).
-    private func shoreLook(
-        kind: BuildingKind, orientation: ShoreOrientation, state: BuildingState, constructionFrame: Int?
-    ) -> (SKTexture, String) {
-        let name = ShoreOrientationMath.textureName(
-            kind: kind,
-            orientation: orientation,
-            state: state,
-            frame: state == .constructing ? (constructionFrame ?? 0) : 0
-        )
-        let stem = ShoreOrientationMath.textureName(kind: kind, orientation: orientation, state: nil, frame: nil)
-        return (textureOrPlaceholder(named: name), stem)
     }
 
     /// Top-right clock-face overlay rendered while a constructing
@@ -230,7 +173,7 @@ extension IsoWorldScene {
     /// `add-construction-stalls` / `rendering-2_5d` Requirement:
     /// Waiting-for-materials badge.
     private func makeWaitingBadgeNode() -> SKSpriteNode {
-        let texture = textureOrPlaceholder(named: "overlay-waiting-materials")
+        let texture = textureOrPlaceholder(named: Self.waitingBadgeSprite)
         let badge = SKSpriteNode(texture: texture)
         badge.name = Self.waitingBadgeNodeName
         badge.anchorPoint = CGPoint(x: 0.5, y: 0.5)
@@ -240,24 +183,6 @@ extension IsoWorldScene {
         badge.position = CGPoint(x: IsoMath.tileWidth / 2, y: IsoMath.tileHeight * 2)
         badge.zPosition = 100
         return badge
-    }
-
-    /// The picture of a building that stands still: a signature building
-    /// that is off, an unfinished monument's construction frame or the empty
-    /// slipway of a shipyard without an order. Nil otherwise.
-    func signatureTexture(kind: BuildingKind, look: BuildingLook, orientation: ShoreOrientation?) -> (String, SKTexture)? {
-        if look.atRest, let orientation {
-            // Spec: `rendering-2_5d` / Port and shipyard animate while operational.
-            let name = ShoreOrientationMath.textureName(kind: kind, orientation: orientation, state: .operational, frame: 4)
-            return (name, textureOrPlaceholder(named: name))
-        }
-        if let frame = look.projectFrame {
-            let name = SpriteAnimation.assetName(for: .buildingConstructing(kind), frame: frame)
-            return (name, textureOrPlaceholder(named: name))
-        }
-        guard look.idle else { return nil }
-        let name = "building-\(kind.rawValue)"
-        return (name, textureOrPlaceholder(named: name))
     }
 
     /// Smoky houses are tinted grey (design D9).
@@ -274,33 +199,11 @@ extension IsoWorldScene {
     }
 
     /// Loops an operational building's frames: its own look's, else the kind's shared ones.
-    private func armAnimation(on node: SKSpriteNode, kind: BuildingKind, state: BuildingState, animationBase: String?) {
-        let key = SpriteAnimation.AnimationKey.buildingOperational(kind, stem: animationBase)
-        guard state == .operational, let action = SpriteAnimation.loopingAction(for: key) else { return }
+    private func armAnimation(on node: SKSpriteNode, key: SpriteAnimation.AnimationKey) {
+        guard let action = SpriteAnimation.loopingAction(for: key) else { return }
         // A culture look is drawn on its base sprite; it rests on its operational frame 0 like the rest.
         let rest = SpriteAtlas.texture(named: SpriteAnimation.assetName(for: key, frame: 0))
         BuildingMotion.arm(action, on: node, resting: rest, state: buildingMotionState)
-    }
-
-    private func textureForBuilding(
-        kind: BuildingKind,
-        state: BuildingState,
-        constructionFrameIndex: Int?,
-        coord: TileCoordinate
-    ) -> SKTexture? {
-        // Variant lookup applies only to states that show the canonical
-        // idle/operational sprite. Constructing/operational frames keep
-        // the existing single-PNG paths so animation timing stays put.
-        switch state {
-        case .constructing:
-            return constructingTexture(kind: kind, frameIndex: constructionFrameIndex)
-                ?? SpriteAtlas.buildingTextureOrPlaceholder(for: kind, coord: coord)
-        case .operational, .burning:
-            return SpriteAtlas.frames(for: .buildingOperational(kind))?.first
-                ?? SpriteAtlas.buildingTextureOrPlaceholder(for: kind, coord: coord)
-        case .planned:
-            return SpriteAtlas.buildingTextureOrPlaceholder(for: kind, coord: coord)
-        }
     }
 
     private func buildingSpriteNode(
@@ -320,13 +223,5 @@ extension IsoWorldScene {
         if state == .constructing { node.alpha = 0.85 }
         node.zPosition = 10
         return node
-    }
-
-    private func constructingTexture(kind: BuildingKind, frameIndex: Int?) -> SKTexture? {
-        guard let frames = SpriteAtlas.frames(for: .buildingConstructing(kind)),
-              !frames.isEmpty
-        else { return nil }
-        let idx = max(0, min(frameIndex ?? 0, frames.count - 1))
-        return frames[idx]
     }
 }

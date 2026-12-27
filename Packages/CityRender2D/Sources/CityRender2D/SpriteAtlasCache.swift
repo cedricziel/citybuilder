@@ -35,12 +35,42 @@ final class SpriteAtlasCache: @unchecked Sendable {
         queue.sync { stubs = textures }
     }
 
+    /// The names `texture(named:)` is asked for within one task, for a test to read.
+    @TaskLocal static var askedNames: AskedNames?
+
+    final class AskedNames: @unchecked Sendable {
+        var names: Set<String> = []
+    }
+
     /// Routes a sprite name to its category `SKTextureAtlas` and returns
     /// the texture, or nil if the prefix is unknown or the name is not
     /// packed into that atlas (the asset is missing).
     func texture(named name: String) -> SKTexture? {
-        if let hit = queue.sync(execute: { stubs[name] ?? textures[name] }) { return hit }
+        Self.askedNames?.names.insert(name)
+        if let hit = loaded(name) { return hit }
+        guard let texture = packedTexture(named: name) else { return nil }
+        keep(texture, named: name)
+        return texture
+    }
 
+    /// Whether `texture(named:)` would answer, without loading anything.
+    func holds(_ name: String) -> Bool {
+        loaded(name) != nil || packing(of: name) != nil
+    }
+
+    private func loaded(_ name: String) -> SKTexture? {
+        queue.sync { stubs[name] ?? textures[name] }
+    }
+
+    /// Where a sprite is packed: its atlas, by name, and the entries that atlas lists.
+    private struct Packing {
+        let atlasName: String
+        let atlas: any NamedTextures
+        let entries: Set<String>
+    }
+
+    /// The atlas `name` is packed into, nil if it is in none.
+    private func packing(of name: String) -> Packing? {
         guard let atlasName = SpriteAtlasRouting.atlasName(for: name) else { return nil }
         let atlas = atlas(forName: atlasName)
         let names = atlasNames(for: atlasName, atlas: atlas)
@@ -50,13 +80,22 @@ final class SpriteAtlasCache: @unchecked Sendable {
         // Accept either form so a future SpriteKit version that strips
         // the extension also resolves cleanly.
         guard names.contains(name) || names.contains(name + ".png") else { return nil }
-        let texture = packedTexture(name, atlasName: atlasName, atlas: atlas, entries: names)
+        return Packing(atlasName: atlasName, atlas: atlas, entries: names)
+    }
+
+    /// The atlas's texture for `name`, not yet decoded.
+    private func packedTexture(named name: String) -> SKTexture? {
+        packing(of: name).map { packedTexture(name, in: $0) }
+    }
+
+    /// Setting the filtering mode decodes the texture's page on the calling thread unless it has been
+    /// preloaded.
+    private func keep(_ texture: SKTexture, named name: String) {
         texture.filteringMode = TextureFiltering.mode(for: name)
         queue.sync {
             textures[name] = texture
             namesByTexture[ObjectIdentifier(texture)] = name
         }
-        return texture
     }
 
     /// The sprite name of a texture from `texture(named:)`, nil for any other.
@@ -71,7 +110,8 @@ final class SpriteAtlasCache: @unchecked Sendable {
 
     /// A plain name makes SpriteKit walk the whole list, stripping each entry, so a sprite is asked
     /// for by the entry SpriteKit would pick: the first one with both scales shows which that is.
-    private func packedTexture(_ name: String, atlasName: String, atlas: any NamedTextures, entries: Set<String>) -> SKTexture {
+    private func packedTexture(_ name: String, in packing: Packing) -> SKTexture {
+        let (atlasName, atlas, entries) = (packing.atlasName, packing.atlas, packing.entries)
         if let suffix = queue.sync(execute: { entrySuffixes[atlasName] }) {
             return atlas.textureNamed(entries.contains(name + suffix) ? name + suffix : name)
         }
@@ -100,5 +140,19 @@ final class SpriteAtlasCache: @unchecked Sendable {
         let names = Set(atlas.textureNames)
         queue.sync { nameSets[atlasName] = names }
         return names
+    }
+}
+
+extension SpriteAtlasCache: SpriteLoading {
+    func startLoading(_ name: String, ready: @escaping @Sendable () -> Void) -> SKTexture? {
+        guard loaded(name) == nil, let texture = packedTexture(named: name) else { return nil }
+        texture.preload(completionHandler: ready)
+        return texture
+    }
+
+    /// Keeps the map's texture where it asked for one while this one was loading.
+    func adopt(_ texture: SKTexture, named name: String) {
+        guard loaded(name) == nil else { return }
+        keep(texture, named: name)
     }
 }
