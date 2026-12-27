@@ -126,7 +126,7 @@ struct StatusPillView: View {
         .padding(.leading, 16)
         .padding([.trailing, .vertical], 3)
         .frame(height: layout.controlHeight)
-        .background(.thinMaterial, in: Capsule())
+        .hudBarGlass()
     }
 
     @ViewBuilder
