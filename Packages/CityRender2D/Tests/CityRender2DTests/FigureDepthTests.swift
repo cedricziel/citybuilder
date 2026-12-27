@@ -57,11 +57,9 @@ private func scene(carrierPath: [TileCoordinate]) throws -> (IsoWorldScene, (Dou
     scene.dataSource = FixedSnapshotSource(snapshot)
     scene.update(0)
     let node = try #require(scene.carrierVisuals[EntityID(raw: 99)]?.node)
-    var now: TimeInterval = 0
     let stand = { (x: Double, y: Double) -> CGFloat in
         node.position = IsoMath.screenPoint(forTileFractionalX: x + 0.5, fractionalY: y + 0.5)
-        now += 0.01
-        scene.reconcileCarriers(with: snapshot, now: now)
+        scene.sortCarriers()
         return node.zPosition
     }
     return (scene, stand)

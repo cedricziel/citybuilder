@@ -322,6 +322,10 @@ public final class IsoWorldScene: SKScene {
         pushListenerIfDue(currentTime: currentTime, camera: snapshot.camera)
     }
 
+    override public func didEvaluateActions() {
+        sortCarriers()
+    }
+
     private func pushListenerIfDue(currentTime: TimeInterval, camera: Camera) {
         // Skip all per-second bookkeeping when no consumer is attached —
         // headless renderers and tests pay nothing for this path.

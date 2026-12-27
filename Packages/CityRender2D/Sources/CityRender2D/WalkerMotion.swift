@@ -57,6 +57,14 @@ extension SKNode {
         run(.move(to: target, duration: duration), withKey: Self.glideKey)
     }
 
+    /// Walks through `points` at one pace, taking `duration` for all of it, replacing any glide still running.
+    func glide(through points: [CGPoint], duration: TimeInterval) {
+        let legs = zip([position] + points, points).map { hypot($1.x - $0.x, $1.y - $0.y) }
+        let length = max(legs.reduce(0, +), .leastNonzeroMagnitude)
+        let moves = zip(points, legs).map { SKAction.move(to: $0, duration: duration * $1 / length) }
+        run(.sequence(moves), withKey: Self.glideKey)
+    }
+
     /// Glides to `target` and sorts by `depth` of where the figure stands:
     /// on the way, by the further back of its two ends, so a figure leaving
     /// from behind a building never draws over its corner, and by the
