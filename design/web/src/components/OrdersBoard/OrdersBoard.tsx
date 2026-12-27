@@ -35,8 +35,21 @@ export interface OrderCard {
   festival?: boolean;
   /** 0...1 of the quantity in the stores or delivered; accepted orders only. */
   progress?: number;
-  /** "In stores 38 of 54", "Delivered 8 of 24 by ship", "Offer ends with spring" or, from a neighbour, "By ship to Ravenmoor. Offer ends with spring". */
+  /**
+   * "In stores 38 of 54", "Delivered 8 of 24 by ship", "Offer ends with spring" or, from a neighbour,
+   * "With your own ship to Ravenmoor. Offer ends with spring".
+   */
   status: string;
+  /**
+   * What an accepted order by ship says to do: how to plan its route, that no ship is free for it,
+   * or "Your route brings bread to Ravenmoor."
+   */
+  shipNote?: string;
+  /**
+   * The offer's status and the longest ship note of an order by ship. The card keeps their room in
+   * every state, so accepting it moves no card below. The compact card keeps none.
+   */
+  shipRoom?: { offerStatus: string; note: string };
   canAccept?: boolean;
   canSend?: boolean;
   canAbandon?: boolean;
@@ -190,35 +203,60 @@ function OrderCardView({ card }: { card: OrderCard }) {
       )}
       <div className="cb-orders__foot">
         {card.closed ? <div className="cb-orders__note cb-subheadline cb-semibold">{card.closed}</div> : null}
-        <div className="cb-caption cb-secondary">{card.status}</div>
-        <div className="cb-orders__row cb-orders__actions">
-          {card.accepted ? (
-            <>
-              {card.byShip ? (
-                <span className="cb-caption cb-secondary">Unload at their port</span>
-              ) : (
-                <Button variant="borderedProminent" size="small" disabled={!card.canSend}>
-                  Send
-                </Button>
-              )}
-              <span style={{ visibility: card.canAbandon ? 'visible' : 'hidden' }}>
-                <Button variant="borderless" size="small" role="destructive">
-                  Abandon
-                </Button>
-              </span>
-            </>
-          ) : (
-            <>
-              <Button variant="borderedProminent" size="small" disabled={!card.canAccept}>
-                Accept
-              </Button>
-              <Button variant="bordered" size="small">
-                Decline
-              </Button>
-            </>
-          )}
+        <div className="cb-orders__layers">
+          {card.shipRoom ? (
+            <div className="cb-orders__layer cb-orders__layer--room" aria-hidden="true">
+              <div className="cb-caption cb-secondary">{card.shipRoom.offerStatus}</div>
+              <OfferButtons card={card} />
+              <ShipNote text={card.shipRoom.note} />
+            </div>
+          ) : null}
+          <div className="cb-orders__layer">
+            <div className="cb-caption cb-secondary">{card.status}</div>
+            {card.accepted && card.shipNote ? <ShipNote text={card.shipNote} /> : null}
+            {card.accepted ? <AcceptedButtons card={card} /> : <OfferButtons card={card} />}
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function ShipNote({ text }: { text: string }) {
+  return (
+    <div className="cb-orders__ship cb-caption cb-secondary">
+      <Icon name="ferry.fill" size={12} />
+      <span>{text}</span>
+    </div>
+  );
+}
+
+function AcceptedButtons({ card }: { card: OrderCard }) {
+  return (
+    <div className="cb-orders__row cb-orders__actions">
+      {card.byShip ? null : (
+        <Button variant="borderedProminent" size="small" disabled={!card.canSend}>
+          Send
+        </Button>
+      )}
+      <span style={{ visibility: card.canAbandon ? "visible" : "hidden" }}>
+        <Button variant="borderless" size="small" role="destructive">
+          Abandon
+        </Button>
+      </span>
+    </div>
+  );
+}
+
+function OfferButtons({ card }: { card: OrderCard }) {
+  return (
+    <div className="cb-orders__row cb-orders__actions">
+      <Button variant="borderedProminent" size="small" disabled={!card.canAccept}>
+        Accept
+      </Button>
+      <Button variant="bordered" size="small">
+        Decline
+      </Button>
     </div>
   );
 }
@@ -277,7 +315,7 @@ function CompactOrderCardView({ card }: { card: OrderCard }) {
         {card.closed ? <div className="cb-orders__note cb-subheadline cb-semibold">{card.closed}</div> : null}
         {byShip ? (
           <>
-            <div className="cb-caption cb-secondary">Unload at their port</div>
+            {card.shipNote ? <ShipNote text={card.shipNote} /> : null}
             <Progress card={card} />
             {status}
             {buttons}

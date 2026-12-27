@@ -8,7 +8,7 @@ import Testing
 /// The order card as drawn, and the sheets the panels present themselves.
 @MainActor
 struct OrderCardViewTests {
-    private func height(of card: OrdersBoardModel.Card, in session: GameSession, width: CGFloat = 268) -> CGFloat {
+    func height(of card: OrdersBoardModel.Card, in session: GameSession, width: CGFloat = 268) -> CGFloat {
         NSHostingView(
             rootView: OrderCardView(card: card, session: session, isTV: false)
                 .frame(width: width)

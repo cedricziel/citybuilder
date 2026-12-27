@@ -31,7 +31,7 @@ An n×n footprint renders into a cell at least 64·n points wide. A building's c
 #### Scenario: A 2×2 house renders centred in its cell
 
 - **WHEN** the peasant house recipe (2×2 footprint) is rendered at @1×
-- **THEN** the PNG is as wide as its cell, at least 128 pixels, and its lowest opaque pixel is in the bottom row at the horizontal centre ±2 pixels
+- **THEN** the PNG is as wide as its cell, at least 128 pixels, and its lowest opaque pixel is within 4 points of the bottom row (the plot fades out) at the horizontal centre ±2 pixels
 
 #### Scenario: A building's shadow fits its cell
 

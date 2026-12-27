@@ -21,11 +21,40 @@ def kit_path(resources: Path, file_name: str) -> Path:
     return resources / f"{KIT_ATLAS}.atlas" / file_name
 
 
+# IsoKit's soft light leaves faint halos and noise that cost texture memory and page bytes without
+# showing: alpha up to this draws as nothing, and the rest rounds to this step.
+FAINT_ALPHA = 8
+STEP = 4
+
+
+def is_render(file_name: str) -> bool:
+    """Whether IsoKit rendered the sprite; terrain, roads and icons are drawn and stay exact."""
+    return not file_name.startswith(("terrain-", "building-road", "good-", "status-"))
+
+
+def _round(value: int) -> int:
+    return min(255, (value + STEP // 2) // STEP * STEP)
+
+
+def slim(indexed: Image.Image) -> None:
+    """Drops faint alpha and rounds colour and soft alpha in an indexed image's palette, in place."""
+    palette = indexed.getpalette("RGBA")
+    for at in range(0, len(palette), 4):
+        red, green, blue, alpha = palette[at : at + 4]
+        if alpha <= FAINT_ALPHA:
+            palette[at : at + 4] = [0, 0, 0, 0]
+        else:
+            palette[at : at + 4] = [_round(red), _round(green), _round(blue), 255 if alpha == 255 else _round(alpha)]
+    indexed.putpalette(palette, rawmode="RGBA")
+
+
 def save_indexed(image: Image.Image, dest: Path) -> None:
     """Optimized 256-colour indexed PNG, alpha kept as tRNS by libimagequant (spec: Committed PNGs
     are indexed-mode and optimized). Written beside `dest` and renamed over it, so a reader never
     sees a half-written file."""
     indexed = image.convert("RGBA").quantize(colors=256, method=Image.Quantize.LIBIMAGEQUANT, dither=Image.Dither.NONE)
+    if is_render(dest.name):
+        slim(indexed)
     dest.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=dest.parent, prefix=f".{dest.name}.", delete=False) as tmp:
         tmp_path = Path(tmp.name)

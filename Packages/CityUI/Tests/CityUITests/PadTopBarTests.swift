@@ -252,9 +252,10 @@ private func macDateIsNeverCut(windowWidth: Double, town: Town) {
     }
 }
 
-/// The guide's menu button leaves once every step is met.
+/// The guide's menu button leaves once every step is met and no next goal follows.
 @MainActor
 private func finishFirstSteps(_ session: GameSession) {
+    session.world.age = .modern
     session.isFirstStepsDone = true
     session.refreshFirstSteps()
 }

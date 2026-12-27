@@ -9,6 +9,7 @@ extension GameSession {
         ordersReplaceInspector = OrderBoardLayout.replacesInspector(layout: layout)
         confirmsRoadDemolish = layout.isPhone
         ordersFoldIntoMore = layout.foldsMenus
+        notes.guideFolds = layout.collapsesFirstSteps
         guard showsPhonePanels != layout.isPhone else { return }
         showsPhonePanels = layout.isPhone
         if layout.isPhone {

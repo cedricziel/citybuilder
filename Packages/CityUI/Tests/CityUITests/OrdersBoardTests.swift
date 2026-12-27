@@ -115,9 +115,9 @@ func scenarioANeighboursOfferSaysThatItGoesByShip() throws {
         )]
     }
     let card = try #require(session.ordersBoard.cards.first)
-    #expect(card.status == "By ship to Mosshold. Offer ends with summer")
+    #expect(card.status == "With your own ship to Mosshold. Offer ends with summer")
     Language.$scoped.withValue(.de) {
-        #expect(session.ordersBoard.cards.first?.status == "Per Schiff nach Moosburg. Angebot gilt bis Ende Sommer")
+        #expect(session.ordersBoard.cards.first?.status == "Mit deinem eigenen Schiff nach Moosburg. Angebot gilt bis Ende Sommer")
     }
     session.noteBannerEvents(in: [.orderOffered(order: 1, issuer: .rival(1))])
     let banner = try #require(session.banner)

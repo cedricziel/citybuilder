@@ -6,6 +6,7 @@ import { Glass } from "../Glass/Glass";
 import { GoodChip } from "../GoodChip/GoodChip";
 import { Icon } from "../Icon/Icon";
 import "./ToolStrip.css";
+import { retina } from "../retina";
 
 export interface ToolStripProps {
   /** The armed tool's name: "House", "Lumberjack", "Demolish". */
@@ -66,7 +67,7 @@ export function ToolStrip({ tool, art, cost, hint, roadLine, roadReserve = [], m
   return (
     <Glass radius={12} padding="6px 6px 6px 10px" className={`cb-tool-strip ${stacked ? "cb-tool-strip--stacked" : ""}`}>
       <span className="cb-tool-strip__art" ref={start}>
-        {art ? <img src={buildingSprites[art]} alt="" /> : <Icon name="xmark" size={16} color="var(--cb-red)" />}
+        {art ? <img {...retina(buildingSprites[art])} alt="" /> : <Icon name="xmark" size={16} color="var(--cb-red)" />}
       </span>
       <span className="cb-tool-strip__text">
         <span className="cb-tool-strip__title">

@@ -40,6 +40,7 @@ extension IsoWorldScene {
             if windowGlows[spec] == nil {
                 guard lit else { continue }
                 windowGlows[spec] = makeGlow(for: node, kind: kind, id: snapshot.occupiedTiles[spec.coord])
+                noteLightChange(node)
             }
             guard let kept = windowGlows[spec], let glowNode = kept.glow else { continue }
             glowNode.alpha = lit ? glow * (kept.sleeps ? 1 - bedtime : 1) : 0
@@ -81,7 +82,7 @@ extension IsoWorldScene {
 
     /// The building's lights art, added over its sprite.
     private func makeLightsGlow(named name: String) -> SKNode {
-        let glow = SKSpriteNode(texture: textureOrPlaceholder(named: name))
+        let glow = NightLightSprite(texture: textureOrPlaceholder(named: name))
         glow.name = Self.windowGlowNodeName
         glow.anchorPoint = CGPoint(x: 0.5, y: 0)
         glow.blendMode = .add
@@ -95,7 +96,7 @@ extension IsoWorldScene {
         let glow = SKNode()
         glow.name = Self.windowGlowNodeName
         for side in [-1.0, 1.0] {
-            let pane = SKSpriteNode(color: SKColor(red: 1, green: 0.78, blue: 0.35, alpha: 1), size: CGSize(width: 3, height: 4))
+            let pane = NightLightSprite(color: SKColor(red: 1, green: 0.78, blue: 0.35, alpha: 1), size: CGSize(width: 3, height: 4))
             pane.position = CGPoint(x: side * spriteSize.width * 0.18, y: spriteSize.height * 0.3)
             pane.blendMode = .add
             glow.addChild(pane)

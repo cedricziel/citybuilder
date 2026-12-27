@@ -1,4 +1,5 @@
 import CityCore
+import CityRender2D
 import SwiftUI
 
 /// App-shell entry point. Hosts the title screen on launch and swaps in
@@ -11,6 +12,14 @@ public struct TitleScreenHost: View {
     private let pauseMenuFactory: @MainActor (GameSession) -> PauseMenuConfig?
     private let inGameSettingsContent: (() -> AnyView)?
     private let titleSettingsContent: (() -> AnyView)?
+
+    /// The title over a view-model the caller drives, for tests.
+    init(viewModel: TitleScreenViewModel) {
+        _viewModel = State(initialValue: viewModel)
+        self.pauseMenuFactory = { _ in nil }
+        self.inGameSettingsContent = nil
+        self.titleSettingsContent = nil
+    }
 
     /// No settings surfaces. Useful when the platform reaches settings
     /// some other way (e.g. macOS's `Settings` scene via Cmd-,).
@@ -73,7 +82,7 @@ public struct TitleScreenHost: View {
 
     /// The view-model, saving through the pause menu's Save Game when a
     /// chapter card leaves a game.
-    private static func makeViewModel(
+    static func makeViewModel(
         saveStore: SaveStoreFacade,
         sessionFactory: @escaping GameSessionFactory,
         pauseMenuFactory: @escaping @MainActor (GameSession) -> PauseMenuConfig?,
@@ -84,16 +93,29 @@ public struct TitleScreenHost: View {
             saveStore: saveStore, sessionFactory: sessionFactory, cloudSync: cloudSync, campaignProgress: campaignProgress
         )
         viewModel.saveGame = { session in try pauseMenuFactory(session)?.onSaveGame() }
+        viewModel.holdsGameUnderTitle = true
         return viewModel
     }
 
     public var body: some View {
-        if let session = viewModel.committedSession {
-            // Each game gets its own map view, so no figure of another game carries over.
-            gameView(session: session)
-                .id(session.instanceID)
-        } else {
-            titleView
+        // The game mounts under the title, which leaves once the map is drawn.
+        ZStack {
+            if let session = viewModel.committedSession {
+                gameView(session: session)
+                    .environment(\.onMapDrawn) { [weak viewModel, weak session] in
+                        if let session { viewModel?.reveal(session) }
+                    }
+                    .task { await viewModel.revealAfterTimeout(session) }
+                    .disabled(session.isUnderTitle)
+                    .allowsHitTesting(!session.isUnderTitle)
+                    .accessibilityHidden(session.isUnderTitle)
+                    // Each game gets its own map view, so no figure of another game carries over.
+                    .id(session.instanceID)
+            }
+            if viewModel.committedSession == nil || viewModel.isOpeningGame {
+                titleView
+                    .allowsHitTesting(!viewModel.isOpeningGame)
+            }
         }
     }
 

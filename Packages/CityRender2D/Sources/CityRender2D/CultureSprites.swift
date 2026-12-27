@@ -17,6 +17,19 @@ extension IsoWorldScene {
         return "building-\(kind.rawValue)-\(culture.rawValue)"
     }
 
+    /// The classic art has one look per house. The richer set has three (`raise-building-detail` D7).
+    static let shippedHouseLooks = 3
+
+    /// The `-v<n>` sprite a finished house at `anchor` shows in place of `look` (nil is the plain
+    /// peasant house), or nil for the first look or when the atlas has none. The anchor is saved with
+    /// the building, so the look survives loading.
+    func houseVariantName(kind: BuildingKind, state: BuildingState, look: String?, at anchor: TileCoordinate) -> String? {
+        let variant = SpriteAtlas.variantIndex(coord: anchor, count: houseLooks)
+        guard kind == .house, state != .constructing, variant > 0 else { return nil }
+        let name = SpriteAtlas.variantAssetName(stem: look ?? "building-house", variant: variant)
+        return hasSprite(name) ? name : nil
+    }
+
     /// Candidate names for a finished house, most specific first:
     /// age+culture, age, culture (design D7 of `add-historical-ages`).
     /// The age part is omitted for Medieval, the culture part for

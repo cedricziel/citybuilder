@@ -79,17 +79,29 @@ const status = statusFromSvg();
 
 const cultureOrEra = /-(east-asian|mediterranean|middle-eastern|antiquity|renaissance|industrial|modern)$/;
 const buildingBase = (key) =>
-  oneX(key) && !/-(constructing|operational)-\d$/.test(key) && !cultureOrEra.test(key) && !/-v\d$/.test(key) &&
+  !/-(constructing|operational)-\d$/.test(key) && !cultureOrEra.test(key) && !/-v\d$/.test(key) &&
   !/-c\d+$/.test(key) && // road connection tiles: the backdrop draws the base road
   !/-lights(-\d+)?$/.test(key); // night-lights masks are drawn over a building, not on their own
-const buildings = atlas("Kit.atlas", "building-", buildingBase);
+// Buildings take the @2x renders (a `2x` srcset shows them at their point size), so they stay sharp.
+const twoX = (key) => key.endsWith("@2x");
+const stem = (key) => key.slice(0, -"@2x".length);
+const buildings = atlas("Kit.atlas", "building-", (key) => twoX(key) && buildingBase(stem(key)), stem);
+for (const key of Object.keys(buildings)) sizes[`building-${key}`] = sizes[`building-${key}`].map((px) => px / 2);
 // Night lights: each lit building's first evening (`building-bakery-lights-0`), added over its sprite.
 const lightsSuffix = "-lights-0";
 const lights = atlas(
   "Kit.atlas",
   "building-",
-  (key) => oneX(key) && key.endsWith(lightsSuffix) && key.slice(0, -lightsSuffix.length) in buildings,
-  (key) => key.slice(0, -lightsSuffix.length),
+  (key) => twoX(key) && stem(key).endsWith(lightsSuffix) && stem(key).slice(0, -lightsSuffix.length) in buildings,
+  (key) => stem(key).slice(0, -lightsSuffix.length),
+);
+// A house's further looks (`house-v1`, `house-v2`). The atlas holds them only in the richer look; a
+// missing one falls back to the first.
+const looks = atlas(
+  "Kit.atlas",
+  "building-",
+  (key) => twoX(key) && /-v\d$/.test(stem(key)) && stem(key).replace(/-v\d$/, "") in buildings,
+  stem,
 );
 // Tree clumps and rock outcrops stand on grass as objects in a 144x132 cell; ground tiles are 64x32.
 const isObject = (key) => /^(forest|mountain)-/.test(key);
@@ -122,6 +134,10 @@ writeFileSync(
   join(out, "lights.ts"),
   `import type { buildingSpritesKey } from "./buildings";\nexport const buildingLights: Partial<Record<buildingSpritesKey, string>> = {\n${lightsBody}\n};\n`,
 );
+const looksBody = Object.entries(looks)
+  .map(([key, uri]) => `  ${JSON.stringify(key)}: ${JSON.stringify(uri)},`)
+  .join("\n");
+writeFileSync(join(out, "looks.ts"), `export const buildingLooks: Record<string, string> = {\n${looksBody}\n};\n`);
 const buildingSizes = Object.fromEntries(
   Object.keys(buildings).map((key) => [key, sizes[`building-${key}`]]),
 );
@@ -188,7 +204,7 @@ writeFileSync(
 
 console.log(
   `sprites: ${Object.keys(goods).length} goods, ${Object.keys(status).length} status icons, ` +
-    `${Object.keys(buildings).length} buildings (${Object.keys(lights).length} lit), ` +
+    `${Object.keys(buildings).length} buildings (${Object.keys(lights).length} lit, ${Object.keys(looks).length} further looks), ` +
     `${Object.keys(terrain).length} terrain tiles, ${Object.keys(terrainObjects).length} terrain objects, ` +
     `${Object.keys(unitFrames).length} unit cycles (${Object.values(unitFrames).reduce((sum, frames) => sum + frames.length, 0)} frames)`,
 );

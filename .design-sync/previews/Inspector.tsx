@@ -293,3 +293,29 @@ export const TownCenterMarketOver = () => (
     />
   </OnMap>
 );
+
+const hungry = { art: "house" as const, residentsFill: 0.75, needs: [{ good: "food" as const, met: false }] };
+
+export const HungryInWinter = () => (
+  <OnMap h={280}>
+    <Inspector
+      {...hungry}
+      title="House"
+      tier="Citizens"
+      lines={["Residents: 6/8"]}
+      problem="Short of food: farms give half in winter"
+    />
+  </OnMap>
+);
+
+export const HungryInWinterGerman = () => (
+  <OnMap h={300}>
+    <Inspector
+      {...hungry}
+      title="Haus"
+      tier="Bürger"
+      lines={["Bewohner: 6/8"]}
+      problem="Mangel an Nahrung: Im Winter geben Höfe nur die Hälfte"
+    />
+  </OnMap>
+);

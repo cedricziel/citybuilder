@@ -23,11 +23,16 @@ public enum CellFit {
     }
 
     /// World-space corners of every geometry under `root`, or with `castersOnly` of those that cast a
-    /// shadow (a self-lit flame casts none).
-    static func corners(of root: SCNNode, castersOnly: Bool = false) -> [SCNVector3] {
+    /// shadow (a self-lit flame casts none). With `exact`, a built mesh gives its own vertices: a unit
+    /// has no margin for the empty corners of a box round a stay or a curved hull.
+    static func corners(of root: SCNNode, castersOnly: Bool = false, exact: Bool = false) -> [SCNVector3] {
         var points: [SCNVector3] = []
         root.enumerateHierarchy { node, _ in
             guard let geometry = node.geometry, !castersOnly || node.castsShadow else { return }
+            if exact, type(of: geometry) == SCNGeometry.self {
+                points += vertices(of: geometry).map { node.convertPosition($0, to: nil) }
+                return
+            }
             let (lo, hi) = geometry.boundingBox
             for x in [lo.x, hi.x] {
                 for y in [lo.y, hi.y] {
@@ -38,6 +43,17 @@ public enum CellFit {
             }
         }
         return points
+    }
+
+    private static func vertices(of geometry: SCNGeometry) -> [SCNVector3] {
+        guard let source = geometry.sources(for: .vertex).first else { return [] }
+        return source.data.withUnsafeBytes { bytes in
+            (0 ..< source.vectorCount).map { index in
+                let at = source.dataOffset + index * source.dataStride
+                let value = { (part: Int) in CGFloat(bytes.loadUnaligned(fromByteOffset: at + part * 4, as: Float.self)) }
+                return SCNVector3(value(0), value(1), value(2))
+            }
+        }
     }
 
     static func worldBounds(of root: SCNNode) -> Bounds {
@@ -58,9 +74,9 @@ public enum CellFit {
     }
 
     /// What each check covers: every construction stage, or for a unit every frame with its moving part.
-    static func fitBuilds(of recipe: Recipe) -> [(label: String, root: SCNNode)] {
-        guard recipe.unit else { return recipe.allStages.map { ("\($0)", recipe.build(stage: $0)) } }
-        return (0 ..< recipe.operationalFrames).map { ("frame \($0)", recipe.unitModel($0)) }
+    static func fitBuilds(of recipe: Recipe, look: Look = .shipped) -> [(label: String, root: SCNNode)] {
+        guard recipe.unit else { return recipe.allStages.map { ("\($0)", recipe.build(stage: $0, look: look)) } }
+        return (0 ..< recipe.operationalFrames).map { ("frame \($0)", recipe.unitModel($0, look: look)) }
     }
 
     /// Where the sun casts `point` onto the ground.
@@ -97,50 +113,70 @@ public enum CellFit {
 
     /// How far a building's baked shadow reaches from the cell's centre line, at any stage. The body is
     /// checked on its own: its plot spans the cell's full width on purpose.
-    static func shadowHalfSpan(of recipe: Recipe) -> CGFloat {
+    static func shadowHalfSpan(of recipe: Recipe, look: Look = .shipped) -> CGFloat {
         let centre = CGFloat(recipe.cell.widthPx) / 2
-        return fitBuilds(of: recipe).flatMap { _, root in
-            corners(of: root, castersOnly: true).filter { $0.y > 0.01 }
-                .map { abs(Projection.screen(shadow(of: $0), in: recipe.cell).x - centre) }
-        }.max() ?? 0
+        return released {
+            fitBuilds(of: recipe, look: look).flatMap { _, root in
+                corners(of: root, castersOnly: true).filter { $0.y > 0.01 }
+                    .map { abs(Projection.screen(shadow(of: $0), in: recipe.cell).x - centre) }
+            }.max() ?? 0
+        }
     }
 
     /// `recipe` in a cell wide enough for its shadow, in 16 pt steps, centred on the same anchor; a
     /// recipe that already fits keeps its cell.
-    public static func roomForShadow(_ recipe: Recipe) -> Recipe {
-        let needed = 2 * (shadowHalfSpan(of: recipe) + buildingShadowMargin)
+    public static func roomForShadow(_ recipe: Recipe, look: Look = .shipped) -> Recipe {
+        let needed = 2 * (shadowHalfSpan(of: recipe, look: look) + buildingShadowMargin)
         guard needed > CGFloat(recipe.cell.widthPx) else { return recipe }
         let width = Int((needed / 16).rounded(.up)) * 16
         let cell = recipe.cell
         return recipe.with(cell: SpriteCell(footprint: cell.footprint, rows: cell.rows, heightPx: cell.heightPx, widthPx: width))
     }
 
+    /// `recipe` in a cell that holds what `look` builds. Cells are declared and sized for the classic look;
+    /// another look's overhangs may need a wider or taller one, in the same 16 pt steps.
+    public static func fitted(_ recipe: Recipe, look: Look) -> Recipe {
+        guard look != .classic, !recipe.unit else { return recipe }
+        let wide = roomForShadow(recipe, look: look)
+        let top = released {
+            fitBuilds(of: wide, look: look)
+                .flatMap { corners(of: $0.root).map { Projection.screen($0, in: wide.cell).y } }.max() ?? 0
+        }
+        let height = Int((top / 16).rounded(.up)) * 16
+        guard height > wide.cell.heightPx else { return wide }
+        let cell = wide.cell
+        return wide.with(cell: SpriteCell(footprint: cell.footprint, rows: cell.rows, heightPx: height, widthPx: cell.widthPx))
+    }
+
     /// Human-readable problems, one per clipped edge; empty when the recipe fits at every stage.
-    public static func problems(in recipe: Recipe) -> [String] {
-        var problems: [String] = []
-        let edgeTolerance = edgeTolerance(for: recipe)
-        for (stage, root) in fitBuilds(of: recipe) {
-            let world = corners(of: root), casters = corners(of: root, castersOnly: true)
-            if recipe.unit {
-                problems += unitProblems(recipe, stage, world, casters: casters)
-            } else {
-                let shade = casters.filter { $0.y > 0.01 }.map { Projection.screen(shadow(of: $0), in: recipe.cell).x }
-                if let left = shade.min(), let right = shade.max(), left < 0 || right > CGFloat(recipe.cell.widthPx) {
-                    problems
-                        .append("\(recipe.id) \(stage): shadow spans \(Int(left))…\(Int(right)) pt outside width \(recipe.cell.widthPx)")
+    public static func problems(in recipe: Recipe, look: Look = .shipped) -> [String] {
+        released {
+            var problems: [String] = []
+            let edgeTolerance = edgeTolerance(for: recipe)
+            for (stage, root) in fitBuilds(of: recipe, look: look) {
+                let world = corners(of: root, exact: recipe.unit)
+                let casters = corners(of: root, castersOnly: true, exact: recipe.unit)
+                if recipe.unit {
+                    problems += unitProblems(recipe, stage, world, casters: casters)
+                } else {
+                    let shade = casters.filter { $0.y > 0.01 }.map { Projection.screen(shadow(of: $0), in: recipe.cell).x }
+                    if let left = shade.min(), let right = shade.max(), left < 0 || right > CGFloat(recipe.cell.widthPx) {
+                        let span = "\(Int(left))…\(Int(right)) pt"
+                        problems.append("\(recipe.id) \(stage): shadow spans \(span) outside width \(recipe.cell.widthPx)")
+                    }
+                }
+                let points = world.map { Projection.screen($0, in: recipe.cell) }
+                let top = points.map(\.y).max() ?? 0
+                let left = points.map(\.x).min() ?? 0
+                let right = points.map(\.x).max() ?? 0
+                if top > CGFloat(recipe.cell.heightPx) {
+                    problems.append("\(recipe.id) \(stage): top at \(Int(top.rounded(.up))) pt exceeds cell height \(recipe.cell.heightPx)")
+                }
+                if left < -edgeTolerance || right > CGFloat(recipe.cell.widthPx) + edgeTolerance {
+                    problems.append("\(recipe.id) \(stage): spans \(Int(left))…\(Int(right)) pt outside width \(recipe.cell.widthPx)")
                 }
             }
-            let points = world.map { Projection.screen($0, in: recipe.cell) }
-            let top = points.map(\.y).max() ?? 0
-            let left = points.map(\.x).min() ?? 0
-            let right = points.map(\.x).max() ?? 0
-            if top > CGFloat(recipe.cell.heightPx) {
-                problems.append("\(recipe.id) \(stage): top at \(Int(top.rounded(.up))) pt exceeds cell height \(recipe.cell.heightPx)")
-            }
-            if left < -edgeTolerance || right > CGFloat(recipe.cell.widthPx) + edgeTolerance {
-                problems.append("\(recipe.id) \(stage): spans \(Int(left))…\(Int(right)) pt outside width \(recipe.cell.widthPx)")
-            }
+            return problems
         }
-        return problems
     }
 }

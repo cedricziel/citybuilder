@@ -236,6 +236,7 @@ extension Builder {
             cloth.position = SCNVector3(0.04, length * 0.64, 0.42)
             arm.addChildNode(spar)
             arm.addChildNode(cloth)
+            if look == .rich { latticeSail(arm, length: length) }
             root.addChildNode(arm)
         }
     }

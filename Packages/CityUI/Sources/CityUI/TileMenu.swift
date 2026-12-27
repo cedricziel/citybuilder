@@ -134,8 +134,8 @@ struct TileMenuAnchor<Source: View>: View {
     }
 
     private func point(in size: CGSize) -> CGPoint {
-        // The camera is read only while the menu is open: the world changes every tick.
+        // The camera is read only while the menu is open: a drag moves it many times a second.
         guard let tile = session.tileMenuRequest?.tile else { return CGPoint(x: size.width / 2, y: size.height / 2) }
-        return PlacementHUDLayout.viewPoint(forTile: tile, camera: session.world.camera, viewSize: size)
+        return PlacementHUDLayout.viewPoint(forTile: tile, camera: session.camera, viewSize: size)
     }
 }

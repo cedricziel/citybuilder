@@ -5,6 +5,7 @@ import { GoodIcon, type Good } from "../GoodIcon/GoodIcon";
 import { Icon } from "../Icon/Icon";
 import { Parchment } from "../Parchment/Parchment";
 import "./BuildTray.css";
+import { retina } from "../retina";
 
 export type TrayCategory = "Town" | "Gather" | "Craft";
 
@@ -100,7 +101,7 @@ export function BuildTray({
                 onClick={() => !locked && onSelect?.(tile.label)}
               >
                 <span className="cb-tray__art">
-                  <img src={buildingSprites[tile.art]} alt="" />
+                  <img {...retina(buildingSprites[tile.art])} alt="" />
                 </span>
                 <span className="cb-tray__name">{tile.label}</span>
                 <span

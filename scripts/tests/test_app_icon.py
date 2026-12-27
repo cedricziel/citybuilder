@@ -90,3 +90,14 @@ def test_the_real_house_and_its_smoke_fit_the_master() -> None:
     front = app_icon.compose(Image.open(render).convert("RGBA"), app_icon.chimney_anchor(REPO)).front
     _, top, _, _ = app_icon.visible_bounds(front)
     assert top > 0
+
+
+def test_a_faint_halo_round_the_house_does_not_move_the_plot() -> None:
+    """The richer render's shadow fades out to the edges of its cell; the tvOS fit must not follow it."""
+    haloed = Image.new("RGBA", (1664, 1152), (0, 0, 0, 24))
+    haloed.alpha_composite(_house(), (64, 0))
+    plain = app_icon.compose(_house(), (0.5, 0.25))
+    halo = app_icon.compose(haloed, (0.5, 0.25))
+    for size in ((400, 240), (1920, 720)):
+        before, after = app_icon.safe_fit(plain, *size)[0], app_icon.safe_fit(halo, *size)[0]
+        assert before.tobytes() == after.tobytes()

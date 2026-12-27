@@ -12,8 +12,16 @@ enum Palette {
 }
 
 public enum Recipes {
-    /// Every recipe; each building gets a cell wide enough for its baked shadow.
-    public static let all: [Recipe] = ([
+    /// Every recipe the shipped look renders.
+    public static let all: [Recipe] = set(.shipped)
+
+    /// Every recipe of `look`: the richer set adds two more looks of each base-age house.
+    public static func set(_ look: Look) -> [Recipe] {
+        look == .rich ? core + houseVariants(of: core) : core
+    }
+
+    /// The recipes both looks share; each building gets a cell wide enough for its baked shadow.
+    private static let core: [Recipe] = ([
         Recipe(id: "building-house", cell: SpriteCell(footprint: 2, heightPx: 112), customStages: true) { kit, stage in
             housePeasant(kit, stage: peasantStage(stage))
         },
@@ -47,12 +55,12 @@ public enum Recipes {
             forester(kit)
         }
     ] + gather + craft + civic + market + shore + culture + ages + events)
-        .map(CellFit.roomForShadow) + walkers + porters + handcarts + animals
+        .map { CellFit.fitted(CellFit.roomForShadow($0), look: .shipped) } + walkers + porters + handcarts + animals
         + [fire]
 
     /// Recipes that get night lights: every house look, the workshops and the fire watch's lantern.
     public static let lit: Set<String> = Set(
-        (all.filter { $0.entry.hasPrefix("building-house") } + craft).map(\.id) + ["building-fire-watch"]
+        (core.filter { $0.entry.hasPrefix("building-house") } + craft).map(\.id) + ["building-fire-watch"]
     )
 
     /// The peasant house stages itself: 0 frame, 1 walls, 2 walls and roof boards, 3 thatched and furnished.
@@ -64,7 +72,7 @@ public enum Recipes {
     }
 
     /// Stage 0: plinth and bare frame. 1: walls. 2: roof boards. 3: thatched, with garden and woodpile.
-    static func housePeasant(_ kit: Builder, stage: Int) {
+    static func housePeasant(_ kit: Builder, stage: Int, shutters: NSColor = Palette.shutterGreen) {
         let lo = SCNVector3(1.4, 0, 1.8), hi = SCNVector3(6.6, 0, 6.0)
         let base: CGFloat = 0.35, wallTop: CGFloat = 2.95
         kit.block(SCNVector3(lo.x - 0.1, 0, lo.z - 0.1), SCNVector3(hi.x + 0.1, base, hi.z + 0.1), .rubble)
@@ -78,8 +86,8 @@ public enum Recipes {
         }
         kit.block(SCNVector3(lo.x, base, lo.z), SCNVector3(hi.x, wallTop, hi.z), .plaster)
         kit.door(south, along: lo.x + 0.87, base: base)
-        kit.window(south, along: lo.x + 2.6, y: 1.75, shutters: Palette.shutterGreen)
-        kit.window(south, along: lo.x + 4.33, y: 1.75, shutters: Palette.shutterGreen)
+        kit.window(south, along: lo.x + 2.6, y: 1.75, shutters: shutters)
+        kit.window(south, along: lo.x + 4.33, y: 1.75, shutters: shutters)
         kit.window(east, along: lo.z + 1.05, y: 1.75)
         kit.window(east, along: lo.z + 3.15, y: 1.75)
         guard stage >= 2 else {
@@ -172,6 +180,7 @@ public enum Recipes {
         kit.barrel(at: SCNVector3(11.2, 0, 6.0))
         kit.crate(at: SCNVector3(7.8, 0, 10.7))
         kit.crate(at: SCNVector3(8.4, 0, 10.9))
+        kit.dressTownCenter()
     }
 
     /// The tower flag: furled against the pole (frame 0), then flying (frame 1).
