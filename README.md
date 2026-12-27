@@ -468,6 +468,8 @@ The CI workflow runs `pre-commit run --all-files`, `make generate`, builds all t
 
 Two PRs can each pass lint and break it together, so `.github/workflows/lint-main.yml` runs SwiftFormat and SwiftLint, at the same pins, on Ubuntu after every push to `main`. It is not a required check: it reports a break, it doesn't prevent one.
 
+If a stacked PR's base branch is merged and deleted while its CI is still running, CityCore's coverage check fails because it can't find the base ref. Close and reopen the PR; re-running the job reuses the old base.
+
 The Apple TV walkthroughs (`CitybuilderTVUITests`) run on no PR. `.github/workflows/tv-walkthrough.yml` runs them on `main` each night that `main` has moved, or by hand, and uploads the screenshots. It is not a required check.
 
 ## Releasing
