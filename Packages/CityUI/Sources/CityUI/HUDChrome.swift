@@ -29,15 +29,6 @@ extension View {
         lineLimit(1).minimumScaleFactor(minimumScale)
     }
 
-    /// The map's shade behind the status line, on the devices that have one.
-    func statusLineShade() -> some View {
-        #if os(iOS)
-        overlay(alignment: .top) { StatusLineShadeView() }
-        #else
-        self
-        #endif
-    }
-
     /// The bar's text, as `HUDBarText` says. `dimmed` is for a choice not taken.
     func hudBarText(dimmed: Bool = false) -> some View {
         modifier(HUDBarTextColour(dimmed: dimmed))
@@ -80,13 +71,6 @@ enum HUDBarText {
     }
 }
 
-/// The soft black behind an iPhone's or iPad's status line, whose white clock is lost over snow.
-enum StatusLineShade {
-    static func opacity(in scheme: ColorScheme) -> Double {
-        scheme == .dark ? 0.55 : 0
-    }
-}
-
 extension EnvironmentValues {
     /// The smallest side of a round HUD button: 44 points on iPhone's top bar.
     @Entry var hudRoundButtonSide: CGFloat = 0
@@ -114,27 +98,6 @@ private struct HUDBarTextColour: ViewModifier {
         )
     }
 }
-
-#if os(iOS)
-/// Laid along the top of the safe area: it covers the status line's strip, and nothing where there is none.
-struct StatusLineShadeView: View {
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let shade = Color.black.opacity(StatusLineShade.opacity(in: scheme))
-        let fade = LinearGradient(
-            stops: [.init(color: shade, location: 0), .init(color: shade, location: 0.65), .init(color: .clear, location: 1)],
-            startPoint: .top, endPoint: .bottom
-        )
-        Color.clear
-            .frame(maxWidth: .infinity)
-            .frame(height: 0)
-            .background(fade, ignoresSafeAreaEdges: .top)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-}
-#endif
 
 private struct HUDRoundButtonFace: ViewModifier {
     @Environment(\.hudRoundButtonSide) private var side

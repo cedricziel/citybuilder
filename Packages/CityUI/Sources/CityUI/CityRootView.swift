@@ -52,7 +52,7 @@ public struct CityRootView: View {
 
     private func rootContent(isPaused isPausedBinding: Binding<Bool>) -> some View {
         ZStack(alignment: .top) {
-            withMapGestures(session.worldView.ignoresSafeArea()).statusLineShade()
+            withMapGestures(session.worldView.ignoresSafeArea())
             inspectorCallout
                 #if os(tvOS)
                 .modifier(TVHUDCommands(root: self, isInspector: true))

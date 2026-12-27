@@ -73,12 +73,4 @@ struct HUDBarShadeTests {
         #expect(HUDBarShade.of(.light, .standard).opacity == 0)
         #expect(HUDBarShade.of(.dark, .standard).opacity < 0.2)
     }
-
-    @Test("the white status line reads over snow in the dark appearance")
-    func statusLineReadsOverSnow() {
-        let snow = [244.0, 243, 243]
-        let shade = StatusLineShade.opacity(in: .dark)
-        #expect(contrast([255, 255, 255], snow.map { $0 * (1 - shade) }) >= 4.5)
-        #expect(StatusLineShade.opacity(in: .light) == 0, "its clock is dark there, and reads")
-    }
 }
