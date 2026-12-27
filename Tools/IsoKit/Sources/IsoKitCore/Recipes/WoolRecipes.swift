@@ -61,7 +61,7 @@ extension Recipes {
 extension Builder {
     /// One of the ambient sheep, standing at `at` and turned by `yaw`.
     func sheep(at: SCNVector3, yaw: CGFloat, gait: Gait) {
-        let local = Builder()
+        let local = Builder(look: look)
         local.beast(.sheep, gait)
         local.root.position = at
         local.root.eulerAngles = SCNVector3(0, yaw, 0)

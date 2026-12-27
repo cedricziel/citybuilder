@@ -3,6 +3,7 @@ import { buildingSprites } from "../../generated/buildings";
 import { buildingFootprint, type BuildingArt } from "../BuildingSprite/BuildingSprite";
 import { AnimatedSprite } from "../AnimatedSprite/AnimatedSprite";
 import "./FireEffect.css";
+import { retina } from "../retina";
 
 /** How far the soot darkens a burning building, as the game's colour blend toward black. */
 export const fireSoot = 0.35;
@@ -86,7 +87,7 @@ export function FireEffect({ building, animate = true, night = false, scale = 1,
       role="img"
       aria-label={`${building.replace(/-/g, " ")} on fire`}
     >
-      <img className="cb-pixel cb-fire__building" src={src} alt="" style={{ filter: `brightness(${(1 - fireSoot) * (night ? 0.6 : 1)})` }} />
+      <img className="cb-fire__building" {...retina(src)} alt="" style={{ filter: `brightness(${(1 - fireSoot) * (night ? 0.6 : 1)})` }} />
       <span className="cb-fire__roof" style={{ bottom: roof }}>
         <span className="cb-fire__smoke" style={{ ["--cb-fire-scale" as string]: flames }}>
           <i />

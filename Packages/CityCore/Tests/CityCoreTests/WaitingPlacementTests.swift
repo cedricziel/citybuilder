@@ -67,6 +67,8 @@ func scenarioApplyPlaceDeductsAllAvailableAndSeedsMaterialsDelivered() throws {
     let anchor = try #require(firstFreeGrassAnchor2x2(in: world))
     _ = injectOperational(in: &world, kind: .lumberjackHut, at: anchor)
     let sawmillAnchor = TileCoordinate(x: anchor.x, y: anchor.y + 4)
+    // Not the town's first sawmill, so it takes its plank too.
+    SignatureFixture.inject(.sawmill, at: TileCoordinate(x: 0, y: 0), in: &world, state: .constructing)
     world.pendingCommands.append(.place(.sawmill, at: sawmillAnchor))
     _ = world.tick()
     let placed = world.buildings.values.first { $0.kind == .sawmill && $0.anchor == sawmillAnchor }

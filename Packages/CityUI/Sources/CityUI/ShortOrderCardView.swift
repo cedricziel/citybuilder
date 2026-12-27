@@ -138,8 +138,7 @@ struct ShortOrderCardView: View {
         ZStack(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: ShortOrderBoard.cardSpacing) {
                 if card.isAccepted, card.byShip {
-                    Label(GameText.string("orders.unloadAtPort"), systemImage: "ferry.fill")
-                        .font(.caption).foregroundStyle(.secondary)
+                    if let note = card.shipNote { OrderShipNote(text: note) }
                     ProgressView(value: card.progress).tint(.green)
                     status
                     buttons

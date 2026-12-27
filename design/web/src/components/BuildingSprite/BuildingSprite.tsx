@@ -2,7 +2,9 @@ import type { CSSProperties } from "react";
 import { buildingSprites, type buildingSpritesKey } from "../../generated/buildings";
 import { buildingFootprints } from "../../generated/buildingFootprints";
 import { buildingLights } from "../../generated/lights";
+import { buildingLooks } from "../../generated/looks";
 import "./BuildingSprite.css";
+import { retina } from "../retina";
 
 /**
  * A building sprite, named as in `Resources/Kit.atlas` without the
@@ -32,22 +34,24 @@ export interface BuildingSpriteProps {
    * lit windows added on top where the building has lights art.
    */
   night?: boolean;
+  /** A house's look: the scene picks one of three by where the house stands. Default 0, the first. */
+  look?: 0 | 1 | 2;
   style?: CSSProperties;
 }
 
 /** The game's art for one building, as the IsoKit render the game shows. */
-export function BuildingSprite({ building, scale = 1, night = false, style }: BuildingSpriteProps) {
-  const src = buildingSprites[building];
+export function BuildingSprite({ building, scale = 1, night = false, look = 0, style }: BuildingSpriteProps) {
+  const src = buildingLooks[`${building}-v${look}`] ?? buildingSprites[building];
   const alt = building.replace(/-/g, " ");
   if (!night) {
-    return <img className="cb-pixel" src={src} alt={alt} style={{ display: "block", zoom: scale, ...style }} />;
+    return <img {...retina(src)} alt={alt} style={{ display: "block", zoom: scale, ...style }} />;
   }
   const lights = buildingLights[building];
   return (
     <span className="cb-building-sprite--night" style={{ zoom: scale, ...style }}>
-      <img className="cb-pixel" src={src} alt={alt} />
+      <img {...retina(src)} alt={alt} />
       <span className="cb-building-sprite__tint" style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />
-      {lights ? <img className="cb-pixel cb-building-sprite__lights" src={lights} alt="" /> : null}
+      {lights ? <img className="cb-building-sprite__lights" {...retina(lights)} alt="" /> : null}
     </span>
   );
 }

@@ -128,12 +128,22 @@ def smoke(canvas: Image.Image, x: float, y: float, scale: float) -> None:
     canvas.alpha_composite(layer.filter(ImageFilter.GaussianBlur(4 * scale)))
 
 
+FAINT = 32  # alpha up to this is the render's soft halo, too faint to show on the plot
+
+
+def without_halo(house: Image.Image) -> Image.Image:
+    """The render with its faintest alpha faded out, so the layouts that measure the art see only the house."""
+    out = house.copy()
+    out.putalpha(house.getchannel("A").point(lambda a: max(0, round((a - FAINT) * 255 / (255 - FAINT)))))
+    return out
+
+
 def house_layer(house: Image.Image, anchor: tuple[float, float]) -> Image.Image:
     """The front layer. The render's cell has its footprint's bottom vertex at the bottom centre and is
     64 points wide per footprint tile at @1x, so the footprint is scaled to `HOUSE_WIDTH`."""
     front = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     scale = HOUSE_WIDTH / (64 * FOOTPRINT_TILES * 8)
-    scaled = house.resize((round(house.width * scale), round(house.height * scale)), Image.LANCZOS)
+    scaled = without_halo(house).resize((round(house.width * scale), round(house.height * scale)), Image.LANCZOS)
     cx, by, _ = PLOT
     left, top = round(cx - scaled.width / 2), round(by - 50 - scaled.height)
     front.alpha_composite(scaled, (left, top))

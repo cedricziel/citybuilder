@@ -32,6 +32,9 @@ public final class IsoWorldScene: SKScene {
     /// seasonal variants) check it before falling back; tests replace it
     /// because SwiftPM test bundles carry no atlases.
     var hasSprite: (String) -> Bool = { SpriteAtlas.texture(named: $0) != nil }
+
+    /// Looks per house the atlas holds. Tests raise it, for the richer set that has three.
+    var houseLooks = IsoWorldScene.shippedHouseLooks
     /// Where the scene reports a missing sprite, variant or plain; tests give a scene its own log.
     var missLog = SpriteAtlas.missLog {
         didSet { shipLayer.missLog = missLog }
@@ -153,6 +156,8 @@ public final class IsoWorldScene: SKScene {
     /// Hearth glows on screen, by building. Spec: `rendering-2_5d` / Fire
     /// trades glow at night.
     var fireGlows: [EntityID: SKNode] = [:]
+    /// What keeps the night lights behind what stands in front of them.
+    var nightLights = NightLightState()
     /// Status icons on screen, by building. Spec: `rendering-2_5d` / Buildings show a status icon
     /// while something is wrong.
     var statusIcons: [EntityID: SKSpriteNode] = [:]
@@ -286,7 +291,16 @@ public final class IsoWorldScene: SKScene {
     }
     #endif
 
+    /// Runs once, when a frame showing the map has been drawn: on the `update` after the one
+    /// that built it, because SpriteKit draws between the two.
+    public var onFirstFrameDrawn: (() -> Void)?
+    private var hasBuiltMap = false
+
     override public func update(_ currentTime: TimeInterval) {
+        if hasBuiltMap, let report = onFirstFrameDrawn {
+            onFirstFrameDrawn = nil
+            report()
+        }
         guard let snapshot = dataSource?.currentSnapshot() else { return }
         applyCamera(snapshot.camera)
         applySeason(snapshot.date.season)
@@ -308,6 +322,7 @@ public final class IsoWorldScene: SKScene {
         reconcilePlazaCrowd(with: snapshot, now: currentTime)
         reconcileAmbient(with: snapshot)
         reconcileFireGlow(with: snapshot)
+        coverNightLights(darkness: TimeOfDay(tick: snapshot.tickCount).darkness)
         reconcileStatusIcons(with: snapshot)
         reconcileBirds(with: snapshot, now: currentTime)
         reconcileWaterAndMills(with: snapshot, now: currentTime)
@@ -317,6 +332,11 @@ public final class IsoWorldScene: SKScene {
         reconcileSignatureRings(with: snapshot)
         reconcileAreaOfEffect(with: snapshot)
         pushListenerIfDue(currentTime: currentTime, camera: snapshot.camera)
+        hasBuiltMap = true
+    }
+
+    override public func didEvaluateActions() {
+        sortCarriers()
     }
 
     private func pushListenerIfDue(currentTime: TimeInterval, camera: Camera) {

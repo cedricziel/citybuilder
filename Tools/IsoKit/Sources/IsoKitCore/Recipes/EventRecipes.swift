@@ -212,7 +212,7 @@ extension Recipes {
     /// large one taller, so the posts keep their thickness and read at sprite scale.
     static func ruins(_ kit: Builder, tiles: Int, rise: CGFloat) {
         let spread = CGFloat(tiles) / 2
-        let ruin = Builder()
+        let ruin = Builder(look: kit.look)
         ruin2x2(ruin)
         ruin.root.scale = SCNVector3(spread, rise, spread)
         kit.root.addChildNode(ruin.root)

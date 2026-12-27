@@ -42,6 +42,17 @@ The merchants' card SHALL have one row for food and one for each good that a hou
 - **WHEN** the whole bread chain stands and the bakery has no workers
 - **THEN** a tap on "Bake bread" goes to the bakery and opens its card
 
+### Requirement: The opened guide card stays whole and uncovered
+Where the guide folds into a capsule, a note card SHALL wait while the guide card is open, and SHALL come with its full time once the card is closed. A capsule, and a card on a wide screen, SHALL hold nothing back. A card taller than its room SHALL scroll to its last line above the controls along the bottom. No word of its title SHALL be split, at any text size. This holds for First steps, "Set sail" and the next goal.
+
+#### Scenario: A note while the card is open
+- **WHEN** winter nears while a player on an iPhone reads the opened card
+- **THEN** no note covers it, and "Winter is coming" shows as the card closes
+
+#### Scenario: The largest text on a small phone
+- **WHEN** the card is opened on an upright iPhone at the largest text size
+- **THEN** its last line can be scrolled above the bottom bar, and every word of its title is whole
+
 ### Requirement: Ticks come from the town
 A good's row SHALL be ticked when a store of the player's holds it, or a recorded season shows it stored or used by houses. Food SHALL be ticked when a recorded winter ended with food stored and no fewer residents than the autumn before. A tick SHALL stay for the session. When every row is ticked, the card SHALL say that a full house moves up soon. Nothing about the goal SHALL be saved with the town.
 

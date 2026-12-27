@@ -1,5 +1,134 @@
 # Changelog
 
+## [0.3.4](https://github.com/cedricziel/citybuilder/compare/v0.3.3...v0.3.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **audio:** go quiet out of sight and quieten a paused game ([f810f3e](https://github.com/cedricziel/citybuilder/commit/f810f3e3101ac037ecffcb920132bc55e48f60a3))
+* **audio:** go quiet out of sight and quieten a paused game ([25925f1](https://github.com/cedricziel/citybuilder/commit/25925f1b1eef974642b2170be78ec292859456ef)), closes [#870](https://github.com/cedricziel/citybuilder/issues/870)
+* **audio:** keep sound after the engine stops or pauses ([fb7763c](https://github.com/cedricziel/citybuilder/commit/fb7763c1108097e77fc3a4e7e872b5e7ae9506ed))
+* **audio:** never reuse a voice's generation ([874933c](https://github.com/cedricziel/citybuilder/commit/874933cf124abc610731c24565916036df10cff6))
+* **audio:** return without a click, and keep muted effects silent ([7b4f4e5](https://github.com/cedricziel/citybuilder/commit/7b4f4e5fd10254660825abb61950a3573083948e))
+* **cityrender2d:** report the map's first drawn frame ([428faa8](https://github.com/cedricziel/citybuilder/commit/428faa8f9c6630a38dd17cfa193f43db010f8989))
+* **cityui:** keep the title up until the map is drawn ([b0111ad](https://github.com/cedricziel/citybuilder/commit/b0111ad37e4517b2ac034e68a97e3490e9927fe3))
+* **cityui:** keep the title up until the map is drawn ([f72bbb0](https://github.com/cedricziel/citybuilder/commit/f72bbb011f8b02e39bbdf3c650f66a3ba45d3595))
+* **isokit:** free each model so a render stays within a few gigabytes ([0a8ff2b](https://github.com/cedricziel/citybuilder/commit/0a8ff2bb8fa310e9a3b5410e20eadc78e3e63f5a))
+* **render:** bake covered night lights instead of warping them ([32338f5](https://github.com/cedricziel/citybuilder/commit/32338f544b4695b75d3bc894b3082dc61b39a641))
+* **render:** keep night lights behind what stands in front of them ([a94baec](https://github.com/cedricziel/citybuilder/commit/a94baec917423615d5c121dbeb0be4a08b8e7cbd))
+* **render:** keep night lights behind what stands in front of them ([d1b9cd2](https://github.com/cedricziel/citybuilder/commit/d1b9cd28545eda5087646b4d6463656289a4f298)), closes [#865](https://github.com/cedricziel/citybuilder/issues/865)
+* **render:** walk carriers along the road instead of across buildings ([44fb167](https://github.com/cedricziel/citybuilder/commit/44fb167e936dda5670bb4ffd8c081512ee8b9289))
+* **render:** walk figures along the road between tiles ([253030d](https://github.com/cedricziel/citybuilder/commit/253030d386b7f208bead03eecd7d1af89a300ac0))
+
+
+### Performance
+
+* **render:** clip again only the night lights a change can reach ([2b8e0eb](https://github.com/cedricziel/citybuilder/commit/2b8e0eb829032cfedf8d09363836e1e88eeb172c))
+* **ui:** stop a camera move from redrawing the HUD ([5acb320](https://github.com/cedricziel/citybuilder/commit/5acb32093d3dc91ae15a9f9255da40acea68a137))
+* **ui:** stop a camera move from redrawing the HUD ([55a789c](https://github.com/cedricziel/citybuilder/commit/55a789cc267b3c39ccbbd0b5be7a8cfd703d3a88))
+
+## [0.3.3](https://github.com/cedricziel/citybuilder/compare/v0.3.2...v0.3.3) (2026-12-26)
+
+
+### Features
+
+* **apps:** show the richer citizen's house on the app icon ([0a8c0e5](https://github.com/cedricziel/citybuilder/commit/0a8c0e5e8f8d8ea02e1af488fe6413cffa957828))
+* **apps:** show the richer citizen's house on the app icon ([67e5299](https://github.com/cedricziel/citybuilder/commit/67e5299efd99115329d16f3a92df5bd5d8626e98))
+* **design:** take the [@2x](https://github.com/2x) building sprites and show a house's looks ([0419cf8](https://github.com/cedricziel/citybuilder/commit/0419cf86847834cee6bcba0cd4bf0151356354b4))
+* **design:** take the [@2x](https://github.com/2x) building sprites and show a house's looks ([a4ac856](https://github.com/cedricziel/citybuilder/commit/a4ac856bed38f41d953f2f5475f36ce9ccec4216))
+* **economy:** let the player's first sawmill need no plank ([ed423a6](https://github.com/cedricziel/citybuilder/commit/ed423a694d1e888249e9bb06b90567fb4986e5c0)), closes [#837](https://github.com/cedricziel/citybuilder/issues/837)
+* **gate:** count a richer building's soft plot edge as grounded ([d447a88](https://github.com/cedricziel/citybuilder/commit/d447a88a537638d238dc8b6615ea042c4d6cbf50))
+* **gate:** count a richer building's soft plot edge as grounded ([d94133c](https://github.com/cedricziel/citybuilder/commit/d94133c3d80f5a9be7640531f7015e5c6e48b8d0))
+* **isokit:** build the ship with a planked hull and rigging in the richer look ([1cc6340](https://github.com/cedricziel/citybuilder/commit/1cc6340ec4dbaa5697d2b3ba77e2d7b99d7fd756))
+* **isokit:** dress the town centers and markets in the richer look ([eff6723](https://github.com/cedricziel/citybuilder/commit/eff6723f3b06233b6e00f3e3a9007fa11422adc7))
+* **isokit:** dress the town centers and markets in the richer look ([f2968aa](https://github.com/cedricziel/citybuilder/commit/f2968aade35d609c941dd7c204907fdd893659c2))
+* **isokit:** dress three looks of every base-age house ([20eca18](https://github.com/cedricziel/citybuilder/commit/20eca18d186b75bcccb39ed8a2b34486040c311c))
+* **isokit:** dress three looks of every base-age house ([3099869](https://github.com/cedricziel/citybuilder/commit/30998699f1253846c27e61e885ddfadc5f5d8146))
+* **isokit:** finish the plain props left in the richer look ([8eef3d3](https://github.com/cedricziel/citybuilder/commit/8eef3d3a073a7fbdc7d359c4972b56872c86379f))
+* **isokit:** know where dressing fits on a house ([edd9d74](https://github.com/cedricziel/citybuilder/commit/edd9d74ae87017309cb35b09f4264a385667ac9c))
+* **isokit:** know where dressing fits on a house ([e9fe7ea](https://github.com/cedricziel/citybuilder/commit/e9fe7ea455bf200978a21ac7f0c8d95c6ed97561))
+* **isokit:** prototype the peasant house in three looks ([c418181](https://github.com/cedricziel/citybuilder/commit/c4181819c43c92e81a70838e09c0f5aecc3c2b30))
+* **isokit:** prototype the peasant house in three looks ([a8181f6](https://github.com/cedricziel/citybuilder/commit/a8181f66b34eff753e75583c685021661a8a100e))
+* **isokit:** round off walkers, carriers and animals in the richer look ([6a8972a](https://github.com/cedricziel/citybuilder/commit/6a8972a0fb08a03388c8523499e0f715103f82bf))
+* **isokit:** switch every sprite to the richer look ([0685827](https://github.com/cedricziel/citybuilder/commit/068582783a04b484e450ce26d79edc20350ee7dd))
+* **isokit:** switch every sprite to the richer look ([7729e21](https://github.com/cedricziel/citybuilder/commit/7729e211102e6a938b21990b7293501486610627))
+* **render:** show one of three looks per house, chosen by its anchor tile ([f065d19](https://github.com/cedricziel/citybuilder/commit/f065d19aa04835ed27796b545770cb554460fcdd))
+* **render:** show one of three looks per house, chosen by its anchor tile ([9c7c37b](https://github.com/cedricziel/citybuilder/commit/9c7c37b1ad206690380122161b7219df22dfc6da))
+* **ui:** show what a first sawmill costs ([789728e](https://github.com/cedricziel/citybuilder/commit/789728ee3c5d8683cba317cc0da09cc99aa1a3b9)), closes [#837](https://github.com/cedricziel/citybuilder/issues/837)
+
+
+### Bug Fixes
+
+* **economy:** let the player's first sawmill need no plank ([978453d](https://github.com/cedricziel/citybuilder/commit/978453dd3a54ca3caa264eb6031e686132736dba))
+* **isokit:** slim the grazing animals' necks in the richer look ([1c86e6f](https://github.com/cedricziel/citybuilder/commit/1c86e6fe1ae3afa7786d3cbe3a037e3224516633))
+* **isokit:** slim the grazing animals' necks in the richer look ([00ab8a2](https://github.com/cedricziel/citybuilder/commit/00ab8a296d6a0c0ad19d3cc97642691ce0d6716d))
+* **ui:** keep a tap off the map where a banner took the First steps card ([9057810](https://github.com/cedricziel/citybuilder/commit/90578107b9a63a7b8a1c581a4940fffba73bb694))
+* **ui:** keep the card's place dead when a banner takes it ([47bdebc](https://github.com/cedricziel/citybuilder/commit/47bdebcab78de2971dbce2a9306e6aabccd7c7d5)), closes [#839](https://github.com/cedricziel/citybuilder/issues/839)
+* **ui:** tell VoiceOver the fold button stands at the card's edge ([7dc0dee](https://github.com/cedricziel/citybuilder/commit/7dc0deebb445d0e8310ebaa5ad4f5a0bb769bb89))
+* **ui:** tell VoiceOver the fold button stands at the card's edge ([d9c1a52](https://github.com/cedricziel/citybuilder/commit/d9c1a52f0f86e046d4796ebfc9b3dfef1ec3e038))
+
+
+### Performance
+
+* **art:** drop faint alpha and colour noise from IsoKit renders ([30bb70f](https://github.com/cedricziel/citybuilder/commit/30bb70fd66ba47f9fbfac21fb519ffe080acdf0a))
+* **art:** drop faint alpha and colour noise from IsoKit renders ([2093986](https://github.com/cedricziel/citybuilder/commit/20939867cd0c0ef706299abee1c2be275ab3d211))
+
+## [0.3.2](https://github.com/cedricziel/citybuilder/compare/v0.3.1...v0.3.2) (2026-12-26)
+
+
+### Features
+
+* **cityui:** keep the first offer's buttons in view on a landscape phone ([b5e3772](https://github.com/cedricziel/citybuilder/commit/b5e37729c7bd3e37e3d7de13854dc54cb9212eae))
+* **cityui:** name the player's own ship in orders by ship ([11eff56](https://github.com/cedricziel/citybuilder/commit/11eff5663bc195c562732bbcc5ae86c3a1537c66))
+* **cityui:** offer the road while building ([1b450fa](https://github.com/cedricziel/citybuilder/commit/1b450fab421a5ff933a983130ab2c2309a309e83))
+* **cityui:** offer the road while building ([8dbc9d7](https://github.com/cedricziel/citybuilder/commit/8dbc9d7cea5cb2fb6feaf337cd5214843a9193fc))
+* **cityui:** say in an offer's banner before which season to accept it ([df14051](https://github.com/cedricziel/citybuilder/commit/df1405192ec3e1b9e6a47dfb600795187b778904))
+* **cityui:** warn of a hungry winter and name it on the house ([7e8abd6](https://github.com/cedricziel/citybuilder/commit/7e8abd6c996766f3f3e415f14163534774d8a0ff))
+* **cityui:** warn of a hungry winter and name the player's ship in orders ([89d3166](https://github.com/cedricziel/citybuilder/commit/89d3166d3c799ed08441e756c93fcbd7c1783b50))
+* **core:** forecast whether food lasts a winter ([312c779](https://github.com/cedricziel/citybuilder/commit/312c77958dbb2eb54aa86872c745e2e0612d1cb4))
+* **core:** name the buildings that make a good ([fad3927](https://github.com/cedricziel/citybuilder/commit/fad39275ed3eeb679f800d05bff78d159b455724))
+* **core:** say what a town works toward next ([0522e9d](https://github.com/cedricziel/citybuilder/commit/0522e9d3f248372a1fbe49052a0087629b39f595))
+* **core:** say what a town works toward next ([f0b4f89](https://github.com/cedricziel/citybuilder/commit/f0b4f89babafe8539fa350f2511eba7cac8d1c1b))
+* **core:** say whether a building not yet placed would reach its stores ([76593aa](https://github.com/cedricziel/citybuilder/commit/76593aa8014c3500d9527a2f0a495d203066b69b))
+* **design-web:** show the winter card and the ship's words on orders ([99274d3](https://github.com/cedricziel/citybuilder/commit/99274d35f43c60aa2bef007d91abd8dca0ddaf48))
+* **design:** show the road line, the next step and the idle note ([a1d4465](https://github.com/cedricziel/citybuilder/commit/a1d44653a62caf5aaeed9fcc76967d4bde3cb426))
+* **isokit:** add the richer building look behind a switch ([7686c2c](https://github.com/cedricziel/citybuilder/commit/7686c2cb67ecdd6f6022088da98e49aa92e68bd4))
+* **isokit:** build domes, heaps and rough shapes in the richer look ([43db1c5](https://github.com/cedricziel/citybuilder/commit/43db1c531200cbb96ba2bff8ebdbb6bb4d2754a3))
+* **isokit:** build domes, heaps and rough shapes in the richer look ([42b65c6](https://github.com/cedricziel/citybuilder/commit/42b65c67b8990d173bf3c64556b471fc9c37d962))
+* **isokit:** drape cloth, sack and tile porches in the richer look ([cbb16f6](https://github.com/cedricziel/citybuilder/commit/cbb16f604f5584872299cadd5ed10e7b351acef4))
+* **isokit:** drape cloth, sacks and porch tiles in the richer look ([7f8083f](https://github.com/cedricziel/citybuilder/commit/7f8083fc79a47a96381af4fabc63221e0f749df6))
+* **isokit:** frame arches and glass in the richer look ([96930eb](https://github.com/cedricziel/citybuilder/commit/96930ebc673e9570777bbcdd547af9910a67e4ca))
+* **isokit:** frame arches and glass in the richer look ([059409b](https://github.com/cedricziel/citybuilder/commit/059409b68746154a42e5d925f633633ead37b4cc))
+* **isokit:** richer building art, step 1, switched off ([093a3e7](https://github.com/cedricziel/citybuilder/commit/093a3e72ec6e107098ca48af192f639e6af3e053))
+* **ui:** model the next goal after First steps ([ee6d894](https://github.com/cedricziel/citybuilder/commit/ee6d894e9d1ee04f5f6bceaef8220c2ccf14b57b))
+* **ui:** model the next goal after First steps ([37c546d](https://github.com/cedricziel/citybuilder/commit/37c546d871e3775fa8b7812781e89ef0d63da9bc))
+* **ui:** show the next goal card after First steps ([75b6ba8](https://github.com/cedricziel/citybuilder/commit/75b6ba83568aa35cd7ef7683cf0ef5a43b05a54f))
+* **ui:** show the next goal where First steps stood ([e89b38a](https://github.com/cedricziel/citybuilder/commit/e89b38ad8e9135cfef455bad59debcd7f4947bae))
+* **web:** add the next goal card to the design system source ([34dc5ab](https://github.com/cedricziel/citybuilder/commit/34dc5ab7d8795357f7882b78c200a0706252dfde))
+
+
+### Bug Fixes
+
+* **cityui:** don't lose taps on controls while the game runs ([e506e7c](https://github.com/cedricziel/citybuilder/commit/e506e7c88e282100d2ae39675cfb7b2247b1ce93))
+* **cityui:** don't lose taps on the Statistics tabs while the game runs ([ba99bd7](https://github.com/cedricziel/citybuilder/commit/ba99bd78cc4ba4e19585850369e22aceca896c39)), closes [#785](https://github.com/cedricziel/citybuilder/issues/785)
+* **cityui:** follow a ship until it reaches port ([3395234](https://github.com/cedricziel/citybuilder/commit/3395234a726c8c8d50b1347e96612a58ba344c74))
+* **cityui:** keep a failed order's card height and show its status once ([c4d978d](https://github.com/cedricziel/citybuilder/commit/c4d978de6cc9cd563209463bd88a83a782bb21ec))
+* **cityui:** keep the fallback banner quiet while a store holds the luxury ([a15cef0](https://github.com/cedricziel/citybuilder/commit/a15cef0fa96fe3427197fe1a29d897defe8f4a32))
+* **cityui:** keep the tool strip's width with the road line ([85bafa0](https://github.com/cedricziel/citybuilder/commit/85bafa0ce74098b26e4007de8e9eec0559316122))
+* **cityui:** wrap the road line in the tool strip ([33603e1](https://github.com/cedricziel/citybuilder/commit/33603e127f2a735d61fac1de0bfc480201ecb78b))
+* **core:** round a meal up without overflowing earlier than before ([2dc298a](https://github.com/cedricziel/citybuilder/commit/2dc298a1d12e0ce1b6e791973d9fb451252c2c72))
+* **ui:** don't end First steps for a town's first citizens ([f5eee2f](https://github.com/cedricziel/citybuilder/commit/f5eee2f1d2c8ed37a529a7f9479412ed513c5abd))
+* **ui:** draw the placement controls under the HUD's panels ([4061d12](https://github.com/cedricziel/citybuilder/commit/4061d127c82f261ea70aec91ce945b9ca72c0c46))
+* **ui:** hold notes back while the guide card is open ([a945666](https://github.com/cedricziel/citybuilder/commit/a945666db7c8f1b11fbb37c32d0fb3792c0820f8))
+* **ui:** keep First steps finished on reopen and warn a grown town of winter ([cdeac61](https://github.com/cedricziel/citybuilder/commit/cdeac61e2f733b97c269fedc730e27a1d7534f94))
+* **ui:** keep First steps finished when a town is reopened ([0fc478d](https://github.com/cedricziel/citybuilder/commit/0fc478dcc8e31142d31eaec16e84cbe8c65a7e9a))
+* **ui:** keep the opened guide card whole and uncovered ([005501c](https://github.com/cedricziel/citybuilder/commit/005501c8e465cfc037c6fc3d362a457b1a6ca12b))
+* **ui:** keep the opened guide card whole on a small phone ([536eb25](https://github.com/cedricziel/citybuilder/commit/536eb254a61b115088bb6a8725c6d0fd1d7e98c3))
+* **ui:** move the view to the fire when the fire chip is tapped ([6bc12c3](https://github.com/cedricziel/citybuilder/commit/6bc12c3eb57834fa1269044fbdc7f40d9464d9f4))
+* **ui:** open the tile menu at the pressed tile ([7b8a1c5](https://github.com/cedricziel/citybuilder/commit/7b8a1c56c316a397128376c72ba3af76595d4958))
+* **ui:** open the tile menu at the pressed tile ([5f947e2](https://github.com/cedricziel/citybuilder/commit/5f947e29f32328491b4d9a74626c9fe2ad23eec4)), closes [#788](https://github.com/cedricziel/citybuilder/issues/788)
+* **ui:** warn of winter again once a town has grown ([2b1895d](https://github.com/cedricziel/citybuilder/commit/2b1895d17de6d3f8405a1a3be588685b403b88ec))
+
 ## [0.3.1](https://github.com/cedricziel/citybuilder/compare/v0.3.0...v0.3.1) (2026-12-26)
 
 

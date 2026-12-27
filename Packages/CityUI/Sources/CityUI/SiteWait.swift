@@ -22,7 +22,7 @@ public struct SiteWait: Equatable, Sendable {
     /// Nil unless `site` is the player's and waits for materials.
     init?(site: Building, world: World, issues: [EntityID: BuildingIssue], isLocked: (BuildingKind) -> Bool) {
         guard site.owner == .player, site.isWaitingForMaterials else { return nil }
-        let cost = BuildingCatalog.spec(for: site.kind).materialCost
+        let cost = site.materialCost
         let missing = Good.allCases.filter { (site.materialsDelivered[$0] ?? 0) < (cost[$0] ?? 0) }
         guard let first = missing.first else { return nil }
         lines = missing.map { good in

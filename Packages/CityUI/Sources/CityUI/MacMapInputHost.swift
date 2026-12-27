@@ -92,7 +92,7 @@ struct MacMapInputHost: NSViewRepresentable {
 
         /// Returns nil for an event it used.
         func handle(_ event: NSEvent) -> NSEvent? {
-            guard let session, let window, event.window === window, window.attachedSheet == nil else { return event }
+            guard let session, !session.isUnderTitle, let window, event.window === window, window.attachedSheet == nil else { return event }
             switch event.type {
             case .keyDown:
                 return handleKey(event, session: session) ? nil : event

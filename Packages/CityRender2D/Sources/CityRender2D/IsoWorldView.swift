@@ -5,6 +5,11 @@ import SpriteKit
 #if canImport(SwiftUI)
 import SwiftUI
 
+public extension EnvironmentValues {
+    /// Runs once the map's first frame is drawn (`IsoWorldScene.onFirstFrameDrawn`).
+    @Entry var onMapDrawn: (@MainActor () -> Void)?
+}
+
 /// SwiftUI host for the snapshot-driven iso scene. App shells construct
 /// this with a closure that yields the current snapshot.
 @MainActor
@@ -65,12 +70,16 @@ public struct IsoWorldView: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.onMapDrawn) private var onMapDrawn
 
     private let debugOptions: SpriteView.DebugOptions
 
     public var body: some View {
         SpriteView(scene: scene, debugOptions: debugOptions)
             .ignoresSafeArea()
+            .onAppear {
+                if let onMapDrawn { scene.onFirstFrameDrawn = { onMapDrawn() } }
+            }
             .onChange(of: reduceMotion, initial: true) { _, isOn in
                 scene.reduceMotion = isOn
             }

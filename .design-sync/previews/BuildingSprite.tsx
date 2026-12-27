@@ -22,6 +22,15 @@ const Row = ({ list, night }: { list: BuildingArt[]; night?: boolean }) => (
 
 export const Housing = () => <Row list={["house", "house-tier2", "house-tier3"]} />;
 
+/** The three looks a house can have; the game picks one by where the house stands. */
+export const HouseLooks = () => (
+  <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
+    {([0, 1, 2] as const).map((look) => (
+      <BuildingSprite key={look} building="house" look={look} />
+    ))}
+  </div>
+);
+
 export const Production = () => (
   <Row list={["lumberjack-hut", "forester", "sawmill", "farm", "grain-farm", "windmill", "quern-house", "bakery", "mine", "charcoal-burner", "smelter", "toolsmith", "sheep-farm", "weaver"]} />
 );
