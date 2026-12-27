@@ -599,7 +599,7 @@ The HUD MUST NOT render on macOS; the Mac shell continues to commit placement on
 
 ### Requirement: Tile context menu on long-press
 
-CityUI on iOS SHALL present a `TileContextMenu` whenever the controller receives a `.longPressTile(coord)` intent. The menu MUST list:
+CityUI on iOS SHALL present a `TileContextMenu` when the controller receives a `.longPressTile(coord)` intent for a tile where the menu offers something to do: an enabled Build entry or a Demolish entry. Elsewhere (open water, or a player who can afford nothing on an empty tile) it MUST NOT present a menu. The menu MUST list:
 
 1. One Build entry per kind the build palette offers, in the palette's order: every `BuildingKind` except the town center, minus buildings the player's research made obsolete (hidden, exactly as in the palette). Entries whose `canPlace(_:at:)` would reject for research, terrain, occupancy, or insufficient materials, or that the player cannot afford, MUST appear disabled and MUST say why (a locked kind reads "Needs <tech> research"). The road entry appears whenever the palette offers it.
 2. A Demolish entry, visible only when the tile holds a player-owned building, rendered with the destructive role.
@@ -656,8 +656,18 @@ The menu MUST NOT present on macOS; the Mac shell continues to use the palette +
 
 #### Scenario: Long-press intent opens the tile menu request on iOS
 
-- **WHEN** the controller receives a `.longPressTile(coord)` intent on iOS
+- **WHEN** the controller receives a `.longPressTile(coord)` intent on iOS for a grass tile and the player can build there
 - **THEN** `GameSession.tileMenuRequest == TileMenuRequest(tile: coord)`
+
+#### Scenario: No menu where nothing can be done
+
+- **WHEN** the player long-presses open water, or an empty tile with no money
+- **THEN** `GameSession.tileMenuRequest == nil` and the tile is selected
+
+#### Scenario: A player without money can still demolish
+
+- **WHEN** a player with no money long-presses their own building
+- **THEN** the menu opens with Demolish
 
 #### Scenario: Menu Build choice for a non-road kind enters pending placement
 

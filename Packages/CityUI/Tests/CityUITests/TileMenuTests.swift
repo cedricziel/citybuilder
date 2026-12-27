@@ -134,6 +134,34 @@ func scenarioLongPressIntentOpensTheTileMenuRequestOnIOS() {
     #expect(session.selectedTile == tile(3, 4))
 }
 
+@Test("scenario: a long-press on water asks for no menu")
+@MainActor
+func aLongPressOnWaterAsksForNoMenu() {
+    let session = GameSession(world: World.fixtureWithTerrain(width: 12, height: 12, fill: .water, seed: 1))
+    session.handleLongPress(at: tile(3, 4))
+    #expect(session.tileMenuRequest == nil)
+    #expect(session.selectedTile == tile(3, 4))
+}
+
+@Test("scenario: a player who can afford nothing gets no menu on an empty tile")
+@MainActor
+func aPlayerWhoCanAffordNothingGetsNoMenuOnAnEmptyTile() {
+    let session = grassSession(money: 0)
+    session.handleLongPress(at: tile(3, 4))
+    #expect(session.tileMenuRequest == nil)
+}
+
+@Test("scenario: a player who can afford nothing still gets Demolish on an own building")
+@MainActor
+func aPlayerWhoCanAffordNothingStillGetsDemolish() {
+    let session = grassSession()
+    session.world.enqueue(.place(.house, at: tile(3, 4)))
+    session.step()
+    session.world.economy.balance = 0
+    session.handleLongPress(at: tile(3, 4))
+    #expect(session.tileMenuRequest == TileMenuRequest(tile: tile(3, 4)))
+}
+
 @Test("a long-press while a placement is pending opens no menu")
 @MainActor
 func aLongPressWhileAPlacementIsPendingOpensNoMenu() {
