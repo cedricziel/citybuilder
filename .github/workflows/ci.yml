@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
   # Every PR, including one stacked on another PR's branch.
+  # Not on marking a PR ready: a new run on the same commit replaces the
+  # earlier one's checks, so a tested PR would lose its ci-ok and be
+  # blocked.
   pull_request:
   # A quiet main still gets a full run every week.
   schedule:
@@ -33,6 +36,13 @@ env:
 jobs:
   changes:
     name: changes
+    # release-please updates its PR on every merge to main, so the release
+    # PR is a draft until someone wants to release: nothing runs and ci-ok
+    # fails. To release, mark it ready, then close and reopen it: that runs
+    # everything, as does each later commit.
+    if: >-
+      !startsWith(github.head_ref, 'release-please--')
+      || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -78,6 +88,8 @@ jobs:
             echo "web=true"
           }
           BASE_SHA=""
+          # Like `startsWith` in the expressions, which ignores case.
+          shopt -s nocasematch
           if [ "$EVENT_NAME" = pull_request ] && [[ "$HEAD_REF" != release-please--* ]]; then
             BASE_SHA="$PR_BASE_SHA"
           fi
@@ -172,6 +184,7 @@ jobs:
 
   lint:
     name: lint
+    needs: changes
     runs-on: xcode-27
     timeout-minutes: 20
 
@@ -572,13 +585,22 @@ jobs:
     steps:
       # A job skips only when `changes` deselects it, so a skip counts
       # only after `changes` succeeded. If the selection itself failed
-      # or was skipped, nothing passes.
+      # or was skipped, nothing passes. A skipped required check would
+      # count as passed, so a draft release PR fails here instead.
       - name: Require every selected job to succeed
         env:
           SELECTION: ${{ needs.changes.result }}
           RESULTS: ${{ join(needs.*.result, ' ') }}
+          HEAD_REF: ${{ github.head_ref }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         run: |
           echo "selection: $SELECTION; job results: $RESULTS"
+          # Like `startsWith` in the expressions, which ignores case.
+          shopt -s nocasematch
+          if [[ "$HEAD_REF" == release-please--* ]] && [ "$DRAFT" = true ]; then
+            echo "::error::The release PR is a draft. To run CI: mark it ready, then close and reopen it."
+            exit 1
+          fi
           [ "$SELECTION" = "success" ] || exit 1
           for result in $RESULTS; do
             [ "$result" = "success" ] || [ "$result" = "skipped" ] || exit 1
