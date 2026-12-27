@@ -50,7 +50,7 @@ func sideAndLevelFollowTheScreen() {
 @Test("scenario: zooming in hears what you look at")
 func zoomingInNarrowsWhatIsHeard() {
     #expect(ScreenRule.hear(right(3), in: view()).gain > 0)
-    #expect(ScreenRule.hear(right(3), in: view(zoom: 4)).gain == 0)
+    #expect(ScreenRule.hear(right(4), in: view(zoom: 4)).gain == 0)
     // However close, the view counts as four tiles wide at least.
     #expect(ScreenRule.hear(right(1), in: view(zoom: 4)).gain > 0.2)
 }

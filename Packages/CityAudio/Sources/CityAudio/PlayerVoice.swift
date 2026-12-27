@@ -48,10 +48,11 @@ final class PlayerVoice: LoopVoice {
     }
 
     func setPan(_ pan: Float) {
-        guard pan != self.pan else { return }
-        self.pan = pan
         // With spatial audio off, every loop is centred.
-        engine.nodes.setPan(engine.isSpatialEnabled ? pan : 0, of: node)
+        let heard = engine.isSpatialEnabled ? pan : 0
+        guard heard != self.pan else { return }
+        self.pan = heard
+        engine.nodes.setPan(heard, of: node)
     }
 
     func stop() {

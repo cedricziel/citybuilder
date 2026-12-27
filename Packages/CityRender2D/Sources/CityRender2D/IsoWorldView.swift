@@ -26,7 +26,7 @@ public struct IsoWorldView: View {
         areaOfEffectProvider: (@MainActor @Sendable () -> AreaOfEffect?)? = nil,
         routeOverlayProvider: (@MainActor @Sendable () -> IsoWorldScene.RouteOverlay?)? = nil,
         roadGapProvider: (@MainActor @Sendable () -> RoadGap?)? = nil,
-        cameraListener: (@MainActor @Sendable (TileCoordinate) -> Void)? = nil,
+        cameraListener: (@MainActor @Sendable (CameraView) -> Void)? = nil,
         showsStats: Bool = false
     ) {
         debugOptions = showsStats ? [.showsFPS, .showsNodeCount, .showsDrawCount] : []
@@ -62,7 +62,7 @@ public struct IsoWorldView: View {
             prepared.roadGapProvider = { roadGapProvider() }
         }
         if let cameraListener {
-            prepared.cameraListener = { tile in cameraListener(tile) }
+            prepared.cameraListener = { view in cameraListener(view) }
         }
         // Retain the bridge by parking it on the scene.
         prepared.userData = ["__snapshotBridge": bridge]

@@ -183,13 +183,20 @@ final class AudioNodeQueue: @unchecked Sendable {
         }
     }
 
-    /// Attaches `node` to `engine` and feeds it into `output`, before any call queued after.
-    func attach(_ node: AVAudioPlayerNode, to engine: AVAudioEngine, feeding output: AVAudioNode, format: AVAudioFormat) {
-        let graph = Box((engine, output, format))
+    /// Attaches `node` to `engine` and feeds it into `output`, before any call queued after. A
+    /// mixer named by `output` is connected to `onward` if it feeds nothing yet.
+    func attach(
+        _ node: AVAudioPlayerNode, to engine: AVAudioEngine, feeding output: AVAudioNode, format: AVAudioFormat,
+        onward: AVAudioNode? = nil
+    ) {
+        let graph = Box((engine, output, format, onward))
         run(node) { node in
-            let (engine, output, format) = graph.value
+            let (engine, output, format, onward) = graph.value
             engine.attach(node)
             engine.connect(node, to: output, format: format)
+            if let onward, engine.outputConnectionPoints(for: output, outputBus: 0).isEmpty {
+                engine.connect(output, to: onward, format: nil)
+            }
         }
     }
 

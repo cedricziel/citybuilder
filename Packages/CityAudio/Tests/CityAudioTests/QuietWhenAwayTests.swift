@@ -173,13 +173,13 @@ func playersSettingsWin() {
     quiet.setGamePaused(true)
     run(quiet.workFade, seconds: 0.5)
     engine.setVolume(0.3, on: .loop)
-    #expect(engine.environmentNode?.volume == 0)
+    #expect(engine.bus(.loop).outputVolume == 0)
     engine.isMuted = true
     quiet.setGamePaused(false)
     run(quiet.workFade, seconds: 0.5)
-    #expect(engine.environmentNode?.volume == 0)
+    #expect(engine.bus(.loop).outputVolume == 0)
     engine.isMuted = false
-    #expect(engine.environmentNode?.volume == 0.3)
+    #expect(engine.bus(.loop).outputVolume == 0.3)
 }
 
 @Test("scenario: a Mac window behind others keeps its sound")

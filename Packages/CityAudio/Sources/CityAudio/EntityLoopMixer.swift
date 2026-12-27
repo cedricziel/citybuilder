@@ -15,7 +15,7 @@ protocol LoopVoice: AnyObject {
 }
 
 /// Keeps one voice per building loop for the loops `LoopSelection` lets
-/// play, and starts and stops voices as loops come and go, the listener
+/// play, and starts and stops voices as loops come and go, the view
 /// moves, or the session ends. The voices share the level `LoopMix` gives.
 /// Spec: `audio-playback` / Loop players follow their buildings.
 @MainActor
@@ -61,7 +61,8 @@ final class EntityLoopMixer {
         refresh()
     }
 
-    private func refresh() {
+    /// Chooses the loops again and sets each one's level and side.
+    func refresh() {
         let heard = wanted.mapValues(hear)
         let audible = LoopSelection.audible(
             heard.mapValues { $0?.gain },

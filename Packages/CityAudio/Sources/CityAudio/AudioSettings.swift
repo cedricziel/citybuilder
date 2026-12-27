@@ -19,8 +19,6 @@ public final class AudioSettings: @unchecked Sendable {
         public static let sfxVolume = "audio.sfxVolume"
         public static let muted = "audio.muted"
         public static let spatialEnabled = "audio.spatialEnabled"
-        public static let spatialReferenceDistance = "audio.spatialReferenceDistance"
-        public static let spatialMaxDistance = "audio.spatialMaxDistance"
         public static let musicDucksUnderSFX = "audio.musicDucksUnderSFX"
     }
 
@@ -31,11 +29,6 @@ public final class AudioSettings: @unchecked Sendable {
     /// Default for the spatial-audio toggle. Spec D4 — on by default;
     /// players opt out for accessibility / mono output.
     public static let defaultSpatialAudioEnabled: Bool = true
-    /// Default reference distance in tiles (full-volume radius around
-    /// the listener). Spec D5.
-    public static let defaultSpatialReferenceDistance: Float = 4.0
-    /// Default maximum audible distance in tiles. Spec D5.
-    public static let defaultSpatialMaxDistance: Float = 32.0
     /// Default for the music-ducks-under-SFX toggle. Spec
     /// `enrich-audio-world` D3 — on by default.
     public static let defaultMusicDucksUnderSFX: Bool = true
@@ -78,8 +71,8 @@ public final class AudioSettings: @unchecked Sendable {
         }
     }
 
-    /// Spatial audio toggle. When false, the engine bypasses the
-    /// environment node and treats every cue as 2D. Defaults to true.
+    /// Spatial audio toggle. When false, every loop plays in the middle.
+    /// Defaults to true.
     public var spatialAudioEnabled: Bool {
         get {
             guard defaults.object(forKey: Key.spatialEnabled) != nil else {
@@ -88,30 +81,6 @@ public final class AudioSettings: @unchecked Sendable {
             return defaults.bool(forKey: Key.spatialEnabled)
         }
         set { defaults.set(newValue, forKey: Key.spatialEnabled) }
-    }
-
-    /// Reference distance for spatial attenuation — sources within this
-    /// radius play at full volume. Tunable per spec design D5.
-    public var spatialReferenceDistance: Float {
-        get {
-            guard defaults.object(forKey: Key.spatialReferenceDistance) != nil else {
-                return Self.defaultSpatialReferenceDistance
-            }
-            return defaults.float(forKey: Key.spatialReferenceDistance)
-        }
-        set { defaults.set(newValue, forKey: Key.spatialReferenceDistance) }
-    }
-
-    /// Maximum audible distance for spatial sources. Beyond this they
-    /// are silent. Tunable per spec design D5.
-    public var spatialMaxDistance: Float {
-        get {
-            guard defaults.object(forKey: Key.spatialMaxDistance) != nil else {
-                return Self.defaultSpatialMaxDistance
-            }
-            return defaults.float(forKey: Key.spatialMaxDistance)
-        }
-        set { defaults.set(newValue, forKey: Key.spatialMaxDistance) }
     }
 
     /// When true, the engine wraps the cue dispatcher in `MusicDucker` so

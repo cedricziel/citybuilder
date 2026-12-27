@@ -197,7 +197,7 @@ private func workshop(_ raw: UInt32, at x: Int) -> DispatchedCue {
 func twoNearLoopsShareTheLevel() async throws {
     let rig = try Rig()
     defer { rig.engine.stop() }
-    rig.player.setListener(TileCoordinate(x: 0, y: 0))
+    rig.player.setView(wideViewOn(TileCoordinate(x: 0, y: 0)))
     rig.player.play(workshop(1, at: 1))
     rig.player.play(workshop(2, at: 2))
     try #require(rig.engine.isRunning, "no audio output to test against")
@@ -212,10 +212,12 @@ func twoNearLoopsShareTheLevel() async throws {
 func distantLoopLeavesANearOne() async throws {
     let rig = try Rig()
     defer { rig.engine.stop() }
-    rig.player.setListener(TileCoordinate(x: 0, y: 0))
+    rig.player.setView(wideViewOn(TileCoordinate(x: 0, y: 0)))
     rig.player.play(workshop(1, at: 1))
-    rig.player.play(workshop(2, at: 40))
+    rig.player.play(workshop(2, at: 25))
     try #require(rig.engine.isRunning, "no audio output to test against")
-    try await rig.settle { loopVolumes(rig).allSatisfy { $0 > 0.98 } }
-    #expect(loopVolumes(rig).allSatisfy { $0 > 0.98 }, "\(loopVolumes(rig))")
+    try await rig.settle { (loopVolumes(rig).max() ?? 0) > 0.98 && (loopVolumes(rig).min() ?? 0) > 0.1 }
+    #expect(loopVolumes(rig).count == 2)
+    #expect((loopVolumes(rig).max() ?? 0) > 0.98, "\(loopVolumes(rig))")
+    #expect((loopVolumes(rig).min() ?? 1) < 0.3, "\(loopVolumes(rig))")
 }

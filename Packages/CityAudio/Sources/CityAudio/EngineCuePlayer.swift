@@ -33,7 +33,7 @@ public final class EngineCuePlayer {
     private var loopPlayers: [String: AVAudioPlayerNode] = [:]
     /// Music tracks playing once, by path.
     private var musicVoices: [String: PlayerVoice] = [:]
-    /// Building loops, one voice per entity, nearest the listener.
+    /// Building loops, one voice per entity, loudest on screen.
     private lazy var buildingLoops = EntityLoopMixer(
         perSound: loopsPerSound,
         makeVoice: { [unowned self] in makeVoice(for: $0, phase: $1) }
@@ -60,6 +60,7 @@ public final class EngineCuePlayer {
             nextPoolIndex[bus] = 0
             poolSlots[bus] = Array(repeating: OneShotPool.Slot(endsAt: 0, isLong: false), count: oneShotPoolSize)
         }
+        engine.onSpatialChange = { [weak self] in self?.buildingLoops.refresh() }
     }
 
     /// Dispatches a cue: loads the file, schedules it on the cue's bus,
@@ -227,7 +228,9 @@ public final class EngineCuePlayer {
         let cue = dispatched.cue
         engine.nodes.attach(
             player, to: engine.underlyingEngine,
-            feeding: dispatched.isWork ? engine.workBeds : engine.bus(cue.bus), format: file.processingFormat
+            feeding: dispatched.isWork ? engine.workBeds : engine.bus(cue.bus), format: file.processingFormat,
+            // Core Audio drops a mixer with nothing connected to it when the engine starts.
+            onward: dispatched.isWork ? engine.bus(.ambient) : nil
         )
         let trim = LoopMix.trim(channels: file.processingFormat.channelCount)
         engine.nodes.setVolume((cue.volume ?? 1) * trim, of: player)

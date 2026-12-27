@@ -31,7 +31,11 @@ public final class IsoWorldScene: SKScene {
     /// Whether the atlas holds a sprite. Optional looks (culture and
     /// seasonal variants) check it before falling back; tests replace it
     /// because SwiftPM test bundles carry no atlases.
-    var hasSprite: (String) -> Bool = { SpriteAtlas.texture(named: $0) != nil }
+    var hasSprite: (String) -> Bool = SpriteAtlas.holds
+
+    /// The town's art still to be decoded; tests replace the loader.
+    var townPreparation: SpritePreparation?
+    var spriteLoader: any SpriteLoading = SpriteAtlasCache.shared
 
     /// Looks per house the atlas holds. Tests raise it, for the richer set that has three.
     var houseLooks = IsoWorldScene.shippedHouseLooks
@@ -197,21 +201,27 @@ public final class IsoWorldScene: SKScene {
     /// The finger that may still tap or drag; nil once a second finger or a cancel voids it.
     var touchStroke: TouchStroke?
 
-    /// Camera-driven listener push for the audio layer's spatial graph.
-    /// Per spec `rendering-2_5d` "Camera listener callback" — called at
-    /// most once per wall-clock second with the camera's current
-    /// `centerTile()`. App shells set this to `audio.setListenerPosition`.
-    public var cameraListener: ((TileCoordinate) -> Void)?
+    /// Tells the audio layer what is on screen, so sounds are heard by their
+    /// place there. Per spec `rendering-2_5d` "Camera listener callback":
+    /// called only when the view changed, at most ten times a second. App
+    /// shells set this to `audio.setCameraView`.
+    public var cameraListener: ((CameraView) -> Void)? {
+        didSet {
+            lastView = nil
+            lastListenerPushAt = -.infinity
+        }
+    }
+
+    /// The view last pushed.
+    private var lastView: CameraView?
 
     /// Last wall-clock time (in SpriteKit's `update` clock) the listener
     /// callback fired. `-Double.infinity` means it has never fired, so the
     /// first tick after `cameraListener` is set produces an immediate push.
     private var lastListenerPushAt: TimeInterval = -.infinity
 
-    /// Throttle interval for the listener push, in seconds. Matches
-    /// spec `audio-playback` design D3 — 1 Hz keeps the AVAudioEngine
-    /// listener from jittering on sub-tile camera oscillations.
-    public static let listenerPushInterval: TimeInterval = 1.0
+    /// Throttle interval for the listener push, in seconds.
+    public static let listenerPushInterval: TimeInterval = 0.1
 
     override public func didMove(to view: SKView) {
         backgroundColor = SKColor(red: 0.05, green: 0.08, blue: 0.12, alpha: 1)
@@ -306,6 +316,8 @@ public final class IsoWorldScene: SKScene {
         applySeason(snapshot.date.season)
         reconcileGround(with: snapshot)
         applyLook(culture: snapshot.culture, age: snapshot.age)
+        // Before the reconcile, so it starts on the update after the one that drew the map.
+        prepareTownArt(with: snapshot)
         applyTimeOfDay(TimeOfDay(tick: snapshot.tickCount))
         reconcileSprites(with: snapshot)
         updateWindowGlow(with: snapshot)
@@ -340,12 +352,15 @@ public final class IsoWorldScene: SKScene {
     }
 
     private func pushListenerIfDue(currentTime: TimeInterval, camera: Camera) {
-        // Skip all per-second bookkeeping when no consumer is attached —
+        // Skip all bookkeeping when no consumer is attached —
         // headless renderers and tests pay nothing for this path.
         guard let listener = cameraListener else { return }
         guard currentTime - lastListenerPushAt >= Self.listenerPushInterval else { return }
+        let view = CameraView(camera: camera, width: size.width, height: size.height)
+        guard view != lastView else { return }
         lastListenerPushAt = currentTime
-        listener(camera.centerTile())
+        lastView = view
+        listener(view)
     }
 
     private func reconcileGhost(with snapshot: WorldSnapshot) {

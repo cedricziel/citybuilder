@@ -165,10 +165,12 @@ public enum SpriteAtlas {
         for kind: BuildingKind,
         coord: TileCoordinate
     ) -> SKTexture {
-        let count = buildingVariantCounts[kind] ?? 1
-        let variant = variantIndex(coord: coord, count: count)
-        let name = variantAssetName(stem: "building-\(kind.rawValue)", variant: variant)
-        return textureOrPlaceholder(named: name)
+        textureOrPlaceholder(named: buildingName(for: kind, coord: coord))
+    }
+
+    static func buildingName(for kind: BuildingKind, coord: TileCoordinate) -> String {
+        let variant = variantIndex(coord: coord, count: buildingVariantCounts[kind] ?? 1)
+        return variantAssetName(stem: "building-\(kind.rawValue)", variant: variant)
     }
 
     /// The walk cycle of a resident look in a facing; frame 0 is the standing pose. Backed by
@@ -205,15 +207,18 @@ public enum SpriteAtlas {
     /// declared frame asset is missing — the caller falls back to a
     /// static sprite per design D8.
     public static func frames(for key: SpriteAnimation.AnimationKey) -> [SKTexture]? {
-        guard let entry = SpriteAnimation.entry(for: key) else { return nil }
+        guard SpriteAnimation.entry(for: key) != nil else { return nil }
         var frames: [SKTexture] = []
-        frames.reserveCapacity(entry.frameCount)
-        for frame in 0 ..< entry.frameCount {
-            let name = SpriteAnimation.assetName(for: key, frame: frame)
+        for name in SpriteAnimation.assetNames(for: key) {
             guard let tex = texture(named: name) else { return nil }
             frames.append(tex)
         }
         return frames
+    }
+
+    /// Whether the atlas holds the sprite, without loading it.
+    static func holds(_ name: String) -> Bool {
+        SpriteAtlasCache.shared.holds(name)
     }
 
     /// Internal: route a sprite name to its category `SKTextureAtlas`
