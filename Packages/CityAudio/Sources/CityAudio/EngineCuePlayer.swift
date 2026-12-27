@@ -134,6 +134,11 @@ public final class EngineCuePlayer {
         buildingLoops.stopAll()
     }
 
+    /// How loud the town's murmur is to be, 0 to 1.
+    var murmurGain: Double {
+        buildingLoops.murmur
+    }
+
     /// Places the building loops by what is on screen.
     public func setView(_ view: CameraView?) {
         buildingLoops.setView(view)

@@ -3,7 +3,7 @@ import CityCore
 /// Mixes the ambient beds by context: the current season's bed, softened
 /// near the sea, the coastal bed swelling with the share of water
 /// around the middle of the view, and the harbour bed over it where a port
-/// or shipyard is seen. Gains glide toward their targets by wall-clock
+/// or shipyard is seen, and the town's murmur when it is seen from above. Gains glide toward their targets by wall-clock
 /// time, so beds crossfade at the same pace at any game speed and while
 /// paused. Spec: `audio-playback` / Ambient beds follow season
 /// and shore.
@@ -12,12 +12,17 @@ public final class AmbientScene {
     static let radius = 6
     /// Gain change per second: a full crossfade takes 4 seconds.
     static let ratePerSecond: Float = 0.25
-    /// The harbour keeps up with the camera: it comes and goes in 2 seconds at most.
-    static let harbourRatePerSecond: Float = 0.5
+    /// The harbour and the murmur keep up with the camera: they come and go in 2 seconds at most.
+    static let viewRatePerSecond: Float = 0.5
+    /// The murmur's gain at its loudest: under the nature beds.
+    static let murmurLevel: Float = 0.7
 
     private let seasons: [Season: String]
     private let coast: String?
     private let harbour: String?
+    private let murmur: String?
+    /// How loud the murmur is to be, 0 to 1, by the work in view.
+    private let work: () -> Double
     private let start: (String) -> Void
     private let setGain: (String, Float) -> Void
     private let stop: (String) -> Void
@@ -32,6 +37,8 @@ public final class AmbientScene {
         seasons: [Season: String],
         coast: String?,
         harbour: String? = nil,
+        murmur: String? = nil,
+        work: @escaping () -> Double = { 0 },
         start: @escaping (String) -> Void,
         setGain: @escaping (String, Float) -> Void,
         stop: @escaping (String) -> Void
@@ -39,6 +46,8 @@ public final class AmbientScene {
         self.seasons = seasons
         self.coast = coast
         self.harbour = harbour
+        self.murmur = murmur
+        self.work = work
         self.start = start
         self.setGain = setGain
         self.stop = stop
@@ -50,12 +59,17 @@ public final class AmbientScene {
         let seasons = section?.seasonFiles ?? [:]
         guard !seasons.isEmpty else { return nil }
         let harbour = section?.harbour
+        let murmur = section?.murmur
         self.init(
             seasons: seasons,
             coast: section?.coast,
             harbour: harbour,
+            murmur: murmur,
+            work: { [weak player] in player?.murmurGain ?? 0 },
             start: { [weak player] path in
-                let cue = Bindings.Cue(file: path, bus: .ambient, volume: 0, loop: true, spatialize: false)
+                // The murmur is the workshops heard together, so it plays on their bus.
+                let bus: AudioBus = path == murmur ? .loop : .ambient
+                let cue = Bindings.Cue(file: path, bus: bus, volume: 0, loop: true, spatialize: false)
                 var bed = DispatchedCue(cue: cue)
                 bed.isWork = path == harbour
                 player?.play(bed)
@@ -79,6 +93,11 @@ public final class AmbientScene {
         }
         if let harbour {
             targets[harbour] = Float(harbourLevel(playing: gains[harbour] != nil))
+        }
+        if let murmur {
+            let level = work()
+            let least = gains[murmur] == nil ? LoopSelection.joinGain : LoopSelection.leaveGain
+            targets[murmur] = level >= least ? Float(level) * Self.murmurLevel : 0
         }
         return targets
     }
@@ -114,7 +133,8 @@ public final class AmbientScene {
     /// starting and stopping beds.
     public func tick(dt: Double) {
         for (path, target) in targets {
-            let step = (path == harbour ? Self.harbourRatePerSecond : Self.ratePerSecond) * Float(dt)
+            let followsView = path == harbour || path == murmur
+            let step = (followsView ? Self.viewRatePerSecond : Self.ratePerSecond) * Float(dt)
             let current = gains[path]
             if current == nil {
                 guard target > 0 else { continue }

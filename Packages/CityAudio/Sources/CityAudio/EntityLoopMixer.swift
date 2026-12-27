@@ -55,6 +55,17 @@ final class EntityLoopMixer {
         refresh()
     }
 
+    /// How loud the town's murmur is to be. Every working workshop counts, heard or not.
+    var murmur: Double {
+        guard let view else { return 0 }
+        let zoom = view.camera.zoom
+        let inView = wanted.values.reduce(0) { sum, dispatched in
+            guard dispatched.isSpatialized, let tile = dispatched.position else { return sum }
+            return sum + ScreenRule.presence(of: tile, in: view)
+        }
+        return ScreenRule.murmur(zoom: zoom, inView: inView)
+    }
+
     /// Silences every building loop, for the end of a game session.
     func stopAll() {
         wanted.removeAll()

@@ -15,7 +15,7 @@ player saw and what they heard did not match (#871).
 - The environment node and the two spatial distance settings are removed. The spatial audio
   setting now turns left and right placing on or off.
 
-A murmur for the town seen from above is a later change.
+- Zoomed out over a working town, one soft murmur takes the workshops' place.
 
 ## Capabilities
 

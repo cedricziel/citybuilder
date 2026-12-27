@@ -154,19 +154,23 @@ public struct Bindings: Codable, Sendable, Equatable {
         public let coast: String?
         /// The bed heard over the coastal one by a harbour.
         public let harbour: String?
+        /// The bed of a working town seen from above.
+        public let murmur: String?
 
         public init(
             tracks: [MusicTrack] = [],
             crossfadeSeconds: Double? = nil,
             seasons: [String: String]? = nil,
             coast: String? = nil,
-            harbour: String? = nil
+            harbour: String? = nil,
+            murmur: String? = nil
         ) {
             self.tracks = tracks
             self.crossfadeSeconds = crossfadeSeconds
             self.seasons = seasons
             self.coast = coast
             self.harbour = harbour
+            self.murmur = murmur
         }
 
         /// `seasons` keyed by `Season`; names that are no season are dropped.
@@ -222,7 +226,7 @@ public struct Bindings: Codable, Sendable, Equatable {
         if let ambient {
             paths.append(contentsOf: ambient.tracks.map(\.file))
             paths.append(contentsOf: ambient.seasonFiles.values.sorted())
-            paths.append(contentsOf: [ambient.coast, ambient.harbour].compactMap(\.self))
+            paths.append(contentsOf: [ambient.coast, ambient.harbour, ambient.murmur].compactMap(\.self))
         }
         return paths
     }

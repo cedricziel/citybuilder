@@ -47,19 +47,38 @@ enum ScreenRule {
         pow(10, -natureDip * smooth(from: 0, to: log2(Camera.maxZoom), log2(zoom)) / 20)
     }
 
+    /// The workshops in view it takes for the town's murmur to be full.
+    static let fullTown = 12.0
+
+    /// How loud the town's murmur is, 0 to 1: it takes over as single workshops fade out, and
+    /// grows with the work in view. `inView` adds up each working workshop's gain by its place.
+    static func murmur(zoom: Double, inView: Double) -> Double {
+        (1 - singleShare(zoom: zoom)) * min(1, (inView / fullTown).squareRoot())
+    }
+
     /// How `tile` is heard in `view`.
     static func hear(_ tile: TileCoordinate, in view: CameraView) -> Heard {
-        // The tile's middle against the camera's, drawn as `IsoMath` draws 64×32 tiles.
+        let place = place(of: tile, in: view)
+        return Heard(
+            gain: gain(reach: place.reach) * singleShare(zoom: view.camera.zoom),
+            pan: Float(max(-widestPan, min(widestPan, place.across * widestPan)))
+        )
+    }
+
+    /// How much `tile` is in view, 0 to 1, however far out the camera is.
+    static func presence(of tile: TileCoordinate, in view: CameraView) -> Double {
+        gain(reach: place(of: tile, in: view).reach)
+    }
+
+    /// Where the tile's middle is in half-views: to the right of the middle, and from it in all.
+    private static func place(of tile: TileCoordinate, in view: CameraView) -> (across: Double, reach: Double) {
+        // Drawn as `IsoMath` draws 64×32 tiles.
         let dx = Double(tile.x) + 0.5 - view.camera.centerX
         let dy = Double(tile.y) + 0.5 - view.camera.centerY
         let zoom = view.camera.zoom
         let across = (dx - dy) * 32 / max(view.width / 2 / zoom, smallestHalfView)
         let down = (dx + dy) * 16 / max(view.height / 2 / zoom, smallestHalfView)
-        let reach = (across * across + down * down).squareRoot()
-        return Heard(
-            gain: gain(reach: reach) * singleShare(zoom: zoom),
-            pan: Float(max(-widestPan, min(widestPan, across * widestPan)))
-        )
+        return (across, (across * across + down * down).squareRoot())
     }
 
     private static func smooth(from: Double, to: Double, _ value: Double) -> Double {

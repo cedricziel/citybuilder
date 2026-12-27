@@ -673,6 +673,7 @@ SOUNDS = [
     Sound("ui/open.caf", "Parchment unfurling", "sfx", ui_open),
     Sound("ui/close.caf", "Parchment rolled up", "sfx", ui_close),
     Sound("ui/click.caf", "A soft wooden click", "sfx", ui_click),
+    Sound("ambient/town-murmur.caf", "A town heard from above: voices, carts and far work", "ambient", lambda: _murmur(), stereo=True),
     Sound("ui/place-thunk.caf", "A frame set down and pegged", "sfx", lambda: _placed(0), stereo=True),
     Sound("ui/place-thunk-2.caf", "A frame set down and pegged", "sfx", lambda: _placed(1), stereo=True),
     Sound("ui/place-thunk-3.caf", "A frame set down and pegged", "sfx", lambda: _placed(2), stereo=True),
@@ -707,6 +708,12 @@ def _shore() -> tuple[list[float], list[float]]:
 
 def _harbour() -> tuple[list[float], list[float]]:
     return _sides(_quay_scene()[1])
+
+
+def _murmur() -> tuple[list[float], list[float]]:
+    from audio import rich
+
+    return _sides(rich.finish(rich.town(), LEVELS["ambient"]))
 
 
 def _placed(take: int) -> tuple[list[float], list[float]]:
