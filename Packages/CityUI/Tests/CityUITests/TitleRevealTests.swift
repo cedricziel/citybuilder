@@ -159,6 +159,30 @@ func hostCoversANewGame() {
     #expect(viewModel.committedSession?.isUnderTitle == true)
 }
 
+/// Keeps the main thread, as the map's first update does.
+private func keepBusy(seconds: Double) {
+    Thread.sleep(forTimeInterval: seconds)
+}
+
+@MainActor
+@Test("scenario: a wait that runs out while the main thread is busy lets the map report first", arguments: [10, 100])
+func busyMainThreadDoesNotLetTheFallbackWin(millisecondsIn: Int) async throws {
+    let title = Title()
+    title.viewModel.revealTimeout = .milliseconds(50)
+    title.viewModel.revealGrace = .seconds(1)
+    let session = try title.continueGame()
+    let fallback = Task { await title.viewModel.revealAfterTimeout(session) }
+    // Busy from before the wait runs out, or from after it has.
+    try await Task.sleep(for: .milliseconds(millisecondsIn))
+    keepBusy(seconds: 1.2)
+    // A frame later the map reports.
+    try await Task.sleep(for: .milliseconds(20))
+    #expect(session.isUnderTitle)
+
+    await fallback.value
+    #expect(!session.isUnderTitle)
+}
+
 #if os(macOS)
 /// Stands in for the map: it hands the test what the real one would call.
 private struct MapStub: View {
