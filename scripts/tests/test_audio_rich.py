@@ -8,7 +8,7 @@ import struct
 
 import pytest
 
-from audio import caf, generate
+from audio import caf, generate, sounds
 from tests.test_audio_generator import decode_ima4
 
 np = pytest.importorskip("numpy")
@@ -97,6 +97,20 @@ def test_rich_loop_is_stereo_seamless_and_at_its_bus_level(path):
         # The wrap is no bigger a step than the loop takes anyway.
         steps = sorted(abs(b - a) for a, b in zip(side, side[1:]))
         assert abs(side[0] - side[-1]) <= steps[int(len(steps) * 0.999)]
+
+
+# Every stereo sound but the one-shots, whose pegs and boards land where they land.
+BEDS = [sound.path for sound in sounds.SOUNDS if sound.stereo and not sound.path.startswith("ui/")]
+# The smithy's anvil stands a little to the right; the approved sound stays as it is.
+TILT = {"loop/forge.caf": 1.0}
+
+
+@pytest.mark.scenario("No stereo bed leans to one side")
+@pytest.mark.parametrize("path", BEDS)
+def test_no_stereo_bed_leans_to_one_side(path):
+    """Over the whole loop the ears are within 0.5 dB: a building in the middle of the screen sounds there."""
+    (left, right), _ = load_stereo(path)
+    assert abs(20 * math.log10(rms(right) / rms(left))) <= TILT.get(path, 0.5)
 
 
 def test_shore_and_harbour_add_up_to_the_approved_level():

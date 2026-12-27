@@ -96,6 +96,14 @@ As single workshop loops fade out with zoom, one bed SHALL take their place: a t
 - **WHEN** the murmur's loudness is followed through its loop
 - **THEN** it neither swells nor drops out, and it repeats at no pace
 
+### Requirement: Stereo beds lean to neither side
+
+A stereo bed's left and right SHALL be within 0.5 dB of each other over its whole loop, so what stands in the middle of the screen is heard there. The smithy's anvil stands a little to the right and MAY be within 1 dB.
+
+#### Scenario: No stereo bed leans to one side
+- **WHEN** each stereo bed's left and right are measured over its whole loop
+- **THEN** they are within 0.5 dB, and the smithy's within 1 dB
+
 ## MODIFIED Requirements
 
 ### Requirement: Per-bus volume control

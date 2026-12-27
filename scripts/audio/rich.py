@@ -312,7 +312,7 @@ def harbour() -> tuple[np.ndarray, np.ndarray]:
             shore.put(gull(rng, length, pitch * (1 - 0.02 * k), rng.uniform(0.18, 0.4)), at, 0.085 * (1 - 0.07 * k), pan + 0.05 * k, far)
             at += length * rng.uniform(1.0, 1.25)
     for person in range(9):  # the quay's people, too far off to follow
-        quay.put(talker(rng, seconds, rng.uniform(95, 135) if person % 3 else rng.uniform(185, 235)), 0, 0.0065, rng.uniform(-0.2, 0.9), 0.62)
+        quay.put(talker(rng, seconds, rng.uniform(95, 135) if person % 3 else rng.uniform(185, 235)), 0, 0.0065, rng.uniform(-0.57, 0.53), 0.62)
     for at in (7.6, 7.95, 8.32, 16.9, 17.3, 24.1, 24.45, 24.8):  # a cooper at work, further up
         quay.put(modes(0.3, np.array([310, 497, 760, 1130, 1660]) * rng.uniform(0.96, 1.04), [0.05, 0.04, 0.03, 0.02, 0.012], [1, 0.8, 0.6, 0.4, 0.3], rng), at, 0.045, 0.55, 0.6)
     bell = np.array([0.5, 1, 1.183, 1.506, 2, 2.514, 2.662, 3.011, 4.166, 5.43])
@@ -339,8 +339,10 @@ def town() -> np.ndarray:
         stage.send[side] += stir * 0.006
     for person in range(7):  # each heard from two places, half a loop apart: as good as fourteen
         voice = talker(rng, seconds, rng.uniform(95, 140) if person % 3 else rng.uniform(180, 240))
-        for start in (0, seconds / 2):
-            distant.put(voice, start, 0.0038, rng.uniform(-0.9, 0.9))
+        pan = rng.uniform(-0.9, 0.9)
+        rng.uniform(-0.9, 0.9)  # unused; it keeps every later draw where it was
+        distant.put(voice, 0, 0.0038, pan)
+        distant.put(voice, seconds / 2, 0.0038, -pan)  # the mirror place, so neither ear gets the crowd
     for _ in range(rng.poisson(1.7 * seconds)):  # work going on, too far off to name
         pitch = float(exp(rng.uniform(float(exact.log(180.0)), float(exact.log(900.0)))))
         ratios = np.array([1, 1.6, 2.4, 3.3]) * rng.uniform(0.9, 1.1, 4)
