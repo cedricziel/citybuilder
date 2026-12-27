@@ -31,35 +31,13 @@ private func loop(_ file: String, entity: UInt32, x: Int = 0) -> DispatchedCue {
     )
 }
 
-/// What the loop player for `file` feeds, in a spatial engine.
-@MainActor
-private func destination(of file: String) throws -> (AVAudioNode?, AudioEngine) {
-    let engine = AudioEngine()
-    let player = try EngineCuePlayer(engine: engine, bundle: silentBundle(), oneShotPoolSize: 0)
-    player.play(loop(file, entity: 1))
-    let graph = engine.underlyingEngine
-    let voice = try #require(graph.attachedNodes.first { $0 is AVAudioPlayerNode })
-    return (graph.outputConnectionPoints(for: voice, outputBus: 0).first?.node, engine)
-}
-
-@MainActor
-@Test("scenario: a stereo loop stays off the environment node")
-func stereoLoopStaysOffTheEnvironmentNode() throws {
-    let (stereo, first) = try destination(of: "stereo.caf")
-    #expect(stereo === first.bus(.loop))
-    let (mono, second) = try destination(of: "mono.caf")
-    #expect(mono === second.environmentNode)
-}
-
 @MainActor
 private final class Voice: LoopVoice {
-    let placesItself: Bool
     let phase: Double
     private(set) var gain: Float = 1
     private(set) var pan: Float = 0
 
-    init(placesItself: Bool, phase: Double) {
-        self.placesItself = placesItself
+    init(phase: Double) {
         self.phase = phase
     }
 
@@ -74,44 +52,31 @@ private final class Voice: LoopVoice {
     }
 }
 
-/// A mixer over recording voices, where half of a loop arrives from any distance above zero.
+/// A mixer over recording voices.
 @MainActor
 private final class Town {
     var voices: [UInt32: Voice] = [:]
-    var placesItself = true
-    lazy var mixer = EntityLoopMixer(arrival: { $0 > 0 ? 0.5 : 1 }, makeVoice: { [unowned self] cue, phase in
-        let voice = Voice(placesItself: placesItself, phase: phase)
+    lazy var mixer = EntityLoopMixer { [unowned self] cue, phase in
+        let voice = Voice(phase: phase)
         voices[cue.entity?.raw ?? 0] = voice
         return voice
-    })
+    }
 }
 
 @MainActor
 @Test("scenario: a stereo workshop fades and leans with its place")
 func stereoWorkshopFadesAndLeansWithItsPlace() throws {
     let town = Town()
-    town.mixer.setListener(TileCoordinate(x: 0, y: 0))
+    town.mixer.setView(wideViewOn(TileCoordinate(x: 0, y: 0)))
     town.mixer.want(loop("stereo.caf", entity: 1, x: 10))
     let east = try #require(town.voices[1])
-    #expect(east.gain == 0.5)
-    #expect(east.pan > 0.3)
-    town.mixer.setListener(TileCoordinate(x: 20, y: 0))
-    #expect(east.pan < -0.3)
-    town.mixer.setListener(TileCoordinate(x: 10, y: 0))
+    #expect(east.gain < 0.9)
+    #expect(east.pan > 0.2)
+    town.mixer.setView(wideViewOn(TileCoordinate(x: 20, y: 0)))
+    #expect(east.pan < -0.2)
+    town.mixer.setView(wideViewOn(TileCoordinate(x: 10, y: 0)))
     #expect(east.gain == 1)
     #expect(east.pan == 0)
-}
-
-@MainActor
-@Test("a loop the environment node places keeps only its share")
-func environmentPlacedLoopKeepsItsShare() throws {
-    let town = Town()
-    town.placesItself = false
-    town.mixer.setListener(TileCoordinate(x: 0, y: 0))
-    town.mixer.want(loop("mono.caf", entity: 1, x: 10))
-    let voice = try #require(town.voices[1])
-    #expect(voice.gain == 1)
-    #expect(voice.pan == 0)
 }
 
 @MainActor
@@ -164,9 +129,15 @@ func voiceStartsPartwayIntoItsLoop() throws {
     voice.start(fade: 0)
     engine.nodes.queue.sync {}
     let rendered = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 4096))
-    _ = try audio.renderOffline(4096, to: rendered)
-    let channels = try #require(rendered.floatChannelData)
-    #expect(abs(channels[0][2000] - 0.5) < 0.01)
+    // On a busy machine the first render can come before the file is read. Four buffers end before
+    // the silent half of the next copy, so a voice that starts at the top still reads nothing.
+    var read: [Float] = []
+    for _ in 0 ..< 4 where !read.contains(where: { abs($0 - 0.5) < 0.01 }) {
+        _ = try audio.renderOffline(4096, to: rendered)
+        try read.append(#require(rendered.floatChannelData)[0][2000])
+        Thread.sleep(forTimeInterval: 0.02)
+    }
+    #expect(read.contains { abs($0 - 0.5) < 0.01 }, "\(read)")
 }
 
 @Test("scenario: a stereo loop plays at the level of a mono one")

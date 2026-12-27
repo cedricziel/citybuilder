@@ -60,6 +60,8 @@ private final class Offline {
 
     /// The volume of the one playing node.
     private func volume() throws -> Float {
+        // A loop's player is attached on the node queue.
+        engine.nodes.queue.sync {}
         let node = try #require(engine.underlyingEngine.attachedNodes.lazy.compactMap { $0 as? AVAudioPlayerNode }.first)
         let boxed = AudioNodeQueue.Box(node)
         return engine.nodes.queue.sync { boxed.value.volume }

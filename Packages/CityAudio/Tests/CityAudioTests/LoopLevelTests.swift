@@ -45,22 +45,24 @@ private final class GainVoice: LoopVoice {
     func setGain(_ gain: Float) {
         self.gain = gain
     }
+
+    func setPan(_: Float) {}
 }
 
-/// A mixer with the listener at the origin and recording voices.
+/// A mixer looking at the origin, with recording voices.
 @MainActor
 private final class Town {
     let mixer: EntityLoopMixer
     private var cues: [EntityID: Bindings.Cue] = [:]
 
-    init(arrival: @escaping (Double) -> Double = { _ in 1 }) {
-        mixer = EntityLoopMixer(perSound: 2, arrival: arrival) { _, _ in GainVoice() }
-        mixer.setListener(TileCoordinate(x: 0, y: 0))
+    init() {
+        mixer = EntityLoopMixer(perSound: 2) { _, _ in GainVoice() }
+        mixer.setView(viewOn(TileCoordinate(x: 0, y: 0)))
     }
 
-    func build(_ cue: Bindings.Cue, _ raw: UInt32, at x: Int = 1) {
+    func build(_ cue: Bindings.Cue, _ raw: UInt32, at tile: TileCoordinate = TileCoordinate(x: 1, y: 0)) {
         cues[EntityID(raw: raw)] = cue
-        mixer.want(DispatchedCue(cue: cue, position: TileCoordinate(x: x, y: 0), entity: EntityID(raw: raw)))
+        mixer.want(DispatchedCue(cue: cue, position: tile, entity: EntityID(raw: raw)))
     }
 
     func demolish(_ raw: UInt32) {
@@ -168,23 +170,11 @@ func aLoopThatLeavesGivesTheOthersTheirLevelBack() throws {
 @MainActor
 @Test("scenario: distant workshops barely turn down a near one")
 func distantWorkshopsBarelyTurnDownANearOne() {
-    let town = Town { LoopMix.arrival(tiles: $0, reference: 4, max: 32, rolloff: 1) }
+    let town = Town()
     town.build(Bindings.Cue(file: "loop/near.caf", bus: .loop, loop: true), 1)
     for raw: UInt32 in 2 ... 8 {
-        town.build(Bindings.Cue(file: "loop/far-\(raw).caf", bus: .loop, loop: true), raw, at: 40)
+        town.build(Bindings.Cue(file: "loop/far-\(raw).caf", bus: .loop, loop: true), raw, at: TileCoordinate(x: 19, y: 19))
     }
     #expect(town.playing == 8)
     #expect((town.gain(1) ?? 0) > 0.95)
-}
-
-@Test("a loop arrives whole within the reference distance and fades beyond it")
-func arrivalFallsWithDistance() {
-    func arrival(_ tiles: Double) -> Double {
-        LoopMix.arrival(tiles: tiles, reference: 4, max: 32, rolloff: 1)
-    }
-    #expect(arrival(0) == 1)
-    #expect(arrival(4) == 1)
-    #expect(arrival(8) == 0.5)
-    #expect(arrival(32) == 0.125)
-    #expect(arrival(200) == 0.125)
 }

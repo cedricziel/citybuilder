@@ -1,12 +1,13 @@
 import AVFoundation
 import CityCore
+import Foundation
 import Testing
 @testable import CityAudio
 
 // Spec `audio-playback`: "Loops sound from their side of the screen". The map is isometric: a
 // tile's side on screen is column minus row, as `IsoMath.screenPoint` draws it.
 
-/// A tile five steps from the origin on each axis, and the side of the screen it is drawn on.
+/// A tile five steps from the view's middle on each axis, and the side of the screen it is drawn on.
 private struct Place {
     let name: String
     let tile: TileCoordinate
@@ -20,43 +21,38 @@ private let places = [
     Place(name: "screen left", tile: TileCoordinate(x: -5, y: 5), side: -1)
 ]
 
-@Test("scenario: a stereo loop leans to its side of the screen")
-func stereoLoopLeansToItsSideOfTheScreen() {
-    for place in places {
-        let pan = LoopMix.pan(from: TileCoordinate(x: 0, y: 0), to: place.tile)
-        #expect(abs(pan - 0.6 * place.side) < 0.001, "\(place.name)")
-    }
-}
-
-/// How loud each ear gets a mono loop at `tile`, heard from the origin, rendered offline.
+/// How loud each ear gets a loop of `channels` panned for `tile`, rendered offline.
 @MainActor
-private func ears(at tile: TileCoordinate) throws -> (left: Float, right: Float) {
-    let engine = AudioEngine()
+private func ears(at tile: TileCoordinate, channels: Int, spatial: Bool = true) throws -> (left: Float, right: Float) {
+    let engine = AudioEngine(spatialEnabled: spatial)
     let audio = engine.underlyingEngine
     let output = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2))
-    let mono = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1))
+    let format = try #require(
+        AVAudioFormat(standardFormatWithSampleRate: 44100, channels: AVAudioChannelCount(channels))
+    )
     try audio.enableManualRenderingMode(.offline, format: output, maximumFrameCount: 4096)
-    let tone = try #require(AVAudioPCMBuffer(pcmFormat: mono, frameCapacity: 44100))
+    let url = URL.temporaryDirectory.appending(path: "side-\(UUID().uuidString).caf")
+    let tone = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 44100))
     tone.frameLength = 44100
     let samples = try #require(tone.floatChannelData)
-    for frame in 0 ..< 44100 {
-        samples[0][frame] = 0.5 * sin(Float(frame) * 2 * .pi * 440 / 44100)
+    for channel in 0 ..< channels {
+        for frame in 0 ..< 44100 {
+            samples[channel][frame] = 0.5 * sin(Float(frame) * 2 * .pi * 440 / 44100)
+        }
     }
-    let player = AVAudioPlayerNode()
-    audio.attach(player)
-    try audio.connect(player, to: #require(engine.environmentNode), format: mono)
-    let cue = Bindings.Cue(file: "a.caf", bus: .loop, loop: true)
-    let routing = EngineCuePlayer.loopRouting(
-        for: DispatchedCue(cue: cue, position: tile), environmentAvailable: true
-    )
-    player.position = try #require(routing.position)
+    try AVAudioFile(forWriting: url, settings: format.settings).write(from: tone)
+    let node = AVAudioPlayerNode()
+    audio.attach(node)
+    audio.connect(node, to: engine.bus(.loop), format: format)
     try engine.start()
     defer { engine.stop() }
-    player.scheduleBuffer(tone, at: nil)
-    player.play()
+    let voice = try PlayerVoice(node: node, file: AVAudioFile(forReading: url), engine: engine, volume: 1)
+    voice.setPan(ScreenRule.hear(tile, in: viewOn(TileCoordinate(x: 0, y: 0))).pan)
+    voice.start(fade: 0)
+    engine.nodes.queue.sync {}
     let rendered = try #require(AVAudioPCMBuffer(pcmFormat: output, frameCapacity: 4096))
     var peaks: (left: Float, right: Float) = (0, 0)
-    for _ in 0 ..< 5 {
+    for _ in 0 ..< 3 {
         _ = try audio.renderOffline(4096, to: rendered)
         let channels = try #require(rendered.floatChannelData)
         for frame in 0 ..< Int(rendered.frameLength) {
@@ -66,14 +62,41 @@ private func ears(at tile: TileCoordinate) throws -> (left: Float, right: Float)
     return peaks
 }
 
+/// -1 all left, 0 centred, 1 all right.
+private func balance(_ heard: (left: Float, right: Float)) -> Float {
+    (heard.right - heard.left) / (heard.right + heard.left)
+}
+
+@MainActor
+private func expectSides(channels: Int) throws {
+    for place in places {
+        let heard = try ears(at: place.tile, channels: channels)
+        #expect(min(max(heard.left, heard.right), 1) > 0.01, "\(place.name) is heard")
+        if place.side == 0 {
+            #expect(abs(balance(heard)) < 0.01, "\(place.name): \(heard)")
+        } else {
+            // Well over to its side, never out of the other ear.
+            #expect(balance(heard) * place.side > 0.3, "\(place.name): \(heard)")
+            #expect(min(heard.left, heard.right) > 0.01, "\(place.name): \(heard)")
+        }
+    }
+}
+
 @MainActor
 @Test("scenario: a mono loop sounds from its side of the screen")
 func monoLoopSoundsFromItsSideOfTheScreen() throws {
-    for place in places {
-        let heard = try ears(at: place.tile)
-        #expect(max(heard.left, heard.right) > 0.01, "\(place.name) is heard")
-        // -1 all left, 0 centred, 1 all right.
-        let balance = (heard.right - heard.left) / (heard.right + heard.left)
-        #expect(abs(balance - place.side) < 0.1, "\(place.name): \(heard)")
-    }
+    try expectSides(channels: 1)
+}
+
+@MainActor
+@Test("scenario: a stereo loop leans to its side of the screen")
+func stereoLoopLeansToItsSideOfTheScreen() throws {
+    try expectSides(channels: 2)
+}
+
+@MainActor
+@Test("scenario: with spatial audio off a loop stays in the middle")
+func spatialAudioOffStaysInTheMiddle() throws {
+    let heard = try ears(at: TileCoordinate(x: 5, y: -5), channels: 1, spatial: false)
+    #expect(abs(balance(heard)) < 0.01, "\(heard)")
 }

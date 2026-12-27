@@ -2,19 +2,18 @@ import CityCore
 
 /// Mixes the ambient beds by context: the current season's bed, softened
 /// near the sea, the coastal bed swelling with the share of water
-/// around the listener, and the harbour bed over it by a port or shipyard. Gains glide toward their targets by wall-clock
+/// around the middle of the view, and the harbour bed over it where a port
+/// or shipyard is seen. Gains glide toward their targets by wall-clock
 /// time, so beds crossfade at the same pace at any game speed and while
 /// paused. Spec: `audio-playback` / Ambient beds follow season
 /// and shore.
 @MainActor
 public final class AmbientScene {
     static let radius = 6
-    /// Tiles from a harbour to its nearest listener: heard in full within the first, not at all
-    /// from the second on.
-    static let harbourFull = 6.0
-    static let harbourGone = 12.0
     /// Gain change per second: a full crossfade takes 4 seconds.
     static let ratePerSecond: Float = 0.25
+    /// The harbour keeps up with the camera: it comes and goes in 2 seconds at most.
+    static let harbourRatePerSecond: Float = 0.5
 
     private let seasons: [Season: String]
     private let coast: String?
@@ -25,7 +24,7 @@ public final class AmbientScene {
 
     private var season: Season?
     private var seaShare = 0.0
-    private var listener: TileCoordinate?
+    private var view: CameraView?
     private var snapshot: WorldSnapshot?
     private(set) var gains: [String: Float] = [:]
 
@@ -69,20 +68,17 @@ public final class AmbientScene {
     /// The gain each bed is gliding toward; empty until a snapshot arrives.
     var targets: [String: Float] {
         guard let season else { return [:] }
+        // Close in, nature steps back a little behind the workshops.
+        let nature = view.map { ScreenRule.natureShare(zoom: $0.camera.zoom) } ?? 1
         var targets: [String: Float] = [:]
         for (each, path) in seasons {
-            targets[path] = each == season ? Float(1 - seaShare / 2) : 0
+            targets[path] = each == season ? Float((1 - seaShare / 2) * nature) : 0
         }
-        let surf = Float(min(1, seaShare * 1.5))
         if let coast {
-            targets[coast] = surf
+            targets[coast] = Float(Self.surf(seaShare) * nature)
         }
         if let harbour {
-            // The shore bed's own gain at a harbour, so the two keep the balance they were made with.
-            let near = snapshot.flatMap { snapshot in
-                listener.map { Self.harbourNearness(in: snapshot, from: $0) }
-            }
-            targets[harbour] = surf * Float(near ?? 0)
+            targets[harbour] = Float(harbourLevel(playing: gains[harbour] != nil))
         }
         return targets
     }
@@ -94,11 +90,12 @@ public final class AmbientScene {
         if first { updateSeaShare() }
     }
 
-    public func setListener(_ tile: TileCoordinate?) {
-        guard tile != listener else { return }
-        listener = tile
-        if tile == nil { seaShare = 0 }
-        updateSeaShare()
+    /// Follows what is on screen.
+    public func setView(_ view: CameraView?) {
+        let before = self.view?.camera.centerTile()
+        self.view = view
+        if view == nil { seaShare = 0 }
+        if view?.camera.centerTile() != before { updateSeaShare() }
     }
 
     /// Stops every bed and forgets the game, for the end of a session.
@@ -109,15 +106,15 @@ public final class AmbientScene {
         gains.removeAll()
         snapshot = nil
         season = nil
-        listener = nil
+        view = nil
         seaShare = 0
     }
 
     /// Moves every gain toward its target by `dt` seconds' worth,
     /// starting and stopping beds.
     public func tick(dt: Double) {
-        let step = Self.ratePerSecond * Float(dt)
         for (path, target) in targets {
+            let step = (path == harbour ? Self.harbourRatePerSecond : Self.ratePerSecond) * Float(dt)
             let current = gains[path]
             if current == nil {
                 guard target > 0 else { continue }
@@ -138,25 +135,36 @@ public final class AmbientScene {
     }
 
     private func updateSeaShare() {
-        guard let snapshot, let listener else { return }
-        seaShare = Self.seaShare(in: snapshot, around: listener)
+        guard let snapshot, let view else { return }
+        seaShare = Self.seaShare(in: snapshot, around: view.camera.centerTile())
     }
 
-    /// How much of the harbour bed reaches `listener`, 0 to 1, by the distance to the nearest tile
-    /// of one of the player's working ports and shipyards. Building sites, burning buildings, ruins
-    /// and rival towns are silent.
-    static func harbourNearness(in snapshot: WorldSnapshot, from listener: TileCoordinate) -> Double {
-        var nearest = Double.infinity
-        let working = snapshot.buildings.values.filter { building in
-            (building.kind == .port || building.kind == .shipyard)
-                && building.state == .operational && building.owner == .player
-        }
-        for building in working {
-            for tile in building.footprint.tiles(anchor: building.anchor) {
-                nearest = min(nearest, LoopSelection.distance(listener, tile))
+    /// The shore bed's gain where `seaShare` of the tiles around are water.
+    private static func surf(_ seaShare: Double) -> Double {
+        min(1, seaShare * 1.5)
+    }
+
+    /// The shore bed's own gain at the best seen harbour, so the two keep the balance they were made
+    /// with, turned down as the screen rule turns that place down. A bed takes more to start than to
+    /// keep, so a harbour at the edge of silence doesn't start and stop it.
+    private func harbourLevel(playing: Bool) -> Double {
+        guard let snapshot, let view, let seen = Self.seenHarbour(in: snapshot, view: view),
+              seen.gain >= (playing ? LoopSelection.leaveGain : LoopSelection.joinGain)
+        else { return 0 }
+        return seen.gain * Self.surf(Self.seaShare(in: snapshot, around: seen.tile))
+    }
+
+    /// The tile of the player's working ports and shipyards that is heard best in `view`. Building
+    /// sites, burning buildings, ruins and rival towns are silent.
+    static func seenHarbour(in snapshot: WorldSnapshot, view: CameraView) -> (tile: TileCoordinate, gain: Double)? {
+        snapshot.buildings.values
+            .filter { building in
+                (building.kind == .port || building.kind == .shipyard)
+                    && building.state == .operational && building.owner == .player
             }
-        }
-        return max(0, min(1, (harbourGone - nearest) / (harbourGone - harbourFull)))
+            .flatMap { $0.footprint.tiles(anchor: $0.anchor) }
+            .map { (tile: $0, gain: ScreenRule.hear($0, in: view).gain) }
+            .max { ($0.gain, $1.tile.y, $1.tile.x) < ($1.gain, $0.tile.y, $0.tile.x) }
     }
 
     /// The share of on-map tiles within `radius` of `tile` that are water.

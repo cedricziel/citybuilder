@@ -201,21 +201,34 @@ public final class IsoWorldScene: SKScene {
     /// The finger that may still tap or drag; nil once a second finger or a cancel voids it.
     var touchStroke: TouchStroke?
 
-    /// Camera-driven listener push for the audio layer's spatial graph.
-    /// Per spec `rendering-2_5d` "Camera listener callback" — called at
-    /// most once per wall-clock second with the camera's current
-    /// `centerTile()`. App shells set this to `audio.setListenerPosition`.
-    public var cameraListener: ((TileCoordinate) -> Void)?
+    /// Tells the audio layer what is on screen, so sounds are heard by their
+    /// place there. Per spec `rendering-2_5d` "Camera listener callback":
+    /// called at once when the view changed, at most ten times a second, and
+    /// once a second while it rests, so a listener shared with another map
+    /// cannot stay wrong. App shells set this to `audio.setCameraView`.
+    public var cameraListener: ((CameraView) -> Void)? {
+        didSet {
+            lastView = nil
+            lastListenerPushAt = -.infinity
+        }
+    }
+
+    /// False for a map that is only a picture, so it leaves the listener to the game's map.
+    public var reportsCamera = true
+
+    /// The view last pushed.
+    private var lastView: CameraView?
 
     /// Last wall-clock time (in SpriteKit's `update` clock) the listener
     /// callback fired. `-Double.infinity` means it has never fired, so the
     /// first tick after `cameraListener` is set produces an immediate push.
     private var lastListenerPushAt: TimeInterval = -.infinity
 
-    /// Throttle interval for the listener push, in seconds. Matches
-    /// spec `audio-playback` design D3 — 1 Hz keeps the AVAudioEngine
-    /// listener from jittering on sub-tile camera oscillations.
-    public static let listenerPushInterval: TimeInterval = 1.0
+    /// Throttle interval for the listener push, in seconds.
+    public static let listenerPushInterval: TimeInterval = 0.1
+
+    /// How often a resting view is pushed again, in seconds.
+    public static let listenerRepeatInterval: TimeInterval = 1
 
     override public func didMove(to view: SKView) {
         backgroundColor = SKColor(red: 0.05, green: 0.08, blue: 0.12, alpha: 1)
@@ -347,12 +360,16 @@ public final class IsoWorldScene: SKScene {
     }
 
     private func pushListenerIfDue(currentTime: TimeInterval, camera: Camera) {
-        // Skip all per-second bookkeeping when no consumer is attached —
+        // Skip all bookkeeping when no consumer is attached —
         // headless renderers and tests pay nothing for this path.
-        guard let listener = cameraListener else { return }
-        guard currentTime - lastListenerPushAt >= Self.listenerPushInterval else { return }
+        guard reportsCamera, let listener = cameraListener else { return }
+        let elapsed = currentTime - lastListenerPushAt
+        guard elapsed >= Self.listenerPushInterval else { return }
+        let view = CameraView(camera: camera, width: size.width, height: size.height)
+        guard view != lastView || elapsed >= Self.listenerRepeatInterval else { return }
         lastListenerPushAt = currentTime
-        listener(camera.centerTile())
+        lastView = view
+        listener(view)
     }
 
     private func reconcileGhost(with snapshot: WorldSnapshot) {

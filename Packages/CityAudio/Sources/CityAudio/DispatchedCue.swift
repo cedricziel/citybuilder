@@ -26,7 +26,7 @@ public struct DispatchedCue: Sendable, Equatable {
         self.event = event
     }
 
-    /// True iff this cue should be routed through the environment node.
+    /// True iff this cue is heard from its place on screen.
     /// Resolves `cue.spatialize`'s tri-state: explicit `true` / `false`
     /// wins; nil defaults to spatialized only on the `.loop` bus.
     public var isSpatialized: Bool {

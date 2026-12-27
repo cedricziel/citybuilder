@@ -42,7 +42,7 @@ private final class Coast {
 
     init(_ snapshot: WorldSnapshot) {
         scene.consumeSnapshot(snapshot)
-        scene.setListener(view)
+        scene.setView(viewOn(view))
     }
 
     /// `count` tenths of a second, returning the largest step the harbour bed took.
@@ -90,18 +90,30 @@ func onlyAWorkingPortCounts(other: Building) {
     #expect(coast.playing[harbour] == nil)
 }
 
+/// The harbour bed's level for a port `away` tiles below the middle of the view.
 @MainActor
-@Test("scenario: the harbour fades with distance")
-func harbourFadesWithDistance() {
-    // Distance to the nearest tile it covers: full within 6 tiles, gone at 12.
-    let nearness = { (away: Int) in
-        AmbientScene.harbourNearness(in: town([building(at: TileCoordinate(x: view.x, y: view.y + away))]), from: view)
-    }
-    #expect(nearness(0) == 1)
-    #expect(nearness(6) == 1)
-    #expect(abs(nearness(9) - 0.5) < 1e-9)
-    #expect(nearness(12) == 0)
-    #expect(nearness(19) == 0)
+private func level(away: Int, zoom: Double = 1) -> Float {
+    let coast = Coast(town([building(at: TileCoordinate(x: view.x + away, y: view.y + away))]))
+    coast.scene.setView(viewOn(view, zoom: zoom))
+    coast.tick()
+    return coast.playing[harbour] ?? 0
+}
+
+@MainActor
+@Test("scenario: the harbour is heard by where it is on screen")
+func harbourIsHeardByWhereItIsOnScreen() {
+    let middle = level(away: 0)
+    let low = level(away: 8)
+    #expect(middle > low)
+    #expect(low > 0)
+    #expect(level(away: 24) == 0, "far off screen")
+}
+
+@MainActor
+@Test("scenario: zooming out leaves the harbour behind")
+func zoomingOutLeavesTheHarbourBehind() {
+    #expect(level(away: 0, zoom: 1) > 0)
+    #expect(level(away: 0, zoom: 0.25) == 0)
 }
 
 @MainActor
@@ -109,15 +121,15 @@ func harbourFadesWithDistance() {
 func harbourComesAndGoesWithoutAJump() {
     let coast = Coast(town())
     coast.tick()
-    // A tenth of a second moves a bed by 0.025 at most.
-    let step: Float = 0.0251
+    // A tenth of a second moves the harbour by 0.05 at most.
+    let step: Float = 0.0501
     coast.scene.consumeSnapshot(town([building()]))
     #expect(coast.tick() <= step, "finished")
     #expect((coast.playing[harbour] ?? 0) > 0.5)
-    coast.scene.setListener(TileCoordinate(x: view.x, y: view.y + 15))
+    coast.scene.setView(viewOn(TileCoordinate(x: view.x, y: view.y - 18)))
     #expect(coast.tick() <= step, "panned away")
     #expect(coast.playing[harbour] == nil)
-    coast.scene.setListener(view)
+    coast.scene.setView(viewOn(view))
     #expect(coast.tick() <= step, "panned back")
     coast.scene.consumeSnapshot(town())
     #expect(coast.tick() <= step, "demolished")
@@ -141,10 +153,34 @@ private func steadyBundle(format: AVAudioFormat) throws -> Bundle {
     return try #require(Bundle(url: folder))
 }
 
+/// Each player on the engine and where it leads, for the message of a failed check.
+@MainActor
+private func players(of engine: AudioEngine) -> String {
+    let audio = engine.underlyingEngine
+    let nodes = audio.attachedNodes.compactMap { $0 as? AVAudioPlayerNode }
+    let lines = nodes.map { node -> String in
+        var way: [AVAudioNode] = []
+        var current: AVAudioNode = node
+        for _ in 0 ..< 3 {
+            guard let next = audio.outputConnectionPoints(for: current, outputBus: 0).first?.node else { break }
+            way.append(next)
+            current = next
+        }
+        let bed = way.first === engine.workBeds ? "harbour" : way.first === engine.bus(.ambient) ? "ambient" : "unwired"
+        let boxed = AudioNodeQueue.Box(node)
+        let queue = engine.nodes
+        let state = queue.queue.sync {
+            "playing \(boxed.value.isPlaying), volume \(boxed.value.volume), files \(queue.queued(on: boxed.value)?.files ?? 0)"
+        }
+        return "\(bed): \(state), to the main mixer \(way.contains { $0 === audio.mainMixerNode })"
+    }
+    return "\(nodes.count) players attached: " + lines.joined(separator: "; ")
+}
+
 /// Renders offline: nothing is heard.
 @MainActor
 @Test("scenario: a paused game quietens the harbour")
-func pausedGameQuietensTheHarbour() throws {
+func pausedGameQuietensTheHarbour() async throws {
     let engine = AudioEngine(spatialEnabled: false)
     let audio = engine.underlyingEngine
     let stereo = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2))
@@ -154,7 +190,7 @@ func pausedGameQuietensTheHarbour() throws {
     let section = Bindings.AmbientSection(seasons: ["summer": "ambient/summer.caf"], coast: shore, harbour: harbour)
     let scene = try #require(AmbientScene(section: section, player: player))
     scene.consumeSnapshot(town([building()]))
-    scene.setListener(view)
+    scene.setView(viewOn(view))
     for _ in 0 ..< 40 {
         scene.tick(dt: 0.1)
     }
@@ -187,11 +223,24 @@ func pausedGameQuietensTheHarbour() throws {
     scene.endSession()
     engine.stop()
     scene.consumeSnapshot(town([building()]))
-    scene.setListener(view)
+    scene.setView(viewOn(view))
     for _ in 0 ..< 40 {
         scene.tick(dt: 0.1)
     }
-    #expect(try abs(level() - running) < 0.01)
+    // On a busy machine the first renders after a restart have read short, so it may take a few.
+    // Two right in a row, so that a passing blip doesn't count.
+    var seen: [String] = []
+    var rightInARow = 0
+    for _ in 0 ..< 40 where rightInARow < 2 {
+        engine.nodes.settle()
+        let status = try audio.renderOffline(4096, to: rendered)
+        let now = try #require(rendered.floatChannelData)[0][4000]
+        seen.append("\(now) (status \(status.rawValue))")
+        rightInARow = status == .success && abs(now - running) < 0.01 ? rightInARow + 1 : 0
+        try await Task.sleep(for: .milliseconds(20))
+    }
+    let wiring = players(of: engine)
+    #expect(rightInARow == 2, "running \(running), after the restart \(seen.joined(separator: ", ")). \(wiring)")
 }
 
 @Test("scenario: the shipped bindings name the harbour bed")
