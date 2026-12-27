@@ -51,15 +51,29 @@ func movingViewIsPushedTenTimesASecond() {
 }
 
 @MainActor
-@Test("scenario: a resting view is pushed once")
-func restingViewIsPushedOnce() {
+@Test("scenario: a resting view is pushed again once a second")
+func restingViewIsPushedOnceASecond() {
     let (scene, _) = sceneWithCamera(at: 2.5, 3.5)
     var pushes: [CameraView] = []
     scene.cameraListener = { pushes.append($0) }
     for tick in 0 ..< 180 {
         scene.update(Double(tick) / 60.0)
     }
-    #expect(pushes.count == 1)
+    #expect(pushes.count == 3)
+}
+
+@MainActor
+@Test("scenario: a map that is only a picture reports nothing")
+func pictureMapReportsNothing() {
+    let (game, _) = sceneWithCamera(at: 1, 1)
+    let (picture, _) = sceneWithCamera(at: 3, 3)
+    picture.reportsCamera = false
+    var pushes: [CameraView] = []
+    game.cameraListener = { pushes.append($0) }
+    picture.cameraListener = { pushes.append($0) }
+    game.update(0)
+    picture.update(0.05)
+    #expect(pushes.map(\.camera.centerX) == [1])
 }
 
 @MainActor

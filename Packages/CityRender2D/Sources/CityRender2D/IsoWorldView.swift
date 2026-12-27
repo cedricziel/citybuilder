@@ -10,6 +10,11 @@ public extension EnvironmentValues {
     @Entry var onMapDrawn: (@MainActor () -> Void)?
 }
 
+public extension EnvironmentValues {
+    /// False for a map that is only a picture (`IsoWorldScene.reportsCamera`).
+    @Entry var reportsMapCamera: Bool = true
+}
+
 /// SwiftUI host for the snapshot-driven iso scene. App shells construct
 /// this with a closure that yields the current snapshot.
 @MainActor
@@ -73,10 +78,14 @@ public struct IsoWorldView: View {
     @Environment(\.onMapDrawn) private var onMapDrawn
 
     private let debugOptions: SpriteView.DebugOptions
+    @Environment(\.reportsMapCamera) private var reportsMapCamera
 
     public var body: some View {
         SpriteView(scene: scene, debugOptions: debugOptions)
             .ignoresSafeArea()
+            .onChange(of: reportsMapCamera, initial: true) { _, reports in
+                scene.reportsCamera = reports
+            }
             .onAppear {
                 if let onMapDrawn { scene.onFirstFrameDrawn = { onMapDrawn() } }
             }
