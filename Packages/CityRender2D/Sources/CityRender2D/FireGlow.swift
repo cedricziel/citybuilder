@@ -91,6 +91,7 @@ extension IsoWorldScene {
             holder.alpha = glow
             node.addChild(holder)
             fireGlows[id] = holder
+            lightClipStale = true
         }
     }
 }

@@ -7,13 +7,23 @@ import ImageIO
 /// draws can crash the renderer (#652).
 public enum SpriteData {
     /// Per building sprite, the height of its topmost opaque row as a fraction of its height.
-    static let roofLines: [String: Double] = {
-        guard let url = Bundle.module.url(forResource: "RoofLines", withExtension: "json"),
+    static let roofLines: [String: Double] = table("RoofLines")
+
+    /// Per building, tree and rock sprite, its outline from above: the height in points of the topmost
+    /// solid pixel of each 1 pt column, from the sprite's bottom left, 0 where the column is clear.
+    static let skylines: [String: Data] = table("Skylines")
+
+    /// Per lights sprite, the box its lit pixels fill, `[x, y, width, height]` in points from the
+    /// sprite's bottom left.
+    static let litBoxes: [String: [Double]] = table("LitBoxes")
+
+    private static func table<Value: Decodable>(_ name: String) -> [String: Value] {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let table = try? JSONDecoder().decode([String: Double].self, from: data)
+              let table = try? JSONDecoder().decode([String: Value].self, from: data)
         else { return [:] }
         return table
-    }()
+    }
 
     /// A ground tile the look strips are drawn from, at `scale` pixels per point.
     static let groundTile: @Sendable (_ name: String, _ scale: Int) -> CGImage? = { name, scale in

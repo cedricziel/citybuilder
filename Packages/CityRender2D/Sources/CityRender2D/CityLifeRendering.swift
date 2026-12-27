@@ -40,6 +40,7 @@ extension IsoWorldScene {
             if windowGlows[spec] == nil {
                 guard lit else { continue }
                 windowGlows[spec] = makeGlow(for: node, kind: kind, id: snapshot.occupiedTiles[spec.coord])
+                lightClipStale = true
             }
             guard let kept = windowGlows[spec], let glowNode = kept.glow else { continue }
             glowNode.alpha = lit ? glow * (kept.sleeps ? 1 - bedtime : 1) : 0

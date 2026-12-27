@@ -1,0 +1,146 @@
+import CoreGraphics
+import Foundation
+import SpriteKit
+import Testing
+@testable import CityCore
+@testable import CityRender2D
+
+// #865: night lights are drawn over the night shade, and so over every building too. With the real atlas
+// art: what stands in front of a light covers it. Scenarios from
+// openspec/changes/clip-night-lights.
+
+/// The 1x atlas sprites whose names start with a prefix, as the textures the scene looks up.
+private func art(_ prefixes: [String]) throws -> [String: SKTexture] {
+    let wanted = try atlasFiles().filter { file in !file.hasSuffix("@2x.png") && prefixes.contains(where: file.hasPrefix) }
+    return try Dictionary(uniqueKeysWithValues: wanted.map { file in
+        try (String(file.dropLast(4)), SKTexture(cgImage: atlasImage(file)))
+    })
+}
+
+private let back = TileCoordinate(x: 5, y: 5)
+
+/// Grass at midnight: a building at `back`, a house inhabited or not, the dark buildings `others` and forest on `trees`.
+private func town(
+    back kind: BuildingKind = .house, state: BuildingState = .operational, lit: Bool = true,
+    others: [(BuildingKind, TileCoordinate)], trees: [TileCoordinate] = []
+) -> WorldSnapshot {
+    var world = World.fixtureWithTerrain(width: 12, height: 12, fill: .grass, seed: 1)
+    for coord in trees {
+        world.terrainGrid[coord.y * 12 + coord.x] = .forest
+    }
+    let base = world.snapshot()
+    var buildings: [EntityID: Building] = [:]
+    var tiles: [TileCoordinate: EntityID] = [:]
+    var pops: [EntityID: HousePopulation] = [:]
+    for (index, (kind, anchor)) in ([(kind, back)] + others).enumerated() {
+        let id = EntityID(raw: UInt32(index + 1))
+        buildings[id] = Building(id: id, kind: kind, anchor: anchor, state: anchor == back ? state : .operational)
+        for tile in BuildingCatalog.spec(for: kind).footprint.tiles(anchor: anchor) {
+            precondition(tiles[tile] == nil, "the town's buildings overlap")
+            tiles[tile] = id
+        }
+        if kind == .house {
+            var pop = HousePopulation()
+            pop.population = anchor == back && lit ? 4 : 0
+            pops[id] = pop
+        }
+    }
+    return WorldSnapshot(
+        tickCount: 780, simulatedTime: base.simulatedTime, mapWidth: 12, mapHeight: 12,
+        terrainGrid: base.terrainGrid, occupiedTiles: tiles, buildings: buildings, carriers: [],
+        economy: base.economy, totalPopulation: 0, camera: Camera(centerX: 5, centerY: 5, zoom: 1),
+        housePopulations: pops
+    )
+}
+
+/// The drawn pixels around the house at `back`.
+@MainActor
+private func pixels(_ snapshot: WorldSnapshot) throws -> [UInt8] {
+    let scene = IsoWorldScene()
+    scene.size = CGSize(width: 1024, height: 768)
+    let source = FixedSnapshotSource(snapshot)
+    scene.dataSource = source
+    // Presented, so it has its camera and the night shade over the map.
+    let view = SKView(frame: CGRect(origin: .zero, size: scene.size))
+    view.presentScene(scene)
+    scene.update(0)
+    let house = try #require(scene.buildingNodes[back])
+    let crop = CGRect(x: house.position.x - 80, y: house.position.y - 40, width: 160, height: 160)
+    // Drawn from a plain node: a scene renders only its own frame.
+    let stage = SKNode()
+    scene.children.forEach { $0.move(toParent: stage) }
+    return try pixels(#require(view.texture(from: stage, crop: crop)?.cgImage()))
+}
+
+/// How many pixels the lit window of the house at `back` changes.
+@MainActor
+private func lightShowing(_ others: [(BuildingKind, TileCoordinate)] = [], trees: [TileCoordinate] = []) throws -> Int {
+    let lit = try pixels(town(lit: true, others: others, trees: trees))
+    let dark = try pixels(town(lit: false, others: others, trees: trees))
+    try #require(lit.count == dark.count)
+    return stride(from: 0, to: lit.count, by: 4).count { lit[$0] > dark[$0] &+ 20 }
+}
+
+private let behind = TileCoordinate(x: 3, y: 3)
+private let twoTilesInFront = TileCoordinate(x: 7, y: 7)
+
+@MainActor
+@Test("scenario: what stands in front covers the lit window behind it, as far as it reaches")
+func whatStandsInFrontCoversTheWindowBehindIt() throws {
+    try SpriteAtlas.stub(art(["building-house", "building-granary", "building-town-center", "terrain-forest-"]))
+    defer { SpriteAtlas.stub([:]) }
+    let alone = try lightShowing()
+    try #require(alone > 100)
+    #expect(try lightShowing([(.townCenter, TileCoordinate(x: 6, y: 7))]) == 0, "its roof stands over the window")
+    let partly = try lightShowing([(.granary, twoTilesInFront)])
+    #expect(partly > 10 && partly < alone - 10, "\(partly) of \(alone)")
+    #expect(try lightShowing(trees: [twoTilesInFront]) == 0, "a tree covers it too")
+    #expect(try lightShowing([(.house, behind)]) == alone, "a house behind changes nothing")
+}
+
+/// The night lights of the building at `back`, once a scene has shown each snapshot in turn.
+@MainActor
+private func lights(after snapshots: [WorldSnapshot]) throws -> [SKSpriteNode] {
+    let scene = IsoWorldScene()
+    scene.size = CGSize(width: 1024, height: 768)
+    let source = FixedSnapshotSource(snapshots[0])
+    scene.dataSource = source
+    for snapshot in snapshots {
+        source.snapshot = snapshot
+        scene.update(0)
+    }
+    return try scene.lightSprites(on: #require(scene.buildingNodes[back]))
+}
+
+@MainActor
+@Test("scenario: a window shows whole again once what stood in front of it is gone")
+func aWindowShowsAgainOnceTheFrontBuildingIsGone() throws {
+    try SpriteAtlas.stub(art(["building-house", "building-town-center"]))
+    defer { SpriteAtlas.stub([:]) }
+    let covered = town(lit: true, others: [(.townCenter, TileCoordinate(x: 6, y: 7))], trees: [])
+    let hidden = try lights(after: [covered])
+    #expect(hidden.map { $0.isHidden || $0.warpGeometry != nil } == [true])
+    let shown = try lights(after: [covered, town(lit: true, others: [], trees: [])])
+    #expect(shown.map { $0.isHidden || $0.warpGeometry != nil } == [false])
+}
+
+@MainActor
+@Test("scenario: a hearth's glow is clipped like a window")
+func aHearthGlowIsClipped() throws {
+    try SpriteAtlas.stub(art(["building-bakery", "building-town-center"]))
+    defer { SpriteAtlas.stub([:]) }
+    let open = try lights(after: [town(back: .bakery, others: [])])
+    let covered = try lights(after: [town(back: .bakery, others: [(.townCenter, TileCoordinate(x: 6, y: 7))])])
+    #expect(!open.isEmpty && open.allSatisfy { !$0.isHidden && $0.warpGeometry == nil })
+    #expect(covered.count == open.count && covered.allSatisfy { $0.isHidden || $0.warpGeometry != nil })
+}
+
+@MainActor
+@Test("a burning house's glow is clipped too")
+func aBurningHousesGlowIsClipped() throws {
+    try SpriteAtlas.stub(art(["building-house", "building-town-center"]))
+    defer { SpriteAtlas.stub([:]) }
+    let front = [(BuildingKind.townCenter, TileCoordinate(x: 6, y: 7))]
+    let burning = try lights(after: [town(state: .burning, others: front)])
+    #expect(burning.count == 1 && burning.allSatisfy { $0.isHidden || $0.warpGeometry != nil })
+}

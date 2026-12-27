@@ -20,7 +20,10 @@ let package = Package(
             name: "CityRender2D",
             dependencies: ["CityCore"],
             path: "Sources/CityRender2D",
-            resources: [.copy("Resources/RoofLines.json"), .copy("Resources/GroundTiles"), .copy("Resources/IconArt")]
+            resources: [
+                .copy("Resources/RoofLines.json"), .copy("Resources/Skylines.json"), .copy("Resources/LitBoxes.json"),
+                .copy("Resources/GroundTiles"), .copy("Resources/IconArt")
+            ]
         ),
         .target(
             name: "SpriteContentGate",

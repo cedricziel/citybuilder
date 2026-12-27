@@ -87,12 +87,14 @@ extension IsoWorldScene {
         place(spec)
         terrainSpecs[coord] = spec
         spriteReconcileCounts.tilesAdded += 1
+        lightClipStale = true
     }
 
     func removeTerrain(at coord: TileCoordinate) {
         guard let spec = terrainSpecs.removeValue(forKey: coord) else { return }
         presentSprites.removeValue(forKey: spec)?.removeFromParent()
         spriteReconcileCounts.tilesRemoved += 1
+        lightClipStale = true
     }
 
     private func reconcileBuildings(in view: VisibleTiles, with snapshot: WorldSnapshot) {
@@ -103,6 +105,8 @@ extension IsoWorldScene {
         let desired = SnapshotReconciler.buildingSprites(
             in: snapshot, xRange: view.xRange, yRange: view.yRange, roadLinks: roadLinks(for: snapshot)
         )
+        // A building pass also runs for fields no sprite shows, such as a cart's wait.
+        if desired != buildingSpecs { lightClipStale = true }
         for spec in buildingSpecs.subtracting(desired) {
             guard let node = presentSprites.removeValue(forKey: spec) else { continue }
             node.removeFromParent()
