@@ -56,3 +56,11 @@ func mostHousesSleepLate() throws {
     #expect(abs(WindowLights.sleepiness(of: sleeper, at: at(4.5 + 0.125)) - 0.5) < 0.05)
     #expect(WindowLights.sleepiness(of: sleeper, at: at(4.75)) == 0)
 }
+
+@Test("lights on blue glass bands cover it; lamps behind dark panes add to it")
+func bandLightsCoverTheGlass() {
+    #expect(WindowLights.blendMode(of: "building-house-modern-lights-0") == .alpha)
+    #expect(WindowLights.blendMode(of: "building-house-tier3-modern-east-asian-lights-2") == .alpha)
+    #expect(WindowLights.blendMode(of: "building-house-lights-0") == .add)
+    #expect(WindowLights.blendMode(of: "building-house-tier2-renaissance-lights-1") == .add)
+}

@@ -84,12 +84,12 @@ extension IsoWorldScene {
         return found
     }
 
-    /// The building's lights art, added over its sprite.
+    /// The building's lights art, over its sprite.
     private func makeLightsGlow(named name: String) -> SKNode {
         let glow = NightLightSprite(texture: textureOrPlaceholder(named: name))
         glow.name = Self.windowGlowNodeName
         glow.anchorPoint = CGPoint(x: 0.5, y: 0)
-        glow.blendMode = .add
+        glow.blendMode = WindowLights.blendMode(of: name)
         glow.zPosition = 96
         return glow
     }

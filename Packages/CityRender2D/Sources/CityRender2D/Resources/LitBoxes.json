@@ -294,10 +294,10 @@
     27.5
   ],
   "building-house-modern-east-asian-lights-1" : [
-    45.5,
+    89,
     29.5,
-    35,
-    27.5
+    27,
+    23.5
   ],
   "building-house-modern-east-asian-lights-2" : [
     45.5,
@@ -312,10 +312,10 @@
     23.5
   ],
   "building-house-modern-lights-1" : [
-    73,
     29.5,
-    27,
-    23.5
+    29.5,
+    35,
+    27.5
   ],
   "building-house-modern-lights-2" : [
     73,
@@ -348,10 +348,10 @@
     27.5
   ],
   "building-house-modern-middle-eastern-lights-1" : [
+    73,
     29.5,
-    29.5,
-    35,
-    27.5
+    27,
+    23.5
   ],
   "building-house-modern-middle-eastern-lights-2" : [
     29.5,
@@ -654,10 +654,10 @@
     27
   ],
   "building-house-tier2-modern-east-asian-lights-1" : [
-    113,
-    26.5,
-    33.5,
-    27
+    64.5,
+    56,
+    40,
+    30
   ],
   "building-house-tier2-modern-east-asian-lights-2" : [
     64.5,
@@ -667,21 +667,21 @@
   ],
   "building-house-tier2-modern-lights-0" : [
     113,
-    27.5,
+    26.5,
     33.5,
-    55
+    56
   ],
   "building-house-tier2-modern-lights-1" : [
     64.5,
     26.5,
-    82,
-    56
+    40,
+    88.5
   ],
   "building-house-tier2-modern-lights-2" : [
     64.5,
-    26.5,
-    40,
-    88.5
+    56,
+    82,
+    56
   ],
   "building-house-tier2-modern-mediterranean-lights-0" : [
     48.5,
@@ -696,10 +696,10 @@
     25.5
   ],
   "building-house-tier2-modern-mediterranean-lights-2" : [
-    97.5,
-    27.5,
-    33,
-    25.5
+    48.5,
+    26.5,
+    40,
+    30
   ],
   "building-house-tier2-modern-middle-eastern-lights-0" : [
     48.5,
@@ -714,10 +714,10 @@
     26.5
   ],
   "building-house-tier2-modern-middle-eastern-lights-2" : [
-    48.5,
+    97,
     56,
-    40,
-    30
+    33.5,
+    26.5
   ],
   "building-house-tier2-renaissance-east-asian-lights-0" : [
     69,
@@ -1015,21 +1015,21 @@
   ],
   "building-house-tier3-modern-east-asian-lights-1" : [
     100.5,
-    24.5,
+    54,
     88.5,
     89.5
   ],
   "building-house-tier3-modern-east-asian-lights-2" : [
     100.5,
-    24.5,
+    54,
     88.5,
     117
   ],
   "building-house-tier3-modern-lights-0" : [
     84.5,
-    24.5,
+    25,
     88.5,
-    148
+    147.5
   ],
   "building-house-tier3-modern-lights-1" : [
     84.5,
@@ -1039,7 +1039,7 @@
   ],
   "building-house-tier3-modern-lights-2" : [
     84.5,
-    24.5,
+    54,
     88.5,
     89.5
   ],
@@ -1053,13 +1053,13 @@
     84.5,
     24.5,
     88.5,
-    119
+    117
   ],
   "building-house-tier3-modern-mediterranean-lights-2" : [
     84.5,
     54,
     88.5,
-    60
+    117
   ],
   "building-house-tier3-modern-middle-eastern-lights-0" : [
     84.5,
@@ -1074,10 +1074,10 @@
     117
   ],
   "building-house-tier3-modern-middle-eastern-lights-2" : [
-    134.5,
-    24.5,
-    38.5,
-    146.5
+    84.5,
+    83.5,
+    41.5,
+    89
   ],
   "building-house-tier3-renaissance-east-asian-lights-0" : [
     115.5,

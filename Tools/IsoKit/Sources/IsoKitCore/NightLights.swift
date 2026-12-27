@@ -5,9 +5,10 @@ import SceneKit
 /// building ships `lightsVariants` evenings (`<id>-lights-<n>`); the game picks one per building.
 public enum NightLights {
     public static let variants = 3
-    /// Oil-lamp amber, and a dimmer amber for the glass bands that span a whole storey.
+    /// Oil-lamp amber, and a slightly softer one for the glass bands that span a whole storey. The game
+    /// lays a band's light over its blue glass rather than adding to it, which would only turn it white.
     static let lamp = NSColor(red: 0.92, green: 0.55, blue: 0.20, alpha: 1)
-    static let band = NSColor(red: 0.52, green: 0.34, blue: 0.14, alpha: 1)
+    static let band = NSColor(red: 0.86, green: 0.55, blue: 0.22, alpha: 1)
 
     /// How many of `panes` are lit: about 30%, at least one, and no more than three on a small house.
     static func litCount(panes: Int) -> Int {
@@ -17,10 +18,16 @@ public enum NightLights {
 
     /// The indices of the lit panes, given each pane's height. Lower panes are likelier: people sit
     /// downstairs in the evening, and the top floor is mostly dark.
-    static func pick(heights: [CGFloat], seed: UInt64) -> Set<Int> {
+    static func pick(heights: [CGFloat], seed: UInt64, skipping: Set<Int> = []) -> Set<Int> {
         guard let low = heights.min(), let high = heights.max() else { return [] }
         let span = max(high - low, 0.001)
         var weights = heights.map { 1.0 - 0.8 * ($0 - low) / span }
+        // Panes skipped stay dark, unless too few would be left to choose from.
+        if heights.count - skipping.count >= litCount(panes: heights.count) {
+            for index in skipping {
+                weights[index] = 0
+            }
+        }
         var rng = Rng(state: seed)
         var lit: Set<Int> = []
         for _ in 0 ..< litCount(panes: heights.count) {
@@ -51,6 +58,20 @@ public enum NightLights {
     }
 }
 
+private extension Recipe {
+    /// The panes one evening lights. A house of glass bands has so few that evenings drawn freely mostly
+    /// light the same one, so each of its evenings leaves dark what the earlier ones lit.
+    func picks(among panes: [SCNNode], variant: Int, attempt: Int) -> Set<Int> {
+        let heights = panes.map(\.worldPosition.y)
+        let banded = panes.contains { $0.geometry?.materials.contains(where: Finish.isBand) == true }
+        var used: Set<Int> = []
+        for earlier in 0 ..< (banded ? variant : 0) {
+            used.formUnion(NightLights.pick(heights: heights, seed: NightLights.seed("\(id)#\(earlier)#0"), skipping: used))
+        }
+        return NightLights.pick(heights: heights, seed: NightLights.seed("\(id)#\(variant)#\(attempt)"), skipping: used)
+    }
+}
+
 public extension Recipe {
     /// One evening's lights: the finished building with a seeded few panes glowing, unlit, and
     /// everything else, the dark panes included, drawn to depth only and first, so it hides what is
@@ -64,7 +85,7 @@ public extension Recipe {
                 if node.geometry?.materials.contains(where: Finish.isPane) == true { panes.append(node) }
             }
             guard !panes.isEmpty else { return nil }
-            let picked = NightLights.pick(heights: panes.map(\.worldPosition.y), seed: NightLights.seed("\(id)#\(variant)#\(attempt)"))
+            let picked = picks(among: panes, variant: variant, attempt: attempt)
             let lit = Set(picked.map { ObjectIdentifier(panes[$0]) })
             root.enumerateHierarchy { node, _ in
                 let glows = lit.contains(ObjectIdentifier(node))
@@ -78,7 +99,7 @@ public extension Recipe {
                     }
                     let glow = SCNMaterial()
                     glow.lightingModel = .constant
-                    glow.diffuse.contents = material.name == Finish.namePrefix + "\(Finish.glazing)" ? NightLights.band : NightLights.lamp
+                    glow.diffuse.contents = Finish.isBand(material) ? NightLights.band : NightLights.lamp
                     return glow
                 }
                 node.geometry = geometry

@@ -226,6 +226,11 @@ public enum Finish {
     }
 
     /// True for the window-pane finishes, which glow in a recipe's night lights.
+    /// Whether `material` is a modern house's band of blue glass.
+    static func isBand(_ material: SCNMaterial) -> Bool {
+        material.name == namePrefix + "\(glazing)"
+    }
+
     static func isPane(_ material: SCNMaterial) -> Bool {
         [glass, glazing].contains { material.name == namePrefix + "\($0)" }
     }
