@@ -314,10 +314,22 @@ public final class IsoWorldScene: SKScene {
     public var onFirstFrameDrawn: (() -> Void)?
     private var hasBuiltMap = false
 
+    /// Holds the view still while something covers the map, its last frame on screen. The scene
+    /// pauses its own view, from `update`: so the map is drawn before it stops, and stops again
+    /// when SpriteKit resumes a view as the app returns. Not `SpriteView(isPaused:)`: a later
+    /// change reaches SwiftUI's view but stays deferred, and the map runs on.
+    public var isCovered = false {
+        didSet { if !isCovered { view?.isPaused = false } }
+    }
+
     override public func update(_ currentTime: TimeInterval) {
         if hasBuiltMap, let report = onFirstFrameDrawn {
             onFirstFrameDrawn = nil
             report()
+        }
+        if isCovered, hasBuiltMap {
+            view?.isPaused = true
+            return
         }
         guard let snapshot = dataSource?.currentSnapshot() else { return }
         applyCamera(snapshot.camera)
