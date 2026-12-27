@@ -26,13 +26,23 @@ private func run(_ glide: GainGlide, seconds: Double) {
     }
 }
 
+/// Goes out of sight and waits for the short fade to end in a stopped engine.
+@MainActor
+private func leave(_ quiet: QuietWhenAway, _ engine: AudioEngine) async throws {
+    quiet.setInSight(false)
+    for _ in 0 ..< 200 where !engine.isSuspended {
+        try await Task.sleep(for: .seconds(0.01))
+    }
+    #expect(engine.isSuspended)
+}
+
 @MainActor
 @Test("scenario: the background stops the engine")
-func backgroundStopsTheEngine() throws {
+func backgroundStopsTheEngine() async throws {
     let engine = AudioEngine()
     try engine.start()
     let quiet = QuietWhenAway(engine: engine)
-    quiet.setInSight(false)
+    try await leave(quiet, engine)
     #expect(!engine.isRunning)
     #expect(!engine.underlyingEngine.isRunning)
     // A cue, or an interruption ending, asks for the engine while the app is away.
@@ -43,12 +53,12 @@ func backgroundStopsTheEngine() throws {
 
 @MainActor
 @Test("scenario: sound returns with a short fade")
-func soundReturnsWithAShortFade() throws {
+func soundReturnsWithAShortFade() async throws {
     let engine = AudioEngine()
     defer { engine.stop() }
     try engine.start()
     let quiet = QuietWhenAway(engine: engine)
-    quiet.setInSight(false)
+    try await leave(quiet, engine)
     quiet.setInSight(true)
     #expect(engine.isRunning)
     #expect(engine.underlyingEngine.mainMixerNode.outputVolume == 0)
@@ -60,22 +70,23 @@ func soundReturnsWithAShortFade() throws {
 
 @MainActor
 @Test("scenario: an engine that was off stays off on return")
-func engineThatWasOffStaysOff() {
+func engineThatWasOffStaysOff() async throws {
     let engine = AudioEngine()
+    engine.isMuted = true
     let quiet = QuietWhenAway(engine: engine)
-    quiet.setInSight(false)
+    try await leave(quiet, engine)
     quiet.setInSight(true)
     #expect(!engine.isRunning)
 }
 
 @MainActor
 @Test("scenario: an interruption while away leaves the engine to the return")
-func interruptionWhileAway() throws {
+func interruptionWhileAway() async throws {
     let engine = AudioEngine()
     defer { engine.stop() }
     try engine.start()
     let quiet = QuietWhenAway(engine: engine)
-    quiet.setInSight(false)
+    try await leave(quiet, engine)
     // A call begins and ends.
     engine.stop()
     try engine.start()
@@ -86,12 +97,12 @@ func interruptionWhileAway() throws {
 
 @MainActor
 @Test("scenario: a loop that joins while away plays on return")
-func loopJoiningWhileAwayPlaysOnReturn() throws {
+func loopJoiningWhileAwayPlaysOnReturn() async throws {
     let engine = AudioEngine()
     defer { engine.stop() }
     try engine.start()
     let quiet = QuietWhenAway(engine: engine)
-    quiet.setInSight(false)
+    try await leave(quiet, engine)
     let node = try silentNode(on: engine)
     engine.nodes.play(node)
     engine.nodes.queue.sync {}
@@ -99,6 +110,38 @@ func loopJoiningWhileAwayPlaysOnReturn() throws {
     quiet.setInSight(true)
     engine.nodes.queue.sync {}
     #expect(node.isPlaying)
+}
+
+@MainActor
+@Test("scenario: an interruption without a resume hint still ends in sound")
+func interruptionWithoutAResumeHint() async throws {
+    let engine = AudioEngine()
+    defer { engine.stop() }
+    try engine.start()
+    let quiet = QuietWhenAway(engine: engine)
+    try await leave(quiet, engine)
+    // A call begins and ends, and nothing asks for the engine again.
+    engine.stop()
+    quiet.setInSight(true)
+    #expect(engine.underlyingEngine.isRunning)
+}
+
+@MainActor
+@Test("scenario: a fade takes its time, however late its steps run")
+func fadeFollowsTheClock() async throws {
+    // A clock that moves 100 ms between two looks, four times a step's length.
+    var now = ContinuousClock.now
+    var gains: [Float] = []
+    let glide = GainGlide(seconds: 0.5, now: {
+        now = now.advanced(by: .milliseconds(100))
+        return now
+    }, apply: { gains.append($0) })
+    glide.glide(to: 0)
+    for _ in 0 ..< 200 where gains.last != 0 {
+        try await Task.sleep(for: .seconds(0.01))
+    }
+    #expect(gains.count == 5)
+    #expect(gains.last == 0)
 }
 
 @MainActor

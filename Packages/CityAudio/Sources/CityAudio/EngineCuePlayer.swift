@@ -167,7 +167,9 @@ public final class EngineCuePlayer {
         let cue = dispatched.cue
         let key = dispatched.event ?? cue.file
         let now = ProcessInfo.processInfo.systemUptime
-        guard !oneShots.isWaiting(key),
+        // A silent bus still lets the first milliseconds of a new effect through.
+        guard engine.isAudible(cue.bus),
+              !oneShots.isWaiting(key),
               limiter.admits(key, at: now),
               let buffer = loadBuffer(at: cue.file, url: file.url),
               let (player, wasFree) = nextOneShotPlayer(on: cue.bus, buffer: buffer, now: now)

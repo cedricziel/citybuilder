@@ -2,7 +2,7 @@
 
 ### Requirement: Silent while the app is out of sight
 
-While the app is out of sight the audio engine SHALL not run, and nothing SHALL start it. Out of sight means in the background on iOS, iPadOS and tvOS, and hidden or with no window on screen on macOS. On return the engine SHALL start again, if it was running or was asked for meanwhile, and fade in over half a second. Going out of sight SHALL pause the engine. Whenever the engine runs again after a real stop (an interruption, an output change, a system stop while away), every loop, music track and ambient bed SHALL be scheduled again, so that it is heard and not merely reported as playing.
+While the app is out of sight the audio engine SHALL not run, and nothing SHALL start it. Out of sight means in the background on iOS, iPadOS and tvOS, and hidden or with no window on screen on macOS. Going out of sight SHALL fade out briefly and pause the engine only once silence has rendered. On return the engine SHALL start, if sound is on or it was running or asked for, and fade in from silence over half a second of clock time. Whenever the engine runs again after a real stop (an interruption, an output change, a system stop while away), every loop, music track and ambient bed SHALL be scheduled again, so that it is heard and not merely reported as playing.
 
 #### Scenario: The background stops the engine
 
@@ -16,7 +16,7 @@ While the app is out of sight the audio engine SHALL not run, and nothing SHALL 
 
 #### Scenario: An engine that was off stays off on return
 
-- **WHEN** the app returns and the engine was neither running nor asked for
+- **WHEN** the app returns muted, and the engine was neither running nor asked for
 - **THEN** it stays stopped
 
 #### Scenario: An interruption while away leaves the engine to the return
@@ -53,6 +53,26 @@ While the app is out of sight the audio engine SHALL not run, and nothing SHALL 
 
 - **WHEN** the system stops the engine for an output change and it starts again
 - **THEN** the engine's output carries what played before
+
+#### Scenario: A return starts from silence
+
+- **WHEN** the app returns while something plays
+- **THEN** every sample before the fade moves is silent
+
+#### Scenario: An interruption without a resume hint still ends in sound
+
+- **WHEN** an interruption stops the engine while the app is away, nothing asks for it again, and the app returns with sound on
+- **THEN** the engine runs
+
+#### Scenario: A fade takes its time, however late its steps run
+
+- **WHEN** a fade's steps run later than planned
+- **THEN** it still ends after its time by the clock
+
+#### Scenario: An effect played while muted is not scheduled
+
+- **WHEN** an effect is cued while the game is muted or its bus volume is zero
+- **THEN** no player is given it
 
 ### Requirement: A paused game quietens its work
 

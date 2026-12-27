@@ -169,6 +169,11 @@ public final class AudioEngine: @unchecked Sendable {
         lostPlayers = false
     }
 
+    /// Whether anything played on `bus` can be heard at the player's settings.
+    func isAudible(_ bus: AudioBus) -> Bool {
+        !muted && (levels[bus] ?? 1) > 0
+    }
+
     /// Stops the hardware until `resume()`. A pause, not a stop, so every player keeps its place.
     func suspend() {
         guard !isSuspended else { return }
@@ -178,11 +183,12 @@ public final class AudioEngine: @unchecked Sendable {
         isSuspended = true
     }
 
-    /// Ends a suspension, starting the engine if it ran before it or was asked for since.
+    /// Ends a suspension, starting the engine if sound is on, it ran before, or it was asked for
+    /// since. An interruption may have stopped it with no word that it may go on.
     func resume() {
         guard isSuspended else { return }
         isSuspended = false
-        if isWanted { try? start() }
+        if isWanted || !muted { try? start() }
     }
 
     /// Sets the volume on `bus` to `volume` (0.0–1.0). If muted, the

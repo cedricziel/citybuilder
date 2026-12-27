@@ -10,15 +10,25 @@ import UIKit
 final class GainGlide {
     private static let step = 0.025
 
-    private var gain: Float = 1
+    /// The most one late step may move, so a stall can't turn a fade into a jump.
+    private static let longestStep = 0.1
+
+    private(set) var gain: Float = 1
     private var target: Float = 1
     private var task: Task<Void, Never>?
     /// The gain's change per second, over the whole range.
-    private let rate: Float
+    private var rate: Float
+    private let seconds: Double
+    private let now: () -> ContinuousClock.Instant
     private let apply: (Float) -> Void
 
-    init(seconds: Double, apply: @escaping (Float) -> Void) {
+    init(
+        seconds: Double, now: @escaping () -> ContinuousClock.Instant = { .now },
+        apply: @escaping (Float) -> Void
+    ) {
         rate = Float(1 / seconds)
+        self.seconds = seconds
+        self.now = now
         self.apply = apply
     }
 
@@ -30,15 +40,28 @@ final class GainGlide {
         apply(value)
     }
 
-    func glide(to value: Float) {
+    var isSettled: Bool {
+        gain == target
+    }
+
+    /// Moves to `value` at the pace of `duration` for the whole range, by the clock: steps run late
+    /// under load.
+    func glide(to value: Float, over duration: Double? = nil) {
+        rate = Float(1 / (duration ?? seconds))
         target = value
         guard task == nil, gain != target else { return }
+        var last = now()
         task = Task { [weak self] in
             while !Task.isCancelled, let self, gain != target {
                 try? await Task.sleep(for: .seconds(Self.step))
-                tick(dt: Self.step)
+                guard !Task.isCancelled else { return }
+                let time = now()
+                let elapsed = (time - last) / .seconds(1)
+                last = time
+                tick(dt: min(elapsed, Self.longestStep))
             }
-            self?.task = nil
+            // A cancelled fade may already have a successor.
+            if !Task.isCancelled { self?.task = nil }
         }
     }
 
@@ -63,12 +86,19 @@ final class QuietWhenAway {
     }
 
     static let returnSeconds = 0.5
+    /// Short, so it ends before the system suspends the app.
+    static let leaveSeconds = 0.1
+    /// How long silence renders before the engine pauses: several output buffers.
+    static let silenceSeconds = 0.05
     static let pauseSeconds = 0.5
 
     let returnFade: GainGlide
     let workFade: GainGlide
     private let engine: AudioEngine
     private var observers: [NSObjectProtocol] = []
+    private var isInSight = true
+    /// The fade out and pause, while they run.
+    private var leaving: Task<Void, Never>?
 
     init(engine: AudioEngine) {
         self.engine = engine
@@ -76,16 +106,52 @@ final class QuietWhenAway {
         workFade = GainGlide(seconds: Self.pauseSeconds) { [weak engine] in engine?.workGain = $0 }
     }
 
-    /// Stops the engine when the app goes out of sight; fades it back in on return, if it was on.
+    /// Fades out and pauses the engine when the app goes out of sight; fades it back in on return.
+    ///
+    /// The mixer must have rendered silence before the pause. A volume set while the engine is
+    /// paused only takes hold after its first buffer, which would click at the old volume.
     func setInSight(_ inSight: Bool) {
-        guard inSight == engine.isSuspended else { return }
-        if !inSight {
+        guard inSight != isInSight else { return }
+        isInSight = inSight
+        leaving?.cancel()
+        leaving = nil
+        guard inSight else {
+            leave()
+            return
+        }
+        if engine.isSuspended {
+            returnFade.jump(to: 0)
+            engine.resume()
+        }
+        returnFade.glide(to: 1)
+    }
+
+    private func leave() {
+        guard engine.isRunning else {
             engine.suspend()
             return
         }
-        returnFade.jump(to: 0)
-        engine.resume()
-        returnFade.glide(to: 1)
+        returnFade.glide(to: 0, over: Self.leaveSeconds)
+        let finishLeaving = keepRunning()
+        leaving = Task { [weak self] in
+            defer { finishLeaving() }
+            while !Task.isCancelled, let self, !returnFade.isSettled {
+                try? await Task.sleep(for: .seconds(0.01))
+            }
+            try? await Task.sleep(for: .seconds(Self.silenceSeconds))
+            guard !Task.isCancelled else { return }
+            self?.engine.suspend()
+        }
+    }
+
+    /// Asks iOS and tvOS not to suspend the app until the returned closure runs.
+    private func keepRunning() -> @MainActor () -> Void {
+        #if os(macOS)
+        return {}
+        #else
+        let task = UIApplication.shared.beginBackgroundTask()
+        return { UIApplication.shared.endBackgroundTask(task) }
+        #endif
     }
 
     func setGamePaused(_ paused: Bool) {
