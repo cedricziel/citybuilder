@@ -37,7 +37,10 @@ public extension SpriteAtlas {
 struct CarrierVisual {
     let node: SKSpriteNode
     var look: CarrierLook
-    var target: CGPoint
+    /// The road tile it was last seen on, which its node walks to.
+    var tile: TileCoordinate?
+    /// Where the current walk started, and the points it passes.
+    var route: [CGPoint] = []
     var movedAt: TimeInterval
     /// False while the game is paused and the carrier stands on its frame 0.
     var walking = true
@@ -61,19 +64,19 @@ struct CarrierLook: Equatable {
 private struct RoadWalker {
     let id: EntityID
     let look: CarrierLook
-    let target: CGPoint
+    let path: [TileCoordinate]
+    let index: Int
     let moving: Bool
+
+    var tile: TileCoordinate? {
+        path.indices.contains(index) ? path[index] : nil
+    }
 }
 
 extension IsoWorldScene {
     /// Despawns finished carriers, and glides live ones to their tile over
     /// the time since their last step, so they keep pace at any speed.
     func reconcileCarriers(with snapshot: WorldSnapshot, now: TimeInterval) {
-        // Every frame: sort each carrier by where its glide has taken it, so one stepping out from behind
-        // a building stays behind it until it is level with it.
-        for visual in carrierVisuals.values {
-            visual.node.zPosition = Self.figureZ(at: visual.node.position)
-        }
         guard snapshot.tickCount != lastCarrierTick else {
             // Paused: carriers stop mid-road on their standing frame instead of walking in place.
             if simulationIsStill(now: now) {
@@ -92,14 +95,14 @@ extension IsoWorldScene {
             carrierVisuals.removeValue(forKey: id)
         }
         for walker in walkers {
-            let (look, target) = (walker.look, walker.target)
+            let (look, tile) = (walker.look, walker.tile)
             guard var visual = carrierVisuals[walker.id] else {
                 let node = SKSpriteNode.walker()
-                node.position = target
-                node.zPosition = Self.figureZ(at: target)
+                node.position = Self.position(of: tile)
+                node.zPosition = Self.figureZ(at: node.position)
                 Self.animate(node, look: look, moving: walker.moving)
                 addChild(node)
-                carrierVisuals[walker.id] = CarrierVisual(node: node, look: look, target: target, movedAt: now, walking: walker.moving)
+                carrierVisuals[walker.id] = CarrierVisual(node: node, look: look, tile: tile, movedAt: now, walking: walker.moving)
                 continue
             }
             if visual.look != look || visual.walking != walker.moving {
@@ -107,13 +110,25 @@ extension IsoWorldScene {
                 visual.walking = walker.moving
                 Self.animate(visual.node, look: look, moving: walker.moving)
             }
-            if visual.target != target {
+            if visual.tile != tile {
                 let step = min(0.25, max(0.03, now - visual.movedAt))
-                visual.node.glide(to: target, duration: step)
-                visual.target = target
+                // Road tile by road tile: a straight line past a corner crosses the buildings beside it.
+                let points = Self.unwalked(visual.route, from: visual.node.position)
+                    + Self.tiles(from: visual.tile, to: walker.index, along: walker.path).map(Self.position(of:))
+                visual.route = [visual.node.position] + points
+                visual.node.glide(through: points, duration: step)
+                visual.tile = tile
                 visual.movedAt = now
             }
             carrierVisuals[walker.id] = visual
+        }
+    }
+
+    /// Sorts each carrier by where this frame draws it, once its glide has moved it, so one stepping out
+    /// from behind a building stays behind it until it is level with it.
+    func sortCarriers() {
+        for visual in carrierVisuals.values {
+            visual.node.zPosition = Self.figureZ(at: visual.node.position)
         }
     }
 
@@ -125,14 +140,16 @@ extension IsoWorldScene {
                 look: CarrierLook(
                     figure: .carrier(CarrierLoad.family(of: carrier.good)), facing: facing(of: carrier), vehicle: carrier.vehicle
                 ),
-                target: position(of: carrier.currentTile),
+                path: carrier.path,
+                index: carrier.pathIndex,
                 moving: true
             )
         } + snapshot.porters.map { porter in
             RoadWalker(
                 id: porter.id,
                 look: CarrierLook(figure: .porter(empty: porter.returning), facing: facing(path: porter.path, index: porter.pathIndex)),
-                target: position(of: porter.currentTile),
+                path: porter.path,
+                index: porter.pathIndex,
                 moving: true
             )
         } + snapshot.watchmen.map { man in
@@ -141,10 +158,31 @@ extension IsoWorldScene {
             return RoadWalker(
                 id: man.watch,
                 look: CarrierLook(figure: .watchman, facing: facing(path: man.path, index: step)),
-                target: position(of: man.currentTile),
+                path: man.path,
+                index: man.pathIndex,
                 moving: !man.isDousing
             )
         }
+    }
+
+    /// The tiles a figure walks from `last` to `path[index]`, more than one when several ticks passed
+    /// between frames. It may have turned round since, on a reversed path, with `last` now further along.
+    /// A tile that is no longer on its path leaves only the new one.
+    static func tiles(from last: TileCoordinate?, to index: Int, along path: [TileCoordinate]) -> [TileCoordinate] {
+        guard path.indices.contains(index) else { return [] }
+        guard let last, let start = path.firstIndex(of: last), start != index else { return [path[index]] }
+        return start < index ? Array(path[(start + 1) ... index]) : path[index ..< start].reversed()
+    }
+
+    /// The points of `route` still ahead of a figure standing at `point` on one of its legs.
+    static func unwalked(_ route: [CGPoint], from point: CGPoint) -> [CGPoint] {
+        func isOnLeg(endingAt end: Int) -> Bool {
+            let (from, to) = (route[end - 1], route[end])
+            let detour = hypot(point.x - from.x, point.y - from.y) + hypot(to.x - point.x, to.y - point.y)
+            return detour - hypot(to.x - from.x, to.y - from.y) < 0.1
+        }
+        guard route.count > 1, point != route.last, let end = (1 ..< route.count).first(where: isOnLeg) else { return [] }
+        return Array(route[end...])
     }
 
     /// The figure's own frames, or the walker's while its art is missing, each with its own key.

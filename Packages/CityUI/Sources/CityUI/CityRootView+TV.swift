@@ -9,7 +9,8 @@ import SwiftUI
 extension CityRootView {
     func tvMapLayer(_ map: some View) -> some View {
         map.overlay {
-            if let tvRemote {
+            // Not mounted under the title: its input host would take focus and controller presses.
+            if let tvRemote, !session.isUnderTitle {
                 TVMapOverlay(remote: tvRemote)
             }
         }
@@ -101,7 +102,7 @@ struct TVReticleOverlay: View {
 
     var body: some View {
         if remote.focus == .map {
-            let zoom = session.world.camera.zoom
+            let zoom = session.camera.zoom
             let halfWidth = 32 * zoom
             let halfHeight = 16 * zoom
             ZStack {

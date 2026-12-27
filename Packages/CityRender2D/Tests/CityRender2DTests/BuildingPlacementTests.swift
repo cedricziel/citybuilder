@@ -22,8 +22,8 @@ private struct Alpha {
         values = (0 ..< width * height).map { bytes[$0 * 4 + 3] }
     }
 
-    func opaque(_ column: Int, _ row: Int) -> Bool {
-        values[row * width + column] > 0
+    func alpha(_ column: Int, _ row: Int, atLeast threshold: UInt8) -> Bool {
+        values[row * width + column] >= threshold
     }
 }
 
@@ -67,19 +67,23 @@ func buildingSpritesSitOnTheirAnchor() throws {
         let (cols, rows) = footprint[stem] ?? (2, 2)
         // The bottom vertex: the cell's centre, moved half a tile per column the footprint is short of rows.
         let vertex = Double(alpha.width) / 2 + Double((cols - rows) * 16 * scale)
-        let span = (0 ..< alpha.width).filter { alpha.opaque($0, alpha.height - 1) }
-        if let first = span.first, let last = span.last {
-            // A shadow can reach the bottom row, but only to the vertex's right.
-            let covers = Double(first) <= vertex + 0.5 && Double(last) >= vertex - 1.5
-            if !covers || Double(first) < vertex - Double(3 * scale) - 1 {
-                problems.append("\(file.lastPathComponent): bottom row \(first)…\(last), vertex at \(vertex)")
+        // A soft plot thins out towards the vertex (`raise-building-detail` D5), so the building stands on the
+        // lowest solid row within 4 pt of the bottom, and that row comes within half a tile of the vertex.
+        let lowest = (1 ... 4 * scale).lazy
+            .map { up in (0 ..< alpha.width).filter { alpha.alpha($0, alpha.height - up, atLeast: 128) } }
+            .first { !$0.isEmpty }
+        if let first = lowest?.first, let last = lowest?.last {
+            let reach = Double(16 * scale)
+            if Double(first) > vertex + reach || Double(last) < vertex - reach {
+                problems.append("\(file.lastPathComponent): solid from \(first) to \(last), vertex at \(vertex)")
             }
         } else {
-            problems.append("\(file.lastPathComponent): bottom row is empty")
+            problems.append("\(file.lastPathComponent): nothing solid within 4 pt of the bottom")
         }
         // A plot corner touches a side for a few rows; a clipped shadow runs down it much further.
         for side in [0, alpha.width - 1] {
-            let touching = (0 ..< alpha.height).count(where: { alpha.opaque(side, $0) })
+            // The faint outer halo of a soft plot or shadow may run along a side.
+            let touching = (0 ..< alpha.height).count(where: { alpha.alpha(side, $0, atLeast: 32) })
             if touching > 4 * scale { problems.append("\(file.lastPathComponent): \(touching) rows touch column \(side)") }
         }
     }

@@ -11,13 +11,16 @@ struct AreaCountCapsule: View {
     var body: some View {
         // Full-screen coordinates, the same space the world view projects into.
         GeometryReader { proxy in
+            // A view builder takes no plain `_ =`.
+            // swiftlint:disable:next redundant_discardable_let
+            let _ = session.bodyProbe?(.areaCapsule)
             if let model = session.areaCountCapsule {
                 label(model)
                     .fixedSize()
                     // A zero-size frame at the point, content bottom-aligned: the capsule rises from it.
                     .frame(width: 0, height: 0, alignment: .bottom)
                     .position(AreaCountCapsuleLayout.point(
-                        above: model.kind, at: model.anchor, camera: session.world.camera, viewSize: proxy.size,
+                        above: model.kind, at: model.anchor, camera: session.camera, viewSize: proxy.size,
                         clearsNudgeArrows: showsNudgeArrows
                     ))
             }

@@ -1,0 +1,1280 @@
+{
+  "building-bakery-lights-0" : [
+    95.5,
+    48.5,
+    5,
+    5.5
+  ],
+  "building-bakery-lights-1" : [
+    95.5,
+    48.5,
+    5,
+    5.5
+  ],
+  "building-bakery-lights-2" : [
+    95.5,
+    48.5,
+    5,
+    5.5
+  ],
+  "building-brewery-lights-0" : [
+    100.5,
+    42,
+    5,
+    9.5
+  ],
+  "building-brewery-lights-1" : [
+    100.5,
+    42,
+    5,
+    9.5
+  ],
+  "building-brewery-lights-2" : [
+    100.5,
+    42,
+    5,
+    9.5
+  ],
+  "building-charcoal-burner-lights-0" : [
+    93,
+    50,
+    5,
+    9
+  ],
+  "building-charcoal-burner-lights-1" : [
+    93,
+    50,
+    5,
+    9
+  ],
+  "building-charcoal-burner-lights-2" : [
+    93,
+    50,
+    5,
+    9
+  ],
+  "building-fire-watch-lights-0" : [
+    93.5,
+    93,
+    5,
+    4
+  ],
+  "building-fire-watch-lights-1" : [
+    93.5,
+    93,
+    5,
+    4
+  ],
+  "building-fire-watch-lights-2" : [
+    93.5,
+    93,
+    5,
+    4
+  ],
+  "building-house-antiquity-east-asian-lights-0" : [
+    88.5,
+    32.5,
+    4,
+    9
+  ],
+  "building-house-antiquity-east-asian-lights-1" : [
+    103.5,
+    40,
+    3.5,
+    9
+  ],
+  "building-house-antiquity-east-asian-lights-2" : [
+    103.5,
+    40,
+    3.5,
+    9
+  ],
+  "building-house-antiquity-lights-0" : [
+    94,
+    39.5,
+    5,
+    9.5
+  ],
+  "building-house-antiquity-lights-1" : [
+    94,
+    39.5,
+    5,
+    9.5
+  ],
+  "building-house-antiquity-lights-2" : [
+    58,
+    36,
+    5,
+    9.5
+  ],
+  "building-house-antiquity-mediterranean-lights-0" : [
+    80.5,
+    32.5,
+    5,
+    9.5
+  ],
+  "building-house-antiquity-mediterranean-lights-1" : [
+    58,
+    36,
+    5,
+    9.5
+  ],
+  "building-house-antiquity-mediterranean-lights-2" : [
+    80.5,
+    32.5,
+    5,
+    9.5
+  ],
+  "building-house-antiquity-middle-eastern-lights-0" : [
+    72.5,
+    32.5,
+    5,
+    9.5
+  ],
+  "building-house-antiquity-middle-eastern-lights-1" : [
+    50,
+    36,
+    5,
+    9.5
+  ],
+  "building-house-antiquity-middle-eastern-lights-2" : [
+    72.5,
+    32.5,
+    5,
+    9.5
+  ],
+  "building-house-east-asian-lights-0" : [
+    63.5,
+    38.5,
+    5,
+    6.5
+  ],
+  "building-house-east-asian-lights-1" : [
+    63.5,
+    38.5,
+    5,
+    6.5
+  ],
+  "building-house-east-asian-lights-2" : [
+    63.5,
+    38.5,
+    5,
+    6.5
+  ],
+  "building-house-industrial-east-asian-lights-0" : [
+    110,
+    40,
+    5,
+    9.5
+  ],
+  "building-house-industrial-east-asian-lights-1" : [
+    110,
+    40,
+    5,
+    9.5
+  ],
+  "building-house-industrial-east-asian-lights-2" : [
+    70.5,
+    32,
+    5,
+    9.5
+  ],
+  "building-house-industrial-lights-0" : [
+    66,
+    32,
+    43.5,
+    16
+  ],
+  "building-house-industrial-lights-1" : [
+    78.5,
+    32,
+    44.5,
+    45
+  ],
+  "building-house-industrial-lights-2" : [
+    69,
+    32,
+    54,
+    42
+  ],
+  "building-house-industrial-mediterranean-lights-0" : [
+    66,
+    33.5,
+    57,
+    16
+  ],
+  "building-house-industrial-mediterranean-lights-1" : [
+    78.5,
+    32,
+    44.5,
+    17.5
+  ],
+  "building-house-industrial-mediterranean-lights-2" : [
+    66,
+    32,
+    57,
+    17.5
+  ],
+  "building-house-industrial-middle-eastern-lights-0" : [
+    58,
+    33.5,
+    57,
+    16
+  ],
+  "building-house-industrial-middle-eastern-lights-1" : [
+    74,
+    40,
+    41,
+    37
+  ],
+  "building-house-industrial-middle-eastern-lights-2" : [
+    48,
+    33.5,
+    53.5,
+    46.5
+  ],
+  "building-house-lights-0" : [
+    61,
+    36,
+    5,
+    9.5
+  ],
+  "building-house-lights-1" : [
+    61,
+    36,
+    5,
+    9.5
+  ],
+  "building-house-lights-2" : [
+    91,
+    30,
+    5,
+    9.5
+  ],
+  "building-house-mediterranean-lights-0" : [
+    42,
+    43,
+    5,
+    9
+  ],
+  "building-house-mediterranean-lights-1" : [
+    94,
+    34.5,
+    5,
+    9.5
+  ],
+  "building-house-mediterranean-lights-2" : [
+    66,
+    31,
+    5,
+    9.5
+  ],
+  "building-house-middle-eastern-lights-0" : [
+    57,
+    33.5,
+    29.5,
+    12.5
+  ],
+  "building-house-middle-eastern-lights-1" : [
+    34.5,
+    40,
+    25,
+    12.5
+  ],
+  "building-house-middle-eastern-lights-2" : [
+    34.5,
+    33.5,
+    26,
+    19
+  ],
+  "building-house-modern-east-asian-lights-0" : [
+    45.5,
+    29.5,
+    35,
+    27.5
+  ],
+  "building-house-modern-east-asian-lights-1" : [
+    45.5,
+    29.5,
+    35,
+    27.5
+  ],
+  "building-house-modern-east-asian-lights-2" : [
+    45.5,
+    29.5,
+    35,
+    27.5
+  ],
+  "building-house-modern-lights-0" : [
+    73,
+    29.5,
+    27,
+    23.5
+  ],
+  "building-house-modern-lights-1" : [
+    73,
+    29.5,
+    27,
+    23.5
+  ],
+  "building-house-modern-lights-2" : [
+    73,
+    29.5,
+    27,
+    23.5
+  ],
+  "building-house-modern-mediterranean-lights-0" : [
+    29.5,
+    29.5,
+    35,
+    27.5
+  ],
+  "building-house-modern-mediterranean-lights-1" : [
+    73,
+    29.5,
+    27,
+    23.5
+  ],
+  "building-house-modern-mediterranean-lights-2" : [
+    73,
+    29.5,
+    27,
+    23.5
+  ],
+  "building-house-modern-middle-eastern-lights-0" : [
+    29.5,
+    29.5,
+    35,
+    27.5
+  ],
+  "building-house-modern-middle-eastern-lights-1" : [
+    29.5,
+    29.5,
+    35,
+    27.5
+  ],
+  "building-house-modern-middle-eastern-lights-2" : [
+    29.5,
+    29.5,
+    35,
+    27.5
+  ],
+  "building-house-renaissance-east-asian-lights-0" : [
+    66,
+    32,
+    43.5,
+    13.5
+  ],
+  "building-house-renaissance-east-asian-lights-1" : [
+    56,
+    38.5,
+    53.5,
+    41.5
+  ],
+  "building-house-renaissance-east-asian-lights-2" : [
+    66,
+    33.5,
+    57,
+    13.5
+  ],
+  "building-house-renaissance-lights-0" : [
+    94.5,
+    32,
+    44.5,
+    45
+  ],
+  "building-house-renaissance-lights-1" : [
+    82,
+    32,
+    57,
+    17.5
+  ],
+  "building-house-renaissance-lights-2" : [
+    72,
+    32,
+    27.5,
+    48
+  ],
+  "building-house-renaissance-mediterranean-lights-0" : [
+    66,
+    38.5,
+    57,
+    31.5
+  ],
+  "building-house-renaissance-mediterranean-lights-1" : [
+    66,
+    33.5,
+    43.5,
+    34
+  ],
+  "building-house-renaissance-mediterranean-lights-2" : [
+    66,
+    32,
+    43.5,
+    16
+  ],
+  "building-house-renaissance-middle-eastern-lights-0" : [
+    58,
+    32,
+    57,
+    45
+  ],
+  "building-house-renaissance-middle-eastern-lights-1" : [
+    58,
+    32,
+    43.5,
+    16
+  ],
+  "building-house-renaissance-middle-eastern-lights-2" : [
+    70.5,
+    32,
+    44.5,
+    17.5
+  ],
+  "building-house-tier2-antiquity-east-asian-lights-0" : [
+    53,
+    26.5,
+    41,
+    20.5
+  ],
+  "building-house-tier2-antiquity-east-asian-lights-1" : [
+    66,
+    31.5,
+    42,
+    11.5
+  ],
+  "building-house-tier2-antiquity-east-asian-lights-2" : [
+    53,
+    31.5,
+    18,
+    15.5
+  ],
+  "building-house-tier2-antiquity-lights-0" : [
+    53,
+    37.5,
+    68.5,
+    12
+  ],
+  "building-house-tier2-antiquity-lights-1" : [
+    53,
+    33.5,
+    55,
+    13.5
+  ],
+  "building-house-tier2-antiquity-lights-2" : [
+    89,
+    26.5,
+    19,
+    16.5
+  ],
+  "building-house-tier2-antiquity-mediterranean-lights-0" : [
+    111,
+    33.5,
+    18.5,
+    16
+  ],
+  "building-house-tier2-antiquity-mediterranean-lights-1" : [
+    74,
+    31.5,
+    55.5,
+    18
+  ],
+  "building-house-tier2-antiquity-mediterranean-lights-2" : [
+    74,
+    26.5,
+    28,
+    14.5
+  ],
+  "building-house-tier2-antiquity-middle-eastern-lights-0" : [
+    89,
+    26.5,
+    19,
+    16.5
+  ],
+  "building-house-tier2-antiquity-middle-eastern-lights-1" : [
+    89,
+    26.5,
+    19,
+    16.5
+  ],
+  "building-house-tier2-antiquity-middle-eastern-lights-2" : [
+    66,
+    31.5,
+    42,
+    11.5
+  ],
+  "building-house-tier2-east-asian-lights-0" : [
+    67.5,
+    37.5,
+    5,
+    4
+  ],
+  "building-house-tier2-east-asian-lights-1" : [
+    67.5,
+    37.5,
+    5,
+    4
+  ],
+  "building-house-tier2-east-asian-lights-2" : [
+    67.5,
+    37.5,
+    5,
+    4
+  ],
+  "building-house-tier2-industrial-east-asian-lights-0" : [
+    67.5,
+    26.5,
+    50.5,
+    53
+  ],
+  "building-house-tier2-industrial-east-asian-lights-1" : [
+    90,
+    31.5,
+    42,
+    35
+  ],
+  "building-house-tier2-industrial-east-asian-lights-2" : [
+    80,
+    31.5,
+    38,
+    41.5
+  ],
+  "building-house-tier2-industrial-lights-0" : [
+    121,
+    26.5,
+    32.5,
+    71
+  ],
+  "building-house-tier2-industrial-lights-1" : [
+    75.5,
+    26.5,
+    78,
+    53
+  ],
+  "building-house-tier2-industrial-lights-2" : [
+    88,
+    31.5,
+    65.5,
+    45.5
+  ],
+  "building-house-tier2-industrial-mediterranean-lights-0" : [
+    85,
+    33.5,
+    68.5,
+    36.5
+  ],
+  "building-house-tier2-industrial-mediterranean-lights-1" : [
+    88,
+    54,
+    65.5,
+    46.5
+  ],
+  "building-house-tier2-industrial-mediterranean-lights-2" : [
+    75.5,
+    26.5,
+    78,
+    53
+  ],
+  "building-house-tier2-industrial-middle-eastern-lights-0" : [
+    69,
+    37.5,
+    55,
+    63
+  ],
+  "building-house-tier2-industrial-middle-eastern-lights-1" : [
+    82,
+    31.5,
+    55.5,
+    45.5
+  ],
+  "building-house-tier2-industrial-middle-eastern-lights-2" : [
+    72,
+    26.5,
+    65.5,
+    46.5
+  ],
+  "building-house-tier2-lights-0" : [
+    82.5,
+    26.5,
+    59.5,
+    20.5
+  ],
+  "building-house-tier2-lights-1" : [
+    60,
+    26.5,
+    40.5,
+    49
+  ],
+  "building-house-tier2-lights-2" : [
+    82.5,
+    28,
+    66,
+    44
+  ],
+  "building-house-tier2-mediterranean-lights-0" : [
+    53,
+    51,
+    55.5,
+    23
+  ],
+  "building-house-tier2-mediterranean-lights-1" : [
+    53,
+    32,
+    65,
+    42
+  ],
+  "building-house-tier2-mediterranean-lights-2" : [
+    82,
+    32,
+    36,
+    27.5
+  ],
+  "building-house-tier2-middle-eastern-lights-0" : [
+    102.5,
+    54,
+    4,
+    8
+  ],
+  "building-house-tier2-middle-eastern-lights-1" : [
+    102.5,
+    54,
+    4,
+    8
+  ],
+  "building-house-tier2-middle-eastern-lights-2" : [
+    102.5,
+    54,
+    4,
+    8
+  ],
+  "building-house-tier2-modern-east-asian-lights-0" : [
+    113,
+    26.5,
+    33.5,
+    27
+  ],
+  "building-house-tier2-modern-east-asian-lights-1" : [
+    113,
+    26.5,
+    33.5,
+    27
+  ],
+  "building-house-tier2-modern-east-asian-lights-2" : [
+    64.5,
+    26.5,
+    40,
+    30
+  ],
+  "building-house-tier2-modern-lights-0" : [
+    113,
+    27.5,
+    33.5,
+    55
+  ],
+  "building-house-tier2-modern-lights-1" : [
+    64.5,
+    26.5,
+    82,
+    56
+  ],
+  "building-house-tier2-modern-lights-2" : [
+    64.5,
+    26.5,
+    40,
+    88.5
+  ],
+  "building-house-tier2-modern-mediterranean-lights-0" : [
+    48.5,
+    56,
+    40,
+    30
+  ],
+  "building-house-tier2-modern-mediterranean-lights-1" : [
+    97.5,
+    27.5,
+    33,
+    25.5
+  ],
+  "building-house-tier2-modern-mediterranean-lights-2" : [
+    97.5,
+    27.5,
+    33,
+    25.5
+  ],
+  "building-house-tier2-modern-middle-eastern-lights-0" : [
+    48.5,
+    26.5,
+    40,
+    30
+  ],
+  "building-house-tier2-modern-middle-eastern-lights-1" : [
+    97,
+    26.5,
+    33.5,
+    26.5
+  ],
+  "building-house-tier2-modern-middle-eastern-lights-2" : [
+    48.5,
+    56,
+    40,
+    30
+  ],
+  "building-house-tier2-renaissance-east-asian-lights-0" : [
+    69,
+    38,
+    68.5,
+    32
+  ],
+  "building-house-tier2-renaissance-east-asian-lights-1" : [
+    82,
+    26.5,
+    55.5,
+    20.5
+  ],
+  "building-house-tier2-renaissance-east-asian-lights-2" : [
+    82,
+    26.5,
+    55.5,
+    20.5
+  ],
+  "building-house-tier2-renaissance-lights-0" : [
+    93,
+    26.5,
+    55,
+    43.5
+  ],
+  "building-house-tier2-renaissance-lights-1" : [
+    83.5,
+    26.5,
+    78,
+    80.5
+  ],
+  "building-house-tier2-renaissance-lights-2" : [
+    93,
+    26.5,
+    68.5,
+    50.5
+  ],
+  "building-house-tier2-renaissance-mediterranean-lights-0" : [
+    85,
+    26.5,
+    68.5,
+    43.5
+  ],
+  "building-house-tier2-renaissance-mediterranean-lights-1" : [
+    88,
+    31.5,
+    65.5,
+    73
+  ],
+  "building-house-tier2-renaissance-mediterranean-lights-2" : [
+    75.5,
+    31.5,
+    78,
+    48
+  ],
+  "building-house-tier2-renaissance-middle-eastern-lights-0" : [
+    59.5,
+    31.5,
+    50.5,
+    48
+  ],
+  "building-house-tier2-renaissance-middle-eastern-lights-1" : [
+    59.5,
+    26.5,
+    64.5,
+    53
+  ],
+  "building-house-tier2-renaissance-middle-eastern-lights-2" : [
+    82,
+    31.5,
+    55.5,
+    73
+  ],
+  "building-house-tier3-antiquity-east-asian-lights-0" : [
+    57,
+    34,
+    61,
+    9.5
+  ],
+  "building-house-tier3-antiquity-east-asian-lights-1" : [
+    57,
+    36.5,
+    75,
+    13.5
+  ],
+  "building-house-tier3-antiquity-east-asian-lights-2" : [
+    57,
+    36.5,
+    75,
+    13.5
+  ],
+  "building-house-tier3-antiquity-lights-0" : [
+    99.5,
+    27,
+    18.5,
+    16.5
+  ],
+  "building-house-tier3-antiquity-lights-1" : [
+    70,
+    30,
+    48,
+    13.5
+  ],
+  "building-house-tier3-antiquity-lights-2" : [
+    70,
+    27,
+    34.5,
+    9.5
+  ],
+  "building-house-tier3-antiquity-mediterranean-lights-0" : [
+    70,
+    27,
+    34.5,
+    9.5
+  ],
+  "building-house-tier3-antiquity-mediterranean-lights-1" : [
+    57,
+    34,
+    61,
+    9.5
+  ],
+  "building-house-tier3-antiquity-mediterranean-lights-2" : [
+    99.5,
+    27,
+    18.5,
+    16.5
+  ],
+  "building-house-tier3-antiquity-middle-eastern-lights-0" : [
+    113,
+    34,
+    19,
+    16
+  ],
+  "building-house-tier3-antiquity-middle-eastern-lights-1" : [
+    70,
+    30,
+    48,
+    13
+  ],
+  "building-house-tier3-antiquity-middle-eastern-lights-2" : [
+    57,
+    27,
+    47.5,
+    13
+  ],
+  "building-house-tier3-east-asian-lights-0" : [
+    64,
+    41,
+    5,
+    6.5
+  ],
+  "building-house-tier3-east-asian-lights-1" : [
+    64,
+    41,
+    5,
+    6.5
+  ],
+  "building-house-tier3-east-asian-lights-2" : [
+    64,
+    41,
+    5,
+    6.5
+  ],
+  "building-house-tier3-industrial-east-asian-lights-0" : [
+    89,
+    30,
+    75,
+    47.5
+  ],
+  "building-house-tier3-industrial-east-asian-lights-1" : [
+    102,
+    27,
+    62,
+    43.5
+  ],
+  "building-house-tier3-industrial-east-asian-lights-2" : [
+    79.5,
+    36.5,
+    84.5,
+    69
+  ],
+  "building-house-tier3-industrial-lights-0" : [
+    71.5,
+    27,
+    70.5,
+    96.5
+  ],
+  "building-house-tier3-industrial-lights-1" : [
+    81,
+    27,
+    61,
+    71
+  ],
+  "building-house-tier3-industrial-lights-2" : [
+    81,
+    27,
+    75,
+    45
+  ],
+  "building-house-tier3-industrial-mediterranean-lights-0" : [
+    87.5,
+    54.5,
+    57,
+    64
+  ],
+  "building-house-tier3-industrial-mediterranean-lights-1" : [
+    87.5,
+    27,
+    70.5,
+    72
+  ],
+  "building-house-tier3-industrial-mediterranean-lights-2" : [
+    87.5,
+    30,
+    84.5,
+    75.5
+  ],
+  "building-house-tier3-industrial-middle-eastern-lights-0" : [
+    81,
+    30,
+    75,
+    75
+  ],
+  "building-house-tier3-industrial-middle-eastern-lights-1" : [
+    71.5,
+    30,
+    84.5,
+    102
+  ],
+  "building-house-tier3-industrial-middle-eastern-lights-2" : [
+    71.5,
+    30,
+    84.5,
+    75.5
+  ],
+  "building-house-tier3-lights-0" : [
+    79,
+    26,
+    71,
+    44.5
+  ],
+  "building-house-tier3-lights-1" : [
+    89,
+    37.5,
+    67.5,
+    37
+  ],
+  "building-house-tier3-lights-2" : [
+    66.5,
+    26,
+    83.5,
+    66
+  ],
+  "building-house-tier3-mediterranean-lights-0" : [
+    96,
+    46,
+    28,
+    11
+  ],
+  "building-house-tier3-mediterranean-lights-1" : [
+    119,
+    47.5,
+    25.5,
+    20
+  ],
+  "building-house-tier3-mediterranean-lights-2" : [
+    64,
+    62,
+    37,
+    13
+  ],
+  "building-house-tier3-middle-eastern-lights-0" : [
+    133,
+    46,
+    3.5,
+    2.5
+  ],
+  "building-house-tier3-middle-eastern-lights-1" : [
+    133,
+    39,
+    3.5,
+    8
+  ],
+  "building-house-tier3-middle-eastern-lights-2" : [
+    133,
+    46,
+    3.5,
+    2.5
+  ],
+  "building-house-tier3-modern-east-asian-lights-0" : [
+    100.5,
+    24.5,
+    88.5,
+    88
+  ],
+  "building-house-tier3-modern-east-asian-lights-1" : [
+    100.5,
+    24.5,
+    88.5,
+    89.5
+  ],
+  "building-house-tier3-modern-east-asian-lights-2" : [
+    100.5,
+    24.5,
+    88.5,
+    117
+  ],
+  "building-house-tier3-modern-lights-0" : [
+    84.5,
+    24.5,
+    88.5,
+    148
+  ],
+  "building-house-tier3-modern-lights-1" : [
+    84.5,
+    24.5,
+    88.5,
+    89.5
+  ],
+  "building-house-tier3-modern-lights-2" : [
+    84.5,
+    24.5,
+    88.5,
+    89.5
+  ],
+  "building-house-tier3-modern-mediterranean-lights-0" : [
+    84.5,
+    24.5,
+    88.5,
+    89.5
+  ],
+  "building-house-tier3-modern-mediterranean-lights-1" : [
+    84.5,
+    24.5,
+    88.5,
+    119
+  ],
+  "building-house-tier3-modern-mediterranean-lights-2" : [
+    84.5,
+    54,
+    88.5,
+    60
+  ],
+  "building-house-tier3-modern-middle-eastern-lights-0" : [
+    84.5,
+    54,
+    88.5,
+    117
+  ],
+  "building-house-tier3-modern-middle-eastern-lights-1" : [
+    84.5,
+    24.5,
+    88.5,
+    117
+  ],
+  "building-house-tier3-modern-middle-eastern-lights-2" : [
+    134.5,
+    24.5,
+    38.5,
+    146.5
+  ],
+  "building-house-tier3-renaissance-east-asian-lights-0" : [
+    115.5,
+    27,
+    32.5,
+    20.5
+  ],
+  "building-house-tier3-renaissance-east-asian-lights-1" : [
+    73,
+    27,
+    61,
+    16.5
+  ],
+  "building-house-tier3-renaissance-east-asian-lights-2" : [
+    63.5,
+    27,
+    57,
+    51
+  ],
+  "building-house-tier3-renaissance-lights-0" : [
+    95.5,
+    36.5,
+    84.5,
+    96.5
+  ],
+  "building-house-tier3-renaissance-lights-1" : [
+    108,
+    27,
+    72,
+    66
+  ],
+  "building-house-tier3-renaissance-lights-2" : [
+    108,
+    30,
+    72,
+    96.5
+  ],
+  "building-house-tier3-renaissance-mediterranean-lights-0" : [
+    55.5,
+    34,
+    70.5,
+    57
+  ],
+  "building-house-tier3-renaissance-mediterranean-lights-1" : [
+    81,
+    27,
+    59,
+    43.5
+  ],
+  "building-house-tier3-renaissance-mediterranean-lights-2" : [
+    55.5,
+    27,
+    57,
+    51
+  ],
+  "building-house-tier3-renaissance-middle-eastern-lights-0" : [
+    78,
+    27,
+    62,
+    50.5
+  ],
+  "building-house-tier3-renaissance-middle-eastern-lights-1" : [
+    55.5,
+    27,
+    84.5,
+    51
+  ],
+  "building-house-tier3-renaissance-middle-eastern-lights-2" : [
+    65,
+    30,
+    75,
+    47.5
+  ],
+  "building-power-plant-lights-0" : [
+    84.5,
+    59.5,
+    27,
+    37.5
+  ],
+  "building-power-plant-lights-1" : [
+    84.5,
+    59.5,
+    27,
+    37.5
+  ],
+  "building-power-plant-lights-2" : [
+    73.5,
+    70.5,
+    16.5,
+    32
+  ],
+  "building-quern-house-lights-0" : [
+    87,
+    47.5,
+    5,
+    9.5
+  ],
+  "building-quern-house-lights-1" : [
+    87,
+    47.5,
+    5,
+    9.5
+  ],
+  "building-quern-house-lights-2" : [
+    87,
+    47.5,
+    5,
+    9.5
+  ],
+  "building-roastery-lights-0" : [
+    104.5,
+    47,
+    5,
+    9.5
+  ],
+  "building-roastery-lights-1" : [
+    104.5,
+    47,
+    5,
+    9.5
+  ],
+  "building-roastery-lights-2" : [
+    104.5,
+    47,
+    5,
+    9.5
+  ],
+  "building-toolsmith-lights-0" : [
+    90,
+    44,
+    5,
+    9.5
+  ],
+  "building-toolsmith-lights-1" : [
+    90,
+    44,
+    5,
+    9.5
+  ],
+  "building-toolsmith-lights-2" : [
+    90,
+    44,
+    5,
+    9.5
+  ],
+  "building-weaver-lights-0" : [
+    71.5,
+    43.5,
+    5,
+    9.5
+  ],
+  "building-weaver-lights-1" : [
+    71.5,
+    43.5,
+    5,
+    9.5
+  ],
+  "building-weaver-lights-2" : [
+    71.5,
+    43.5,
+    5,
+    9.5
+  ],
+  "building-windmill-lights-0" : [
+    84,
+    55,
+    5,
+    9.5
+  ],
+  "building-windmill-lights-1" : [
+    84,
+    55,
+    5,
+    9.5
+  ],
+  "building-windmill-lights-2" : [
+    84,
+    55,
+    5,
+    9.5
+  ],
+  "building-winery-lights-0" : [
+    90,
+    44,
+    5,
+    8.5
+  ],
+  "building-winery-lights-1" : [
+    90,
+    44,
+    5,
+    8.5
+  ],
+  "building-winery-lights-2" : [
+    90,
+    44,
+    5,
+    8.5
+  ]
+}

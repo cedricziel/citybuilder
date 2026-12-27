@@ -37,10 +37,7 @@ extension CityRootView {
                     .padding(.leading, railInset)
                     .tvTopBarFocusSection()
                 if bannerGoesUnder {
-                    NoticeUnderGuide(hasNotice: session.banner != nil) { row($0, false) } notice: { sessionBanner }
-                        .frame(maxHeight: .infinity, alignment: .top)
-                        .padding(.bottom, session.banner == nil ? 0 : SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight))
-                        .panelAnimation(presenceOf: session.banner)
+                    noticeUnderGuide(layout: layout) { row($0, false) }
                 } else {
                     row(true, bannerFitsColumn)
                 }
@@ -73,8 +70,21 @@ extension CityRootView {
         .panelAnimation(value: session.visibleUndoPill != nil)
         .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
         .recordingHUDMeasurements(in: session.hud)
-        .announcingBanners(session.banner)
+        // VoiceOver would read it over the title.
+        .announcingBanners(session.isUnderTitle ? nil : session.banner)
         .timingKeptNotice(of: session)
+    }
+
+    /// The HUD's top row with the session banner under its First steps card, or in the card's place.
+    private func noticeUnderGuide(layout: HUDLayout, @ViewBuilder row: @escaping (_ showsGuide: Bool) -> some View) -> some View {
+        NoticeUnderGuide(hasNotice: session.banner != nil, row: row) { sessionBanner }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .shieldingGuideCard(
+                Bindable(session.hud).guideShield,
+                isDue: session.banner != nil && session.guideCard != nil && !layout.showsGuideCapsule(session.hud)
+            )
+            .padding(.bottom, session.banner == nil ? 0 : SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight))
+            .panelAnimation(presenceOf: session.banner)
     }
 
     /// What stands under the top bar: the left column beside the trailing one.
@@ -230,12 +240,13 @@ extension CityRootView {
             if showsGuide, let card {
                 FirstStepsCardView(
                     guide: card, layout: layout, hud: session.hud, onExpand: session.expandFirstSteps,
-                    onStep: { session.showSailingStep($0, animated: !reduceMotion) },
+                    onRow: { session.follow($0, animated: !reduceMotion) },
                     onFold: session.hud.foldFirstSteps
                 )
                 // Folded, the card shrinks toward its capsule's corner.
                 .panelTransition(layout.showsGuideCapsule(session.hud) ? .fade : .fold)
                 .id(layout.showsGuideCapsule(session.hud))
+                .padding(.bottom, boardFrame == nil ? guideCardInset(layout: layout) : 0)
             }
             if let boardFrame {
                 let isShort = OrderBoardLayout.isShort(layout)
@@ -247,6 +258,15 @@ extension CityRootView {
         .panelAnimation(value: card == nil)
         .panelAnimation(value: layout.showsGuideCapsule(session.hud))
         .panelAnimation(value: boardFrame != nil)
+    }
+
+    /// What the opened guide card leaves free below it, so its last line scrolls clear of the
+    /// build controls. A notice under the card already stands clear of them.
+    private func guideCardInset(layout: HUDLayout) -> CGFloat {
+        guard layout.placement == .bottomDock, !layout.showsGuideCapsule(session.hud),
+              !(noticeGoesUnderGuide(layout: layout) && session.banner != nil)
+        else { return 0 }
+        return SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight)
     }
 
     @ViewBuilder

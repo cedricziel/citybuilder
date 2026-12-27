@@ -1,0 +1,25 @@
+/* Sits on the First steps card's glass and header; only the rows differ. */
+.cb-next-goal__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--cb-separator);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cb-next-goal__row:disabled {
+  cursor: default;
+}
+
+.cb-next-goal__row > .cb-first-steps__text {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 0;
+}

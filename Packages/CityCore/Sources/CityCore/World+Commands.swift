@@ -87,9 +87,10 @@ extension World {
             }
             return
         }
-        // Priced before the building exists, so a rival's first sawmill
-        // is still its first (`rival-ai-viability` D2).
+        // Priced before the building exists, so a first sawmill is still
+        // the first.
         let materialCost = materialCost(of: kind, for: owner)
+        let waived = waivedMaterials(of: kind, for: owner)
         let id = EntityID(raw: nextEntityRaw)
         nextEntityRaw &+= 1
         let initialState: BuildingState = spec.buildDurationTicks == 0 ? .operational : .constructing
@@ -108,10 +109,11 @@ extension World {
             seaFace = []
             shipAnchor = nil
         }
-        let building = Building(
+        var building = Building(
             id: id, kind: kind, anchor: anchor, state: initialState,
             landFaceTiles: landFace, seaFaceTiles: seaFace, shipAnchor: shipAnchor, owner: owner
         )
+        building.waivedMaterials = waived
         buildings[id] = building
         for tile in spec.footprint.tiles(anchor: anchor) {
             occupiedTiles[tile] = id

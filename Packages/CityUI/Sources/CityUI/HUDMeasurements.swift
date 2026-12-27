@@ -10,6 +10,15 @@ struct BottomControlsHeightKey: PreferenceKey {
     }
 }
 
+/// The opened guide card's bounds, which a test measures.
+struct GuideCardBounds: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
 /// The HUD's focus sections that a test measures.
 enum HUDFocusSection {
     case buildRail, leftColumn

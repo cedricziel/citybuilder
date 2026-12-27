@@ -5,12 +5,20 @@ import CityCore
 /// steps, Ticks come from the town.
 struct NextGoalGuide: Equatable {
     let goal: NextGoal
+    let culture: Culture
+    /// The windmill has replaced the quern house, so the bread row names it.
+    let hasWindmill: Bool
+    /// The luxury's crop grows on another island.
+    let isIslandGame: Bool
     /// Goods ticked at any time this session (`show-the-next-goal` D4).
     private let ticked: Set<Good>
 
-    init(goal: NextGoal, ticked: Set<Good>) {
+    init(goal: NextGoal, ticked: Set<Good>, in world: World) {
         self.goal = goal
         self.ticked = ticked
+        culture = world.culture
+        hasWindmill = world.chain(for: .bread).contains(.windmill)
+        isIslandGame = world.isIslandGame
     }
 
     /// The row's tick as the card shows it: not `GoodGoal.isTicked`, which drops when a store runs empty.
@@ -47,9 +55,14 @@ extension GameSession {
     /// in a large town, and a card can be a second late.
     static let nextGoalInterval: UInt64 = 10
 
+    /// Only a free game with an age still to come has a next goal: chapters
+    /// and scenarios have goals of their own.
+    var hasNextGoal: Bool {
+        !isGameOver && world.chapterRules.chapterID == nil && world.goals.isEmpty && world.age.next != nil
+    }
+
     func refreshNextGoal() {
-        // Chapters and scenarios have goals of their own.
-        guard isFirstStepsDone, !isGameOver, world.chapterRules.chapterID == nil, world.goals.isEmpty else {
+        guard isFirstStepsDone, hasNextGoal else {
             if nextGoalGuide != nil { nextGoalGuide = nil }
             return
         }
@@ -59,7 +72,7 @@ extension GameSession {
         if case let .merchants(rows) = goal {
             nextGoalMemory.ticks.formUnion(rows.filter(\.isTicked).map(\.good))
         }
-        let guide = goal.map { NextGoalGuide(goal: $0, ticked: nextGoalMemory.ticks) }
+        let guide = goal.map { NextGoalGuide(goal: $0, ticked: nextGoalMemory.ticks, in: world) }
         if guide != nextGoalGuide { nextGoalGuide = guide }
     }
 }

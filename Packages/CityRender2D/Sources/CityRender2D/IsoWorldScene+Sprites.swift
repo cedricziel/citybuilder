@@ -38,6 +38,9 @@ struct SpriteReconcileCounts: Equatable {
     var tilesRemoved = 0
     /// Builds of the transition map and the backdrop, each a pass over every tile of the map.
     var groundRebuilds = 0
+    /// Night lights checked against what stands in front of them, and those baked for it.
+    var lightsChecked = 0
+    var lightsBaked = 0
 }
 
 extension IsoWorldScene {
@@ -87,9 +90,11 @@ extension IsoWorldScene {
         place(spec)
         terrainSpecs[coord] = spec
         spriteReconcileCounts.tilesAdded += 1
+        noteLightChange(objectNode(at: coord))
     }
 
     func removeTerrain(at coord: TileCoordinate) {
+        noteLightChange(objectNode(at: coord))
         guard let spec = terrainSpecs.removeValue(forKey: coord) else { return }
         presentSprites.removeValue(forKey: spec)?.removeFromParent()
         spriteReconcileCounts.tilesRemoved += 1
@@ -105,6 +110,7 @@ extension IsoWorldScene {
         )
         for spec in buildingSpecs.subtracting(desired) {
             guard let node = presentSprites.removeValue(forKey: spec) else { continue }
+            noteLightChange(node)
             node.removeFromParent()
             windowGlows.removeValue(forKey: spec)
             if buildingNodes[spec.coord] === node { buildingNodes.removeValue(forKey: spec.coord) }
@@ -112,6 +118,7 @@ extension IsoWorldScene {
         for spec in desired.subtracting(buildingSpecs) {
             let node = placedNode(for: spec)
             addBuildingInDrawOrder(node)
+            noteLightChange(node)
             presentSprites[spec] = node
             if let sprite = node as? SKSpriteNode { buildingNodes[spec.coord] = sprite }
         }

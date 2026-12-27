@@ -197,3 +197,25 @@
   min-height: 44px;
   white-space: nowrap;
 }
+
+/* The unseen offer under an order by ship, so every state of its card is as tall. */
+.cb-orders__layers {
+  display: grid;
+}
+
+.cb-orders__layer {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cb-orders__layer--room {
+  visibility: hidden;
+}
+
+.cb-orders__ship {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}

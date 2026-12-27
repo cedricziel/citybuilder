@@ -5,6 +5,7 @@ import SceneKit
 extension Builder {
     /// Post-and-rail fence between two ground points.
     func fence(from start: SCNVector3, to end: SCNVector3, height: CGFloat = 0.9) {
+        if look == .rich { return richFence(from: start, to: end, height: height) }
         let delta = end - start
         let length = delta.length
         let posts = max(Int(length / 1.2), 1)
@@ -26,6 +27,7 @@ extension Builder {
     /// A pyramid of logs; `alongX` = log axis.
     func logStack(at base: SCNVector3, length: CGFloat, rows: Int, alongX: Bool) {
         let radius: CGFloat = 0.16
+        if look == .rich { return richLogStack(at: base, length: length, rows: rows, alongX: alongX, radius: radius) }
         for row in 0 ..< rows {
             for index in 0 ..< (rows - row + 1) {
                 let across = CGFloat(index) * radius * 2 + CGFloat(row) * radius
@@ -45,10 +47,12 @@ extension Builder {
     }
 
     func barrel(at base: SCNVector3) {
+        if look == .rich { return richBarrel(at: base) }
         add(SCNCylinder(radius: 0.28, height: 0.75), Finish.wood.material(), at: base + SCNVector3(0, 0.375, 0))
     }
 
     func crate(at base: SCNVector3) {
+        if look == .rich { return richCrate(at: base) }
         block(base + SCNVector3(-0.3, 0, -0.3), base + SCNVector3(0.3, 0.55, 0.3), .planks)
     }
 
@@ -66,7 +70,15 @@ extension Builder {
     }
 
     func well(at base: SCNVector3) {
-        add(SCNTube(innerRadius: 0.5, outerRadius: 0.75, height: 0.8), Finish.rubble.material(repeatU: 2), at: base + SCNVector3(0, 0.4, 0))
+        if look == .rich {
+            richWellStones(at: base)
+        } else {
+            add(
+                SCNTube(innerRadius: 0.5, outerRadius: 0.75, height: 0.8),
+                Finish.rubble.material(repeatU: 2),
+                at: base + SCNVector3(0, 0.4, 0)
+            )
+        }
         add(
             SCNCylinder(radius: 0.5, height: 0.05),
             Finish.paint(NSColor(red: 0.16, green: 0.26, blue: 0.30, alpha: 1)).material(),
@@ -75,11 +87,13 @@ extension Builder {
         for side in [CGFloat(-1), 1] {
             block(base + SCNVector3(side * 0.7 - 0.06, 0.8, -0.06), base + SCNVector3(side * 0.7 + 0.06, 2.0, 0.06), .timber)
         }
+        if look == .rich { return richWellRoof(at: base) }
         block(base + SCNVector3(-0.85, 1.95, -0.5), base + SCNVector3(0.85, 2.1, 0.5), .thatch)
     }
 
     /// Market stall: table plus a sloped cloth awning.
     func stall(at base: SCNVector3, cloth: NSColor) {
+        if look == .rich { return richStall(at: base, cloth: cloth) }
         block(base + SCNVector3(-0.8, 0.75, -0.5), base + SCNVector3(0.8, 0.85, 0.5), .wood)
         for corner in [SCNVector3(-0.75, 0, 0.45), SCNVector3(0.75, 0, 0.45), SCNVector3(-0.75, 0, -0.45), SCNVector3(0.75, 0, -0.45)] {
             block(base + corner - SCNVector3(0.04, 0, 0.04), base + corner + SCNVector3(0.04, 1.7, 0.04), .timber)
@@ -109,6 +123,7 @@ extension Builder {
     /// It runs 12 cm past the two front edges, so the cell's bottom edge crops it and the bottom row
     /// is solidly opaque; a diamond tip alone is ~2 px wide and its alpha flickers between renders.
     func plot(width: CGFloat, depth: CGFloat, _ finish: Finish) {
+        if look == .rich { return richPlot(width: width, depth: depth, finish) }
         block(SCNVector3(0, -0.02, 0), SCNVector3(width + 0.12, 0.01, depth + 0.12), finish, metresPerRepeat: 3)
     }
 }

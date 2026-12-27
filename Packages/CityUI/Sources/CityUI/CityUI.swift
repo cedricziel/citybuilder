@@ -1,6 +1,5 @@
 import CityCore
 import Foundation
-import QuartzCore
 import SwiftUI
 
 /// Owns the live World and exposes snapshots + HUD bindings to the views.
@@ -10,14 +9,60 @@ import SwiftUI
 @MainActor
 @Observable
 public final class GameSession {
-    /// Every assignment drops the snapshot taken of it; `updateCamera` keeps it for a camera move.
+    /// Every assignment drops the snapshot taken of it. A camera move goes through `updateCamera`,
+    /// which keeps the snapshot and tells no reader of the world.
     public var world: World {
-        didSet { takenSnapshot = nil }
+        didSet {
+            takenSnapshot = nil
+            tellCameraReaders()
+        }
+    }
+
+    /// Where the camera stands. A view that draws by it reads this, not `world.camera`.
+    var camera: Camera {
+        access(keyPath: \.camera)
+        return _world.camera
+    }
+
+    /// The tile in the middle of the view. Its readers hear when the camera reaches another tile.
+    var viewedTile: TileCoordinate {
+        access(keyPath: \.viewedTile)
+        return _world.camera.centerTile()
+    }
+
+    @ObservationIgnored private var toldCamera: Camera?
+    @ObservationIgnored private var toldTile: TileCoordinate?
+
+    /// Changes the camera and nothing else of the world. The write goes past `world`'s observers, as
+    /// the HUD would otherwise redraw at every step of a drag, and keeps the snapshot, which copies
+    /// the camera and derives nothing from it.
+    func updateCamera(_ change: (inout Camera) -> Void) {
+        var camera = _world.camera
+        change(&camera)
+        let taken = takenSnapshot
+        _world.camera = camera
+        takenSnapshot = taken
+        takenSnapshot?.camera = camera
+        tellCameraReaders()
+    }
+
+    private func tellCameraReaders() {
+        let camera = _world.camera
+        if camera != toldCamera {
+            toldCamera = camera
+            withMutation(keyPath: \.camera) {}
+        }
+        if camera.centerTile() != toldTile {
+            toldTile = camera.centerTile()
+            withMutation(keyPath: \.viewedTile) {}
+        }
     }
 
     @ObservationIgnored var takenSnapshot: WorldSnapshot?
     /// Snapshots taken of the world, which tests count.
     @ObservationIgnored private(set) var snapshotsTaken = 0
+    /// Told as a HUD body is evaluated, which tests count.
+    @ObservationIgnored var bodyProbe: ((HUDBody) -> Void)?
     /// What the last tick cost, for the performance reading.
     @ObservationIgnored var lastTickNanos: UInt64?
     /// `instanceID` tells views apart and is never reused. `gameID` names the save: new until a save is opened.
@@ -44,9 +89,9 @@ public final class GameSession {
     /// can silence the game's loops. Spec: `audio-playback` / A session's
     /// loops end with it.
     public var onEnd: (@MainActor () -> Void)?
-    /// Hard pause. While `true`, `step()` short-circuits: no tick, no
-    /// snapshot, no event forwarding. The audio engine is untouched so
-    /// music keeps playing. Spec: `add-game-pause-menu` / `pause-menu`
+    /// Told on every timer firing whether the game stands still.
+    public var audioPauseConsumer: (@MainActor (Bool) -> Void)?
+    /// Hard pause: no tick, snapshot or events. Music and nature play on. Spec: `add-game-pause-menu` / `pause-menu`
     /// Requirement: Paused session does not tick the world.
     public var isPaused: Bool = false {
         // On resume the next tick refreshes it, once the queued undo has run.
@@ -97,6 +142,8 @@ public final class GameSession {
         self.audioEventConsumer = audioEventConsumer
         self.audioSnapshotConsumer = audioSnapshotConsumer
         routeList.commandSink = { [weak self] in self?.enqueue($0) }
+        // So that the first move tells only of what it changed.
+        tellCameraReaders()
         // The deficit hint holds the first step, so the status bar fills now.
         hud.apply(snapshot)
         minimap.apply(snapshot)
@@ -106,7 +153,7 @@ public final class GameSession {
             showDeficitHint()
         }
         isFirstStepsHidden = firstStepsFlags.flag(forKey: Self.firstStepsHiddenKey)
-        refreshFirstSteps()
+        openFirstSteps()
         self.tickTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] timer in
             // The run loop keeps the timer, so it outlives a game that never closed.
             guard let self else { return timer.invalidate() }
@@ -228,9 +275,9 @@ public final class GameSession {
         }
     }
 
-    var isCovered: Bool {
-        isUnderSheet || isUnderPanelSheet
-    }
+    /// The title still covers the game (`GameSession+Reveal.swift`).
+    var isUnderTitle = false
+    public var onReveal: (() -> Void)?
 
     /// The sailing steps' card (`GameSession+SailingSteps.swift`).
     var sailing = SailingState()
@@ -288,43 +335,6 @@ public final class GameSession {
         guard !isGameOver else { return }
         world.enqueue(command)
         refreshUndoPill()
-    }
-
-    /// The player pauses or resumes: the pause button, the pause hotkeys,
-    /// or the Apple TV Menu button. Only these make the toggle sound, not
-    /// a pause the game makes itself. Spec: `platform-shells` / Interface
-    /// actions make a sound.
-    public func togglePause() {
-        if holdsForCard {
-            dismissHeldCard()
-        } else {
-            isPaused.toggle()
-        }
-        UISounds.play(.toggle)
-    }
-
-    /// The player pauses (the Apple TV Menu button); no-op when paused.
-    public func pauseByPlayer() {
-        guard !isPaused else { return }
-        togglePause()
-    }
-
-    /// Toggle a tool: tap the same palette button twice to disarm.
-    public func selectTool(_ tool: BuildTool) {
-        guard !isGameOver || tool == .inspect else { return }
-        UISounds.play(.select)
-        if selectedTool == tool {
-            selectedTool = .inspect
-        } else {
-            selectedTool = tool
-            if tool != .inspect {
-                selectedTile = nil
-            }
-        }
-    }
-
-    public func clearTool() {
-        selectedTool = .inspect
     }
 
     // Gesture state. SwiftUI's DragGesture reports cumulative translation;
@@ -456,45 +466,4 @@ public final class GameSession {
     /// The last area of effect asked for, kept for the tick it was asked
     /// on. The scene and the count capsule both ask every frame.
     @ObservationIgnored var areaOfEffectCache: AreaOfEffectCache?
-
-    @MainActor
-    public var worldView: some View {
-        // The renderer asks every frame: the minimap's glide and camera follow on the same clock.
-        let provider: @MainActor @Sendable () -> WorldSnapshot? = { [weak self] in
-            self?.frameSnapshot(at: CACurrentMediaTime())
-        }
-        let tapSink: @MainActor @Sendable (TileCoordinate) -> Void = { [weak self] tile in
-            self?.handleTap(at: tile)
-        }
-        let dragSink: @MainActor @Sendable (DragStep) -> Void = { [weak self] step in
-            switch step {
-            case .touchDown: self?.handleTouchDown()
-            case let .tile(tile): self?.handleDrag(at: tile)
-            case let .ended(completed): self?.handleDragEnd(completed: completed)
-            }
-        }
-        let hoverSink: @MainActor @Sendable (TileCoordinate?) -> Void = { [weak self] tile in
-            self?.handleHover(at: tile)
-        }
-        let longPressSink: @MainActor @Sendable (TileCoordinate) -> Void = { [weak self] tile in
-            self?.handleLongPress(at: tile)
-        }
-        let ghostProvider: @MainActor @Sendable () -> GameSession.GhostPreview? = { [weak self] in
-            self?.ghostState()
-        }
-        return SnapshotHostView(
-            snapshotProvider: provider,
-            tapSink: tapSink,
-            dragSink: dragSink,
-            hoverSink: hoverSink,
-            longPressSink: longPressSink,
-            ghostProvider: ghostProvider,
-            selectionProvider: { [weak self] in self?.inspectedTile },
-            // The tool `handleTap` uses (Inspect once the game is over), and not while authoring a route.
-            inspectingProvider: { [weak self] in self?.activeTool == .inspect && self?.routeAuthoring == nil },
-            areaOfEffectProvider: { [weak self] in self?.areaOfEffect() },
-            routeOverlayProvider: { [weak self] in self?.routeOverlay() },
-            roadGapProvider: { [weak self] in self?.pendingRoadGap?.gap }
-        )
-    }
 }

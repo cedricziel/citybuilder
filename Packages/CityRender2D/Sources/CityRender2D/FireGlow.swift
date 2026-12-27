@@ -26,7 +26,7 @@ enum FireGlow {
     ]
 
     /// A 64 px warm radial gradient, drawn once.
-    static let texture: SKTexture = {
+    static let image: CGImage? = {
         let size = 64, radius = CGFloat(size) / 2
         let space = CGColorSpaceCreateDeviceRGB()
         let warm = CGColor(red: 1, green: 0.55, blue: 0.18, alpha: 1)
@@ -35,18 +35,20 @@ enum FireGlow {
             space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         ),
             let gradient = CGGradient(colorsSpace: space, colors: [warm, warm.copy(alpha: 0) ?? warm] as CFArray, locations: [0, 1])
-        else { return SKTexture() }
+        else { return nil }
         let centre = CGPoint(x: radius, y: radius)
         context.drawRadialGradient(gradient, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: radius, options: [])
-        return context.makeImage().map { SKTexture(cgImage: $0) } ?? SKTexture()
+        return context.makeImage()
     }()
+
+    static let texture = image.map { SKTexture(cgImage: $0) } ?? SKTexture()
 
     static func make(kind: BuildingKind, on sprite: SKSpriteNode, id: EntityID, reduceMotion: Bool) -> SKNode? {
         guard let hearth = hearths[kind] else { return nil }
         let holder = SKNode()
         holder.name = nodeName
         holder.zPosition = 96 // over the night shade, like lit windows
-        let glow = SKSpriteNode(texture: texture, size: CGSize(width: hearth.size, height: hearth.size * 0.7))
+        let glow = NightLightSprite(texture: texture, size: CGSize(width: hearth.size, height: hearth.size * 0.7))
         glow.blendMode = .add
         glow.position = CGPoint(x: (hearth.x - 0.5) * sprite.size.width, y: (1 - hearth.y) * sprite.size.height)
         holder.addChild(glow)
@@ -91,6 +93,7 @@ extension IsoWorldScene {
             holder.alpha = glow
             node.addChild(holder)
             fireGlows[id] = holder
+            noteLightChange(node)
         }
     }
 }

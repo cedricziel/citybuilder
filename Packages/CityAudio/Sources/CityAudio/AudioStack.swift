@@ -34,6 +34,7 @@ public final class AudioStack {
     /// production). The settings model writes through to UserDefaults
     /// either way — the sync layer only mirrors to iCloud.
     public let settingsSync: AudioSettingsSync?
+    private let quiet: QuietWhenAway
     private var clock: Timer?
     private var lastTick = ContinuousClock.now
 
@@ -87,6 +88,7 @@ public final class AudioStack {
         self.manifest = manifest
         self.bindings = bindings
         self.engine = engine
+        quiet = QuietWhenAway(engine: engine)
         self.settings = settings
         self.session = session
         self.player = player
@@ -110,6 +112,7 @@ public final class AudioStack {
         // the heavy lifting; this just brings PlatformAudioSession's
         // bookkeeping in sync.
         try? session.activate()
+        quiet.observe()
         startClock()
     }
 
@@ -154,6 +157,8 @@ public final class AudioStack {
         let now = ContinuousClock.now
         let elapsed = now - lastTick
         lastTick = now
+        // Music and ambience wait where they are while the app is out of sight.
+        guard !engine.isSuspended else { return }
         let dt = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) * 1e-18
         music.tick(dt: dt)
         ambientScene?.tick(dt: dt)
@@ -185,6 +190,12 @@ public final class AudioStack {
         }
     }
 
+    /// Fades the workshops out while the game stands still, and back when it runs again. Music,
+    /// nature and interface sounds play on. App shells pass on the session's reports.
+    public func setGamePaused(_ paused: Bool) {
+        quiet.setGamePaused(paused)
+    }
+
     /// Plays the interface sound bound to `ui.<name>`, if any. Spec:
     /// `audio-playback` / Interface sounds are bound by name.
     public func playInterfaceSound(_ name: String) {
@@ -207,6 +218,7 @@ public final class AudioStack {
     /// shells call this when the player leaves a game.
     public func endSession() {
         music.setContext(.title)
+        quiet.setGamePaused(false)
         coordinator.endSession()
         player.stopAllBuildingLoops()
         ambientScene?.endSession()

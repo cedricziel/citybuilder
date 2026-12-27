@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A note warns of a hungry winter
-On the first tick of autumn, when the food of the player's most peopled island will not last the winter, the session SHALL show a note card that names the farms, the people they feed in winter and the people who live there. It SHALL show only when no recorded winter was lived through with residents, or when the last winter ended with fewer residents than the autumn before. Its button SHALL open the build tray at the farm. It SHALL show at most once per autumn and SHALL NOT pause the game.
+On the first tick of autumn, when the food of the player's most peopled island will not last the winter, the session SHALL show a note card that names the farms, the people they feed in winter and the people who live there. It SHALL show only when no recorded winter was lived through with residents, when the last winter ended with fewer residents than the autumn before, or when the player's towns have more residents than at the end of that winter. Its button SHALL open the build tray at the farm. It SHALL show at most once per autumn and SHALL NOT pause the game.
 
 #### Scenario: The first winter with people
 - **WHEN** autumn begins in a town with 3 farms on its road, 18 residents, no food in store and no earlier winter with residents
@@ -12,8 +12,12 @@ On the first tick of autumn, when the food of the player's most peopled island w
 - **THEN** no card shows
 
 #### Scenario: A town that knows its winters
-- **WHEN** autumn begins, food will not last, and the last winter ended with as many residents as the autumn before
+- **WHEN** autumn begins, food will not last, the last winter ended with as many residents as the autumn before, and no more people live there now
 - **THEN** no card shows
+
+#### Scenario: The town has outgrown its last winter
+- **WHEN** autumn begins, food will not last, the last winter ended with the 14 residents it began with, and 18 live there now
+- **THEN** the card shows
 
 #### Scenario: People left last winter
 - **WHEN** autumn begins, food will not last, and the last winter ended with 13 residents after an autumn with 30

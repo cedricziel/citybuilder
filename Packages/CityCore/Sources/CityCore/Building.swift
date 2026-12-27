@@ -133,6 +133,11 @@ public struct Building: Hashable, Codable, Sendable {
     /// .waitingForMaterials`, the building tracks accumulation here;
     /// once the map satisfies `materialCost` it flips to `.actively`.
     public var materialsDelivered: [Good: Int]
+    /// What this building was let off its kind's materials when it was
+    /// placed, nil for all but a first sawmill. Nil writes no key. Spec:
+    /// `buildings-and-construction` / The player's first sawmill needs no
+    /// plank.
+    public internal(set) var waivedMaterials: [Good: Int]?
     /// Completed monument project stages. Spec: `age-signatures` / The
     /// monument is a project.
     public var projectStages: UInt8
@@ -240,6 +245,7 @@ public extension Building {
         self.materialsDelivered = try container.decodeIfPresent(
             [Good: Int].self, forKey: .materialsDelivered
         ) ?? [:]
+        self.waivedMaterials = try container.decodeIfPresent([Good: Int].self, forKey: .waivedMaterials)
         self.projectStages = try container.decodeIfPresent(UInt8.self, forKey: .projectStages) ?? 0
         self.fuelled = try container.decodeIfPresent(Bool.self, forKey: .fuelled) ?? false
         self.commissionTicksLeft = try container.decodeIfPresent(UInt32.self, forKey: .commissionTicksLeft) ?? 0
@@ -274,9 +280,25 @@ public extension Building {
     }
 }
 
+public extension Building {
+    /// What a waiting site of this building needs in all. A rival's free
+    /// buildings never wait.
+    var materialCost: [Good: Int] {
+        BuildingCatalog.spec(for: kind).materialCost.less(waivedMaterials)
+    }
+}
+
+extension [Good: Int] {
+    /// These materials without `waived`, dropping what then needs nothing.
+    func less(_ waived: [Good: Int]?) -> [Good: Int] {
+        guard let waived else { return self }
+        return merging(waived.mapValues { -$0 }, uniquingKeysWith: +).filter { $0.value > 0 }
+    }
+}
+
 extension Building {
-    /// The materials delivered so far cover its kind's material cost.
+    /// The materials delivered so far cover its material cost.
     var hasAllMaterials: Bool {
-        BuildingCatalog.spec(for: kind).materialCost.allSatisfy { (materialsDelivered[$0.key] ?? 0) >= $0.value }
+        materialCost.allSatisfy { (materialsDelivered[$0.key] ?? 0) >= $0.value }
     }
 }

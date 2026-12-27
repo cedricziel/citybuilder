@@ -9,6 +9,7 @@ import { unitSprites, type unitSpritesKey } from "../../generated/units";
 import type { Facing } from "../AnimatedSprite/AnimatedSprite";
 import { groundSprite, terrainObjects, terrainOf } from "./terrain";
 import "./WorldBackdrop.css";
+import { retina } from "../retina";
 
 export interface PlacedBuilding {
   /** Sprite key, e.g. `house`, `warehouse`, `road`, `lumberjack-hut`. */
@@ -255,13 +256,13 @@ export function WorldBackdrop({
       node: (
         <img
           key={key}
-          className={`cb-world__building cb-pixel ${building.ghost ? "cb-world__building--ghost" : ""}`}
-          src={buildingSprites[building.art]}
+          className={`cb-world__building ${building.ghost ? "cb-world__building--ghost" : ""}`}
+          {...retina(buildingSprites[building.art])}
           alt={building.art}
           style={place}
         />
       ),
-      lights: lit ? <img key={`${key}-lights`} className="cb-world__lights cb-pixel" src={lit} alt="" style={place} /> : undefined,
+      lights: lit ? <img key={`${key}-lights`} className="cb-world__lights" {...retina(lit)} alt="" style={place} /> : undefined,
     });
   });
   units.forEach((unit, index) => {
