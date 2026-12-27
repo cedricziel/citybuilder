@@ -51,6 +51,7 @@ func scenarioLoadFamilyFromTheGood() {
 }
 
 @Test("scenario: carrier sprite falls back to the walker")
+@MainActor
 func scenarioCarrierSpriteFallsBackToTheWalker() {
     // Test bundles carry no atlases, so the carrier frames are missing.
     #expect(SpriteAtlas.frames(for: .carrier(.sack, .se)) == nil)
