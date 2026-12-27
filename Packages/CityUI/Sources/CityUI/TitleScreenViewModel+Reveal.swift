@@ -20,6 +20,15 @@ extension TitleScreenViewModel {
     /// The view runs this from when the game mounts, so a map that never draws keeps nobody out.
     func revealAfterTimeout(_ session: GameSession) async {
         guard session.isUnderTitle, await (try? Task.sleep(for: revealTimeout)) != nil else { return }
+        // The map's first update keeps the main thread busy, and a wait can run out meanwhile. Its report
+        // comes a frame later, so the fallback waits for a pause that nothing stretched. Three tries at
+        // most: a main thread that stays busy keeps nobody out either.
+        let clock = ContinuousClock()
+        for _ in 0 ..< 3 {
+            let start = clock.now
+            guard await (try? Task.sleep(for: revealGrace)) != nil else { return }
+            if clock.now - start < revealGrace + .milliseconds(100) { break }
+        }
         reveal(session)
     }
 }

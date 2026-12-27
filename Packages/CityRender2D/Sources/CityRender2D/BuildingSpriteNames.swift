@@ -18,6 +18,11 @@ struct BuildingSpriteNames {
         keepsName ? picture : nil
     }
 
+    /// The sprite it stands as: a working building rests on its first frame.
+    var resting: String {
+        loop.map { SpriteAnimation.assetName(for: $0, frame: 0) } ?? picture
+    }
+
     var all: [String] {
         [picture] + family + (loop.map(SpriteAnimation.assetNames(for:)) ?? [])
             + (showsFlames ? SpriteAnimation.assetNames(for: .fire) : [])

@@ -169,9 +169,13 @@ public final class AudioEngine: @unchecked Sendable {
         lostPlayers = false
     }
 
-    /// Whether anything played on `bus` can be heard at the player's settings.
+    /// Under this share of the way through a fade from silence, a new effect is left out.
+    static let quietestOutputForEffects: Float = 0.5
+
+    /// Whether an effect started on `bus` now would be heard as meant. A new player's first samples
+    /// pass at full volume, so not while muted, turned down to nothing or barely faded in.
     func isAudible(_ bus: AudioBus) -> Bool {
-        !muted && (levels[bus] ?? 1) > 0
+        !muted && (levels[bus] ?? 1) > 0 && outputGain >= Self.quietestOutputForEffects
     }
 
     /// Stops the hardware until `resume()`. A pause, not a stop, so every player keeps its place.

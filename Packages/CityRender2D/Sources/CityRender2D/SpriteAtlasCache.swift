@@ -1,19 +1,34 @@
 import Dispatch
 import SpriteKit
 
+/// What a lookup needs of an `SKTextureAtlas`; a test's atlas records the names it is asked for.
+protocol NamedTextures: AnyObject {
+    var textureNames: [String] { get }
+    func textureNamed(_ name: String) -> SKTexture
+}
+
+extension SKTextureAtlas: NamedTextures {}
+
 /// The category atlases and the textures looked up in them so far. An atlas is built on the first
 /// lookup against it. `SpriteAtlas` draws from `shared`; a test that observes the building makes its own.
 final class SpriteAtlasCache: @unchecked Sendable {
     static let shared = SpriteAtlasCache()
 
-    private var atlases: [String: SKTextureAtlas] = [:]
+    private var atlases: [String: any NamedTextures] = [:]
     private var nameSets: [String: Set<String>] = [:]
+    /// The suffix of the entries SpriteKit answers plain names with, by atlas.
+    private var entrySuffixes: [String: String] = [:]
     private var textures: [String: SKTexture] = [:]
     /// The name each cached texture was looked up under.
     private var namesByTexture: [ObjectIdentifier: String] = [:]
     /// Textures that stand in for atlas art, by name: the test bundle has no atlases.
     private var stubs: [String: SKTexture] = [:]
     private let queue = DispatchQueue(label: "city.spriteatlas.cache")
+    private let makeAtlas: (String) -> any NamedTextures
+
+    init(makeAtlas: @escaping (String) -> any NamedTextures = { SKTextureAtlas(named: $0) }) {
+        self.makeAtlas = makeAtlas
+    }
 
     /// Makes `texture(named:)` answer `textures` before the atlases, until `stub([:])`.
     func stub(_ textures: [String: SKTexture]) {
@@ -40,15 +55,22 @@ final class SpriteAtlasCache: @unchecked Sendable {
 
     /// Whether `texture(named:)` would answer, without loading anything.
     func holds(_ name: String) -> Bool {
-        loaded(name) != nil || packingAtlas(for: name) != nil
+        loaded(name) != nil || packing(of: name) != nil
     }
 
     private func loaded(_ name: String) -> SKTexture? {
         queue.sync { stubs[name] ?? textures[name] }
     }
 
+    /// Where a sprite is packed: its atlas, by name, and the entries that atlas lists.
+    private struct Packing {
+        let atlasName: String
+        let atlas: any NamedTextures
+        let entries: Set<String>
+    }
+
     /// The atlas `name` is packed into, nil if it is in none.
-    private func packingAtlas(for name: String) -> SKTextureAtlas? {
+    private func packing(of name: String) -> Packing? {
         guard let atlasName = SpriteAtlasRouting.atlasName(for: name) else { return nil }
         let atlas = atlas(forName: atlasName)
         let names = atlasNames(for: atlasName, atlas: atlas)
@@ -57,12 +79,13 @@ final class SpriteAtlasCache: @unchecked Sendable {
         // public-facing sprite names in this codebase are extension-less.
         // Accept either form so a future SpriteKit version that strips
         // the extension also resolves cleanly.
-        return names.contains(name) || names.contains(name + ".png") ? atlas : nil
+        guard names.contains(name) || names.contains(name + ".png") else { return nil }
+        return Packing(atlasName: atlasName, atlas: atlas, entries: names)
     }
 
     /// The atlas's texture for `name`, not yet decoded.
     private func packedTexture(named name: String) -> SKTexture? {
-        packingAtlas(for: name)?.textureNamed(name)
+        packing(of: name).map { packedTexture(name, in: $0) }
     }
 
     /// Setting the filtering mode decodes the texture's page on the calling thread unless it has been
@@ -85,14 +108,34 @@ final class SpriteAtlasCache: @unchecked Sendable {
         queue.sync { atlases[name] != nil }
     }
 
-    private func atlas(forName name: String) -> SKTextureAtlas {
+    /// A plain name makes SpriteKit walk the whole list, stripping each entry, so a sprite is asked
+    /// for by the entry SpriteKit would pick: the first one with both scales shows which that is.
+    private func packedTexture(_ name: String, in packing: Packing) -> SKTexture {
+        let (atlasName, atlas, entries) = (packing.atlasName, packing.atlas, packing.entries)
+        if let suffix = queue.sync(execute: { entrySuffixes[atlasName] }) {
+            return atlas.textureNamed(entries.contains(name + suffix) ? name + suffix : name)
+        }
+        let texture = atlas.textureNamed(name)
+        let suffixes = ["@2x.png", ".png"]
+        guard suffixes.allSatisfy({ entries.contains(name + $0) }) else { return texture }
+        let picked = suffixes.filter {
+            let entry = atlas.textureNamed(name + $0)
+            return entry.textureRect() == texture.textureRect() && entry.size() == texture.size()
+        }
+        if picked.count == 1 {
+            queue.sync { entrySuffixes[atlasName] = picked[0] }
+        }
+        return texture
+    }
+
+    private func atlas(forName name: String) -> any NamedTextures {
         if let hit = queue.sync(execute: { atlases[name] }) { return hit }
-        let atlas = SKTextureAtlas(named: name)
+        let atlas = makeAtlas(name)
         queue.sync { atlases[name] = atlas }
         return atlas
     }
 
-    private func atlasNames(for atlasName: String, atlas: SKTextureAtlas) -> Set<String> {
+    private func atlasNames(for atlasName: String, atlas: any NamedTextures) -> Set<String> {
         if let hit = queue.sync(execute: { nameSets[atlasName] }) { return hit }
         let names = Set(atlas.textureNames)
         queue.sync { nameSets[atlasName] = names }
