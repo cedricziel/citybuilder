@@ -326,8 +326,11 @@ jobs:
           SWIFT_DETERMINISTIC_HASHING: "1"
         run: |
           mkdir -p determinism
+          # The hour-long drift run is a release build, as the game ships:
+          # in debug it was most of this step. CityCore has no `assert`,
+          # and `precondition` and overflow traps stay on.
           swift run --package-path Packages/CityCore DeterminismFixture > determinism/macos.json
-          swift run --package-path Packages/CityCore DeterminismFixture 36000 > determinism/macos-36k.json
+          swift run -c release --package-path Packages/CityCore DeterminismFixture 36000 > determinism/macos-36k.json
           shasum -a 256 determinism/macos.json determinism/macos-36k.json
 
       - name: Upload macOS determinism JSON
@@ -539,7 +542,7 @@ jobs:
         run: |
           mkdir -p determinism
           swift run --package-path Packages/CityCore DeterminismFixture > determinism/linux.json
-          swift run --package-path Packages/CityCore DeterminismFixture 36000 > determinism/linux-36k.json
+          swift run -c release --package-path Packages/CityCore DeterminismFixture 36000 > determinism/linux-36k.json
           sha256sum determinism/linux.json determinism/linux-36k.json
 
       - name: Upload Linux determinism JSON
