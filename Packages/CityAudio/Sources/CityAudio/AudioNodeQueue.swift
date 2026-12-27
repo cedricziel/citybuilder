@@ -23,6 +23,9 @@ final class AudioNodeQueue: @unchecked Sendable {
         set { currentRun.withLock { $0 = newValue } }
     }
 
+    /// Loops and music asked to play while the engine was stopped, read and written on the queue only.
+    private var held: [ObjectIdentifier: AVAudioPlayerNode] = [:]
+
     func note(_ node: AVAudioNode, _ step: Step) {
         trace?(ObjectIdentifier(node), step)
     }
@@ -33,9 +36,20 @@ final class AudioNodeQueue: @unchecked Sendable {
         queue.async { body(box.value) }
     }
 
-    /// Starts `node`, unless its engine has stopped.
+    /// Starts `node`, or holds it for `startHeld()` while its engine is stopped.
     func play(_ node: AVAudioPlayerNode) {
-        run(node) { [self] node in startIfRunning(node) }
+        run(node) { [self] node in
+            if !startIfRunning(node) { held[ObjectIdentifier(node)] = node }
+        }
+    }
+
+    /// Starts the nodes held while the engine was stopped.
+    func startHeld() {
+        queue.async { [self] in
+            for (id, node) in held where startIfRunning(node) {
+                held[id] = nil
+            }
+        }
     }
 
     /// Starts `node` now, on the queue, unless its engine has stopped; whether it started.
@@ -70,6 +84,7 @@ final class AudioNodeQueue: @unchecked Sendable {
     func stopAndDetach(_ node: AVAudioPlayerNode, from engine: AVAudioEngine) {
         let engine = Box(engine)
         run(node) { [self] node in
+            held[ObjectIdentifier(node)] = nil
             node.stop()
             note(node, .stop)
             guard node.engine === engine.value else { return }

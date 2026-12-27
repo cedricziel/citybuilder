@@ -1,0 +1,54 @@
+## ADDED Requirements
+
+### Requirement: Silent while the app is out of sight
+
+While the app is out of sight the audio engine SHALL be stopped, and nothing SHALL start it. Out of sight means in the background on iOS, iPadOS and tvOS, and hidden or with no window on screen on macOS. On return the engine SHALL start again, if it was running or was asked for meanwhile, and fade in over half a second.
+
+#### Scenario: The background stops the engine
+
+- **WHEN** the app goes out of sight while sound plays, and a cue or an interruption asks for the engine
+- **THEN** the engine stays stopped
+
+#### Scenario: Sound returns with a short fade
+
+- **WHEN** the app returns and the engine ran before
+- **THEN** it runs again and fades in from silence over half a second
+
+#### Scenario: An engine that was off stays off on return
+
+- **WHEN** the app returns and the engine was neither running nor asked for
+- **THEN** it stays stopped
+
+#### Scenario: An interruption while away leaves the engine to the return
+
+- **WHEN** an interruption begins and ends while the app is out of sight
+- **THEN** the engine starts only on return
+
+#### Scenario: A loop that joins while away plays on return
+
+- **WHEN** a loop is asked to play while the app is out of sight
+- **THEN** it plays on return
+
+#### Scenario: A Mac window behind others keeps its sound
+
+- **WHEN** the Mac game's window is covered or not in front
+- **THEN** its sound plays, and it is silent once the app is hidden or no window is on screen
+
+### Requirement: A paused game quietens its work
+
+While the game stands still, the building loops SHALL fade out over half a second, and fade back when it runs again. Music, ambient beds and interface sounds SHALL play on. The player's volumes and mute SHALL apply throughout.
+
+#### Scenario: A paused game fades its workshops out and back
+
+- **WHEN** the game is paused and resumed
+- **THEN** the loop bus fades to silence and back, and the music and ambient buses keep their volume
+
+#### Scenario: The player's volume and mute win over a fade
+
+- **WHEN** the player changes the volume or mutes while the game is paused
+- **THEN** the workshops stay silent, and after resuming they play at the player's setting
+
+#### Scenario: The session reports when it stands still
+
+- **WHEN** the game is paused or resumed
+- **THEN** the game session tells the audio layer on its next timer firing

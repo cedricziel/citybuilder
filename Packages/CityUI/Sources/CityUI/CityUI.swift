@@ -44,9 +44,9 @@ public final class GameSession {
     /// can silence the game's loops. Spec: `audio-playback` / A session's
     /// loops end with it.
     public var onEnd: (@MainActor () -> Void)?
-    /// Hard pause. While `true`, `step()` short-circuits: no tick, no
-    /// snapshot, no event forwarding. The audio engine is untouched so
-    /// music keeps playing. Spec: `add-game-pause-menu` / `pause-menu`
+    /// Told on every timer firing whether the game stands still.
+    public var audioPauseConsumer: (@MainActor (Bool) -> Void)?
+    /// Hard pause: no tick, snapshot or events. Music and nature play on. Spec: `add-game-pause-menu` / `pause-menu`
     /// Requirement: Paused session does not tick the world.
     public var isPaused: Bool = false {
         // On resume the next tick refreshes it, once the queued undo has run.

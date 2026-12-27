@@ -33,6 +33,22 @@ public final class AudioEngine: @unchecked Sendable {
     /// The queue every player node call runs on.
     let nodes = AudioNodeQueue()
 
+    /// True while the app is out of sight: the engine is stopped and stays stopped, whoever asks it
+    /// to start.
+    private(set) var isSuspended = false
+    /// Whether to start the engine again on `resume()`.
+    private var isWanted = false
+
+    /// A factor on the loop bus, where the workshops play, for a paused game.
+    var workGain: Float = 1 {
+        didSet { apply(.loop) }
+    }
+
+    /// A factor on everything, for fading back in.
+    var outputGain: Float = 1 {
+        didSet { engine.mainMixerNode.outputVolume = outputGain }
+    }
+
     /// Default reference distance (in tiles) for spatial attenuation —
     /// sources within this radius play at full volume. Spec D5.
     public static let defaultReferenceDistance: Float = 4.0
@@ -137,10 +153,31 @@ public final class AudioEngine: @unchecked Sendable {
     /// to call repeatedly. Throws if AVAudioEngine fails to start (rare;
     /// usually an audio-session configuration error on iOS).
     public func start() throws {
+        if isSuspended {
+            isWanted = true
+            return
+        }
         guard !started else { return }
         try engine.start()
         runCount += 1
         started = true
+        nodes.startHeld()
+    }
+
+    /// Stops the engine until `resume()`.
+    func suspend() {
+        guard !isSuspended else { return }
+        let wasRunning = started
+        stop()
+        isSuspended = true
+        isWanted = wasRunning
+    }
+
+    /// Ends a suspension, starting the engine if it ran before it or was asked for since.
+    func resume() {
+        guard isSuspended else { return }
+        isSuspended = false
+        if isWanted { try? start() }
     }
 
     /// Sets the volume on `bus` to `volume` (0.0–1.0). If muted, the
@@ -156,6 +193,7 @@ public final class AudioEngine: @unchecked Sendable {
     /// or when the audio engine needs to be reconfigured (e.g., spatial
     /// audio insertion in a future change).
     public func stop() {
+        isWanted = false
         if started {
             engine.stop()
             started = false
@@ -222,8 +260,16 @@ public final class AudioEngine: @unchecked Sendable {
         AudioBus.allCases.forEach(apply)
     }
 
+    private func factor(on bus: AudioBus) -> Float {
+        switch bus {
+        case .music: musicGain
+        case .loop: workGain
+        default: 1
+        }
+    }
+
     private func apply(_ bus: AudioBus) {
-        let level = muted ? 0 : (levels[bus] ?? 1) * (bus == .music ? musicGain : 1)
+        let level = muted ? 0 : (levels[bus] ?? 1) * factor(on: bus)
         // Spatial loop players connect to the environment node itself, past the loop mixer, so
         // the loop volume goes on the node's output. The mixer feeds it too, so it stays at 1
         // unless muted.
