@@ -29,6 +29,11 @@ extension View {
         lineLimit(1).minimumScaleFactor(minimumScale)
     }
 
+    /// The bar's text, as `HUDBarText` says. `dimmed` is for a choice not taken.
+    func hudBarText(dimmed: Bool = false) -> some View {
+        modifier(HUDBarTextColour(dimmed: dimmed))
+    }
+
     /// The glass capsule behind the HUD's bar and pills, shaded as `HUDBarShade` says.
     func hudBarGlass() -> some View {
         modifier(HUDBarGlass())
@@ -40,12 +45,29 @@ extension View {
     }
 }
 
-/// The black laid into the glass of the HUD's bar and pills, so that white text still reads where the
-/// map behind them is pale, such as snow by day.
-enum HUDBarShade {
-    /// None in the light appearance: its text is dark.
-    static func opacity(in scheme: ColorScheme) -> Double {
-        scheme == .dark ? 0.12 : 0
+/// What is laid into the glass of the HUD's bar and pills, so that their text still reads where the map
+/// behind them is pale or dark: black under the dark appearance's white text, white under the light one's.
+struct HUDBarShade: Equatable {
+    let white: Double
+    let opacity: Double
+
+    /// The light appearance's glass is pale enough as it is, until Increase Contrast asks for more.
+    static func of(_ scheme: ColorScheme, _ contrast: ColorSchemeContrast) -> HUDBarShade {
+        let increased = contrast == .increased
+        if scheme == .dark { return HUDBarShade(white: 0, opacity: increased ? 0.4 : 0.12) }
+        return HUDBarShade(white: 1, opacity: increased ? 0.6 : 0)
+    }
+}
+
+/// The colour of the bar's text: full strength, because the system's blended greys are lost over snow.
+/// Size and weight set the figures apart from their captions; only an unselected speed is let through.
+enum HUDBarText {
+    static func white(in scheme: ColorScheme) -> Double {
+        scheme == .dark ? 1 : 0
+    }
+
+    static func unselectedOpacity(in scheme: ColorScheme) -> Double {
+        scheme == .dark ? 0.8 : 0.65
     }
 }
 
@@ -56,11 +78,24 @@ extension EnvironmentValues {
 
 private struct HUDBarGlass: ViewModifier {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
-        content
-            .background(.black.opacity(HUDBarShade.opacity(in: scheme)), in: Capsule())
+        let shade = HUDBarShade.of(scheme, contrast)
+        return content
+            .background(Color(white: shade.white).opacity(shade.opacity), in: Capsule())
             .background(.thinMaterial, in: Capsule())
+    }
+}
+
+private struct HUDBarTextColour: ViewModifier {
+    let dimmed: Bool
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(
+            Color(white: HUDBarText.white(in: scheme)).opacity(dimmed ? HUDBarText.unselectedOpacity(in: scheme) : 1)
+        )
     }
 }
 

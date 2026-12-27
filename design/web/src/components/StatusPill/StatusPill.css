@@ -63,13 +63,14 @@
   cursor: pointer;
 }
 
+/* The bar's text at full strength (HUDBarText): blended greys are lost over snow. */
 .cb-status-pill__date {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--cb-secondary-label);
+  color: var(--cb-label);
 }
 
 .cb-status-pill__stat {
@@ -82,7 +83,7 @@
   line-height: 12px;
   letter-spacing: 0.3px;
   text-transform: uppercase;
-  color: var(--cb-secondary-label);
+  color: var(--cb-label);
 }
 
 /* A full iPad bar: a person takes the caption's line. */
@@ -90,7 +91,7 @@
   display: flex;
   align-items: center;
   height: 12px;
-  color: var(--cb-secondary-label);
+  color: var(--cb-label);
 }
 
 .cb-status-pill__value {
@@ -119,7 +120,7 @@
 
 .cb-status-pill__chevron {
   display: inline-flex;
-  color: var(--cb-secondary-label);
+  color: var(--cb-label);
   transition: transform 0.2s;
 }
 
@@ -173,7 +174,7 @@
   font-family: var(--cb-font-mono);
   font-size: 13px;
   font-weight: 600;
-  color: var(--cb-secondary-label);
+  color: var(--cb-bar-text-dim);
 }
 
 .cb-speed__segment--on {
