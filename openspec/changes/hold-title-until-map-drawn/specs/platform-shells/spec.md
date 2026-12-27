@@ -22,3 +22,7 @@ Opening a game from the title screen SHALL keep the title on screen until the ma
 #### Scenario: A town fails to load
 - **WHEN** the save cannot be loaded
 - **THEN** the title stays and shows the error
+
+#### Scenario: A town is opened from a sheet
+- **WHEN** a sheet over the title closes because a game is opening
+- **THEN** the title still shows its picture of the town, which stood still while covered

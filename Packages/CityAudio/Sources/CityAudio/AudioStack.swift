@@ -53,11 +53,6 @@ public final class AudioStack {
         PlatformAudioSession.configureSessionEarly()
         let settings = AudioSettings(userDefaults: userDefaults)
         let engine = AudioEngine(spatialEnabled: settings.spatialAudioEnabled)
-        // Apply persisted distance attenuation (no-op when spatial is off).
-        engine.setSpatialDistances(
-            reference: settings.spatialReferenceDistance,
-            max: settings.spatialMaxDistance
-        )
         let session = PlatformAudioSession(engine: engine)
         let player = EngineCuePlayer(
             engine: engine, bundle: bundle,
@@ -96,6 +91,8 @@ public final class AudioStack {
         self.music = music
         self.ambientBed = ambientBed
         self.ambientScene = AmbientScene(section: bindings.ambient, player: player)
+        // Placing is the first thing a player does; its takes are long stereo ones.
+        player.preload(bindings.bindings["buildingPlaced"]?.map(\.file) ?? [])
         self.settingsSync = cloudStore.map { AudioSettingsSync(store: $0, defaults: userDefaults) }
         // Pull any cloud-stored values into UserDefaults at launch so the
         // engine starts with the latest cross-device volumes.
@@ -219,6 +216,7 @@ public final class AudioStack {
         quiet.setGamePaused(false)
         coordinator.endSession()
         player.stopAllBuildingLoops()
+        player.setView(nil)
         ambientScene?.endSession()
     }
 
@@ -233,15 +231,11 @@ public final class AudioStack {
         coordinator.consumeSnapshot(snapshot)
     }
 
-    /// Write the listener's tile-space position to the environment node.
-    /// Called by the renderer at most once per second. Also re-chooses the
-    /// building loops nearest the listener. The environment node is left
-    /// alone if spatial audio is disabled or `tile` is nil.
-    /// Per spec `audio-playback` "Listener position from camera".
-    public func setListenerPosition(_ tile: TileCoordinate?) {
-        player.setListener(tile)
-        ambientScene?.setListener(tile)
-        guard let env = engine.environmentNode, let tile else { return }
-        env.listenerPosition = AVAudio3DPoint(x: Float(tile.x), y: 0, z: Float(tile.y))
+    /// Places building loops and ambience by what is on screen. Called by
+    /// the renderer at most ten times a second.
+    /// Per spec `audio-playback` "Workshops are heard by their place on screen".
+    public func setCameraView(_ view: CameraView) {
+        player.setView(view)
+        ambientScene?.setView(view)
     }
 }

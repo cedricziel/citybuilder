@@ -60,6 +60,8 @@ private final class Offline {
 
     /// The volume of the one playing node.
     private func volume() throws -> Float {
+        // A loop's player is attached on the node queue.
+        engine.nodes.queue.sync {}
         let node = try #require(engine.underlyingEngine.attachedNodes.lazy.compactMap { $0 as? AVAudioPlayerNode }.first)
         let boxed = AudioNodeQueue.Box(node)
         return engine.nodes.queue.sync { boxed.value.volume }
@@ -264,4 +266,18 @@ func effectAtTheStartOfTheReturnFade(gain: Float) async throws {
     player.play(DispatchedCue(cue: Bindings.Cue(file: "tap.caf", bus: .sfx)))
     engine.nodes.settle()
     #expect(trace.steps.contains(.schedule) == (gain >= 0.5))
+}
+
+@MainActor
+@Test("a loop's later start is kept for a restart, so workshops don't fall into step")
+func laterStartIsKept() throws {
+    let engine = AudioEngine()
+    let url = try #require(toneBundle?.url(forResource: "tune", withExtension: "caf"))
+    let file = try AVAudioFile(forReading: url)
+    let node = AVAudioPlayerNode()
+    engine.underlyingEngine.attach(node)
+    engine.underlyingEngine.connect(node, to: engine.bus(.loop), format: file.processingFormat)
+    engine.nodes.schedule(file, from: 100, on: node)
+    let boxed = AudioNodeQueue.Box(node)
+    #expect(engine.nodes.queue.sync { engine.nodes.queued(on: boxed.value) }?.files == 1)
 }
