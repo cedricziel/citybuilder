@@ -1,12 +1,9 @@
 """Select the CI jobs a change's files need.
 
 Reads changed paths (one per line, from `git diff --no-renames
---name-only`) on stdin and prints GitHub step outputs. The paths are a
-PR's diff against its base, or a push to main's diff against the head
-of the latest green run on main. ci.yml selects everything itself,
-without this script, when there is nothing to diff against (the weekly
-schedule, a manual run, no usable green run) and for changes to this
-script, its tests or the workflow.
+--name-only` of a PR against its base) on stdin and prints GitHub step
+outputs. It only ever sees an ordinary PR: ci.yml selects everything
+itself for every other run (see its "Select jobs" step).
 
 - Docs only (`openspec/`, `.claude/`, `playtests/`, top-level `*.md` but
   README.md): no code jobs.
@@ -16,24 +13,33 @@ script, its tests or the workflow.
   GameDataGen writes CityCore's generated sources. CityUI's
   `GameData.xcstrings` is GameDataGen output too, so it also selects
   GameDataGen and its `gamedata-check`.
+- A file under `Packages/<P>/Tests/` runs P's tests alone: nothing
+  builds on a package's tests.
 - `design/web/` (the React recreation of the HUD, which the app does
   not use) and `.design-sync/` (its design-system previews) select only
   the web build. So do the art it inlines (`Resources/*.atlas/`, the
   sprite catalog, the SVG goods icons, the macOS app icon); that art
-  also selects everything else, like any other file outside the
-  packages.
-- Anything else (apps, `project.yml`, `Resources/`, scripts, the
-  Makefile, workflows) selects everything.
+  also selects whatever else the rules here give it.
+- `Tools/IsoKit/`, `scripts/art/` and `scripts/tests/`: the sprite job,
+  which runs their tests. No package or app reads them.
+- `scripts/audio/` and `Resources/Audio/`: the audio render check on
+  Linux, the sprite job (its pytest renders them again on macOS), and
+  CityAudio as if its sources had changed.
+- `Apps/`: the app builds, and CityUI's tests, which read the app
+  sources. An app icon also runs the sprite job's pytest.
+- A test or a job that reads a file from outside its own package also
+  runs when that file changes (`CITYUI_READS`, `SPRITE_READS`).
+- Anything else (`project.yml`, the rest of `Resources/` and
+  `scripts/`, `CLI/`, the Makefile, workflows, any new folder) selects
+  everything.
 
 The app builds run when a package listed under `packages:` in
 `project.yml` is affected. The gamedata fixture build runs when
 GameDataGen or a package `scripts/check-gamedata-fixture-build.sh`
 builds is affected. Linux determinism runs for CityCore or GameDataGen;
 the macOS-vs-Linux comparison needs the CityCore test job's output, so
-it runs for CityCore only. The audio render check runs when everything
-does: its sources (`scripts/audio/`) and renders (`Resources/Audio/`)
-are outside the packages. The web build runs for the paths above, and
-when everything is selected for lack of a diff.
+it runs for CityCore only. The web build runs for the paths above, and
+when everything is selected without a diff.
 """
 
 from __future__ import annotations
@@ -58,6 +64,22 @@ WEB_BUILD = re.compile(
     r"|scripts/art/goods_icons\.py$|Apps/CitybuilderMac/Assets\.xcassets/AppIcon\.appiconset/)"
 )
 WEB_ONLY = re.compile(r"^(design/web/|\.design-sync/)")
+# Outside Packages/, only these folders are known to need less than
+# everything. Before adding one, check what else reads it: tests walking
+# up from `#filePath`, app build phases, package resources, symlinks.
+SPRITE_SOURCES = re.compile(r"^(Tools/IsoKit|scripts/art|scripts/tests)/")
+AUDIO_SOURCES = re.compile(r"^(scripts/audio|Resources/Audio)/")
+APP_SOURCES = re.compile(r"^Apps/")
+# What the package graph does not show. CityUI: PlaytestKitTests and
+# ShellWiringTests read the app sources and the playtester agents,
+# TapSafeControlsTests reads CityAudio's sources.
+CITYUI_READS = re.compile(r"^(Apps/|\.claude/(agents|skills/playtest)/|Packages/CityAudio/Sources/)")
+# The sprite pytest: the app icons and two game sources.
+SPRITE_READS = re.compile(
+    r"^(Apps/[^/]+/Assets\.xcassets/App ?Icon"
+    r"|Packages/CityRender2D/Sources/CityRender2D/ChimneySmoke\.swift$"
+    r"|Packages/CityCore/Sources/CityCore/Generated/Good\+Generated\.swift$)"
+)
 # Files GameDataGen writes outside its own package.
 GAMEDATA_OUTPUTS = re.compile(r"^Packages/CityUI/Sources/CityUI/Resources/GameData\.xcstrings$")
 FIXTURE_PACKAGES = re.compile(r"^for package in ([^;]+); do$", re.M)
@@ -138,23 +160,17 @@ def fixture_packages(root: Path) -> set[str]:
     return set(match.group(1).split()) | {"GameDataGen"}
 
 
-def _jobs(root: Path, affected: set[str], everything: bool, web: bool = False) -> Jobs:
-    return Jobs(
-        packages=sorted(affected),
-        apps=everything or bool(affected & app_packages(root)),
-        sprites=everything,
-        gamedata_fixture=everything or bool(affected & fixture_packages(root)),
-        determinism_linux=everything or bool(affected & {"CityCore", "GameDataGen"}),
-        determinism_compare=everything or "CityCore" in affected,
-        # The audio sources and renders live outside Packages/, so only a
-        # change that selects everything can touch them.
-        audio=everything,
-        web=web,
-    )
-
-
 def everything(root: Path) -> Jobs:
-    return _jobs(root, set(dependencies(root)), everything=True, web=True)
+    return Jobs(
+        packages=sorted(dependencies(root)),
+        apps=True,
+        sprites=True,
+        gamedata_fixture=True,
+        determinism_linux=True,
+        determinism_compare=True,
+        audio=True,
+        web=True,
+    )
 
 
 def select(changed: list[str], root: Path) -> Jobs:
@@ -162,30 +178,52 @@ def select(changed: list[str], root: Path) -> Jobs:
     if not changed:
         return everything(root)
     web = any(WEB_BUILD.match(path) for path in changed)
-    code_files = [
-        path for path in changed if not DOCS_ONLY.match(path) and not WEB_ONLY.match(path)
-    ]
-    if not code_files:
-        return Jobs([], False, False, False, False, False, False, web)
 
-    touched: set[str] = set()
-    for path in code_files:
+    sources: set[str] = set()  # packages whose dependents run too
+    tested: set[str] = set()  # packages whose tests alone run
+    apps = sprites = audio = False
+    for path in changed:
+        if CITYUI_READS.match(path):
+            tested.add("CityUI")
+        if DOCS_ONLY.match(path) or WEB_ONLY.match(path):
+            continue
+        sprites = sprites or bool(SPRITE_READS.match(path))
         parts = path.split("/")
-        if parts[0] != "Packages" or len(parts) < 3 or parts[1] not in graph:
+        if parts[0] == "Packages" and len(parts) > 2 and parts[1] in graph:
+            if len(parts) > 3 and parts[2] == "Tests":
+                tested.add(parts[1])
+                continue
+            sources.add(parts[1])
+            if GAMEDATA_OUTPUTS.match(path):
+                sources.add("GameDataGen")
+        elif SPRITE_SOURCES.match(path):
+            sprites = True
+        elif AUDIO_SOURCES.match(path):
+            sources.add("CityAudio")
+            audio = sprites = True
+        elif APP_SOURCES.match(path):
+            apps = True
+        else:
             return replace(everything(root), web=web)
-        touched.add(parts[1])
-        if GAMEDATA_OUTPUTS.match(path):
-            touched.add("GameDataGen")
-    if "CityCore" in touched:
-        return _jobs(root, set(graph), everything=False, web=web)
 
-    affected = set(touched)
+    affected = set(graph) if "CityCore" in sources else set(sources)
     while True:
         dependents = {name for name, uses in graph.items() if uses & affected} - affected
         if not dependents:
             break
         affected |= dependents
-    return _jobs(root, affected, everything=False, web=web)
+    packages = affected | tested
+    return Jobs(
+        packages=sorted(packages),
+        apps=apps or bool(affected & app_packages(root)),
+        sprites=sprites,
+        # The fixture build copies its pack from GameDataGen's tests.
+        gamedata_fixture=bool(affected & fixture_packages(root)) or "GameDataGen" in tested,
+        determinism_linux=bool(packages & {"CityCore", "GameDataGen"}),
+        determinism_compare="CityCore" in packages,
+        audio=audio,
+        web=web,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:

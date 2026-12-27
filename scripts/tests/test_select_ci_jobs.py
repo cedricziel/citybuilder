@@ -25,7 +25,7 @@ def repo(tmp_path: Path) -> Path:
     deps = {
         "CityCore": [],
         "CityPersistence": ["CityCore"],
-        "CityUI": ["CityCore", "CityPersistence"],
+        "CityUI": ["CityCore", "CityPersistence", "CityRender2D"],
         "CityRender2D": ["CityCore"],
         "CityRender3D": ["CityCore"],
         "CityAudio": ["CityCore", "CityPersistence", "CityUI"],
@@ -47,10 +47,10 @@ def repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_a_cityaudio_change_runs_only_cityaudio(repo: Path) -> None:
+def test_a_cityaudio_change_runs_cityaudio_and_the_cityui_tests_that_read_it(repo: Path) -> None:
     jobs = select(["Packages/CityAudio/Sources/CityAudio/Mixer.swift"], repo)
 
-    assert jobs.packages == ["CityAudio"]
+    assert jobs.packages == ["CityAudio", "CityUI"]  # TapSafeControlsTests reads its sources
     assert jobs.apps
     assert not jobs.sprites
     assert not jobs.gamedata_fixture
@@ -109,9 +109,11 @@ def test_a_docs_only_change_runs_no_code_jobs(repo: Path) -> None:
 
 
 @pytest.mark.parametrize("path", [
-    "Apps/iOS/ContentView.swift",
     "project.yml",
-    "Resources/Audio/click.wav",
+    "CLI/citybuilder-cli/main.swift",
+    "Tools/L10nCheck/Package.swift",
+    "Tools/SomethingNew/tool.py",
+    "Resources/Sprites.style/world.md",
     "scripts/check-coverage.sh",
     "Makefile",
     ".github/workflows/ci.yml",
@@ -226,8 +228,6 @@ def test_a_web_change_beside_a_non_package_change_still_runs_everything(repo: Pa
 @pytest.mark.parametrize("path", [
     "Resources/Buildings.atlas/building-house.png",
     "Resources/Sprites.style/catalog/town.md",
-    "scripts/art/goods_icons.py",
-    "Apps/CitybuilderMac/Assets.xcassets/AppIcon.appiconset/icon-256.png",
 ])
 def test_inlined_art_runs_the_web_build_and_everything_else(repo: Path, path: str) -> None:
     jobs = select([path], repo)
@@ -265,6 +265,101 @@ def test_the_workflow_selects_everything_with_the_same_outputs() -> None:
     output = select_ci_jobs.everything(root).github_output()
 
     assert shell_keys == [line.split("=", 1)[0] for line in output.splitlines()]
+
+
+def only(jobs: select_ci_jobs.Jobs) -> set[str]:
+    """What a selection turns on: package names and flag names."""
+    flags = {name for name, value in vars(jobs).items() if value is True}
+    return flags | set(jobs.packages)
+
+
+@pytest.mark.parametrize("path", [
+    "Tools/IsoKit/Sources/IsoKitCore/Recipe.swift",
+    "scripts/art/roads.py",
+    "scripts/tests/test_art_roads.py",
+])
+def test_an_art_tool_change_runs_only_the_sprites_job(repo: Path, path: str) -> None:
+    assert only(select([path], repo)) == {"sprites"}
+
+
+def test_the_inlined_goods_icons_also_run_the_web_build(repo: Path) -> None:
+    assert only(select(["scripts/art/goods_icons.py"], repo)) == {"sprites", "web"}
+
+
+@pytest.mark.parametrize("path", [
+    "scripts/audio/generate.py",
+    # The pytest job renders the sounds again on macOS and compares them.
+    "Resources/Audio/click.wav",
+])
+def test_an_audio_change_runs_the_audio_checks_cityaudio_and_the_apps(repo: Path, path: str) -> None:
+    assert only(select([path], repo)) == {"CityAudio", "audio", "sprites", "apps"}
+
+
+def test_an_app_change_builds_the_apps_and_runs_the_cityui_tests_that_read_them(repo: Path) -> None:
+    assert only(select(["Apps/CitybuilderiOS/AppView.swift"], repo)) == {"CityUI", "apps"}
+
+
+@pytest.mark.parametrize("path", [
+    "Apps/CitybuilderMac/Assets.xcassets/AppIcon.appiconset/icon-256.png",
+    "Apps/CitybuilderTV/Assets.xcassets/App Icon & Top Shelf Image.brandassets/Contents.json",
+])
+def test_an_app_icon_change_also_runs_its_pytest_and_the_web_build(repo: Path, path: str) -> None:
+    jobs = select([path], repo)
+
+    assert {"CityUI", "apps", "sprites"} <= only(jobs) <= {"CityUI", "apps", "sprites", "web"}
+
+
+def test_a_test_only_change_runs_that_package_without_its_dependents(repo: Path) -> None:
+    jobs = select(["Packages/CityRender2D/Tests/CityRender2DTests/CameraTests.swift"], repo)
+
+    assert only(jobs) == {"CityRender2D"}
+
+
+def test_a_citycore_test_change_keeps_both_determinism_platforms(repo: Path) -> None:
+    jobs = select(["Packages/CityCore/Tests/CityCoreTests/TickTests.swift"], repo)
+
+    assert only(jobs) == {"CityCore", "determinism_linux", "determinism_compare"}
+
+
+def test_a_gamedatagen_test_change_still_builds_the_fixture_pack(repo: Path) -> None:
+    # scripts/check-gamedata-fixture-build.sh copies a pack from these tests.
+    jobs = select(["Packages/GameDataGen/Tests/Fixtures/fixture-pack.yaml"], repo)
+
+    assert only(jobs) == {"GameDataGen", "gamedata_fixture", "determinism_linux"}
+
+
+@pytest.mark.parametrize("path, readers", [
+    # CityUI's PlaytestKitTests reads the playtester agents and their skill.
+    (".claude/agents/playtester-chaos.md", {"CityUI"}),
+    (".claude/skills/playtest/SKILL.md", {"CityUI"}),
+    # The sprite pytest reads these two game sources.
+    ("Packages/CityRender2D/Sources/CityRender2D/ChimneySmoke.swift",
+     {"CityRender2D", "CityUI", "CityAudio", "apps", "gamedata_fixture", "sprites"}),
+])
+def test_a_file_another_job_reads_selects_that_job_too(repo: Path, path: str, readers: set[str]) -> None:
+    assert only(select([path], repo)) == readers
+
+
+def test_the_generated_goods_also_run_the_sprite_pytest(repo: Path) -> None:
+    assert select(["Packages/CityCore/Sources/CityCore/Generated/Good+Generated.swift"], repo).sprites
+
+
+def test_a_mixed_change_runs_the_union(repo: Path) -> None:
+    jobs = select([
+        "Tools/IsoKit/Package.swift",
+        "Apps/Shared/App.swift",
+        "Packages/CityRender3D/Tests/CityRender3DTests/CameraTests.swift",
+        "Packages/CityAudio/Tests/CityAudioTests/MixerTests.swift",
+        "openspec/specs/x/spec.md",
+    ], repo)
+
+    assert only(jobs) == {"sprites", "apps", "CityUI", "CityRender3D", "CityAudio"}
+
+
+def test_one_unknown_path_among_narrow_ones_runs_everything(repo: Path) -> None:
+    jobs = select(["scripts/art/roads.py", "Apps/Shared/App.swift", "Somewhere/new.txt"], repo)
+
+    assert jobs == replace(select_ci_jobs.everything(repo), web=False)
 
 
 @pytest.mark.parametrize("path", [
