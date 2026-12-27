@@ -110,6 +110,7 @@ struct CitybuilderMacApp: App {
                     #endif
                     // Leaving the game silences its workshop loops.
                     session.onEnd = { audio.endSession() }
+                    session.audioPauseConsumer = { audio.setGamePaused($0) }
                     audio.beginSession()
                     return session
                 },

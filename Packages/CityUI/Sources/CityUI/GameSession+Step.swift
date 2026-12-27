@@ -13,6 +13,7 @@ public extension GameSession {
     func timerFired() {
         ageRouteBanner()
         ageSailingNote()
+        audioPauseConsumer?(isStandingStill)
         advance(ticks: speed.rawValue)
         advanceUndoClock()
     }
