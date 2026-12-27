@@ -156,6 +156,8 @@ public final class IsoWorldScene: SKScene {
     /// Hearth glows on screen, by building. Spec: `rendering-2_5d` / Fire
     /// trades glow at night.
     var fireGlows: [EntityID: SKNode] = [:]
+    /// What keeps the night lights behind what stands in front of them.
+    var nightLights = NightLightState()
     /// Status icons on screen, by building. Spec: `rendering-2_5d` / Buildings show a status icon
     /// while something is wrong.
     var statusIcons: [EntityID: SKSpriteNode] = [:]
@@ -311,6 +313,7 @@ public final class IsoWorldScene: SKScene {
         reconcilePlazaCrowd(with: snapshot, now: currentTime)
         reconcileAmbient(with: snapshot)
         reconcileFireGlow(with: snapshot)
+        coverNightLights(darkness: TimeOfDay(tick: snapshot.tickCount).darkness)
         reconcileStatusIcons(with: snapshot)
         reconcileBirds(with: snapshot, now: currentTime)
         reconcileWaterAndMills(with: snapshot, now: currentTime)

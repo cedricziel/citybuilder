@@ -38,7 +38,7 @@ private func samplePlan() -> GroundLookStripPlan {
     return GroundLookStripPlan(key: "sample", cells: cells, scale: 2)
 }
 
-private func pixels(_ image: CGImage) throws -> [UInt8] {
+func pixels(_ image: CGImage) throws -> [UInt8] {
     var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
     try bytes.withUnsafeMutableBytes { buffer in
         let context = try #require(CGContext(
