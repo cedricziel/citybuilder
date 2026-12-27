@@ -11,7 +11,7 @@ public extension GameSession {
     /// One firing of the 10 Hz timer: `speed` ticks. The undo offer counts
     /// firings, so speed does not shorten it.
     func timerFired() {
-        guard !isUnderTitle else { return }
+        guard !isUnderTitle, !isOutOfSight else { return }
         ageRouteBanner()
         ageSailingNote()
         audioPauseConsumer?(isStandingStill)

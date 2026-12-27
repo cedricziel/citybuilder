@@ -103,6 +103,10 @@ public final class GameSession {
         }
     }
 
+    /// The app is in the background: the timer does nothing. Not the player's
+    /// pause, so the HUD, the sound and the save don't know of it.
+    @ObservationIgnored public var isOutOfSight = false
+
     var undoPill: UndoPill?
     @ObservationIgnored var undoClock = UndoClock()
 
