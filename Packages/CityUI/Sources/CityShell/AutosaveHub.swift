@@ -18,6 +18,7 @@ public final class AutosaveHub {
 
     private let store: SaveStore
     private let isEnabled: Bool
+    private let stopsTownInBackground: Bool
     private let clock: any AutosaveClock
     private let didSave: @MainActor (UUID) -> Void
     private let didAutosave: @MainActor (UUID) -> Void
@@ -42,6 +43,7 @@ public final class AutosaveHub {
         store: SaveStore, isEnabled: Bool = true,
         terminationNotification: Notification.Name? = AutosaveHub.terminationNotification,
         clock: any AutosaveClock = SystemAutosaveClock(),
+        stopsTownInBackground: Bool = AutosaveHub.stopsTownInBackgroundByDefault,
         didSave: @escaping @MainActor (UUID) -> Void = { _ in },
         didAutosave: @escaping @MainActor (UUID) -> Void = { _ in },
         didDelete: @escaping @MainActor (UUID) -> Void = { _ in }
@@ -54,6 +56,7 @@ public final class AutosaveHub {
         #endif
         self.store = store
         self.isEnabled = isEnabled
+        self.stopsTownInBackground = stopsTownInBackground
         self.clock = clock
         self.didSave = didSave
         self.didAutosave = didAutosave
@@ -72,6 +75,16 @@ public final class AutosaveHub {
         UIApplication.willTerminateNotification
         #else
         nil
+        #endif
+    }
+
+    /// The Mac's town runs on behind other windows; elsewhere it is not left
+    /// to the system to suspend the app.
+    public nonisolated static var stopsTownInBackgroundByDefault: Bool {
+        #if os(macOS)
+        false
+        #else
+        true
         #endif
     }
 
@@ -201,8 +214,10 @@ public final class AutosaveHub {
         session?.end()
     }
 
-    /// Saves on `.background` only: a pulled-down shade already turns the app inactive.
+    /// Saves and stops the town on `.background` only: a pulled-down shade already
+    /// turns the app inactive. Read in the `App`, the phase covers every window.
     public func scenePhaseChanged(_ phase: ScenePhase) {
+        inPlay?.isOutOfSight = stopsTownInBackground && phase == .background
         if phase == .background { appLeftForeground() }
     }
 
