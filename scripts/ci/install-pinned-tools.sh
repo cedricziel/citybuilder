@@ -26,9 +26,11 @@ set -euo pipefail
 
 SWIFTFORMAT_VERSION=0.63.1
 SWIFTFORMAT_SHA256=385ef1a263ba28685157b98c5536b9c9105e124518f28b7ef8a2bee4b167eaeb
+SWIFTFORMAT_LINUX_SHA256=9e10090e0213378c68cedb42adc2c6461916a9c8e457cf452b5585b84096c333
 
 SWIFTLINT_VERSION=0.65.1
 SWIFTLINT_SHA256=c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0
+SWIFTLINT_LINUX_SHA256=caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d
 
 PRE_COMMIT_VERSION=4.6.2
 
@@ -76,13 +78,25 @@ expect_version() { # tool want got
 
 install_lint() {
     mkdir -p "$bin"
-    fetch "https://github.com/nicklockwood/SwiftFormat/releases/download/$SWIFTFORMAT_VERSION/swiftformat.zip" \
-        "$SWIFTFORMAT_SHA256" "$work/swiftformat.zip"
-    unzip -o -q "$work/swiftformat.zip" -d "$work/swiftformat"
-    install -m 0755 "$work/swiftformat/swiftformat" "$bin/swiftformat"
+    local swiftformat_zip=swiftformat.zip swiftformat_sha="$SWIFTFORMAT_SHA256" swiftformat_exe=swiftformat
+    local swiftlint_zip=portable_swiftlint.zip swiftlint_sha="$SWIFTLINT_SHA256"
+    # The Linux builds are x86_64. SwiftLint's needs libxml2.so.2 and a Swift
+    # toolchain for SourceKit. Its `swiftlint-static` needs neither, but it
+    # skips every rule that uses SourceKit, `custom_rules` among them, and
+    # still passes.
+    if [[ "$(uname -s)" == Linux ]]; then
+        swiftformat_zip=swiftformat_linux.zip swiftformat_sha="$SWIFTFORMAT_LINUX_SHA256"
+        swiftformat_exe=swiftformat_linux
+        swiftlint_zip=swiftlint_linux_amd64.zip swiftlint_sha="$SWIFTLINT_LINUX_SHA256"
+    fi
 
-    fetch "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/portable_swiftlint.zip" \
-        "$SWIFTLINT_SHA256" "$work/swiftlint.zip"
+    fetch "https://github.com/nicklockwood/SwiftFormat/releases/download/$SWIFTFORMAT_VERSION/$swiftformat_zip" \
+        "$swiftformat_sha" "$work/swiftformat.zip"
+    unzip -o -q "$work/swiftformat.zip" -d "$work/swiftformat"
+    install -m 0755 "$work/swiftformat/$swiftformat_exe" "$bin/swiftformat"
+
+    fetch "https://github.com/realm/SwiftLint/releases/download/$SWIFTLINT_VERSION/$swiftlint_zip" \
+        "$swiftlint_sha" "$work/swiftlint.zip"
     unzip -o -q "$work/swiftlint.zip" -d "$work/swiftlint"
     install -m 0755 "$work/swiftlint/swiftlint" "$bin/swiftlint"
 
