@@ -158,6 +158,11 @@ public enum SpriteAnimation {
         }
     }
 
+    /// Every frame of a key, in order; empty for a key without frames.
+    static func assetNames(for key: AnimationKey) -> [String] {
+        (0 ..< (entry(for: key)?.frameCount ?? 0)).map { assetName(for: key, frame: $0) }
+    }
+
     /// Cached `SKAction` per key. The scene reuses one instance across
     /// every node of the same kind so a screen full of water tiles
     /// allocates exactly one action (design D4).
@@ -184,6 +189,11 @@ public enum SpriteAnimation {
         let looped = SKAction.repeatForever(cycle(frames, entry: entry))
         actionCacheQueue.sync { actionCache[key] = looped }
         return looped
+    }
+
+    /// Drops the cached actions, so a test sees their frames looked up again.
+    static func forgetActions() {
+        actionCacheQueue.sync { actionCache = [:] }
     }
 
     /// One pass through `frames` at the entry's cadence.
