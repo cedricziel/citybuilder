@@ -73,7 +73,8 @@ private func pixels(_ snapshot: WorldSnapshot) throws -> [UInt8] {
     return try pixels(#require(view.texture(from: stage, crop: crop)?.cgImage()))
 }
 
-/// How many pixels the lit window of the house at `back` changes.
+/// How many pixels the lit window of the house at `back` changes. A view draws at its screen's scale, 1x on a
+/// hosted runner and 2x on a Retina Mac, so compare these counts with each other, not with a pixel number.
 @MainActor
 private func lightShowing(_ others: [(BuildingKind, TileCoordinate)] = [], trees: [TileCoordinate] = []) throws -> Int {
     let lit = try pixels(town(lit: true, others: others, trees: trees))
@@ -91,10 +92,10 @@ func whatStandsInFrontCoversTheWindowBehindIt() throws {
     try SpriteAtlas.stub(art(["building-house", "building-granary", "building-town-center", "terrain-forest-"]))
     defer { SpriteAtlas.stub([:]) }
     let alone = try lightShowing()
-    try #require(alone > 100)
+    try #require(alone > 20, "the window alone lights \(alone) pixels")
     #expect(try lightShowing([(.townCenter, TileCoordinate(x: 6, y: 7))]) == 0, "its roof stands over the window")
     let partly = try lightShowing([(.granary, twoTilesInFront)])
-    #expect(partly > 10 && partly < alone - 10, "\(partly) of \(alone)")
+    #expect(partly > alone / 10 && partly < alone * 9 / 10, "\(partly) of \(alone)")
     #expect(try lightShowing(trees: [twoTilesInFront]) == 0, "a tree covers it too")
     #expect(try lightShowing([(.house, behind)]) == alone, "a house behind changes nothing")
 }
