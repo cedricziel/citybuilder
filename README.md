@@ -472,7 +472,7 @@ The Apple TV walkthroughs (`CitybuilderTVUITests`) run on no PR. `.github/workfl
 
 release-please cuts releases (`.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json`). Conventional Commits on `main` keep a release PR open, as a draft: CI runs nothing on it and `ci-ok` fails.
 
-**To release:** run `gh pr ready N && gh pr close N && gh pr reopen N`, wait for `ci-ok`, and merge. Marking it ready is not enough: CI does not run on that event, because a new run on the same commit would replace a tested PR's `ci-ok` and block it. Run the three commands together, and not while release-please is running after a merge to `main`: if it runs while the PR is closed, it opens a new draft release PR, and you repeat the steps there.
+**To release:** run `gh pr ready N && gh pr close N && gh pr reopen N`, wait for `ci-ok`, and merge. Marking it ready is not enough: CI does not run on that event, because a new run on the same commit would replace a tested PR's `ci-ok` and block it. Run the three commands together, and not while release-please is running after a merge to `main`: if it runs while the PR is closed, it opens a new draft release PR. Repeat the steps there once it carries the `autorelease: pending` label; without it, merging releases nothing.
 
 Merging it tags `vX.Y.Z`, creates a GitHub release, updates `CHANGELOG.md`, and bumps `MARKETING_VERSION` in `project.yml` (the line marked `# x-release-please-version`).
 
