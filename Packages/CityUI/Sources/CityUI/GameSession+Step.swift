@@ -14,6 +14,7 @@ public extension GameSession {
         guard !isUnderTitle else { return }
         ageRouteBanner()
         ageSailingNote()
+        audioPauseConsumer?(isStandingStill)
         advance(ticks: speed.rawValue)
         advanceUndoClock()
     }

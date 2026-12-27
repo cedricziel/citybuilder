@@ -137,6 +137,7 @@ struct CitybuilderTVApp: App {
                     #endif
                     // Leaving the game silences its workshop loops.
                     session.onEnd = { audio.endSession() }
+                    session.audioPauseConsumer = { audio.setGamePaused($0) }
                     session.onReveal = { audio.beginSession() }
                     return session
                 },
