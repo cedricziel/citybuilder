@@ -16,6 +16,8 @@ extension Builder {
         var rng = rng(along, height, width)
         var leaves = Mesh(), stems = Mesh(), flowers = Mesh()
         let frame = Frame.wall(face), steps = 14
+        // The rose flowers sparingly: in full bloom its red outshouts the house.
+        let bare = blossom == Blossom.rose ? 0.75 : 0.45
         for branch in 0 ..< 7 {
             var spot = SIMD2(Float(along) + Float(rng.jitter(0.3)), 0)
             let aim = Float(along) + (Float(branch) / 6 - 0.5) * Float(width)
@@ -34,7 +36,7 @@ extension Builder {
                     Dressing.leaf,
                     rng: &rng
                 )
-                if let blossom, rng.next() > 0.45 {
+                if let blossom, rng.next() > bare {
                     for _ in 0 ..< 3 {
                         let bloom = frame.at(next.x + Float(rng.jitter(0.25)), next.y + Float(rng.jitter(0.2)), 0.2)
                         flowers.blob(bloom, [0.04, 0.04, 0.04], blossom.varied(&rng, 0.25), seed: 3)

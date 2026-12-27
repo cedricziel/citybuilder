@@ -3,8 +3,8 @@
 import AppKit
 import SceneKit
 
-private enum Blossom {
-    static let rose = RGB(0.78, 0.20, 0.24), pink = RGB(0.90, 0.62, 0.68), bougainvillea = RGB(0.72, 0.24, 0.52)
+enum Blossom {
+    static let rose = RGB(0.62, 0.30, 0.30), pink = RGB(0.90, 0.62, 0.68), bougainvillea = RGB(0.72, 0.24, 0.52)
     static let lemon = RGB(0.92, 0.80, 0.24), white = RGB(0.90, 0.85, 0.80)
 }
 
