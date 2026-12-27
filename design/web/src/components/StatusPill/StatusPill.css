@@ -63,7 +63,7 @@
   cursor: pointer;
 }
 
-/* The date and captions at full strength (HUDBarText): secondary grey is lost over snow. */
+/* The bar's text at full strength (HUDBarText): blended greys are lost over snow. */
 .cb-status-pill__date {
   display: inline-flex;
   align-items: center;
@@ -120,7 +120,7 @@
 
 .cb-status-pill__chevron {
   display: inline-flex;
-  color: var(--cb-secondary-label);
+  color: var(--cb-label);
   transition: transform 0.2s;
 }
 
@@ -174,7 +174,7 @@
   font-family: var(--cb-font-mono);
   font-size: 13px;
   font-weight: 600;
-  color: var(--cb-secondary-label);
+  color: var(--cb-bar-text-dim);
 }
 
 .cb-speed__segment--on {

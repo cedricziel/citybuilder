@@ -38,9 +38,9 @@ extension View {
         #endif
     }
 
-    /// The bar's date and captions, as `HUDBarText` says.
-    func hudBarText() -> some View {
-        modifier(HUDBarTextColour())
+    /// The bar's text, as `HUDBarText` says. `dimmed` is for a choice not taken.
+    func hudBarText(dimmed: Bool = false) -> some View {
+        modifier(HUDBarTextColour(dimmed: dimmed))
     }
 
     /// The glass capsule behind the HUD's bar and pills, shaded as `HUDBarShade` says.
@@ -68,11 +68,15 @@ struct HUDBarShade: Equatable {
     }
 }
 
-/// The colour of the bar's date and captions: full strength, because the system's secondary grey is lost
-/// over snow. Size and weight set them apart from the figures.
+/// The colour of the bar's text: full strength, because the system's blended greys are lost over snow.
+/// Size and weight set the figures apart from their captions; only an unselected speed is let through.
 enum HUDBarText {
     static func white(in scheme: ColorScheme) -> Double {
         scheme == .dark ? 1 : 0
+    }
+
+    static func unselectedOpacity(in scheme: ColorScheme) -> Double {
+        scheme == .dark ? 0.8 : 0.65
     }
 }
 
@@ -101,10 +105,13 @@ private struct HUDBarGlass: ViewModifier {
 }
 
 private struct HUDBarTextColour: ViewModifier {
+    let dimmed: Bool
     @Environment(\.colorScheme) private var scheme
 
     func body(content: Content) -> some View {
-        content.foregroundStyle(Color(white: HUDBarText.white(in: scheme)))
+        content.foregroundStyle(
+            Color(white: HUDBarText.white(in: scheme)).opacity(dimmed ? HUDBarText.unselectedOpacity(in: scheme) : 1)
+        )
     }
 }
 

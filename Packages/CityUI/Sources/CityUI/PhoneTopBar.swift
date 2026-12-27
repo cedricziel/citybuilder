@@ -100,7 +100,7 @@ extension StatusPillView {
                 stat(GameText.string("hud.island"), Text(hud.currentIslandName ?? ""), valueSize: valueSize)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .hudBarText()
             }
             .frame(height: layout.controlHeight)
             .contentShape(Rectangle())

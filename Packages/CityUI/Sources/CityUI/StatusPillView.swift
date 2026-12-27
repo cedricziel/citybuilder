@@ -167,7 +167,6 @@ struct StatusPillView: View {
                     Self.caption(name).fixedSize()
                     Image(systemName: "person.fill")
                         .font(.system(size: 9))
-                        .hudBarText()
                         .accessibilityLabel(name)
                 }
                 .frame(height: 12)
@@ -181,7 +180,6 @@ struct StatusPillView: View {
         Text(text.uppercased(with: Language.current.locale))
             .font(.system(size: 10))
             .tracking(0.3)
-            .hudBarText()
     }
 
     func stat(_ label: String, _ value: Text, valueSize: CGFloat = 15) -> some View {
@@ -193,6 +191,7 @@ struct StatusPillView: View {
             caption()
             value.font(.system(size: valueSize, weight: .semibold))
         }
+        .hudBarText()
         .lineLimit(labels.statValueLineLimit)
         .minimumScaleFactor(labels.minimumScaleFactor)
         .accessibilityElement(children: .combine)
@@ -209,7 +208,6 @@ struct StatusPillView: View {
     @ViewBuilder
     private func islandName(_ name: String) -> some View {
         let label = stat(GameText.string("hud.island"), Text(name))
-            .foregroundStyle(.primary)
         if shrinksInOrder {
             LegibleOrHidden(minimumWidth: Self.islandNameFloor) { label }
         } else {
@@ -223,7 +221,7 @@ struct StatusPillView: View {
                 islandName(name)
                 Image(systemName: "chevron.down")
                     .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .hudBarText()
                     .rotationEffect(.degrees(hud.isStocksTrayOpen ? 180 : 0))
             }
             .padding(.horizontal, 8)
@@ -243,6 +241,7 @@ struct SpeedControlView: View {
     let session: GameSession
     let layout: HUDLayout
     let onTogglePause: () -> Void
+    @Environment(\.colorScheme) private var scheme
 
     private var height: CGFloat {
         layout.controlHeight - 6
@@ -257,7 +256,7 @@ struct SpeedControlView: View {
             Button(action: onTogglePause) {
                 Image(systemName: pauseButtonSymbolName(isPaused: session.isPaused))
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(session.isPaused ? Color.white : Color.primary)
+                    .foregroundStyle(session.isPaused ? Color.white : Color(white: HUDBarText.white(in: scheme)))
                     .frame(minWidth: buttonSize, minHeight: buttonSize)
                     .background(session.isPaused ? Color.accentColor : Color.clear, in: Capsule())
                     .contentShape(Capsule())
@@ -283,7 +282,7 @@ struct SpeedControlView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 13, weight: isOn ? .bold : .semibold, design: .monospaced))
-                .foregroundStyle(isOn ? Color.primary : Color.secondary)
+                .hudBarText(dimmed: !isOn)
                 .padding(.horizontal, 8)
                 .frame(minWidth: buttonSize, minHeight: buttonSize)
                 .background(isOn ? HUDMetrics.fill : Color.clear, in: Capsule())
