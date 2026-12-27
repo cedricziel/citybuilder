@@ -79,9 +79,9 @@
       { "file": "sfx/coins-3.caf", "bus": "sfx", "volume": 0.6 }
     ],
     "buildingPlaced": [
-      { "file": "ui/place-thunk.caf", "bus": "sfx", "volume": 0.8 },
-      { "file": "ui/place-thunk-2.caf", "bus": "sfx", "volume": 0.8 },
-      { "file": "ui/place-thunk-3.caf", "bus": "sfx", "volume": 0.8 }
+      { "file": "ui/place-thunk.caf", "bus": "sfx", "volume": 0.6 },
+      { "file": "ui/place-thunk-2.caf", "bus": "sfx", "volume": 0.6 },
+      { "file": "ui/place-thunk-3.caf", "bus": "sfx", "volume": 0.6 }
     ],
     "constructionCompleted": [
       { "file": "construction/chime.caf", "bus": "sfx", "volume": 0.5, "excludeKind": "road" },
