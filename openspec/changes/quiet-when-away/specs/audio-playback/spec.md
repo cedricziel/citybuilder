@@ -74,6 +74,11 @@ While the app is out of sight the audio engine SHALL not run, and nothing SHALL 
 - **WHEN** an effect is cued while the game is muted or its bus volume is zero
 - **THEN** no player is given it
 
+#### Scenario: An effect cued as the return fade starts is not scheduled
+
+- **WHEN** an effect is cued while the output is below half of full, early in the fade of a return
+- **THEN** no player is given it
+
 ### Requirement: A paused game quietens its work
 
 While the game stands still, the building loops SHALL fade out over half a second, and fade back when it runs again. Music, ambient beds and interface sounds SHALL play on. The player's volumes and mute SHALL apply throughout.
