@@ -219,7 +219,20 @@ func mapThatNeverDrawsIsRevealed() async throws {
     #expect(title.reveals == 1)
 }
 
-/// Both swap the one renderer registry, so they run one at a time.
+/// Stands in for the title's picture and notes what becomes of it.
+private struct PictureStub: View {
+    @Environment(\.isMapPaused) private var isPaused
+    let note: (String) -> Void
+
+    var body: some View {
+        Color.clear
+            .onAppear { note("shown") }
+            .onDisappear { note("gone") }
+            .onChange(of: isPaused, initial: true) { _, paused in note(paused ? "paused" : "running") }
+    }
+}
+
+/// These swap the one renderer registry, so they run one at a time.
 @MainActor
 @Suite(.serialized)
 struct HostedTitleRevealTests {
@@ -238,6 +251,44 @@ struct HostedTitleRevealTests {
             #expect(!session.isUnderTitle)
             #expect(maps().count == 1)
         }
+    }
+
+    @Test("scenario: the town's picture stays, at rest, while a sheet covers the title")
+    func pictureStaysUnderASheet() async throws {
+        let registry = SnapshotRendererRegistry.shared
+        let previous = registry.factory
+        defer { registry.factory = previous }
+        var notes: [String] = []
+        registry.factory = { _, _, _, _, _, _, _, _, _, _, _, _ in AnyView(PictureStub { notes.append($0) }) }
+        let title = Title()
+        let window = NSWindow(
+            contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled], backing: .buffered, defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: TitleScreenHost(viewModel: title.viewModel))
+        defer { window.contentView = nil }
+        // The town is built off the main thread first.
+        try await wait(seconds: 60) { notes.contains("shown") }
+        #expect(notes.filter { $0 != "shown" } == ["running"])
+
+        notes = []
+        title.viewModel.presentingNewGameDialog = true
+        try await wait(seconds: 5) { !notes.isEmpty }
+        try await wait()
+        #expect(notes == ["paused"])
+
+        notes = []
+        title.viewModel.presentingNewGameDialog = false
+        try await wait(seconds: 5) { !notes.isEmpty }
+        try await wait()
+        #expect(notes == ["running"])
+
+        // A game opening under the title leaves the picture up.
+        notes = []
+        _ = try title.continueGame()
+        try await wait(seconds: 5) { !notes.isEmpty }
+        try await wait()
+        #expect(!notes.contains("gone"))
     }
 
     @Test("scenario: the wait counts from when the map is mounted")

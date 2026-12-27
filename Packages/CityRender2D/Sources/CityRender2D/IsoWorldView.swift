@@ -8,6 +8,8 @@ import SwiftUI
 public extension EnvironmentValues {
     /// Runs once the map's first frame is drawn (`IsoWorldScene.onFirstFrameDrawn`).
     @Entry var onMapDrawn: (@MainActor () -> Void)?
+    /// Stops a map that is covered; its last frame stays on screen.
+    @Entry var isMapPaused: Bool = false
 }
 
 /// SwiftUI host for the snapshot-driven iso scene. App shells construct
@@ -71,11 +73,12 @@ public struct IsoWorldView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.onMapDrawn) private var onMapDrawn
+    @Environment(\.isMapPaused) private var isPaused
 
     private let debugOptions: SpriteView.DebugOptions
 
     public var body: some View {
-        SpriteView(scene: scene, debugOptions: debugOptions)
+        SpriteView(scene: scene, isPaused: isPaused, debugOptions: debugOptions)
             .ignoresSafeArea()
             .onAppear {
                 if let onMapDrawn { scene.onFirstFrameDrawn = { onMapDrawn() } }
