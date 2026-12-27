@@ -10,18 +10,8 @@ protocol LoopVoice: AnyObject {
     func stop()
     /// The share of its own volume the loop plays at, gliding there if it already plays.
     func setGain(_ gain: Float)
-    /// Whether the loop's distance and side are the mixer's to set, as nothing else places it.
-    var placesItself: Bool { get }
-    /// Which side a loop that places itself comes from, -1 left to 1 right.
+    /// Which side it comes from, -1 left to 1 right.
     func setPan(_ pan: Float)
-}
-
-extension LoopVoice {
-    var placesItself: Bool {
-        false
-    }
-
-    func setPan(_: Float) {}
 }
 
 /// Keeps one voice per building loop for the loops `LoopSelection` lets
@@ -38,15 +28,13 @@ final class EntityLoopMixer {
     private(set) var voices: [EntityID: LoopVoice] = [:]
     /// Each voice's place among the voices of its sound, which sets its phase.
     private var places: [EntityID: Int] = [:]
-    private var listener: TileCoordinate?
+    /// What is on screen; nil until the renderer says, and every loop is then heard alike.
+    private var view: CameraView?
 
     private let perSound: Int?
-    /// How much of a loop that many tiles away reaches the listener, 0–1.
-    private let arrival: (Double) -> Double
 
-    init(perSound: Int? = nil, arrival: @escaping (Double) -> Double = { _ in 1 }, makeVoice: @escaping VoiceFactory) {
+    init(perSound: Int? = nil, makeVoice: @escaping VoiceFactory) {
         self.perSound = perSound
-        self.arrival = arrival
         self.makeVoice = makeVoice
     }
 
@@ -61,9 +49,9 @@ final class EntityLoopMixer {
         refresh()
     }
 
-    func setListener(_ tile: TileCoordinate?) {
-        guard tile != listener else { return }
-        listener = tile
+    func setView(_ view: CameraView?) {
+        guard view != self.view else { return }
+        self.view = view
         refresh()
     }
 
@@ -74,9 +62,9 @@ final class EntityLoopMixer {
     }
 
     private func refresh() {
+        let heard = wanted.mapValues(hear)
         let audible = LoopSelection.audible(
-            wanted.mapValues(\.position),
-            listener: listener,
+            heard.mapValues { $0?.gain },
             playing: Set(voices.keys),
             sounds: wanted.mapValues(\.cue.file),
             perSound: perSound
@@ -96,16 +84,19 @@ final class EntityLoopMixer {
             joining.append(voice)
         }
         // Set before the new voices start, so they fade in to their share.
-        let gain = LoopMix.gain(arrivals: voices.keys.map(reaching))
+        let share = LoopMix.gain(arrivals: voices.keys.map { heard[$0]??.gain ?? 1 })
         for (entity, voice) in voices {
-            if voice.placesItself {
-                voice.setGain(gain * Float(reaching(entity)))
-                voice.setPan(pan(entity))
-            } else {
-                voice.setGain(gain)
-            }
+            let place = heard[entity] ?? nil
+            voice.setGain(share * Float(place?.gain ?? 1))
+            voice.setPan(place?.pan ?? 0)
         }
         joining.forEach { $0.start() }
+    }
+
+    /// How a loop's place is heard; nil when it has none.
+    private func hear(_ dispatched: DispatchedCue) -> ScreenRule.Heard? {
+        guard let view, dispatched.isSpatialized, let tile = dispatched.position else { return nil }
+        return ScreenRule.hear(tile, in: view)
     }
 
     /// The lowest place no playing voice of `sound` holds.
@@ -116,20 +107,5 @@ final class EntityLoopMixer {
             place += 1
         }
         return place
-    }
-
-    private func pan(_ entity: EntityID) -> Float {
-        guard let listener, let dispatched = wanted[entity], dispatched.isSpatialized,
-              let tile = dispatched.position
-        else { return 0 }
-        return LoopMix.pan(from: listener, to: tile)
-    }
-
-    /// How much of `entity`'s loop reaches the listener; all of it when it has no place to be heard from.
-    private func reaching(_ entity: EntityID) -> Double {
-        guard let listener, let dispatched = wanted[entity], dispatched.isSpatialized,
-              let tile = dispatched.position
-        else { return 1 }
-        return arrival(LoopSelection.distance(listener, tile))
     }
 }

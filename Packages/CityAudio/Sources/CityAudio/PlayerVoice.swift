@@ -7,24 +7,16 @@ import AVFoundation
 @MainActor
 final class PlayerVoice: LoopVoice {
     static let loopFadeSeconds = 0.25
-    /// Volume steps per second of fade: fine enough not to be heard.
-    private static let stepsPerSecond = 40.0
-
     private let node: AVAudioPlayerNode
     private let file: AVAudioFile
     private let engine: AudioEngine
     private let volume: Float
     private let loops: Bool
-    /// Whether the mixer sets this loop's distance and side, as for a stereo one.
-    let placesItself: Bool
     /// The frame of the file a loop starts at, asked when it starts.
     private let startFrame: () -> AVAudioFramePosition
-    /// The node's volume as last set.
-    private var level: Float = 1
     /// The share of `volume` it plays at.
     private var gain: Float = 1
-    /// Counts the fades, so a new one takes over from one still running.
-    private var fades = 0
+    private var pan: Float = 0
     /// A voice starts once and stops once; a stopped voice's node is gone (#264).
     /// A re-schedule or fade-in from before the stop does nothing.
     private var phase = Phase.idle
@@ -35,14 +27,13 @@ final class PlayerVoice: LoopVoice {
 
     init(
         node: AVAudioPlayerNode, file: AVAudioFile, engine: AudioEngine, volume: Float, loops: Bool = true,
-        placesItself: Bool = false, startFrame: @escaping () -> AVAudioFramePosition = { 0 }
+        startFrame: @escaping () -> AVAudioFramePosition = { 0 }
     ) {
         self.node = node
         self.file = file
         self.engine = engine
         self.volume = volume
         self.loops = loops
-        self.placesItself = placesItself
         self.startFrame = startFrame
     }
 
@@ -53,12 +44,14 @@ final class PlayerVoice: LoopVoice {
     func setGain(_ gain: Float) {
         guard gain != self.gain else { return }
         self.gain = gain
-        if phase == .playing { ramp(to: volume * gain, over: Self.loopFadeSeconds) {} }
+        if phase == .playing { engine.nodes.ramp(node, to: volume * gain, over: Self.loopFadeSeconds) }
     }
 
     func setPan(_ pan: Float) {
+        guard pan != self.pan else { return }
+        self.pan = pan
         // With spatial audio off, every loop is centred.
-        engine.nodes.setPan(engine.environmentNode == nil ? 0 : pan, of: node)
+        engine.nodes.setPan(engine.isSpatialEnabled ? pan : 0, of: node)
     }
 
     func stop() {
@@ -68,7 +61,7 @@ final class PlayerVoice: LoopVoice {
     func start(fade: Double) {
         guard phase == .idle else { return }
         phase = .playing
-        setLevel(fade > 0 ? 0 : volume * gain)
+        engine.nodes.setVolume(fade > 0 ? 0 : volume * gain, of: node)
         if loops {
             // The rest of the file from the start frame, then whole copies.
             let from = startFrame()
@@ -83,20 +76,17 @@ final class PlayerVoice: LoopVoice {
             engine.nodes.schedule(file, on: node)
         }
         engine.nodes.play(node)
-        ramp(to: volume * gain, over: fade) {}
+        engine.nodes.ramp(node, to: volume * gain, over: fade)
     }
 
     func stop(fade: Double) {
         guard phase != .stopped else { return }
         phase = .stopped
-        ramp(to: 0, over: fade) { [self] in
-            engine.nodes.stopAndDetach(node, from: engine.underlyingEngine)
+        let nodes = engine.nodes
+        let target = AudioNodeQueue.Box((node, engine.underlyingEngine))
+        nodes.ramp(node, to: 0, over: fade) {
+            nodes.stopAndDetach(target.value.0, from: target.value.1)
         }
-    }
-
-    private func setLevel(_ volume: Float) {
-        level = volume
-        engine.nodes.setVolume(volume, of: node)
     }
 
     /// Queues the file again each time it finishes playing, while this
@@ -108,29 +98,6 @@ final class PlayerVoice: LoopVoice {
                 guard let self, self.phase == .playing else { return }
                 self.schedule()
             }
-        }
-    }
-
-    private func ramp(
-        to target: Float,
-        over seconds: Double,
-        then finish: @escaping @MainActor () -> Void
-    ) {
-        let start = level
-        fades += 1
-        let fade = fades
-        let steps = max(1, Int((seconds * Self.stepsPerSecond).rounded()))
-        let step = seconds / Double(steps)
-        // The fade holds the voice: a stopped voice is already gone from its owner, and its node
-        // must still fade, stop and detach.
-        Task { @MainActor in
-            for index in 1 ... steps {
-                if step > 0 { try? await Task.sleep(for: .seconds(step)) }
-                // A later fade owns the volume now. A stop's fade is always the last.
-                if self.fades != fade { return }
-                self.setLevel(start + (target - start) * Float(index) / Float(steps))
-            }
-            finish()
         }
     }
 }

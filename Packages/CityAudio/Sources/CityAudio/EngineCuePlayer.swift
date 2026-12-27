@@ -36,7 +36,6 @@ public final class EngineCuePlayer {
     /// Building loops, one voice per entity, nearest the listener.
     private lazy var buildingLoops = EntityLoopMixer(
         perSound: loopsPerSound,
-        arrival: { [unowned self] in arrival(fromTiles: $0) },
         makeVoice: { [unowned self] in makeVoice(for: $0, phase: $1) }
     )
 
@@ -133,20 +132,9 @@ public final class EngineCuePlayer {
         buildingLoops.stopAll()
     }
 
-    /// Moves the listener, so the nearest building loops play.
-    public func setListener(_ tile: TileCoordinate?) {
-        buildingLoops.setListener(tile)
-    }
-
-    /// How much of a building loop `tiles` away the environment node lets through.
-    private func arrival(fromTiles tiles: Double) -> Double {
-        guard let attenuation = engine.environmentNode?.distanceAttenuationParameters else { return 1 }
-        return LoopMix.arrival(
-            tiles: tiles,
-            reference: Double(attenuation.referenceDistance),
-            max: Double(attenuation.maximumDistance),
-            rolloff: Double(attenuation.rolloffFactor)
-        )
+    /// Places the building loops by what is on screen.
+    public func setView(_ view: CameraView?) {
+        buildingLoops.setView(view)
     }
 
     private func makeVoice(for dispatched: DispatchedCue, phase: Double) -> LoopVoice? {
@@ -156,9 +144,7 @@ public final class EngineCuePlayer {
         let (frames, sampleRate) = (file.length, file.processingFormat.sampleRate)
         return PlayerVoice(
             node: node, file: file, engine: engine,
-            volume: (dispatched.cue.volume ?? 1) * LoopMix.trim(channels: channels),
-            // The environment node leaves stereo where it is, full and centred.
-            placesItself: channels > 1
+            volume: (dispatched.cue.volume ?? 1) * LoopMix.trim(channels: channels)
         ) {
             let now = ProcessInfo.processInfo.systemUptime
             return LoopPhase.startFrame(phase: phase, uptime: now, frames: frames, sampleRate: sampleRate)
@@ -235,76 +221,17 @@ public final class EngineCuePlayer {
         engine.nodes.play(player)
     }
 
-    /// A new player for a loop cue, attached and routed, not yet scheduled.
+    /// A new player for a loop cue, not yet scheduled. It is attached on the node queue.
     private func startLoopPlayer(dispatched: DispatchedCue, file: AVAudioFile) -> AVAudioPlayerNode {
         let player = AVAudioPlayerNode()
-        // The environment node only places mono.
-        let placeable = engine.environmentNode != nil && file.processingFormat.channelCount == 1
-        let routing = Self.loopRouting(for: dispatched, environmentAvailable: placeable)
-        let target = node(for: routing.target, dispatched: dispatched)
-        engine.underlyingEngine.attach(player)
-        engine.underlyingEngine.connect(player, to: target, format: file.processingFormat)
-        if let position = routing.position {
-            player.position = position
-        }
-        player.volume = (dispatched.cue.volume ?? 1) * LoopMix.trim(channels: file.processingFormat.channelCount)
+        let cue = dispatched.cue
+        engine.nodes.attach(
+            player, to: engine.underlyingEngine,
+            feeding: dispatched.isWork ? engine.workBeds : engine.bus(cue.bus), format: file.processingFormat
+        )
+        let trim = LoopMix.trim(channels: file.processingFormat.channelCount)
+        engine.nodes.setVolume((cue.volume ?? 1) * trim, of: player)
         return player
-    }
-
-    /// Where a loop cue should attach. `loopMixer` is the historical path
-    /// (no 3D); `environmentNode` is the spatial path used when the cue
-    /// opts in AND the engine has the environment node active.
-    enum LoopRoutingTarget: Equatable {
-        case loopMixer
-        case environmentNode
-    }
-
-    struct LoopRouting: Equatable {
-        let target: LoopRoutingTarget
-        let position: AVAudio3DPoint?
-
-        static func == (lhs: LoopRouting, rhs: LoopRouting) -> Bool {
-            guard lhs.target == rhs.target else { return false }
-            switch (lhs.position, rhs.position) {
-            case (nil, nil): return true
-            case let (lhsPos?, rhsPos?):
-                return lhsPos.x == rhsPos.x && lhsPos.y == rhsPos.y && lhsPos.z == rhsPos.z
-            default: return false
-            }
-        }
-    }
-
-    /// Pure routing decision for a loop cue. Exposed for testing.
-    nonisolated static func loopRouting(
-        for dispatched: DispatchedCue,
-        environmentAvailable: Bool
-    ) -> LoopRouting {
-        // Spatial routing requires the cue to opt in (default: loop bus)
-        // and the engine to have the environment node wired. Both must
-        // hold; otherwise fall back to the loop mixer.
-        let spatial = dispatched.isSpatialized && environmentAvailable
-        guard spatial else {
-            return LoopRouting(target: .loopMixer, position: nil)
-        }
-        if let tile = dispatched.position {
-            return LoopRouting(
-                target: .environmentNode,
-                position: AVAudio3DPoint(x: Float(tile.x), y: 0, z: Float(tile.y))
-            )
-        }
-        // Spatial routing was requested but no position was resolved —
-        // fall back to the loop mixer; the env node would just see the
-        // source at origin which is misleading.
-        return LoopRouting(target: .loopMixer, position: nil)
-    }
-
-    private func node(for target: LoopRoutingTarget, dispatched: DispatchedCue) -> AVAudioNode {
-        switch target {
-        case .loopMixer:
-            return engine.bus(dispatched.cue.bus)
-        case .environmentNode:
-            return engine.environmentNode ?? engine.bus(dispatched.cue.bus)
-        }
     }
 
     private func scheduleLooped(player: AVAudioPlayerNode, file: AVAudioFile, path: String) {

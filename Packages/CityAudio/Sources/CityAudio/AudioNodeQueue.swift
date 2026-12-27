@@ -137,6 +137,62 @@ final class AudioNodeQueue: @unchecked Sendable {
         enqueue(queued, on: node)
     }
 
+    /// Volume steps per second of a ramp: fine enough not to be heard.
+    private static let stepsPerSecond = 40.0
+    /// Each node's latest ramp, on the queue, so a new one takes over from one still running.
+    private var ramps: [ObjectIdentifier: Int] = [:]
+
+    /// Moves `node` to `target` over `seconds`, then runs `finished`. The steps run on the queue,
+    /// so a camera moving ten times a second costs the main thread nothing.
+    func ramp(
+        _ node: AVAudioPlayerNode, to target: Float, over seconds: Double,
+        then finished: (@Sendable () -> Void)? = nil
+    ) {
+        run(node) { [self] node in
+            let turn = nextGeneration()
+            ramps[ObjectIdentifier(node)] = turn
+            let steps = max(1, Int((seconds * Self.stepsPerSecond).rounded()))
+            let ramp = Ramp(
+                node: node, turn: turn, start: node.volume, target: target, steps: steps,
+                interval: seconds / Double(steps), finished: finished
+            )
+            step(ramp, 1)
+        }
+    }
+
+    private struct Ramp: @unchecked Sendable {
+        let node: AVAudioPlayerNode
+        let turn: Int
+        let start: Float
+        let target: Float
+        let steps: Int
+        let interval: Double
+        let finished: (@Sendable () -> Void)?
+    }
+
+    private func step(_ ramp: Ramp, _ index: Int) {
+        queue.asyncAfter(deadline: .now() + ramp.interval) { [self] in
+            guard ramps[ObjectIdentifier(ramp.node)] == ramp.turn else { return }
+            ramp.node.volume = ramp.start + (ramp.target - ramp.start) * Float(index) / Float(ramp.steps)
+            note(ramp.node, .volume)
+            if index < ramp.steps {
+                step(ramp, index + 1)
+            } else {
+                ramp.finished?()
+            }
+        }
+    }
+
+    /// Attaches `node` to `engine` and feeds it into `output`, before any call queued after.
+    func attach(_ node: AVAudioPlayerNode, to engine: AVAudioEngine, feeding output: AVAudioNode, format: AVAudioFormat) {
+        let graph = Box((engine, output, format))
+        run(node) { node in
+            let (engine, output, format) = graph.value
+            engine.attach(node)
+            engine.connect(node, to: output, format: format)
+        }
+    }
+
     func setPan(_ pan: Float, of node: AVAudioPlayerNode) {
         run(node) { $0.pan = pan }
     }
@@ -179,6 +235,7 @@ final class AudioNodeQueue: @unchecked Sendable {
         let engine = Box(engine)
         run(node) { [self] node in
             voices[ObjectIdentifier(node)] = nil
+            ramps[ObjectIdentifier(node)] = nil
             node.stop()
             note(node, .stop)
             guard node.engine === engine.value else { return }
