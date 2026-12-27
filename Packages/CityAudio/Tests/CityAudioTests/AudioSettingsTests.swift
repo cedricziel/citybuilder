@@ -45,8 +45,6 @@ func scenarioDefaultSettingsEnableSpatialAudio() {
     let defaults = ephemeralDefaults()
     let settings = AudioSettings(userDefaults: defaults)
     #expect(settings.spatialAudioEnabled == true)
-    #expect(settings.spatialReferenceDistance == 4.0)
-    #expect(settings.spatialMaxDistance == 32.0)
 }
 
 @Test("scenario: spatial toggle persists")
@@ -54,14 +52,10 @@ func scenarioSpatialTogglePersists() {
     let defaults = ephemeralDefaults()
     let writer = AudioSettings(userDefaults: defaults)
     writer.spatialAudioEnabled = false
-    writer.spatialReferenceDistance = 8.0
-    writer.spatialMaxDistance = 48.0
 
     // A second instance reads the same backing store — survives "relaunch".
     let reader = AudioSettings(userDefaults: defaults)
     #expect(reader.spatialAudioEnabled == false)
-    #expect(reader.spatialReferenceDistance == 8.0)
-    #expect(reader.spatialMaxDistance == 48.0)
 }
 
 @MainActor
@@ -74,5 +68,4 @@ func scenarioPersistedSpatialDisabledIsHonoredByAudioStackOnLaunch() {
     let stack = AudioStack(bundle: Bundle.main, userDefaults: defaults)
     #expect(stack.settings.spatialAudioEnabled == false)
     #expect(stack.engine.isSpatialEnabled == false)
-    #expect(stack.engine.environmentNode == nil)
 }

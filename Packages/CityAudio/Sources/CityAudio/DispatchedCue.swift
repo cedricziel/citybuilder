@@ -15,6 +15,9 @@ public struct DispatchedCue: Sendable, Equatable {
     /// The binding key the cue was chosen for: an event's case name or `ui.<name>`. One-shots are
     /// rate-limited per key and file, so two events sharing a file don't hold each other back.
     public let event: String?
+    /// The sound of work, such as a harbour's: it goes quiet with the workshops while the game is
+    /// paused.
+    var isWork = false
 
     public init(cue: Bindings.Cue, position: TileCoordinate? = nil, entity: EntityID? = nil, event: String? = nil) {
         self.cue = cue
@@ -23,7 +26,7 @@ public struct DispatchedCue: Sendable, Equatable {
         self.event = event
     }
 
-    /// True iff this cue should be routed through the environment node.
+    /// True iff this cue is heard from its place on screen.
     /// Resolves `cue.spatialize`'s tri-state: explicit `true` / `false`
     /// wins; nil defaults to spatialized only on the `.loop` bus.
     public var isSpatialized: Bool {

@@ -46,7 +46,7 @@ private final class Engine {
 @Test("scenario: seasons crossfade")
 func seasonsCrossfade() {
     let engine = Engine()
-    engine.scene.setListener(TileCoordinate(x: 2, y: 10))
+    engine.scene.setView(viewOn(TileCoordinate(x: 2, y: 10)))
     engine.scene.consumeSnapshot(snapshot(.autumn))
     engine.tick(40)
     #expect(engine.playing == ["ambient/autumn.caf": 1], "\(engine.playing)")
@@ -64,7 +64,7 @@ func seasonsCrossfade() {
 func shoreBringsInTheSurf() {
     let engine = Engine()
     engine.scene.consumeSnapshot(snapshot(.summer))
-    engine.scene.setListener(TileCoordinate(x: 10, y: 10))
+    engine.scene.setView(viewOn(TileCoordinate(x: 10, y: 10)))
     let share = AmbientScene.seaShare(in: snapshot(.summer), around: TileCoordinate(x: 10, y: 10))
     #expect(abs(share - 0.5) < 0.05)
     let targets = engine.scene.targets
@@ -73,10 +73,27 @@ func shoreBringsInTheSurf() {
 }
 
 @MainActor
+@Test("scenario: nature steps back a little close in")
+func natureStepsBackCloseIn() throws {
+    let tile = TileCoordinate(x: 10, y: 10)
+    let engine = Engine()
+    engine.scene.consumeSnapshot(snapshot(.summer))
+    engine.scene.setView(viewOn(tile))
+    let near = engine.scene.targets
+    engine.scene.setView(viewOn(tile, zoom: 0.25))
+    #expect(engine.scene.targets == near, "zoomed out, nature is as it was")
+    engine.scene.setView(viewOn(tile, zoom: 4))
+    for (path, target) in near where target > 0 {
+        let drop = try 20 * log10(Double(#require(engine.scene.targets[path]) / target))
+        #expect(abs(drop + 3) < 0.01, "\(path) \(drop)")
+    }
+}
+
+@MainActor
 @Test("scenario: ambience waits for the world")
 func ambienceWaitsForTheWorld() {
     let engine = Engine()
-    engine.scene.setListener(TileCoordinate(x: 2, y: 2))
+    engine.scene.setView(viewOn(TileCoordinate(x: 2, y: 2)))
     engine.tick(50)
     #expect(engine.started.isEmpty)
 }
@@ -93,7 +110,7 @@ func ambienceWaitsForTheWorld() {
 func crossfadesKeepTheirPace() {
     for snapshotsPerTick in [0, 1, 3] { // paused, 1×, 3×
         let engine = Engine()
-        engine.scene.setListener(TileCoordinate(x: 2, y: 10))
+        engine.scene.setView(viewOn(TileCoordinate(x: 2, y: 10)))
         engine.scene.consumeSnapshot(snapshot(.autumn))
         engine.tick(40)
         engine.scene.consumeSnapshot(snapshot(.winter))
@@ -111,7 +128,7 @@ func crossfadesKeepTheirPace() {
 @Test("scenario: session end stops the beds")
 func sessionEndStopsTheBeds() {
     let engine = Engine()
-    engine.scene.setListener(TileCoordinate(x: 10, y: 10))
+    engine.scene.setView(viewOn(TileCoordinate(x: 10, y: 10)))
     engine.scene.consumeSnapshot(snapshot(.summer))
     engine.tick(10)
     #expect(Set(engine.playing.keys) == ["ambient/summer.caf", coast])
@@ -123,12 +140,12 @@ func sessionEndStopsTheBeds() {
 }
 
 @MainActor
-@Test func noListenerMeansInland() {
+@Test func noViewMeansInland() {
     let engine = Engine()
     engine.scene.consumeSnapshot(snapshot(.summer))
-    engine.scene.setListener(TileCoordinate(x: 12, y: 10))
+    engine.scene.setView(viewOn(TileCoordinate(x: 12, y: 10)))
     #expect((engine.scene.targets[coast] ?? 0) > 0)
-    engine.scene.setListener(nil)
+    engine.scene.setView(nil)
     #expect(engine.scene.targets[coast] == 0)
     #expect(engine.scene.targets["ambient/summer.caf"] == 1)
 }

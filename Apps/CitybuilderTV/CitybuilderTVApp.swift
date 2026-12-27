@@ -62,7 +62,7 @@ struct CitybuilderTVApp: App {
                             }
                         },
                         roadGapProvider: gap,
-                        cameraListener: { tile in audio.setListenerPosition(tile) },
+                        cameraListener: { view in audio.setCameraView(view) },
                         showsStats: UITestSeed.showsStats(fromArguments: ProcessInfo.processInfo.arguments)
                     )
                 )
@@ -181,9 +181,6 @@ private struct SettingsSheet: View {
                     settings: audio.settings,
                     onSpatialEnabledChange: { [audio] enabled in
                         audio.engine.setSpatialEnabled(enabled)
-                    },
-                    onSpatialDistancesChange: { [audio] reference, maxDistance in
-                        audio.engine.setSpatialDistances(reference: reference, max: maxDistance)
                     }
                 )
                 .tabItem { Label(GameText.string("settings.audio"), systemImage: "speaker.wave.2") }

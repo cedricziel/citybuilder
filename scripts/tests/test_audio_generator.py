@@ -84,14 +84,16 @@ def rendered() -> dict[str, list[float]]:
 
 def test_every_sound_is_audible_and_within_full_scale(rendered):
     for path, signal in rendered.items():
-        assert max(abs(x) for x in signal) <= 0.95
-        assert dsp.rms(signal) > 0.01, path
+        for side in signal if isinstance(signal, tuple) else [signal]:
+            assert max(abs(x) for x in side) <= 0.95
+            assert dsp.rms(side) > 0.01, path
 
 
 @pytest.mark.scenario("Regenerating reproduces the committed sounds")
 def test_committed_sounds_match_their_recipes(rendered):
     for path, signal in rendered.items():
-        assert (generate.AUDIO_DIR / path).read_bytes() == caf.write_caf(signal, sounds.SR), path
+        sound = next(s for s in sounds.SOUNDS if s.path == path)
+        assert (generate.AUDIO_DIR / path).read_bytes() == generate.encode(sound, signal), path
     manifest = generate.json.loads(generate.MANIFEST.read_text(encoding="utf-8"))
     assert generate.updated_manifest(manifest) == manifest
 

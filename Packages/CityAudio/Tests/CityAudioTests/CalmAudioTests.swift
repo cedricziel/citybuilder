@@ -125,13 +125,12 @@ func rivalTownsAreSilent() throws {
 
 @Test("scenario: at most two of one workshop loop")
 func atMostTwoOfOneWorkshopLoop() throws {
-    let tiles = (1 ... 5).map { (EntityID(raw: UInt32($0)), TileCoordinate(x: $0, y: 0)) }
-    let wanted = Dictionary(uniqueKeysWithValues: tiles.map { ($0.0, Optional($0.1)) })
-    var sounds = Dictionary(uniqueKeysWithValues: tiles.map { ($0.0, "loop/sawmill.caf") })
+    let entities = (1 ... 5).map { EntityID(raw: UInt32($0)) }
+    // The later the quieter.
+    let wanted = Dictionary(uniqueKeysWithValues: entities.map { ($0, Optional(1 / Double($0.raw))) })
+    var sounds = Dictionary(uniqueKeysWithValues: entities.map { ($0, "loop/sawmill.caf") })
     sounds[EntityID(raw: 5)] = "loop/mill.caf"
-    let audible = try LoopSelection.audible(
-        wanted, listener: TileCoordinate(x: 0, y: 0), sounds: sounds, perSound: #require(shipped().loopsPerSound)
-    )
+    let audible = try LoopSelection.audible(wanted, sounds: sounds, perSound: #require(shipped().loopsPerSound))
     #expect(audible == [EntityID(raw: 1), EntityID(raw: 2), EntityID(raw: 5)])
 }
 
@@ -147,14 +146,11 @@ private func stack() throws -> AudioStack {
 func muteAndSlidersActAtOnce() throws {
     let stack = try stack()
     let engine = stack.engine
-    let environment = try #require(engine.environmentNode)
-    let volumes = { AudioBus.allCases.map { engine.bus($0).outputVolume } + [environment.volume] }
+    let volumes = { AudioBus.allCases.map { engine.bus($0).outputVolume } }
     stack.settings.musicVolume = 0.3
     stack.settings.sfxVolume = 0.2
     #expect(engine.bus(.music).outputVolume == 0.3)
-    // The loop mixer feeds the environment node, which carries the volume.
-    #expect(engine.bus(.loop).outputVolume == 1)
-    #expect(environment.volume == 0.3)
+    #expect(engine.bus(.loop).outputVolume == 0.3)
     #expect(engine.bus(.sfx).outputVolume == 0.2)
     #expect(engine.bus(.ambient).outputVolume == 0.2)
     let before = volumes()
@@ -162,9 +158,6 @@ func muteAndSlidersActAtOnce() throws {
     #expect(volumes().allSatisfy { $0 == 0 })
     stack.settings.isMuted = false
     #expect(volumes() == before)
-    engine.setSpatialEnabled(false)
-    engine.setSpatialEnabled(true)
-    #expect(engine.environmentNode?.volume == 0.3)
 }
 
 @MainActor
@@ -179,9 +172,9 @@ func sliderMovedDuringADuckKeepsItsValue() {
     #expect(engine.bus(.music).outputVolume == 0.4)
 }
 
-/// The loudest sample of a second of tone played straight into the environment node, as a spatial
-/// workshop loop is, rendered offline.
-private func spatialPeak(of engine: AudioEngine) throws -> Float {
+/// The loudest sample of a second of tone played on the loop bus, as a workshop loop is, rendered
+/// offline.
+private func loopPeak(of engine: AudioEngine) throws -> Float {
     let audio = engine.underlyingEngine
     let output = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2))
     let mono = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1))
@@ -194,7 +187,7 @@ private func spatialPeak(of engine: AudioEngine) throws -> Float {
     }
     let player = AVAudioPlayerNode()
     audio.attach(player)
-    try audio.connect(player, to: #require(engine.environmentNode), format: mono)
+    audio.connect(player, to: engine.bus(.loop), format: mono)
     try engine.start()
     defer { engine.stop() }
     player.scheduleBuffer(tone, at: nil)
@@ -214,12 +207,12 @@ private func spatialPeak(of engine: AudioEngine) throws -> Float {
 @Test("scenario: muting silences spatial loops")
 func mutingSilencesSpatialLoops() throws {
     let loud = AudioEngine()
-    #expect(try spatialPeak(of: loud) > 0.05)
+    #expect(try loopPeak(of: loud) > 0.05)
     let muted = AudioEngine()
     muted.isMuted = true
-    #expect(try spatialPeak(of: muted) == 0)
+    #expect(try loopPeak(of: muted) == 0)
     let quiet = AudioEngine()
     quiet.setVolume(0.25, on: .loop)
-    let full = try spatialPeak(of: AudioEngine())
-    #expect(try abs(spatialPeak(of: quiet) / full - 0.25) < 0.02)
+    let full = try loopPeak(of: AudioEngine())
+    #expect(try abs(loopPeak(of: quiet) / full - 0.25) < 0.02)
 }
