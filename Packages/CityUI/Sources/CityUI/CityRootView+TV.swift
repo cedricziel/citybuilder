@@ -101,7 +101,7 @@ struct TVReticleOverlay: View {
 
     var body: some View {
         if remote.focus == .map {
-            let zoom = session.world.camera.zoom
+            let zoom = session.camera.zoom
             let halfWidth = 32 * zoom
             let halfHeight = 16 * zoom
             ZStack {

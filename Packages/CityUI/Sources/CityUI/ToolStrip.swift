@@ -68,7 +68,7 @@ public extension GameSession {
     var armedCostBreakdown: [Good: GhostCost]? {
         if let ghost = ghostState() { return ghost.costBreakdown }
         guard case let .place(kind) = selectedTool else { return nil }
-        return costBreakdown(for: kind, anchor: world.camera.centerTile())
+        return costBreakdown(for: kind, anchor: viewedTile)
     }
 
     /// Whether the armed building would start where the strip looks, so a short good is only waited for.
@@ -104,8 +104,8 @@ public extension GameSession {
     /// touch at the camera-center tile.
     internal func armedCandidateSite(idiom: HUDIdiom) -> (kind: BuildingKind, anchor: TileCoordinate)? {
         if let pending = pendingPlacement { return (pending.kind, pending.anchor) }
-        let fallback = idiom.isTouch ? world.camera.centerTile() : nil
-        guard case let .place(armed) = selectedTool, let tile = hoveredTile ?? fallback else { return nil }
+        // The view's middle is read only where it is used, so that a pan redraws nothing else.
+        guard case let .place(armed) = selectedTool, let tile = hoveredTile ?? (idiom.isTouch ? viewedTile : nil) else { return nil }
         return (armed, tile)
     }
 }
@@ -116,6 +116,9 @@ struct ToolStripView: View {
     let idiom: HUDIdiom
 
     var body: some View {
+        // A view builder takes no plain `_ =`.
+        // swiftlint:disable:next redundant_discardable_let
+        let _ = session.bodyProbe?(.toolStrip)
         let tool = session.selectedTool
         if tool != .inspect {
             ToolStripLayout {
