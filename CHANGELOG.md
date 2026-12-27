@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.6](https://github.com/cedricziel/citybuilder/compare/v0.3.5...v0.3.6) (2026-12-27)
+
+
+### Bug Fixes
+
+* **art:** light modern houses' glass bands warm, on different floors ([ae0d8ee](https://github.com/cedricziel/citybuilder/commit/ae0d8ee7e7f9cf483d470dafba6d6c4e4ecfb19a))
+* **art:** light modern houses' glass bands warm, on different floors ([d7c041a](https://github.com/cedricziel/citybuilder/commit/d7c041a804a4ecdfc4f30831bbb0122156724ac0))
+* **art:** make winter snow white with blue hollows ([43c68a6](https://github.com/cedricziel/citybuilder/commit/43c68a6b742df3f4d5c5ea4241bd7ebb49d1e416))
+* **art:** make winter snow white with blue hollows ([b9c516e](https://github.com/cedricziel/citybuilder/commit/b9c516ea30b4e16fc89fe9b884825ff5538260ad))
+* **art:** slate the East Asian lower roofs and calm the rose climber ([2a4df95](https://github.com/cedricziel/citybuilder/commit/2a4df95a15ba33ba046e581e2faa8a07d115c3a4))
+* **art:** slate the East Asian lower roofs and calm the rose climber ([83da965](https://github.com/cedricziel/citybuilder/commit/83da96559f19cd781f88b10055f74911bed717f1))
+* **ci:** read a release branch name the way GitHub does ([d17a2b2](https://github.com/cedricziel/citybuilder/commit/d17a2b26a4769e437acb6f04d23ccbd4b9cbc408))
+* **ci:** start the release PR's CI by reopening it, not by marking it ready ([e3d20ba](https://github.com/cedricziel/citybuilder/commit/e3d20ba622af857fbd7da43093ec565460b1bd95))
+* **ui:** shade the status bar and pills so white text reads over snow ([af14ceb](https://github.com/cedricziel/citybuilder/commit/af14cebcf851daef504fb12f65de2f37a428c268))
+* **ui:** shade the status bar and pills so white text reads over snow ([2ed80b5](https://github.com/cedricziel/citybuilder/commit/2ed80b5ea51455fa544ab56f9717f5ff8d07c312))
+
 ## [0.3.5](https://github.com/cedricziel/citybuilder/compare/v0.3.4...v0.3.5) (2026-12-27)
 
 
