@@ -90,6 +90,7 @@ def test_a_pull_request_runs_what_its_files_need(pr_checkout: tuple[Path, str]) 
     ("schedule", ""),
     ("workflow_dispatch", ""),
     ("pull_request", "release-please--branches--main--components--citybuilder"),
+    ("pull_request", "Release-Please--probe"),
 ])
 def test_main_the_release_pr_and_full_runs_run_everything(
     pr_checkout: tuple[Path, str], event: str, head_ref: str
@@ -102,6 +103,8 @@ def test_main_the_release_pr_and_full_runs_run_everything(
 
 
 RELEASE_REF = "release-please--branches--main--components--citybuilder"
+# GitHub's `startsWith` ignores case, so the shell has to as well.
+MIXED_CASE_REF = "Release-Please--probe"
 
 
 def job_key(job: str, key: str) -> str:
@@ -112,43 +115,37 @@ def job_key(job: str, key: str) -> str:
     return " ".join(line.strip() for line in value.removeprefix(">-").strip().splitlines())
 
 
-def evaluate(expression: str, head_ref: str, action: str | None, draft: bool | None):
+def evaluate(expression: str, head_ref: str, draft: bool | None):
     """A GitHub expression over the few names ci.yml's conditions use."""
     python = expression.removeprefix("${{").removesuffix("}}")
     for old, new in [
-        ("github.event.pull_request.draft", "draft"), ("github.event.action", "action"),
+        ("github.event.pull_request.draft", "draft"),
         ("github.head_ref", "head_ref"), ("&&", " and "), ("||", " or "),
     ]:
         python = python.replace(old, new)
     python = re.sub(r"!(?!=)", " not ", python)
     return eval(python.strip(), {
-        "startsWith": str.startswith, "head_ref": head_ref, "action": action, "draft": draft,
+        "startsWith": lambda text, start: text.lower().startswith(start.lower()),
+        "head_ref": head_ref, "draft": draft,
     })
 
 
-@pytest.mark.parametrize("head_ref, action, draft, runs, verdict", [
-    ("feat/x", "opened", True, True, "ci-ok"),  # other drafts are tested
-    ("feat/x", "synchronize", False, True, "ci-ok"),
-    # No new code, so the run that already tested it stays the verdict.
-    ("feat/x", "ready_for_review", False, False, "ci-ok (ready, no new code)"),
-    (RELEASE_REF, "opened", True, False, "ci-ok"),
-    (RELEASE_REF, "synchronize", True, False, "ci-ok"),
-    (RELEASE_REF, "ready_for_review", False, True, "ci-ok"),
-    (RELEASE_REF, "synchronize", False, True, "ci-ok"),
-    ("", None, None, True, "ci-ok"),  # push, schedule, manual
+@pytest.mark.parametrize("head_ref, draft, runs", [
+    ("feat/x", True, True),  # other drafts are tested
+    ("feat/x", False, True),
+    (RELEASE_REF, True, False),
+    (RELEASE_REF, False, True),
+    (MIXED_CASE_REF, False, True),
+    ("", None, True),  # push, schedule, manual
 ])
-def test_which_events_run_ci_and_report_ci_ok(
-    head_ref: str, action: str | None, draft: bool | None, runs: bool, verdict: str
-) -> None:
-    assert bool(evaluate(job_key("changes", "if"), head_ref, action, draft)) is runs
-    assert evaluate(job_key("ci-ok", "name"), head_ref, action, draft) == verdict
+def test_which_pull_requests_run_ci(head_ref: str, draft: bool | None, runs: bool) -> None:
+    assert bool(evaluate(job_key("changes", "if"), head_ref, draft)) is runs
 
 
-def ci_ok(selection: str, results: str, head_ref: str = "feat/x", action: str = "synchronize",
-          draft: str = "false") -> int:
+def ci_ok(selection: str, results: str, head_ref: str = "feat/x", draft: str = "false") -> int:
     return bash(
         step_script("Require every selected job to succeed"), ROOT,
-        SELECTION=selection, RESULTS=results, HEAD_REF=head_ref, ACTION=action, DRAFT=draft,
+        SELECTION=selection, RESULTS=results, HEAD_REF=head_ref, DRAFT=draft,
     ).returncode
 
 
@@ -165,7 +162,10 @@ def test_ci_ok_judges_the_jobs_otherwise() -> None:
     assert ci_ok("success", "success failure") != 0
     assert ci_ok("success", "success cancelled") != 0
     assert ci_ok("skipped", "skipped skipped") != 0
-    assert ci_ok("skipped", "skipped skipped", action="ready_for_review") == 0
+
+
+def test_ci_ok_reads_a_release_branch_the_way_github_does() -> None:
+    assert ci_ok("success", "success success", head_ref=MIXED_CASE_REF, draft="true") != 0
 
 
 def test_no_job_runs_without_the_selection() -> None:
@@ -176,11 +176,13 @@ def test_no_job_runs_without_the_selection() -> None:
         assert re.search(r"\bchanges\b", job_key(job, "needs")), job
 
 
-def test_marking_ready_triggers_a_run_and_release_please_opens_drafts() -> None:
+def test_marking_ready_starts_no_run_and_release_please_opens_drafts() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
     config = json.loads((ROOT / "release-please-config.json").read_text(encoding="utf-8"))
 
-    assert "types: [opened, synchronize, reopened, ready_for_review]" in workflow
+    # A run on the same commit replaces the earlier one's checks: marking a
+    # tested PR ready would drop its ci-ok and block it.
+    assert "ready_for_review" not in workflow
     assert config["draft-pull-request"] is True
 
 

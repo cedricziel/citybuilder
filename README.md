@@ -470,7 +470,11 @@ The Apple TV walkthroughs (`CitybuilderTVUITests`) run on no PR. `.github/workfl
 
 ## Releasing
 
-release-please cuts releases (`.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json`). Conventional Commits on `main` keep a release PR open, as a draft: CI runs nothing on it and `ci-ok` fails. To release, mark it ready for review, wait for `ci-ok`, and merge. Merging it tags `vX.Y.Z`, creates a GitHub release, updates `CHANGELOG.md`, and bumps `MARKETING_VERSION` in `project.yml` (the line marked `# x-release-please-version`).
+release-please cuts releases (`.github/workflows/release-please.yml`, `release-please-config.json`, `.release-please-manifest.json`). Conventional Commits on `main` keep a release PR open, as a draft: CI runs nothing on it and `ci-ok` fails.
+
+**To release:** run `gh pr ready N && gh pr close N && gh pr reopen N`, wait for `ci-ok`, and merge. Marking it ready is not enough: CI does not run on that event, because a new run on the same commit would replace a tested PR's `ci-ok` and block it. Run the three commands together, and not while release-please is running after a merge to `main`: if it runs while the PR is closed, it opens a new draft release PR, and you repeat the steps there.
+
+Merging it tags `vX.Y.Z`, creates a GitHub release, updates `CHANGELOG.md`, and bumps `MARKETING_VERSION` in `project.yml` (the line marked `# x-release-please-version`).
 
 The `testflight` job then builds that tag on an `xcode-27` runner with the Xcode version the workflow pins, iOS (IPA, iPhone + iPad) and macOS (PKG) in parallel. It signs with fastlane match, using App Store profiles from the private `cedricziel/certificates` repo, and uploads to the internal TestFlight group "Internal". There is no external beta. The build number is `git rev-list --count HEAD`.
 
