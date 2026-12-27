@@ -9,7 +9,8 @@ import SwiftUI
 extension CityRootView {
     func tvMapLayer(_ map: some View) -> some View {
         map.overlay {
-            if let tvRemote {
+            // Not mounted under the title: its input host would take focus and controller presses.
+            if let tvRemote, !session.isUnderTitle {
                 TVMapOverlay(remote: tvRemote)
             }
         }

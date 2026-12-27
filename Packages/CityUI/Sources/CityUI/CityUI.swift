@@ -275,9 +275,9 @@ public final class GameSession {
         }
     }
 
-    var isCovered: Bool {
-        isUnderSheet || isUnderPanelSheet
-    }
+    /// The title still covers the game (`GameSession+Reveal.swift`).
+    var isUnderTitle = false
+    public var onReveal: (() -> Void)?
 
     /// The sailing steps' card (`GameSession+SailingSteps.swift`).
     var sailing = SailingState()

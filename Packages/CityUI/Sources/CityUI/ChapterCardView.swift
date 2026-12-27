@@ -229,7 +229,8 @@ extension View {
     /// The chapter card sheet: shows while the session holds a card.
     func chapterCardSheet(session: GameSession) -> some View {
         sheet(isPresented: Binding(
-            get: { session.chapterCard != nil },
+            // A card over the title would hide it before the map is drawn.
+            get: { session.chapterCard != nil && !session.isUnderTitle },
             set: { if !$0 { session.dismissChapterCard() } }
         )) {
             if let content = ChapterCardContent(session: session) {
