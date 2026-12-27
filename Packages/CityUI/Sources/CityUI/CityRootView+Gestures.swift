@@ -42,7 +42,7 @@ extension CityRootView {
             .background {
                 MacMapInputHost(session: session, stepBack: stepBackState) { showsMinimap.toggle() }
             }
-            .focusedSceneValue(\.gameSession, session)
+            .focusedSceneValue(\.gameSession, session.isUnderTitle ? nil : session)
             .focusedSceneValue(\.gameHasSheet, isAnySheetPresented)
         #else
         panned.modifier(PinchZoom(session: session))
