@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.3.5](https://github.com/cedricziel/citybuilder/compare/v0.3.4...v0.3.5) (2026-12-27)
+
+
+### Features
+
+* **audio:** a town seen from above murmurs ([c96656f](https://github.com/cedricziel/citybuilder/commit/c96656ff92cb202529b327fec55d9ca3b4d7ce08))
+* **audio:** hear what you see (screen rule for distance and zoom) ([ca1da9a](https://github.com/cedricziel/citybuilder/commit/ca1da9a9a5113f12b8f7410efd91091846ed2308))
+* **audio:** place stereo loops and start loops of one sound apart ([aa718ae](https://github.com/cedricziel/citybuilder/commit/aa718aecfc2e4a41e0a9e4c5e1a2cfaa22f1da20))
+* **audio:** ship the approved smithy, harbour and set-down sounds ([355b3ec](https://github.com/cedricziel/citybuilder/commit/355b3ec9ffeb20c3d9f3fa3e6c14a5aa8899a37b))
+* **cityaudio:** a town seen from above murmurs ([9cbe408](https://github.com/cedricziel/citybuilder/commit/9cbe4087f70bb20b75d582262ed8f52bf161b9a7)), closes [#871](https://github.com/cedricziel/citybuilder/issues/871)
+* **cityaudio:** hear what you see ([ceec56a](https://github.com/cedricziel/citybuilder/commit/ceec56af38c77382d694921b01a5b89ac070896c)), closes [#871](https://github.com/cedricziel/citybuilder/issues/871)
+
+
+### Bug Fixes
+
+* **audio:** centre the harbour and murmur beds ([2a20b0c](https://github.com/cedricziel/citybuilder/commit/2a20b0c693fc8a987be4c9d53876c5c64245a7c4))
+* **audio:** hear the harbour only at a harbour ([befdf59](https://github.com/cedricziel/citybuilder/commit/befdf59d851cefe48b6c966431167cefa85446a7))
+* **audio:** hold back effects while the return fade starts ([e7ea962](https://github.com/cedricziel/citybuilder/commit/e7ea9627c29b182c76da7228ec5619eba99bb589))
+* **audio:** hold back effects while the return fade starts ([c687d7c](https://github.com/cedricziel/citybuilder/commit/c687d7cc6cf9e153e6793399b03a515c6597f423)), closes [#888](https://github.com/cedricziel/citybuilder/issues/888)
+* **audio:** keep the title's camera out of the game's sound ([2d96f98](https://github.com/cedricziel/citybuilder/commit/2d96f98264d838f8dbaff8638666cb695481c069))
+* **audio:** never start a player that has no way to the output ([5a16d32](https://github.com/cedricziel/citybuilder/commit/5a16d32e8cc1be0b021a729d452e859affe6d461))
+* **cityaudio:** a paused game quietens the harbour bed ([884e18e](https://github.com/cedricziel/citybuilder/commit/884e18ea2e12ff1480839c70077d18bc6a525252))
+* **cityrender2d:** a covered map pauses its own view ([669e50c](https://github.com/cedricziel/citybuilder/commit/669e50c0a7c74d250ba74e41c7ef7a73d4a42c91)), closes [#892](https://github.com/cedricziel/citybuilder/issues/892)
+* **cityrender2d:** decode the town's art before it comes into view ([fb60650](https://github.com/cedricziel/citybuilder/commit/fb6065067827ac02be8cabcaa28e6c25f1b2ee56))
+* **cityui:** give a slow map about 10 s before the title leaves ([edea3d2](https://github.com/cedricziel/citybuilder/commit/edea3d29efa16644ec87bc611d7a3c942914bdb6))
+* **cityui:** keep the town's picture up behind the title's sheets ([d8e4246](https://github.com/cedricziel/citybuilder/commit/d8e42463e5f3243fbca2a166bea8486c4ec93193))
+
+
+### Performance
+
+* **cityrender2d:** ask the atlas for a sprite by its entry name ([21d73e8](https://github.com/cedricziel/citybuilder/commit/21d73e8e54e06c6d9e39c219743558ea04f09456))
+* **render:** decode the night lights' art before dusk, off the main thread ([02d041a](https://github.com/cedricziel/citybuilder/commit/02d041af4bedd2741eea6f2f0501fda75ceb10af))
+
 ## [0.3.4](https://github.com/cedricziel/citybuilder/compare/v0.3.3...v0.3.4) (2026-12-27)
 
 

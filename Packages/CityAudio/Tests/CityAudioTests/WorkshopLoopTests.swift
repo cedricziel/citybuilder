@@ -51,10 +51,7 @@ func workshopLoopStartsWithItsFirstCycle() {
 func twoWorkshopsEachGetALoop() {
     let first = EntityID(raw: 1)
     let second = EntityID(raw: 2)
-    let chosen = LoopSelection.audible(
-        [first: TileCoordinate(x: 1, y: 1), second: TileCoordinate(x: 9, y: 9)],
-        listener: TileCoordinate(x: 0, y: 0)
-    )
+    let chosen = LoopSelection.audible([first: 1, second: 0.2])
     #expect(chosen == [first, second])
 }
 
@@ -72,20 +69,18 @@ func stopReachesTheCuePlayer() {
     #expect(stopped == [sawmill], "only an active loop is stopped, once")
 }
 
-@Test("scenario: only the nearest loops play")
-func onlyTheNearestLoopsPlay() {
+@Test("scenario: only the loudest loops play")
+func onlyTheLoudestLoopsPlay() {
     let wanted = Dictionary(uniqueKeysWithValues: (1 ... 10).map {
-        (EntityID(raw: UInt32($0)), TileCoordinate(x: $0, y: 0))
+        (EntityID(raw: UInt32($0)), Optional(Double($0) / 10))
     })
-    let near = LoopSelection.audible(wanted, listener: TileCoordinate(x: 0, y: 0))
-    #expect(near == Set((1 ... 8).map { EntityID(raw: UInt32($0)) }))
-    let moved = LoopSelection.audible(wanted, listener: TileCoordinate(x: 11, y: 0))
-    #expect(moved == Set((3 ... 10).map { EntityID(raw: UInt32($0)) }))
+    let chosen = LoopSelection.audible(wanted)
+    #expect(chosen == Set((3 ... 10).map { EntityID(raw: UInt32($0)) }))
 }
 
 @Test func loopsWithoutPositionComeLast() {
     let placed = EntityID(raw: 1)
     let unplaced = EntityID(raw: 2)
-    let chosen = LoopSelection.audible([placed: TileCoordinate(x: 50, y: 50), unplaced: nil], listener: nil, limit: 1)
+    let chosen = LoopSelection.audible([placed: 0.05, unplaced: nil], limit: 1)
     #expect(chosen == [placed])
 }
