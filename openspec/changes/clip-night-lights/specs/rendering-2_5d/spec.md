@@ -12,6 +12,14 @@ A night light (a lit window, the two panes, a hearth glow or a fire's glow) SHAL
 - **WHEN** the building in front of a lit window is demolished
 - **THEN** the window shows whole
 
+#### Scenario: Tiles that come and go far from every light clip nothing
+- **WHEN** a pan at night brings terrain on screen away from every light
+- **THEN** no light is clipped again
+
+#### Scenario: A tree arriving in front of one light clips that one
+- **WHEN** a tree appears in front of one of two lit windows
+- **THEN** that window is clipped again and the other is not
+
 #### Scenario: A hearth's glow is clipped like a window
 - **WHEN** a building in front covers a working bakery's hearth at night
 - **THEN** the glow shows only above it

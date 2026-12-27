@@ -156,8 +156,8 @@ public final class IsoWorldScene: SKScene {
     /// Hearth glows on screen, by building. Spec: `rendering-2_5d` / Fire
     /// trades glow at night.
     var fireGlows: [EntityID: SKNode] = [:]
-    /// Set when a sprite or a light came or went: the night lights need clipping again.
-    var lightClipStale = true
+    /// The frames of what came or went since the night lights were last clipped, nil for all of them.
+    var lightChanges: [CGRect]?
     /// Status icons on screen, by building. Spec: `rendering-2_5d` / Buildings show a status icon
     /// while something is wrong.
     var statusIcons: [EntityID: SKSpriteNode] = [:]

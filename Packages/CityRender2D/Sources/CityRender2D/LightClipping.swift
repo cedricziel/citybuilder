@@ -65,7 +65,7 @@ enum LightClip {
     }
 }
 
-/// Everything drawn that can stand in front of a light, filed by screen cell.
+/// What can stand in front of the lights inside `boxes`, filed by screen cell.
 private struct LightCovers {
     /// A cover with its place in the draw order: by `zPosition`, then, among the buildings, by `index`.
     struct Entry {
@@ -86,6 +86,18 @@ private struct LightCovers {
     private static let side: CGFloat = 128
     private var entries: [Entry] = []
     private var cells: [Cell: [Int]] = [:]
+    /// The cells under the boxes: a sprite that meets none of them covers none of the lights.
+    private var wanted: Set<Cell> = []
+
+    init(boxes: [CGRect]) {
+        wanted = Set(boxes.flatMap(cellsUnder))
+    }
+
+    /// Asked of every sprite on screen, so it makes no array.
+    func wants(_ frame: CGRect) -> Bool {
+        let (columns, rows) = spans(of: frame)
+        return columns.contains { column in rows.contains { wanted.contains(Cell(column: column, row: $0)) } }
+    }
 
     mutating func add(_ entry: Entry) {
         for cell in cellsUnder(entry.cover.frame) {
@@ -104,9 +116,13 @@ private struct LightCovers {
     }
 
     private func cellsUnder(_ rect: CGRect) -> [Cell] {
-        let columns = Int((rect.minX / Self.side).rounded(.down)) ... Int((rect.maxX / Self.side).rounded(.down))
-        let rows = Int((rect.minY / Self.side).rounded(.down)) ... Int((rect.maxY / Self.side).rounded(.down))
+        let (columns, rows) = spans(of: rect)
         return columns.flatMap { column in rows.map { Cell(column: column, row: $0) } }
+    }
+
+    private func spans(of rect: CGRect) -> (columns: ClosedRange<Int>, rows: ClosedRange<Int>) {
+        let span = { (low: CGFloat, high: CGFloat) in Int((low / Self.side).rounded(.down)) ... Int((high / Self.side).rounded(.down)) }
+        return (span(rect.minX, rect.maxX), span(rect.minY, rect.maxY))
     }
 }
 
@@ -114,28 +130,38 @@ extension IsoWorldScene {
     /// The nodes on a building that are light: its windows or panes, its hearth and its fire's glow.
     private static let nightLightNames: Set<String> = [windowGlowNodeName, FireGlow.nodeName, FireEffect.glowName]
 
-    /// Clips the night lights again when a sprite or a light came or went, and only while it is dark.
+    /// Notes that `sprite`, which can cover a light, or a building that gained one, came or went.
+    func noteLightChange(_ sprite: SKNode?) {
+        guard lightChanges != nil, let sprite, let parent = sprite.parent else { return }
+        lightChanges?.append(sprite.frame.offsetBy(dx: parent.position.x, dy: parent.position.y))
+    }
+
+    /// Clips again the night lights that what came or went can cover, the new ones among them, and only
+    /// while it is dark.
     func clipLightsIfStale(darkness: Double) {
-        guard darkness > 0, lightClipStale else { return }
-        lightClipStale = false
+        guard darkness > 0 else {
+            // By day every light is left for dusk, and no change is kept.
+            if lightChanges?.isEmpty == false { lightChanges = nil }
+            return
+        }
+        guard lightChanges?.isEmpty != true else { return }
+        let changes = lightChanges
+        lightChanges = []
         let buildings = buildingLayer.children.compactMap { $0 as? SKSpriteNode }
-        let lit = buildings.enumerated()
-            .map { (index: $0.offset, building: $0.element, lights: lightSprites(on: $0.element)) }
-            .filter { !$0.lights.isEmpty }
-        guard !lit.isEmpty else { return }
-        var covers = treeAndRockCovers()
+        let stale = staleLights(on: buildings, after: changes)
+        guard !stale.isEmpty else { return }
+        var covers = LightCovers(boxes: stale.map(\.lit))
+        addTreesAndRocks(to: &covers)
         for (index, building) in buildings.enumerated() {
-            if let cover = cover(of: building, texture: StatusIcons.restingTexture(of: building), at: .zero) {
+            if let cover = cover(of: building, texture: StatusIcons.restingTexture(of: building), at: .zero, in: covers) {
                 covers.add(.init(zPosition: building.zPosition, index: index, cover: cover))
             }
         }
-        for (index, building, lights) in lit {
-            for light in lights {
-                clip(light) { box in
-                    covers.reaching(box).filter { $0.isInFront(ofZ: building.zPosition, index: index) }.map(\.cover)
-                }
-            }
+        for light in stale {
+            let inFront = covers.reaching(light.lit).filter { $0.isInFront(ofZ: light.zPosition, index: light.index) }
+            clip(light, behind: inFront.map(\.cover))
         }
+        spriteReconcileCounts.lightsClipped += stale.count
     }
 
     /// The sprites that are light on `building`.
@@ -145,45 +171,69 @@ extension IsoWorldScene {
             .flatMap { node in (node as? SKSpriteNode).map { [$0] } ?? node.children.compactMap { $0 as? SKSpriteNode } }
     }
 
-    private func clip(_ light: SKSpriteNode, behind covers: (CGRect) -> [LightClip.Cover]) {
-        light.warpGeometry = nil
-        light.isHidden = false
-        guard let parent = light.parent else { return }
-        let origin = parent.convert(CGPoint.zero, to: self)
-        let rect = light.frame.offsetBy(dx: origin.x, dy: origin.y)
-        let box = light.texture.flatMap(SpriteAtlasCache.shared.name(of:)).flatMap { SpriteData.litBoxes[$0] }
-        let lit = box.map { CGRect(x: rect.minX + $0[0], y: rect.minY + $0[1], width: $0[2], height: $0[3]) } ?? rect
-        let near = covers(lit)
-        guard !near.isEmpty else { return }
-        switch LightClip.clip(rect: rect, lit: lit, covers: near) {
-        case .clear:
-            break
-        case .hidden:
-            light.isHidden = true
-        case let .clipped(geometry):
-            // Straight between the vertices, not smoothed.
-            light.subdivisionLevels = 0
-            light.warpGeometry = geometry
+    /// The lights whose lit box one of `changes` meets, all of them when `changes` is nil.
+    private func staleLights(on buildings: [SKSpriteNode], after changes: [CGRect]?) -> [NightLight] {
+        buildings.enumerated().flatMap { index, building in
+            lightSprites(on: building).compactMap { sprite -> NightLight? in
+                guard let parent = sprite.parent else { return nil }
+                // From position and size: a warp already on the sprite must not count.
+                let origin = parent.convert(sprite.position, to: self)
+                let rect = CGRect(
+                    x: origin.x - sprite.anchorPoint.x * sprite.size.width,
+                    y: origin.y - sprite.anchorPoint.y * sprite.size.height,
+                    width: sprite.size.width, height: sprite.size.height
+                )
+                // The lit box lies within the sprite, so most lights are ruled out before their texture is looked up.
+                guard changes?.contains(where: rect.intersects) ?? true else { return nil }
+                let box = sprite.texture.flatMap(SpriteAtlasCache.shared.name(of:)).flatMap { SpriteData.litBoxes[$0] }
+                let lit = box.map { CGRect(x: rect.minX + $0[0], y: rect.minY + $0[1], width: $0[2], height: $0[3]) } ?? rect
+                guard changes?.contains(where: lit.intersects) ?? true else { return nil }
+                return NightLight(sprite: sprite, rect: rect, lit: lit, zPosition: building.zPosition, index: index)
+            }
         }
     }
 
-    /// The trees and rocks on screen.
-    private func treeAndRockCovers() -> LightCovers {
-        var covers = LightCovers()
+    private func clip(_ light: NightLight, behind covers: [LightClip.Cover]) {
+        light.sprite.warpGeometry = nil
+        light.sprite.isHidden = false
+        guard !covers.isEmpty else { return }
+        switch LightClip.clip(rect: light.rect, lit: light.lit, covers: covers) {
+        case .clear:
+            break
+        case .hidden:
+            light.sprite.isHidden = true
+        case let .clipped(geometry):
+            // Straight between the vertices, not smoothed.
+            light.sprite.subdivisionLevels = 0
+            light.sprite.warpGeometry = geometry
+        }
+    }
+
+    private func addTreesAndRocks(to covers: inout LightCovers) {
         for coord in terrainSpecs.keys {
             guard let clump = objectNode(at: coord) else { continue }
             // The clump is the tile's own node where the backdrop draws the ground, else its child.
             let tile = clump.parent === self ? nil : clump.parent
-            guard let cover = cover(of: clump, texture: clump.texture, at: tile?.position ?? .zero) else { continue }
+            guard let cover = cover(of: clump, texture: clump.texture, at: tile?.position ?? .zero, in: covers) else { continue }
             covers.add(.init(zPosition: (tile?.zPosition ?? 0) + clump.zPosition, index: -1, cover: cover))
         }
-        return covers
     }
 
-    /// The cover a sprite makes, its parent standing at `origin` in the scene.
-    private func cover(of sprite: SKSpriteNode, texture: SKTexture?, at origin: CGPoint) -> LightClip.Cover? {
-        guard let name = texture.flatMap(SpriteAtlasCache.shared.name(of:)), let outline = SpriteData.skylines[name]
+    /// The cover a sprite makes, its parent standing at `origin` in the scene, nil where no light wants it.
+    private func cover(of sprite: SKSpriteNode, texture: SKTexture?, at origin: CGPoint, in covers: LightCovers) -> LightClip.Cover? {
+        let frame = sprite.frame.offsetBy(dx: origin.x, dy: origin.y)
+        guard covers.wants(frame), let name = texture.flatMap(SpriteAtlasCache.shared.name(of:)), let outline = SpriteData.skylines[name]
         else { return nil }
-        return LightClip.Cover(frame: sprite.frame.offsetBy(dx: origin.x, dy: origin.y), outline: outline)
+        return LightClip.Cover(frame: frame, outline: outline)
     }
+}
+
+/// A light to clip: its sprite, its frame and lit box in scene points, and its building's place in the
+/// draw order.
+private struct NightLight {
+    let sprite: SKSpriteNode
+    let rect: CGRect
+    let lit: CGRect
+    let zPosition: CGFloat
+    let index: Int
 }

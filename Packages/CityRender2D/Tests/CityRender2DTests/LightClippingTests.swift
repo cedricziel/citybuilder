@@ -22,11 +22,12 @@ private let back = TileCoordinate(x: 5, y: 5)
 /// Grass at midnight: a building at `back`, a house inhabited or not, the dark buildings `others` and forest on `trees`.
 private func town(
     back kind: BuildingKind = .house, state: BuildingState = .operational, lit: Bool = true,
-    others: [(BuildingKind, TileCoordinate)], trees: [TileCoordinate] = []
+    others: [(BuildingKind, TileCoordinate)], trees: [TileCoordinate] = [],
+    alsoLit: [TileCoordinate] = [], side: Int = 12, camera: TileCoordinate = back
 ) -> WorldSnapshot {
-    var world = World.fixtureWithTerrain(width: 12, height: 12, fill: .grass, seed: 1)
+    var world = World.fixtureWithTerrain(width: side, height: side, fill: .grass, seed: 1)
     for coord in trees {
-        world.terrainGrid[coord.y * 12 + coord.x] = .forest
+        world.terrainGrid[coord.y * side + coord.x] = .forest
     }
     let base = world.snapshot()
     var buildings: [EntityID: Building] = [:]
@@ -41,14 +42,14 @@ private func town(
         }
         if kind == .house {
             var pop = HousePopulation()
-            pop.population = anchor == back && lit ? 4 : 0
+            pop.population = (anchor == back || alsoLit.contains(anchor)) && lit ? 4 : 0
             pops[id] = pop
         }
     }
     return WorldSnapshot(
-        tickCount: 780, simulatedTime: base.simulatedTime, mapWidth: 12, mapHeight: 12,
+        tickCount: 780, simulatedTime: base.simulatedTime, mapWidth: side, mapHeight: side,
         terrainGrid: base.terrainGrid, occupiedTiles: tiles, buildings: buildings, carriers: [],
-        economy: base.economy, totalPopulation: 0, camera: Camera(centerX: 5, centerY: 5, zoom: 1),
+        economy: base.economy, totalPopulation: 0, camera: Camera(centerX: Double(camera.x), centerY: Double(camera.y), zoom: 1),
         housePopulations: pops
     )
 }
@@ -101,11 +102,8 @@ func whatStandsInFrontCoversTheWindowBehindIt() throws {
 /// The night lights of the building at `back`, once a scene has shown each snapshot in turn.
 @MainActor
 private func lights(after snapshots: [WorldSnapshot]) throws -> [SKSpriteNode] {
-    let scene = IsoWorldScene()
-    scene.size = CGSize(width: 1024, height: 768)
-    let source = FixedSnapshotSource(snapshots[0])
-    scene.dataSource = source
-    for snapshot in snapshots {
+    let (scene, source) = scene(snapshots[0])
+    for snapshot in snapshots.dropFirst() {
         source.snapshot = snapshot
         scene.update(0)
     }
@@ -143,4 +141,54 @@ func aBurningHousesGlowIsClipped() throws {
     let front = [(BuildingKind.townCenter, TileCoordinate(x: 6, y: 7))]
     let burning = try lights(after: [town(state: .burning, others: front)])
     #expect(burning.count == 1 && burning.allSatisfy { $0.isHidden || $0.warpGeometry != nil })
+}
+
+/// A scene that has drawn `snapshot` at night, and the source to move it on.
+@MainActor
+private func scene(_ snapshot: WorldSnapshot) -> (IsoWorldScene, FixedSnapshotSource) {
+    let scene = IsoWorldScene()
+    scene.size = CGSize(width: 1024, height: 768)
+    let source = FixedSnapshotSource(snapshot)
+    scene.dataSource = source
+    scene.update(0)
+    return (scene, source)
+}
+
+@MainActor
+@Test("scenario: tiles that come and go far from every light clip nothing")
+func farTilesClipNothing() throws {
+    try SpriteAtlas.stub(art(["building-house", "terrain-forest-"]))
+    defer { SpriteAtlas.stub([:]) }
+    // Forest well away from the house, more of it than the screen holds.
+    let trees = (16 ..< 64).flatMap { x in (0 ..< 64).map { TileCoordinate(x: x, y: $0) } }
+    let view = { (x: Int) in town(others: [], trees: trees, side: 64, camera: TileCoordinate(x: x, y: 8)) }
+    let (scene, source) = scene(view(8))
+    let before = scene.spriteReconcileCounts
+    #expect(before.lightsClipped == 1, "the new light")
+    for (frame, x) in (9 ... 12).enumerated() {
+        source.snapshot = view(x)
+        scene.update(Double(frame + 1) / 60)
+    }
+    #expect(scene.spriteReconcileCounts.tilesAdded > before.tilesAdded && scene.spriteReconcileCounts.tilesRemoved > 0)
+    #expect(scene.spriteReconcileCounts.lightsClipped == before.lightsClipped)
+}
+
+@MainActor
+@Test("scenario: a tree arriving in front of one light clips that one")
+func aTreeClipsTheLightBehindIt() throws {
+    try SpriteAtlas.stub(art(["building-house", "terrain-forest-"]))
+    defer { SpriteAtlas.stub([:]) }
+    let other = TileCoordinate(x: 4, y: 11)
+    let grown = { (trees: [TileCoordinate]) in
+        town(others: [(.house, other)], trees: trees, alsoLit: [other])
+    }
+    let (scene, source) = scene(grown([]))
+    #expect(scene.spriteReconcileCounts.lightsClipped == 2)
+    source.snapshot = grown([twoTilesInFront])
+    scene.update(1.0 / 60)
+    #expect(scene.spriteReconcileCounts.lightsClipped == 3)
+    let hidden = try [back, other].map { coord in
+        try scene.lightSprites(on: #require(scene.buildingNodes[coord])).map { $0.isHidden || $0.warpGeometry != nil }
+    }
+    #expect(hidden == [[true], [false]])
 }
