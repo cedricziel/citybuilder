@@ -9,6 +9,17 @@ private struct Joinery {
     var paint = Mesh()
     var iron = Mesh()
     var stone = Mesh()
+    /// The window bars, apart from their skins' other parts in winter only.
+    var woodBars = Mesh()
+    var ironBars = Mesh()
+
+    mutating func woodBar(_ frame: Frame, _ slab: Slab, _ colour: RGB) {
+        if Snow.isFalling { woodBars.slab(frame, slab, colour) } else { wood.slab(frame, slab, colour) }
+    }
+
+    mutating func ironBar(_ frame: Frame, _ slab: Slab, _ colour: RGB) {
+        if Snow.isFalling { ironBars.slab(frame, slab, colour) } else { iron.slab(frame, slab, colour) }
+    }
 }
 
 extension Builder {
@@ -17,6 +28,8 @@ extension Builder {
         put(joinery.paint, .wood)
         put(joinery.iron, .metal)
         put(joinery.stone, .stone)
+        put(joinery.woodBars, .wood, snow: .dusted)
+        put(joinery.ironBars, .metal, snow: .dusted)
     }
 
     func richWindow(_ face: Face, along: CGFloat, y: CGFloat, shutters: NSColor?) {
@@ -50,12 +63,12 @@ extension Builder {
             parts.wood.slab(frame, rail, Tone.beam.varied(&parts.rng, 0.2))
         }
         let mullion = Slab(across: span(mid - 0.03, mid + 0.03), rise: span(level - 0.4, level + 0.4), depth: 0 ... 0.09, bevel: 0.01)
-        parts.wood.slab(frame, mullion, Tone.beam)
+        parts.woodBar(frame, mullion, Tone.beam)
         let transom = Slab(
             across: span(mid - 0.32, mid + 0.32), rise: span(level + 0.09, level + 0.14),
             depth: 0 ... 0.09, bevel: 0.01, grainAcross: true
         )
-        parts.wood.slab(frame, transom, Tone.beam)
+        parts.woodBar(frame, transom, Tone.beam)
         let sill = Slab(
             across: span(mid - 0.56, mid + 0.56), rise: span(level - 0.62, level - 0.53),
             depth: 0 ... 0.22, bevel: 0.02, grainAcross: true
@@ -82,12 +95,12 @@ extension Builder {
         for index in [1, 3] {
             let at = mid - 0.32 + Float(index) * 0.16
             let bar = Slab(across: span(at - 0.007, at + 0.007), rise: span(level - 0.4, level + 0.4), depth: 0 ... 0.045, bevel: 0.002)
-            parts.iron.slab(frame, bar, Tone.iron)
+            parts.ironBar(frame, bar, Tone.iron)
         }
         for index in 0 ..< 3 {
             let at = level - 0.28 + Float(index) * 0.17
             let bar = Slab(across: span(mid - 0.32, mid + 0.32), rise: span(at - 0.007, at + 0.007), depth: 0 ... 0.045, bevel: 0.002)
-            parts.iron.slab(frame, bar, Tone.iron)
+            parts.ironBar(frame, bar, Tone.iron)
         }
     }
 

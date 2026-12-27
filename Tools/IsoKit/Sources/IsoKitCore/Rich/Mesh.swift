@@ -203,7 +203,7 @@ struct Mesh {
         }
     }
 
-    func geometry(_ skin: Skin, faded: Bool = false) -> SCNGeometry {
+    func geometry(_ skin: Skin, faded: Bool = false, snow: SnowCover = .settles) -> SCNGeometry {
         func source(_ data: Data, _ semantic: SCNGeometrySource.Semantic, _ parts: Int, _ stride: Int) -> SCNGeometrySource {
             SCNGeometrySource(
                 data: data, semantic: semantic, vectorCount: points.count, usesFloatComponents: true, componentsPerVector: parts,
@@ -220,7 +220,7 @@ struct Mesh {
             ],
             elements: [SCNGeometryElement(indices: Array(0 ..< Int32(points.count)), primitiveType: .triangles)]
         )
-        geometry.materials = [skin.material(faded: faded)]
+        geometry.materials = [skin.material(faded: faded, snow: snow)]
         return geometry
     }
 }

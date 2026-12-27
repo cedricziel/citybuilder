@@ -47,7 +47,7 @@ extension Builder {
         }
         put(stems, .wood)
         put(leaves, .leaf)
-        put(flowers, .cloth)
+        if !Snow.isFalling { put(flowers, .cloth) }
     }
 
     /// A trough of flowers under the window whose middle is at `y`.
@@ -73,7 +73,7 @@ extension Builder {
         }
         put(wood, .wood)
         put(leaves, .leaf)
-        put(flowers, .cloth)
+        if !Snow.isFalling { put(flowers, .cloth) }
     }
 
     /// A round bush, or with `pot` a clipped shrub in a clay tub.
@@ -104,7 +104,7 @@ extension Builder {
         }
         put(clay, .stone)
         put(leaves, .leaf)
-        put(flowers, .cloth)
+        if !Snow.isFalling { put(flowers, .cloth) }
     }
 
     /// Tied sacks, or with `heaped` open ones showing what they hold.

@@ -22,7 +22,7 @@ enum Skin: String {
     }
 
     /// `faded` honours the vertex alpha, for ground that thins out into the grass.
-    func material(faded: Bool = false) -> SCNMaterial {
+    func material(faded: Bool = false, snow: SnowCover = .settles) -> SCNMaterial {
         let material = SCNMaterial()
         material.name = Finish.namePrefix + Self.namePrefix + rawValue
         material.lightingModel = .physicallyBased
@@ -30,7 +30,8 @@ enum Skin: String {
         material.roughness.contents = roughness
         material.metalness.contents = self == .metal ? 0.5 : 0.0
         material.isDoubleSided = true
-        material.shaderModifiers = [.surface: Self.noise + "\n#pragma body\n" + surface + (faded ? "\n" + Self.fade : "")]
+        let body = surface + Snow.surface(self, snow) + (faded ? "\n" + Self.fade : "")
+        material.shaderModifiers = [.surface: Self.noise + "\n#pragma body\n" + body]
         return material
     }
 
