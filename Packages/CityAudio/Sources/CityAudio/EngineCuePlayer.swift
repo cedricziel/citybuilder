@@ -100,6 +100,7 @@ public final class EngineCuePlayer {
         let node = AVAudioPlayerNode()
         engine.underlyingEngine.attach(node)
         engine.underlyingEngine.connect(node, to: engine.bus(.music), format: file.processingFormat)
+        engine.nodes.route(node, in: engine.underlyingEngine, feeding: engine.bus(.music), format: file.processingFormat)
         let voice = PlayerVoice(node: node, file: file, engine: engine, volume: 1, loops: loops)
         musicVoices[path] = voice
         voice.start(fade: fade)
@@ -172,9 +173,10 @@ public final class EngineCuePlayer {
               let (player, wasFree) = nextOneShotPlayer(on: cue.bus, buffer: buffer, now: now)
         else { return }
         let mixer = engine.bus(cue.bus)
-        if player.engine !== mixer.engine {
-            mixer.engine?.attach(player)
-            mixer.engine?.connect(player, to: mixer, format: OneShotBuffer.format)
+        if player.engine !== mixer.engine, let graph = mixer.engine {
+            graph.attach(player)
+            graph.connect(player, to: mixer, format: OneShotBuffer.format)
+            engine.nodes.route(player, in: graph, feeding: mixer, format: OneShotBuffer.format)
         }
         oneShots.play(buffer, key: key, on: player, volume: cue.volume, wasFree: wasFree)
     }
