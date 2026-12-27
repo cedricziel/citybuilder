@@ -33,6 +33,17 @@ def test_seasons_differ_and_grass_stays_green() -> None:
     assert winter.mean() > spring.mean() + 0.15  # snow and frost
 
 
+def test_winter_snow_is_white_with_blue_hollows() -> None:
+    """The warm sun must not turn snow to sand (#867): lit snow is white, its shade goes blue."""
+    texels = ground.texture("grass-winter").reshape(-1, 3)
+    brightness = texels.sum(axis=1)
+    lit = texels[brightness >= np.quantile(brightness, 0.75)].mean(axis=0)
+    hollow = texels[brightness <= np.quantile(brightness, 0.25)].mean(axis=0)
+    assert lit[0] <= lit[2] and lit[0] - lit[2] > -0.08  # white, neither sandy nor blue
+    assert hollow[2] > hollow[0] + 0.03  # blue
+    assert hollow[2] / hollow[0] > lit[2] / lit[0]
+
+
 def test_unknown_texture_is_rejected() -> None:
     with pytest.raises(ValueError):
         ground.texture("lava")

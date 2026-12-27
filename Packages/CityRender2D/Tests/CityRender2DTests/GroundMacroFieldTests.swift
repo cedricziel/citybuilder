@@ -49,6 +49,20 @@ func forestFloorIsDarkerThanMeadow() {
     #expect(brightness(floor) < brightness(meadow) * 0.85)
 }
 
+@Test("Winter snow is bluer on the forest floor and greyer where it is trodden")
+func winterGroundShadesBlueAndWears() {
+    let wood = grid(30, 30, fill: .grass) { x, y in (10 ..< 17).contains(x) && (10 ..< 17).contains(y) ? .forest : nil }
+    let field = GroundMacroField(width: 30, height: 30, grid: wood, occupied: [], season: .winter)
+    let floor = field.multiplier(atVertex: TileCoordinate(x: 13, y: 13))
+    #expect(floor.z > floor.x * 1.1)
+    let meadow = grid(30, 30, fill: .grass)
+    let footprint: Set<TileCoordinate> = [.init(x: 10, y: 10), .init(x: 11, y: 10), .init(x: 10, y: 11), .init(x: 11, y: 11)]
+    let before = GroundMacroField(width: 30, height: 30, grid: meadow, occupied: [], season: .winter)
+    let after = GroundMacroField(width: 30, height: 30, grid: meadow, occupied: footprint, season: .winter)
+    let next = TileCoordinate(x: 13, y: 11)
+    #expect(brightness(after.multiplier(atVertex: next)) < brightness(before.multiplier(atVertex: next)))
+}
+
 @Test("scenario: Building a house wears the ground")
 func buildingAHouseWearsTheGround() {
     let meadow = grid(30, 30, fill: .grass)
