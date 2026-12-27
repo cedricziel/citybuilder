@@ -1,4 +1,5 @@
 import CityCore
+import CityRender2D
 import Foundation
 import SwiftUI
 
@@ -50,17 +51,44 @@ struct TitleBackdropMotion: Sendable {
     }
 }
 
+/// How long the title's picture has run. It stands still while covered, so its camera and sky go on
+/// from where they were.
+@MainActor
+final class TitleClock {
+    private var origin: Date
+    private var stopped: Date?
+
+    init(now: Date = .now) {
+        origin = now
+    }
+
+    func elapsed(at now: Date = .now) -> TimeInterval {
+        (stopped ?? now).timeIntervalSince(origin)
+    }
+
+    func run(_ isRunning: Bool, at now: Date = .now) {
+        if !isRunning {
+            stopped = stopped ?? now
+        } else if let stopped {
+            origin += now.timeIntervalSince(stopped)
+            self.stopped = nil
+        }
+    }
+}
+
 /// The starting island behind the title menu, drawn by the registered
 /// world renderer with a drifting camera and a time-lapse sky. Without a
-/// renderer (tests, previews) it is a warm gradient. `active` false fades
-/// the scene out, so it stops drawing while a sheet covers the title.
+/// renderer (tests, previews) it is a warm gradient. `active` false pauses
+/// the scene, so it stops drawing while a sheet covers the title and is
+/// still there when the sheet closes into a game that is opening: loading
+/// one keeps the main thread too busy to draw it anew.
 struct TitleBackdrop: View {
     var active = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var snapshot: WorldSnapshot?
-    /// When the drift started; kept across sheets so the camera resumes
-    /// where it would be instead of jumping back to the start.
-    @State private var origin = Date.now
+    @State private var clock = TitleClock()
+    /// Set on the first chance to draw: a view that starts paused has no frame to show.
+    @State private var isMounted = false
 
     var body: some View {
         ZStack {
@@ -69,14 +97,18 @@ struct TitleBackdrop: View {
                 startPoint: .top,
                 endPoint: .bottom
             )
-            if active, let snapshot, let factory = SnapshotRendererRegistry.shared.factory {
+            if isMounted, let snapshot, let factory = SnapshotRendererRegistry.shared.factory {
                 world(snapshot, factory: factory)
+                    .environment(\.isMapPaused, !active)
                     .id(reduceMotion)
                     .transition(.opacity)
             }
         }
-        .animation(.easeInOut(duration: 1.2), value: snapshot != nil)
-        .animation(.easeInOut(duration: 0.4), value: active)
+        .animation(.easeInOut(duration: 1.2), value: isMounted)
+        .onChange(of: active, initial: true) { _, active in clock.run(active) }
+        .onChange(of: active && snapshot != nil, initial: true) { _, canDraw in
+            if canDraw { isMounted = true }
+        }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -90,7 +122,7 @@ struct TitleBackdrop: View {
         let motion = TitleBackdropMotion(center: snapshot.camera, reduceMotion: reduceMotion)
         return factory(
             {
-                let elapsed = Date.now.timeIntervalSince(origin)
+                let elapsed = clock.elapsed()
                 var frame = snapshot
                 frame.camera = motion.camera(at: elapsed)
                 frame.tickCount = motion.tickCount(at: elapsed)
@@ -98,6 +130,8 @@ struct TitleBackdrop: View {
             },
             { _ in }, { _ in }, { _ in }, { _ in }, { nil }, { nil }, { false }, { nil }, { nil }, { false }, { nil }
         )
+        // The drifting camera must not move what the game's sound hears.
+        .environment(\.reportsMapCamera, false)
     }
 
     // The default island with finished houses, under the new-game camera

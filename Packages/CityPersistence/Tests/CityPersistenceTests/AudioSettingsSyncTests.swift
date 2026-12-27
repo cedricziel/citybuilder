@@ -52,15 +52,11 @@ func scenarioSpatialToggleSyncedToOtherDevice() async {
 
     // Device A turns spatial off and pushes.
     defaultsA.set(false, forKey: AudioSettingsSync.Key.spatialEnabled)
-    defaultsA.set(Float(6.0), forKey: AudioSettingsSync.Key.spatialReferenceDistance)
-    defaultsA.set(Float(40.0), forKey: AudioSettingsSync.Key.spatialMaxDistance)
     await syncA.pushLocalToCloud()
 
     // Device B pulls and sees the same values.
     await syncB.pullCloudToLocal()
     #expect(defaultsB.bool(forKey: AudioSettingsSync.Key.spatialEnabled) == false)
-    #expect(defaultsB.float(forKey: AudioSettingsSync.Key.spatialReferenceDistance) == 6.0)
-    #expect(defaultsB.float(forKey: AudioSettingsSync.Key.spatialMaxDistance) == 40.0)
 }
 
 @Test("scenario: offline volume change queued")

@@ -263,36 +263,25 @@ music/<piece>.caf`.
 
 ### Spatial audio
 
-The `loop` bus is routed through an `AVAudioEnvironmentNode` so per-building
-loop cues attenuate and pan based on the camera's position. Music, SFX, and
-ambient stay 2D — those buses connect to the main mixer directly.
+A workshop is heard by where the camera shows it (`ScreenRule`): full in the
+middle of the view, 12 dB down at its edge and silent a little beyond, leaning
+to its side of the screen. Zoomed out, single workshops fade away and nature
+stays, and a soft murmur of the working town takes their place
+(`ambient/town-murmur.caf`). The harbour bed follows the same rule.
 
 - **Cue dispatch carries an optional `TileCoordinate`.** The coordinator
   resolves it from the event's primary entity against the last snapshot
   pushed via `AudioStack.consumeSnapshot(_:)`. Non-entity events
   (`taxesCollected`, `gameOver`) dispatch with `position: nil`.
-- **`spatialize: Bool?` on `Bindings.Cue`** overrides routing per cue.
-  Default behaviour: spatialized iff `bus == .loop`. Set
-  `"spatialize": false` in the JSON to keep a loop cue 2D (e.g. an
-  ambient bed that's intrinsically non-positional).
-- **Listener position updates at 1 Hz** from the renderer's
-  `IsoWorldScene.cameraListener`. Per-frame writes audibly jitter on
-  ProMotion devices; the 1 Hz throttle smooths panning without losing
-  responsiveness for typical camera moves. App shells wire this to
-  `AudioStack.setListenerPosition(_:)`, which writes through to the
-  environment node's listener slot.
-- **Tile-to-meter mapping.** `AVAudioEnvironmentNode` thinks in metres;
-  the engine treats one tile as one metre, so `TileCoordinate(x, y)`
-  becomes `AVAudio3DPoint(x, 0, y)`.
-- **Default distances:** reference 4 tiles (full volume), max 32 tiles
-  (silent beyond). Tunable via `AudioSettings.spatialReferenceDistance`
-  and `.spatialMaxDistance`, exposed under the **Advanced** disclosure
-  of the audio settings panel.
-- **Accessibility / mono output.** The "Spatial audio" toggle in audio
-  settings bypasses the environment node entirely (loop → main directly);
-  intended for hearing-impaired players or mono-output setups. The
-  toggle is a session-level switch: changing it triggers a graph rebuild
-  with a brief audible glitch. iCloud-synced across devices.
+- **`spatialize: Bool?` on `Bindings.Cue`** overrides placing per cue.
+  Default behaviour: placed iff `bus == .loop`.
+- **The view** reaches the audio layer from `IsoWorldScene.cameraListener`
+  when it changed, at most ten times a second. App shells wire it to
+  `AudioStack.setCameraView(_:)`.
+- **Players.** At most 8 workshop loops play, two of one sound. Their players
+  are attached, faded and released on the audio node queue.
+- **Accessibility / mono output.** With the "Spatial audio" setting off, every
+  loop plays in the middle. Its level still follows the screen.
 
 ## Island HUD
 

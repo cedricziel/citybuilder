@@ -92,7 +92,7 @@ public final class IsoWorldScene: SKScene {
     /// Ghost preview node shown at the hovered tile when a build tool is
     /// armed. The scene polls `ghostProvider` on every update; the
     /// controller (GameSession) returns the current ghost state.
-    private(set) var ghostNode: SKSpriteNode?
+    var ghostNode: SKSpriteNode?
     public var ghostProvider: (() -> GhostState?)?
     /// Tile the inspector has selected; a selected signature building
     /// shows its range rings.
@@ -201,21 +201,34 @@ public final class IsoWorldScene: SKScene {
     /// The finger that may still tap or drag; nil once a second finger or a cancel voids it.
     var touchStroke: TouchStroke?
 
-    /// Camera-driven listener push for the audio layer's spatial graph.
-    /// Per spec `rendering-2_5d` "Camera listener callback" — called at
-    /// most once per wall-clock second with the camera's current
-    /// `centerTile()`. App shells set this to `audio.setListenerPosition`.
-    public var cameraListener: ((TileCoordinate) -> Void)?
+    /// Tells the audio layer what is on screen, so sounds are heard by their
+    /// place there. Per spec `rendering-2_5d` "Camera listener callback":
+    /// called at once when the view changed, at most ten times a second, and
+    /// once a second while it rests, so a listener shared with another map
+    /// cannot stay wrong. App shells set this to `audio.setCameraView`.
+    public var cameraListener: ((CameraView) -> Void)? {
+        didSet {
+            lastView = nil
+            lastListenerPushAt = -.infinity
+        }
+    }
+
+    /// False for a map that is only a picture, so it leaves the listener to the game's map.
+    public var reportsCamera = true
+
+    /// The view last pushed.
+    private var lastView: CameraView?
 
     /// Last wall-clock time (in SpriteKit's `update` clock) the listener
     /// callback fired. `-Double.infinity` means it has never fired, so the
     /// first tick after `cameraListener` is set produces an immediate push.
     private var lastListenerPushAt: TimeInterval = -.infinity
 
-    /// Throttle interval for the listener push, in seconds. Matches
-    /// spec `audio-playback` design D3 — 1 Hz keeps the AVAudioEngine
-    /// listener from jittering on sub-tile camera oscillations.
-    public static let listenerPushInterval: TimeInterval = 1.0
+    /// Throttle interval for the listener push, in seconds.
+    public static let listenerPushInterval: TimeInterval = 0.1
+
+    /// How often a resting view is pushed again, in seconds.
+    public static let listenerRepeatInterval: TimeInterval = 1
 
     override public func didMove(to view: SKView) {
         backgroundColor = SKColor(red: 0.05, green: 0.08, blue: 0.12, alpha: 1)
@@ -301,10 +314,22 @@ public final class IsoWorldScene: SKScene {
     public var onFirstFrameDrawn: (() -> Void)?
     private var hasBuiltMap = false
 
+    /// Holds the view still while something covers the map, its last frame on screen. The scene
+    /// pauses its own view, from `update`: so the map is drawn before it stops, and stops again
+    /// when SpriteKit resumes a view as the app returns. Not `SpriteView(isPaused:)`: a later
+    /// change reaches SwiftUI's view but stays deferred, and the map runs on.
+    public var isCovered = false {
+        didSet { if !isCovered { view?.isPaused = false } }
+    }
+
     override public func update(_ currentTime: TimeInterval) {
         if hasBuiltMap, let report = onFirstFrameDrawn {
             onFirstFrameDrawn = nil
             report()
+        }
+        if isCovered, hasBuiltMap {
+            view?.isPaused = true
+            return
         }
         guard let snapshot = dataSource?.currentSnapshot() else { return }
         applyCamera(snapshot.camera)
@@ -347,48 +372,16 @@ public final class IsoWorldScene: SKScene {
     }
 
     private func pushListenerIfDue(currentTime: TimeInterval, camera: Camera) {
-        // Skip all per-second bookkeeping when no consumer is attached —
+        // Skip all bookkeeping when no consumer is attached —
         // headless renderers and tests pay nothing for this path.
-        guard let listener = cameraListener else { return }
-        guard currentTime - lastListenerPushAt >= Self.listenerPushInterval else { return }
+        guard reportsCamera, let listener = cameraListener else { return }
+        let elapsed = currentTime - lastListenerPushAt
+        guard elapsed >= Self.listenerPushInterval else { return }
+        let view = CameraView(camera: camera, width: size.width, height: size.height)
+        guard view != lastView || elapsed >= Self.listenerRepeatInterval else { return }
         lastListenerPushAt = currentTime
-        listener(camera.centerTile())
-    }
-
-    private func reconcileGhost(with snapshot: WorldSnapshot) {
-        guard let ghost = ghostProvider?() else {
-            ghostNode?.removeFromParent()
-            ghostNode = nil
-            return
-        }
-        // A shore building has no facing-free sprite: show the facing it would get there.
-        let shore = ShoreOrientationMath.ghostTextureName(kind: ghost.kind, anchor: ghost.tile, terrain: snapshot.terrain(at:))
-        let texture = shore.map(textureOrPlaceholder(named:))
-            ?? SpriteAtlas.buildingTextureOrPlaceholder(for: ghost.kind, coord: ghost.tile)
-        let node = ghostNode ?? SKSpriteNode(texture: texture)
-        node.texture = texture
-        // Sprites differ in size (a wide cell fits a long shadow), so the ghost takes each texture's own.
-        node.size = texture.size()
-        node.anchorPoint = CGPoint(x: 0.5, y: 0)
-        let halfH = IsoMath.tileHeight / 2
-        let footprint = BuildingCatalog.spec(for: ghost.kind).footprint
-        let footprintH = CGFloat(footprint.height)
-        let footprintW = CGFloat(footprint.width)
-        let tileScreen = IsoMath.screenPoint(forTile: ghost.tile)
-        node.position = CGPoint(
-            x: tileScreen.x + (footprintW - footprintH) * IsoMath.tileWidth / 4,
-            y: tileScreen.y - halfH * (footprintW + footprintH - 1)
-        )
-        node.zPosition = 1000 // always on top
-        node.alpha = 0.5
-        node.color = ghost.valid
-            ? SKColor(red: 0.4, green: 1.0, blue: 0.4, alpha: 1)
-            : SKColor(red: 1.0, green: 0.3, blue: 0.3, alpha: 1)
-        node.colorBlendFactor = 0.55
-        if ghostNode == nil {
-            ghostNode = node
-            addChild(node)
-        }
+        lastView = view
+        listener(view)
     }
 
     private func applyCamera(_ stateCamera: Camera) {

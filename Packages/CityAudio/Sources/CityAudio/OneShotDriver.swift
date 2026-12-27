@@ -47,6 +47,8 @@ final class OneShotDriver: @unchecked Sendable {
     private func perform(
         _ buffer: AVAudioPCMBuffer, on node: AVAudioPlayerNode, volume: Float?, wasFree: Bool, run: Int
     ) {
+        // A buffer of another channel count than the node's output throws, as an unwired node's is.
+        guard nodes.connect(node) else { return }
         let id = ObjectIdentifier(node)
         if let volume {
             node.volume = volume

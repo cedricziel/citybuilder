@@ -63,81 +63,29 @@ func scenarioGlobalMuteSilencesAllBuses() {
     }
 }
 
-// MARK: - Spatial graph wiring (add-spatial-audio M2)
+// MARK: - Spatial audio
 
-private func busDownstream(_ engine: AudioEngine, _ bus: AudioBus) -> AVAudioNode? {
-    let mixer = engine.bus(bus)
-    return engine.underlyingEngine.outputConnectionPoints(for: mixer, outputBus: 0).first?.node
-}
-
-@Test("scenario: loop bus routes through the environment node")
-func scenarioLoopBusRoutesThroughTheEnvironmentNode() throws {
-    let engine = AudioEngine(spatialEnabled: true)
-    let env = engine.environmentNode
-    #expect(env != nil, "spatial-enabled engine must have an environment node")
-    // Loop mixer's downstream node is the environment node, not main.
-    #expect(busDownstream(engine, .loop) === env)
-    // Environment node's downstream is main.
-    let envDest = try engine.underlyingEngine.outputConnectionPoints(for: #require(env), outputBus: 0).first?.node
-    #expect(envDest === engine.underlyingEngine.mainMixerNode)
-}
-
-@Test("scenario: music bus bypasses the environment node")
-func scenarioMusicBusBypassesTheEnvironmentNode() {
-    let engine = AudioEngine(spatialEnabled: true)
-    let main = engine.underlyingEngine.mainMixerNode
-    // Music, SFX, and ambient mixers all connect directly to main —
-    // never through the environment node.
-    for bus in AudioBus.allCases where bus != .loop {
-        #expect(
-            busDownstream(engine, bus) === main,
-            "bus \(bus) must connect directly to main, not through environment"
-        )
+@MainActor
+@Test("scenario: every bus goes straight to the main mixer, with spatial audio on or off", arguments: [true, false])
+func everyBusGoesToTheMainMixer(spatial: Bool) {
+    let engine = AudioEngine(spatialEnabled: spatial)
+    let audio = engine.underlyingEngine
+    for bus in AudioBus.allCases {
+        let next = audio.outputConnectionPoints(for: engine.bus(bus), outputBus: 0).first?.node
+        #expect(next === audio.mainMixerNode, "\(bus)")
     }
 }
 
-@Test("scenario: bypass toggle removes the environment node")
-func scenarioBypassToggleRemovesTheEnvironmentNode() {
+@MainActor
+@Test("scenario: toggling spatial audio places what plays again, once")
+func togglingSpatialAudioPlacesAgain() {
     let engine = AudioEngine(spatialEnabled: true)
-    #expect(engine.environmentNode != nil)
+    var placed = 0
+    engine.onSpatialChange = { placed += 1 }
     engine.setSpatialEnabled(false)
-    #expect(engine.environmentNode == nil, "disabling spatial must detach the environment node")
+    engine.setSpatialEnabled(false)
     #expect(!engine.isSpatialEnabled)
-    // Loop mixer now connects directly to main.
-    #expect(busDownstream(engine, .loop) === engine.underlyingEngine.mainMixerNode)
-    // Idempotent: a second call to disable doesn't crash or change state.
-    engine.setSpatialEnabled(false)
-    #expect(engine.environmentNode == nil)
-    // Re-enabling rebuilds the chain.
+    #expect(placed == 1)
     engine.setSpatialEnabled(true)
-    #expect(engine.environmentNode != nil)
-    #expect(busDownstream(engine, .loop) === engine.environmentNode)
-}
-
-@Test("scenario: spatial-disabled engine has no environment node from the start")
-func scenarioSpatialDisabledEngineHasNoEnvironmentNodeFromTheStart() {
-    let engine = AudioEngine(spatialEnabled: false)
-    #expect(engine.environmentNode == nil)
-    #expect(!engine.isSpatialEnabled)
-    #expect(busDownstream(engine, .loop) === engine.underlyingEngine.mainMixerNode)
-}
-
-// MARK: - Listener position (add-spatial-audio M4)
-
-@Test("scenario: listener position writes to environment node")
-func scenarioListenerPositionWritesToEnvironmentNode() {
-    let engine = AudioEngine(spatialEnabled: true)
-    // Mirror what `AudioStack.setListenerPosition` does — write into the
-    // env node's listener slot. The stack just adds the nil-tile and
-    // no-env-node guards.
-    let tile = TileCoordinate(x: 4, y: 5)
-    engine.environmentNode?.listenerPosition = AVAudio3DPoint(
-        x: Float(tile.x),
-        y: 0,
-        z: Float(tile.y)
-    )
-    let pos = engine.environmentNode?.listenerPosition
-    #expect(pos?.x == 4)
-    #expect(pos?.y == 0)
-    #expect(pos?.z == 5)
+    #expect(placed == 2)
 }
