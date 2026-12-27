@@ -277,13 +277,16 @@ jobs:
           failed=""
           for package in $PACKAGES; do
             echo "==> swift test $package"
+            # Only CityCore's coverage is read, by the gate below.
+            coverage=""
+            if [ "$package" = CityCore ]; then coverage=--enable-code-coverage; fi
             if [ "$package" = CityAudio ]; then
               # Its tests take seconds, and have frozen a runner before (#549).
               # A frozen run is recorded and run once more.
-              scripts/ci/swift-test-with-limit.sh "Packages/$package" 300 --enable-code-coverage \
+              scripts/ci/swift-test-with-limit.sh "Packages/$package" 300 \
                 || failed="$failed $package"
             else
-              swift test --package-path "Packages/$package" --enable-code-coverage \
+              swift test --package-path "Packages/$package" ${coverage:+"$coverage"} \
                 || failed="$failed $package"
             fi
           done
