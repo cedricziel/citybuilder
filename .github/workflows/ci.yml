@@ -5,7 +5,9 @@ on:
   push:
     branches: [main]
   # Every PR, including one stacked on another PR's branch.
+  # `ready_for_review` is for the release PR, see `changes`.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   # A quiet main still gets a full run every week.
   schedule:
     - cron: "17 4 * * 1"
@@ -15,8 +17,10 @@ on:
 # next push to main runs everything, so nothing a cancelled run would
 # have tested goes untested. The weekly and manual runs get their own
 # group so a push can't cancel them.
+# Marking any other PR ready has nothing to run, and must not cancel
+# the run that is testing it.
 concurrency:
-  group: ${{ github.workflow }}-${{ (github.event_name == 'pull_request' || github.event_name == 'push') && github.ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ (github.event_name == 'pull_request' || github.event_name == 'push') && github.ref || github.run_id }}${{ github.event.action == 'ready_for_review' && !startsWith(github.head_ref, 'release-please--') && '-ready' || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -33,6 +37,16 @@ env:
 jobs:
   changes:
     name: changes
+    # release-please updates its PR on every merge to main, so the release
+    # PR is a draft until someone wants to release: nothing runs and ci-ok
+    # fails. Marking it ready runs everything, as does each later commit.
+    # Marking any other PR ready changes no code, so its earlier run
+    # stands.
+    if: >-
+      startsWith(github.head_ref, 'release-please--')
+      && !github.event.pull_request.draft
+      || !startsWith(github.head_ref, 'release-please--')
+      && github.event.action != 'ready_for_review'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -172,6 +186,7 @@ jobs:
 
   lint:
     name: lint
+    needs: changes
     runs-on: xcode-27
     timeout-minutes: 20
 
@@ -563,7 +578,9 @@ jobs:
           diff -q determinism/macos-36k.json determinism/linux-36k.json
 
   ci-ok:
-    name: ci-ok
+    # A run started by marking a PR ready has nothing to judge; under
+    # another name it leaves the earlier ci-ok as the verdict.
+    name: ${{ github.event.action == 'ready_for_review' && !startsWith(github.head_ref, 'release-please--') && 'ci-ok (ready, no new code)' || 'ci-ok' }}
     if: always()
     needs: [changes, lint, test, sprites, audio-linux, build, gamedata-fixture, determinism-linux, determinism-compare, web]
     runs-on: ubuntu-latest
@@ -572,13 +589,26 @@ jobs:
     steps:
       # A job skips only when `changes` deselects it, so a skip counts
       # only after `changes` succeeded. If the selection itself failed
-      # or was skipped, nothing passes.
+      # or was skipped, nothing passes. A skipped required check would
+      # count as passed, so a draft release PR fails here instead.
       - name: Require every selected job to succeed
         env:
           SELECTION: ${{ needs.changes.result }}
           RESULTS: ${{ join(needs.*.result, ' ') }}
+          HEAD_REF: ${{ github.head_ref }}
+          ACTION: ${{ github.event.action }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         run: |
           echo "selection: $SELECTION; job results: $RESULTS"
+          if [[ "$HEAD_REF" == release-please--* ]]; then
+            if [ "$DRAFT" = true ]; then
+              echo "::error::The release PR is a draft. Mark it ready for review to run CI."
+              exit 1
+            fi
+          elif [ "$ACTION" = ready_for_review ]; then
+            echo "marked ready, no new code: the earlier run is the verdict"
+            exit 0
+          fi
           [ "$SELECTION" = "success" ] || exit 1
           for result in $RESULTS; do
             [ "$result" = "success" ] || [ "$result" = "skipped" ] || exit 1
