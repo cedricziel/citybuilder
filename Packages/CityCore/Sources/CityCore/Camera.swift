@@ -47,3 +47,16 @@ public struct Camera: Hashable, Codable, Sendable {
         )
     }
 }
+
+/// A camera and the size of the view it draws into, in points: what is on screen.
+public struct CameraView: Hashable, Sendable {
+    public let camera: Camera
+    public let width: Double
+    public let height: Double
+
+    public init(camera: Camera, width: Double, height: Double) {
+        self.camera = camera
+        self.width = width
+        self.height = height
+    }
+}

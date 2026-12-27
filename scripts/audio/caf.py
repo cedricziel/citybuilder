@@ -1,4 +1,4 @@
-"""Mono IMA4 ADPCM Core Audio Format writer.
+"""Mono and stereo IMA4 ADPCM Core Audio Format writer.
 
 IMA4 is what the game's existing sounds use: 4:1 compression that
 AVAudioFile decodes on every Apple platform. Encoding it ourselves,
@@ -98,13 +98,26 @@ def _chunk(kind: bytes, body: bytes) -> bytes:
 
 def write_caf(signal: list[float], sample_rate: int) -> bytes:
     """The bytes of a mono IMA4 CAF file holding `signal`."""
-    frames = len(signal)
-    payload = encode_ima4(to_pcm16(signal))
-    packets = len(payload) // BYTES_PER_PACKET
+    return _caf([signal], sample_rate, 100)  # kAudioChannelLayoutTag_Mono
+
+
+def write_caf_stereo(left: list[float], right: list[float], sample_rate: int) -> bytes:
+    """The bytes of a stereo IMA4 CAF file."""
+    return _caf([left, right], sample_rate, 101)  # kAudioChannelLayoutTag_Stereo
+
+
+def _caf(channels: list[list[float]], sample_rate: int, layout: int) -> bytes:
+    count = len(channels)
+    frames = len(channels[0])
+    encoded = [encode_ima4(to_pcm16(signal)) for signal in channels]
+    packets = len(encoded[0]) // BYTES_PER_PACKET
+    # One packet of each channel in turn.
+    payload = b"".join(side[i : i + BYTES_PER_PACKET]
+                       for i in range(0, packets * BYTES_PER_PACKET, BYTES_PER_PACKET) for side in encoded)
     desc = struct.pack(">dIIIIII", float(sample_rate), int.from_bytes(b"ima4", "big"), 0,
-                       BYTES_PER_PACKET, FRAMES_PER_PACKET, 1, 0)
-    # kAudioChannelLayoutTag_Mono, no bitmap, no descriptions.
-    chan = struct.pack(">III", (100 << 16) | 1, 0, 0)
+                       count * BYTES_PER_PACKET, FRAMES_PER_PACKET, count, 0)
+    # The layout tag, no bitmap, no descriptions.
+    chan = struct.pack(">III", (layout << 16) | count, 0, 0)
     remainder = packets * FRAMES_PER_PACKET - frames
     # Constant-size packets carry no table, so the packet count is 0 as afconvert writes it.
     pakt = struct.pack(">qqii", 0, frames, 0, remainder)

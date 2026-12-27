@@ -1,4 +1,5 @@
 import CityCore
+import Foundation
 import SwiftUI
 import Testing
 @testable import CityUI
@@ -111,4 +112,16 @@ func pressedAndHoveredScale() {
 func pressedUnderReduceMotion() {
     #expect(TitleMenuButtonStyle.scale(pressed: true, hovered: true, reduceMotion: true) == 1)
     #expect(TitleMenuButtonStyle.brightness(pressed: true, hovered: false) < 0)
+}
+
+@MainActor
+@Test("the title's clock stands still while the picture is covered")
+func titleClockStandsStillWhileCovered() {
+    let start = Date(timeIntervalSinceReferenceDate: 0)
+    let clock = TitleClock(now: start)
+    clock.run(false, at: start + 10)
+    clock.run(false, at: start + 20)
+    #expect(clock.elapsed(at: start + 60) == 10)
+    clock.run(true, at: start + 60)
+    #expect(clock.elapsed(at: start + 65) == 15)
 }

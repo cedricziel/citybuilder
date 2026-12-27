@@ -1,33 +1,34 @@
 import CityCore
 
-/// Which wanted loops play: the `limit` nearest the listener, at most
-/// `perSound` of them with the same sound. Loops
-/// without a position, and every loop when there is no listener yet,
-/// rank after placed ones, in entity order so the choice is stable. A
-/// playing loop counts `margin` tiles nearer than it is, so panning along
-/// the boundary doesn't swap loops back and forth.
+/// Which wanted loops hold a player: the `limit` loudest where the camera is, at most `perSound`
+/// of them with the same sound. A silent loop holds none. It takes more to get a player than to
+/// keep one, so a workshop at the edge of silence doesn't start and stop it, and a playing loop
+/// counts louder than it is, so panning doesn't swap equals back and forth. Loops without a place
+/// play at full and rank after placed ones, in entity order so the choice is stable.
 /// Spec: `audio-playback` / Loop players follow their buildings.
 enum LoopSelection {
     static let defaultLimit = 8
-    static let defaultMargin = 3.0
+    /// -28 dB to join, -48 dB to be dropped.
+    static let joinGain = 0.04
+    static let leaveGain = 0.004
+    /// 3 dB.
+    static let holdBoost = 1.4
 
+    /// `wanted` maps each loop to how loud its place is, or nil when it has none.
     static func audible(
-        _ wanted: [EntityID: TileCoordinate?],
-        listener: TileCoordinate?,
+        _ wanted: [EntityID: Double?],
         playing: Set<EntityID> = [],
         sounds: [EntityID: String] = [:],
         perSound: Int? = nil,
-        limit: Int = defaultLimit,
-        margin: Double = defaultMargin
+        limit: Int = defaultLimit
     ) -> Set<EntityID> {
-        func rank(_ entity: EntityID, _ tile: TileCoordinate?) -> Double {
-            guard let tile else { return .infinity }
-            guard let listener else { return .greatestFiniteMagnitude }
-            let distance = distance(listener, tile)
-            return playing.contains(entity) ? distance - margin : distance
+        let ranked = wanted.compactMap { entity, gain -> (entity: EntityID, rank: Double)? in
+            guard let gain else { return (entity, 0) }
+            let held = playing.contains(entity)
+            guard gain >= (held ? leaveGain : joinGain) else { return nil }
+            return (entity, held ? gain * holdBoost : gain)
         }
-        let ranked = wanted.map { (entity: $0.key, rank: rank($0.key, $0.value)) }
-            .sorted { $0.rank == $1.rank ? $0.entity.raw < $1.entity.raw : $0.rank < $1.rank }
+        .sorted { $0.rank == $1.rank ? $0.entity.raw < $1.entity.raw : $0.rank > $1.rank }
         var counts: [String: Int] = [:]
         let allowed = ranked.filter { candidate in
             guard let perSound, let sound = sounds[candidate.entity] else { return true }

@@ -24,12 +24,13 @@ private final class RecordingVoice: LoopVoice {
     }
 
     func setGain(_: Float) {}
+    func setPan(_: Float) {}
 }
 
 @MainActor
 private final class Recorder {
     var voices: [RecordingVoice] = []
-    lazy var mixer = EntityLoopMixer { [unowned self] dispatched in
+    lazy var mixer = EntityLoopMixer { [unowned self] dispatched, _ in
         let voice = RecordingVoice(entity: dispatched.entity!)
         voices.append(voice)
         return voice
@@ -64,15 +65,15 @@ func stoppedLoopPlayerIsReleased() {
 }
 
 @MainActor
-@Test("scenario: moving the listener re-chooses the loops")
-func movingTheListenerRechoosesLoops() {
+@Test("scenario: moving the view re-chooses the loops")
+func movingTheViewRechoosesLoops() {
     let recorder = Recorder()
-    recorder.mixer.setListener(TileCoordinate(x: 0, y: 0))
+    recorder.mixer.setView(wideViewOn(TileCoordinate(x: 0, y: 0)))
     for raw: UInt32 in 1 ... 10 {
         recorder.mixer.want(loop(raw, at: Int(raw)))
     }
     #expect(Set(recorder.mixer.voices.keys) == Set((1 ... 8).map { EntityID(raw: $0) }))
-    recorder.mixer.setListener(TileCoordinate(x: 20, y: 0))
+    recorder.mixer.setView(wideViewOn(TileCoordinate(x: 20, y: 0)))
     #expect(recorder.voices(of: EntityID(raw: 1)).first?.stopped == 1)
     #expect(recorder.mixer.voices[EntityID(raw: 10)] != nil)
 }
@@ -127,9 +128,19 @@ func demolishedWorkshopLoopStops() {
 func playingLoopHoldsItsPlace() {
     let playing = EntityID(raw: 1)
     let outsider = EntityID(raw: 2)
-    let wanted: [EntityID: TileCoordinate?] = [playing: TileCoordinate(x: 10, y: 0), outsider: TileCoordinate(x: 9, y: 0)]
-    let listener = TileCoordinate(x: 0, y: 0)
-    #expect(LoopSelection.audible(wanted, listener: listener, playing: [playing], limit: 1) == [playing])
-    let farther: [EntityID: TileCoordinate?] = [playing: TileCoordinate(x: 14, y: 0), outsider: TileCoordinate(x: 9, y: 0)]
-    #expect(LoopSelection.audible(farther, listener: listener, playing: [playing], limit: 1) == [outsider])
+    #expect(LoopSelection.audible([playing: 0.5, outsider: 0.6], playing: [playing], limit: 1) == [playing])
+    #expect(LoopSelection.audible([playing: 0.3, outsider: 0.6], playing: [playing], limit: 1) == [outsider])
+}
+
+@Test("scenario: a workshop at the edge of silence does not start and stop")
+func workshopAtTheEdgeHolds() {
+    let entity = EntityID(raw: 1)
+    func audible(_ gain: Double, playing: Bool) -> Bool {
+        LoopSelection.audible([entity: gain], playing: playing ? [entity] : []) == [entity]
+    }
+    #expect(!audible(0.02, playing: false))
+    #expect(audible(0.05, playing: false))
+    #expect(audible(0.02, playing: true))
+    #expect(!audible(0.003, playing: true))
+    #expect(!audible(0, playing: true))
 }
