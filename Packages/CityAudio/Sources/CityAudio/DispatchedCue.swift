@@ -15,6 +15,9 @@ public struct DispatchedCue: Sendable, Equatable {
     /// The binding key the cue was chosen for: an event's case name or `ui.<name>`. One-shots are
     /// rate-limited per key and file, so two events sharing a file don't hold each other back.
     public let event: String?
+    /// The sound of work, such as a harbour's: it goes quiet with the workshops while the game is
+    /// paused.
+    var isWork = false
 
     public init(cue: Bindings.Cue, position: TileCoordinate? = nil, entity: EntityID? = nil, event: String? = nil) {
         self.cue = cue

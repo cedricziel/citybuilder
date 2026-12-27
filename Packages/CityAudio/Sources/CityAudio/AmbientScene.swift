@@ -50,13 +50,16 @@ public final class AmbientScene {
     convenience init?(section: Bindings.AmbientSection?, player: EngineCuePlayer) {
         let seasons = section?.seasonFiles ?? [:]
         guard !seasons.isEmpty else { return nil }
+        let harbour = section?.harbour
         self.init(
             seasons: seasons,
             coast: section?.coast,
-            harbour: section?.harbour,
+            harbour: harbour,
             start: { [weak player] path in
                 let cue = Bindings.Cue(file: path, bus: .ambient, volume: 0, loop: true, spatialize: false)
-                player?.play(DispatchedCue(cue: cue))
+                var bed = DispatchedCue(cue: cue)
+                bed.isWork = path == harbour
+                player?.play(bed)
             },
             setGain: { [weak player] path, gain in player?.setLoopVolume(path: path, volume: gain) },
             stop: { [weak player] path in player?.stopLoop(path: path) }

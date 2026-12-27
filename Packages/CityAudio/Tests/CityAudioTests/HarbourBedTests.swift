@@ -1,3 +1,4 @@
+import AVFoundation
 import CityCore
 import Foundation
 import Testing
@@ -121,6 +122,76 @@ func harbourComesAndGoesWithoutAJump() {
     coast.scene.consumeSnapshot(town())
     #expect(coast.tick() <= step, "demolished")
     #expect(coast.playing[harbour] == nil)
+}
+
+/// A bundle whose shore and harbour beds are the same steady level and whose season bed is silent.
+private func steadyBundle(format: AVAudioFormat) throws -> Bundle {
+    let folder = URL.temporaryDirectory.appending(path: "harbour-\(UUID().uuidString).bundle")
+    try FileManager.default.createDirectory(at: folder.appending(path: "ambient"), withIntermediateDirectories: true)
+    for (path, level) in [(shore, Float(0.2)), (harbour, 0.2), ("ambient/summer.caf", 0)] {
+        let buffer = try #require(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 88200))
+        buffer.frameLength = 88200
+        let samples = try #require(buffer.floatChannelData)
+        for frame in 0 ..< 88200 {
+            samples[0][frame] = level
+        }
+        let file = try AVAudioFile(forWriting: folder.appending(path: path), settings: format.settings)
+        try file.write(from: buffer)
+    }
+    return try #require(Bundle(url: folder))
+}
+
+/// Renders offline: nothing is heard.
+@MainActor
+@Test("scenario: a paused game quietens the harbour")
+func pausedGameQuietensTheHarbour() throws {
+    let engine = AudioEngine(spatialEnabled: false)
+    let audio = engine.underlyingEngine
+    let stereo = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2))
+    try audio.enableManualRenderingMode(.offline, format: stereo, maximumFrameCount: 4096)
+    let mono = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1))
+    let player = try EngineCuePlayer(engine: engine, bundle: steadyBundle(format: mono), oneShotPoolSize: 0)
+    let section = Bindings.AmbientSection(seasons: ["summer": "ambient/summer.caf"], coast: shore, harbour: harbour)
+    let scene = try #require(AmbientScene(section: section, player: player))
+    scene.consumeSnapshot(town([building()]))
+    scene.setListener(view)
+    for _ in 0 ..< 40 {
+        scene.tick(dt: 0.1)
+    }
+    defer { engine.stop() }
+    let rendered = try #require(AVAudioPCMBuffer(pcmFormat: stereo, frameCapacity: 4096))
+    func level() throws -> Float {
+        engine.nodes.queue.sync {}
+        // The second buffer is past any volume ramp.
+        _ = try audio.renderOffline(4096, to: rendered)
+        _ = try audio.renderOffline(4096, to: rendered)
+        return try #require(rendered.floatChannelData)[0][4000]
+    }
+    let running = try level()
+    #expect(running > 0.1)
+
+    let quiet = QuietWhenAway(engine: engine)
+    quiet.setGamePaused(true)
+    for _ in 0 ..< 20 {
+        quiet.workFade.tick(dt: 0.025)
+    }
+    // The shore, as loud as the harbour, is left.
+    #expect(try abs(level() - running / 2) < 0.01)
+    quiet.setGamePaused(false)
+    for _ in 0 ..< 20 {
+        quiet.workFade.tick(dt: 0.025)
+    }
+    #expect(try abs(level() - running) < 0.01)
+
+    // A harbour that comes back after a new start of the engine is heard again.
+    scene.endSession()
+    engine.stop()
+    scene.consumeSnapshot(town([building()]))
+    scene.setListener(view)
+    for _ in 0 ..< 40 {
+        scene.tick(dt: 0.1)
+    }
+    #expect(try abs(level() - running) < 0.01)
 }
 
 @Test("scenario: the shipped bindings name the harbour bed")

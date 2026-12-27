@@ -243,7 +243,11 @@ public final class EngineCuePlayer {
         let routing = Self.loopRouting(for: dispatched, environmentAvailable: placeable)
         let target = node(for: routing.target, dispatched: dispatched)
         engine.underlyingEngine.attach(player)
-        engine.underlyingEngine.connect(player, to: target, format: file.processingFormat)
+        if dispatched.isWork {
+            engine.connectToWorkBeds(player, format: file.processingFormat)
+        } else {
+            engine.underlyingEngine.connect(player, to: target, format: file.processingFormat)
+        }
         if let position = routing.position {
             player.position = position
         }

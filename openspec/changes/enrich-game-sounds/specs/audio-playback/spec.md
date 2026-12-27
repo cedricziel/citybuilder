@@ -30,7 +30,7 @@ A spatialized building loop, mono or stereo, SHALL lean to the side of the scree
 
 ### Requirement: The harbour is heard only at a harbour
 
-The approved harbour scene SHALL ship as two ambient beds that add back to it: a shore bed (sea, wind, gulls), heard at every coast by the share of water around the listener, and a harbour bed (voices, cooper, moorings, hull, ship's bell). The harbour bed SHALL be heard only near one of the player's operational ports or shipyards: at the shore bed's gain within 6 tiles of the listener, fading to silence at 12, measured to the nearest tile the building covers. A building site, a burning building, ruins or a rival's port MUST NOT count. The bed SHALL glide to its gain as the other beds do.
+The approved harbour scene SHALL ship as two ambient beds that add back to it: a shore bed (sea, wind, gulls), heard at every coast by the share of water around the listener, and a harbour bed (voices, cooper, moorings, hull, ship's bell). The harbour bed SHALL be heard only near one of the player's operational ports or shipyards: at the shore bed's gain within 6 tiles of the listener, fading to silence at 12, measured to the nearest tile the building covers. A building site, a burning building, ruins or a rival's port MUST NOT count. The bed SHALL glide to its gain as the other beds do. Its voices and hammering are work: while the game is paused the harbour bed SHALL fade out with the workshops, and back when the game runs again.
 
 #### Scenario: An empty shore has no harbour
 - **WHEN** the listener is on a coast with no port or shipyard near
@@ -51,6 +51,10 @@ The approved harbour scene SHALL ship as two ambient beds that add back to it: a
 #### Scenario: The harbour comes and goes without a jump
 - **WHEN** a port is finished or demolished, or the view pans to or from one
 - **THEN** the harbour bed's gain changes by no more than the beds' glide each tick
+
+#### Scenario: A paused game quietens the harbour
+- **WHEN** the game is paused beside a working port
+- **THEN** the harbour bed goes silent and the shore bed plays on, and the harbour bed returns when the game runs again
 
 #### Scenario: The shipped bindings name the harbour bed
 - **WHEN** the shipped bindings are loaded
