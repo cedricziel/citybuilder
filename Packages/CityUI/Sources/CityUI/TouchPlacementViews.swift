@@ -187,7 +187,7 @@ private struct PlacementHUDOverlay: View {
             let camera = session.settledCamera
             let center = hold.center(
                 for: hud.anchor, camera: camera, viewSize: size,
-                ghostAt: PlacementHUDLayout.viewPoint(forTile: hud.anchor, camera: session.world.camera, viewSize: size)
+                ghostAt: PlacementHUDLayout.viewPoint(forTile: hud.anchor, camera: session.camera, viewSize: size)
             )
             let barHeight = session.hud.placementBarHeight
             // Room for a reason line, so that a nudge onto a refused tile does not lift the arrows.
@@ -249,7 +249,7 @@ private struct PlacementHUDOverlay: View {
 
     private func overlay(_ hud: PlacementHUDViewModel, insets: EdgeInsets, layout: HUDLayout) -> some View {
         GeometryReader { proxy in
-            let camera = session.world.camera
+            let camera = session.camera
             let center = hold.center(
                 for: hud.anchor, camera: camera, viewSize: proxy.size,
                 ghostAt: PlacementHUDLayout.viewPoint(forTile: hud.anchor, camera: camera, viewSize: proxy.size)

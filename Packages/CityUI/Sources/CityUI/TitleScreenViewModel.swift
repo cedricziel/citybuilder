@@ -182,6 +182,10 @@ public final class TitleScreenViewModel {
     /// True while iCloud saves are being restored; Continue and New Game
     /// wait for it, so neither acts on a save the restore is replacing.
     public private(set) var isPreparingCloudSaves: Bool
+    /// How long the title waits for the map's first frame.
+    var revealTimeout: Duration = .seconds(3)
+    /// Set by the host, whose title then covers a new game. With no title on screen nothing waits.
+    var holdsGameUnderTitle = false
     public static var iCloudNoticeText: String {
         GameText.string("title.cloudSignIn")
     }
@@ -237,7 +241,7 @@ public final class TitleScreenViewModel {
 
     public func continueRequested() {
         UISounds.play(.tap)
-        guard !isPreparingCloudSaves, let summary = mostRecentSave else { return }
+        guard isReadyForTap, let summary = mostRecentSave else { return }
         loadFailure = open(gameID: summary.gameID)
     }
 
@@ -271,7 +275,7 @@ public final class TitleScreenViewModel {
 
     func savedTownsRequested() {
         UISounds.play(.tap)
-        guard !isPreparingCloudSaves else { return }
+        guard isReadyForTap else { return }
         loadFailure = nil
         savedTowns = SavedTownsModel(
             saves: (try? saveStore.listSaves()) ?? [],
@@ -285,14 +289,14 @@ public final class TitleScreenViewModel {
 
     public func newGameRequested() {
         UISounds.play(.tap)
-        guard !isPreparingCloudSaves else { return }
+        guard isReadyForTap else { return }
         loadFailure = nil
         presentingNewGameDialog = true
     }
 
     public func campaignsRequested() {
         UISounds.play(.tap)
-        guard !isPreparingCloudSaves else { return }
+        guard isReadyForTap else { return }
         loadFailure = nil
         chapterSelect = ChapterSelectModel(progress: campaignProgress)
     }
@@ -304,6 +308,7 @@ public final class TitleScreenViewModel {
     /// Starts `chapter` on `world` and shows its intro card. `pickedCulture`
     /// is the player's pick, kept for later chapters that leave it open.
     public func startChapter(_ chapter: Chapter, world: World, pickedCulture: Culture? = nil) {
+        guard !isOpeningGame else { return }
         if let pickedCulture { self.pickedCulture = pickedCulture }
         chapterSelect = nil
         commit(world: world, isNewGame: true)
@@ -351,7 +356,7 @@ public final class TitleScreenViewModel {
     }
 
     func openTestTown() {
-        guard offersTestTown, !isPreparingCloudSaves, let testTown else { return }
+        guard offersTestTown, isReadyForTap, let testTown else { return }
         do {
             var world = try testTown.load()
             world.camera = Camera.overTown(of: world) ?? world.camera
@@ -366,6 +371,7 @@ public final class TitleScreenViewModel {
 
     public func settingsRequested() {
         UISounds.play(.tap)
+        guard !isOpeningGame else { return }
         presentingSettings = true
     }
 
@@ -396,7 +402,9 @@ public final class TitleScreenViewModel {
         world: World, isNewGame: Bool = false, gameID: UUID? = nil, isScratch: Bool = false, backup: LoadedBackup? = nil,
         scenario: Scenario? = nil
     ) {
-        // End the old game before the factory starts the new one's sounds.
+        guard !isOpeningGame else { return }
+        let comesFromTitle = committedSession == nil
+        // End the old game before the new one starts its sounds.
         committedSession?.end()
         let session = sessionFactory(world)
         let townID = gameID ?? saveStore.newTownID()
@@ -420,6 +428,11 @@ public final class TitleScreenViewModel {
         }
         presentingNewGameDialog = false
         savedTowns = nil
+        if comesFromTitle, holdsGameUnderTitle {
+            session.isUnderTitle = true
+        } else {
+            session.reveal()
+        }
         committedSession = session
     }
 
