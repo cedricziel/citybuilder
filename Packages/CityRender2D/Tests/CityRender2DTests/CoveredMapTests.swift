@@ -101,8 +101,15 @@ private struct HostedMap {
     }
 }
 
+@MainActor
 private func state(of view: SKView) -> Comment {
     "view paused: \(view.isPaused), scene paused: \(view.scene?.isPaused == true)"
+}
+
+/// Read ahead of `#expect`, which would otherwise print the whole scene when it fails.
+@MainActor
+private func isStopped(_ view: SKView) -> Bool {
+    view.isPaused
 }
 
 @MainActor
@@ -118,14 +125,16 @@ struct CoveredMapTests {
 
         hosted.cover.isOn = true
         try await hosted.waitUntil { view.isPaused }
-        #expect(view.isPaused, state(of: view))
+        let stopped = isStopped(view)
+        #expect(stopped, state(of: view))
         let covered = try await hosted.updatesInASecond()
         #expect(covered == 0, state(of: view))
 
         // As SpriteKit does when the app comes back to the front.
         view.isPaused = false
         try await hosted.waitUntil { view.isPaused }
-        #expect(view.isPaused, "stops again: \(state(of: view))")
+        let stoppedAgain = isStopped(view)
+        #expect(stoppedAgain, "stops again: \(state(of: view))")
 
         hosted.cover.isOn = false
         let before = hosted.calls.updates
@@ -140,8 +149,10 @@ struct CoveredMapTests {
         let view = try await hosted.spriteView()
 
         try await hosted.waitUntil { hosted.calls.isDrawn && view.isPaused }
-        #expect(hosted.calls.isDrawn, state(of: view))
-        #expect(view.isPaused, state(of: view))
+        let drawn = hosted.calls.isDrawn
+        let stopped = isStopped(view)
+        #expect(drawn, state(of: view))
+        #expect(stopped, state(of: view))
         let covered = try await hosted.updatesInASecond()
         #expect(covered == 0, state(of: view))
     }

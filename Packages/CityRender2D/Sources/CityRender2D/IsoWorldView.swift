@@ -73,18 +73,21 @@ public struct IsoWorldView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.onMapDrawn) private var onMapDrawn
-    @Environment(\.isMapPaused) private var isPaused
+    @Environment(\.isMapPaused) private var isMapPaused
 
     private let debugOptions: SpriteView.DebugOptions
 
     public var body: some View {
-        SpriteView(scene: scene, isPaused: isPaused, debugOptions: debugOptions)
+        SpriteView(scene: scene, debugOptions: debugOptions)
             .ignoresSafeArea()
             .onAppear {
                 if let onMapDrawn { scene.onFirstFrameDrawn = { onMapDrawn() } }
             }
             .onChange(of: reduceMotion, initial: true) { _, isOn in
                 scene.reduceMotion = isOn
+            }
+            .onChange(of: isMapPaused, initial: true) { _, isCovered in
+                scene.isCovered = isCovered
             }
     }
 }
