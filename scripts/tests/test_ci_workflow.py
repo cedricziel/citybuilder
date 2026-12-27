@@ -90,6 +90,7 @@ def test_a_pull_request_runs_what_its_files_need(pr_checkout: tuple[Path, str]) 
     ("schedule", ""),
     ("workflow_dispatch", ""),
     ("pull_request", "release-please--branches--main--components--citybuilder"),
+    ("pull_request", "Release-Please--probe"),
 ])
 def test_main_the_release_pr_and_full_runs_run_everything(
     pr_checkout: tuple[Path, str], event: str, head_ref: str
@@ -102,6 +103,8 @@ def test_main_the_release_pr_and_full_runs_run_everything(
 
 
 RELEASE_REF = "release-please--branches--main--components--citybuilder"
+# GitHub's `startsWith` ignores case, so the shell has to as well.
+MIXED_CASE_REF = "Release-Please--probe"
 
 
 def job_key(job: str, key: str) -> str:
@@ -122,7 +125,8 @@ def evaluate(expression: str, head_ref: str, action: str | None, draft: bool | N
         python = python.replace(old, new)
     python = re.sub(r"!(?!=)", " not ", python)
     return eval(python.strip(), {
-        "startsWith": str.startswith, "head_ref": head_ref, "action": action, "draft": draft,
+        "startsWith": lambda text, start: text.lower().startswith(start.lower()),
+        "head_ref": head_ref, "action": action, "draft": draft,
     })
 
 
@@ -135,6 +139,7 @@ def evaluate(expression: str, head_ref: str, action: str | None, draft: bool | N
     (RELEASE_REF, "synchronize", True, False, "ci-ok"),
     (RELEASE_REF, "ready_for_review", False, True, "ci-ok"),
     (RELEASE_REF, "synchronize", False, True, "ci-ok"),
+    (MIXED_CASE_REF, "ready_for_review", False, True, "ci-ok"),
     ("", None, None, True, "ci-ok"),  # push, schedule, manual
 ])
 def test_which_events_run_ci_and_report_ci_ok(
@@ -166,6 +171,11 @@ def test_ci_ok_judges_the_jobs_otherwise() -> None:
     assert ci_ok("success", "success cancelled") != 0
     assert ci_ok("skipped", "skipped skipped") != 0
     assert ci_ok("skipped", "skipped skipped", action="ready_for_review") == 0
+
+
+def test_ci_ok_reads_a_release_branch_the_way_github_does() -> None:
+    assert ci_ok("success", "success failure", head_ref=MIXED_CASE_REF, action="ready_for_review") != 0
+    assert ci_ok("success", "success success", head_ref=MIXED_CASE_REF, draft="true") != 0
 
 
 def test_no_job_runs_without_the_selection() -> None:
