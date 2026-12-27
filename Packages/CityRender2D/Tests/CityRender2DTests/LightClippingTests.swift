@@ -64,6 +64,7 @@ private func pixels(_ snapshot: WorldSnapshot) throws -> [UInt8] {
     let source = FixedSnapshotSource(snapshot)
     scene.dataSource = source
     scene.nightLights.budget = .seconds(60)
+    scene.nightLights.scale = 1
     // Presented, so it has its camera and the night shade over the map.
     let view = SKView(frame: CGRect(origin: .zero, size: scene.size))
     view.presentScene(scene)
@@ -151,13 +152,15 @@ func aBurningHousesGlowIsClipped() throws {
 
 /// A scene that has drawn `snapshot` at night, and the source to move it on.
 @MainActor
-private func scene(_ snapshot: WorldSnapshot) -> (IsoWorldScene, FixedSnapshotSource) {
+private func scene(_ snapshot: WorldSnapshot, scale: Int = 1) -> (IsoWorldScene, FixedSnapshotSource) {
     let scene = IsoWorldScene()
     scene.size = CGSize(width: 1024, height: 768)
     let source = FixedSnapshotSource(snapshot)
     scene.dataSource = source
     // Every bake in the frame that finds it: the budget has its own test.
     scene.nightLights.budget = .seconds(60)
+    // Not the screen's, so every machine bakes the same: the stubbed art is 1x.
+    scene.nightLights.scale = scale
     scene.update(0)
     return (scene, source)
 }
@@ -211,14 +214,18 @@ private func window(of scene: IsoWorldScene, at coord: TileCoordinate) throws ->
 private let front = [(BuildingKind.townCenter, TileCoordinate(x: 6, y: 7))]
 
 @MainActor
-@Test("scenario: a hearth keeps flickering behind what covers part of it")
-func aBakedHearthStillFlickers() throws {
+@Test("scenario: a hearth keeps flickering behind what covers part of it", arguments: [1, 2])
+func aBakedHearthStillFlickers(scale: Int) throws {
     try SpriteAtlas.stub(art(["building-bakery", "building-house"]))
     defer { SpriteAtlas.stub([:]) }
-    let covered = try lights(after: [town(back: .bakery, others: [(.house, TileCoordinate(x: 7, y: 6))])])
-    let glow = try #require(covered.first { $0.action(forKey: FireGlow.flickerKey) != nil })
-    #expect(glow.isBaked, "the house reaches part of the hearth")
-    #expect(glow.blendMode == .add && glow.artTexture === FireGlow.texture)
+    let (scene, _) = scene(town(back: .bakery, others: [(.house, TileCoordinate(x: 7, y: 6))]), scale: scale)
+    // SpriteKit drops a node's actions once its scene is gone.
+    try withExtendedLifetime(scene) {
+        let covered = try scene.lightSprites(on: #require(scene.buildingNodes[back]))
+        let glow = try #require(covered.first { $0.action(forKey: FireGlow.flickerKey) != nil })
+        #expect(glow.isBaked, "the house reaches part of the hearth")
+        #expect(glow.blendMode == .add && glow.artTexture === FireGlow.texture)
+    }
 }
 
 @MainActor
