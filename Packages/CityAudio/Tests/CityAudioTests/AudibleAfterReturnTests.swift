@@ -241,3 +241,27 @@ func mutedEffectIsSilent(level: EffectLevel) throws {
     // The blip of the running game doesn't show offline, so also: no player was given the effect.
     #expect(trace.steps.contains(.schedule) == (level == .audible))
 }
+
+@MainActor
+@Test("scenario: an effect cued as the return fade starts is not scheduled", arguments: [0, 0.4, 0.5, 1] as [Float])
+func effectAtTheStartOfTheReturnFade(gain: Float) async throws {
+    let engine = AudioEngine()
+    let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2))
+    try engine.underlyingEngine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+    let player = try EngineCuePlayer(engine: engine, bundle: #require(toneBundle))
+    let quiet = QuietWhenAway(engine: engine)
+    defer { engine.stop() }
+    try engine.start()
+    quiet.setInSight(false)
+    for _ in 0 ..< 200 where !engine.isSuspended {
+        try await Task.sleep(for: .seconds(0.01))
+    }
+    quiet.setInSight(true)
+    // Where the fade has got to when the cue arrives.
+    quiet.returnFade.jump(to: gain)
+    let trace = NodeTrace()
+    engine.nodes.trace = { trace.record($0, $1) }
+    player.play(DispatchedCue(cue: Bindings.Cue(file: "tap.caf", bus: .sfx)))
+    engine.nodes.settle()
+    #expect(trace.steps.contains(.schedule) == (gain >= 0.5))
+}
