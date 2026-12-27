@@ -272,6 +272,14 @@ extension Builder {
     /// A pent roof skirting the two visible sides of a storey, from `lo.y` down and out; the two slabs
     /// meet at the front corner and stop at the back corners.
     func pent(_ lo: SCNVector3, _ hi: SCNVector3) {
+        if look == .rich {
+            // Laid slates like the roof above, mitred at the front corner.
+            let top = Float(lo.y) + 0.10, foot = Float(lo.y) - 0.34, out: Float = 0.98
+            let west = Float(lo.x) - 0.1, north = Float(lo.z) - 0.1, east = Float(hi.x) - 0.05, south = Float(hi.z) - 0.05
+            cover([[west, foot, south + out], [east + out, foot, south + out], [east, top, south], [west, top, south]], .slate)
+            cover([[east + out, foot, south + out], [east + out, foot, north], [east, top, north], [east, top, south]], .slate)
+            return
+        }
         let width = hi.x - lo.x + 0.9, depth = hi.z - lo.z + 0.9
         add(
             SCNBox(width: width, height: 0.12, length: 1.1, chamferRadius: 0),

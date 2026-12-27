@@ -74,4 +74,31 @@ struct HouseDressingTests {
         #expect(HouseSite.covers(sheet(1.5, 3.5), pane))
         #expect(!HouseSite.covers(sheet(0, 1), pane))
     }
+
+    @Test("the rose climber is a calm red with fewer blooms than the others")
+    func theRoseClimberIsCalm() {
+        func blooms(_ blossom: RGB) -> Int {
+            let kit = Builder(look: .rich)
+            kit.climber(.south(wallZ: 5), along: 2, width: 0.5, height: 3, blossom: blossom)
+            let cloth = Finish.namePrefix + Skin.namePrefix + Skin.cloth.rawValue
+            return kit.root.childNodes.compactMap(\.geometry)
+                .filter { $0.firstMaterial?.name == cloth }
+                .reduce(0) { $0 + ($1.sources(for: .vertex).first?.vectorCount ?? 0) }
+        }
+        #expect(Blossom.rose.red < 0.7)
+        #expect(blooms(Blossom.rose) > 0)
+        #expect(blooms(Blossom.rose) * 5 < blooms(Blossom.bougainvillea) * 3)
+    }
+
+    @Test("a pent roof is laid slate by slate like the roof above it")
+    func pentRoofsAreLaidSlate() {
+        let kit = Builder(look: .rich)
+        kit.pent(SCNVector3(1, 2.6, 1.2), SCNVector3(7, 0, 6.4))
+        var geometries: [SCNGeometry] = []
+        kit.root.enumerateHierarchy { node, _ in
+            if let geometry = node.geometry { geometries.append(geometry) }
+        }
+        #expect(!geometries.isEmpty)
+        #expect(!geometries.contains { $0 is SCNBox })
+    }
 }

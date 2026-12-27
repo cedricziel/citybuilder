@@ -15,7 +15,7 @@ struct Rng {
     }
 }
 
-struct RGB {
+struct RGB: Equatable {
     let red: CGFloat, green: CGFloat, blue: CGFloat
     init(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat) {
         self.red = red
