@@ -38,6 +38,8 @@ public final class AudioEngine: @unchecked Sendable {
     private(set) var isSuspended = false
     /// Whether to start the engine again on `resume()`.
     private var isWanted = false
+    /// The engine stopped, rather than paused, so its players must be given their files again.
+    private var lostPlayers = false
 
     /// A factor on the loop bus, where the workshops play, for a paused game.
     var workGain: Float = 1 {
@@ -89,7 +91,9 @@ public final class AudioEngine: @unchecked Sendable {
     /// starts its nodes again on the next cue. It runs some time after the change, so the game may
     /// have stopped the engine since, or an earlier change may have restarted it.
     func restartAfterConfigurationChange() {
-        guard started, !engine.isRunning else { return }
+        guard !engine.isRunning else { return }
+        lostPlayers = true
+        guard started else { return }
         started = false
         try? start()
     }
@@ -161,16 +165,17 @@ public final class AudioEngine: @unchecked Sendable {
         try engine.start()
         runCount += 1
         started = true
-        nodes.startHeld()
+        nodes.startWaiting(rescheduling: lostPlayers)
+        lostPlayers = false
     }
 
-    /// Stops the engine until `resume()`.
+    /// Stops the hardware until `resume()`. A pause, not a stop, so every player keeps its place.
     func suspend() {
         guard !isSuspended else { return }
-        let wasRunning = started
-        stop()
+        isWanted = started
+        engine.pause()
+        started = false
         isSuspended = true
-        isWanted = wasRunning
     }
 
     /// Ends a suspension, starting the engine if it ran before it or was asked for since.
@@ -194,10 +199,11 @@ public final class AudioEngine: @unchecked Sendable {
     /// audio insertion in a future change).
     public func stop() {
         isWanted = false
-        if started {
-            engine.stop()
-            started = false
-        }
+        // Also a paused engine, which `started` doesn't count.
+        guard runCount > 0 else { return }
+        engine.stop()
+        started = false
+        lostPlayers = true
     }
 
     /// Toggle spatial audio on or off. When toggled, the loop chain is

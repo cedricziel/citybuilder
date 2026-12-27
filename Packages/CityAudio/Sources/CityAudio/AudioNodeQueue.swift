@@ -23,8 +23,17 @@ final class AudioNodeQueue: @unchecked Sendable {
         set { currentRun.withLock { $0 = newValue } }
     }
 
-    /// Loops and music asked to play while the engine was stopped, read and written on the queue only.
-    private var held: [ObjectIdentifier: AVAudioPlayerNode] = [:]
+    /// What a loop or music node has been asked to do, kept to start it again.
+    private struct Voice {
+        let node: AVAudioPlayerNode
+        var files: [(file: AVAudioFile, finished: (@Sendable () -> Void)?)] = []
+        var wantsPlay = false
+        /// Counts the restarts: stopping a node completes its files, which haven't played.
+        var generation = 0
+    }
+
+    /// Read and written on the queue only.
+    private var voices: [ObjectIdentifier: Voice] = [:]
 
     func note(_ node: AVAudioNode, _ step: Step) {
         trace?(ObjectIdentifier(node), step)
@@ -36,18 +45,29 @@ final class AudioNodeQueue: @unchecked Sendable {
         queue.async { body(box.value) }
     }
 
-    /// Starts `node`, or holds it for `startHeld()` while its engine is stopped.
+    /// Starts `node`, or leaves it for `startWaiting` while its engine is stopped.
     func play(_ node: AVAudioPlayerNode) {
         run(node) { [self] node in
-            if !startIfRunning(node) { held[ObjectIdentifier(node)] = node }
+            voices[ObjectIdentifier(node), default: Voice(node: node)].wantsPlay = true
+            startIfRunning(node)
         }
     }
 
-    /// Starts the nodes held while the engine was stopped.
-    func startHeld() {
+    /// Starts the nodes that should play, once their engine runs again. After a pause, only those
+    /// that never started need it. After a stop, a node still says it plays and renders silence, so
+    /// with `rescheduling` each is stopped, given its files again and started.
+    func startWaiting(rescheduling: Bool) {
         queue.async { [self] in
-            for (id, node) in held where startIfRunning(node) {
-                held[id] = nil
+            for (id, voice) in voices where voice.wantsPlay && voice.node.engine?.isRunning == true {
+                if rescheduling {
+                    voices[id]?.generation += 1
+                    voice.node.stop()
+                    note(voice.node, .stop)
+                    for queued in voice.files {
+                        enqueue(queued.file, on: voice.node, finished: queued.finished)
+                    }
+                }
+                if !voice.node.isPlaying { startIfRunning(voice.node) }
             }
         }
     }
@@ -75,16 +95,30 @@ final class AudioNodeQueue: @unchecked Sendable {
     func schedule(_ file: AVAudioFile, on node: AVAudioPlayerNode, finished: (@Sendable () -> Void)? = nil) {
         let file = Box(file)
         run(node) { [self] node in
-            node.scheduleFile(file.value, at: nil, completionCallbackType: .dataPlayedBack) { _ in finished?() }
-            note(node, .schedule)
+            voices[ObjectIdentifier(node), default: Voice(node: node)].files.append((file.value, finished))
+            enqueue(file.value, on: node, finished: finished)
         }
+    }
+
+    private func enqueue(_ file: AVAudioFile, on node: AVAudioPlayerNode, finished: (@Sendable () -> Void)?) {
+        let id = ObjectIdentifier(node)
+        let generation = voices[id]?.generation
+        node.scheduleFile(file, at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
+            // Off the queue: a node's `stop()` waits for its completions.
+            self?.queue.async {
+                guard let self, self.voices[id]?.generation == generation else { return }
+                self.voices[id]?.files.removeFirst()
+                finished?()
+            }
+        }
+        note(node, .schedule)
     }
 
     /// Stops `node` and detaches it from `engine`, after every call queued before.
     func stopAndDetach(_ node: AVAudioPlayerNode, from engine: AVAudioEngine) {
         let engine = Box(engine)
         run(node) { [self] node in
-            held[ObjectIdentifier(node)] = nil
+            voices[ObjectIdentifier(node)] = nil
             node.stop()
             note(node, .stop)
             guard node.engine === engine.value else { return }

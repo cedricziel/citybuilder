@@ -2,7 +2,7 @@
 
 ### Requirement: Silent while the app is out of sight
 
-While the app is out of sight the audio engine SHALL be stopped, and nothing SHALL start it. Out of sight means in the background on iOS, iPadOS and tvOS, and hidden or with no window on screen on macOS. On return the engine SHALL start again, if it was running or was asked for meanwhile, and fade in over half a second.
+While the app is out of sight the audio engine SHALL not run, and nothing SHALL start it. Out of sight means in the background on iOS, iPadOS and tvOS, and hidden or with no window on screen on macOS. On return the engine SHALL start again, if it was running or was asked for meanwhile, and fade in over half a second. Going out of sight SHALL pause the engine. Whenever the engine runs again after a real stop (an interruption, an output change, a system stop while away), every loop, music track and ambient bed SHALL be scheduled again, so that it is heard and not merely reported as playing.
 
 #### Scenario: The background stops the engine
 
@@ -33,6 +33,26 @@ While the app is out of sight the audio engine SHALL be stopped, and nothing SHA
 
 - **WHEN** the Mac game's window is covered or not in front
 - **THEN** its sound plays, and it is silent once the app is hidden or no window is on screen
+
+#### Scenario: Sound is heard again after a return
+
+- **WHEN** a workshop loop, music or an ambient bed plays, and the app goes out of sight and returns
+- **THEN** the engine's output carries it again
+
+#### Scenario: Sound is heard again after the system stopped the engine while away
+
+- **WHEN** the system stops the engine while the app is out of sight, and the app returns
+- **THEN** the engine's output carries what played before
+
+#### Scenario: Sound is heard again after an interruption
+
+- **WHEN** an interruption stops the engine and ends
+- **THEN** the engine's output carries what played before
+
+#### Scenario: Sound is heard again after an output change
+
+- **WHEN** the system stops the engine for an output change and it starts again
+- **THEN** the engine's output carries what played before
 
 ### Requirement: A paused game quietens its work
 
