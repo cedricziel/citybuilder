@@ -203,14 +203,18 @@ public final class IsoWorldScene: SKScene {
 
     /// Tells the audio layer what is on screen, so sounds are heard by their
     /// place there. Per spec `rendering-2_5d` "Camera listener callback":
-    /// called only when the view changed, at most ten times a second. App
-    /// shells set this to `audio.setCameraView`.
+    /// called at once when the view changed, at most ten times a second, and
+    /// once a second while it rests, so a listener shared with another map
+    /// cannot stay wrong. App shells set this to `audio.setCameraView`.
     public var cameraListener: ((CameraView) -> Void)? {
         didSet {
             lastView = nil
             lastListenerPushAt = -.infinity
         }
     }
+
+    /// False for a map that is only a picture, so it leaves the listener to the game's map.
+    public var reportsCamera = true
 
     /// The view last pushed.
     private var lastView: CameraView?
@@ -222,6 +226,9 @@ public final class IsoWorldScene: SKScene {
 
     /// Throttle interval for the listener push, in seconds.
     public static let listenerPushInterval: TimeInterval = 0.1
+
+    /// How often a resting view is pushed again, in seconds.
+    public static let listenerRepeatInterval: TimeInterval = 1
 
     override public func didMove(to view: SKView) {
         backgroundColor = SKColor(red: 0.05, green: 0.08, blue: 0.12, alpha: 1)
@@ -355,10 +362,11 @@ public final class IsoWorldScene: SKScene {
     private func pushListenerIfDue(currentTime: TimeInterval, camera: Camera) {
         // Skip all bookkeeping when no consumer is attached —
         // headless renderers and tests pay nothing for this path.
-        guard let listener = cameraListener else { return }
-        guard currentTime - lastListenerPushAt >= Self.listenerPushInterval else { return }
+        guard reportsCamera, let listener = cameraListener else { return }
+        let elapsed = currentTime - lastListenerPushAt
+        guard elapsed >= Self.listenerPushInterval else { return }
         let view = CameraView(camera: camera, width: size.width, height: size.height)
-        guard view != lastView else { return }
+        guard view != lastView || elapsed >= Self.listenerRepeatInterval else { return }
         lastListenerPushAt = currentTime
         lastView = view
         listener(view)
