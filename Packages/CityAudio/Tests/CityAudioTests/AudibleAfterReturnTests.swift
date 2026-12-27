@@ -245,6 +245,30 @@ func mutedEffectIsSilent(level: EffectLevel) throws {
 }
 
 @MainActor
+@Test("scenario: an effect cued as the return fade starts is not scheduled", arguments: [0, 0.4, 0.5, 1] as [Float])
+func effectAtTheStartOfTheReturnFade(gain: Float) async throws {
+    let engine = AudioEngine()
+    let format = try #require(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2))
+    try engine.underlyingEngine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
+    let player = try EngineCuePlayer(engine: engine, bundle: #require(toneBundle))
+    let quiet = QuietWhenAway(engine: engine)
+    defer { engine.stop() }
+    try engine.start()
+    quiet.setInSight(false)
+    for _ in 0 ..< 200 where !engine.isSuspended {
+        try await Task.sleep(for: .seconds(0.01))
+    }
+    quiet.setInSight(true)
+    // Where the fade has got to when the cue arrives.
+    quiet.returnFade.jump(to: gain)
+    let trace = NodeTrace()
+    engine.nodes.trace = { trace.record($0, $1) }
+    player.play(DispatchedCue(cue: Bindings.Cue(file: "tap.caf", bus: .sfx)))
+    engine.nodes.settle()
+    #expect(trace.steps.contains(.schedule) == (gain >= 0.5))
+}
+
+@MainActor
 @Test("a loop's later start is kept for a restart, so workshops don't fall into step")
 func laterStartIsKept() throws {
     let engine = AudioEngine()

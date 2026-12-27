@@ -182,8 +182,11 @@ public final class TitleScreenViewModel {
     /// True while iCloud saves are being restored; Continue and New Game
     /// wait for it, so neither acts on a save the restore is replacing.
     public private(set) var isPreparingCloudSaves: Bool
-    /// How long the title waits for the map's first frame.
-    var revealTimeout: Duration = .seconds(3)
+    /// How long the title waits for the map's first frame. Far more than drawing it takes, so it can't
+    /// run out on a device that is only slow.
+    var revealTimeout: Duration = .seconds(10)
+    /// The pause after that, in which a frame already drawn still reports first.
+    var revealGrace: Duration = .milliseconds(500)
     /// Set by the host, whose title then covers a new game. With no title on screen nothing waits.
     var holdsGameUnderTitle = false
     public static var iCloudNoticeText: String {
