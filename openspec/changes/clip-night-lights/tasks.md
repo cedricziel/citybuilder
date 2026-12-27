@@ -1,8 +1,8 @@
-## 1. Clip
+## 1. Cover
 
-- [x] 1.1 Tests: a roof and a tree cover the window behind them, it returns when they go, hearth glows too
-- [x] 1.2 Outline and lit box data from `make sprite-data`
-- [x] 1.3 `LightClip`, run when sprites or lights change
+- [x] 1.1 Tests: exact pixel checks of the bake; drawn layouts match the light drawn in place
+- [x] 1.2 Masks, lights art and lit boxes from `make sprite-data`
+- [x] 1.3 Bake when sprites or lights change, spread over frames, dropped by day
 
 ## 2. In game
 

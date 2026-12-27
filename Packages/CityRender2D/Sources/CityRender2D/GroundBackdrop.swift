@@ -170,7 +170,7 @@ extension IsoWorldScene {
     }
 
     /// The sprite images the atlas would show on this screen.
-    private static var spriteScale: Int {
+    static var spriteScale: Int {
         #if os(macOS)
         (NSScreen.main?.backingScaleFactor ?? 2) > 1 ? 2 : 1
         #else

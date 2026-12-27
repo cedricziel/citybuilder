@@ -38,8 +38,9 @@ struct SpriteReconcileCounts: Equatable {
     var tilesRemoved = 0
     /// Builds of the transition map and the backdrop, each a pass over every tile of the map.
     var groundRebuilds = 0
-    /// Night lights clipped, or clipped again.
-    var lightsClipped = 0
+    /// Night lights checked against what stands in front of them, and those baked for it.
+    var lightsChecked = 0
+    var lightsBaked = 0
 }
 
 extension IsoWorldScene {

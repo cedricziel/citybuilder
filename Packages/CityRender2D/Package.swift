@@ -21,8 +21,8 @@ let package = Package(
             dependencies: ["CityCore"],
             path: "Sources/CityRender2D",
             resources: [
-                .copy("Resources/RoofLines.json"), .copy("Resources/Skylines.json"), .copy("Resources/LitBoxes.json"),
-                .copy("Resources/GroundTiles"), .copy("Resources/IconArt")
+                .copy("Resources/RoofLines.json"), .copy("Resources/LitBoxes.json"), .copy("Resources/Lights"),
+                .copy("Resources/Masks"), .copy("Resources/GroundTiles"), .copy("Resources/IconArt")
             ]
         ),
         .target(

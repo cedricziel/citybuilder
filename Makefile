@@ -148,7 +148,7 @@ sprites:
 	cd $(SPRITES_PIPELINE_DIR) && ../$(SPRITES_PY) -m art.finalize $(ART_DIR)/raw $(CURDIR)/Resources
 	$(MAKE) sprite-data
 
-# What ships instead of reading textures back: roof lines, outlines, lit boxes, ground tiles and HUD icons.
+# What ships instead of reading textures back: roof lines, light art and cover masks, ground tiles, HUD icons.
 sprite-data:
 	UPDATE_SPRITE_DATA=1 $(SWIFT) test --package-path Packages/CityRender2D --filter 'roofLinesMatchTheSprites|nightLightDataMatchesTheSprites|groundTilesMatchTheSprites|iconArtMatchesTheSprites'
 

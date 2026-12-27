@@ -4,12 +4,14 @@ The night shade lies at z 95. A light must be above it to keep its brightness, w
 
 ## Decisions
 
-- **Clip each light's own sprite with a warp grid.** No texture is made or read back, the light keeps its atlas texture, and what shows is the same pixels as before. Masks (`SKCropNode`) cost a stencil pass each; a second texture per light costs memory and batching.
-- **Ship the outlines as data.** Reading a texture back while the scene draws can crash the renderer (#652), and takes about 16 ms a texture. One byte per 1 pt column: the top of the sprite's solid pixels.
-- **Only the top of a cover counts.** What stands in front stands lower on screen, so it covers from its top downwards.
-- **Clip again only the lights a change can reach, and only in the dark.** The frames of the sprites that came or went, and of the buildings that gained a light, are kept; a light is clipped again when its lit box meets one. A pan re-clips a few lights near the screen edge, not all of them. By day nothing is kept and dusk clips everything once.
+- **Bake each covered light on the CPU.** Its pixels are multiplied by what the alpha of the sprites in front leaves of them, and shown as an ordinary texture. Uncovered lights keep their atlas texture, wholly covered ones are hidden. Only the lit part of a light is kept, a few kilobytes.
+- **Not a warp grid.** It was built and tried first: SpriteKit on iOS does not follow an uneven grid as macOS does, and a per-column outline cannot hold the gap under a structure.
+- **Ship the masks and the lights art as data.** Reading a texture back while the scene draws can crash the renderer (#652).
+- **Spread the work.** Each frame checks at most 64 lights and bakes for about 2 ms. A light waiting its turn is hidden, so nothing flashes on a roof. Only dusk has that many.
+- **Check again only what a change can reach, and only in the dark.** The frames of the sprites that came or went, and of the buildings that gained a light, are kept. A light whose covers are the same as before keeps its bake. By day every baked texture and decoded sprite is let go.
 
 ## Risks
 
-- A light under a gap in a cover (between a tree's crown and the ground) is hidden too.
+- A baked light is a texture of its own, so it batches with nothing: a few more draw calls, more the more of the town is on screen.
+- A swaying tree covers as it stands upright.
 - Walkers, carriers and ships still pass under the lights: they move every frame.

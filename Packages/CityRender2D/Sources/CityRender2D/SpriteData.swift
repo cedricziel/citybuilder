@@ -9,13 +9,19 @@ public enum SpriteData {
     /// Per building sprite, the height of its topmost opaque row as a fraction of its height.
     static let roofLines: [String: Double] = table("RoofLines")
 
-    /// Per building, tree and rock sprite, its outline from above: the height in points of the topmost
-    /// solid pixel of each 1 pt column, from the sprite's bottom left, 0 where the column is clear.
-    static let skylines: [String: Data] = table("Skylines")
-
     /// Per lights sprite, the box its lit pixels fill, `[x, y, width, height]` in points from the
     /// sprite's bottom left.
     static let litBoxes: [String: [Double]] = table("LitBoxes")
+
+    /// A lights sprite at `scale` pixels per point.
+    static func lightArt(_ name: String, scale: Int) -> CGImage? {
+        image(name, in: "Lights/\(scale)x")
+    }
+
+    /// The alpha of a building, tree or rock sprite at `scale` pixels per point, as a grey image.
+    static func coverMask(_ name: String, scale: Int) -> CGImage? {
+        image(name, in: "Masks/\(scale)x")
+    }
 
     private static func table<Value: Decodable>(_ name: String) -> [String: Value] {
         guard let url = Bundle.module.url(forResource: name, withExtension: "json"),

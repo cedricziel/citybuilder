@@ -4,6 +4,7 @@ import Foundation
 import ImageIO
 import SpriteKit
 import Testing
+import UniformTypeIdentifiers
 @testable import CityRender2D
 
 // #652: the roof lines, ground tiles and HUD icons ship as data, so no texture is read back. These keep the
@@ -35,17 +36,6 @@ private func alpha(_ image: CGImage) throws -> [UInt8] {
     context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
     let pixels = try #require(context.data).bindMemory(to: UInt8.self, capacity: width * height * 4)
     return (0 ..< width * height).map { pixels[$0 * 4 + 3] }
-}
-
-/// Per 1 pt column of a sprite drawn at `scale` pixels per point, the height in points of its topmost
-/// solid pixel, 0 where there is none. Shadows are not solid.
-private func skyline(_ image: CGImage, scale: Int) throws -> Data {
-    let (pixels, width, height) = try (alpha(image), image.width, image.height)
-    return Data((0 ..< width / scale).map { column in
-        let columns = column * scale ..< (column + 1) * scale
-        let top = (0 ..< height).first { row in columns.contains { pixels[row * width + $0] >= 128 } }
-        return UInt8(clamping: top.map { (height - $0 + scale - 1) / scale } ?? 0)
-    })
 }
 
 /// The box, in points from the bottom left, of a sprite's pixels that show at all.
@@ -87,19 +77,18 @@ func roofLinesMatchTheSprites() throws {
     try expectShipped(measured, as: "RoofLines", is: SpriteData.roofLines)
 }
 
-@Test("an outline is the top of the solid pixels, and a lit box holds whatever shows")
-func outlinesAndLitBoxesAreMeasured() throws {
+@Test("a lit box holds whatever shows")
+func litBoxesAreMeasured() throws {
     let context = try #require(CGContext(
         data: nil, width: 8, height: 10, bitsPerComponent: 8, bytesPerRow: 32,
         space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
     ))
-    // At 2 px per point: a solid 2 pt block on the left, a faint shadow on the right.
+    // At 2 px per point: a solid 2 pt block on the left, a faint speck on the right.
     context.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
     context.fill(CGRect(x: 0, y: 2, width: 4, height: 4))
     context.setFillColor(CGColor(red: 0, green: 0, blue: 0, alpha: 0.25))
     context.fill(CGRect(x: 6, y: 0, width: 2, height: 2))
     let image = try #require(context.makeImage())
-    #expect(try skyline(image, scale: 2) == Data([3, 3, 0, 0]))
     #expect(try litBox(image, scale: 2) == [0, 0, 4, 3])
 }
 
@@ -115,26 +104,71 @@ private func expectShipped<Value: Codable & Equatable>(_ measured: [String: Valu
     #expect(stale.isEmpty, "run `make sprite-data`: \(stale.sorted().prefix(5))")
 }
 
-@Test("the shipped outlines and lit boxes are those of the sprites")
+@Test("the shipped light art, lit boxes and cover masks are those of the sprites")
 func nightLightDataMatchesTheSprites() throws {
-    var skylines: [String: Data] = [:]
+    // What can stand in front of a light: buildings at rest, which is their first operational frame, trees
+    // and rocks.
+    let pattern = "^(building-|terrain-(forest|mountain)-(sparse|medium|dense|peak))"
+    let sprites = try atlasFiles().filter { $0.range(of: pattern, options: .regularExpression) != nil }
+    let lights = sprites.filter { $0.contains("-lights") }
+    let covers = sprites.filter {
+        !$0.contains("-lights") && $0.range(of: "-operational-[1-9]", options: .regularExpression) == nil
+    }
+    let lightFolder = shipped.appendingPathComponent("Lights"), maskFolder = shipped.appendingPathComponent("Masks")
+    let path = { (folder: URL, file: String) in
+        let scale = folder.appendingPathComponent(file.contains("@2x") ? "2x" : "1x")
+        return scale.appendingPathComponent(file.replacingOccurrences(of: "@2x", with: ""))
+    }
     var boxes: [String: [Double]] = [:]
     // Sorted, a sprite's @2x file comes after its 1x one and wins.
-    for file in try atlasFiles() {
+    for file in lights {
         let name = String(file.dropLast(4)).replacingOccurrences(of: "@2x", with: "")
-        let scale = file.contains("@2x") ? 2 : 1
-        let covers = name.range(of: "^(building-|terrain-(forest|mountain)-(sparse|medium|dense|peak))", options: .regularExpression)
-        guard covers != nil else { continue }
-        let sprite = try atlasImage(file)
-        if name.contains("-lights") {
-            boxes[name] = try litBox(sprite, scale: scale)
-        } else {
-            skylines[name] = try skyline(sprite, scale: scale)
-        }
+        boxes[name] = try litBox(atlasImage(file), scale: file.contains("@2x") ? 2 : 1)
     }
-    try #require(skylines.count > 500 && boxes.count > 100)
-    try expectShipped(skylines, as: "Skylines", is: SpriteData.skylines)
+    try #require(covers.count > 500 && boxes.count > 100)
     try expectShipped(boxes, as: "LitBoxes", is: SpriteData.litBoxes)
+    if rewrites {
+        for folder in [lightFolder, maskFolder] {
+            try? FileManager.default.removeItem(at: folder)
+            for scale in ["1x", "2x"] {
+                try FileManager.default.createDirectory(at: folder.appendingPathComponent(scale), withIntermediateDirectories: true)
+            }
+        }
+        for file in lights {
+            try FileManager.default.copyItem(at: atlas.appendingPathComponent(file), to: path(lightFolder, file))
+        }
+        for file in covers {
+            try writeMask(atlasImage(file), to: path(maskFolder, file))
+        }
+        return
+    }
+    let staleLights = try lights.filter { file in
+        try (try? Data(contentsOf: path(lightFolder, file))) != Data(contentsOf: atlas.appendingPathComponent(file))
+    }
+    #expect(staleLights.isEmpty, "run `make sprite-data`: \(staleLights.prefix(5))")
+    let staleMasks = try covers.filter { file in
+        let name = String(file.dropLast(4)).replacingOccurrences(of: "@2x", with: "")
+        let mask = SpriteData.coverMask(name, scale: file.contains("@2x") ? 2 : 1).flatMap(AlphaMask.init)
+        return try mask?.alpha != alpha(atlasImage(file))
+    }
+    #expect(staleMasks.isEmpty, "run `make sprite-data`: \(staleMasks.prefix(5))")
+    for (folder, files) in [(lightFolder, lights), (maskFolder, covers)] {
+        let kept = try ["1x", "2x"].flatMap { try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent($0).path) }
+        #expect(kept.count == files.count, "run `make sprite-data`: \(folder.lastPathComponent) holds what the atlas no longer does")
+    }
+}
+
+/// An image's alpha as a grey PNG.
+private func writeMask(_ image: CGImage, to url: URL) throws {
+    let provider = try #require(CGDataProvider(data: Data(alpha(image)) as CFData))
+    let grey = try #require(CGImage(
+        width: image.width, height: image.height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: image.width,
+        space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue),
+        provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent
+    ))
+    let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil))
+    CGImageDestinationAddImage(destination, grey, nil)
+    try #require(CGImageDestinationFinalize(destination))
 }
 
 @Test("the bundled ground tiles are copies of the atlas sprites")
