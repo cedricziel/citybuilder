@@ -22,9 +22,15 @@ private typealias PlatformFont = UIFont
 /// says otherwise. Apple TV's orders entry has no label (#305).
 struct TightLabelBudgetTests {
     struct Font: Sendable {
-        let size: CGFloat
-        fileprivate var weight = PlatformFont.Weight.regular
-        var isMonospaced = false
+        /// Made once and held: AppKit hands back no font from `monospacedSystemFont` while
+        /// another thread lets go of the last one of that size and weight.
+        fileprivate nonisolated(unsafe) let platformFont: PlatformFont
+
+        fileprivate init(size: CGFloat, weight: PlatformFont.Weight = .regular, isMonospaced: Bool = false) {
+            platformFont = isMonospaced
+                ? .monospacedSystemFont(ofSize: size, weight: weight)
+                : .systemFont(ofSize: size, weight: weight)
+        }
 
         static let caption = Font(size: 12, weight: .semibold)
         static let caption2 = Font(size: 11)
@@ -34,12 +40,6 @@ struct TightLabelBudgetTests {
         static let price = Font(size: 15, weight: .medium, isMonospaced: true)
         static let chipCount = Font(size: 12, weight: .semibold, isMonospaced: true)
         static let title2 = Font(size: 22, weight: .semibold)
-
-        fileprivate var platformFont: PlatformFont {
-            isMonospaced
-                ? .monospacedSystemFont(ofSize: size, weight: weight)
-                : .systemFont(ofSize: size, weight: weight)
-        }
     }
 
     struct TightLabel: Sendable, CustomTestStringConvertible {
@@ -128,6 +128,21 @@ struct TightLabelBudgetTests {
             return ["inspector.clearRuins", "inspector.pullDown"].map { GameText.string($0, money, in: language) }
         }
     ]
+
+    @Test("a monospaced font is there while other tests let go of theirs")
+    func monospacedFontsAreThere() async {
+        let missing = await withTaskGroup(of: Int.self) { group in
+            for _ in 0 ..< 4 {
+                group.addTask {
+                    (0 ..< 10000).count { _ in
+                        autoreleasepool { unsafeBitCast(Font.chipCount.platformFont, to: UInt.self) == 0 }
+                    }
+                }
+            }
+            return await group.reduce(0, +)
+        }
+        #expect(missing == 0)
+    }
 
     @Test("scenario: the strip shows name and price whole at 375 points", arguments: [Language.de, .en])
     func stripShowsNameAndPriceWhole(language: Language) {
