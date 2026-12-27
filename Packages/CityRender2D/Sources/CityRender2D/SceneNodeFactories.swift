@@ -160,7 +160,7 @@ extension IsoWorldScene {
         if names.showsFlames { FireEffect.dress(node, footprint: footprint, reduceMotion: reduceMotion) }
         addPennant(for: look, kind: kind, to: node)
         if let loop = names.loop {
-            armAnimation(on: node, key: loop)
+            armAnimation(on: node, key: loop, resting: names.resting)
         }
         if names.showsWaitingBadge {
             node.addChild(makeWaitingBadgeNode())
@@ -199,10 +199,10 @@ extension IsoWorldScene {
     }
 
     /// Loops an operational building's frames: its own look's, else the kind's shared ones.
-    private func armAnimation(on node: SKSpriteNode, key: SpriteAnimation.AnimationKey) {
+    private func armAnimation(on node: SKSpriteNode, key: SpriteAnimation.AnimationKey, resting: String) {
         guard let action = SpriteAnimation.loopingAction(for: key) else { return }
         // A culture look is drawn on its base sprite; it rests on its operational frame 0 like the rest.
-        let rest = SpriteAtlas.texture(named: SpriteAnimation.assetName(for: key, frame: 0))
+        let rest = SpriteAtlas.texture(named: resting)
         BuildingMotion.arm(action, on: node, resting: rest, state: buildingMotionState)
     }
 
