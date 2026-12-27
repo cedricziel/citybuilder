@@ -223,7 +223,6 @@ public final class IsoWorldScene: SKScene {
         addChild(cameraNode)
         camera = cameraNode
         installNightOverlay()
-        let scale = Self.spriteScale
         nightLights.warmUp = Task.detached(priority: .utility) { NightLightState.warmUp() }
         #if os(iOS)
         // Without it a second finger never reaches the scene, and the first one still taps.
