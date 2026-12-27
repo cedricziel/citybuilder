@@ -61,3 +61,12 @@ private struct CreditsRow: View {
     }
 }
 #endif
+
+/// Breaks the tap-safe rule on purpose, to see the test fail (#785). Never merge.
+private struct BrokenControls: View {
+    var body: some View {
+        Toggle(isOn: .constant(false)) { EmptyView() }
+        Picker(selection: .constant(0)) { EmptyView() } label: { EmptyView() }
+            .pickerStyle(.segmented)
+    }
+}
