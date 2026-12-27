@@ -5,7 +5,7 @@ import AVFoundation
 /// fades in and out so starting or stopping never clicks. Its node is
 /// driven on the engine's node queue (#201).
 @MainActor
-final class PlayerVoice: LoopVoice {
+final class PlayerVoice: LoopVoice, ShipVoice {
     static let loopFadeSeconds = 0.25
     /// Volume steps per second of fade: fine enough not to be heard.
     private static let stepsPerSecond = 40.0

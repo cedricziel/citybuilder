@@ -104,10 +104,7 @@ public final class AmbientScene {
                 guard target > 0 else { continue }
                 start(path)
             }
-            let from = current ?? 0
-            // Snap within a step (plus rounding slack) so 40 steps of 0.025 land on 1.
-            let next = abs(target - from) <= step * 1.001 ? target
-                : from + (target > from ? step : -step)
+            let next = Self.glide(current ?? 0, toward: target, by: step)
             if next <= 0, target <= 0 {
                 gains[path] = nil
                 stop(path)
@@ -116,6 +113,12 @@ public final class AmbientScene {
                 setGain(path, next)
             }
         }
+    }
+
+    /// `gain` moved `step` toward `target`, snapping within a step (plus rounding slack) so 40 steps
+    /// of 0.025 land on 1.
+    static func glide(_ gain: Float, toward target: Float, by step: Float) -> Float {
+        abs(target - gain) <= step * 1.001 ? target : gain + (target > gain ? step : -step)
     }
 
     private func updateSeaShare() {
