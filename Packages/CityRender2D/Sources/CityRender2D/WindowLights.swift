@@ -1,5 +1,6 @@
 import CityCore
 import CoreGraphics
+import SpriteKit
 
 /// Which evening of lights a building shows, and when a house goes to bed. Spec: `rendering-2_5d` /
 /// Lit windows follow the lights art.
@@ -27,6 +28,12 @@ enum WindowLights {
         let single = "\(stem)-lights"
         guard let id else { return [single] }
         return ["\(single)-\(variant(for: id))", single]
+    }
+
+    /// How a lights sprite meets its building. A lamp behind a dark pane adds to it. A modern house's
+    /// bands are bright blue, which adding only turns white, so their light covers the glass.
+    static func blendMode(of name: String) -> SKBlendMode {
+        name.hasPrefix("building-house") && name.contains("-modern") ? .alpha : .add
     }
 
     /// Whether this household stays up through the small hours; four in five go to bed.
