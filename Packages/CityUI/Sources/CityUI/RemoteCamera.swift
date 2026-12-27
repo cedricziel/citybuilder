@@ -43,7 +43,7 @@ public extension GameSession {
     }
 
     var reticleTile: TileCoordinate {
-        world.camera.centerTile()
+        viewedTile
     }
 
     /// The tile a click in `direction` steps the reticle to.
