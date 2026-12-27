@@ -7,6 +7,7 @@ import Testing
 /// The first-steps card on a short or narrow screen. Spec: `platform-shells` /
 /// First-hour guide.
 @MainActor
+@Suite(.closesWindows)
 struct FirstStepsFitTests {
     private final class Probe {
         var width: CGFloat = 0
@@ -40,8 +41,7 @@ struct FirstStepsFitTests {
         })
         host.frame = CGRect(x: 0, y: 0, width: FirstStepsCardView.width, height: room)
         // A scroll view sizes its content only in a window, after a turn of the run loop.
-        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: host.frame)
         window.contentView = host
         defer { window.close() }
         host.layoutSubtreeIfNeeded()

@@ -38,7 +38,7 @@ private func openedPanel(
 }
 
 @MainActor
-@Test("The panel takes the card's place at 350 points, inside the window", arguments: [
+@Test("The panel takes the card's place at 350 points, inside the window", .closesWindows, arguments: [
     (HUDIdiom.pad, padSize), (.pad, CGSize(width: 1180, height: 820)), (.mac, CGSize(width: 900, height: 600))
 ])
 func thePanelTakesTheCardsPlace(idiom: HUDIdiom, size: CGSize) throws {
@@ -56,7 +56,7 @@ func thePanelTakesTheCardsPlace(idiom: HUDIdiom, size: CGSize) throws {
 }
 
 @MainActor
-@Test("At the largest text the open panel starts higher than at the normal size")
+@Test("At the largest text the open panel starts higher than at the normal size", .closesWindows)
 func theLargestTextPanelStartsHigher() throws {
     let (_, regular) = try openedPanel()
     let (_, large) = try openedPanel(typeSize: .accessibility5)
@@ -64,7 +64,7 @@ func theLargestTextPanelStartsHigher() throws {
 }
 
 @MainActor
-@Test("The panel's top edge does not move while it is open")
+@Test("The panel's top edge does not move while it is open", .closesWindows)
 func theTopEdgeStays() throws {
     let (session, host) = try openedPanel()
     let opened = host.record.card
@@ -83,7 +83,7 @@ func theTopEdgeStays() throws {
 }
 
 @MainActor
-@Test("scenario: A banner from the top lies over the market's panel")
+@Test("scenario: A banner from the top lies over the market's panel", .closesWindows)
 func aTopBannerLiesOverThePanel() throws {
     let (session, host) = try openedPanel()
     let opened = host.record.card
@@ -97,7 +97,7 @@ func aTopBannerLiesOverThePanel() throws {
 }
 
 @MainActor
-@Test("On Apple TV the panel stands 820 points wide at the right edge, whatever the card's side")
+@Test("On Apple TV the panel stands 820 points wide at the right edge, whatever the card's side", .closesWindows)
 func theTelevisionPanelStandsAtTheRightEdge() throws {
     let size = CGSize(width: 1920, height: 1080)
     let (session, host) = try openedPanel(idiom: .tv, size: size)

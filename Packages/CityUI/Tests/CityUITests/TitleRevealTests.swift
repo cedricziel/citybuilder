@@ -222,10 +222,7 @@ private func withHostedTitle(
             report = onMapDrawn
         })
     }
-    let window = NSWindow(
-        contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled], backing: .buffered, defer: false
-    )
-    window.isReleasedWhenClosed = false
+    let window = testWindow(contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled])
     window.contentView = NSHostingView(rootView: TitleScreenHost(viewModel: viewModel))
     defer { window.contentView = nil }
     try await wait()
@@ -258,7 +255,7 @@ private struct PictureStub: View {
 
 /// These swap the one renderer registry, so they run one at a time.
 @MainActor
-@Suite(.serialized)
+@Suite(.serialized, .closesWindows)
 struct HostedTitleRevealTests {
     @Test("scenario: the map's first frame reveals the game without rebuilding it")
     func firstDrawnFrameReveals() async throws {
@@ -285,10 +282,7 @@ struct HostedTitleRevealTests {
         var notes: [String] = []
         registry.factory = { _, _, _, _, _, _, _, _, _, _, _, _ in AnyView(PictureStub { notes.append($0) }) }
         let title = Title()
-        let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled], backing: .buffered, defer: false
-        )
-        window.isReleasedWhenClosed = false
+        let window = testWindow(contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled])
         window.contentView = NSHostingView(rootView: TitleScreenHost(viewModel: title.viewModel))
         defer { window.contentView = nil }
         // The town is built off the main thread first.
@@ -328,14 +322,11 @@ struct HostedTitleRevealTests {
 }
 
 @MainActor
-@Test("scenario: the covered game takes no keys")
+@Test("scenario: the covered game takes no keys", .closesWindows)
 func coveredGameTakesNoKeys() throws {
     let title = Title()
     let session = try title.continueGame()
-    let window = NSWindow(
-        contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled], backing: .buffered, defer: false
-    )
-    window.isReleasedWhenClosed = false
+    let window = testWindow(contentRect: CGRect(x: 0, y: 0, width: 200, height: 200), styleMask: [.titled])
     let view = MacMapInputHost.MonitorView()
     view.session = session
     window.contentView?.addSubview(view)

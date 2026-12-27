@@ -72,8 +72,7 @@ private func callout(
     let host = NSHostingView(rootView: view)
     host.frame = CGRect(origin: .zero, size: canvas)
     host.appearance = NSAppearance(named: .aqua)
-    let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-    window.isReleasedWhenClosed = false
+    let window = testWindow(contentRect: host.frame)
     window.contentView = host
     host.layoutSubtreeIfNeeded()
     // The callout places itself once it has measured its size.
@@ -124,7 +123,7 @@ private func expectTargets(_ footer: Footer, demolishHeight: CGFloat = 44, _ wha
 }
 
 @MainActor
-@Test("scenario: the footer in one row has 44 point targets", arguments: scales)
+@Test("scenario: the footer in one row has 44 point targets", .closesWindows, arguments: scales)
 func footerRowTargets(scale: CGFloat) {
     let footer = footer(.house, scale: scale)
     #expect(rows(footer) == 1, "expected one row")
@@ -132,7 +131,7 @@ func footerRowTargets(scale: CGFloat) {
 }
 
 @MainActor
-@Test("scenario: a stacked footer has 44 point targets that don't overlap", arguments: scales)
+@Test("scenario: a stacked footer has 44 point targets that don't overlap", .closesWindows, arguments: scales)
 func stackedFooterTargets(scale: CGFloat) {
     let footer = footer(.house, demolish: longTitle, scale: scale)
     #expect(rows(footer) == 2, "expected two rows")
@@ -165,7 +164,7 @@ func demolishAsks() {
 }
 
 @MainActor
-@Test("scenario: a Demolish that does not ask takes no tap outside the card", arguments: scales)
+@Test("scenario: a Demolish that does not ask takes no tap outside the card", .closesWindows, arguments: scales)
 func demolishAtOnceStaysInTheCard(scale: CGFloat) throws {
     var rowCounts: Set<Int> = []
     for (kind, state) in cases where goesAtOnce(kind, state) {
@@ -193,7 +192,7 @@ func demolishAtOnceStaysInTheCard(scale: CGFloat) throws {
 private let aroundTheBreak = (40 ... 54).map { "A" + String(repeating: "i", count: $0) }
 
 @MainActor
-@Test("scenario: the larger targets don't change where the footer wraps", arguments: scales)
+@Test("scenario: the larger targets don't change where the footer wraps", .closesWindows, arguments: scales)
 func targetsDoNotChangeTheWrap(scale: CGFloat) {
     var rowCounts: Set<Int> = []
     for title in aroundTheBreak {
@@ -206,7 +205,7 @@ func targetsDoNotChangeTheWrap(scale: CGFloat) {
 }
 
 @MainActor
-@Test("scenario: the larger targets leave the callout's look alone", arguments: scales)
+@Test("scenario: the larger targets leave the callout's look alone", .closesWindows, arguments: scales)
 func targetsDoNotChangeTheLook(scale: CGFloat) throws {
     func drawing(_ title: String, minimum: CGFloat) throws -> Data {
         let session = selection(.house, .burning)

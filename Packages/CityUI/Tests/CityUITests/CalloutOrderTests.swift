@@ -46,8 +46,7 @@ private func layOut(_ session: GameSession, on phone: CalloutPhone) -> (Record, 
     let host = NSHostingView(rootView: AnyView(view))
     host.frame = CGRect(origin: .zero, size: phone.size)
     host.additionalSafeAreaInsets = phone.insets
-    let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-    window.isReleasedWhenClosed = false
+    let window = testWindow(contentRect: host.frame)
     window.contentView = host
     var before: [CalloutPart: CGRect] = [:]
     for turn in 0 ..< 40 {
@@ -95,7 +94,7 @@ private func expectNothingCut(_ record: Record, on phone: CalloutPhone) {
 
 @MainActor
 @Test(
-    "a waiting site without a road: the road notice and Show me, then what helps",
+    "a waiting site without a road: the road notice and Show me, then what helps", .closesWindows,
     arguments: [BuildingKind.house, .sawmill, .port, .shipyard], phones
 )
 func waitingSiteWithoutARoad(kind: BuildingKind, phone: CalloutPhone) throws {
@@ -120,7 +119,7 @@ func waitingSiteWithoutARoad(kind: BuildingKind, phone: CalloutPhone) throws {
 }
 
 @MainActor
-@Test("a house without a road that has beer: the road notice and Show me, then its needs and its lines", arguments: phones)
+@Test("a house without a road that has beer: the road notice and Show me, then its needs and its lines", .closesWindows, arguments: phones)
 func houseWithBeerWithoutARoad(phone: CalloutPhone) throws {
     try Language.$scoped.withValue(.de) {
         let town = PortTown.islandGame()
@@ -147,7 +146,7 @@ func houseWithBeerWithoutARoad(phone: CalloutPhone) throws {
 
 @MainActor
 @Test(
-    "a house without beer: the reason before its needs, its button always in sight",
+    "a house without beer: the reason before its needs, its button always in sight", .closesWindows,
     arguments: phones, [HouseTier.citizens, .merchants]
 )
 func houseWithoutBeer(phone: CalloutPhone, tier: HouseTier) throws {

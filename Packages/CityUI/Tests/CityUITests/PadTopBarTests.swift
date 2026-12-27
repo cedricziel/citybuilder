@@ -387,7 +387,7 @@ private func wideMacKeepsItsMenus(language: Language, window: Double) {
 }
 
 /// A shortcut belongs to a button, which a folded entry no longer has.
-@Test("scenario: M still shows the minimap once it is folded into More", arguments: [1, 99])
+@Test("scenario: M still shows the minimap once it is folded into More", .closesWindows, arguments: [1, 99])
 @MainActor
 private func foldedMinimapKeepsItsKey(shown: Int) throws {
     let root = barRoot(padSession(island: "Au"), idiom: .mac)
@@ -395,8 +395,7 @@ private func foldedMinimapKeepsItsKey(shown: Int) throws {
     let menus = root.hudMenus
     let host = NSHostingView(rootView: root.menuRow(menus, showing: min(shown, menus.count), layout: layout))
     host.frame = CGRect(x: 0, y: 0, width: 400, height: 60)
-    let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: false)
-    window.isReleasedWhenClosed = false
+    let window = testWindow(contentRect: host.frame)
     window.contentView = host
     defer { window.close() }
     host.layoutSubtreeIfNeeded()

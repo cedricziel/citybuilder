@@ -82,8 +82,7 @@ private func callout(problem: String, typeSize: DynamicTypeSize) -> Record {
     .frame(width: screen.width, height: screen.height)
     let host = NSHostingView(rootView: view)
     host.frame = CGRect(origin: .zero, size: screen)
-    let window = NSWindow(contentRect: host.frame, styleMask: [.borderless], backing: .buffered, defer: false)
-    window.isReleasedWhenClosed = false
+    let window = testWindow(contentRect: host.frame)
     window.contentView = host
     var before: [CalloutPart: CGRect] = [:]
     for turn in 0 ..< 40 {
@@ -96,7 +95,7 @@ private func callout(problem: String, typeSize: DynamicTypeSize) -> Record {
 }
 
 @MainActor
-@Suite("Winter's words on a small phone")
+@Suite("Winter's words on a small phone", .closesWindows)
 struct WinterSmallPhoneTests {
     @Test(
         "the winter card's words are whole",
