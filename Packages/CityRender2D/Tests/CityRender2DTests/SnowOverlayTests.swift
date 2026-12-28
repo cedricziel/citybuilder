@@ -29,7 +29,10 @@ private final class Town: IsoWorldDataSource {
     init(_ snapshot: WorldSnapshot, hasArt: Bool = true) {
         self.snapshot = snapshot
         scene.size = CGSize(width: 1024, height: 768)
-        scene.hasSprite = { hasArt || !SnowArt.isOverlay($0) }
+        // Of all the patches, the art has the mill's.
+        scene.hasSprite = { name in
+            SnowArt.isOverlay(name) ? hasArt && (!name.hasSuffix("-patch-snow") || name.hasPrefix("building-windmill")) : true
+        }
         scene.dataSource = self
         scene.update(0)
     }
@@ -148,5 +151,32 @@ struct SnowOverlayTests {
         town.scene.update(2)
         #expect(town.snow === snow)
         #expect(node.children.count { $0.name == IsoWorldScene.snowNodeName } == 1)
+    }
+
+    @Test("a building whose art has patches gets one beside its overlay until spring, another none", arguments: [
+        (BuildingKind.windmill, true), (.house, false)
+    ])
+    func patched(kind: BuildingKind, has: Bool) {
+        let town = Town(building(kind))
+        #expect((town.node?.childNode(withName: IsoWorldScene.snowPatchNodeName) != nil) == has)
+        town.show(building(kind, season: .spring))
+        #expect(town.node?.childNode(withName: IsoWorldScene.snowPatchNodeName) == nil)
+    }
+
+    @Test("a patch follows its building's frame, and hides for a picture that has none")
+    func follows() {
+        let (first, second, other) = (SKTexture(), SKTexture(), SKTexture())
+        let (under, over) = (SKTexture(), SKTexture())
+        let patch = SnowPatchNode(patches: [(first, under), (second, over)], size: CGSize(width: 8, height: 8))
+        let node = SKSpriteNode(texture: first)
+        node.addChild(patch)
+        patch.follow()
+        #expect(patch.texture === under && !patch.isHidden)
+        node.texture = second
+        patch.follow()
+        #expect(patch.texture === over)
+        node.texture = other
+        patch.follow()
+        #expect(patch.isHidden)
     }
 }

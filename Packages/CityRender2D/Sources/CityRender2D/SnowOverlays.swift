@@ -5,6 +5,7 @@ import SpriteKit
 /// Spec: `rendering-2_5d` / Buildings carry snow in winter.
 enum SnowArt {
     private static let suffix = "-snow"
+    private static let patchSuffix = "-patch"
 
     /// The overlay for a building drawn with `picture`. A working building's frames share one; a
     /// construction stage, a road and a ruin have none.
@@ -16,13 +17,19 @@ enum SnowArt {
         return still + suffix
     }
 
+    /// The patch of `picture`, for a building whose overlay is not enough (`SnowPatchNode`).
+    static func patchName(for picture: String) -> String {
+        picture + patchSuffix + suffix
+    }
+
     static func isOverlay(_ name: String) -> Bool {
         name.hasPrefix("building-") && name.hasSuffix(suffix)
     }
 
-    /// The sprite an overlay lies on.
+    /// The sprite an overlay or a patch lies on.
     static func base(of name: String) -> String {
-        String(name.dropLast(isOverlay(name) ? suffix.count : 0))
+        let still = String(name.dropLast(isOverlay(name) ? suffix.count : 0))
+        return still.hasSuffix(patchSuffix) ? String(still.dropLast(patchSuffix.count)) : still
     }
 
     /// One atlas per age, so a town holds only the snow of the looks it shows.
@@ -70,8 +77,9 @@ extension IsoWorldScene {
             return
         }
         node.childNode(withName: Self.snowNodeName)?.removeFromParent()
+        node.childNode(withName: Self.snowPatchNodeName)?.removeFromParent()
         guard showsSnow, case let .building(_, state, _, _, _, _, _, _, _) = spec.kind, state == .operational,
-              let name = SnowArt.name(for: spriteNames(for: spec).picture), hasSprite(name)
+              case let names = spriteNames(for: spec), let name = SnowArt.name(for: names.picture), hasSprite(name)
         else { return }
         let snow = SKSpriteNode(texture: textureOrPlaceholder(named: name))
         snow.name = Self.snowNodeName
@@ -80,5 +88,6 @@ extension IsoWorldScene {
         snow.color = node.color
         snow.colorBlendFactor = node.colorBlendFactor
         node.addChild(snow)
+        addSnowPatch(to: node, for: names)
     }
 }

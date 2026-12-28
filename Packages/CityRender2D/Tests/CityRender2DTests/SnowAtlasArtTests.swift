@@ -94,3 +94,15 @@ func everyBuildingHasSnow() {
     let wanted = Set(pictures.compactMap { SnowArt.name(for: $0) })
     #expect(wanted.subtracting(covered).sorted() == [])
 }
+
+@Test("a patched building has a patch for its still and for every frame")
+func patchesAreComplete() {
+    let patched = Set(atlases.flatMap(pngs).filter { $0.hasSuffix("-patch-snow") }.map(SnowArt.base(of:)))
+    #expect(patched.contains("building-windmill"))
+    let kit = Set(pngs(in: "Kit.atlas"))
+    for name in patched {
+        let still = name.range(of: "-operational-").map { String(name[..<$0.lowerBound]) } ?? name
+        let pictures = kit.filter { $0 == still || $0.range(of: "^\(still)-operational-[0-9]+$", options: .regularExpression) != nil }
+        #expect(pictures.subtracting(patched).sorted() == [], "\(still)")
+    }
+}
