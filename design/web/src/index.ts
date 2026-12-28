@@ -26,6 +26,7 @@ export * from "./components/WalkerSprite/WalkerSprite";
 export * from "./components/CarrierSprite/CarrierSprite";
 export * from "./components/PorterSprite/PorterSprite";
 export * from "./components/FireEffect/FireEffect";
+export * from "./components/WeatherEffect/WeatherEffect";
 export * from "./components/AnimalSprite/AnimalSprite";
 export * from "./components/BirdSprite/BirdSprite";
 export * from "./components/ShipSprite/ShipSprite";
