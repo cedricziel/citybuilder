@@ -73,6 +73,13 @@ export interface OrdersBoardProps {
   cards: OrderCard[];
   /** The favour of the crown and of each rival, as pills under the title. */
   favour: FavourRow[];
+  /**
+   * What a board without cards says: "No orders yet. …" in the first year, later the season
+   * in which the crown may next ask.
+   */
+  emptyText?: string;
+  /** Below the cards while the town waits for an answer to an offer. */
+  waitNote?: string;
   /** 340 on iPad and Mac, 300 on a phone, 520 on Apple TV. Default 340. */
   width?: number;
   height?: number;
@@ -97,7 +104,16 @@ export interface OrdersBoardProps {
  * portrait it is a sheet instead, and on a phone in landscape it takes the
  * `compact` form.
  */
-export function OrdersBoard({ cards, favour, width = 340, height, compact, onClose }: OrdersBoardProps) {
+export function OrdersBoard({
+  cards,
+  favour,
+  emptyText,
+  waitNote,
+  width = 340,
+  height,
+  compact,
+  onClose,
+}: OrdersBoardProps) {
   const offers = cards.filter((card) => !card.accepted && !card.closed).length;
   const pills = (
     <div className="cb-orders__pills" aria-label="Favour">
@@ -129,9 +145,16 @@ export function OrdersBoard({ cards, favour, width = 340, height, compact, onClo
       </div>
       {compact ? null : pills}
       <div className="cb-orders__scroll">
+        {cards.length === 0 && emptyText ? <span className="cb-caption cb-secondary">{emptyText}</span> : null}
         {cards.map((card) =>
           compact ? <CompactOrderCardView key={card.id} card={card} /> : <OrderCardView key={card.id} card={card} />,
         )}
+        {waitNote ? (
+          <span className="cb-orders__wait cb-caption cb-secondary">
+            <Icon name="pause.circle" size={14} />
+            <span>{waitNote}</span>
+          </span>
+        ) : null}
         {compact ? pills : null}
       </div>
     </Glass>

@@ -356,3 +356,17 @@ func theLongestClosedAreTrimmedFirst() {
     #expect(fixture.world.order(old)?.wasMissed == true)
     #expect(fixture.orders.filter { !$0.state.isOpen }.count == OrderRules.closedOrdersKept)
 }
+
+@Test("the next crown order falls on its schedule")
+func theNextCrownOrderFallsOnItsSchedule() {
+    let season = CalendarState.ticksPerSeason
+    var fixture = OrdersFixture()
+    #expect(fixture.world.nextCrownOrderTick == 4 * season)
+    fixture.world.tickCount = 4 * season
+    #expect(fixture.world.nextCrownOrderTick == 8 * season)
+    fixture.world.tickCount = 8 * season - 1
+    #expect(fixture.world.nextCrownOrderTick == 8 * season)
+    var hard = OrdersFixture(difficulty: .hard)
+    hard.world.tickCount = 4 * season
+    #expect(hard.world.nextCrownOrderTick == 7 * season)
+}

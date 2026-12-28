@@ -294,11 +294,14 @@ public final class GameSession {
         didSet {
             guard isOrdersPresented != oldValue else { return }
             boardPlaces = isOrdersPresented ? BoardPlaces(world: world) : nil
+            abandonRequest = nil
         }
     }
 
     /// Where the open board's cards stand; nil while it is closed.
     var boardPlaces: BoardPlaces?
+    /// Giving up an order, shown while the player has not said yes or no.
+    var abandonRequest: AbandonRequest?
     /// Where the board and the inspector callout cannot share the screen
     /// (a compact width), opening one closes the other. The root view sets
     /// it from the layout. Spec: `platform-shells` / Order board layout.

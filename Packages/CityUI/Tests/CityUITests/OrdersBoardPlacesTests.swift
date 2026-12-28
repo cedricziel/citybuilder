@@ -26,7 +26,8 @@ private func cards(_ session: GameSession) -> [OrdersBoardModel.Card] {
 @Test("an offer that ends under the open board holds its place, and the new one goes below")
 func anEndedOfferHoldsItsPlace() {
     let boundary = UInt64(OrderRules.firstSeason) * season
-    let session = boardSession([order(1, offerEnds: boundary)])
+    // Two accepted orders: at the limit the town does not wait for the offer.
+    let session = boardSession([order(2, state: .accepted), order(3, state: .accepted), order(1, offerEnds: boundary)])
     session.world.tickCount = boundary - 1
     // Spare output, so the Crown has something to ask for.
     session.world.statistics.seasons = (0 ..< 4).map { _ in
@@ -39,16 +40,14 @@ func anEndedOfferHoldsItsPlace() {
         return record
     }
     session.toggleOrdersBoard()
-    #expect(cards(session).map(\.id) == [1])
+    #expect(cards(session).map(\.id) == [2, 3, 1])
 
     session.step()
 
-    #expect(cards(session).count == 2)
-    #expect(cards(session).first?.id == 1)
-    #expect(cards(session).first?.closedNote == "This offer has ended.")
-    #expect(cards(session).first?.canAccept == false)
-    #expect(cards(session).last?.closedNote == nil)
-    #expect(cards(session).last?.canAccept == true)
+    #expect(cards(session).map(\.id) == [2, 3, 1, 4])
+    #expect(cards(session)[2].closedNote == "This offer has ended.")
+    #expect(cards(session)[2].canAccept == false)
+    #expect(cards(session)[3].closedNote == nil)
 }
 
 @MainActor
@@ -155,6 +154,7 @@ func aGivenUpOrderIsNotShownAsMissed() {
 @MainActor
 private func missAnOrder(_ session: GameSession) {
     session.world.orders.orders[0].state = .failed
+    session.world.orders.orders[0].closedTick = spring1203Deadline + 1
     session.noteBannerEvents(in: [.orderFailed(order: 1)])
 }
 

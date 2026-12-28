@@ -138,6 +138,12 @@
   text-align: right;
 }
 
+.cb-orders__wait {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
 /* A sum never breaks: part of it would read as the whole. */
 .cb-orders__reward > :first-child {
   white-space: nowrap;

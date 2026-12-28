@@ -3,6 +3,7 @@ import type { CSSProperties, ReactElement } from "react";
 /** SF Symbol names the app uses, drawn as inline SVG. */
 export type IconName =
   | "pause.fill"
+  | "pause.circle"
   | "play.fill"
   | "gearshape.fill"
   | "gear"
@@ -79,6 +80,13 @@ const glyphs: Record<IconName, ReactElement> = {
     <g fill="currentColor">
       <rect x="6" y="4" width="4.2" height="16" rx="1.2" />
       <rect x="13.8" y="4" width="4.2" height="16" rx="1.2" />
+    </g>
+  ),
+  "pause.circle": (
+    <g>
+      <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="8.8" y="8" width="2.2" height="8" rx="0.8" fill="currentColor" />
+      <rect x="13" y="8" width="2.2" height="8" rx="0.8" fill="currentColor" />
     </g>
   ),
   "play.fill": <path fill="currentColor" d="M7 4.6v14.8c0 .8.9 1.3 1.6.9l12-7.4c.6-.4.6-1.4 0-1.8l-12-7.4C7.9 3.3 7 3.8 7 4.6Z" />,
