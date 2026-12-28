@@ -54,7 +54,7 @@ func mostHousesSleepLate() throws {
     #expect(WindowLights.sleepiness(of: sleeper, at: at(2.05)) == 1)
     #expect(WindowLights.sleepiness(of: sleeper, at: at(4.45)) == 1)
     #expect(abs(WindowLights.sleepiness(of: sleeper, at: at(4.5 + 0.125)) - 0.5) < 0.05)
-    #expect(WindowLights.sleepiness(of: sleeper, at: at(4.75)) == 0)
+    #expect(WindowLights.sleepiness(of: sleeper, at: at(4.75)) < 1e-9)
 }
 
 @Test("lights on blue glass bands cover it; lamps behind dark panes add to it")

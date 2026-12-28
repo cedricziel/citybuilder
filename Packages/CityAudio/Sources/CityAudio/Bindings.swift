@@ -134,7 +134,7 @@ public struct Bindings: Codable, Sendable, Equatable {
 
         public func suits(_ season: Season?) -> Bool {
             guard let seasons, let season else { return true }
-            return seasons.contains("\(season)")
+            return seasons.contains(season.name)
         }
     }
 
@@ -177,7 +177,7 @@ public struct Bindings: Codable, Sendable, Equatable {
         public var seasonFiles: [Season: String] {
             var files: [Season: String] = [:]
             for season in Season.allCases {
-                if let file = seasons?["\(season)"] { files[season] = file }
+                if let file = seasons?[season.name] { files[season] = file }
             }
             return files
         }

@@ -95,14 +95,16 @@ final class BirdNode: SKNode {
 
 /// A V of rooks crossing the view in a straight line.
 final class FlockNode: SKNode {
+    static let speed: CGFloat = 70
     let birds: [BirdNode]
     private let start: CGPoint
     private let velocity: CGVector
     private let launched: Double
-    private let duration: Double
+    /// How long the crossing takes, in seconds.
+    let duration: Double
 
     init(count: Int, start: CGPoint, direction: CGVector, distance: CGFloat, launched: Double) {
-        let speed: CGFloat = 70
+        let speed = Self.speed
         self.start = start
         self.launched = launched
         velocity = CGVector(dx: direction.dx * speed, dy: direction.dy * speed)
@@ -168,11 +170,24 @@ final class BirdLayerNode: SKNode {
     static let gullsName = "gulls"
     /// Under this zoom a bird is a speck of a few points, so none is shown.
     static let minZoom = 0.5
+    /// Birds leave and return over this long at the zoom limit and with Reduce Motion.
+    static let fade = 0.3
+    /// The gulls leave over this long when dusk begins, and return over it at dawn.
+    static let duskFade = 2.0
+    /// A clock further on than this, or behind, is a loaded save or another game, not the same day.
+    static let clockJump: UInt64 = 100
+    /// Ticks per second at 1× and at 3×.
+    private static let tickRates = 10.0 ... 30.0
     private var rng = DeterministicRNG(seed: 0xB1D5_F10C)
-    private(set) var nextFlockAt: TimeInterval?
+    /// Seconds of daylight until the next flock sets out; nil from dusk to dawn.
+    private(set) var flockWait: TimeInterval?
+    private var firstFlockOfDay = true
     private var gullTile: TileCoordinate?
     private var lastRange: String?
     private var lastSeen: TimeInterval?
+    private var lastTick: UInt64?
+    private var rateSample: (tick: UInt64, time: TimeInterval)?
+    private var ticksPerSecond = tickRates.lowerBound
     /// Seconds the birds have flown: scene time, less the time they were held.
     private var clock = 0.0
 
@@ -195,36 +210,73 @@ final class BirdLayerNode: SKNode {
     }
 
     func reconcile(snapshot: WorldSnapshot, viewSize: CGSize, motion: MotionState, now: TimeInterval) {
-        defer { lastSeen = now }
-        guard StrollerPlanner.residentsOut(atTick: snapshot.tickCount), motion != .stopped else {
-            removeAllChildren()
-            nextFlockAt = nil
-            gullTile = nil
-            lastRange = nil
-            return
-        }
-        isHidden = snapshot.camera.zoom < Self.minZoom
-        // Paused, the birds hang where they are and no flock sets out; the wait for the next one
-        // resumes where it stopped.
-        guard motion == .running else {
-            nextFlockAt = nextFlockAt.map { $0 + now - (lastSeen ?? now) }
-            return
-        }
-        clock += max(0, now - (lastSeen ?? now))
-        let range = Culling.visibleTileRange(
-            camera: snapshot.camera, viewSize: viewSize, mapWidth: snapshot.mapWidth, mapHeight: snapshot.mapHeight
-        )
-        updateGulls(snapshot: snapshot, range: range)
+        let elapsed = max(0, now - (lastSeen ?? now))
+        let tick = snapshot.tickCount
+        let jumped = lastTick.map { tick < $0 || tick - $0 > Self.clockJump } ?? true
+        defer { (lastSeen, lastTick) = (now, tick) }
+        // Another moment altogether: the birds are simply as it has them.
+        if jumped { clear() }
+        measureTickRate(tick: tick, motion: motion, now: now)
+        let wanted: CGFloat = motion != .stopped && snapshot.camera.zoom >= Self.minZoom ? 1 : 0
+        alpha = jumped ? wanted : Self.approach(alpha, wanted, by: elapsed / Self.fade)
+        isHidden = alpha == 0
+        if motion == .stopped, alpha == 0 { clear() }
+        // Paused, the birds hang where they are and no flock sets out.
+        guard motion == .running else { return }
+        clock += elapsed
+        let phase = TimeOfDay(tick: tick).phase
+        let light = phase == .dawn || phase == .day
+        updateGulls(snapshot: snapshot, viewSize: viewSize, out: light, elapsed: elapsed, snap: jumped)
+        // A flock in the air always finishes its crossing, into the dusk or the night.
         if let flock, !flock.fly(at: clock) { flock.removeFromParent() }
         gulls?.wheel(at: clock)
-        guard let due = nextFlockAt else {
-            nextFlockAt = now + uniform(10 ... 25)
+        guard light else {
+            flockWait = nil
             return
         }
-        if flock == nil, now >= due {
-            launchFlock(camera: snapshot.camera, viewSize: viewSize)
-            nextFlockAt = now + uniform(BirdPlanner.flockGap)
+        guard let wait = flockWait else {
+            flockWait = uniform(10 ... 25)
+            firstFlockOfDay = true
+            return
         }
+        // A fast game's daylight is short, so the day's first flock comes that much sooner.
+        let left = wait - elapsed * (firstFlockOfDay ? ticksPerSecond / Self.tickRates.lowerBound : 1)
+        flockWait = left
+        if flock == nil, left <= 0 {
+            launchFlock(camera: snapshot.camera, viewSize: viewSize)
+            flockWait = uniform(BirdPlanner.flockGap)
+            firstFlockOfDay = false
+        }
+    }
+
+    private func clear() {
+        removeAllChildren()
+        flockWait = nil
+        gullTile = nil
+        lastRange = nil
+        rateSample = nil
+        ticksPerSecond = Self.tickRates.lowerBound
+    }
+
+    /// The game's speed, read off the ticks of the last second or so.
+    private func measureTickRate(tick: UInt64, motion: MotionState, now: TimeInterval) {
+        guard motion == .running, let sample = rateSample else {
+            rateSample = motion == .running ? (tick, now) : nil
+            return
+        }
+        guard now - sample.time >= 1, tick >= sample.tick else { return }
+        let measured = Double(tick - sample.tick) / (now - sample.time)
+        ticksPerSecond = min(max(measured, Self.tickRates.lowerBound), Self.tickRates.upperBound)
+        rateSample = (tick, now)
+    }
+
+    private static func approach(_ value: CGFloat, _ target: CGFloat, by step: Double) -> CGFloat {
+        target > value ? min(target, value + CGFloat(step)) : max(target, value - CGFloat(step))
+    }
+
+    /// From the view's centre to where a flock sets out or is gone.
+    private static func reach(_ camera: Camera, _ viewSize: CGSize) -> CGFloat {
+        (viewSize.width * viewSize.width + viewSize.height * viewSize.height).squareRoot() / (2 * CGFloat(camera.zoom)) + 80
     }
 
     private func uniform(_ range: ClosedRange<Double>) -> Double {
@@ -233,7 +285,7 @@ final class BirdLayerNode: SKNode {
 
     private func launchFlock(camera: Camera, viewSize: CGSize) {
         let centre = IsoMath.screenPoint(forTileFractionalX: camera.centerX, fractionalY: camera.centerY)
-        let reach = (viewSize.width * viewSize.width + viewSize.height * viewSize.height).squareRoot() / (2 * CGFloat(camera.zoom)) + 80
+        let reach = Self.reach(camera, viewSize)
         let angle = CGFloat(uniform(0 ... 2 * Double.pi))
         let direction = CGVector(dx: cos(angle), dy: sin(angle))
         let count = BirdPlanner.flockSizes.lowerBound + Int(rng.next() % UInt64(BirdPlanner.flockSizes.count))
@@ -243,22 +295,40 @@ final class BirdLayerNode: SKNode {
         ))
     }
 
-    private func updateGulls(snapshot: WorldSnapshot, range: (xRange: ClosedRange<Int>, yRange: ClosedRange<Int>)?) {
-        // The coast is looked for again when the view or the zoom gate
-        // changes, and every 5 s for new shoreline.
-        let near = snapshot.camera.zoom >= Self.minZoom
-        let key = range.map { "\($0.xRange)\($0.yRange)\(near)\(snapshot.tickCount / 50)" }
+    /// Keeps the gulls over the coast in view while they are `out`, fading them out when they are
+    /// not. Zoomed out past the limit they stay as they were, behind the hidden layer.
+    private func updateGulls(snapshot: WorldSnapshot, viewSize: CGSize, out: Bool, elapsed: TimeInterval, snap: Bool) {
+        if out, snapshot.camera.zoom >= Self.minZoom {
+            let range = Culling.visibleTileRange(
+                camera: snapshot.camera, viewSize: viewSize, mapWidth: snapshot.mapWidth, mapHeight: snapshot.mapHeight
+            )
+            placeGulls(snapshot: snapshot, range: range, snap: snap)
+        }
+        guard let gulls else { return }
+        gulls.alpha = Self.approach(gulls.alpha, out ? 1 : 0, by: elapsed / Self.duskFade)
+        if gulls.alpha == 0, !out {
+            gulls.removeFromParent()
+            gullTile = nil
+            lastRange = nil
+        }
+    }
+
+    private func placeGulls(
+        snapshot: WorldSnapshot, range: (xRange: ClosedRange<Int>, yRange: ClosedRange<Int>)?, snap: Bool
+    ) {
+        // The coast is looked for again when the view changes, and every 5 s for new shoreline.
+        let key = range.map { "\($0.xRange)\($0.yRange)\(snapshot.tickCount / 50)" }
         guard key != lastRange else { return }
         lastRange = key
-        let tile = range.flatMap { near
-            ? BirdPlanner.coastTile(in: snapshot, xRange: $0.xRange, yRange: $0.yRange)
-            : nil
-        }
+        let tile = range.flatMap { BirdPlanner.coastTile(in: snapshot, xRange: $0.xRange, yRange: $0.yRange) }
         guard tile != gullTile || (tile != nil && gulls == nil) else { return }
+        // Moving to another stretch of coast keeps how far they have faded in.
+        let shown = gulls?.alpha ?? (snap ? 1 : 0)
         gulls?.removeFromParent()
         gullTile = tile
         guard let tile else { return }
         let group = GullsNode()
+        group.alpha = shown
         group.position = IsoMath.screenPoint(forTile: tile)
         group.wheel(at: clock)
         addChild(group)

@@ -7,7 +7,7 @@ The birds of the life layer: flocks of rooks crossing by day and dusk, and gulls
 
 ## Visual identity
 
-Rendered by IsoKit in the shared light rig, at the pixel density of the people. A rook is a dark grey-brown with a pale bill; a gull is warm white with pale grey wings, dark tips and an orange bill. No baked shadow: the game lays `bird-shadow` on the ground far below. All eight screen headings are rendered and none is mirrored, since the light would flip with the sprite. Frames: wings up, the wide mid-beat (also the glide), down, recovery.
+Rendered by IsoKit in the shared light rig, at the pixel density of the people. A rook is a dark grey-brown with a pale bill; a gull is warm white with pale grey wings, dark tips and an orange bill. `art.finalize` puts a faint light rim round each rook, so it stands out over dark forest and deep water. No baked shadow: the game lays `bird-shadow` on the ground far below. All eight screen headings are rendered and none is mirrored, since the light would flip with the sprite. Frames: wings up, the wide mid-beat (also the glide), down, recovery.
 
 ## Sprites
 

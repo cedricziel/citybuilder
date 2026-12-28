@@ -59,12 +59,22 @@ public enum Scenario: String, CaseIterable, Hashable, Sendable {
     case steamAndSmoke = "steam-and-smoke"
     case islandRivalry = "island-rivalry"
 
+    /// The case's name, which the string keys use; the raw value is the save format's.
+    private var name: String {
+        switch self {
+        case .firstHarvest: "firstHarvest"
+        case .guildTown: "guildTown"
+        case .steamAndSmoke: "steamAndSmoke"
+        case .islandRivalry: "islandRivalry"
+        }
+    }
+
     public var titleKey: String {
-        "scenario.\(self).title"
+        "scenario.\(name).title"
     }
 
     public var blurbKey: String {
-        "scenario.\(self).blurb"
+        "scenario.\(name).blurb"
     }
 
     /// The layout the scenario is played on, nil when any will do.

@@ -80,3 +80,18 @@ def test_birds_and_their_shadow_go_into_an_atlas_of_their_own(tmp_path: Path) ->
         Image.new("RGBA", (16, 8), (10, 10, 10, 255)).save(raw / name)
     written = finalize.finalize(raw, tmp_path / "Resources")
     assert {path.parent.name for path in written} == {"Birds.atlas"}
+
+
+def test_a_rook_gets_a_faint_light_rim_and_a_gull_none(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    for name in ("bird-rook-e-0@2x.png", "bird-gull-e-0@2x.png"):
+        image = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+        image.paste((30, 28, 28, 255), (3, 3, 5, 5))
+        image.save(raw / name)
+    finalize.finalize(raw, tmp_path / "Resources")
+    folder = tmp_path / "Resources" / "Birds.atlas"
+    rook, gull = (Image.open(folder / f"bird-{kind}-e-0@2x.png").convert("RGBA") for kind in ("rook", "gull"))
+    red, _, _, alpha = rook.getpixel((2, 3))
+    assert red > 180 and 0 < alpha < 128
+    assert gull.getpixel((2, 3))[3] == 0

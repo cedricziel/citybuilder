@@ -352,7 +352,7 @@ The world snapshot SHALL report each house's tier. The renderer MUST draw a peas
 
 ### Requirement: Terrain shows the season
 
-Grass tiles, and the grass that forest and mountain tiles stand on, SHALL use their autumn sprites in autumn and their winter sprites in winter (`terrain-grass-autumn`, `terrain-grass-winter`, with matching variants and animation frames), and their regular sprites in spring and summer. Tiles that come into view later SHALL use the current season's sprites. A missing seasonal sprite SHALL fall back to the regular one.
+Grass tiles, and the grass that forest and mountain tiles stand on, SHALL use their autumn sprites in autumn and their winter sprites in winter (`terrain-grass-autumn`, `terrain-grass-winter`, with matching variants and animation frames), and their regular sprites in spring and summer. Tiles that come into view later SHALL use the current season's sprites. A missing seasonal sprite SHALL fall back to the regular one. A season with another look SHALL take effect only once the ground macro field for it is shown, so that tiles, roofs, roads and ground change in the same frame; a map drawn for the first time has no field to wait for and takes its season at once.
 
 In winter beach tiles, their animation frames and the `beach-water` transitions SHALL likewise use their winter sprites (`terrain-beach-winter`, `terrain-beach-water-t<mask>-winter`). Every one of them SHALL have a winter twin. These twins SHALL be packed apart from the building art and SHALL be loaded and released with the snow overlays; tiles on screen keep them through a memory warning.
 
@@ -370,6 +370,11 @@ In winter beach tiles, their animation frames and the `beach-water` transitions 
 
 - **WHEN** the scene renders a snapshot dated summer
 - **THEN** visible grass nodes show the regular grass sprite
+
+#### Scenario: A new season waits for its ground
+
+- **WHEN** a snapshot dated winter follows one dated autumn, and winter's ground macro field is still being built
+- **THEN** the scene keeps autumn's sprites until that field is shown
 
 ### Requirement: Buildings carry snow in winter
 
@@ -1526,17 +1531,21 @@ The renderer SHALL keep what its terrain and building sprites were drawn from: t
 
 ### Requirement: Birds cross the sky
 
-By day and at dusk, with Reduce Motion off, the scene SHALL launch a flock of 5–9 rooks across the view at intervals of 40–90 s of scene time, with at most one flock in the air. When the visible tiles include a water tile next to land, three gulls SHALL circle over one such tile. There SHALL be no birds at night or with Reduce Motion on, and below zoom 0.5 none SHALL be shown, since a bird would be a speck. Birds SHALL never change simulation state.
+From dawn until dusk begins, with Reduce Motion off, the scene SHALL launch a flock of 5–9 rooks across the view, with at most one flock in the air: the day's first after 10–25 s at 1×, in proportionally less at a faster speed, and then at intervals of 40–90 s. A flock in the air SHALL always finish its crossing, into the dusk or the night. When the visible tiles include a water tile next to land, three gulls SHALL circle over one such tile from dawn until dusk, fading out over 2 s as dusk begins and in over 2 s at dawn. There SHALL be no birds with Reduce Motion on, and below zoom 0.5 none SHALL be shown, since a bird would be a speck; at both limits they SHALL fade out and in briefly. When the clock jumps, as on loading a save, the birds SHALL be as that moment has them, at once: none at night. Birds SHALL never change simulation state.
 
 Each bird SHALL be drawn with the sprite of the screen direction nearest its flight, of eight, named `bird-<kind>-<heading>-<frame>`, and SHALL cast a small soft shadow. It SHALL beat its wings in short runs and glide with them level between, at its own point of that cycle, so a group never beats in step. All bird sprites and their shadow SHALL be packed in one atlas of their own.
 
 #### Scenario: A flock crosses by day
-- **WHEN** the scene time passes the next flock time at midday
+- **WHEN** the wait for the next flock runs out at midday
 - **THEN** the bird layer holds a flock of 5 to 9 rooks moving across the view, drawn heading the way they fly
 
 #### Scenario: No birds at night or with Reduce Motion
 - **WHEN** the scene renders at midnight, or with Reduce Motion on
 - **THEN** the bird layer is empty
+
+#### Scenario: Night falls on a crossing
+- **WHEN** dusk or night comes while a flock is in view
+- **THEN** the flock flies on until it has crossed, and no other sets out
 
 #### Scenario: Gulls wheel over the coast
 - **WHEN** a visible water tile borders land at midday and zoom 1

@@ -26,7 +26,7 @@ public struct MinimapRival: Equatable, Sendable {
 }
 
 /// What the minimap draws, kept between frames: the terrain image,
-/// redrawn only when the terrain changes, and the building and ship
+/// redrawn only when the terrain or its season's colours change, and the building and ship
 /// markers, rebuilt at most every 3 ticks. Fed one snapshot per tick by
 /// `GameSession.step()`. Spec: `platform-shells` / Minimap. Design D2, D3.
 @MainActor
@@ -62,14 +62,15 @@ public final class MinimapModel {
     }
 
     public func apply(_ snapshot: WorldSnapshot) {
-        if let drawnTerrain, drawnTerrain != snapshot.terrainGrid {
-            if mapWidth == snapshot.mapWidth, mapHeight == snapshot.mapHeight {
+        // A season with other colours changes every tile, a felled forest only its own.
+        let sameColours = terrainRaster.ground == MinimapPalette.ground(in: snapshot.date.season)
+        let sameSize = mapWidth == snapshot.mapWidth && mapHeight == snapshot.mapHeight
+        if let drawnTerrain, sameColours, sameSize {
+            if drawnTerrain != snapshot.terrainGrid {
                 terrainRaster.repaint(from: drawnTerrain, to: snapshot.terrainGrid)
                 finishTerrain(snapshot)
-            } else {
-                drawTerrain(snapshot)
             }
-        } else if drawnTerrain == nil {
+        } else {
             drawTerrain(snapshot)
         }
         if terrainImage == nil {
@@ -97,7 +98,8 @@ public final class MinimapModel {
         mapWidth = snapshot.mapWidth
         mapHeight = snapshot.mapHeight
         terrainRaster = MinimapTerrainRaster(
-            terrain: snapshot.terrainGrid, mapWidth: snapshot.mapWidth, mapHeight: snapshot.mapHeight
+            terrain: snapshot.terrainGrid, mapWidth: snapshot.mapWidth, mapHeight: snapshot.mapHeight,
+            season: snapshot.date.season
         )
         finishTerrain(snapshot)
     }

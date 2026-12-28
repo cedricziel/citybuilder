@@ -24,21 +24,41 @@ public struct MinimapRGBA: Hashable, Sendable {
 
 /// The minimap's colours. Spec: `platform-shells` / Minimap.
 public enum MinimapPalette {
-    private static let water = MinimapRGBA(hex: "#3B78B0")
-    private static let beach = MinimapRGBA(hex: "#E6D08A")
-    private static let grass = MinimapRGBA(hex: "#7DB35A")
-    private static let forest = MinimapRGBA(hex: "#2E6631")
-    private static let rock = MinimapRGBA(hex: "#8A8478")
-    public static let player = MinimapRGBA(hex: RivalColour.playerHex)
+    /// The terrain's colours under one look. Seasons that share one repaint nothing.
+    struct Ground: Equatable, Sendable {
+        let water, beach, grass, forest, rock: MinimapRGBA
 
-    public static func colour(for terrain: TerrainType) -> MinimapRGBA {
-        switch terrain {
-        case .water: water
-        case .beach: beach
-        case .grass: grass
-        case .forest: forest
-        case .mountain: rock
+        init(_ water: String, _ beach: String, _ grass: String, _ forest: String, _ rock: String) {
+            self.water = MinimapRGBA(hex: water)
+            self.beach = MinimapRGBA(hex: beach)
+            self.grass = MinimapRGBA(hex: grass)
+            self.forest = MinimapRGBA(hex: forest)
+            self.rock = MinimapRGBA(hex: rock)
         }
+
+        func colour(of terrain: TerrainType) -> MinimapRGBA {
+            switch terrain {
+            case .water: water
+            case .beach: beach
+            case .grass: grass
+            case .forest: forest
+            case .mountain: rock
+            }
+        }
+    }
+
+    private static let green = Ground("#3B78B0", "#E6D08A", "#7DB35A", "#2E6631", "#8A8478")
+    private static let snow = Ground("#356590", "#B5A37F", "#ABBFD0", "#4A6172", "#7E818C")
+    public static let player = MinimapRGBA(hex: RivalColour.playerHex)
+    /// The edge along the view frame, which white alone loses on snow.
+    static let frameOutline = MinimapRGBA(hex: "#14181C")
+
+    static func ground(in season: Season) -> Ground {
+        season == .winter ? snow : green
+    }
+
+    public static func colour(for terrain: TerrainType, in season: Season = .spring) -> MinimapRGBA {
+        ground(in: season).colour(of: terrain)
     }
 
     /// A rival the snapshot does not know, which should not happen.
@@ -58,6 +78,7 @@ public struct MinimapTerrainRaster: Equatable, Sendable {
     public let width: Int
     public let height: Int
     private let projection: MinimapProjection
+    let ground: MinimapPalette.Ground
     /// RGBA, row by row from the top.
     public private(set) var bytes: [UInt8]
 
@@ -71,7 +92,10 @@ public struct MinimapTerrainRaster: Equatable, Sendable {
     public static let maxWidth = 512
     #endif
 
-    public init(terrain: [TerrainType], mapWidth: Int, mapHeight: Int, maxWidth: Int = Self.maxWidth) {
+    public init(
+        terrain: [TerrainType], mapWidth: Int, mapHeight: Int, season: Season = .spring, maxWidth: Int = Self.maxWidth
+    ) {
+        ground = MinimapPalette.ground(in: season)
         let span = max(mapWidth + mapHeight, 1)
         width = max(2, min(span * Self.pixelsPerUnit, maxWidth - maxWidth % 2))
         height = width / 2
@@ -110,7 +134,7 @@ public struct MinimapTerrainRaster: Equatable, Sendable {
         let x = Int(tileX.rounded())
         let y = Int(tileY.rounded())
         guard x >= 0, x < projection.mapWidth, y >= 0, y < projection.mapHeight else { return }
-        let colour = MinimapPalette.colour(for: terrain[y * projection.mapWidth + x])
+        let colour = ground.colour(of: terrain[y * projection.mapWidth + x])
         let offset = (row * width + column) * 4
         bytes[offset] = colour.red
         bytes[offset + 1] = colour.green

@@ -7,13 +7,27 @@ On iPhone, iPad and Mac the HUD SHALL show a minimap of the whole map, drawn in 
 - each tile's terrain in its own colour: water, beach, grass, forest, and rock for mountain
 - each player building's footprint in the player colour (`RivalColour.playerHex`), and each rival building's footprint in that rival's colour
 - each ship as a dot
-- the camera's visible area as an outlined rectangle
+- the camera's visible area as an outlined rectangle, white with a thin dark line along both sides
 
-The terrain SHALL be drawn into an image once and redrawn only when the snapshot's terrain grid differs from the one last drawn. The building and ship markers SHALL be rebuilt at most once every 3 ticks. The camera rectangle SHALL follow the camera on every frame. Nothing drawn per frame SHALL allocate in proportion to the map's size.
+In winter the terrain SHALL take winter colours: water #356590, beach #B5A37F, snow ground #ABBFD0 for grass, forest #4A6172 and rock #7E818C. Buildings, rivals and ships SHALL keep theirs.
+
+The terrain SHALL be drawn into an image once and redrawn only when the snapshot's terrain grid differs from the one last drawn, or winter begins or ends. The building and ship markers SHALL be rebuilt at most once every 3 ticks. The camera rectangle SHALL follow the camera on every frame. Nothing drawn per frame SHALL allocate in proportion to the map's size.
 
 #### Scenario: Terrain colours
 - **WHEN** the terrain image is drawn for a map with a water, a beach, a grass, a forest and a mountain tile
 - **THEN** the pixel at each tile's center has that terrain's minimap colour
+
+#### Scenario: Winter colours
+- **WHEN** the season becomes winter
+- **THEN** the terrain image is repainted once in the winter colours, and once more when spring comes
+
+#### Scenario: A town loaded in winter
+- **WHEN** a town is loaded in winter
+- **THEN** the minimap shows winter colours from its first image
+
+#### Scenario: The view frame on snow
+- **WHEN** the camera's rectangle lies over snow ground
+- **THEN** its dark line contrasts with the ground at 3 to 1 or better
 
 #### Scenario: Iso orientation
 - **WHEN** the minimap projects tiles (0, 0), (W − 1, 0), (0, H − 1) and (W − 1, H − 1) of a W by H map
