@@ -48,6 +48,13 @@ func buildingIconsAreCachedPerKind() {
     #expect(BuildingIconLoader.cachedKinds.contains(.monument))
 }
 
+@MainActor
+@Test("every building icon is ready before Build first opens")
+func everyBuildingIconIsPrepared() async {
+    await BuildingIconLoader.prepare()
+    #expect(BuildingIconLoader.cachedKinds == Set(BuildingKind.allCases))
+}
+
 private func bitmap(width: Int, height: Int) -> CGContext? {
     CGContext(
         data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
