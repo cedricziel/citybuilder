@@ -1,7 +1,7 @@
 import CityCore
 import SwiftUI
 
-/// Build, Road, Demolish, Stocks, Pause and Speed under the thumb; Done and the categories while the
+/// Build, Demolish, Road, Stocks, Pause and Speed under the thumb; Done and the categories while the
 /// tray is open. A bar along the bottom in portrait, the left rail in landscape. Spec:
 /// `platform-shells` / Thumb bar on iPhone.
 struct ThumbBarView: View {

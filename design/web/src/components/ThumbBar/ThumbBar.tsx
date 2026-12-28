@@ -36,11 +36,11 @@ const art: Partial<Record<ThumbBarItem, BuildingArt>> = {
   Craft: "sawmill",
 };
 
-const resting: ThumbBarItem[] = ["Build", "Road", "Demolish", "Stocks"];
+const resting: ThumbBarItem[] = ["Build", "Demolish", "Road", "Stocks"];
 const choosing: ThumbBarItem[] = ["Done", "Town", "Gather", "Craft"];
 
 /**
- * The iPhone's thumb bar (`ThumbBarView` in CityUI): Build, Road, Demolish and
+ * The iPhone's thumb bar (`ThumbBarView` in CityUI): Build, Demolish, Road and
  * Stocks, or Done and the categories while the build tray is open. Pause and
  * Speed keep their places in both.
  */

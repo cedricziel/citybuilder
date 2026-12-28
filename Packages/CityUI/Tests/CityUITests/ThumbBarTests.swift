@@ -26,7 +26,7 @@ private func tap(_ item: ThumbBarItem, in session: GameSession) {
 @MainActor
 @Test("scenario: the bar at rest")
 func barAtRest() {
-    #expect(makeSession().thumbBarItems == [.build, .road, .demolish, .stocks, .pause, .speed])
+    #expect(makeSession().thumbBarItems == [.build, .demolish, .road, .stocks, .pause, .speed])
 }
 
 @MainActor
@@ -37,6 +37,16 @@ func barWhileBuilding() {
     #expect(session.phonePanel == .tray)
     #expect(session.buildRail.leadingTile.flatMap(BuildCategory.of) == .town)
     #expect(session.thumbBarItems == [.done, .category(.town), .category(.gather), .category(.craft), .pause, .speed])
+}
+
+@MainActor
+@Test("scenario: Gather and Craft do not turn into Demolish")
+func gatherAndCraftDoNotTurnIntoDemolish() throws {
+    let session = makeSession()
+    let place = try #require(session.thumbBarItems.firstIndex(of: .demolish))
+    tap(.build, in: session)
+    // Build opens the tray at Town, the one category that needs no tap.
+    #expect(session.thumbBarItems[place] == .category(.town))
 }
 
 @MainActor
