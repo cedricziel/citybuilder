@@ -123,6 +123,49 @@ func scenarioTheCrownVariesItsGoods() {
     #expect(fixture.orders.first { $0.state == .offered }?.good == .planks)
 }
 
+/// What the crown asks for at its first `slots` dates, with a house whose last meal was `short`;
+/// no house when `short` is nil.
+private func crownGoods(slots: Int, output: [Good: Int], short: Bool?, owner: Owner = .player) -> [Good] {
+    var fixture = OrdersFixture()
+    let house = short.map { _ in fixture.world.testPlace(.house, at: TileCoordinate(x: 30, y: 30), owner: owner) }
+    var goods: [Good] = []
+    for slot in 1 ... slots {
+        let boundary = UInt64(slot * 4) * CalendarState.ticksPerSeason
+        fixture.run(to: boundary - 1)
+        if let house, let short {
+            var pop = HousePopulation()
+            pop.population = 4
+            if !short { pop.addStock(.food, amount: 8) }
+            pop.recordConsumption(of: .food, short: short)
+            fixture.world.populations[house] = pop
+        }
+        fixture.seedOutput(output)
+        let issued = fixture.run(to: boundary).contains { if case .orderOffered = $0 { true } else { false } }
+        if issued, let order = fixture.orders.last { goods.append(order.good) }
+    }
+    return goods
+}
+
+private let woodPlanksFood: [Good: Int] = [.wood: 60, .planks: 30, .food: 60]
+
+@Test("scenario: a town without a hungry house gets the orders it always got", arguments: [Bool?.none, false])
+func aFedTownsOrdersAreUnchanged(short: Bool?) {
+    // What the fixture's seed picked before food could be held back.
+    #expect(crownGoods(slots: 6, output: woodPlanksFood, short: short) == [.wood, .food, .planks, .wood, .food, .wood])
+}
+
+@Test("scenario: the crown asks for no food while a house goes without")
+func noFoodIsAskedOfAHungryTown() {
+    #expect(crownGoods(slots: 4, output: woodPlanksFood, short: true) == [.planks, .wood, .planks, .wood])
+    #expect(crownGoods(slots: 1, output: [.food: 60], short: true).isEmpty)
+    #expect(crownGoods(slots: 1, output: [.food: 60], short: false) == [.food])
+}
+
+@Test("a rival's hungry house does not stop the crown's food order")
+func aRivalsHungerIsNotTheTowns() {
+    #expect(crownGoods(slots: 1, output: [.food: 60], short: true, owner: .rival(1)) == [.food])
+}
+
 @Test func aTemplateWaitsForItsAge() {
     var fixture = OrdersFixture(age: .antiquity)
     fixture.cross(season: 4, output: [.bread: 40])

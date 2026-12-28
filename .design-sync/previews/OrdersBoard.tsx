@@ -11,6 +11,7 @@ const crownTimber: OrderCard = {
   deadline: "by Autumn 1203",
   reward: "$540",
   favour: "+2 favour",
+  missNote: "If missed: favour −2",
   accepted: true,
   progress: 38 / 54,
   status: "In stores 38 of 54",
@@ -35,6 +36,7 @@ const ravenmoorBread: OrderCard = {
   deadline: "by Summer 1203",
   reward: "$120",
   favour: "+2 favour",
+  missNote: "If missed: favour −2",
   accepted: true,
   byShip: true,
   progress: 8 / 24,
@@ -54,6 +56,7 @@ const crownTools: OrderCard = {
   deadline: "by Winter 1203",
   reward: "$486",
   favour: "+2 favour",
+  missNote: "If missed: favour −2",
   status: "Offer ends with spring",
   canAccept: false,
 };

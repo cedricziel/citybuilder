@@ -116,10 +116,13 @@ private func theButtonsAreInView(phone: Phone, language: Language) throws {
             if isLarge {
                 #expect(size(amount, fonts.headline).width <= column, "the amount takes one line")
             } else {
-                // Icon, amount and reward share a line; the favour stands under the reward.
+                // Icon, amount and reward share a line; what missing costs and the favour share the next.
                 let taken = 22 + 8 + size(amount, fonts.headline).width + 8 + size(card.reward, fonts.headline).width
                 #expect(taken <= column, "the amount takes one line")
-                amountHeight = max(22, line(fonts.headline) + 2 + line(fonts.caption2))
+                let cost = try #require(card.missNote)
+                let below = size(cost, fonts.caption2).width + 8 + size(card.favour, fonts.caption2).width
+                #expect(below <= column, "the cost and the favour share a line")
+                amountHeight = max(22, line(fonts.headline)) + 2 + line(fonts.caption2)
             }
             var bottom = 2 + ShortOrderBoard.cardPadding + amountHeight + ShortOrderBoard.cardSpacing
             if !isLarge {
@@ -140,6 +143,18 @@ private func theButtonsAreInView(phone: Phone, language: Language) throws {
 private func height(_ view: some View, _ typeSize: DynamicTypeSize) -> CGFloat {
     let sized = view.dynamicTypeSize(typeSize).frame(width: 276).fixedSize(horizontal: false, vertical: true)
     return NSHostingView(rootView: sized).fittingSize.height
+}
+
+@MainActor
+@Test("what missing an order costs takes no line of its own on a short screen")
+func theCostTakesNoLine() throws {
+    let session = boardSession([order(1), order(2, favourLoss: 0)])
+    let costly = try #require(session.ordersBoard.cards.first { $0.id == 1 })
+    let free = try #require(session.ordersBoard.cards.first { $0.id == 2 })
+    #expect(costly.missNote != nil)
+    #expect(free.missNote == nil)
+    let tall = { height(ShortOrderCardView(card: $0, session: session), .large) }
+    #expect(tall(costly) == tall(free))
 }
 
 @MainActor
@@ -192,6 +207,7 @@ private extension OrdersBoardModel.Card {
         Self(
             id: id, issuerName: issuerName, issuerColourHex: issuerColourHex, title: title, good: good,
             goodName: goodName, quantity: quantity, deadline: deadline, reward: reward, favour: favour,
+            missNote: missNote,
             isAccepted: isAccepted, byShip: byShip, isFestival: isFestival, progress: progress, status: status,
             canAccept: canAccept, canSend: canSend, canAbandon: canAbandon, showsFavour: showsFavour,
             closedNote: closedNote
@@ -219,7 +235,7 @@ private func theHeaderCountsTheOffers(count: OfferCount) {
 @Test("scenario: VoiceOver reads the title the short card leaves out, and that it goes by ship")
 func voiceOverReadsTheTitle() throws {
     let card = try #require(boardSession([order(1)]).ordersBoard.cards.first)
-    #expect(card.spokenAmount == "Timber for the fleet, 54 planks, $540, +2 favour")
+    #expect(card.spokenAmount == "Timber for the fleet, 54 planks, $540, +2 favour, If missed: favour −2")
     #expect(GameText.string("orders.byShip.a11y", in: .en) == "By ship")
     #expect(GameText.string("orders.byShip.a11y", in: .de) == "Per Schiff")
 }

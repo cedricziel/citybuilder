@@ -59,7 +59,7 @@ extension GameSession {
 
     /// Nothing ticks, so a queued command waits.
     var isStandingStill: Bool {
-        isPaused || holdsForCard || chapterCard != nil || holdsForOffer
+        isPaused || holdsForCard || chapterCard != nil || holdsForOrders
     }
 
     /// The pill to draw now: it gives way to whatever else needs its place. On

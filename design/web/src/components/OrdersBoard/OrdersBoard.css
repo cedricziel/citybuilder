@@ -27,6 +27,10 @@
   gap: 10px;
 }
 
+.cb-orders__row--cost {
+  align-items: baseline;
+}
+
 .cb-orders__row--body > .cb-orders__grow {
   flex-basis: 100px;
 }
@@ -103,8 +107,13 @@
 }
 
 .cb-orders__card--closed .cb-orders__progress,
+.cb-orders__card--closed .cb-orders__miss,
 .cb-orders__card--closed .cb-orders__foot > :not(.cb-orders__note) {
   visibility: hidden;
+}
+
+.cb-orders__miss {
+  text-align: right;
 }
 
 .cb-orders__progress--reserved {

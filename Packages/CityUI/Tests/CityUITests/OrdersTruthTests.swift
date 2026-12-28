@@ -124,6 +124,55 @@ func atTheOrderLimitTheTownGoesOn() {
     #expect(session.ordersBoard.waitNote == nil)
 }
 
+/// Two accepted orders and two offers a tick short of their end, on the open board.
+@MainActor
+private func fullBoardAtTheLastTick() -> GameSession {
+    let session = boardSession([
+        order(1, state: .accepted), order(2, state: .accepted),
+        order(3, offerEnds: season), order(4, offerEnds: season)
+    ]) { $0.tickCount = season - 1 }
+    session.toggleOrdersBoard()
+    return session
+}
+
+@MainActor
+@Test("scenario: the town waits behind the give-up question")
+func scenarioTheTownWaitsBehindTheGiveUpQuestion() {
+    let session = fullBoardAtTheLastTick()
+    session.requestAbandon(1)
+    session.step()
+    #expect(session.world.tickCount == season - 1)
+    #expect(session.world.order(3)?.state == .offered)
+
+    // Keep: the alert's binding drops the question.
+    session.abandonRequest = nil
+    session.step()
+    #expect(session.world.tickCount == season)
+}
+
+@MainActor
+@Test func closingTheBoardOnTheQuestionLetsTheTownGoOn() {
+    let session = fullBoardAtTheLastTick()
+    session.requestAbandon(1)
+    session.toggleOrdersBoard()
+    session.step()
+    #expect(session.world.tickCount == season)
+}
+
+@MainActor
+@Test("scenario: no offer lapses between giving up and answering")
+func scenarioNoOfferLapsesBetweenGivingUpAndAnswering() throws {
+    let session = fullBoardAtTheLastTick()
+    session.requestAbandon(1)
+    try session.confirmAbandon(#require(session.abandonRequest))
+    session.step()
+    session.step()
+    #expect(session.world.order(1)?.state == .failed)
+    #expect(session.world.order(3)?.state == .offered)
+    #expect(session.world.order(4)?.state == .offered)
+    #expect(session.world.tickCount == season)
+}
+
 @MainActor
 @Test func theBoardSaysThatTheTownWaits() {
     let waiting = boardSession([order(1)])

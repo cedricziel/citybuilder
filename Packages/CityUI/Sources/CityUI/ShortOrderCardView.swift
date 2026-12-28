@@ -85,23 +85,28 @@ struct ShortOrderCardView: View {
 
     /// What is asked for. The reward stands beside it, or below the buttons in large text.
     private var amount: some View {
-        HStack(spacing: 8) {
-            if !typeSize.isAccessibilitySize {
-                GoodIconLoader.image(for: card.good)
-                    .resizable()
-                    .interpolation(GoodIconLoader.interpolation)
-                    .frame(width: 22, height: 22)
-                    .opacity(isClosed ? 0.45 : 1)
+        VStack(alignment: .trailing, spacing: 2) {
+            HStack(spacing: 8) {
+                if !typeSize.isAccessibilitySize {
+                    GoodIconLoader.image(for: card.good)
+                        .resizable()
+                        .interpolation(GoodIconLoader.interpolation)
+                        .frame(width: 22, height: 22)
+                        .opacity(isClosed ? 0.45 : 1)
+                }
+                Text(verbatim: "\(card.quantity) \(GameText.inSentence(card.goodName))")
+                    .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .opacity(textOpacity)
+                Spacer(minLength: 0)
+                if !typeSize.isAccessibilitySize { sum }
             }
-            Text(verbatim: "\(card.quantity) \(GameText.inSentence(card.goodName))")
-                .font(.headline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .opacity(textOpacity)
-            Spacer(minLength: 0)
+            // What missing costs shares the favour's line: a line of its own would push the buttons out of view.
             if !typeSize.isAccessibilitySize {
-                VStack(alignment: .trailing, spacing: 2) {
-                    sum
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    OrderMissNote(card: card)
+                    Spacer(minLength: 0)
                     favour
                 }
             }
@@ -110,11 +115,14 @@ struct ShortOrderCardView: View {
         .accessibilityLabel(card.spokenAmount)
     }
 
-    /// The reward and favour on a line of their own; the amount line speaks them.
+    /// The reward and favour on lines of their own; the amount line speaks them.
     private var reward: some View {
-        FittingButtonRow {
-            sum
-            favour
+        VStack(alignment: .leading, spacing: 2) {
+            FittingButtonRow {
+                sum
+                favour
+            }
+            OrderMissNote(card: card)
         }
         .accessibilityHidden(true)
     }

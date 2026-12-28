@@ -15,11 +15,11 @@ let spring1203Deadline: UInt64 = 3 * CalendarState.ticksPerYear + CalendarState.
 func order(
     _ id: OrderID, issuer: OrderIssuer = .crown, good: Good = .planks, quantity: Int = 54, reward: Int64 = 540,
     state: OrderState = .offered, delivered: Int = 0, deadline: UInt64 = spring1203Deadline,
-    template: OrderTemplate = .crownTimber, offerEnds: UInt64 = 10 * CalendarState.ticksPerSeason
+    template: OrderTemplate = .crownTimber, offerEnds: UInt64 = 10 * CalendarState.ticksPerSeason, favourLoss: Int = 2
 ) -> Order {
     Order(
         id: id, template: template, issuer: issuer, good: good, quantity: quantity, reward: reward, favourGain: 2,
-        favourLoss: 2, issuedTick: 0, offerEndsTick: offerEnds, deadlineTick: deadline, state: state, delivered: delivered
+        favourLoss: favourLoss, issuedTick: 0, offerEndsTick: offerEnds, deadlineTick: deadline, state: state, delivered: delivered
     )
 }
 
@@ -83,6 +83,10 @@ func scenarioACardShowsWhatTheOrderNeeds() throws {
     #expect(card.deadline == "by Spring 1203")
     #expect(card.reward == "$540")
     #expect(card.favour == "+2 favour")
+    #expect(card.missNote == "If missed: favour −2")
+    Language.$scoped.withValue(.de) {
+        #expect(session.ordersBoard.cards.first?.missNote == "Wenn verpasst: Gunst −2")
+    }
     #expect(card.status == "Offer ends with summer")
     #expect(!card.isAccepted && !card.byShip)
 }
@@ -370,6 +374,7 @@ func festivalOrderIsATownCard() throws {
     #expect(card.issuerName == "Your town")
     #expect(card.reward == "Festival")
     #expect(card.favour == "No favour at stake")
+    #expect(card.missNote == nil)
     #expect(card.canAccept)
     #expect(!card.byShip)
     let crown = try #require(session.ordersBoard.cards.first { $0.id == 1 })

@@ -274,7 +274,7 @@ public struct World: Codable, Sendable, Equatable {
         runCalendarSystem(events: &events)
         runIdleShipReminder(events: &events)
         runSeasonalEventSystem(events: &events)
-        runOrderSystem(events: &events)
+        runOrderSystem(answered: drained.contains(where: \.answersOrder), events: &events)
         runGoalSystem(events: &events)
         runRivalSystem(events: &events)
         // A festival held this tick already pays its bonus.
@@ -399,6 +399,13 @@ extension Command {
     var isRivalTurn: Bool {
         switch self {
         case .rivalPlace, .rivalMarketBuy, .rivalMarketSell: true
+        default: false
+        }
+    }
+
+    var answersOrder: Bool {
+        switch self {
+        case .acceptOrder, .declineOrder, .abandonOrder: true
         default: false
         }
     }

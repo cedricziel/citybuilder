@@ -23,6 +23,8 @@ export interface OrderCard {
   reward: string;
   /** "+2 favour". */
   favour: string;
+  /** "If missed: favour −2", on a line of its own; none for the town's festival orders. */
+  missNote?: string;
   /** Accepted orders are outlined in the accent and show progress. */
   accepted?: boolean;
   /** A rival's order, filled by ship at its port. */
@@ -191,12 +193,29 @@ function Progress({ card }: { card: OrderCard }) {
 function Reward({ card }: { card: OrderCard }) {
   return (
     <div className="cb-orders__reward">
-      <div className="cb-headline cb-mono">{card.reward}</div>
-      <div className="cb-caption2 cb-secondary" style={card.favourGone ? { visibility: "hidden" } : undefined}>
-        {card.favour}
-      </div>
+      <Sum card={card} />
+      <Favour card={card} />
     </div>
   );
+}
+
+function Sum({ card }: { card: OrderCard }) {
+  return <div className="cb-headline cb-mono">{card.reward}</div>;
+}
+
+function Favour({ card }: { card: OrderCard }) {
+  return (
+    <div className="cb-caption2 cb-secondary" style={card.favourGone ? { visibility: "hidden" } : undefined}>
+      {card.favour}
+    </div>
+  );
+}
+
+/** Its space stays on a closed card. */
+function MissNote({ card }: { card: OrderCard }) {
+  return card.missNote ? (
+    <div className="cb-orders__miss cb-caption2 cb-secondary">{card.missNote}</div>
+  ) : null;
 }
 
 function OrderCardView({ card }: { card: OrderCard }) {
@@ -218,6 +237,7 @@ function OrderCardView({ card }: { card: OrderCard }) {
         </div>
         <Reward card={card} />
       </div>
+      <MissNote card={card} />
       {card.accepted ? (
         <Progress card={card} />
       ) : (
@@ -332,7 +352,15 @@ function CompactOrderCardView({ card }: { card: OrderCard }) {
         <div className="cb-headline cb-orders__grow">
           {card.quantity} {card.goodName}
         </div>
-        <Reward card={card} />
+        <div className="cb-orders__reward">
+          <Sum card={card} />
+        </div>
+      </div>
+      {/* What missing costs shares the favour's line, so the buttons stay in view. */}
+      <div className="cb-orders__row cb-orders__row--cost">
+        <MissNote card={card} />
+        <span className="cb-orders__grow" />
+        <Favour card={card} />
       </div>
       <div className="cb-orders__foot">
         {card.closed ? <div className="cb-orders__note cb-subheadline cb-semibold">{card.closed}</div> : null}
