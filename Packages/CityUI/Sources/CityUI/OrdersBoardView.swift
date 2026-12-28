@@ -83,6 +83,9 @@ struct OrderCardView: View {
                     .opacity(card.showsFavour ? 1 : 0)
                     .accessibilityHidden(!card.showsFavour)
             }
+            // On its own line: beside the reward it would squeeze the title on a small phone.
+            OrderMissNote(card: card)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             // An offer keeps the bar's space, so accepting it moves no card below.
             ProgressView(value: card.progress).tint(.green)
                 .opacity(card.isAccepted && !isClosed ? 1 : 0)
@@ -144,6 +147,20 @@ struct OrderCardView: View {
     private static let plainLabelHeight: CGFloat? = nil
     private static let controlSize = ControlSize.small
     #endif
+}
+
+/// What missing the order costs. Its room stays on a closed card, so no card below it moves.
+struct OrderMissNote: View {
+    let card: OrdersBoardModel.Card
+
+    var body: some View {
+        if let note = card.missNote {
+            Text(note).font(.caption2).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .opacity(card.showsMissNote ? 1 : 0)
+                .accessibilityHidden(!card.showsMissNote)
+        }
+    }
 }
 
 /// What an accepted order by ship says to do, whole on as many lines as it takes.

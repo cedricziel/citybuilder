@@ -83,6 +83,10 @@ func scenarioACardShowsWhatTheOrderNeeds() throws {
     #expect(card.deadline == "by Spring 1203")
     #expect(card.reward == "$540")
     #expect(card.favour == "+2 favour")
+    #expect(card.missNote == "If missed: favour −2")
+    Language.$scoped.withValue(.de) {
+        #expect(session.ordersBoard.cards.first?.missNote == "Wenn verpasst: Gunst −2")
+    }
     #expect(card.status == "Offer ends with summer")
     #expect(!card.isAccepted && !card.byShip)
 }
@@ -370,6 +374,7 @@ func festivalOrderIsATownCard() throws {
     #expect(card.issuerName == "Your town")
     #expect(card.reward == "Festival")
     #expect(card.favour == "No favour at stake")
+    #expect(card.missNote == nil)
     #expect(card.canAccept)
     #expect(!card.byShip)
     let crown = try #require(session.ordersBoard.cards.first { $0.id == 1 })

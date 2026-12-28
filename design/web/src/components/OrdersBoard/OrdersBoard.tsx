@@ -23,6 +23,8 @@ export interface OrderCard {
   reward: string;
   /** "+2 favour". */
   favour: string;
+  /** "If missed: favour −2", on a line of its own; none for the town's festival orders. */
+  missNote?: string;
   /** Accepted orders are outlined in the accent and show progress. */
   accepted?: boolean;
   /** A rival's order, filled by ship at its port. */
@@ -199,6 +201,13 @@ function Reward({ card }: { card: OrderCard }) {
   );
 }
 
+/** Its space stays on a closed card. */
+function MissNote({ card }: { card: OrderCard }) {
+  return card.missNote ? (
+    <div className="cb-orders__miss cb-caption2 cb-secondary">{card.missNote}</div>
+  ) : null;
+}
+
 function OrderCardView({ card }: { card: OrderCard }) {
   return (
     <div className={cardClass(card)}>
@@ -218,6 +227,7 @@ function OrderCardView({ card }: { card: OrderCard }) {
         </div>
         <Reward card={card} />
       </div>
+      <MissNote card={card} />
       {card.accepted ? (
         <Progress card={card} />
       ) : (
@@ -334,6 +344,7 @@ function CompactOrderCardView({ card }: { card: OrderCard }) {
         </div>
         <Reward card={card} />
       </div>
+      <MissNote card={card} />
       <div className="cb-orders__foot">
         {card.closed ? <div className="cb-orders__note cb-subheadline cb-semibold">{card.closed}</div> : null}
         {byShip ? (

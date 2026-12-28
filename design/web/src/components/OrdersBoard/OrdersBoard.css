@@ -103,8 +103,13 @@
 }
 
 .cb-orders__card--closed .cb-orders__progress,
+.cb-orders__card--closed .cb-orders__miss,
 .cb-orders__card--closed .cb-orders__foot > :not(.cb-orders__note) {
   visibility: hidden;
+}
+
+.cb-orders__miss {
+  text-align: right;
 }
 
 .cb-orders__progress--reserved {

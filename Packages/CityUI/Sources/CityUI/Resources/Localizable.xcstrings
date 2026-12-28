@@ -9691,6 +9691,24 @@
         }
       }
     },
+    "orders.missCost" : {
+      "comment" : "On an order card: the favour lost when the order is missed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn verpasst: Gunst −%lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If missed: favour −%lld"
+          }
+        }
+      }
+    },
     "orders.nextStep" : {
       "comment" : "Favour needed and the perk it brings.",
       "extractionState" : "manual",

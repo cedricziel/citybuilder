@@ -18,6 +18,8 @@ public struct OrdersBoardModel: Equatable {
         public let reward: String
         /// "+2 favour".
         public let favour: String
+        /// "If missed: favour −2"; nil where missing it costs none.
+        public let missNote: String?
         public let isAccepted: Bool
         /// A rival's order, filled by ship at its port.
         public let byShip: Bool
@@ -40,10 +42,17 @@ public struct OrdersBoardModel: Equatable {
         /// The lines an order by ship keeps room for.
         var shipRoom: OrderShipWords.Room?
 
+        /// What missing costs no longer matters on a closed card.
+        var showsMissNote: Bool {
+            closedNote == nil
+        }
+
         /// What VoiceOver reads on a short card's amount line, led by the title the card leaves out.
         var spokenAmount: String {
-            [title, "\(quantity) \(GameText.inSentence(goodName))", reward, showsFavour ? favour : nil]
-                .compactMap(\.self).joined(separator: ", ")
+            [
+                title, "\(quantity) \(GameText.inSentence(goodName))", reward, showsFavour ? favour : nil,
+                showsMissNote ? missNote : nil
+            ].compactMap(\.self).joined(separator: ", ")
         }
     }
 
@@ -169,6 +178,7 @@ public struct OrdersBoardModel: Equatable {
             deadline: deadlineText(order, in: world),
             reward: isFestival ? GameText.string("orders.festivalReward") : HUDViewModel.formatMoney(order.reward, locale: locale),
             favour: isFestival ? GameText.string("orders.noFavour") : GameText.string("orders.favourGain", order.favourGain),
+            missNote: order.favourLoss > 0 ? GameText.string("orders.missCost", order.favourLoss) : nil,
             isAccepted: isAccepted,
             byShip: byShip,
             isFestival: isFestival,

@@ -116,10 +116,13 @@ private func theButtonsAreInView(phone: Phone, language: Language) throws {
             if isLarge {
                 #expect(size(amount, fonts.headline).width <= column, "the amount takes one line")
             } else {
-                // Icon, amount and reward share a line; the favour stands under the reward.
+                // Icon, amount and reward share a line; the favour stands under the reward, and what
+                // missing costs under both.
                 let taken = 22 + 8 + size(amount, fonts.headline).width + 8 + size(card.reward, fonts.headline).width
                 #expect(taken <= column, "the amount takes one line")
-                amountHeight = max(22, line(fonts.headline) + 2 + line(fonts.caption2))
+                let cost = try #require(card.missNote)
+                #expect(size(cost, fonts.caption2).width <= column, "the cost takes one line")
+                amountHeight = max(22, line(fonts.headline) + 2 + line(fonts.caption2)) + 2 + line(fonts.caption2)
             }
             var bottom = 2 + ShortOrderBoard.cardPadding + amountHeight + ShortOrderBoard.cardSpacing
             if !isLarge {
@@ -192,6 +195,7 @@ private extension OrdersBoardModel.Card {
         Self(
             id: id, issuerName: issuerName, issuerColourHex: issuerColourHex, title: title, good: good,
             goodName: goodName, quantity: quantity, deadline: deadline, reward: reward, favour: favour,
+            missNote: missNote,
             isAccepted: isAccepted, byShip: byShip, isFestival: isFestival, progress: progress, status: status,
             canAccept: canAccept, canSend: canSend, canAbandon: canAbandon, showsFavour: showsFavour,
             closedNote: closedNote
@@ -219,7 +223,7 @@ private func theHeaderCountsTheOffers(count: OfferCount) {
 @Test("scenario: VoiceOver reads the title the short card leaves out, and that it goes by ship")
 func voiceOverReadsTheTitle() throws {
     let card = try #require(boardSession([order(1)]).ordersBoard.cards.first)
-    #expect(card.spokenAmount == "Timber for the fleet, 54 planks, $540, +2 favour")
+    #expect(card.spokenAmount == "Timber for the fleet, 54 planks, $540, +2 favour, If missed: favour −2")
     #expect(GameText.string("orders.byShip.a11y", in: .en) == "By ship")
     #expect(GameText.string("orders.byShip.a11y", in: .de) == "Per Schiff")
 }

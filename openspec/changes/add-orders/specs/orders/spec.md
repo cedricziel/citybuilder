@@ -28,7 +28,7 @@ The built-in pack SHALL define six crown templates (wood, planks, food, bread, i
 
 ### Requirement: The crown issues orders on a schedule
 
-Orders SHALL be issued at season boundaries (every 600 ticks) in games with an active calendar, and never after the game is over. The crown SHALL issue its first order at season 4, the start of the second year, and then every `n` seasons, where `n` is the player's age's `orderEvery` times the difficulty's cadence percent (Easy 150, Normal 100, Hard 75) over 100, rounded to the nearest whole number and at least 1. It SHALL choose among the crown templates that are eligible (see "Order size follows the town's output") and whose first age the player has reached; it SHALL NOT choose the good of its previous order when another template is eligible; and it SHALL choose with a generator derived from the world's seed and the order number, never the world's own. The crown SHALL issue nothing when the board already holds 3 offers or no template is eligible.
+Orders SHALL be issued at season boundaries (every 600 ticks) in games with an active calendar, and never after the game is over. The crown SHALL issue its first order at season 4, the start of the second year, and then every `n` seasons, where `n` is the player's age's `orderEvery` times the difficulty's cadence percent (Easy 150, Normal 100, Hard 75) over 100, rounded to the nearest whole number and at least 1. It SHALL choose among the crown templates that are eligible (see "Order size follows the town's output") and whose first age the player has reached; it SHALL NOT choose the good of its previous order when another template is eligible; and it SHALL choose with a generator derived from the world's seed and the order number, never the world's own. A crown template that asks for food SHALL NOT be eligible while a player's house was short of food at its last consumption; a town without such a house gets the same orders as it would without this rule. The crown SHALL issue nothing when the board already holds 3 offers or no template is eligible.
 
 #### Scenario: The crown's first order comes in year 2
 
@@ -49,6 +49,11 @@ Orders SHALL be issued at season boundaries (every 600 ticks) in games with an a
 
 - **WHEN** a town that has made no goods reaches season 4
 - **THEN** no order is issued
+
+#### Scenario: The crown asks for no food while a house goes without
+
+- **WHEN** a town that made wood, planks and food has a house short of food at a crown slot
+- **THEN** the crown orders wood or planks, and a town that made only food gets no order
 
 #### Scenario: A full board skips an issue
 

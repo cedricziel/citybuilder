@@ -170,12 +170,20 @@ extension World {
     private mutating func issueCrownOrder(events: inout [WorldEvent]) {
         guard offerCount < OrderRules.boardSize else { return }
         let capacity = orderStoreCapacity(forCrown: true)
-        var candidates = OrderTemplate.allCases.filter { $0.issuer == .crown && isAvailable($0) }
+        // Food a hungry town hands over comes off its own tables.
+        let hungry = isAHouseShortOfFood
+        var candidates = OrderTemplate.allCases
+            .filter { $0.issuer == .crown && isAvailable($0) && !(hungry && $0.good == .food) }
             .compactMap { template in orderQuantity(for: template, storeCapacity: capacity).map { (template, $0) } }
         let last = orders.orders.last { $0.issuer == .crown }?.good
         let others = candidates.filter { $0.0.good != last }
         if !others.isEmpty { candidates = others }
         issue(from: candidates, by: .crown, events: &events)
+    }
+
+    /// Whether one of the player's houses went short of food at its last meal.
+    private var isAHouseShortOfFood: Bool {
+        populations.contains { id, house in house.isShort(.food) && buildings[id]?.owner == .player }
     }
 
     private mutating func issueRivalOrder(for rival: RivalTown, events: inout [WorldEvent]) {
