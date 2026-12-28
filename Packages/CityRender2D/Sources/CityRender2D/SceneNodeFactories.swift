@@ -157,6 +157,7 @@ extension IsoWorldScene {
             node.userData = [Self.textureNameKey: kept]
         }
         applyLook(look, to: node)
+        dressSnow(node, for: spec)
         if names.showsFlames { FireEffect.dress(node, footprint: footprint, reduceMotion: reduceMotion) }
         addPennant(for: look, kind: kind, to: node)
         if let loop = names.loop {
