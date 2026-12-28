@@ -4,8 +4,19 @@ import Foundation
 public enum Season: Int, CaseIterable, Codable, Hashable, Sendable {
     case spring, summer, autumn, winter
 
+    /// The case's name. Spelled out here and in the keys below: turning a case into text by
+    /// reflection stalled the main thread for over a second the first time (#946).
+    public var name: String {
+        switch self {
+        case .spring: "spring"
+        case .summer: "summer"
+        case .autumn: "autumn"
+        case .winter: "winter"
+        }
+    }
+
     public var nameKey: String {
-        "season.\(self)"
+        "season.\(name)"
     }
 
     var next: Season {
@@ -53,13 +64,22 @@ public enum HistoryEvent: Int, CaseIterable, Hashable, Sendable {
         self == .ratsInTheGranary
     }
 
+    private var name: String {
+        switch self {
+        case .bountifulHarvest: "bountifulHarvest"
+        case .tradeCaravan: "tradeCaravan"
+        case .travellingScholar: "travellingScholar"
+        case .ratsInTheGranary: "ratsInTheGranary"
+        }
+    }
+
     public var titleKey: String {
-        "history.\(self).title"
+        "history.\(name).title"
     }
 
     /// The event's text, with the amounts the simulation applies.
     public var message: GameMessage {
-        let key = "history.\(self).text"
+        let key = "history.\(name).text"
         return switch self {
         case .bountifulHarvest: GameMessage(key, ["food": .int(World.harvestFood)])
         case .tradeCaravan: GameMessage(key, ["payment": .money(World.caravanPayment)])
