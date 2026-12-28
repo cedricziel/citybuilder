@@ -47,7 +47,7 @@ extension BuildingIssue {
     /// A missing road causes it.
     var isRoadProblem: Bool {
         switch self {
-        case .noRoad, .noRouteToStorage, .noRoadToMarket: true
+        case .noRoad, .noRouteToStorage, .noRoadToMarket, .noRoadToTown, .nothingToStock: true
         default: false
         }
     }
@@ -82,8 +82,16 @@ extension GameSession {
     func roadLine(for kind: BuildingKind, at anchor: TileCoordinate) -> String? {
         switch roadOffer.access.access(for: kind, at: anchor, in: world) {
         case .some(.none): GameText.string("placement.bar.noRoad")
-        case .cutOff: GameText.string("placement.bar.cutOff")
+        case .cutOff: Self.cutOffLine(for: kind)
         case .joined, nil: nil
+        }
+    }
+
+    private static func cutOffLine(for kind: BuildingKind) -> String {
+        switch kind {
+        case .warehouse, .granary: GameText.string("placement.bar.cutOff.store")
+        case .marketplace: GameText.string("placement.bar.cutOff.market")
+        default: GameText.string("placement.bar.cutOff")
         }
     }
 
@@ -100,7 +108,7 @@ extension GameSession {
         guard idiom != .phone, case let .place(kind) = selectedTool,
               world.roadAccess(for: kind, at: TileCoordinate(x: 0, y: 0)) != nil
         else { return [] }
-        return [GameText.string("placement.bar.noRoad"), GameText.string("placement.bar.cutOff")]
+        return [GameText.string("placement.bar.noRoad"), Self.cutOffLine(for: kind)]
     }
 
     /// Opens the gap view for what the bar has just placed, if it stands without its road and the

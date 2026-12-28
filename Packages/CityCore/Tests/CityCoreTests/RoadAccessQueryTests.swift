@@ -22,7 +22,7 @@ private func reported(_ kind: BuildingKind, at anchor: TileCoordinate, in world:
     let id = SignatureFixture.inject(kind, at: anchor, in: &built)
     switch built.buildingIssues()[id] {
     case .noRoad: return RoadAccess.none
-    case .noRouteToStorage, .noRoadToMarket: return .cutOff
+    case .noRouteToStorage, .noRoadToMarket, .noRoadToTown, .nothingToStock: return .cutOff
     default:
         let footprint = BuildingCatalog.spec(for: kind).footprint
         return built.roadGraph.isAnchorRoadConnected(anchor, footprint: footprint) ? .joined : RoadAccess.none
@@ -76,7 +76,7 @@ func aForesterNeedsNoRoad() {
     #expect(island().roadAccess(for: .forester, at: at(8, 14)) == nil)
 }
 
-@Test(arguments: [BuildingKind.fireWatch, .warehouse, .granary, .marketplace, .townCenter, .library])
+@Test(arguments: [BuildingKind.fireWatch, .townCenter, .library])
 func aKindThatReportsNoRouteIsJoinedByAnyRoad(kind: BuildingKind) {
     #expect(island().roadAccess(for: kind, at: below(10)) == .joined)
 }

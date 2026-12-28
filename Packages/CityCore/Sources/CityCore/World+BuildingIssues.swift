@@ -12,6 +12,11 @@ public enum BuildingIssue: Hashable, Sendable {
     /// A house whose road network reaches no market hub of its owner: a
     /// marketplace would not help, a connection does.
     case noRoadToMarket
+    /// A warehouse or granary whose road reaches no town center, marketplace or port of its
+    /// owner: what it holds stays where it is.
+    case noRoadToTown
+    /// A marketplace whose road reaches nothing that could fill it.
+    case nothingToStock
     case noTreesInReach
     /// A forester's catchment holds no open grass.
     case noRoomToPlant
@@ -31,16 +36,17 @@ public enum BuildingIssue: Hashable, Sendable {
 }
 
 public extension World {
-    /// The first issue of each operational player house, producer and port,
-    /// in the order a player has to fix them. A read-only query: it never
+    /// The first issue of each operational player house, producer, port, warehouse, granary and
+    /// marketplace, in the order a player has to fix them. A read-only query: it never
     /// touches simulation state.
     func buildingIssues() -> [EntityID: BuildingIssue] {
         buildingIssues(tileToIsland: tileToIslandMap(), service: hubService())
     }
 
     internal func buildingIssues(tileToIsland: [TileCoordinate: IslandID], service: HubService) -> [EntityID: BuildingIssue] {
-        let components = roadGraph.componentLabels()
-        let storageComponents = roadNetworks(beside: goodsBuffers(of: .player).filter { $0.state == .operational })
+        let stores = goodsBuffers(of: .player).filter { $0.state == .operational }
+        let storageComponents = roadNetworks(beside: stores)
+        let townComponents = roadNetworks(beside: townStores())
         let marketComponents = roadNetworks(beside: service.hubs.filter { $0.owner == .player })
         var issues: [EntityID: BuildingIssue] = [:]
         for building in buildings.values where building.owner == .player && building.state == .operational {
@@ -52,11 +58,10 @@ public extension World {
                 }
                 continue
             }
-            if building.kind == .port {
-                // Without a road it reads "No road" already.
-                if isCutOffPort(building, tileToIsland: tileToIsland) {
-                    issues[building.id] = .noRouteToStorage
-                }
+            if building.kind == .port || Self.storeKinds.contains(building.kind) {
+                issues[building.id] = storeIssue(
+                    of: building, townNetworks: townComponents, service: service, tileToIsland: tileToIsland
+                )
                 continue
             }
             let recipe = Self.activeRecipe(of: building)
@@ -76,12 +81,12 @@ public extension World {
                 if service.hubOf[building.id] != nil {
                     issues[building.id] = shortageIssue(of: building)
                 } else {
-                    let reachesMarket = roads.contains { components[$0].map(marketComponents.contains) ?? false }
+                    let reachesMarket = isBeside(roads, networks: marketComponents)
                     issues[building.id] = reachesMarket ? .noMarketInReach : .noRoadToMarket
                 }
                 continue
             }
-            guard roads.contains(where: { components[$0].map(storageComponents.contains) ?? false }) else {
+            guard isBeside(roads, networks: storageComponents) else {
                 issues[building.id] = .noRouteToStorage
                 continue
             }

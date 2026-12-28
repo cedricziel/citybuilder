@@ -63,6 +63,17 @@ func worldWithAGap(
 let gapSawmill = at(x: 4, y: 8)
 let gapTiles = (7 ... 11).map { at(x: $0, y: 10) }
 
+/// A session on an iPhone, its First steps card put away.
+@MainActor
+func phoneSession(_ world: World) -> GameSession {
+    let session = GameSession(world: world)
+    session.showsPhonePanels = true
+    session.undoIdiom = .phone
+    session.confirmsBuildingPlacement = true
+    session.hideFirstSteps()
+    return session
+}
+
 /// A session with the sawmill's card open.
 @MainActor
 func session(inspecting world: World, at tile: TileCoordinate = gapSawmill) -> GameSession {

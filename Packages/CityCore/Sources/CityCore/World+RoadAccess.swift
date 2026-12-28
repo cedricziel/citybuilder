@@ -90,6 +90,12 @@ extension World {
         return nil
     }
 
+    /// Whether any of `roads` is on one of `networks`.
+    func isBeside(_ roads: AccessRoads, networks: Set<Int>) -> Bool {
+        let labels = roadGraph.componentLabels()
+        return roads.contains { labels[$0].map(networks.contains) ?? false }
+    }
+
     /// The labels of the road networks beside any of `buildings`.
     func roadNetworks(beside buildings: [Building]) -> Set<Int> {
         let labels = roadGraph.componentLabels()

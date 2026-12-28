@@ -10399,6 +10399,42 @@
         }
       }
     },
+    "placement.bar.cutOff.market" : {
+      "comment" : "Line on the placement bar: the road beside a marketplace reaches nothing that could fill it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über diese Straße kommt keine Ware her."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This road reaches nothing to stock it."
+          }
+        }
+      }
+    },
+    "placement.bar.cutOff.store" : {
+      "comment" : "Line on the placement bar: the road beside a warehouse or granary reaches no town center, marketplace or port.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Straße führt nicht in den Rest deiner Stadt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This road doesn't reach the rest of your town."
+          }
+        }
+      }
+    },
     "placement.bar.have" : {
       "comment" : "Amount of a material in store and needed, on the placement bar.",
       "extractionState" : "manual",
@@ -10921,6 +10957,24 @@
         }
       }
     },
+    "problem.noRoadToTown" : {
+      "comment" : "Building problem: a warehouse or granary whose road reaches no town center, marketplace or port.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Straße führt nicht in den Rest deiner Stadt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its road doesn't reach the rest of your town"
+          }
+        }
+      }
+    },
     "problem.noRoomToPlant" : {
       "comment" : "%lld is the forester's reach.",
       "extractionState" : "manual",
@@ -10971,6 +11025,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No forest within %lld tiles: build a forester beside it"
+          }
+        }
+      }
+    },
+    "problem.nothingToStock" : {
+      "comment" : "Building problem: a marketplace whose road reaches no store or workshop that could fill it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über die Straße kommt keine Ware her"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Its road reaches nothing to stock it"
           }
         }
       }
