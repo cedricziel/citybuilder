@@ -9,6 +9,7 @@ import SwiftUI
 /// `title-screen` Requirement: App boot path.
 public struct TitleScreenHost: View {
     @State private var viewModel: TitleScreenViewModel
+    @State private var titleTopInset = HeldTopInset()
     private let pauseMenuFactory: @MainActor (GameSession) -> PauseMenuConfig?
     private let inGameSettingsContent: (() -> AnyView)?
     private let titleSettingsContent: (() -> AnyView)?
@@ -114,6 +115,9 @@ public struct TitleScreenHost: View {
             }
             if viewModel.committedSession == nil || viewModel.isOpeningGame {
                 titleView
+                    #if os(iOS)
+                    .holdingTopInset($titleTopInset)
+                    #endif
                     .allowsHitTesting(!viewModel.isOpeningGame)
             }
         }

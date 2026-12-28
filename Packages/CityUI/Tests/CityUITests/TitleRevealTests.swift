@@ -63,18 +63,29 @@ func titleStaysUntilTheMapIsDrawn() throws {
 }
 
 @MainActor
-@Test("scenario: the status bar hides over a town and stays on the title")
-func theStatusBarHidesOverATownAndStaysOnTheTitle() throws {
+@Test("scenario: the status bar hides as a town starts opening and returns on the title")
+func theStatusBarHidesAsATownStartsOpening() throws {
     let title = Title()
     #expect(!title.viewModel.hidesStatusBar)
 
     let session = try title.continueGame()
-    #expect(!title.viewModel.hidesStatusBar, "the title is still over the town")
+    #expect(title.viewModel.isOpeningGame)
+    #expect(title.viewModel.hidesStatusBar, "the inset settles before the town shows")
 
     title.viewModel.reveal(session)
     #expect(title.viewModel.hidesStatusBar)
 
     title.viewModel.returnToTitle()
+    #expect(!title.viewModel.hidesStatusBar)
+}
+
+@MainActor
+@Test("scenario: a town that fails to open leaves the status bar")
+func aTownThatFailsToOpenLeavesTheStatusBar() {
+    let title = Title()
+    title.store.isBroken = true
+    title.viewModel.continueRequested()
+    #expect(title.viewModel.committedSession == nil)
     #expect(!title.viewModel.hidesStatusBar)
 }
 
