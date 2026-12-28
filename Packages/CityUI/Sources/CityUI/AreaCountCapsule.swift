@@ -141,22 +141,34 @@ enum AreaCountCapsuleLayout {
 
         /// A capsule of `size`, shifted rather than cut and kept off the HUD.
         func frame(of size: CGSize) -> CGRect {
+            var placed = frame(of: size, in: area)
+            guard let minimap, placed.intersects(minimap) else { return placed }
+            let beside = minimap.minX - gap - size.width
+            if beside >= area.minX {
+                placed.origin.x = beside
+                return placed
+            }
+            // No room beside it: the capsule is placed again in the screen without the minimap's band.
+            var rest = area
+            if minimap.midY < area.midY {
+                rest.origin.y = minimap.maxY + gap
+                rest.size.height = area.maxY - rest.origin.y
+            } else {
+                rest.size.height = minimap.minY - gap - area.minY
+            }
+            return frame(of: size, in: rest)
+        }
+
+        /// Above the ghost, or under it, shifted into `area`.
+        private func frame(of size: CGSize, in area: CGRect) -> CGRect {
             let bottom = buttons.map { min(above.y, $0.minY - gap) } ?? above.y
             let under = buttons.map { max(below, $0.maxY + gap) } ?? below
             let y = bottom - size.height >= area.minY ? bottom - size.height : under
-            var frame = CGRect(
+            return CGRect(
                 x: max(min(above.x - size.width / 2, area.maxX - size.width), area.minX),
                 y: max(min(y, area.maxY - size.height), area.minY),
                 width: size.width, height: size.height
             )
-            guard let minimap, frame.intersects(minimap) else { return frame }
-            let beside = minimap.minX - gap - size.width
-            if beside >= area.minX {
-                frame.origin.x = beside
-            } else {
-                frame.origin.y = minimap.midY < area.midY ? minimap.maxY + gap : minimap.minY - gap - size.height
-            }
-            return frame
         }
     }
 
