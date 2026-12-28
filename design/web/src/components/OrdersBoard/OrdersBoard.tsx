@@ -75,6 +75,8 @@ export interface OrdersBoardProps {
   cards: OrderCard[];
   /** The favour of the crown and of each rival, as pills under the title. */
   favour: FavourRow[];
+  /** What favour is for, under the pills; a town without neighbours names the crown only. */
+  favourNote?: string;
   /**
    * What a board without cards says: "No orders yet. …" in the first year, later the season
    * in which the crown may next ask.
@@ -109,6 +111,7 @@ export interface OrdersBoardProps {
 export function OrdersBoard({
   cards,
   favour,
+  favourNote = "Favour with the Crown makes research cheaper, with neighbours it gets you better prices.",
   emptyText,
   waitNote,
   width = 340,
@@ -118,14 +121,17 @@ export function OrdersBoard({
 }: OrdersBoardProps) {
   const offers = cards.filter((card) => !card.accepted && !card.closed).length;
   const pills = (
-    <div className="cb-orders__pills" aria-label="Favour">
-      {favour.map((row) => (
-        <span key={row.name} className="cb-orders__pill">
-          <span className="cb-orders__dot" style={{ background: ownerColours[row.colour] }} />
-          <span className="cb-caption">{row.name.replace("The ", "")}</span>
-          <span className="cb-caption cb-mono cb-semibold">{row.value}</span>
-        </span>
-      ))}
+    <div className="cb-orders__favour">
+      <div className="cb-orders__pills" aria-label="Favour">
+        {favour.map((row) => (
+          <span key={row.name} className="cb-orders__pill">
+            <span className="cb-orders__dot" style={{ background: ownerColours[row.colour] }} />
+            <span className="cb-caption">{row.name.replace("The ", "")}</span>
+            <span className="cb-caption cb-mono cb-semibold">{row.value}</span>
+          </span>
+        ))}
+      </div>
+      <span className="cb-caption2 cb-secondary">{favourNote}</span>
     </div>
   );
   return (

@@ -1382,13 +1382,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Lohn: %3$@ und %4$lld Gunst. %5$@"
+            "value" : "%1$@, %2$@. Lohn: %3$@ und %4$lld Gunst für günstigere Forschung. %5$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Pays %3$@ and %4$lld favour. %5$@"
+            "value" : "%1$@, %2$@. Pays %3$@ and %4$lld favour towards cheaper research. %5$@"
           }
         }
       }
@@ -1400,13 +1400,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Dein eigenes Schiff muss die Ware bringen. Lohn: %3$@ und %4$lld Gunst. %5$@"
+            "value" : "%1$@, %2$@. Dein eigenes Schiff muss die Ware bringen. Lohn: %3$@ und %4$lld Gunst für bessere Preise. %5$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Your own ship has to bring it. Pays %3$@ and %4$lld favour. %5$@"
+            "value" : "%1$@, %2$@. Your own ship has to bring it. Pays %3$@ and %4$lld favour towards better prices. %5$@"
           }
         }
       }
@@ -9597,6 +9597,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No orders right now. The Crown may ask in %@; neighbours ask when they are short."
+          }
+        }
+      }
+    },
+    "orders.favour.note" : {
+      "comment" : "What favour is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunst bei der Krone macht Forschung günstiger, bei Nachbarn bringt sie bessere Preise."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favour with the Crown makes research cheaper, with neighbours it gets you better prices."
+          }
+        }
+      }
+    },
+    "orders.favour.note.crown" : {
+      "comment" : "What favour is for, in a town without neighbours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunst bei der Krone macht Forschung günstiger."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favour with the Crown makes research cheaper."
           }
         }
       }

@@ -234,3 +234,9 @@
   align-items: baseline;
   gap: 4px;
 }
+
+.cb-orders__favour {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

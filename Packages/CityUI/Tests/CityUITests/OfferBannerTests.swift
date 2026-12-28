@@ -71,19 +71,20 @@ func theBannerNamesTheSeasonTheOfferEndsAt(index: Int, inMenu: Bool) throws {
     let screen: Screen = inMenu ? .uprightPhone : .sidewaysPhone
     let crown = try offerBanner(offer(from: .crown, lapsingAt: season.season), on: screen)
     #expect(crown.description ==
-        "Timber for the fleet, by Spring 1203. Pays $540 and 2 favour. Accept it under \"Orders\"\(place) before \(season.en).")
+        "Timber for the fleet, by Spring 1203. Pays $540 and 2 favour towards cheaper research. " +
+        "Accept it under \"Orders\"\(place) before \(season.en).")
     let rival = try offerBanner(offer(from: .rival(1), lapsingAt: season.season), on: screen)
     #expect(rival.description == "Tools for a neighbour, by Spring 1203. Your own ship has to bring it. " +
-        "Pays $540 and 2 favour. Accept it under \"Orders\"\(place) before \(season.en).")
+        "Pays $540 and 2 favour towards better prices. Accept it under \"Orders\"\(place) before \(season.en).")
 
     try Language.$scoped.withValue(.de) {
         let ort = inMenu ? " im Menü" : ""
         let crown = try offerBanner(offer(from: .crown, lapsingAt: season.season), on: screen)
-        #expect(crown.description == "Bretter für die Flotte, bis Frühling 1203. Lohn: $540 und 2 Gunst. " +
+        #expect(crown.description == "Bretter für die Flotte, bis Frühling 1203. Lohn: $540 und 2 Gunst für günstigere Forschung. " +
             "Vor dem \(season.de) unter „Aufträge“\(ort) annehmen.")
         let rival = try offerBanner(offer(from: .rival(1), lapsingAt: season.season), on: screen)
         #expect(rival.description == "Werkzeug für die Nachbarn, bis Frühling 1203. Dein eigenes Schiff muss die Ware " +
-            "bringen. Lohn: $540 und 2 Gunst. Vor dem \(season.de) unter „Aufträge“\(ort) annehmen.")
+            "bringen. Lohn: $540 und 2 Gunst für bessere Preise. Vor dem \(season.de) unter „Aufträge“\(ort) annehmen.")
     }
 }
 
