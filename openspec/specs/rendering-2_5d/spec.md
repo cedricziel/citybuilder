@@ -354,6 +354,13 @@ The world snapshot SHALL report each house's tier. The renderer MUST draw a peas
 
 Grass tiles, and the grass that forest and mountain tiles stand on, SHALL use their autumn sprites in autumn and their winter sprites in winter (`terrain-grass-autumn`, `terrain-grass-winter`, with matching variants and animation frames), and their regular sprites in spring and summer. Tiles that come into view later SHALL use the current season's sprites. A missing seasonal sprite SHALL fall back to the regular one.
 
+In winter beach tiles, their animation frames and the `beach-water` transitions SHALL likewise use their winter sprites (`terrain-beach-winter`, `terrain-beach-water-t<mask>-winter`). Every one of them SHALL have a winter twin. These twins SHALL be packed apart from the building art and SHALL be loaded and released with the snow overlays; tiles on screen keep them through a memory warning.
+
+#### Scenario: Winter on the shore
+
+- **WHEN** the scene renders a coast in a snapshot dated winter
+- **THEN** beach and surf tiles show their winter sprites
+
 #### Scenario: Winter tints grass
 
 - **WHEN** the scene renders a snapshot dated winter

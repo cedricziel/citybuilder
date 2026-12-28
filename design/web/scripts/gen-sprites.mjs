@@ -117,6 +117,8 @@ const isObject = (key) => /^(forest|mountain)-/.test(key);
 // Ground tiles: the base looks, their grass variants and the shore transitions (seasonal sets
 // included), without animation frames.
 const terrain = atlas("Kit.atlas", "terrain-", (key) => oneX(key) && !isObject(key) && !/-\d$/.test(key));
+// The sand and surf of winter are packed apart from the rest of the ground.
+Object.assign(terrain, atlas("SnowShore.atlas", "terrain-", (key) => oneX(key) && !/-\d$/.test(key)));
 const terrainObjects = atlas("Kit.atlas", "terrain-", (key) => oneX(key) && isObject(key));
 
 function emit(file, exportName, entries) {

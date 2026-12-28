@@ -75,14 +75,18 @@ struct TerrainNeighbourPatternTests {
 
     @Test("every transition a pattern picks has its art, in every season")
     func artExists() {
-        let atlas = URL(fileURLWithPath: #filePath)
+        let resources = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Resources/Kit.atlas")
+            .appendingPathComponent("Resources")
         let transitions = Self.patterns().compactMap(\.transition)
         let names = Set(transitions.flatMap { transition in Season.allCases.map { transition.assetName(in: $0) } })
         let missing = names.flatMap { ["\($0).png", "\($0)@2x.png"] }
-            .filter { !FileManager.default.fileExists(atPath: atlas.appendingPathComponent($0).path) }
+            .filter { file in
+                !["Kit.atlas", "SnowShore.atlas"].contains { atlas in
+                    FileManager.default.fileExists(atPath: resources.appendingPathComponent("\(atlas)/\(file)").path)
+                }
+            }
         #expect(missing.isEmpty, "\(missing.sorted())")
         for name in names {
             guard case .success = SpriteName.validate(name) else {

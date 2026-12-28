@@ -47,6 +47,8 @@ targets:
         buildPhase: resources
       - path: Resources/SnowRoads.atlas
         buildPhase: resources
+      - path: Resources/SnowShore.atlas
+        buildPhase: resources
       - path: Resources/Snow.atlas
         buildPhase: resources
       - path: Resources/SnowAntiquity.atlas
@@ -137,6 +139,8 @@ targets:
         buildPhase: resources
       - path: Resources/SnowRoads.atlas
         buildPhase: resources
+      - path: Resources/SnowShore.atlas
+        buildPhase: resources
       - path: Resources/Snow.atlas
         buildPhase: resources
       - path: Resources/SnowAntiquity.atlas
@@ -211,6 +215,8 @@ targets:
       - path: Resources/Kit.atlas
         buildPhase: resources
       - path: Resources/SnowRoads.atlas
+        buildPhase: resources
+      - path: Resources/SnowShore.atlas
         buildPhase: resources
       - path: Resources/Snow.atlas
         buildPhase: resources

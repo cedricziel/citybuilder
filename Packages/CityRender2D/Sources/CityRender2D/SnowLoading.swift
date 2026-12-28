@@ -69,12 +69,12 @@ extension IsoWorldScene {
         spriteLoader.releaseSnow()
     }
 
-    /// The winter art of the town, each sprite once: its buildings' overlays and its roads' tiles.
+    /// The winter art of the town, each sprite once: its buildings' overlays, its roads' tiles and the shore.
     func townSnowNames(in snapshot: WorldSnapshot) -> [String] {
         let names = townSpecs(in: snapshot).compactMap { spec in
             let picture = spriteNames(for: spec).picture
             return SnowArt.name(for: picture) ?? WinterRoad.name(for: picture)
         }
-        return Set(names).filter(hasSprite).sorted()
+        return Set(names + WinterShore.names).filter(hasSprite).sorted()
     }
 }
