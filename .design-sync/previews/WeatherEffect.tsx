@@ -4,6 +4,8 @@ export const Snow = () => <WorldBackdrop width={560} height={360} season="winter
 
 export const Rain = () => <WorldBackdrop width={560} height={360} season="autumn" weather="rain" />;
 
+export const CoastFog = () => <WorldBackdrop width={560} height={360} weather="fog" />;
+
 /** Reduce Motion: the cooler light alone. */
 export const LightOnly = () => (
   <div style={{ position: "relative", width: 560, height: 360 }}>

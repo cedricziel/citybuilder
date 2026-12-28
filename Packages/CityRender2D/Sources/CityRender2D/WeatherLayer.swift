@@ -69,6 +69,11 @@ final class WeatherLayerNode: SKNode {
         particles.map(\.node).filter { !$0.isHidden }
     }
 
+    /// How much of the fall is drawn, 0 to 1; for tests.
+    var fallAlpha: CGFloat {
+        falling.isHidden ? 0 : falling.alpha
+    }
+
     var lightAlpha: CGFloat {
         tint.alpha
     }
@@ -80,7 +85,8 @@ final class WeatherLayerNode: SKNode {
         let zoom: Double
         /// Seconds since the last frame; 0 while the game is paused.
         let elapsed: CGFloat
-        let reduceMotion: Bool
+        /// How much of the fall Reduce Motion leaves, 0 to 1.
+        var motion: CGFloat = 1
         let ghost: Bool
     }
 
@@ -88,11 +94,12 @@ final class WeatherLayerNode: SKNode {
         // Snow needs a darker sky than rain so white flakes show over white ground.
         tint.alpha = CGFloat((frame.kind == .snow ? 0.2 : 0.13) * frame.levels.light)
         tint.isHidden = tint.alpha == 0
-        guard !frame.reduceMotion, frame.kind != .coastFog, frame.levels.fall > 0 else {
+        guard frame.motion > 0, frame.kind != .coastFog, frame.levels.fall > 0 else {
             falling.isHidden = true
             return
         }
         falling.isHidden = false
+        falling.alpha = frame.motion
         if built?.kind != frame.kind || built?.size != frame.viewSize {
             build(kind: frame.kind, size: frame.viewSize)
         }
@@ -190,6 +197,26 @@ enum WeatherArt {
         context.setStrokeColor(CGColor(red: 0.86, green: 0.92, blue: 0.94, alpha: 1))
         context.setLineWidth(2)
         context.strokeEllipse(in: CGRect(x: 1, y: 1, width: 38, height: 18))
+    }
+
+    /// A soft bank of fog: a few faint round patches that run into one another.
+    static let bank = texture(width: 128, height: 64) { context in
+        let grey = { (alpha: CGFloat) in CGColor(red: 0.87, green: 0.9, blue: 0.91, alpha: alpha) }
+        guard let gradient = CGGradient(
+            colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [grey(0.75), grey(0)] as CFArray, locations: [0, 1]
+        )
+        else { return }
+        // Drawn twice as high as wide and then squeezed, to lie flat on the ground.
+        context.scaleBy(x: 1, y: 0.5)
+        let patches: [(CGPoint, CGFloat)] = [
+            (CGPoint(x: 48, y: 62), 46), (CGPoint(x: 82, y: 70), 42), (CGPoint(x: 64, y: 50), 40),
+            (CGPoint(x: 30, y: 70), 28), (CGPoint(x: 100, y: 56), 26)
+        ]
+        for (centre, radius) in patches {
+            context.drawRadialGradient(
+                gradient, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: radius, options: []
+            )
+        }
     }
 
     private static func texture(width: Int, height: Int, draw: (CGContext) -> Void) -> SKTexture {
