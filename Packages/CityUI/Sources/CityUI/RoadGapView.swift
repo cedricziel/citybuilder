@@ -96,7 +96,9 @@ extension GameSession {
     /// Why the check would not build the gap: the first blocked tile, or the money.
     var roadGapRefusal: PlacementRefusal? {
         guard let gap = pendingRoadGap?.gap else { return nil }
-        if let blocked = gap.blocked.first { return .rejected(blocked.reason) }
+        if let blocked = gap.blocked.first {
+            return .turnedDown(blocked.reason, placing: .road, at: blocked.tile, in: world)
+        }
         return world.economy.balance >= gap.cost ? nil : .noMoney
     }
 

@@ -96,7 +96,7 @@ func anInvalidPlacementNamesItsReasonBesideTheCheckmark() throws {
     #expect(try #require(session.placementHUD).reason == nil)
     session.world.enqueue(.place(.road, at: tile(5, 5)))
     session.step()
-    #expect(try #require(session.placementHUD).reason == "Tile occupied")
+    #expect(try #require(session.placementHUD).reason == "Already here: Road")
 }
 
 @Test("a placement the city can't afford says so beside the checkmark")

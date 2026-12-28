@@ -144,7 +144,7 @@ private func barRefusalReasons() {
     session.world.enqueue(.place(.road, at: tile(5, 5)))
     _ = session.world.tick()
     session.beginPendingPlacement(kind: .lumberjackHut, at: tile(5, 5))
-    #expect(session.placementBar?.reason == GameText.string("placement.occupied"))
+    #expect(session.placementBar?.reason == "Already here: Road")
 }
 
 @Test("scenario: confirm on a refused site keeps the ghost")

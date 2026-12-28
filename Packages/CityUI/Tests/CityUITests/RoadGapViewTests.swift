@@ -220,7 +220,7 @@ func aHouseBlocksTheWay() {
     })
     #expect(session.pendingRoadGap?.gap.blocked.map(\.tile) == [at(x: 9, y: 10), at(x: 10, y: 10)])
     #expect(session.placementBar?.name == "The way is blocked")
-    #expect(session.placementBar?.reason == "Tile occupied")
+    #expect(session.placementBar?.reason == "Already here: House")
     session.confirmFromPlacementBar(now: later)
     #expect(session.world.pendingCommands.isEmpty)
 }

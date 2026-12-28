@@ -71,7 +71,7 @@ func entriesTheWorldWouldRejectOnThisTileAppearDisabledWithTheReason() {
     session.step()
     let house = buildEntry(.house, in: session.tileMenuViewModel(for: tile(3, 4)).items)
     #expect(house?.enabled == false)
-    #expect(house?.reason == "Tile occupied")
+    #expect(house?.reason == "Already here: Road")
 }
 
 @Test("scenario: locked buildings appear disabled with the research reason")

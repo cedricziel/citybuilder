@@ -10687,6 +10687,24 @@
         }
       }
     },
+    "placement.occupiedBy" : {
+      "comment" : "%@ is the building on the site.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier steht schon: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already here: %@"
+          }
+        }
+      }
+    },
     "placement.onIsland" : {
       "comment" : "Garden tile in place of the price; %@ is the island it grows on.",
       "extractionState" : "manual",
