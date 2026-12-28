@@ -36,6 +36,7 @@ public final class IsoWorldScene: SKScene {
     /// The town's art still to be decoded; tests replace the loader.
     var townPreparation: SpritePreparation?
     var spriteLoader: any SpriteLoading = SpriteAtlasCache.shared
+    let snowKeeper = SnowKeeper()
 
     /// Looks per house the atlas holds. Tests raise it, for the richer set that has three.
     var houseLooks = IsoWorldScene.shippedHouseLooks
@@ -334,6 +335,7 @@ public final class IsoWorldScene: SKScene {
         guard let snapshot = dataSource?.currentSnapshot() else { return }
         applyCamera(snapshot.camera)
         applySeason(snapshot.date.season)
+        keepSnow(with: snapshot)
         reconcileGround(with: snapshot)
         applyLook(culture: snapshot.culture, age: snapshot.age)
         // Before the reconcile, so it starts on the update after the one that drew the map.
