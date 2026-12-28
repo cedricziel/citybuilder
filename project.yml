@@ -45,6 +45,10 @@ targets:
       - path: Apps/Shared
       - path: Resources/Kit.atlas
         buildPhase: resources
+      - path: Resources/SnowRoads.atlas
+        buildPhase: resources
+      - path: Resources/SnowShore.atlas
+        buildPhase: resources
       - path: Resources/Snow.atlas
         buildPhase: resources
       - path: Resources/SnowAntiquity.atlas
@@ -133,6 +137,10 @@ targets:
       - path: Apps/Shared
       - path: Resources/Kit.atlas
         buildPhase: resources
+      - path: Resources/SnowRoads.atlas
+        buildPhase: resources
+      - path: Resources/SnowShore.atlas
+        buildPhase: resources
       - path: Resources/Snow.atlas
         buildPhase: resources
       - path: Resources/SnowAntiquity.atlas
@@ -205,6 +213,10 @@ targets:
       - path: Apps/CitybuilderTV
       - path: Apps/Shared
       - path: Resources/Kit.atlas
+        buildPhase: resources
+      - path: Resources/SnowRoads.atlas
+        buildPhase: resources
+      - path: Resources/SnowShore.atlas
         buildPhase: resources
       - path: Resources/Snow.atlas
         buildPhase: resources

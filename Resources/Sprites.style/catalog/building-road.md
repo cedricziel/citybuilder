@@ -16,6 +16,10 @@ Its connection mask (arms to paved edge neighbours, corners where the diagonal i
 the shape: bands of one fixed width from the centre to each connected edge, and filled quadrants
 that close 2 x 2 blocks, so every join is seamless.
 
+In winter each sprite has a `-winter` twin in `SnowRoads.atlas`, so the list below names each road
+once: frozen ground, colder and darker, with a little frost, a thin lip of snow at the outer edge,
+wheel tracks on single lanes and snow in the cobble joints.
+
 ## Sprites
 
 - `building-road` — base: a straight road, the build rail's icon

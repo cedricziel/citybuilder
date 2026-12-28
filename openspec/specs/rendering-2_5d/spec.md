@@ -354,6 +354,13 @@ The world snapshot SHALL report each house's tier. The renderer MUST draw a peas
 
 Grass tiles, and the grass that forest and mountain tiles stand on, SHALL use their autumn sprites in autumn and their winter sprites in winter (`terrain-grass-autumn`, `terrain-grass-winter`, with matching variants and animation frames), and their regular sprites in spring and summer. Tiles that come into view later SHALL use the current season's sprites. A missing seasonal sprite SHALL fall back to the regular one.
 
+In winter beach tiles, their animation frames and the `beach-water` transitions SHALL likewise use their winter sprites (`terrain-beach-winter`, `terrain-beach-water-t<mask>-winter`). Every one of them SHALL have a winter twin. These twins SHALL be packed apart from the building art and SHALL be loaded and released with the snow overlays; tiles on screen keep them through a memory warning.
+
+#### Scenario: Winter on the shore
+
+- **WHEN** the scene renders a coast in a snapshot dated winter
+- **THEN** beach and surf tiles show their winter sprites
+
 #### Scenario: Winter tints grass
 
 - **WHEN** the scene renders a snapshot dated winter
@@ -366,7 +373,7 @@ Grass tiles, and the grass that forest and mountain tiles stand on, SHALL use th
 
 ### Requirement: Buildings carry snow in winter
 
-In winter a finished building SHALL carry its snow overlay, the sprite named `<still picture>-snow`, over the building and under the night lights, where the atlases hold one. The frames of a working building SHALL share one overlay, which leaves clear what any frame's moving part covers. Where that would show summer's ground, the atlases SHALL hold a patch for the still and each frame, `<picture>-patch-snow`, and the scene SHALL lay the patch of the picture on screen over the overlay, loaded and released with it. Construction sites, burning buildings, roads and ruins SHALL stay bare. The overlay SHALL come and go with the season on the buildings already on screen, and a missing overlay SHALL leave the building as it is. Overlays SHALL be packed in one atlas per age, apart from the building art.
+In winter a finished building SHALL carry its snow overlay, the sprite named `<still picture>-snow`, over the building and under the night lights, where the atlases hold one. The frames of a working building SHALL share one overlay, which leaves clear what any frame's moving part covers. Where that would show summer's ground, the atlases SHALL hold a patch for the still and each frame, `<picture>-patch-snow`, and the scene SHALL lay the patch of the picture on screen over the overlay, loaded and released with it. Construction sites, burning buildings and ruins SHALL stay bare, and a road takes no overlay: it freezes instead. The overlay SHALL come and go with the season on the buildings already on screen, and a missing overlay SHALL leave the building as it is. Overlays SHALL be packed in one atlas per age, apart from the building art.
 
 #### Scenario: A building finished in mid-winter
 
@@ -387,6 +394,20 @@ In winter a finished building SHALL carry its snow overlay, the sprite named `<s
 
 - **WHEN** a port's crane lifts a crate in winter
 - **THEN** the deck it has left carries snow, and the crate is not covered by the deck's
+
+### Requirement: Roads freeze in winter
+
+In winter every road SHALL be drawn with its winter tile, the sprite named `<road sprite>-winter`, of the same connection mask and surface, including the road about to be placed. All roads SHALL change with the season at once, on the sprites already on screen, and a missing winter tile SHALL leave the road with its summer one. Every road sprite SHALL have a winter twin. The winter tiles SHALL be packed apart from the building art and SHALL be loaded and released with the snow overlays.
+
+#### Scenario: Winter begins
+
+- **WHEN** a snapshot dated winter follows one dated autumn
+- **THEN** every road on screen shows its winter tile
+
+#### Scenario: Memory runs short in winter
+
+- **WHEN** a memory warning arrives while roads are frozen
+- **THEN** every road is drawn with its summer tile, and so is one laid afterwards in that winter
 
 ### Requirement: Snow art is held only for winter
 

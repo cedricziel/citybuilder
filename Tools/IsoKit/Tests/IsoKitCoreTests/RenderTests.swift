@@ -54,9 +54,14 @@ struct RenderTests {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("isokit-winter-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
         let written = try RenderJob(recipes: recipes, output: dir, scales: [1], snow: true).run()
-        #expect(written.sorted() == ["building-house.png", "building-sawmill-operational-0.png",
-            "building-sawmill-operational-1.png", "building-sawmill-operational-2.png",
-            "building-sawmill-operational-3.png", "building-sawmill.png"])
+        #expect(written.sorted() == [
+            "building-house.png",
+            "building-sawmill-operational-0.png",
+            "building-sawmill-operational-1.png",
+            "building-sawmill-operational-2.png",
+            "building-sawmill-operational-3.png",
+            "building-sawmill.png"
+        ])
     }
 
     @Test("@2x renders are exactly twice the @1x size")

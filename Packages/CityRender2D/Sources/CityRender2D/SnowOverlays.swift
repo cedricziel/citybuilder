@@ -45,7 +45,20 @@ extension IsoWorldScene {
     /// Just over its building, and under the figures that stand at the same depth.
     static let snowLift: CGFloat = 0.00002
 
-    /// Lays snow on every building on screen, or takes it off, as the season says.
+    /// Whether winter's art is on the map: it is winter, and no memory warning took the art away.
+    var showsSnow: Bool {
+        appliedSeason == .winter && !snowKeeper.isDropped
+    }
+
+    /// The sprite a road shows now: its winter twin while winter's art is on the map and the twin
+    /// exists, else `picture` itself.
+    func roadPicture(_ picture: String) -> String {
+        guard showsSnow, let winter = WinterRoad.name(for: picture), hasSprite(winter) else { return picture }
+        return winter
+    }
+
+    /// Lays snow on every building on screen and freezes every road, or takes both off, as the
+    /// season says.
     func refreshSnow() {
         for spec in buildingSpecs {
             guard let node = presentSprites[spec] as? SKSpriteNode else { continue }
@@ -53,12 +66,19 @@ extension IsoWorldScene {
         }
     }
 
-    /// Gives a finished building its overlay in winter. Without the art there is no overlay.
+    /// Gives a finished building its overlay in winter, and a road its tile of the season. Without
+    /// the art there is no overlay, and the road keeps its summer tile.
     func dressSnow(_ node: SKSpriteNode, for spec: SpriteSpec) {
+        if case .building(.road, _, _, _, _, _, _, _, _) = spec.kind {
+            let names = spriteNames(for: spec)
+            let name = roadPicture(names.picture)
+            node.texture = textureOrPlaceholder(named: name)
+            if names.keepsName { node.userData = [Self.textureNameKey: name] }
+            return
+        }
         node.childNode(withName: Self.snowNodeName)?.removeFromParent()
         node.childNode(withName: Self.snowPatchNodeName)?.removeFromParent()
-        guard appliedSeason == .winter, !snowKeeper.isDropped,
-              case let .building(_, state, _, _, _, _, _, _, _) = spec.kind, state == .operational,
+        guard showsSnow, case let .building(_, state, _, _, _, _, _, _, _) = spec.kind, state == .operational,
               case let names = spriteNames(for: spec), let name = SnowArt.name(for: names.picture), hasSprite(name)
         else { return }
         let snow = SKSpriteNode(texture: textureOrPlaceholder(named: name))

@@ -154,7 +154,7 @@ extension SpriteAtlasCache: SpriteLoading {
     /// drawing one keeps its texture until it goes.
     func releaseSnow() {
         queue.sync {
-            for name in textures.keys.filter(SnowArt.isOverlay) {
+            for name in textures.keys.filter({ Self.isWinterArt($0) }) {
                 if let texture = textures.removeValue(forKey: name) { namesByTexture[ObjectIdentifier(texture)] = nil }
             }
             for atlas in atlases.keys.filter({ $0.hasPrefix("Snow") }) {
@@ -163,6 +163,10 @@ extension SpriteAtlasCache: SpriteLoading {
                 entrySuffixes[atlas] = nil
             }
         }
+    }
+
+    private static func isWinterArt(_ name: String) -> Bool {
+        SnowArt.isOverlay(name) || WinterRoad.isWinter(name) || WinterShore.isWinter(name)
     }
 
     /// Keeps the map's texture where it asked for one while this one was loading.

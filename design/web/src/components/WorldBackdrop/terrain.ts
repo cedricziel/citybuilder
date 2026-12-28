@@ -70,10 +70,11 @@ export function groundSprite(x: number, y: number, at: (x: number, y: number) =>
     const [upper, lower] = kinds.has("grass") ? ["grass", "beach"] : ["beach", "water"];
     const mask = corners.reduce((bits, corner, index) => (corner === upper ? bits | (1 << index) : bits), 0);
     const name = `${upper}-${lower}-t${mask}`;
-    return sprite(upper === "grass" ? [seasonalName(name, season), name] : [name]);
+    // Grass changes in autumn and winter, sand and surf in winter only.
+    return sprite(upper === "grass" || season === "winter" ? [seasonalName(name, season), name] : [name]);
   }
   const floor = blendClass(at(x, y));
-  if (floor !== "grass") return sprite([floor]);
+  if (floor !== "grass") return sprite(floor === "beach" && season === "winter" ? ["beach-winter", floor] : [floor]);
   const stem = season === "summer" ? "grass" : `grass-${season}`;
   const variant = variantIndex(x, y, 4);
   return sprite(variant === 0 ? [stem] : [`${stem}-v${variant}`, stem]);

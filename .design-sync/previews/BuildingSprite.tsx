@@ -56,12 +56,13 @@ export const Night = () => (
   </div>
 );
 
-/** Winter: the snow lies over each sprite; at night it takes the tint and the windows light above it. */
+/** Winter: the snow lies over each sprite; at night it takes the tint and the windows light above it. The road freezes. */
 export const Winter = () => (
   <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
     {(["house", "bakery", "temple-garden", "town-center"] as const).map((art) => (
       <BuildingSprite key={art} building={art} winter />
     ))}
     <BuildingSprite building="house" winter night />
+    <BuildingSprite building="road" winter />
   </div>
 );

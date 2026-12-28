@@ -38,7 +38,7 @@ export interface BuildingSpriteProps {
   night?: boolean;
   /**
    * Draw it in winter: the snow overlay over the sprite, under the night tint. A house's further looks
-   * have none, so winter always shows the first.
+   * have none, so winter always shows the first. The road is frozen ground instead of an overlay.
    */
   winter?: boolean;
   /** A house's look: the scene picks one of three by where the house stands. Default 0, the first. */
@@ -48,9 +48,11 @@ export interface BuildingSpriteProps {
 
 /** The game's art for one building, as the IsoKit render the game shows. */
 export function BuildingSprite({ building, scale = 1, night = false, winter = false, look = 0, style }: BuildingSpriteProps) {
-  const snow = winter ? buildingSnow[building] : undefined;
+  const winterArt = winter ? buildingSnow[building] : undefined;
+  const frozen = building === "road" ? winterArt : undefined;
+  const snow = building === "road" ? undefined : winterArt;
   const patch = winter ? buildingSnowPatches[building] : undefined;
-  const src = (snow ? undefined : buildingLooks[`${building}-v${look}`]) ?? buildingSprites[building];
+  const src = frozen ?? (snow ? undefined : buildingLooks[`${building}-v${look}`]) ?? buildingSprites[building];
   const alt = building.replace(/-/g, " ");
   if (!night && !snow) {
     return <img {...retina(src)} alt={alt} style={{ display: "block", zoom: scale, ...style }} />;
