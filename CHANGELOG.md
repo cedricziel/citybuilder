@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.3.8](https://github.com/cedricziel/citybuilder/compare/v0.3.7...v0.3.8) (2026-12-28)
+
+
+### Features
+
+* **art:** freeze roads in winter ([f0b0a2a](https://github.com/cedricziel/citybuilder/commit/f0b0a2a40204193f742556229d9458aa658836cd))
+* **art:** freeze roads in winter ([7f4c268](https://github.com/cedricziel/citybuilder/commit/7f4c2684af841c52330ed35ab0b0e067adda05e0))
+* **art:** put snow on buildings in winter ([c7bfbc1](https://github.com/cedricziel/citybuilder/commit/c7bfbc181b779644bff81aea7760eed000252937))
+* **art:** put snow on buildings in winter ([2c2742c](https://github.com/cedricziel/citybuilder/commit/2c2742c23fd3a472b429b52f17bbfaa31dc4814a))
+* **art:** put snow on buildings in winter ([3514fbe](https://github.com/cedricziel/citybuilder/commit/3514fbe6a148a38a480cea619013ecc61849c89e))
+* **art:** put winter on the beach and the surf ([7e7331d](https://github.com/cedricziel/citybuilder/commit/7e7331d8af5cb3a77ff6cf1b60e02772405c0de7))
+* **art:** put winter on the beach and the surf ([c7a7b34](https://github.com/cedricziel/citybuilder/commit/c7a7b34d41d50e31c9aef15d82fc23ebafa52836))
+* **art:** render winter snow and cut it out as overlays ([4c16884](https://github.com/cedricziel/citybuilder/commit/4c168841afb9a04f593271d22c7db0648b7ae9ac))
+* **render:** hold snow overlays only for winter ([e3ef9cf](https://github.com/cedricziel/citybuilder/commit/e3ef9cf2b16e67401dae0635dcb73ee1acd7e6ee))
+* **render:** hold snow overlays only for winter ([6603baf](https://github.com/cedricziel/citybuilder/commit/6603baff8974afa7b3e243dd26d1c1905d6a30c1))
+* **render:** lay snow overlays on buildings in winter ([dc5f716](https://github.com/cedricziel/citybuilder/commit/dc5f71644568eadb389bcfb6f7bf8273181b2e72))
+
+
+### Bug Fixes
+
+* **cityui:** show winter colours on the minimap ([39ce780](https://github.com/cedricziel/citybuilder/commit/39ce78029e7b1fbaa1f66b4677fc4913dcacd983))
+* **cityui:** show winter colours on the minimap ([2bdf6c3](https://github.com/cedricziel/citybuilder/commit/2bdf6c3f5692773328303dde94816af50d88050b)), closes [#941](https://github.com/cedricziel/citybuilder/issues/941)
+* **core:** shorten the day so every season gets daylight ([fc7eb74](https://github.com/cedricziel/citybuilder/commit/fc7eb74638f1fd35d677418469b9a8adc459ec67))
+* **core:** shorten the day so every season gets daylight ([1820709](https://github.com/cedricziel/citybuilder/commit/18207093c9e9cc1f0bd3cd95aba10fba229ac572)), closes [#945](https://github.com/cedricziel/citybuilder/issues/945)
+* **core:** spell out the keys made from case names ([3e176f5](https://github.com/cedricziel/citybuilder/commit/3e176f5d7d2f2eb850d062559c5ef43e7a56a477))
+* **core:** spell out the keys made from case names ([ae1071e](https://github.com/cedricziel/citybuilder/commit/ae1071ee2f349003cfce9afde0e125026a237f81)), closes [#946](https://github.com/cedricziel/citybuilder/issues/946)
+* **design:** give the web minimap its winter colours and frame outline ([e7aec29](https://github.com/cedricziel/citybuilder/commit/e7aec294a60135db8e55c2f17873e1b42e02c3cd))
+* **render:** change the season when its ground is ready ([66c0fb1](https://github.com/cedricziel/citybuilder/commit/66c0fb1b5d134e0e8c78ea321e32b053b3863498))
+* **render:** change the season when its ground is ready ([76570fe](https://github.com/cedricziel/citybuilder/commit/76570fe5a4eb8fb7c5316062b954419e4d8f87e0)), closes [#947](https://github.com/cedricziel/citybuilder/issues/947)
+* **render:** ignore a long press that starts in the home-swipe strip ([c252369](https://github.com/cedricziel/citybuilder/commit/c25236988c4401fae9603b78cd1c5f38fa51c574))
+* **render:** keep snow on the ground a moving part leaves ([469dc88](https://github.com/cedricziel/citybuilder/commit/469dc888ea27f573743648684a508248e460996c))
+* **render:** keep snow on the ground a moving part leaves ([90226c5](https://github.com/cedricziel/citybuilder/commit/90226c5726a6201498e8d50d0590cf066adc15ee))
+* separate help and l10n-check in the phony targets ([a9f3d99](https://github.com/cedricziel/citybuilder/commit/a9f3d993f3f9662439638e84bc2e01e32b06b10e))
+* separate help and l10n-check in the phony targets ([12d5fd7](https://github.com/cedricziel/citybuilder/commit/12d5fd7af52eec7b11567a85de4839b226546c1c))
+* **ui:** hide the status bar as a town opens ([4091d80](https://github.com/cedricziel/citybuilder/commit/4091d805404a800fc7c59c3ca70ff14dc9ddbe3b))
+* **ui:** hide the status bar over a town ([9316adf](https://github.com/cedricziel/citybuilder/commit/9316adfc7748d40849f2e6f4a2da6396feb2a495))
+* **ui:** hide the status bar over a town ([b934b75](https://github.com/cedricziel/citybuilder/commit/b934b75cab6175717f033e9bbe1ef3ab53596b4f)), closes [#929](https://github.com/cedricziel/citybuilder/issues/929)
+* **ui:** say why a long press opens no menu ([967b820](https://github.com/cedricziel/citybuilder/commit/967b820a23b7f1402d83b8bb4f3da4705801805d))
+
 ## [0.3.7](https://github.com/cedricziel/citybuilder/compare/v0.3.6...v0.3.7) (2026-12-28)
 
 
