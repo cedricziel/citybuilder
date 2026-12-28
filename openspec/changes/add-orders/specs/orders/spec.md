@@ -139,7 +139,7 @@ The deadline SHALL be the tick `window` seasons after the issue, where `window` 
 
 ### Requirement: The board holds offers that lapse
 
-An issued order SHALL be an offer on the board. An offer not accepted by the end of the season it was issued in SHALL lapse and leave the board without any effect on favour, and emit an expiry event. The board SHALL hold at most 3 offers.
+An issued order SHALL be an offer on the board. An offer not accepted by the end of the season it was issued in SHALL lapse and leave the board without any effect on favour, and emit an expiry event. A tick that accepts, declines or gives up an order SHALL leave the other offers for one more tick, but none past its deadline. The board SHALL hold at most 3 offers.
 
 #### Scenario: An offer lapses at the end of its season
 

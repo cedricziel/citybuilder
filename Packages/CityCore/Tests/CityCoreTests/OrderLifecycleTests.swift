@@ -215,6 +215,45 @@ func scenarioFailingAndExpiringEmitTheirEvents() {
     #expect(events.contains(.orderExpired(order: lapsing)))
 }
 
+/// An offer that would lapse as the next tick runs.
+private func addLapsingOffer(to fixture: inout OrdersFixture, deadline: UInt64 = 900) -> OrderID {
+    let id = fixture.world.testAddOrder()
+    let index = fixture.world.orders.orders.count - 1
+    fixture.world.orders.orders[index] = Order(
+        id: id, template: .crownTimber, issuer: .crown, good: .planks, quantity: 30, reward: 240,
+        favourGain: 2, favourLoss: 2, issuedTick: 0, offerEndsTick: fixture.world.tickCount + 1, deadlineTick: deadline
+    )
+    return id
+}
+
+@Test("scenario: no offer lapses in the tick that answers an order", arguments: ["accept", "decline", "abandon"])
+func scenarioNoOfferLapsesInTheTickThatAnswersAnOrder(answer: String) {
+    var fixture = OrdersFixture()
+    let held = fixture.world.testAddOrder(state: .accepted)
+    let other = fixture.world.testAddOrder()
+    let lapsing = addLapsingOffer(to: &fixture)
+    switch answer {
+    case "accept": fixture.world.enqueue(.acceptOrder(other))
+    case "decline": fixture.world.enqueue(.declineOrder(other))
+    default: fixture.world.enqueue(.abandonOrder(held))
+    }
+    let events = fixture.world.tick().events
+    #expect(fixture.world.order(lapsing)?.state == .offered)
+    #expect(!events.contains(.orderExpired(order: lapsing)))
+
+    fixture.world.tick()
+    #expect(fixture.world.order(lapsing)?.state == .expired)
+}
+
+@Test func anOfferNeverOutlivesItsDeadline() {
+    var fixture = OrdersFixture()
+    let other = fixture.world.testAddOrder()
+    let lapsing = addLapsingOffer(to: &fixture, deadline: fixture.world.tickCount)
+    fixture.world.enqueue(.declineOrder(other))
+    fixture.world.tick()
+    #expect(fixture.world.order(lapsing)?.state == .expired)
+}
+
 // MARK: - Goal
 
 @Test("scenario: orders goal counts fulfilled orders")

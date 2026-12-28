@@ -319,11 +319,13 @@ extension World {
 }
 
 extension GameSession {
-    /// The open board holds the game while an offer waits for an answer, so that none runs out
-    /// while it is read. A command of the player's lets one tick through, which applies it. Spec:
-    /// `platform-shells` / The town waits while an offer is on the open board.
-    var holdsForOffer: Bool {
-        isOrdersPresented && !isGameOver && !world.hasPlayerCommandPending && world.hasAcceptableOffer
+    /// The open board holds the game while an offer waits for an answer, or while it asks about
+    /// giving an order up, so that no offer runs out meanwhile. A command of the player's lets
+    /// one tick through, which applies it. Spec: `platform-shells` / The town waits while an
+    /// offer is on the open board.
+    var holdsForOrders: Bool {
+        isOrdersPresented && !isGameOver && !world.hasPlayerCommandPending
+            && (abandonRequest != nil || world.hasAcceptableOffer)
     }
 
     /// Asks before an order is given up.

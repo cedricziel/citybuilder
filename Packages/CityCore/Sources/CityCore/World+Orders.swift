@@ -7,11 +7,11 @@ extension World {
 
     /// After the calendar, before the goals: advances shipments, settles
     /// orders, and at a season boundary issues new ones (design D10).
-    mutating func runOrderSystem(events: inout [WorldEvent]) {
+    mutating func runOrderSystem(answered: Bool = false, events: inout [WorldEvent]) {
         guard calendar.isActive, !economy.gameOver else { return }
         guard !orders.orders.isEmpty || tickCount.isMultiple(of: Self.seasonTicks) else { return }
         advanceOrderShipments()
-        settleOrders(events: &events)
+        settleOrders(answered: answered, events: &events)
         guard tickCount > 0, tickCount.isMultiple(of: Self.seasonTicks) else { return }
         issueOrders(events: &events)
     }
@@ -55,7 +55,7 @@ extension World {
 
     // MARK: - Settlement
 
-    private mutating func settleOrders(events: inout [WorldEvent]) {
+    private mutating func settleOrders(answered: Bool, events: inout [WorldEvent]) {
         for index in orders.orders.indices {
             let order = orders.orders[index]
             switch order.state {
@@ -63,7 +63,9 @@ extension World {
                 fulfil(index, events: &events)
             case .accepted where tickCount > order.deadlineTick:
                 fail(index, events: &events)
-            case .offered where tickCount >= order.offerEndsTick:
+            // The tick that applies an answer takes no other offer away, so that the player
+            // can still take it up; none outlives its deadline for that.
+            case .offered where tickCount >= order.offerEndsTick && !(answered && tickCount <= order.deadlineTick):
                 expire(index, events: &events)
             default:
                 break

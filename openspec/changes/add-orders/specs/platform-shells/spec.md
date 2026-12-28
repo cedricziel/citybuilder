@@ -99,7 +99,7 @@ For one season after an accepted order misses its deadline, a newly opened board
 
 ### Requirement: The town waits while an offer is on the open board
 
-While the order board is open and holds an offer the player could accept, time SHALL NOT pass, so that no offer lapses while it is read, and the board SHALL say so below the cards. A command of the player's SHALL still be applied, at the cost of one tick. At the accept limit the town SHALL NOT wait, so that a slot can come free.
+While the order board is open and holds an offer the player could accept, or asks whether to give an order up, time SHALL NOT pass, so that no offer lapses meanwhile. While such an offer is on the board, the board SHALL say so below the cards. A command of the player's SHALL still be applied, at the cost of one tick, and a tick that accepts, declines or gives up an order SHALL NOT lapse another offer before its deadline. At the accept limit the town SHALL NOT wait unless it asks about giving an order up, so that a slot can come free.
 
 #### Scenario: An offer does not lapse while the board is open
 
@@ -115,6 +115,16 @@ While the order board is open and holds an offer the player could accept, time S
 
 - **WHEN** two orders are accepted and an offer waits on the open board
 - **THEN** time passes
+
+#### Scenario: The town waits behind the give-up question
+
+- **WHEN** two orders are accepted, two offers are a tick short of their end and the board asks whether to give an order up
+- **THEN** no tick runs until the player keeps the order or closes the board
+
+#### Scenario: No offer lapses between giving up and answering
+
+- **WHEN** the player gives the order up with both offers a tick short of their end
+- **THEN** one tick runs, the order is failed, both offers stay and the town waits for an answer
 
 ### Requirement: Banners wait behind sheets
 
