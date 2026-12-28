@@ -191,8 +191,10 @@ public enum SpriteContentGate {
     /// construction stages, operational frames and variants excluded.
     static func isBuildingBase(_ fileName: String) -> Bool {
         let stem = SpriteFile(fileName).stem
-        // Roads lie flat, and night lights show only the window panes, so neither reaches the ground.
-        guard stem.hasPrefix("building-"), !stem.hasPrefix("building-road"), !stem.contains("-lights") else { return false }
+        // Roads lie flat, night lights show only the window panes and a snow overlay only what snow
+        // changed, so none of them has to reach the ground.
+        guard stem.hasPrefix("building-"), !stem.hasPrefix("building-road"), !stem.contains("-lights"), !stem.hasSuffix("-snow")
+        else { return false }
         return coherenceBase(for: fileName) == nil && !stem.contains("-constructing-")
     }
 

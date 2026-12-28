@@ -53,8 +53,14 @@ def test_writes_one_overlay_per_snowed_still(tmp_path):
     written = snow_overlay.overlays(summer, winter, out)
 
     assert sorted(p.name for p in written) == ["building-mill-snow.png", "building-mill-snow@2x.png"]
-    with Image.open(out / "building-mill-snow@2x.png") as image:
+    with Image.open(out / "Snow.atlas" / "building-mill-snow@2x.png") as image:
         assert image.mode == "P"
         overlay = image.convert("RGBA")
     assert overlay.getpixel((1, 1))[3] == 255
     assert overlay.getpixel((5, 5))[3] == 0
+
+
+def test_overlays_are_packed_by_age():
+    assert snow_overlay.atlas_name("building-house") == "Snow.atlas"
+    assert snow_overlay.atlas_name("building-house-tier2-modern-east-asian") == "SnowModern.atlas"
+    assert snow_overlay.atlas_name("building-house-antiquity") == "SnowAntiquity.atlas"

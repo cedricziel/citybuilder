@@ -1,10 +1,12 @@
 """Cut winter's snow out of snowed renders, as overlays to lay over summer's sprites.
 
-usage: python -m art.snow_overlay <summer-raw-dir> <winter-raw-dir> <out-dir>
+usage: python -m art.snow_overlay <summer-raw-dir> <winter-raw-dir> <resources-dir>
 
 The winter directory holds `isokit render --snow` output, the summer one the ordinary render of the
 same recipes. Each winter `<name>[@2x].png` becomes `<name>-snow[@2x].png`, clear wherever snow changed
-nothing and wherever the building's animation moves, so the overlay never covers a turning part.
+nothing and wherever the building's animation moves, so the overlay never covers a turning part. It goes
+into the snow atlas of its age (`Snow.atlas`, `SnowModern.atlas`), which the renderer picks by the same
+rule. The overlay of a recipe that goes away stays until it is deleted by hand.
 """
 
 from __future__ import annotations
@@ -19,6 +21,14 @@ from art import atlas
 
 # Per channel, out of 255: below the first a difference is render noise, from the second it is all snow.
 NOISE, FULL = 10, 24
+# As `Age` in CityCore; a name without one is packed in the plain atlas.
+AGES = ("antiquity", "medieval", "renaissance", "industrial", "modern")
+
+
+def atlas_name(stem: str) -> str:
+    """The atlas of the overlay for the sprite `stem`, as `SnowArt.atlasName` in CityRender2D."""
+    parts = stem.split("-")
+    return "Snow" + next((age.capitalize() for age in AGES if age in parts), "") + ".atlas"
 
 
 def difference(first: Image.Image, second: Image.Image) -> Image.Image:
@@ -41,17 +51,17 @@ def cut(summer: Image.Image, winter: Image.Image, frames: list[Image.Image] | No
     return overlay
 
 
-def overlays(summer: Path, winter: Path, out: Path) -> list[Path]:
+def overlays(summer: Path, winter: Path, resources: Path) -> list[Path]:
     """Writes the overlay of every sprite in `winter`; returns the paths written."""
     written = []
-    out.mkdir(parents=True, exist_ok=True)
     for source in sorted(winter.glob("*.png")):
         stem, suffix = source.stem.removesuffix("@2x"), "@2x" if source.stem.endswith("@2x") else ""
         moving = re.compile(re.escape(stem) + r"-operational-\d+" + suffix)
         frames = [Image.open(p).convert("RGBA") for p in sorted(summer.glob("*.png")) if moving.fullmatch(p.stem)]
         with Image.open(summer / source.name) as base, Image.open(source) as snowed:
             overlay = cut(base.convert("RGBA"), snowed, frames)
-        dest = out / f"{stem}-snow{suffix}.png"
+        dest = resources / atlas_name(stem) / f"{stem}-snow{suffix}.png"
+        dest.parent.mkdir(parents=True, exist_ok=True)
         atlas.save_indexed(overlay, dest)
         written.append(dest)
     return written

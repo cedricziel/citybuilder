@@ -45,6 +45,16 @@ targets:
       - path: Apps/Shared
       - path: Resources/Kit.atlas
         buildPhase: resources
+      - path: Resources/Snow.atlas
+        buildPhase: resources
+      - path: Resources/SnowAntiquity.atlas
+        buildPhase: resources
+      - path: Resources/SnowRenaissance.atlas
+        buildPhase: resources
+      - path: Resources/SnowIndustrial.atlas
+        buildPhase: resources
+      - path: Resources/SnowModern.atlas
+        buildPhase: resources
       - path: Resources/Icons.atlas
         buildPhase: resources
         excludes:
@@ -123,6 +133,16 @@ targets:
       - path: Apps/Shared
       - path: Resources/Kit.atlas
         buildPhase: resources
+      - path: Resources/Snow.atlas
+        buildPhase: resources
+      - path: Resources/SnowAntiquity.atlas
+        buildPhase: resources
+      - path: Resources/SnowRenaissance.atlas
+        buildPhase: resources
+      - path: Resources/SnowIndustrial.atlas
+        buildPhase: resources
+      - path: Resources/SnowModern.atlas
+        buildPhase: resources
       - path: Resources/Icons.atlas
         buildPhase: resources
         excludes:
@@ -185,6 +205,16 @@ targets:
       - path: Apps/CitybuilderTV
       - path: Apps/Shared
       - path: Resources/Kit.atlas
+        buildPhase: resources
+      - path: Resources/Snow.atlas
+        buildPhase: resources
+      - path: Resources/SnowAntiquity.atlas
+        buildPhase: resources
+      - path: Resources/SnowRenaissance.atlas
+        buildPhase: resources
+      - path: Resources/SnowIndustrial.atlas
+        buildPhase: resources
+      - path: Resources/SnowModern.atlas
         buildPhase: resources
       - path: Resources/Icons.atlas
         buildPhase: resources

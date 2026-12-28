@@ -3,6 +3,7 @@ import { buildingSprites, type buildingSpritesKey } from "../../generated/buildi
 import { buildingFootprints } from "../../generated/buildingFootprints";
 import { buildingLights } from "../../generated/lights";
 import { buildingLooks } from "../../generated/looks";
+import { buildingSnow } from "../../generated/snow";
 import "./BuildingSprite.css";
 import { retina } from "../retina";
 
@@ -34,23 +35,32 @@ export interface BuildingSpriteProps {
    * lit windows added on top where the building has lights art.
    */
   night?: boolean;
+  /**
+   * Draw it in winter: the snow overlay over the sprite, under the night tint. A house's further looks
+   * have none, so winter always shows the first.
+   */
+  winter?: boolean;
   /** A house's look: the scene picks one of three by where the house stands. Default 0, the first. */
   look?: 0 | 1 | 2;
   style?: CSSProperties;
 }
 
 /** The game's art for one building, as the IsoKit render the game shows. */
-export function BuildingSprite({ building, scale = 1, night = false, look = 0, style }: BuildingSpriteProps) {
-  const src = buildingLooks[`${building}-v${look}`] ?? buildingSprites[building];
+export function BuildingSprite({ building, scale = 1, night = false, winter = false, look = 0, style }: BuildingSpriteProps) {
+  const snow = winter ? buildingSnow[building] : undefined;
+  const src = (snow ? undefined : buildingLooks[`${building}-v${look}`]) ?? buildingSprites[building];
   const alt = building.replace(/-/g, " ");
-  if (!night) {
+  if (!night && !snow) {
     return <img {...retina(src)} alt={alt} style={{ display: "block", zoom: scale, ...style }} />;
   }
-  const lights = buildingLights[building];
+  const lights = night ? buildingLights[building] : undefined;
   return (
-    <span className="cb-building-sprite--night" style={{ zoom: scale, ...style }}>
+    <span className="cb-building-sprite--layered" style={{ zoom: scale, ...style }}>
       <img {...retina(src)} alt={alt} />
-      <span className="cb-building-sprite__tint" style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />
+      {snow ? <img className="cb-building-sprite__snow" {...retina(snow)} alt="" /> : null}
+      {night ? (
+        <span className="cb-building-sprite__tint" style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />
+      ) : null}
       {lights ? <img className="cb-building-sprite__lights" {...retina(lights)} alt="" /> : null}
     </span>
   );

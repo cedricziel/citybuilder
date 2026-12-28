@@ -1,4 +1,4 @@
-.PHONY: sprite-data help l10n-check test-town audio audio-check music music-check generate build gamedata gamedata-check test test-coverage test-scenarios test-citycore-framework-free test-cli-no-audio test-audio-manifest lint format hooks clean sprites-venv sprites-test sprites sprites-verify sprites-content sprites-art-verify sprites-svg-verify sprites-check sprites-check-rich app-icon
+.PHONY: sprite-data sprites-snow helpl10n-check test-town audio audio-check music music-check generate build gamedata gamedata-check test test-coverage test-scenarios test-citycore-framework-free test-cli-no-audio test-audio-manifest lint format hooks clean sprites-venv sprites-test sprites sprites-verify sprites-content sprites-art-verify sprites-svg-verify sprites-check sprites-check-rich app-icon
 
 WORKSPACE := Citybuilder.xcworkspace
 PROJECT := Citybuilder.xcodeproj
@@ -147,6 +147,14 @@ sprites:
 	cd $(SPRITES_PIPELINE_DIR) && ../$(SPRITES_PY) -m art.svg_sprites --catalog $(CATALOG) --out $(ART_DIR)/raw
 	cd $(SPRITES_PIPELINE_DIR) && ../$(SPRITES_PY) -m art.finalize $(ART_DIR)/raw $(CURDIR)/Resources
 	$(MAKE) sprite-data
+
+# Winter's overlays: the same recipes rendered with snow and without, then only the difference kept,
+# in one atlas per age. The richer look's geometry is slow in debug, so this builds for release.
+sprites-snow:
+	$(SWIFT) run -q -c release --package-path Tools/IsoKit isokit render --snow --catalog $(CATALOG) --out $(ART_DIR)/snow-winter
+	$(SWIFT) run -q -c release --package-path Tools/IsoKit isokit render --catalog $(CATALOG) --out $(ART_DIR)/snow-summer \
+		--only $$(ls $(ART_DIR)/snow-winter | sed -E 's/(@2x)?\.png$$//' | sort -u | paste -sd, -)
+	cd $(SPRITES_PIPELINE_DIR) && ../$(SPRITES_PY) -m art.snow_overlay $(ART_DIR)/snow-summer $(ART_DIR)/snow-winter $(CURDIR)/Resources
 
 # What ships instead of reading textures back: roof lines, light art and cover masks, ground tiles, HUD icons.
 sprite-data:

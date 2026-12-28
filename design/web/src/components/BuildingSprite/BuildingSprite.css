@@ -1,14 +1,19 @@
-/* Night as the world view draws it: a blue overlay at the night's darkness (0.4) over the sprite,
-   then the lights art added at the window strength (0.85). */
-.cb-building-sprite--night {
+/* Winter and night as the world view draws them: the snow overlay over the sprite, a blue overlay at
+   the night's darkness (0.4), then the lights art added at the window strength (0.85). */
+.cb-building-sprite--layered {
   position: relative;
   display: block;
   width: max-content;
 }
 
-.cb-building-sprite--night > img {
+.cb-building-sprite--layered > img {
   display: block;
   max-width: none;
+}
+
+.cb-building-sprite--layered > .cb-building-sprite__snow {
+  position: absolute;
+  inset: 0;
 }
 
 .cb-building-sprite__tint {
@@ -19,7 +24,7 @@
   -webkit-mask-size: 100% 100%;
 }
 
-.cb-building-sprite--night > .cb-building-sprite__lights {
+.cb-building-sprite--layered > .cb-building-sprite__lights {
   position: absolute;
   inset: 0;
   opacity: 0.85;
