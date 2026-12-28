@@ -166,6 +166,27 @@ func rapidChangesEndOnTheNewestField() async {
     #expect(scene.groundMacroShown?.occupied == [.init(x: 3, y: 2)])
 }
 
+@MainActor
+@Test("scenario: A new season waits for its ground")
+func aNewSeasonWaitsForItsGround() async {
+    let scene = IsoWorldScene()
+    scene.size = CGSize(width: 1024, height: 768)
+    scene.hasSprite = { _ in true }
+    let source = FixedSource(snapshot(season: .autumn))
+    scene.dataSource = source
+    scene.update(0)
+    #expect(scene.appliedSeason == .autumn, "the first map has no ground to wait for")
+    await settle(scene)
+    source.snapshot = snapshot(season: .winter)
+    scene.update(1)
+    // Winter's tint is still being built, so tiles, roofs and roads stay in autumn with the ground.
+    #expect(scene.appliedSeason == .autumn)
+    await settle(scene)
+    scene.update(2)
+    #expect(scene.groundMacroShown?.season == .winter)
+    #expect(scene.appliedSeason == .winter)
+}
+
 @Test("Texels just outside the map's edge carry the edge's colour, not neutral grey")
 func borderTexelsCarryTheEdgeColour() {
     let field = GroundMacroField(width: 12, height: 12, grid: grid(12, 12, fill: .water), occupied: [], season: .summer)

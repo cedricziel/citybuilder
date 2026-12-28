@@ -140,6 +140,17 @@ private func shownLooks(_ scene: IsoWorldScene) throws -> SKTexture {
     try #require(scene.groundBackdropNode?.shader?.uniformNamed("u_looks")?.textureValue)
 }
 
+/// Turns the town to `season` and waits for the ground's field, which the scene takes the season on with.
+@MainActor
+private func turn(_ town: Town, to season: Season, in scene: IsoWorldScene, at time: TimeInterval) async {
+    town.season = season
+    scene.update(time)
+    while let build = scene.groundMacroBuild {
+        await build.value
+    }
+    scene.update(time)
+}
+
 @MainActor
 @Test("scenario: The next season's ground is drawn ahead")
 func nextSeasonsGroundIsDrawnAhead() async throws {
@@ -153,10 +164,8 @@ func nextSeasonsGroundIsDrawnAhead() async throws {
     scene.update(100 + IsoWorldScene.groundLookSettleTime)
     await strips.preparation?.value
     #expect(reads.background > 0, "autumn, past summer which looks like spring")
-    town.season = .summer
-    scene.update(110)
-    town.season = .autumn
-    scene.update(111)
+    await turn(town, to: .summer, in: scene, at: 110)
+    await turn(town, to: .autumn, in: scene, at: 111)
     #expect(reads.main == atStart, "the change drew nothing")
     #expect(try shownLooks(scene) !== spring)
 
@@ -164,8 +173,7 @@ func nextSeasonsGroundIsDrawnAhead() async throws {
     let autumnReads = reads.background
     scene.update(111 + IsoWorldScene.groundLookSettleTime)
     await strips.preparation?.value
-    town.season = .winter
-    scene.update(120)
+    await turn(town, to: .winter, in: scene, at: 120)
     #expect(reads.background > autumnReads && reads.main == atStart)
 }
 
@@ -198,18 +206,15 @@ func seasonArrivingBeforeItsGroundIsDrawnAtOnce() async throws {
     scene.update(100 + IsoWorldScene.groundLookSettleTime)
     let preparation = try #require(strips.preparation)
 
-    town.season = .autumn
-    scene.update(110)
+    await turn(town, to: .autumn, in: scene, at: 110)
     let autumn = try shownLooks(scene)
     #expect(autumn !== spring && reads.main > atStart)
 
     // The late strip changes nothing on screen.
     reads.gate.leave()
     await preparation.value
-    town.season = .spring
-    scene.update(111)
-    town.season = .autumn
-    scene.update(112)
+    await turn(town, to: .spring, in: scene, at: 111)
+    await turn(town, to: .autumn, in: scene, at: 112)
     #expect(try shownLooks(scene) === autumn)
 }
 

@@ -335,7 +335,7 @@ public final class IsoWorldScene: SKScene {
         }
         guard let snapshot = dataSource?.currentSnapshot() else { return }
         applyCamera(snapshot.camera)
-        applySeason(snapshot.date.season)
+        applySeason(readySeason(snapshot.date.season))
         keepSnow(with: snapshot)
         reconcileGround(with: snapshot)
         applyLook(culture: snapshot.culture, age: snapshot.age)
