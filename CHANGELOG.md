@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.7](https://github.com/cedricziel/citybuilder/compare/v0.3.6...v0.3.7) (2026-12-28)
+
+
+### Bug Fixes
+
+* **hud:** drop the status line shade ([13815a6](https://github.com/cedricziel/citybuilder/commit/13815a6029cb6d550900d7f35a075f3dfc458e34))
+* **hud:** keep the top bar readable over snow ([f6b5d4e](https://github.com/cedricziel/citybuilder/commit/f6b5d4e92cda4a11f1e3a4a09f972907e1bd7a86))
+* **hud:** keep the top bar readable over snow ([82dc109](https://github.com/cedricziel/citybuilder/commit/82dc10907b4d471912e529eb061023118c70f0dc)), closes [#923](https://github.com/cedricziel/citybuilder/issues/923)
+* **hud:** let the figures lead and keep the unselected speeds readable ([01794c4](https://github.com/cedricziel/citybuilder/commit/01794c49ea799e2af2e54ac2ddfff80cf561624b))
+* stop the town while the app is in the background ([697354d](https://github.com/cedricziel/citybuilder/commit/697354dcfaf11369c8a7e9238a21a4e5237296b6))
+* **ui:** open the tile menu only where it offers something ([3b7e555](https://github.com/cedricziel/citybuilder/commit/3b7e5556b066600d263f599a1811f148d6e1697c))
+* **ui:** open the tile menu only where it offers something ([dda0514](https://github.com/cedricziel/citybuilder/commit/dda0514776c4b70317d0f72a3cdb5240b050bb55)), closes [#925](https://github.com/cedricziel/citybuilder/issues/925)
+
 ## [0.3.6](https://github.com/cedricziel/citybuilder/compare/v0.3.5...v0.3.6) (2026-12-27)
 
 

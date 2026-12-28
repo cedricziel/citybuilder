@@ -74,6 +74,18 @@ public struct TileMenuViewModel: Equatable, Sendable {
         self.items = items
     }
 
+    /// Whether any entry does something. iOS hides disabled entries, so a menu
+    /// without one is an empty bubble.
+    var offersAnAction: Bool {
+        items.contains { item in
+            switch item {
+            case let .build(_, enabled, _): enabled
+            case .demolish, .demolishPaid: true
+            case .dismiss: false
+            }
+        }
+    }
+
     private static func buildItem(_ kind: BuildingKind, at tile: TileCoordinate, world: World, money: Int64) -> TileMenuItem {
         if case let .rejected(reason) = world.canPlace(kind, at: tile) {
             return .build(kind, enabled: false, reason: PlacementRejectionText.message(for: reason, in: world))
@@ -91,13 +103,30 @@ public extension GameSession {
         TileMenuViewModel(tile: tile, world: world, money: world.economy.balance, isHidden: isObsolete)
     }
 
-    /// Long-press on a tile: select it for the inspector and ask for the
-    /// menu. Ignored while a placement is pending.
+    /// Long-press on a tile: select it for the inspector and ask for the menu,
+    /// or say why nothing can be done there. Ignored while a placement is pending.
     func handleLongPress(at tile: TileCoordinate) {
         shipFollow = nil
         guard !isPlacementPending, routeAuthoring == nil, !isGameOver else { return }
         selectedTile = tile
-        tileMenuRequest = TileMenuRequest(tile: tile)
+        if tileMenuViewModel(for: tile).offersAnAction {
+            tileMenuRequest = TileMenuRequest(tile: tile)
+        } else {
+            tileMenuRequest = nil
+            explainEmptyMenu(at: tile)
+        }
+    }
+
+    /// Money, where something would fit if it were paid for, else what is wrong
+    /// with the tile.
+    private func explainEmptyMenu(at tile: TileCoordinate) {
+        let isShortOfMoney = BuildPalette.visibleKinds(isHidden: isObsolete)
+            .contains { placementRefusal($0, at: tile) == .noMoney }
+        // A road goes almost anywhere, so its refusal names what is wrong with the tile.
+        guard let refusal = isShortOfMoney ? .noMoney : placementRefusal(.road, at: tile),
+              hud.rejectionMessage(at: Date()) != refusal.message(in: world)
+        else { return }
+        refuse(refusal)
     }
 
     /// Applies the player's pick. Buildings start a pending placement,

@@ -134,6 +134,82 @@ func scenarioLongPressIntentOpensTheTileMenuRequestOnIOS() {
     #expect(session.selectedTile == tile(3, 4))
 }
 
+@Test("scenario: a long-press on water asks for no menu")
+@MainActor
+func aLongPressOnWaterAsksForNoMenu() {
+    let session = GameSession(world: World.fixtureWithTerrain(width: 12, height: 12, fill: .water, seed: 1))
+    session.handleLongPress(at: tile(3, 4))
+    #expect(session.tileMenuRequest == nil)
+    #expect(session.selectedTile == tile(3, 4))
+}
+
+@Test("scenario: a player who can afford nothing gets no menu on an empty tile")
+@MainActor
+func aPlayerWhoCanAffordNothingGetsNoMenuOnAnEmptyTile() {
+    let session = grassSession(money: 0)
+    session.handleLongPress(at: tile(3, 4))
+    #expect(session.tileMenuRequest == nil)
+}
+
+@Test("scenario: a player who can afford nothing still gets Demolish on an own building")
+@MainActor
+func aPlayerWhoCanAffordNothingStillGetsDemolish() {
+    let session = grassSession()
+    session.world.enqueue(.place(.house, at: tile(3, 4)))
+    session.step()
+    session.world.economy.balance = 0
+    session.handleLongPress(at: tile(3, 4))
+    #expect(session.tileMenuRequest == TileMenuRequest(tile: tile(3, 4)))
+}
+
+@Test("scenario: a long-press on water says why nothing opens")
+@MainActor
+func aLongPressOnWaterSaysWhy() {
+    let session = GameSession(world: World.fixtureWithTerrain(width: 12, height: 12, fill: .water, seed: 1))
+    session.handleLongPress(at: tile(3, 4))
+    #expect(session.hud.rejectionMessage(at: Date()) == GameText.string("placement.water"))
+}
+
+@Test("scenario: a player who can afford nothing is told so")
+@MainActor
+func aPlayerWhoCanAffordNothingIsToldSo() {
+    let session = grassSession(money: 0)
+    session.handleLongPress(at: tile(3, 4))
+    #expect(session.hud.rejectionMessage(at: Date()) == GameText.string("placement.noMoney"))
+}
+
+@Test("scenario: a port site on water that is only too dear says money, not water")
+@MainActor
+func aPortSiteOnWaterThatIsTooDearSaysMoney() throws {
+    let session = PortTown(colonyPort: false).session
+    session.world.economy.balance = 0
+    let tiles = (0 ..< session.world.mapHeight).flatMap { y in (0 ..< session.world.mapWidth).map { tile($0, y) } }
+    let site = try #require(tiles.first {
+        session.world.terrain(at: $0) == .water && session.placementRefusal(.port, at: $0) == .noMoney
+    })
+    session.handleLongPress(at: site)
+    #expect(session.hud.rejectionMessage(at: Date()) == GameText.string("placement.noMoney"))
+}
+
+@Test("scenario: a long-press that opens the menu shows no notice")
+@MainActor
+func aLongPressThatOpensTheMenuShowsNoNotice() {
+    let session = grassSession()
+    session.handleLongPress(at: tile(3, 4))
+    #expect(session.hud.rejectionMessage(at: Date()) == nil)
+}
+
+@Test("scenario: the notice is not repeated while it shows")
+@MainActor
+func theNoticeIsNotRepeatedWhileItShows() {
+    let session = grassSession(money: 0)
+    let haptics = RecordingHaptics()
+    session.haptics = haptics
+    session.handleLongPress(at: tile(3, 4))
+    session.handleLongPress(at: tile(5, 4))
+    #expect(haptics.played == [.refused])
+}
+
 @Test("a long-press while a placement is pending opens no menu")
 @MainActor
 func aLongPressWhileAPlacementIsPendingOpensNoMenu() {
