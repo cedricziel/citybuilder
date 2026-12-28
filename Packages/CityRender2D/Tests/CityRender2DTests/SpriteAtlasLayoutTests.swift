@@ -42,7 +42,7 @@ func scenarioRetiredAtlasesAreGone() throws {
     let atlases = try FileManager.default.contentsOfDirectory(atPath: worktreeRoot().appendingPathComponent("Resources").path)
         .filter { $0.hasSuffix(".atlas") }.sorted()
     let snow = ["Snow", "SnowAntiquity", "SnowIndustrial", "SnowModern", "SnowRenaissance", "SnowRoads", "SnowShore"].map { "\($0).atlas" }
-    #expect(atlases == ["Icons.atlas", "Kit.atlas"] + snow)
+    #expect(atlases == ["Birds.atlas", "Icons.atlas", "Kit.atlas"] + snow)
 }
 
 @Test("scenario: legacy sprite directory removed")

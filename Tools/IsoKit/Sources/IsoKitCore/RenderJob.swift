@@ -25,6 +25,12 @@ public struct RenderJob {
         !recipe.unit && !recipe.id.hasPrefix("building-road") && !recipe.id.hasPrefix("building-ruins")
     }
 
+    /// Whether winter covers the recipe's construction stages too. Other sites are short-lived and stay
+    /// bare; an unfinished monument stands for seasons.
+    public static func stagesTakeSnow(_ recipe: Recipe) -> Bool {
+        recipe.id == "building-monument"
+    }
+
     /// Writes every sprite; returns the file names written, in order.
     @discardableResult
     public func run(log: (String) -> Void = { _ in }) throws -> [String] {
@@ -63,18 +69,22 @@ public struct RenderJob {
             for (index, moving) in overlays.enumerated() {
                 if let moving { try images.append(("\(recipe.id)-operational-\(index)", Renderer.composite(base, moving))) }
             }
+            if Self.stagesTakeSnow(recipe) { try images += stages(of: recipe, scale: scale) }
             return try write(images, scale: scale)
         }
-        for index in 0 ..< recipe.constructionFrames {
-            let frame = try building(recipe, stage: .constructing(index), scale: scale)
-            images.append(("\(recipe.id)-constructing-\(index)", frame))
-        }
+        try images += stages(of: recipe, scale: scale)
         for index in 0 ..< recipe.operationalFrames {
             let frame = try overlays[index].map { try Renderer.composite(base, $0) } ?? idle
             images.append(("\(recipe.id)-operational-\(index)", frame))
         }
         if Recipes.lit.contains(recipe.id) { try images += lights(of: recipe, scale: scale) }
         return try write(images, scale: scale)
+    }
+
+    private func stages(of recipe: Recipe, scale: Int) throws -> [(String, CGImage)] {
+        try (0 ..< recipe.constructionFrames).map { index in
+            try ("\(recipe.id)-constructing-\(index)", building(recipe, stage: .constructing(index), scale: scale))
+        }
     }
 
     private func building(_ recipe: Recipe, stage: Stage, scale: Int) throws -> CGImage {
