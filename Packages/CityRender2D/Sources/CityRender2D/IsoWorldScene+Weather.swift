@@ -18,6 +18,8 @@ struct SceneWeather {
     let ringLayer = SKNode()
     let fogLayer = FogLayerNode()
     var lastFrame: TimeInterval?
+    /// How much of what moves is drawn, 0 with Reduce Motion to 1 without.
+    var motion: CGFloat = 1
     var rings: [(node: SKSpriteNode, age: CGFloat)] = []
     /// How often a ring was placed or tried; for tests.
     var ringTries = 0
@@ -39,6 +41,7 @@ extension IsoWorldScene {
     func reconcileWeather(with snapshot: WorldSnapshot, now: TimeInterval) {
         let running = !simulationIsStill(now: now)
         let elapsed = weather.lastFrame.map { min(max(now - $0, 0), 0.1) } ?? 0
+        fadeMotion(by: weather.lastFrame == nil ? 1 : elapsed / BirdLayerNode.fade)
         weather.lastFrame = now
         let hazard = snapshot.markedArea != nil || snapshot.buildings.values.contains { $0.state == .burning }
         weather.director.advance(tick: snapshot.tickCount, seed: snapshot.seed, hazard: hazard, elapsed: elapsed, running: running)
@@ -51,15 +54,27 @@ extension IsoWorldScene {
             return
         }
         if weather.layer.parent == nil { camera?.addChild(weather.layer) }
-        let step = CGFloat(running ? elapsed : 0)
+        // With Reduce Motion what still shows stands where it is and fades, as the birds do.
+        let step = CGFloat(running && !reduceMotion ? elapsed : 0)
         weather.layer.show(WeatherLayerNode.Frame(
             kind: kind, levels: levels, viewSize: size, zoom: snapshot.camera.zoom, elapsed: step,
-            reduceMotion: reduceMotion, ghost: ghostProvider?() != nil
+            motion: weather.motion, ghost: ghostProvider?() != nil
         ))
-        let drops = kind == .rain && !reduceMotion && snapshot.camera.zoom >= SceneWeather.ringMinZoom
+        let drops = kind == .rain && weather.motion > 0 && snapshot.camera.zoom >= SceneWeather.ringMinZoom
         let share = levels.fall * (ghostProvider?() != nil ? WeatherLayerNode.ghostShare : 1)
         ripple(drops ? share : 0, step: step, in: snapshot)
-        mist(kind == .coastFog && !reduceMotion ? share : 0, step: step, in: snapshot)
+        mist(kind == .coastFog && weather.motion > 0 ? share : 0, step: step, in: snapshot)
+        weather.ringLayer.alpha = weather.motion
+        weather.fogLayer.alpha = weather.motion
+    }
+
+    /// Takes the weather's motion toward what Reduce Motion asks for. It runs on the scene's time,
+    /// so a paused game finishes the fade too.
+    private func fadeMotion(by step: TimeInterval) {
+        let target: CGFloat = reduceMotion ? 0 : 1
+        weather.motion = target > weather.motion
+            ? min(target, weather.motion + CGFloat(step))
+            : max(target, weather.motion - CGFloat(step))
     }
 
     /// The coast's fog, at `share` of its thickness.
@@ -76,7 +91,7 @@ extension IsoWorldScene {
     /// the wetness has moved by a visible step, when it reaches dry or soaked, or when a building pass
     /// may have brought new road tiles.
     private func wetRoads(_ wet: Double, in snapshot: WorldSnapshot) {
-        let wet = reduceMotion ? 0 : wet
+        let wet = wet * Double(weather.motion)
         guard wet > 0 || weather.wet > 0 else { return }
         let pass = spriteReconcileCounts.buildingPasses
         let moved = abs(wet - weather.wet) >= SceneWeather.wetStep || ((wet == 0 || wet == 1) && wet != weather.wet)

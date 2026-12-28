@@ -1637,7 +1637,7 @@ A player house with residents SHALL report a `.runningShort(good, intervals:, gr
 
 ### Requirement: Rain and snow fall over the map
 
-While a spell of snow or rain runs (`weather`), the scene SHALL draw it in three depths over the town, with gusts and a cooler light, under the night shade, the badges and the ghost. The number of flakes or drops SHALL follow the view's size, from 450 flakes or 350 drops on a phone to at most twice that, and SHALL not change with the zoom. Far out they are drawn smaller. While a building is being placed 30% of them show. With Reduce Motion only the light changes. Rain SHALL ring the water in view from zoom 0.5 and darken the road tiles, which dry after it. While the game is paused nothing moves.
+While a spell of snow or rain runs (`weather`), the scene SHALL draw it in three depths over the town, with gusts and a cooler light, under the night shade, the badges and the ghost. The number of flakes or drops SHALL follow the view's size, from 450 flakes or 350 drops on a phone to at most twice that, and SHALL not change with the zoom. Far out they are drawn smaller. While a building is being placed 30% of them show. With Reduce Motion only the light stays: switching it on during a spell SHALL fade the fall and the rings out where they are over 0.3 s, as the birds do, and switching it off SHALL fade them back in, also while the game is paused. Rain SHALL ring the water in view from zoom 0.5 and darken the road tiles, which dry after it. While the game is paused nothing moves.
 
 #### Scenario: Rain and snow fall in three depths
 - **WHEN** it snows or rains
@@ -1650,6 +1650,14 @@ While a spell of snow or rain runs (`weather`), the scene SHALL draw it in three
 #### Scenario: Reduce Motion shows the light only
 - **WHEN** it rains with Reduce Motion on
 - **THEN** the light changes and nothing falls
+
+#### Scenario: Reduce Motion fades the weather out and back
+- **WHEN** Reduce Motion is switched on or off during a spell
+- **THEN** the fall, the rings and the fog are part drawn shortly after, and gone or whole 0.3 s on, with the light unchanged
+
+#### Scenario: The fade finishes while the game is paused
+- **WHEN** Reduce Motion is switched on while the game is paused in a spell
+- **THEN** what fell or lay is gone 0.3 s later
 
 #### Scenario: Placing a building thins the fall
 - **WHEN** a building is being placed during a spell
@@ -1685,7 +1693,7 @@ While a spell of snow or rain runs (`weather`), the scene SHALL draw it in three
 
 ### Requirement: Fog lies along the coast
 
-While a spell of coast fog runs, the scene SHALL draw banks of fog over the water within 3 tiles of land and over land within 2 tiles of water, thinner the farther from the shore, under the night shade and the badges, from one texture. The banks SHALL sway slowly, stand still while the game is paused, thin to 30% while a building is being placed, and be absent with Reduce Motion, which changes the light only. A view without a coast SHALL have no fog.
+While a spell of coast fog runs, the scene SHALL draw banks of fog over the water within 3 tiles of land and over land within 2 tiles of water, thinner the farther from the shore, under the night shade and the badges, from one texture. The banks SHALL sway slowly, stand still while the game is paused, thin to 30% while a building is being placed, and be absent with Reduce Motion, which changes the light only; the banks fade out and in as the fall does. A view without a coast SHALL have no fog.
 
 #### Scenario: Fog lies along the coast and thins inland
 - **WHEN** coast fog runs

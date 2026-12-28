@@ -69,6 +69,11 @@ final class WeatherLayerNode: SKNode {
         particles.map(\.node).filter { !$0.isHidden }
     }
 
+    /// How much of the fall is drawn, 0 to 1; for tests.
+    var fallAlpha: CGFloat {
+        falling.isHidden ? 0 : falling.alpha
+    }
+
     var lightAlpha: CGFloat {
         tint.alpha
     }
@@ -80,7 +85,8 @@ final class WeatherLayerNode: SKNode {
         let zoom: Double
         /// Seconds since the last frame; 0 while the game is paused.
         let elapsed: CGFloat
-        let reduceMotion: Bool
+        /// How much of the fall Reduce Motion leaves, 0 to 1.
+        var motion: CGFloat = 1
         let ghost: Bool
     }
 
@@ -88,11 +94,12 @@ final class WeatherLayerNode: SKNode {
         // Snow needs a darker sky than rain so white flakes show over white ground.
         tint.alpha = CGFloat((frame.kind == .snow ? 0.2 : 0.13) * frame.levels.light)
         tint.isHidden = tint.alpha == 0
-        guard !frame.reduceMotion, frame.kind != .coastFog, frame.levels.fall > 0 else {
+        guard frame.motion > 0, frame.kind != .coastFog, frame.levels.fall > 0 else {
             falling.isHidden = true
             return
         }
         falling.isHidden = false
+        falling.alpha = frame.motion
         if built?.kind != frame.kind || built?.size != frame.viewSize {
             build(kind: frame.kind, size: frame.viewSize)
         }

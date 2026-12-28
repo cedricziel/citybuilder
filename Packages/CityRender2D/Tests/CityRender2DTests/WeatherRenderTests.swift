@@ -13,7 +13,7 @@ private func frame(
 ) -> WeatherLayerNode.Frame {
     WeatherLayerNode.Frame(
         kind: kind, levels: WeatherLevels(light: 1, fall: fall, wet: 0), viewSize: size, zoom: zoom,
-        elapsed: elapsed, reduceMotion: reduceMotion, ghost: ghost
+        elapsed: elapsed, motion: reduceMotion ? 0 : 1, ghost: ghost
     )
 }
 
@@ -230,7 +230,7 @@ func scenarioFogThins() throws {
     run(scene, source, from: 100, frames: 1)
     #expect(try abs(#require(scene.weather.fogLayer.sprites.first).alpha - thick * 0.3) < 0.01)
     scene.reduceMotion = true
-    run(scene, source, from: 101, frames: 1)
+    run(scene, source, from: 101, frames: 5)
     #expect(scene.weather.fogLayer.parent == nil)
 }
 
@@ -263,4 +263,47 @@ func fogKeepsBanks() throws {
     #expect(fog.children.count == close.count)
     let again = try show(1, 3000)
     #expect(again.count == wide.count && close.isSubset(of: again))
+}
+
+/// How much of `kind`'s motion is drawn: the fall or the fog.
+@MainActor
+private func drawn(_ kind: WeatherKind, in scene: IsoWorldScene) -> CGFloat {
+    guard kind == .coastFog else { return scene.weather.layer.fallAlpha }
+    let fog = scene.weather.fogLayer
+    return fog.parent == nil ? 0 : fog.alpha
+}
+
+@MainActor
+@Test("scenario: reduce motion fades the weather out and back", arguments: [WeatherKind.snow, .rain, .coastFog])
+func scenarioReduceMotionFades(kind: WeatherKind) {
+    let (scene, source) = forced(kind, frames: 140)
+    let light = scene.weather.layer.lightAlpha
+    scene.reduceMotion = true
+    run(scene, source, from: 140, frames: 1)
+    #expect(drawn(kind, in: scene) > 0 && drawn(kind, in: scene) < 1)
+    #expect(scene.weather.ringLayer.alpha < 1 || kind != .rain)
+    run(scene, source, from: 141, frames: 5)
+    #expect(drawn(kind, in: scene) == 0)
+    #expect(scene.weather.ringLayer.parent == nil)
+    #expect(scene.weather.layer.lightAlpha == light)
+    scene.reduceMotion = false
+    run(scene, source, from: 146, frames: 1)
+    #expect(drawn(kind, in: scene) > 0 && drawn(kind, in: scene) < 1)
+    run(scene, source, from: 147, frames: 5)
+    #expect(drawn(kind, in: scene) == 1)
+}
+
+@MainActor
+@Test("scenario: the fade finishes while the game is paused", arguments: [WeatherKind.snow, .coastFog])
+func scenarioFadeWhilePaused(kind: WeatherKind) {
+    let (scene, _) = forced(kind, frames: 140)
+    // Past the pause threshold with the tick unchanged.
+    scene.update(30)
+    scene.reduceMotion = true
+    scene.update(30.1)
+    #expect(drawn(kind, in: scene) > 0 && drawn(kind, in: scene) < 1)
+    for frame in 2 ... 6 {
+        scene.update(30 + Double(frame) * 0.1)
+    }
+    #expect(drawn(kind, in: scene) == 0)
 }
