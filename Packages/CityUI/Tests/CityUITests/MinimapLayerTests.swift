@@ -136,3 +136,68 @@ func cameraFrameClampsToTheMap() {
     let edges = MinimapCameraLayer.edges(camera: camera, viewSize: CGSize(width: 6400, height: 3200), projection: projection)
     #expect(edges.reduce(CGRect.null) { $0.union($1) } == CGRect(x: 0, y: 0, width: 160, height: 80))
 }
+
+private func luminance(_ colour: MinimapRGBA) -> Double {
+    let linear = [colour.red, colour.green, colour.blue].map { channel -> Double in
+        let value = Double(channel) / 255
+        return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+    }
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+}
+
+private func contrast(_ first: MinimapRGBA, _ second: MinimapRGBA) -> Double {
+    let values = [luminance(first), luminance(second)].sorted()
+    return (values[1] + 0.05) / (values[0] + 0.05)
+}
+
+@Test("scenario: the view frame stands out on every ground", arguments: [Season.summer, .winter])
+func theViewFrameStandsOutOnEveryGround(season: Season) {
+    let white = MinimapRGBA(hex: "#FFFFFF")
+    let outline = MinimapPalette.frameOutline
+    #expect(contrast(white, outline) >= 3)
+    for terrain in [TerrainType.water, .beach, .grass, .forest, .mountain] {
+        let ground = MinimapPalette.colour(for: terrain, in: season)
+        #expect(max(contrast(white, ground), contrast(outline, ground)) >= 3, "\(terrain)")
+    }
+}
+
+@Test("scenario: the outline reads on snow, where white does not")
+func theOutlineReadsOnSnow() {
+    let snow = MinimapPalette.colour(for: .grass, in: .winter)
+    #expect(contrast(MinimapRGBA(hex: "#FFFFFF"), snow) < 3)
+    #expect(contrast(MinimapPalette.frameOutline, snow) >= 3)
+}
+
+/// The rendered colour at `point` of a camera layer 160 by 80 points.
+@MainActor
+private func cameraLayerPixel(_ image: CGImage, at point: CGPoint, scale: CGFloat) throws -> MinimapRGBA {
+    let pixel = try #require(image.cropping(to: CGRect(x: point.x * scale, y: point.y * scale, width: 1, height: 1)))
+    var bytes = [UInt8](repeating: 0, count: 4)
+    let context = try #require(CGContext(
+        data: &bytes, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+        space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ))
+    context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+    return MinimapRGBA(red: bytes[0], green: bytes[1], blue: bytes[2], alpha: bytes[3])
+}
+
+@MainActor
+@Test("scenario: a dark line runs along both sides of the view frame")
+func aDarkLineRunsAlongBothSidesOfTheViewFrame() throws {
+    let model = MinimapModel()
+    model.apply(World.fixtureWithTerrain(width: 40, height: 40, fill: .grass, seed: 1).snapshot())
+    model.camera = Camera(centerX: 20, centerY: 20, zoom: 1)
+    let layer = MinimapCameraLayer(model: model, worldViewSize: CGSize(width: 640, height: 320))
+    let renderer = ImageRenderer(content: layer.frame(width: 160, height: 80))
+    renderer.scale = 4
+    let image = try #require(renderer.cgImage)
+    // The left bar of the frame runs from x 59.25 to 60.75.
+    let across = try [58.75, 60, 61.25, 70].map { try cameraLayerPixel(image, at: CGPoint(x: $0, y: 40), scale: 4) }
+    #expect(across[0].alpha == 255 && contrast(across[0], MinimapRGBA(hex: "#FFFFFF")) >= 3, "outside")
+    #expect(across[1] == MinimapRGBA(hex: "#FFFFFF"), "the frame itself")
+    #expect(across[2].alpha == 255 && contrast(across[2], MinimapRGBA(hex: "#FFFFFF")) >= 3, "inside")
+    #expect(across[3].alpha == 0, "the map shows through")
+    // Where two bars meet, the white frame stays whole.
+    #expect(try cameraLayerPixel(image, at: CGPoint(x: 60, y: 31), scale: 4) == MinimapRGBA(hex: "#FFFFFF"))
+}
