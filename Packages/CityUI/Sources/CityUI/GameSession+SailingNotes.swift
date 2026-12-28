@@ -298,10 +298,7 @@ extension GameSession {
         case let .lostLuxury(action):
             follow(action, animated: animated)
         case let .winter(island):
-            // The farm has to go where the hungry town is, wherever the map was left.
-            if let town = world.islandPlaces.first(where: { $0.islandID == island }) {
-                openTray(at: .farm, over: town.focus, animated: animated)
-            }
+            openFarmTray(on: island, animated: animated)
         case let .idleBuilding(building, _):
             guard let gap = wayToShow(to: building) else { return }
             openRoadGap(to: building, gap)
@@ -309,6 +306,12 @@ extension GameSession {
             guard let building = world.buildings[house] else { return }
             selectAndCenter(building, animated: animated)
         }
+    }
+
+    /// The farm has to go where the hungry town is, wherever the map was left.
+    private func openFarmTray(on island: IslandID, animated: Bool) {
+        guard let town = world.islandPlaces.first(where: { $0.islandID == island }) else { return }
+        openTray(at: .farm, over: town.focus, animated: animated)
     }
 
     private func closeNote() {
