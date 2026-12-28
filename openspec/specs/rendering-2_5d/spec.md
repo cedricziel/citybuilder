@@ -373,12 +373,16 @@ In winter beach tiles, their animation frames and the `beach-water` transitions 
 
 ### Requirement: Buildings carry snow in winter
 
-In winter a finished building SHALL carry its snow overlay, the sprite named `<still picture>-snow`, over the building and under the night lights, where the atlases hold one. The frames of a working building SHALL share one overlay, which leaves clear what any frame's moving part covers. Where that would show summer's ground, the atlases SHALL hold a patch for the still and each frame, `<picture>-patch-snow`, and the scene SHALL lay the patch of the picture on screen over the overlay, loaded and released with it. Construction sites, burning buildings and ruins SHALL stay bare, and a road takes no overlay: it freezes instead. The overlay SHALL come and go with the season on the buildings already on screen, and a missing overlay SHALL leave the building as it is. Overlays SHALL be packed in one atlas per age, apart from the building art.
+In winter a finished building SHALL carry its snow overlay, the sprite named `<still picture>-snow`, over the building and under the night lights, where the atlases hold one. The frames of a working building SHALL share one overlay, which leaves clear what any frame's moving part covers. Where that would show summer's ground, the atlases SHALL hold a patch for the still and each frame, `<picture>-patch-snow`, and the scene SHALL lay the patch of the picture on screen over the overlay, loaded and released with it. Construction sites, burning buildings and ruins SHALL stay bare, and a road takes no overlay: it freezes instead. An unfinished operational monument, which stands for seasons, is no construction site: each of its construction frames SHALL carry an overlay of its own. The overlay SHALL come and go with the season on the buildings already on screen, and a missing overlay SHALL leave the building as it is. Overlays SHALL be packed in one atlas per age, apart from the building art.
 
 #### Scenario: A building finished in mid-winter
 
 - **WHEN** a construction site turns into a finished building in a snapshot dated winter
 - **THEN** the building shows its snow overlay at once
+
+#### Scenario: An unfinished monument in winter
+- **WHEN** a winter snapshot holds an operational monument at stage 12
+- **THEN** it shows `building-monument-constructing-1` with `building-monument-constructing-1-snow` over it
 
 #### Scenario: Winter ends
 

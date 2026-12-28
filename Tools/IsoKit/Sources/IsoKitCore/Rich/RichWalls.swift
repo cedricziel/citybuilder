@@ -255,8 +255,11 @@ extension Builder {
               let colour = material.diffuse.contents as? NSColor
         else {
             let painted = geometry.painted(material)
-            // A tower's pyramid roof has no richer form, and would stay bare beside the snowy roofs.
-            if painted is SCNPyramid, let snowy = Skin.snowOnly(.tile) {
+            // A pyramid roof and a porch's plank slab have no richer form, and would stay bare beside
+            // the snowy roofs.
+            let planks = painted is SCNBox && material.name == Finish.namePrefix + "\(Finish.planks)"
+            let skin: Skin? = painted is SCNPyramid ? .tile : planks ? .wood : nil
+            if let skin, let snowy = Skin.snowOnly(skin) {
                 let roof = material.copy() as? SCNMaterial
                 roof?.shaderModifiers = snowy
                 painted.materials = roof.map { [$0] } ?? painted.materials
