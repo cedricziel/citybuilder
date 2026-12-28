@@ -320,6 +320,8 @@ public final class IsoWorldScene: SKScene {
     /// that built it, because SpriteKit draws between the two.
     public var onFirstFrameDrawn: (() -> Void)?
     private var hasBuiltMap = false
+    /// On the scene for its first frame only.
+    private var shaderWarmUp: SKNode?
 
     /// Holds the view still while something covers the map, its last frame on screen. The scene
     /// pauses its own view, from `update`: so the map is drawn before it stops, and stops again
@@ -333,6 +335,10 @@ public final class IsoWorldScene: SKScene {
         if hasBuiltMap, let report = onFirstFrameDrawn {
             onFirstFrameDrawn = nil
             report()
+        }
+        if hasBuiltMap {
+            shaderWarmUp?.removeFromParent()
+            shaderWarmUp = nil
         }
         if isCovered, hasBuiltMap {
             view?.isPaused = true
@@ -374,7 +380,18 @@ public final class IsoWorldScene: SKScene {
         reconcileSignatureRings(with: snapshot)
         reconcileAreaOfEffect(with: snapshot)
         pushListenerIfDue(currentTime: currentTime, camera: snapshot.camera)
+        if !hasBuiltMap, reportsCamera { warmUpShaders() }
         hasBuiltMap = true
+    }
+
+    /// The ground's shader is on screen from the first frame; the area's is not until a ghost.
+    /// Not for a picture-only map: the title's would compile it during the launch.
+    private func warmUpShaders() {
+        let node = ShaderWarmUp.node(for: Self.areaObjectShader)
+        node.position = cameraNode.position
+        node.zPosition = Self.areaLayerZ
+        addChild(node)
+        shaderWarmUp = node
     }
 
     override public func didEvaluateActions() {

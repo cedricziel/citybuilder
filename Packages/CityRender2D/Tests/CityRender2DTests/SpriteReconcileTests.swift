@@ -104,7 +104,10 @@ private func mismatch(_ incremental: IsoWorldScene, _ snapshot: WorldSnapshot) -
     }) {
         return "look differs at \(spec)"
     }
-    let others = { (scene: IsoWorldScene) in scene.children.count - scene.presentSprites.count }
+    // The shader warm-up is on a scene's first frame only, as the fresh one is.
+    let others = { (scene: IsoWorldScene) in
+        scene.children.count { $0.name != ShaderWarmUp.nodeName } - scene.presentSprites.count
+    }
     return others(incremental) == others(fresh) ? nil : "other children: \(others(incremental)) vs \(others(fresh))"
 }
 
