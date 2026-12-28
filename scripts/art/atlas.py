@@ -23,6 +23,8 @@ KIT_ATLAS = "Kit"
 # Mirrors `WinterRoad.atlasName`: held only for winter, so apart from the Kit atlas.
 ROAD_SNOW_ATLAS = "SnowRoads"
 SHORE_SNOW_ATLAS = "SnowShore"
+# Mirrors `BirdArt.atlasName`: a page of their own, so the birds and their shadows batch.
+BIRD_ATLAS = "Birds"
 
 
 # Mirrors `WinterShore.isWinter`: the beach and surf of winter. A grass shore stays in the Kit atlas
@@ -33,6 +35,8 @@ WINTER_SHORE = re.compile(r"terrain-beach(-water-t\d+)?-winter(-\d+)?(@2x)?\.png
 def sprite_path(resources: Path, file_name: str) -> Path:
     """Where a drawn or rendered sprite is committed."""
     folder = ROAD_SNOW_ATLAS if roads.is_winter(file_name) else KIT_ATLAS
+    if file_name.startswith("bird-"):
+        folder = BIRD_ATLAS
     if WINTER_SHORE.fullmatch(file_name):
         folder = SHORE_SNOW_ATLAS
     return resources / f"{folder}.atlas" / file_name

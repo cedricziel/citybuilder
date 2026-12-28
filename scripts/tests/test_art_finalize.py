@@ -71,3 +71,12 @@ def test_drawn_art_keeps_its_exact_colours(tmp_path: Path) -> None:
     for path in finalize.finalize(raw, resources):
         back = Image.open(path).convert("RGBA")
         assert [back.getpixel((x, 0)) for x in range(2)] == pixels, path.name
+
+
+def test_birds_and_their_shadow_go_into_an_atlas_of_their_own(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    for name in ("bird-rook-ne-0.png", "bird-shadow@2x.png"):
+        Image.new("RGBA", (16, 8), (10, 10, 10, 255)).save(raw / name)
+    written = finalize.finalize(raw, tmp_path / "Resources")
+    assert {path.parent.name for path in written} == {"Birds.atlas"}

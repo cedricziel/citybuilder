@@ -204,13 +204,21 @@ writeFileSync(
 // `walker-ne: [8 frames]`, with each cycle's frame size; `effect-fire-0` … `-2` the flames.
 const unitFrames = {};
 const unitSizes = {};
-for (const file of readdirSync(join(resources, "Kit.atlas")).sort((a, b) => a.localeCompare(b, "en", { numeric: true }))) {
-  const match = /^((?:walker|carrier|porter|animal|ship|effect)-[a-z-]+)-(\d+)\.png$/.exec(file);
-  if (!match) continue;
-  const png = readFileSync(join(resources, "Kit.atlas", file));
-  (unitFrames[match[1]] ??= [])[Number(match[2])] = `data:image/png;base64,${png.toString("base64")}`;
-  unitSizes[match[1]] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+// Birds are packed apart from the kit, so the game draws them in one pass.
+for (const folder of ["Kit.atlas", "Birds.atlas"]) {
+  for (const file of readdirSync(join(resources, folder)).sort((a, b) => a.localeCompare(b, "en", { numeric: true }))) {
+    const match = /^((?:walker|carrier|porter|animal|ship|effect|bird)-[a-z-]+)-(\d+)\.png$/.exec(file);
+    if (!match) continue;
+    const png = readFileSync(join(resources, folder, file));
+    (unitFrames[match[1]] ??= [])[Number(match[2])] = `data:image/png;base64,${png.toString("base64")}`;
+    unitSizes[match[1]] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+  }
 }
+const birdShadow = readFileSync(join(resources, "Birds.atlas", "bird-shadow.png"));
+writeFileSync(
+  join(out, "birdShadow.ts"),
+  `export const birdShadowSprite = ${JSON.stringify(`data:image/png;base64,${birdShadow.toString("base64")}`)};\n`,
+);
 // No match would emit `export type unitSpritesKey = ;`, and a missing frame a hole in a cycle; stop with a reason.
 if (Object.keys(unitFrames).length === 0) {
   throw new Error("gen-sprites: no walker, carrier, porter, animal or ship frames (`<name>-<n>.png`) in Resources/Kit.atlas");

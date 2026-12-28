@@ -1522,11 +1522,13 @@ The renderer SHALL keep what its terrain and building sprites were drawn from: t
 
 ### Requirement: Birds cross the sky
 
-By day and at dusk, with Reduce Motion off, the scene SHALL launch a flock of 5–9 dark, code-drawn birds across the view at intervals of 40–90 s of scene time, with at most one flock in the air. Each bird SHALL flap and cast a faint shadow. When the visible tiles include a water tile next to land and the zoom is at least 0.5, three white gulls SHALL circle over one such tile. There SHALL be no birds at night or with Reduce Motion on. Birds SHALL never change simulation state.
+By day and at dusk, with Reduce Motion off, the scene SHALL launch a flock of 5–9 rooks across the view at intervals of 40–90 s of scene time, with at most one flock in the air. When the visible tiles include a water tile next to land, three gulls SHALL circle over one such tile. There SHALL be no birds at night or with Reduce Motion on, and below zoom 0.5 none SHALL be shown, since a bird would be a speck. Birds SHALL never change simulation state.
+
+Each bird SHALL be drawn with the sprite of the screen direction nearest its flight, of eight, named `bird-<kind>-<heading>-<frame>`, and SHALL cast a small soft shadow. It SHALL beat its wings in short runs and glide with them level between, at its own point of that cycle, so a group never beats in step. All bird sprites and their shadow SHALL be packed in one atlas of their own.
 
 #### Scenario: A flock crosses by day
 - **WHEN** the scene time passes the next flock time at midday
-- **THEN** the bird layer holds a flock of 5 to 9 birds moving across the view
+- **THEN** the bird layer holds a flock of 5 to 9 rooks moving across the view, drawn heading the way they fly
 
 #### Scenario: No birds at night or with Reduce Motion
 - **WHEN** the scene renders at midnight, or with Reduce Motion on
@@ -1534,7 +1536,11 @@ By day and at dusk, with Reduce Motion off, the scene SHALL launch a flock of 5�
 
 #### Scenario: Gulls wheel over the coast
 - **WHEN** a visible water tile borders land at midday and zoom 1
-- **THEN** three gulls circle over a coastal water tile
+- **THEN** three gulls circle over a coastal water tile, turning with their circle
+
+#### Scenario: Far out
+- **WHEN** the camera zooms below 0.5 while a flock crosses
+- **THEN** no bird is shown
 
 ### Requirement: Fire trades glow at night
 

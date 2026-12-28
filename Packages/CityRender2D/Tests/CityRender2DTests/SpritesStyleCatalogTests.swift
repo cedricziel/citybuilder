@@ -129,6 +129,8 @@ private func expectedCatalogIds() -> Set<String> {
     ids.insert("effect-fire")
     ids.insert("animal")
     ids.insert("ship")
+    // The birds of the life layer and the shadow under each.
+    ids.formUnion(["bird", "bird-shadow"])
     for good in Good.allCases {
         ids.insert("good-\(good.rawValue)")
     }
