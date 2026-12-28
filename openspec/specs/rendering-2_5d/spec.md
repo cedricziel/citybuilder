@@ -1527,17 +1527,21 @@ The renderer SHALL keep what its terrain and building sprites were drawn from: t
 
 ### Requirement: Birds cross the sky
 
-By day and at dusk, with Reduce Motion off, the scene SHALL launch a flock of 5–9 rooks across the view at intervals of 40–90 s of scene time, with at most one flock in the air. When the visible tiles include a water tile next to land, three gulls SHALL circle over one such tile. There SHALL be no birds at night or with Reduce Motion on, and below zoom 0.5 none SHALL be shown, since a bird would be a speck. Birds SHALL never change simulation state.
+From dawn until dusk begins, with Reduce Motion off, the scene SHALL launch a flock of 5–9 rooks across the view, with at most one flock in the air: the day's first after 10–25 s at 1×, in proportionally less at a faster speed, and then at intervals of 40–90 s. A flock in the air SHALL always finish its crossing, into the dusk or the night. When the visible tiles include a water tile next to land, three gulls SHALL circle over one such tile from dawn until dusk, fading out over 2 s as dusk begins and in over 2 s at dawn. There SHALL be no birds with Reduce Motion on, and below zoom 0.5 none SHALL be shown, since a bird would be a speck; at both limits they SHALL fade out and in briefly. When the clock jumps, as on loading a save, the birds SHALL be as that moment has them, at once: none at night. Birds SHALL never change simulation state.
 
 Each bird SHALL be drawn with the sprite of the screen direction nearest its flight, of eight, named `bird-<kind>-<heading>-<frame>`, and SHALL cast a small soft shadow. It SHALL beat its wings in short runs and glide with them level between, at its own point of that cycle, so a group never beats in step. All bird sprites and their shadow SHALL be packed in one atlas of their own.
 
 #### Scenario: A flock crosses by day
-- **WHEN** the scene time passes the next flock time at midday
+- **WHEN** the wait for the next flock runs out at midday
 - **THEN** the bird layer holds a flock of 5 to 9 rooks moving across the view, drawn heading the way they fly
 
 #### Scenario: No birds at night or with Reduce Motion
 - **WHEN** the scene renders at midnight, or with Reduce Motion on
 - **THEN** the bird layer is empty
+
+#### Scenario: Night falls on a crossing
+- **WHEN** dusk or night comes while a flock is in view
+- **THEN** the flock flies on until it has crossed, and no other sets out
 
 #### Scenario: Gulls wheel over the coast
 - **WHEN** a visible water tile borders land at midday and zoom 1
