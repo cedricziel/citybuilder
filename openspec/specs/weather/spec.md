@@ -8,7 +8,7 @@ Now and then a season brings snow, rain or fog at the coast. Weather is looks on
 
 ### Requirement: The season decides the weather
 
-A season SHALL have at most one spell, and about every second season other than summer SHALL have one. Winter SHALL bring snow. Spring and autumn SHALL bring rain or coast fog. Summer SHALL bring none. A spell SHALL last 25 to 40 real seconds. Whether a season has a spell, and which, SHALL follow from the world's seed and the season alone.
+A season SHALL have at most one spell, and about every second season other than summer SHALL have one. Winter SHALL bring snow. Spring and autumn SHALL bring rain or coast fog. Summer SHALL bring none. A spell SHALL last 25 to 40 real seconds, unless a hazard or the end of its season cuts it short, as happens more often at 3×. Whether a season has a spell, and which, SHALL follow from the world's seed and the season alone.
 
 #### Scenario: Snow falls only in winter
 
@@ -43,7 +43,7 @@ A season SHALL have at most one spell, and about every second season other than 
 #### Scenario: Coast fog rises in the morning
 
 - **WHEN** a season's spell is coast fog
-- **THEN** it starts between dawn and mid-morning
+- **THEN** it starts between dawn and mid-morning, at least 50 ticks into its season
 
 #### Scenario: A season has at most one spell
 
@@ -57,7 +57,7 @@ A season SHALL have at most one spell, and about every second season other than 
 
 ### Requirement: Weather keeps clear of alarms
 
-No spell SHALL start while a building burns, or while a blight or a fever is warned or under way. A spell under way SHALL clear within 2 seconds of one of these.
+No spell SHALL start while a building burns, or while a blight or a fever is warned or under way. A spell under way SHALL clear within 2 seconds of one of these, even when it has passed sooner.
 
 #### Scenario: No spell starts during a fire, blight or fever
 
@@ -68,6 +68,25 @@ No spell SHALL start while a building burns, or while a blight or a fever is war
 
 - **WHEN** a fire breaks out during a spell
 - **THEN** the weather fades and is gone 2 seconds later
+
+#### Scenario: A hazard's ending runs to its end
+
+- **WHEN** a hazard passes while the weather is fading
+- **THEN** the weather still ends
+
+### Requirement: Weather keeps to its season
+
+When the season changes to one that cannot bring the spell under way, the spell SHALL fade out over 4 seconds. A forced spell is exempt.
+
+#### Scenario: A season that cannot bring it ends the spell
+
+- **WHEN** winter turns to spring while it snows, or spring or autumn ends while it rains or fog lies
+- **THEN** the weather is gone 4 seconds later
+
+#### Scenario: A forced spell outlasts its season
+
+- **WHEN** snow is forced as winter ends
+- **THEN** it goes on snowing
 
 ### Requirement: A spell runs in real time
 

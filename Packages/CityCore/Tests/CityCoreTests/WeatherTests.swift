@@ -83,6 +83,7 @@ struct WeatherTests {
     @Test("scenario: coast fog rises in the morning")
     func morningFog() {
         let fogs = Self.spells.filter { $0.spell.kind == .coastFog }
+        #expect(fogs.allSatisfy { $0.spell.startTick % CalendarState.ticksPerSeason >= 50 })
         #expect(fogs.allSatisfy { (0.2 ..< 0.4).contains(TimeOfDay(tick: $0.spell.startTick).fraction) })
     }
 
@@ -113,6 +114,43 @@ struct WeatherTests {
         Self.run(&now.director, seconds: 1.1, tick: &now.tick, hazard: true)
         #expect(now.director.spell == nil)
         #expect(now.director.levels == .clear)
+    }
+
+    @Test("scenario: a hazard's ending runs to its end")
+    func hazardLatches() throws {
+        var now = try Self.started(.rain)
+        Self.run(&now.director, seconds: 10, tick: &now.tick)
+        Self.run(&now.director, seconds: 1, tick: &now.tick, hazard: true)
+        Self.run(&now.director, seconds: 1.1, tick: &now.tick)
+        #expect(now.director.spell == nil)
+    }
+
+    @Test("scenario: a season that cannot bring it ends the spell", arguments: WeatherKind.allCases)
+    func seasonEnds(kind: WeatherKind) throws {
+        var now = try Self.started(kind)
+        Self.run(&now.director, seconds: 10, tick: &now.tick, speed: 0)
+        let next = (now.spell.startTick / CalendarState.ticksPerSeason + 1) * CalendarState.ticksPerSeason
+        // Steps too small to be a jump, taking no time, so the spell is mid-way when the season turns.
+        while now.tick < next {
+            now.tick = min(now.tick + 50, next)
+            now.director.advance(tick: now.tick, seed: Self.seed, hazard: false, elapsed: 0, running: true)
+        }
+        let before = now.director.levels.light
+        #expect(before == 1)
+        Self.run(&now.director, seconds: 2, tick: &now.tick)
+        #expect(now.director.levels.light > before * 0.4 && now.director.levels.light < before * 0.6)
+        Self.run(&now.director, seconds: 2.1, tick: &now.tick)
+        #expect(now.director.spell == nil)
+    }
+
+    @Test("scenario: a forced spell outlasts its season")
+    func forcedSeason() {
+        var director = WeatherDirector()
+        director.forced = .snow
+        var tick: UInt64 = 550
+        director.advance(tick: tick, seed: Self.seed, hazard: false, elapsed: 0, running: true)
+        Self.run(&director, seconds: 12, tick: &tick, speed: 2)
+        #expect(director.levels.fall == 1)
     }
 
     @Test("scenario: the light changes before anything falls, and returns after")

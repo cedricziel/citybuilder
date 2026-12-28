@@ -3,6 +3,14 @@ import Foundation
 /// What a spell of weather brings. Spec: `weather`.
 public enum WeatherKind: Hashable, Sendable, CaseIterable {
     case snow, rain, coastFog
+
+    /// Whether `season` can bring it.
+    func falls(in season: Season) -> Bool {
+        switch self {
+        case .snow: season == .winter
+        case .rain, .coastFog: season == .spring || season == .autumn
+        }
+    }
 }
 
 /// One spell of weather. It is looks only: nothing in the simulation reads it.
@@ -51,7 +59,7 @@ public enum WeatherSchedule {
     /// The season's first tick that falls in a morning. A season is shorter than a day, so some
     /// have none, and they get rain.
     private static func morningTick(from first: UInt64) -> UInt64? {
-        (first ..< first + CalendarState.ticksPerSeason - WeatherDirector.startWindow)
+        (first + startOffsets.lowerBound ..< first + CalendarState.ticksPerSeason - WeatherDirector.startWindow)
             .first { morning.contains(TimeOfDay(tick: $0).fraction) }
     }
 }
