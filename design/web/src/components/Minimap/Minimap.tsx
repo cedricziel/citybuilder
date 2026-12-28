@@ -1,7 +1,7 @@
 import { Glass } from "../Glass/Glass";
 import { defaultIsland, defaultTown, type PlacedBuilding } from "../WorldBackdrop/WorldBackdrop";
 import { buildingFootprints } from "../../generated/buildingFootprints";
-import { terrainOf } from "../WorldBackdrop/terrain";
+import { terrainOf, type Season } from "../WorldBackdrop/terrain";
 import "./Minimap.css";
 
 /** The minimap's terrain colours (MinimapPalette). */
@@ -11,6 +11,15 @@ const terrainColour = {
   grass: "#7DB35A",
   forest: "#2E6631",
   mountain: "#8A8478",
+} as const;
+
+/** The same ground under snow. */
+const winterColour = {
+  water: "#356590",
+  beach: "#B5A37F",
+  grass: "#ABBFD0",
+  forest: "#4A6172",
+  mountain: "#7E818C",
 } as const;
 
 /** Owner colours: the player's gold and the rivals' crimson, azure and emerald (RivalColour). */
@@ -46,6 +55,8 @@ export interface MinimapProps {
    * fit across it; drawn as a white frame. Omit to hide it.
    */
   camera?: { x: number; y: number; tilesAcross: number };
+  /** In winter the terrain takes its snow colours; buildings and ships keep theirs. Default `summer`. */
+  season?: Season;
   /** The map image size: `phone` 144x72, `pad` 224x112, `mac` 240x120. Default `pad`. */
   device?: "phone" | "pad" | "mac";
 }
@@ -54,10 +65,11 @@ const sizes = { phone: [144, 72], pad: [224, 112], mac: [240, 120] } as const;
 
 /**
  * The corner minimap: terrain, every building's footprint in its owner's
- * colour, ships as dots and the camera's view as a white frame, on a 12pt
- * glass card. A tap or drag moves the camera there.
+ * colour, ships as dots and the camera's view as a white frame with a dark
+ * edge, on a 12pt glass card. A tap or drag moves the camera there.
  */
-export function Minimap({ map = defaultIsland, buildings = defaultTown, ships = [], camera, device = "pad" }: MinimapProps) {
+export function Minimap({ map = defaultIsland, buildings = defaultTown, ships = [], camera, device = "pad", season = "summer" }: MinimapProps) {
+  const colours = season === "winter" ? winterColour : terrainColour;
   const rows = map.length;
   const cols = Math.max(...map.map((row) => row.length));
   const [width, height] = sizes[device];
@@ -67,7 +79,7 @@ export function Minimap({ map = defaultIsland, buildings = defaultTown, ships = 
   const tiles = [];
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) {
-      tiles.push(<polygon key={`${x},${y}`} points={diamond(x, y)} fill={terrainColour[terrainOf(map[y]?.[x])]} />);
+      tiles.push(<polygon key={`${x},${y}`} points={diamond(x, y)} fill={colours[terrainOf(map[y]?.[x])]} />);
     }
   }
   const viewWidth = cols + rows;
@@ -84,7 +96,7 @@ export function Minimap({ map = defaultIsland, buildings = defaultTown, ships = 
   return (
     <Glass radius={12} padding={4} className="cb-minimap">
       <svg width={width} height={height} viewBox={`0 0 ${viewWidth} ${viewHeight}`} preserveAspectRatio="none" role="img" aria-label="Minimap">
-        <rect x="0" y="0" width={viewWidth} height={viewHeight} fill={terrainColour.water} />
+        <rect x="0" y="0" width={viewWidth} height={viewHeight} fill={colours.water} />
         <g shapeRendering="crispEdges">{tiles}</g>
         {buildings
           .filter((building) => !building.ghost)
@@ -114,18 +126,24 @@ export function Minimap({ map = defaultIsland, buildings = defaultTown, ships = 
             vectorEffect="non-scaling-stroke"
           />
         ))}
-        {frame ? (
-          <rect
-            x={frame.x}
-            y={frame.y}
-            width={frame.w}
-            height={frame.h}
-            fill="none"
-            stroke="#ffffff"
-            strokeWidth="1.5"
-            vectorEffect="non-scaling-stroke"
-          />
-        ) : null}
+        {frame
+          ? [
+              { stroke: "#14181c", width: 3.5 },
+              { stroke: "#ffffff", width: 1.5 },
+            ].map((line) => (
+              <rect
+                key={line.stroke}
+                x={frame.x}
+                y={frame.y}
+                width={frame.w}
+                height={frame.h}
+                fill="none"
+                stroke={line.stroke}
+                strokeWidth={line.width}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))
+          : null}
       </svg>
     </Glass>
   );

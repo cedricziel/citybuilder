@@ -198,6 +198,7 @@ export function GameScreen({
         tilesAcross: (width / (64 * (worldProps.zoom ?? 1.5))) * 2,
       }}
       device={kind === "mac" ? "mac" : phone ? "phone" : "pad"}
+      season={world?.season}
     />
   ) : null;
   const rail = phone ? (

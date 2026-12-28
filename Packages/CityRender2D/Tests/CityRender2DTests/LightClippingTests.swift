@@ -17,8 +17,8 @@ private func art(_ prefixes: [String]) throws -> [String: SKTexture] {
 }
 
 private let back = TileCoordinate(x: 5, y: 5)
-private let midnight: UInt64 = 780
-private let noon: UInt64 = 180
+private let midnight = TimeOfDay.ticksPerDay * 13 / 20
+private let noon = TimeOfDay.ticksPerDay * 3 / 20
 
 /// Grass at midnight: a building at `back`, a house inhabited or not, the dark buildings `others` and forest on `trees`.
 private func town(

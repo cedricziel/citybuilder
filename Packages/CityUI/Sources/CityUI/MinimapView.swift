@@ -123,13 +123,21 @@ struct MinimapCameraLayer: View {
         GeometryReader { proxy in
             let projection = MinimapProjection(mapWidth: mapWidth, mapHeight: mapHeight, size: proxy.size)
             let edges = Self.edges(camera: camera, viewSize: worldViewSize, projection: projection)
+            // All the dark bars first, so none cuts across a white one at a corner.
             ForEach(edges.indices, id: \.self) { index in
-                Color.white
-                    .frame(width: edges[index].width, height: edges[index].height)
-                    .position(x: edges[index].midX, y: edges[index].midY)
+                Self.bar(Color(MinimapPalette.frameOutline), edges[index].insetBy(dx: -Self.outline, dy: -Self.outline))
+            }
+            ForEach(edges.indices, id: \.self) { index in
+                Self.bar(.white, edges[index])
             }
         }
     }
+
+    private static func bar(_ colour: Color, _ rect: CGRect) -> some View {
+        colour.frame(width: rect.width, height: rect.height).position(x: rect.midX, y: rect.midY)
+    }
+
+    private static let outline: CGFloat = 1
 
     /// The camera rectangle's outline as four bars: top, bottom, left and
     /// right. Empty when the camera is off the map.

@@ -4,22 +4,45 @@ import Testing
 
 // Scenarios from openspec/changes/add-city-life.
 
+/// The tick at `fraction` of the first day, where 0.5 is noon.
+private func tick(at fraction: Double) -> UInt64 {
+    let intoDay = (fraction - TimeOfDay.startFraction + 1).truncatingRemainder(dividingBy: 1)
+    return UInt64((intoDay * Double(TimeOfDay.ticksPerDay)).rounded())
+}
+
+/// The share of a season's ticks in full daylight, `year` 0 being the first.
+private func daylight(_ season: Season, year: UInt64) -> Double {
+    let start = year * CalendarState.ticksPerYear + UInt64(season.rawValue) * CalendarState.ticksPerSeason
+    let ticks = start ..< start + CalendarState.ticksPerSeason
+    return Double(ticks.count { TimeOfDay(tick: $0).phase == .day }) / Double(ticks.count)
+}
+
 @Test("scenario: midday is bright")
 func scenarioMiddayIsBright() {
-    let time = TimeOfDay(tick: 180)
+    let time = TimeOfDay(tick: tick(at: 0.5))
     #expect(time.phase == .day)
     #expect(time.darkness == 0)
 }
 
 @Test("scenario: midnight is dark")
 func scenarioMidnightIsDark() {
-    let time = TimeOfDay(tick: 780)
+    let time = TimeOfDay(tick: tick(at: 0))
     #expect(time.phase == .night)
     #expect(time.darkness == 0.4)
-    #expect(TimeOfDay(tick: 1080).phase == .dawn)
-    #expect(TimeOfDay(tick: 540).phase == .dusk)
-    #expect(abs(TimeOfDay(tick: 1080).darkness - 0.2) < 1e-9)
+    #expect(TimeOfDay(tick: tick(at: 0.25)).phase == .dawn)
+    #expect(TimeOfDay(tick: tick(at: 0.8)).phase == .dusk)
+    #expect(abs(TimeOfDay(tick: tick(at: 0.25)).darkness - 0.2) < 1e-9)
     #expect(TimeOfDay(tick: 0).phase == .day)
+}
+
+@Test("scenario: every season gets daylight", arguments: Season.allCases)
+func scenarioEverySeasonGetsDaylight(season: Season) {
+    #expect((daylight(season, year: 0) + daylight(season, year: 1)) / 2 >= 0.4)
+}
+
+@Test("scenario: the first winter is mostly day")
+func scenarioTheFirstWinterIsMostlyDay() {
+    #expect(daylight(.winter, year: 0) > 0.5)
 }
 
 @Test("scenario: names are stable")
