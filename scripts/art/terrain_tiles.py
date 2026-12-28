@@ -157,12 +157,14 @@ FILL = '<rect x="-4" y="-4" width="72" height="40" fill="url(#{})"/>'
 
 def grass_beach(mask: int, season: str = "") -> str:
     fill, edge, _ = shapes("grass-beach", mask)
+    winter = season == "winter"
+    rim, shadow, depth = ("#C9CCCB", "#7D8794", 0.3) if winter else ("#A89E64", "#3E5A22", 0.35)
     return _svg(
         FILL.format("beach") + "\n"
-        f'<path d="{edge}" stroke="#A89E64" stroke-width="3" stroke-opacity="0.7" fill="none" filter="url(#b1)"/>\n'
+        f'<path d="{edge}" stroke="{rim}" stroke-width="3" stroke-opacity="0.7" fill="none" filter="url(#b1)"/>\n'
         f'<path d="{fill}" fill="url(#grass)"/>\n'
-        f'<path d="{edge}" stroke="#3E5A22" stroke-width="1.5" stroke-opacity="0.35" fill="none" filter="url(#b1)"/>',
-        {"grass": f"grass-{season}" if season else "grass", "beach": "beach"},
+        f'<path d="{edge}" stroke="{shadow}" stroke-width="1.5" stroke-opacity="{depth}" fill="none" filter="url(#b1)"/>',
+        {"grass": f"grass-{season}" if season else "grass", "beach": "beach-winter" if winter else "beach"},
     )
 
 
@@ -176,18 +178,31 @@ def surf(mask: int, edge: str) -> tuple[str, float, float, float, str]:
     return arcs, 1, 0.45, 2, ' stroke-linecap="round"'
 
 
-def beach_water(mask: int) -> str:
+def beach_water(mask: int, season: str = "") -> str:
     fill, edge, rule = shapes("beach-water", mask)
     foam, width, opacity, haze, cap = surf(mask, edge)
+    winter = season == "winter"
+    shallows, white, wet = ("#5F9C9C", "#F4F6F8", "#66635C") if winter else ("#5FA89C", "#F4F1E4", "#7E6E54")
+    patterns = {"water": "water", "beach": "beach-winter" if winter else "beach"}
+    old_snow = ""
+    if winter:
+        # A ragged band left above the last high water: snow as wide as `drift`, bare sand inside it.
+        patterns |= {"bare": "beach-winter-bare", "drift": "beach-winter-drift"}
+        old_snow = "".join(
+            f'<path d="{edge}" stroke="url(#{ground_id})" stroke-width="{band}" stroke-linecap="square" '
+            'fill="none" clip-path="url(#land)"/>\n'
+            for ground_id, band in (("drift", 14 if mask == 15 else 23), ("bare", 9 if mask == 15 else 13))
+        )
     return _svg(
         FILL.format("water") + "\n"
-        f'<path d="{edge}" stroke="#5FA89C" stroke-width="6" stroke-opacity="0.5" fill="none" filter="url(#b1)"/>\n'
-        f'<path d="{foam}" stroke="#F4F1E4" stroke-width="{haze}" stroke-opacity="{opacity / 3:.2g}" fill="none" filter="url(#b1)"/>\n'
+        f'<path d="{edge}" stroke="{shallows}" stroke-width="6" stroke-opacity="0.5" fill="none" filter="url(#b1)"/>\n'
+        f'<path d="{foam}" stroke="{white}" stroke-width="{haze}" stroke-opacity="{opacity / 3:.2g}" fill="none" filter="url(#b1)"/>\n'
         f'<path d="{fill}"{rule} fill="url(#beach)"/>\n'
         f'<clipPath id="land"><path d="{fill}"{rule}/></clipPath>\n'
-        f'<path d="{edge}" stroke="#7E6E54" stroke-width="6" stroke-opacity="0.7" fill="none" clip-path="url(#land)" filter="url(#b1)"/>\n'
-        f'<path d="{foam}" stroke="#F4F1E4" stroke-width="{width}" stroke-opacity="{opacity}"{cap} fill="none"/>',
-        {"water": "water", "beach": "beach"},
+        f'{old_snow}'
+        f'<path d="{edge}" stroke="{wet}" stroke-width="6" stroke-opacity="0.7" fill="none" clip-path="url(#land)" filter="url(#b1)"/>\n'
+        f'<path d="{foam}" stroke="{white}" stroke-width="{width}" stroke-opacity="{opacity}"{cap} fill="none"/>',
+        patterns,
     )
 
 
@@ -196,13 +211,14 @@ def full(texture: str) -> str:
     return _svg(FILL.format("ground"), {"ground": texture})
 
 
-# Grass changes with the season, so its shore transitions do too (`-t<mask>-<season>`).
+# Grass changes with the season, so its shore transitions do too (`-t<mask>-<season>`). Sand and surf
+# change in winter only.
 SEASONS = ("autumn", "winter")
 # Every ground tile the atlas has: base tiles, animation frames, seasons and grass variants. Forest
 # and mountain stand on grass, with their trees and rocks drawn as objects (`art.terrain_objects`).
 GRASS = [f"grass{season}{variant}{frame}" for season in ("", *(f"-{s}" for s in SEASONS))
          for variant in [""] + [f"-v{n}" for n in range(1, ground.GRASS_VARIANTS)] for frame in ("", "-0", "-1")]
-GROUND = [*GRASS, "beach", "beach-0", "beach-1",
+GROUND = [*GRASS, "beach", "beach-0", "beach-1", "beach-winter", "beach-winter-0", "beach-winter-1",
           "water", "water-0", "water-1", "water-2", "water-3"]
 
 
@@ -215,6 +231,7 @@ def sources() -> dict[str, str]:
             tiles[f"terrain-grass-beach-t{mask}-{season}"] = grass_beach(mask, season)
     for mask in range(0, 16):
         tiles[f"terrain-beach-water-t{mask}"] = beach_water(mask)
+        tiles[f"terrain-beach-water-t{mask}-winter"] = beach_water(mask, "winter")
     for texture in GROUND:
         tiles[f"terrain-{texture}"] = full(texture)
     return tiles

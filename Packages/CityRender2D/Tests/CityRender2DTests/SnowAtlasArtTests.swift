@@ -26,7 +26,7 @@ private func size(of file: String) -> CGSize? {
 }
 
 private let atlases = ((try? FileManager.default.contentsOfDirectory(atPath: resources.path)) ?? [])
-    .filter { $0.hasPrefix("Snow") && $0.hasSuffix(".atlas") && $0 != "SnowRoads.atlas" }.sorted()
+    .filter { $0.hasPrefix("Snow") && $0.hasSuffix(".atlas") && !["SnowRoads.atlas", "SnowShore.atlas"].contains($0) }.sorted()
 
 @Test("every snow overlay is in the atlas the renderer asks, at both scales, sized as its sprite")
 func overlaysFitTheirSprites() {
@@ -66,6 +66,25 @@ func everyRoadHasAWinterTwin() {
         #expect(size(of: "SnowRoads.atlas/\(twin)") == size(of: "Kit.atlas/\(file)"), "\(twin)")
     }
     #expect(winter.subtracting(twins).sorted() == [])
+}
+
+@Test("every sand and surf tile has its winter twin, at both scales and the same size")
+func everyShoreTileHasAWinterTwin() {
+    let summer = pngs(in: "Kit.atlas").filter { $0.hasPrefix("terrain-beach") }
+    #expect(!summer.isEmpty)
+    var twins: Set<String> = []
+    for file in summer {
+        let twoX = file.hasSuffix("@2x"), name = twoX ? String(file.dropLast(3)) : file
+        let parts = name.split(separator: "-").map(String.init)
+        let twin = parts.last.flatMap(Int.init).map { "terrain-beach-winter-\($0)" } ?? name + "-winter"
+        #expect(WinterShore.names.contains(twin), "\(twin)")
+        #expect(SpriteAtlasRouting.atlasName(for: twin) == "SnowShore")
+        let packed = twin + (twoX ? "@2x" : "")
+        twins.insert(packed)
+        #expect(size(of: "SnowShore.atlas/\(packed)") == size(of: "Kit.atlas/\(file)"), "\(packed)")
+    }
+    #expect(Set(pngs(in: "SnowShore.atlas")) == twins)
+    #expect(!WinterShore.isWinter("terrain-grass-beach-t3-winter"))
 }
 
 @Test("every building that takes snow has its overlay")
