@@ -154,7 +154,7 @@ extension SpriteAtlasCache: SpriteLoading {
     /// drawing one keeps its texture until it goes.
     func releaseSnow() {
         queue.sync {
-            for name in textures.keys.filter(SnowArt.isOverlay) {
+            for name in textures.keys.filter({ SnowArt.isOverlay($0) || WinterRoad.isWinter($0) }) {
                 if let texture = textures.removeValue(forKey: name) { namesByTexture[ObjectIdentifier(texture)] = nil }
             }
             for atlas in atlases.keys.filter({ $0.hasPrefix("Snow") }) {

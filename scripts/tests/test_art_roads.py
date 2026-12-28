@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from art import roads
+from art import atlas, roads
 
 
 def mask_at(paved: set[tuple[int, int]], x: int, y: int) -> int:
@@ -76,3 +76,27 @@ def test_an_unconnected_road_is_transparent_at_its_edges() -> None:
     """With no paved neighbour the road stays a patch in the middle, so grass meets grass."""
     edge = np.linspace(0, 1, 32)
     assert roads.coverage(0, np.zeros_like(edge), edge).max() < 0.01
+
+
+def test_every_road_sprite_has_a_winter_twin() -> None:
+    names = set(roads.sources())
+    summer = {name for name in names if not roads.is_winter(name)}
+    assert len(summer) == 2 * 47 + 4
+    assert names - summer == {name + "-winter" for name in summer}
+
+
+def test_winter_roads_are_packed_apart_from_the_summer_ones() -> None:
+    resources = Path("Resources")
+    assert atlas.sprite_path(resources, "building-road-c5-winter@2x.png").parent.name == "SnowRoads.atlas"
+    assert atlas.sprite_path(resources, "building-road-c5@2x.png").parent.name == "Kit.atlas"
+    assert atlas.sprite_path(resources, "terrain-forest-dense-winter.png").parent.name == "Kit.atlas"
+
+
+@pytest.mark.parametrize("surface", roads.SURFACES)
+def test_the_bleed_past_a_winter_road_edge_copies_no_snow_from_the_far_side(surface: str) -> None:
+    """A road arriving from +v only has a lip of snow where it ends; the bleed past its +v edge must
+    carry on as road, not repeat that lip."""
+    u = np.linspace(0.45, 0.55, 8)
+    inside = roads.winter_colour(2, surface, u, np.full_like(u, 0.985))
+    bleed = roads.winter_colour(2, surface, u, np.full_like(u, 1.015))
+    assert abs(inside.mean() - bleed.mean()) < 0.08

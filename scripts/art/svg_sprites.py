@@ -73,7 +73,8 @@ def svg_entry_names(catalog: Path) -> list[str]:
         match = SOURCE_LINE.search(front)
         if match and match.group(1) == "svg":
             names += sprite_names(text, md.stem)
-    return names
+    # A brief lists each road once; its winter twin comes with it.
+    return names + [name + roads.WINTER for name in names if name.startswith("building-road")]
 
 
 def render_sources(sources: dict[str, str], out: Path, scales: tuple[int, ...] = (1, 2)) -> list[Path]:

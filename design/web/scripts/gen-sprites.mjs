@@ -93,6 +93,8 @@ const snow = atlas(
   (key) => twoX(key) && stem(key).replace(/-snow$/, "") in buildings,
   (key) => stem(key).replace(/-snow$/, ""),
 );
+// Winter's frozen road takes the road's place rather than lying over it.
+Object.assign(snow, atlas("SnowRoads.atlas", "building-", (key) => key === "road-winter@2x", () => "road"));
 for (const key of Object.keys(buildings)) sizes[`building-${key}`] = sizes[`building-${key}`].map((px) => px / 2);
 // Night lights: each lit building's first evening (`building-bakery-lights-0`), added over its sprite.
 const lightsSuffix = "-lights-0";
