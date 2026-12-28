@@ -11281,6 +11281,42 @@
         }
       }
     },
+    "research.knowledge" : {
+      "comment" : "How much knowledge the town has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wissen: %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knowledge: %lld"
+          }
+        }
+      }
+    },
+    "research.knowledge.source" : {
+      "comment" : "%@ is the name of the third house tier, in the plural.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotheken erzeugen es mit der Zeit, ebenso %@ und höher."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libraries make it over time, and so do %@ and higher."
+          }
+        }
+      }
+    },
     "research.locked" : {
       "comment" : "Tech state.",
       "extractionState" : "manual",
