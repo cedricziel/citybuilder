@@ -20,6 +20,9 @@ public enum Snow {
     /// Linear albedo, matched to the lit winter ground under the game's own light.
     static let albedo = "float3(0.26, 0.35, 0.56)"
 
+    /// The thin cooler line under a ridge, so a roof's outline reads against snowy ground.
+    static let ridge = "float3(0.11, 0.18, 0.36)"
+
     /// The shader's snow for `skin`, empty in summer.
     static func surface(_ skin: Skin, _ cover: SnowCover) -> String {
         guard isFalling, skin != .figure else { return "" }
@@ -33,6 +36,11 @@ public enum Snow {
             cover *= smoothstep(0.26, 0.46, _surface.diffuseTexcoord.x + (isoFbm(sp * float3(1.5, 0.8, 1.5) + 9.0) - 0.5) * 0.85);
         }
         """ : ""
+        let edge = eaves.isEmpty ? "" : """
+        if (_surface.diffuseTexcoord.y > \(roof - 1)) {
+            _surface.diffuse.rgb = mix(_surface.diffuse.rgb, \(ridge), cover * smoothstep(0.90, 0.95, _surface.diffuseTexcoord.x));
+        }
+        """
         let ice = skin == .cloth ? "if (_surface.diffuseTexcoord.y < \(bare / 2)) { cover = 0.0; }" : ""
         let thin = cover == .dusted ? "cover *= 0.12;" : ""
         let trodden = skin == .earth ? "cover *= 0.72 + 0.28 * smoothstep(0.36, 0.52, isoFbm(sp * 0.9 + 3.0));" : ""
@@ -47,6 +55,7 @@ public enum Snow {
         \(thin)
         \(trodden)
         _surface.diffuse.rgb = mix(_surface.diffuse.rgb, \(albedo), cover);
+        \(edge)
         """
     }
 }

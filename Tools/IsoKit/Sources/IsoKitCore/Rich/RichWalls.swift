@@ -47,6 +47,8 @@ extension Builder {
             node.addChildNode(burnt)
         } else if case .tile = finish, size.y < 0.45, max(size.x, size.z) > 1 {
             tiledSlab(lo, hi, under: node)
+        } else if Snow.isFalling, case let .paint(colour) = finish, colour == AgePalette.pool {
+            frozenPool(lo, hi, under: node)
         } else if size.y < 0.3, size.x > 1.2, size.z > 1.2 {
             paving(lo, hi, finish, under: node)
         } else if case let .paint(colour) = finish, RGB(colour).isFoliage, size.y >= 0.4, min(size.x, size.z) < 0.5 {

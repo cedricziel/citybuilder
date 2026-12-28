@@ -141,6 +141,15 @@ extension Builder {
         put(wood, .wood)
     }
 
+    /// In winter a ridge takes the cooler line under a roof's top: all of it, or with `top` only
+    /// the part just below that height.
+    private func outline(_ mesh: inout Mesh, below top: Float? = nil) {
+        guard Snow.isFalling else { return }
+        for index in mesh.points.indices {
+            mesh.uvs[index] = [top.map { 1 - ($0 - mesh.points[index].y) * 0.4 } ?? 1, Snow.roof]
+        }
+    }
+
     /// A wrapped straw ridge held by crossed hazel rods.
     private func strawRidge(_ roof: GableLayout, _ rng: inout Rng) {
         var ridge = Mesh(), wood = Mesh()
@@ -171,8 +180,9 @@ extension Builder {
                 peg += 0.42
             }
         }
+        outline(&ridge, below: crest + 0.30)
         put(ridge, .straw)
-        put(wood, .wood)
+        put(wood, .wood, snow: .dusted)
     }
 
     private func tileRidge(_ roof: GableLayout, _ rng: inout Rng) {
@@ -186,6 +196,7 @@ extension Builder {
             )
             at += 0.38
         }
+        outline(&ridge)
         put(ridge, .tile)
     }
 
@@ -210,6 +221,7 @@ extension Builder {
                 at += 0.33
             }
         }
+        outline(&caps)
         put(caps, .tile)
     }
 }

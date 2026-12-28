@@ -182,6 +182,27 @@ extension Builder {
     }
 
     /// Still water with ripples; a shallow garden pond also gets its stone edge and lily pads.
+    /// A roof pool in winter: pale ice inside a darker rim, with one crack.
+    func frozenPool(_ lo: SCNVector3, _ hi: SCNVector3, under node: SCNNode) {
+        let low = lo.simd, high = hi.simd, top = high.y
+        var mesh = Mesh()
+        mesh.box(low, high, bevel: 0.01, RGB(0.23, 0.36, 0.52))
+        let inner: [SIMD3<Float>] = [
+            [low.x + 0.1, top + 0.003, high.z - 0.1], [high.x - 0.1, top + 0.003, high.z - 0.1],
+            [high.x - 0.1, top + 0.003, low.z + 0.1], [low.x + 0.1, top + 0.003, low.z + 0.1]
+        ]
+        mesh.quad(inner, Mesh.linear(RGB(0.40, 0.55, 0.70)), normal: [0, 1, 0])
+        let crack = [(0.2, 0.05), (0.42, 0.4), (0.38, 0.62), (0.6, 0.95)].map { share -> SIMD3<Float> in
+            [low.x + (high.x - low.x) * Float(share.0), top + 0.006, low.z + (high.z - low.z) * Float(share.1)]
+        }
+        for (from, to) in zip(crack, crack.dropFirst()) {
+            let across = simd_normalize(simd_cross(to - from, [0, 1, 0])) * 0.022
+            mesh.quad([from - across, to - across, to + across, from + across], Mesh.linear(RGB(0.20, 0.32, 0.48)), normal: [0, 1, 0])
+        }
+        mesh.uvs = mesh.uvs.map { _ in [0, Snow.bare] }
+        put(mesh, .cloth, under: node)
+    }
+
     private func water(_ radius: Float, _ height: Float) -> SCNGeometry {
         if Snow.isFalling { return ice(radius, height) }
         var rng = rng(CGFloat(radius), CGFloat(height), 12)

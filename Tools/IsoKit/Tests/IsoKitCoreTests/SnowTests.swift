@@ -54,6 +54,30 @@ struct SnowTests {
         #expect(bare > 0)
     }
 
+    @Test("a roof pool freezes too")
+    func roofPoolIsIce() throws {
+        let pooled = Recipes.all.filter { $0.id.hasPrefix("building-house") && $0.id.hasSuffix("modern-mediterranean") }
+        let ids = try pooled.map(\.id).filter { id in
+            var bare = false
+            try build(id, snow: true).enumerateHierarchy { node, _ in
+                guard node.geometry?.materials.first?.name?.hasSuffix(Skin.cloth.rawValue) == true,
+                      let uvs = node.geometry?.sources(for: .texcoord).first
+                else { return }
+                uvs.data.withUnsafeBytes { bytes in
+                    bare = bare || bytes.bindMemory(to: SIMD2<Float>.self).contains { $0.y == Snow.bare }
+                }
+            }
+            return bare
+        }
+        #expect(!ids.isEmpty)
+    }
+
+    @Test("a snowy roof has a cooler line under its ridge")
+    func ridgesAreOutlined() throws {
+        #expect(try shaders(build("building-house", snow: true)).contains { $0.contains(Snow.ridge) })
+        #expect(try !shaders(build("building-house", snow: false)).contains { $0.contains(Snow.ridge) })
+    }
+
     @Test("roads, ruins and figures take no snow")
     func whatTakesSnow() throws {
         #expect(try RenderJob.takesSnow(recipe("building-house")))
