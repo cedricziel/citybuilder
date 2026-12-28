@@ -164,7 +164,7 @@ func scenarioTheTownWaitsBehindTheGiveUpQuestion() {
 func scenarioNoOfferLapsesBetweenGivingUpAndAnswering() throws {
     let session = fullBoardAtTheLastTick()
     session.requestAbandon(1)
-    session.confirmAbandon(try #require(session.abandonRequest))
+    try session.confirmAbandon(#require(session.abandonRequest))
     session.step()
     session.step()
     #expect(session.world.order(1)?.state == .failed)
