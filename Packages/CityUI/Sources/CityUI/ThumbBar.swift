@@ -21,10 +21,11 @@ enum ThumbBarItem: Hashable, Sendable {
 }
 
 extension GameSession {
-    /// The items that change places with the tray, before pause and speed.
+    /// The items that change places with the tray, before pause and speed. Demolish stands where
+    /// Town does while building: Build opens the tray there, so a thumb rarely goes back for it.
     var swappingThumbBarItems: [ThumbBarItem] {
         buildRail.openDrawer == nil
-            ? [.build, .road, .demolish, .stocks]
+            ? [.build, .demolish, .road, .stocks]
             : [.done] + BuildCategory.allCases.map(ThumbBarItem.category)
     }
 

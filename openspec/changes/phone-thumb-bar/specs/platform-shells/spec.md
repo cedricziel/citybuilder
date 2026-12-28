@@ -505,15 +505,19 @@ When the thumb bar changes between its resting and its building items, the items
 - **THEN** the tray is open and stays open
 
 ### Requirement: Thumb bar on iPhone
-On iPhone one bar SHALL hold six controls: Build, Road, Demolish, Stocks, Pause and Speed. In portrait it SHALL sit at the bottom, 62 points tall, with a label under each icon; in landscape it SHALL be the left rail, 56 points wide, without labels. While the build tray is open the first four SHALL be Done, Town, Gather and Craft. Pause and Speed MUST keep their places in both. The bar SHALL hide in route mode.
+On iPhone one bar SHALL hold six controls: Build, Demolish, Road, Stocks, Pause and Speed. In portrait it SHALL sit at the bottom, 62 points tall, with a label under each icon; in landscape it SHALL be the left rail, 56 points wide, without labels. While the build tray is open the first four SHALL be Done, Town, Gather and Craft. Pause and Speed MUST keep their places in both. Demolish SHALL stand where Town stands while building, so that Demolish takes the place of the one category the tray opens at, which needs no tap to reach. The bar SHALL hide in route mode.
 
 #### Scenario: The bar at rest
 - **WHEN** the thumb bar's items are read with no tray open
-- **THEN** they are Build, Road, Demolish, Stocks, Pause and Speed
+- **THEN** they are Build, Demolish, Road, Stocks, Pause and Speed
 
 #### Scenario: The bar while building
 - **WHEN** the player taps Build
 - **THEN** the tray opens at the Town tiles, the items are Done, Town, Gather, Craft, Pause and Speed, and Pause and Speed have not moved
+
+#### Scenario: Gather and Craft do not turn into Demolish
+- **WHEN** the tray is closed after the player chose from Gather or Craft
+- **THEN** Road and Stocks stand where Gather and Craft did, and Demolish where Town did
 
 #### Scenario: Done returns to rest
 - **WHEN** the player taps Done with the house tool armed
