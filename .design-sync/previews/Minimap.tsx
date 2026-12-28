@@ -32,3 +32,11 @@ export const Phone = () => (
     <Minimap device="phone" camera={{ x: 7, y: 7, tilesAcross: 6 }} />
   </OnMap>
 );
+
+export const Winter = () => (
+  <WorldBackdrop width={460} height={180} zoom={2} season="winter">
+    <div style={{ position: "absolute", right: 16, bottom: 16 }}>
+      <Minimap season="winter" camera={{ x: 7, y: 7, tilesAcross: 10 }} ships={[{ x: 13, y: 12 }]} />
+    </div>
+  </WorldBackdrop>
+);

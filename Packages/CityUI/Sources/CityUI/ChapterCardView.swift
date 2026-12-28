@@ -124,7 +124,9 @@ struct ChapterCardView: View {
     }
 
     static func map(of world: World) -> CGImage? {
-        MinimapTerrainRaster(terrain: world.terrainGrid, mapWidth: world.mapWidth, mapHeight: world.mapHeight).makeImage()
+        MinimapTerrainRaster(
+            terrain: world.terrainGrid, mapWidth: world.mapWidth, mapHeight: world.mapHeight, season: world.date.season
+        ).makeImage()
     }
 }
 

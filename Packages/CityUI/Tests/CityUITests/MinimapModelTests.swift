@@ -63,6 +63,78 @@ func scenarioTerrainRedrawsOnlyWhenItChanges() {
     #expect(model.terrainImage != nil)
 }
 
+private let everyTerrain: [TerrainType] = [.water, .beach, .grass, .forest, .mountain, .grass]
+
+/// The colour under each of `everyTerrain`'s tiles.
+private func tileColours(_ raster: MinimapTerrainRaster) -> [MinimapRGBA] {
+    everyTerrain.indices.map { index in
+        let (column, row) = raster.pixelCenter(tileX: index % 3, tileY: index / 3)
+        return raster.pixel(column: column, row: row)
+    }
+}
+
+private let winterColours = ["#356590", "#B5A37F", "#ABBFD0", "#4A6172", "#7E818C", "#ABBFD0"].map { MinimapRGBA(hex: $0) }
+
+/// The calendar's season follows the tick count.
+private func world(in season: Season) -> World {
+    var world = World.fixtureWithTerrain(width: 3, height: 2, fill: .grass, seed: 1)
+    world.terrainGrid = everyTerrain
+    world.tickCount = CalendarState.ticksPerSeason * UInt64(season.rawValue)
+    return world
+}
+
+@Test("scenario: winter terrain colours")
+func scenarioWinterTerrainColours() {
+    let raster = MinimapTerrainRaster(terrain: everyTerrain, mapWidth: 3, mapHeight: 2, season: .winter)
+    #expect(tileColours(raster) == winterColours)
+}
+
+@MainActor
+@Test("scenario: the terrain repaints once as winter begins and once as it ends")
+func scenarioTheTerrainRepaintsOncePerSeasonChange() {
+    let model = MinimapModel()
+    model.apply(world(in: .spring).snapshot())
+    let green = tileColours(model.terrainRaster)
+    for season in [Season.summer, .autumn] {
+        model.apply(world(in: season).snapshot())
+    }
+    #expect(model.terrainDrawCount == 1, "the other seasons share their colours")
+
+    var winter = world(in: .winter)
+    model.apply(winter.snapshot())
+    for _ in 0 ..< MinimapModel.markerInterval * 2 {
+        winter.tick()
+        model.apply(winter.snapshot())
+    }
+    #expect(model.terrainDrawCount == 2)
+    #expect(tileColours(model.terrainRaster) == winterColours)
+
+    var spring = winter
+    spring.tickCount = CalendarState.ticksPerYear
+    model.apply(spring.snapshot())
+    #expect(model.terrainDrawCount == 3)
+    #expect(tileColours(model.terrainRaster) == green)
+}
+
+@MainActor
+@Test("scenario: a town loaded in winter starts in winter colours")
+func scenarioATownLoadedInWinterStartsInWinterColours() {
+    let session = GameSession(world: world(in: .winter))
+    #expect(tileColours(session.minimap.terrainRaster) == winterColours)
+    #expect(session.minimap.terrainImage != nil)
+}
+
+@MainActor
+@Test("scenario: a tile felled in winter is repainted in winter colours")
+func scenarioATileFelledInWinterIsRepaintedInWinterColours() {
+    var winter = world(in: .winter)
+    let model = MinimapModel()
+    model.apply(winter.snapshot())
+    winter.terrainGrid[3] = .grass
+    model.apply(winter.snapshot())
+    #expect(tileColours(model.terrainRaster)[3] == MinimapRGBA(hex: "#ABBFD0"))
+}
+
 /// A Hard archipelago, which seats rival 1 (crimson), with a player house.
 private func rivalWorld() -> (World, playerHouse: EntityID) {
     var world = World.newGame(layout: .archipelago, seed: 0, culture: .northernEuropean, difficulty: .hard)
