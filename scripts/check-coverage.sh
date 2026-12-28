@@ -18,6 +18,9 @@
 #   LINE_COV_MIN     default 80   (percent)
 #   BRANCH_COV_MIN   default 70   (percent; soft warning if missing)
 #   COVERAGE_BASE_REF  default main
+#   COVERAGE_BASE_SHA  default unset  the PR's base commit: if the base ref is gone
+#                                 and origin/main has this commit, compare
+#                                 with origin/main
 #   COVERAGE_STRICT  default 0    set 1 to fail when diff-cover not installed
 #   COVERAGE_REUSE   default 0    set 1 to reuse the profdata of a test run
 #                                 that already used --enable-code-coverage
@@ -26,6 +29,7 @@ set -euo pipefail
 LINE_COV_MIN=${LINE_COV_MIN:-80}
 BRANCH_COV_MIN=${BRANCH_COV_MIN:-70}
 BASE_REF=${COVERAGE_BASE_REF:-main}
+BASE_SHA=${COVERAGE_BASE_SHA:-}
 STRICT=${COVERAGE_STRICT:-0}
 
 PKG=Packages/CityCore
@@ -106,6 +110,13 @@ fi
 
 # ---- diff-cover against base ref -------------------------------------
 if command -v diff-cover >/dev/null 2>&1; then
+    # Merging the PR below deletes its branch, this PR's base.
+    if ! git rev-parse --verify "$BASE_REF" >/dev/null 2>&1 &&
+        git merge-base --is-ancestor "$BASE_SHA" origin/main 2>/dev/null; then
+        echo "==> diff-cover: base ref '$BASE_REF' not found, but origin/main has its" \
+            "commit $BASE_SHA (merged and deleted): comparing with origin/main"
+        BASE_REF=origin/main
+    fi
     if git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
         echo "==> diff-cover against $BASE_REF"
         if ! diff-cover "$LCOV_PATH" --compare-branch="$BASE_REF" --fail-under=100 \
