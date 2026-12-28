@@ -63,6 +63,22 @@ func titleStaysUntilTheMapIsDrawn() throws {
 }
 
 @MainActor
+@Test("scenario: the status bar hides over a town and stays on the title")
+func theStatusBarHidesOverATownAndStaysOnTheTitle() throws {
+    let title = Title()
+    #expect(!title.viewModel.hidesStatusBar)
+
+    let session = try title.continueGame()
+    #expect(!title.viewModel.hidesStatusBar, "the title is still over the town")
+
+    title.viewModel.reveal(session)
+    #expect(title.viewModel.hidesStatusBar)
+
+    title.viewModel.returnToTitle()
+    #expect(!title.viewModel.hidesStatusBar)
+}
+
+@MainActor
 @Test("scenario: the game does not tick before it is revealed")
 func noTicksBeforeTheReveal() throws {
     let title = Title()

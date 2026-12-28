@@ -93,6 +93,17 @@ Where the system reports window controls in the top-leading corner of an iPad wi
 - **WHEN** a building waits for confirmation in an Apple TV or a Mac layout
 - **THEN** the First steps card stays as it was
 
+### Requirement: A town hides the system status bar
+On iPhone and iPad, the system status bar SHALL be hidden while a town is on screen, also while a sheet or panel is open over it, so that its clock never stands unreadable on snow and nothing moves when a panel opens or closes. The title screen SHALL show it, also while a town still loads under the title. The system's own panels SHALL still open with a swipe from the top edge.
+
+#### Scenario: A revealed town hides the status bar
+- **WHEN** the title leaves because the town's map is drawn
+- **THEN** the status bar is hidden
+
+#### Scenario: The title screen keeps the status bar
+- **WHEN** the title screen is on screen, before a town is chosen, while one loads under it, or after Quit to Title
+- **THEN** the status bar shows
+
 ### Requirement: Mac keyboard hotkeys
 On Mac, the system SHALL provide keyboard hotkeys for primary actions including: open build menu, select road tool, demolish tool, pause/resume, save, load, and camera controls.
 

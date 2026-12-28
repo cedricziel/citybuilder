@@ -117,6 +117,9 @@ public struct TitleScreenHost: View {
                     .allowsHitTesting(!viewModel.isOpeningGame)
             }
         }
+        #if os(iOS)
+        .statusBarHidden(viewModel.hidesStatusBar)
+        #endif
     }
 
     private var titleView: some View {

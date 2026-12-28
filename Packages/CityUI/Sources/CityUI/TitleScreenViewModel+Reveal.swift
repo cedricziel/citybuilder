@@ -6,6 +6,12 @@ extension TitleScreenViewModel {
         committedSession?.isUnderTitle == true
     }
 
+    /// A town is on screen, where snow swallows the system's clock. The title keeps the status
+    /// bar, also while a town loads under it.
+    var hidesStatusBar: Bool {
+        committedSession != nil && !isOpeningGame
+    }
+
     /// A title button acts: no save restore runs and no game is opening.
     var isReadyForTap: Bool {
         !isPreparingCloudSaves && !isOpeningGame
