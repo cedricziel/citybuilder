@@ -8,6 +8,17 @@ private struct Surround {
     var stone = Mesh()
     var wood = Mesh()
     var iron = Mesh()
+    /// The glazing bars, apart from their skins' other parts in winter only.
+    var woodBars = Mesh()
+    var ironBars = Mesh()
+
+    mutating func woodBar(_ frame: Frame, _ slab: Slab, _ colour: RGB) {
+        if Snow.isFalling { woodBars.slab(frame, slab, colour) } else { wood.slab(frame, slab, colour) }
+    }
+
+    mutating func ironBar(_ frame: Frame, _ slab: Slab, _ colour: RGB) {
+        if Snow.isFalling { ironBars.slab(frame, slab, colour) } else { iron.slab(frame, slab, colour) }
+    }
 }
 
 /// An arched opening in the face's own coordinates.
@@ -30,6 +41,8 @@ extension Builder {
         put(surround.stone, .stone)
         put(surround.wood, .wood)
         put(surround.iron, .metal)
+        put(surround.woodBars, .wood, snow: .dusted)
+        put(surround.ironBars, .metal, snow: .dusted)
     }
 
     /// `archDoor` in the richer look: voussoirs, a keystone and jambs round a leaf, a window or a dim
@@ -172,7 +185,7 @@ extension Builder {
                 across: span(arch.mid + across.lowerBound, arch.mid + across.upperBound), rise: rise,
                 depth: 0 ... 0.055, bevel: 0.005
             )
-            parts.wood.slab(arch.frame, bar, Tone.beam)
+            parts.woodBar(arch.frame, bar, Tone.beam)
         }
         let sill = Slab(
             across: span(arch.mid - arch.radius - 0.18, arch.mid + arch.radius + 0.18),
@@ -214,7 +227,7 @@ extension Builder {
         let tone = modern ? Tone.ashlar.scaled(0.55) : Tone.beam
         func bar(_ across: ClosedRange<Float>, _ rise: ClosedRange<Float>, depth: Float) {
             let slab = Slab(across: across, rise: rise, depth: 0 ... depth, bevel: 0.008)
-            if modern { parts.iron.slab(frame, slab, tone) } else { parts.wood.slab(frame, slab, tone) }
+            if modern { parts.ironBar(frame, slab, tone) } else { parts.woodBar(frame, slab, tone) }
         }
         let bays = max(2, Int((rect.width / (modern ? 0.8 : 0.3)).rounded()))
         for index in 0 ... bays {

@@ -8,12 +8,20 @@ public struct RenderJob {
     public let output: URL
     public let scales: [Int]
     public let look: Look
+    /// Winter's art: only the finished buildings snow lies on, one still each, to be laid over summer's.
+    public let snow: Bool
 
-    public init(recipes: [Recipe], output: URL, scales: [Int] = [1, 2], look: Look = .shipped) {
+    public init(recipes: [Recipe], output: URL, scales: [Int] = [1, 2], look: Look = .shipped, snow: Bool = false) {
         self.recipes = recipes
         self.output = output
         self.scales = scales
         self.look = look
+        self.snow = snow
+    }
+
+    /// Roads lie in the winter ground, ruins stay as they burnt, and figures carry no snow.
+    public static func takesSnow(_ recipe: Recipe) -> Bool {
+        !recipe.unit && !recipe.id.hasPrefix("building-road") && !recipe.id.hasPrefix("building-ruins")
     }
 
     /// Writes every sprite; returns the file names written, in order.
@@ -21,15 +29,16 @@ public struct RenderJob {
     public func run(log: (String) -> Void = { _ in }) throws -> [String] {
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         var written: [String] = []
-        for recipe in recipes.map({ CellFit.fitted($0, look: look) }) {
+        let chosen = snow ? recipes.filter(Self.takesSnow) : recipes
+        for recipe in chosen.map({ CellFit.fitted($0, look: look) }) {
             let started = Date()
             for scale in scales {
-                written += try released { try render(recipe, scale: scale) }
+                written += try released { try Snow.$isFalling.withValue(snow) { try render(recipe, scale: scale) } }
             }
             log(String(
                 format: "%@: %d sprites in %.2fs",
                 recipe.id,
-                recipe.spriteNames.count * scales.count,
+                (snow ? 1 : recipe.spriteNames.count) * scales.count,
                 Date().timeIntervalSince(started)
             ))
         }
@@ -48,6 +57,7 @@ public struct RenderJob {
         let overlays = try (0 ..< max(recipe.operationalFrames, 1)).map { try overlay(recipe, frame: $0, scale: scale) }
         let idle = try overlays[0].map { try Renderer.composite(base, $0) } ?? base
         var images: [(String, CGImage)] = [(recipe.id, idle)]
+        if snow { return try write(images, scale: scale) }
         for index in 0 ..< recipe.constructionFrames {
             let frame = try building(recipe, stage: .constructing(index), scale: scale)
             images.append(("\(recipe.id)-constructing-\(index)", frame))

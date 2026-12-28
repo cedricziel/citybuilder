@@ -5,6 +5,7 @@
 //       to RGBA PNGs in <dir>. `make sprites` quantizes them into the atlases. --only renders the
 //       named recipes (comma-separated), as `make app-icon` does with one at 8x, and checks just those.
 //       --look overrides `Look.shipped`; `rich` is for review until the whole set switches over.
+//       --snow renders winter's stills, for `python -m art.snow_overlay` to cut the snow out of.
 //   isokit check --catalog <dir>
 //       Recipe/catalog agreement and cell fit. Needs no GPU.
 //   isokit chimneys --catalog <dir>
@@ -20,6 +21,7 @@ struct Options {
     var only: String?
     var scales = [1, 2]
     var look = Look.shipped
+    var snow = false
 
     init(_ arguments: [String]) throws {
         var rest = arguments.dropFirst()
@@ -29,6 +31,7 @@ struct Options {
             case "--catalog": catalog = try URL(fileURLWithPath: Self.value(flag, &rest))
             case "--out": output = try URL(fileURLWithPath: Self.value(flag, &rest))
             case "--all": all = true
+            case "--snow": snow = true
             case "--only": only = try Self.value(flag, &rest)
             case "--scales": scales = try Self.value(flag, &rest).split(separator: ",").compactMap { Int($0) }
             case "--look":
@@ -92,19 +95,19 @@ func run() throws -> Int32 {
             recipes = recipes.filter { only.contains($0.id) }
         }
         let started = Date()
-        let job = RenderJob(recipes: recipes, output: output, scales: options.scales, look: options.look)
+        let job = RenderJob(recipes: recipes, output: output, scales: options.scales, look: options.look, snow: options.snow)
         let written = try job.run { print($0) }
         print(String(
             format: "isokit render: %d file(s) from %d recipe(s) in %.1fs",
             written.count,
-            recipes.count,
+            options.snow ? recipes.filter(RenderJob.takesSnow).count : recipes.count,
             Date().timeIntervalSince(started)
         ))
         return 0
     default:
         throw UsageError(
             "usage: isokit render --catalog <dir> --out <dir> [--all] [--only <ids>] [--scales 1,2]"
-                + " [--look classic|rich] | isokit check|chimneys --catalog <dir>"
+                + " [--look classic|rich] [--snow] | isokit check|chimneys --catalog <dir>"
         )
     }
 }
