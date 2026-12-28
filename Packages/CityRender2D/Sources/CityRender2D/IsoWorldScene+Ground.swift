@@ -80,6 +80,13 @@ extension IsoWorldScene {
         buildPendingGroundMacro()
     }
 
+    /// The season the scene can take on now. One with another look waits until the ground's field
+    /// for it is shown, or winter's tiles, roofs and roads would stand on autumn's brown (#947).
+    func readySeason(_ season: Season) -> Season {
+        guard let shown = groundMacroShown?.season, shown != GroundMacroField.Look.season(of: season) else { return season }
+        return appliedSeason
+    }
+
     /// The gap between the end of one build and the start of the next.
     nonisolated static let groundMacroRebuildInterval: Duration = .milliseconds(250)
 
