@@ -57,7 +57,7 @@ public struct CityRootView: View {
                 #if os(tvOS)
                 .modifier(TVHUDCommands(root: self, isInspector: true))
                 #endif
-            AreaCountCapsule(session: session, idiom: HUDMetrics.idiom)
+            AreaCountCapsule(session: session, idiom: HUDMetrics.idiom, showsMinimap: showsCornerMinimap)
             GeometryReader { proxy in
                 // A view builder takes no plain `_ =`.
                 // swiftlint:disable:next redundant_discardable_let

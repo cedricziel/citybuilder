@@ -49,6 +49,8 @@ public final class HUDViewModel {
     /// The height of the dock and tool strip, or of the strip beside the
     /// rail: the placement buttons stay above it.
     var placementControlsHeight: CGFloat = 0
+    /// Keeps the nudge arrows in place between quick taps.
+    var arrowHold = ArrowHold()
     /// The iPhone's placement bar as laid out, zero until it is.
     var placementBarHeight: CGFloat = 0
     /// The screen the pending ghost was last placed on, to tell a turn of the phone.

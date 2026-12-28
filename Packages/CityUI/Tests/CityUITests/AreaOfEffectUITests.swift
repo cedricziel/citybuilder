@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import CityCore
 @testable import CityUI
@@ -137,15 +138,19 @@ func capsuleSitsAboveThePlot() {
 
 @Test("on touch the capsule clears the nudge arrows at any zoom")
 func capsuleClearsTheNudgeArrows() {
-    let view = CGSize(width: 844, height: 390)
+    let size = CGSize(width: 834, height: 1210)
+    let screen = HUDScreen(size: size, insets: EdgeInsets(), layout: HUDLayout.make(size: size, idiom: .pad))
     let anchor = TileCoordinate(x: 10, y: 10)
     for zoom in [0.5, 1.0, 2.0] {
         let camera = Camera(centerX: 10, centerY: 10, zoom: zoom)
-        let point = AreaCountCapsuleLayout.point(above: .lumberjackHut, at: anchor, camera: camera, viewSize: view, clearsNudgeArrows: true)
-        let center = PlacementHUDLayout.viewPoint(forTile: anchor, camera: camera, viewSize: view)
+        let frame = AreaCountCapsuleLayout.spot(
+            for: .lumberjackHut, at: anchor, camera: camera, on: screen,
+            chrome: PlacementChrome(showsArrows: true)
+        ).frame(of: CGSize(width: 180, height: 24))
+        let center = PlacementHUDLayout.viewPoint(forTile: anchor, camera: camera, viewSize: size)
         for direction in NudgeDirection.allCases {
             let arrowTop = center.y + PlacementHUDLayout.arrowOffset(for: direction).height - PlacementHUDLayout.buttonSize / 2
-            #expect(point.y <= arrowTop - AreaCountCapsuleLayout.gap)
+            #expect(frame.maxY <= arrowTop - AreaCountCapsuleLayout.gap)
         }
     }
 }
