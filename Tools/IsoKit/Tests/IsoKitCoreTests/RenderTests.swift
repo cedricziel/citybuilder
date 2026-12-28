@@ -48,6 +48,17 @@ struct RenderTests {
         }
     }
 
+    @Test("a winter render has a frame for each of the moving part's, and none for a building without one")
+    func winterRendersMovingFrames() throws {
+        let recipes = Recipes.all.filter { ["building-sawmill", "building-house"].contains($0.id) }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("isokit-winter-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let written = try RenderJob(recipes: recipes, output: dir, scales: [1], snow: true).run()
+        #expect(written.sorted() == ["building-house.png", "building-sawmill-operational-0.png",
+            "building-sawmill-operational-1.png", "building-sawmill-operational-2.png",
+            "building-sawmill-operational-3.png", "building-sawmill.png"])
+    }
+
     @Test("@2x renders are exactly twice the @1x size")
     func twoXIsDouble() throws {
         let recipe = try #require(Recipes.all.first { $0.id == "building-forester" })

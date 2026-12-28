@@ -69,9 +69,13 @@ extension IsoWorldScene {
         spriteLoader.releaseSnow()
     }
 
-    /// The overlays of every building of the town, each once.
+    /// The overlays and patches of every building of the town, each once.
     func townSnowNames(in snapshot: WorldSnapshot) -> [String] {
-        let names = townSpecs(in: snapshot).compactMap { SnowArt.name(for: spriteNames(for: $0).picture) }
+        let names = townSpecs(in: snapshot).flatMap { spec in
+            let building = spriteNames(for: spec)
+            guard let overlay = SnowArt.name(for: building.picture) else { return [String]() }
+            return [overlay] + snowPatches(for: building).map(\.patch)
+        }
         return Set(names).filter(hasSprite).sorted()
     }
 }

@@ -366,7 +366,7 @@ Grass tiles, and the grass that forest and mountain tiles stand on, SHALL use th
 
 ### Requirement: Buildings carry snow in winter
 
-In winter a finished building SHALL carry its snow overlay, the sprite named `<still picture>-snow`, over the building and under the night lights, where the atlases hold one. The frames of a working building SHALL share one overlay. Construction sites, burning buildings, roads and ruins SHALL stay bare. The overlay SHALL come and go with the season on the buildings already on screen, and a missing overlay SHALL leave the building as it is. Overlays SHALL be packed in one atlas per age, apart from the building art.
+In winter a finished building SHALL carry its snow overlay, the sprite named `<still picture>-snow`, over the building and under the night lights, where the atlases hold one. The frames of a working building SHALL share one overlay, which leaves clear what any frame's moving part covers. Where that would show summer's ground, the atlases SHALL hold a patch for the still and each frame, `<picture>-patch-snow`, and the scene SHALL lay the patch of the picture on screen over the overlay, loaded and released with it. Construction sites, burning buildings, roads and ruins SHALL stay bare. The overlay SHALL come and go with the season on the buildings already on screen, and a missing overlay SHALL leave the building as it is. Overlays SHALL be packed in one atlas per age, apart from the building art.
 
 #### Scenario: A building finished in mid-winter
 
@@ -382,6 +382,11 @@ In winter a finished building SHALL carry its snow overlay, the sprite named `<s
 
 - **WHEN** the atlases hold no overlay for a building in winter
 - **THEN** the building is drawn as in any other season
+
+#### Scenario: A crane at work
+
+- **WHEN** a port's crane lifts a crate in winter
+- **THEN** the deck it has left carries snow, and the crate is not covered by the deck's
 
 ### Requirement: Snow art is held only for winter
 

@@ -37,6 +37,7 @@ public final class IsoWorldScene: SKScene {
     var townPreparation: SpritePreparation?
     var spriteLoader: any SpriteLoading = SpriteAtlasCache.shared
     let snowKeeper = SnowKeeper()
+    let shownSnowPatches = NSHashTable<SnowPatchNode>.weakObjects()
 
     /// Looks per house the atlas holds. Tests raise it, for the richer set that has three.
     var houseLooks = IsoWorldScene.shippedHouseLooks
@@ -371,6 +372,7 @@ public final class IsoWorldScene: SKScene {
 
     override public func didEvaluateActions() {
         sortCarriers()
+        followSnowPatches()
     }
 
     private func pushListenerIfDue(currentTime: TimeInterval, camera: Camera) {
