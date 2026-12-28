@@ -253,7 +253,16 @@ extension Builder {
         guard material.lightingModel == .physicallyBased, !Finish.isPane(material),
               material.name?.hasPrefix(Finish.namePrefix + "paint") == true,
               let colour = material.diffuse.contents as? NSColor
-        else { return geometry.painted(material) }
+        else {
+            let painted = geometry.painted(material)
+            // A tower's pyramid roof has no richer form, and would stay bare beside the snowy roofs.
+            if painted is SCNPyramid, let snowy = Skin.snowOnly(.tile) {
+                let roof = material.copy() as? SCNMaterial
+                roof?.shaderModifiers = snowy
+                painted.materials = roof.map { [$0] } ?? painted.materials
+            }
+            return painted
+        }
         let tone = RGB(colour)
         if tone.isFoliage, let leafy = foliage(geometry, tone) { return leafy }
         let skinned = (walks ? Skin.figure : .cloth).material()

@@ -78,6 +78,18 @@ struct SnowTests {
         #expect(try !shaders(build("building-house", snow: false)).contains { $0.contains(Snow.ridge) })
     }
 
+    @Test("a tower's pyramid roof takes snow")
+    func pyramidRoofsTakeSnow() throws {
+        var bare = 0, roofs = 0
+        try build("building-town-center-mediterranean", snow: true).enumerateHierarchy { node, _ in
+            guard node.geometry is SCNPyramid else { return }
+            roofs += 1
+            if node.geometry?.materials.first?.shaderModifiers?[.surface]?.contains(lies) != true { bare += 1 }
+        }
+        #expect(roofs > 0)
+        #expect(bare == 0)
+    }
+
     @Test("roads, ruins and figures take no snow")
     func whatTakesSnow() throws {
         #expect(try RenderJob.takesSnow(recipe("building-house")))
