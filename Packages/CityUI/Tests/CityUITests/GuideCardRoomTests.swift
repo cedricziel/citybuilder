@@ -13,6 +13,8 @@ private final class Record {
     var words: [CGRect] = []
     var controls: CGFloat = 0
     var card: CGRect?
+    /// Kept when the card goes.
+    var lastCard: CGRect?
 }
 
 private let headline: CGFloat = 53
@@ -168,40 +170,95 @@ struct GuideCardRoomTests {
     func coversTheCardsPlace() async throws {
         let session = GameSession(world: World.newGame(layout: .singleIsland, seed: 0))
         session.hud.expandFirstSteps()
-        let size = CGSize(width: 375, height: 420)
         let record = Record()
-        let view = CityRootView(session: session, pauseMenu: nil) { EmptyView() }
-            .frame(width: size.width, height: size.height)
-            .overlayPreferenceValue(GuideCardBounds.self) { anchor in
-                GeometryReader { proxy in
-                    let frame = anchor.map { proxy[$0] }
-                    Color.clear.onChange(of: frame, initial: true) { record.card = frame ?? record.card }
-                }
-            }
-        let host = NSHostingView(rootView: view)
-        host.frame = CGRect(origin: .zero, size: size)
-        let window = testWindow(contentRect: host.frame)
-        window.contentView = host
+        let window = hostHUD(session, record: record)
         defer { window.close() }
-        func turn(until done: () -> Bool) async throws {
-            let deadline = ContinuousClock.now + .seconds(30)
-            while !done(), ContinuousClock.now < deadline {
-                host.layoutSubtreeIfNeeded()
-                turnRunLoop()
-                try await Task.sleep(for: .milliseconds(10))
-            }
-        }
 
-        try await turn { record.card != nil }
-        let card = try #require(record.card)
+        try await turn(window) { record.card != nil }
+        let card = try #require(record.lastCard)
         session.show(SessionBanner(
             title: GameText.string("banner.order.lapsed.title.crown"),
             description: GameText.string("banner.order.lapsed.text")
         ))
-        try await turn { !session.hud.guideShield.spots.isEmpty }
+        try await turn(window) { !session.hud.guideShield.spots.isEmpty }
 
         let spot = try #require(session.hud.guideShield.spots.first)
         #expect(spot.contains(CGPoint(x: card.midX, y: card.midY)), "\(spot) not over the card at \(card)")
+    }
+
+    @Test("scenario: the card stays away between two banners")
+    func staysAwayBetweenTwoBanners() async throws {
+        let session = GameSession(world: World.newGame(layout: .singleIsland, seed: 0))
+        session.hud.expandFirstSteps()
+        let record = Record()
+        let window = hostHUD(session, record: record)
+        defer { window.close() }
+
+        try await turn(window) { record.card != nil }
+        let first = SessionBanner(title: "First", description: "An offer lapsed")
+        let second = SessionBanner(title: "Second", description: "Another offer lapsed")
+        session.show(first)
+        session.show(second)
+        try await turn(window) { record.card == nil }
+        #expect(session.comingBanner == nil, "the first still shows")
+        // Bounded, so a banner that never comes fails the test instead of hanging it.
+        func play(until done: () -> Bool) {
+            for _ in 0 ..< 500 where !done() {
+                session.step()
+            }
+        }
+        play { session.banner == nil }
+        #expect(session.comingBanner == second)
+        // Long enough for a card that was coming back to be laid out.
+        var passes = 0
+        try await turn(window) {
+            passes += 1
+            return passes > 20
+        }
+        #expect(record.card == nil, "back between the two")
+        session.isPaused = true
+        #expect(session.comingBanner == nil, "a paused game never ends the gap")
+        session.isPaused = false
+        play { session.banner == second }
+        #expect(session.banner == second)
+        play { session.banner == nil }
+        #expect(session.comingBanner == nil, "nothing waits")
+        try await turn(window) { record.card != nil }
+        #expect(record.card != nil)
+    }
+}
+
+/// The HUD in a test window, on a phone too low for the card and a banner together. Notes the
+/// card's place in `record`.
+@MainActor
+private func hostHUD(_ session: GameSession, record: Record) -> NSWindow {
+    let size = CGSize(width: 375, height: 420)
+    let view = CityRootView(session: session, pauseMenu: nil) { EmptyView() }
+        .frame(width: size.width, height: size.height)
+        .overlayPreferenceValue(GuideCardBounds.self) { anchor in
+            GeometryReader { proxy in
+                let frame = anchor.map { proxy[$0] }
+                Color.clear.onChange(of: frame, initial: true) {
+                    record.card = frame
+                    record.lastCard = frame ?? record.lastCard
+                }
+            }
+        }
+    let host = NSHostingView(rootView: view)
+    host.frame = CGRect(origin: .zero, size: size)
+    let window = testWindow(contentRect: host.frame)
+    window.contentView = host
+    return window
+}
+
+/// Lays `window` out until `done`.
+@MainActor
+private func turn(_ window: NSWindow, until done: () -> Bool) async throws {
+    let deadline = ContinuousClock.now + .seconds(30)
+    while !done(), ContinuousClock.now < deadline {
+        window.contentView?.layoutSubtreeIfNeeded()
+        turnRunLoop()
+        try await Task.sleep(for: .milliseconds(10))
     }
 }
 
