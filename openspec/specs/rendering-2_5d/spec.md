@@ -442,7 +442,17 @@ CityRender2D SHALL expose a public `IsoDirection` enum with four cases — `.ne`
 
 ### Requirement: Long-press intent translation
 
-The renderer's `InputTranslator` SHALL expose `longPressIntent(atScreenPoint:mapWidth:mapHeight:)` that converts a long-press location to a `.longPressTile(coord)` intent, returning `nil` when the press falls outside the map bounds. Long-press is an iOS-only gesture; the renderer's Mac path MUST NOT emit `.longPressTile` intents.
+The renderer's `InputTranslator` SHALL expose `longPressIntent(atScreenPoint:mapWidth:mapHeight:)` that converts a long-press location to a `.longPressTile(coord)` intent, returning `nil` when the press falls outside the map bounds. Long-press is an iOS-only gesture; the renderer's Mac path MUST NOT emit `.longPressTile` intents. A touch that starts in the window's bottom safe area, where the system's home swipe begins, MUST NOT become a long-press; a window without a bottom inset keeps every tile.
+
+#### Scenario: A home swipe is not a long-press
+
+- **WHEN** a finger rests in the window's bottom safe area before it swipes up
+- **THEN** no long-press is recognised
+
+#### Scenario: No bottom inset keeps every tile
+
+- **WHEN** the window has no bottom safe area inset
+- **THEN** a long-press is recognised down to the bottom edge
 
 #### Scenario: Long-press point translates to long-press intent at the tile under the touch
 
@@ -618,7 +628,7 @@ The HUD MUST NOT render on macOS; the Mac shell continues to commit placement on
 
 ### Requirement: Tile context menu on long-press
 
-CityUI on iOS SHALL present a `TileContextMenu` when the controller receives a `.longPressTile(coord)` intent for a tile where the menu offers something to do: an enabled Build entry or a Demolish entry. Elsewhere (open water, or a player who can afford nothing on an empty tile) it MUST NOT present a menu. The menu MUST list:
+CityUI on iOS SHALL present a `TileContextMenu` when the controller receives a `.longPressTile(coord)` intent for a tile where the menu offers something to do: an enabled Build entry or a Demolish entry. Elsewhere (open water, or a player who can afford nothing on an empty tile) it MUST NOT present a menu; it MUST say why, as a rejected placement does (`platform-shells` / Placement rejection feedback): "Not enough money" where a building would fit if the player could pay for it, else the reason a road would be rejected on that tile. It MUST NOT start a message again while it still shows. The menu MUST list:
 
 1. One Build entry per kind the build palette offers, in the palette's order: every `BuildingKind` except the town center, minus buildings the player's research made obsolete (hidden, exactly as in the palette). Entries whose `canPlace(_:at:)` would reject for research, terrain, occupancy, or insufficient materials, or that the player cannot afford, MUST appear disabled and MUST say why (a locked kind reads "Needs <tech> research"). The road entry appears whenever the palette offers it.
 2. A Demolish entry, visible only when the tile holds a player-owned building, rendered with the destructive role.
@@ -629,6 +639,26 @@ A long-press MUST also select the tile for the inspector. The menu SHALL open at
 Selecting a non-road Build entry MUST enter pending-placement mode at the long-pressed tile via `GameSession.beginPendingPlacement(kind:at:)`. Selecting the road Build entry MUST arm the road place tool via `selectedTool = .place(.road)` WITHOUT entering pending-placement mode (roads paint via drag). Selecting Demolish MUST demolish at the long-pressed tile as the demolish tool does (`platform-shells` / Demolish asks first). Selecting Cancel MUST be a no-op beyond dismissing the menu.
 
 The menu MUST NOT present on macOS; the Mac shell continues to use the palette + click model.
+
+#### Scenario: A long-press without money says so
+
+- **WHEN** a player who can afford nothing long-presses an empty grass tile
+- **THEN** no menu is presented and the HUD reads "Not enough money"
+
+#### Scenario: A long-press on water says why
+
+- **WHEN** the player long-presses open water where no shore building fits
+- **THEN** no menu is presented and the HUD reads "Can't build on water"
+
+#### Scenario: A shore site that is only too dear
+
+- **WHEN** a player who can afford nothing long-presses water where a port would fit
+- **THEN** the HUD reads "Not enough money"
+
+#### Scenario: The message is not repeated while it shows
+
+- **WHEN** the player long-presses a second tile with the same reason while the message shows
+- **THEN** the message, its sound and its haptic are not repeated
 
 #### Scenario: The menu opens at the pressed tile
 
