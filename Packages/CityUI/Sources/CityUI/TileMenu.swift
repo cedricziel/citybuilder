@@ -103,13 +103,30 @@ public extension GameSession {
         TileMenuViewModel(tile: tile, world: world, money: world.economy.balance, isHidden: isObsolete)
     }
 
-    /// Long-press on a tile: select it for the inspector and, where something
-    /// can be done there, ask for the menu. Ignored while a placement is pending.
+    /// Long-press on a tile: select it for the inspector and ask for the menu,
+    /// or say why nothing can be done there. Ignored while a placement is pending.
     func handleLongPress(at tile: TileCoordinate) {
         shipFollow = nil
         guard !isPlacementPending, routeAuthoring == nil, !isGameOver else { return }
         selectedTile = tile
-        tileMenuRequest = tileMenuViewModel(for: tile).offersAnAction ? TileMenuRequest(tile: tile) : nil
+        if tileMenuViewModel(for: tile).offersAnAction {
+            tileMenuRequest = TileMenuRequest(tile: tile)
+        } else {
+            tileMenuRequest = nil
+            explainEmptyMenu(at: tile)
+        }
+    }
+
+    /// Money, where something would fit if it were paid for, else what is wrong
+    /// with the tile.
+    private func explainEmptyMenu(at tile: TileCoordinate) {
+        let isShortOfMoney = BuildPalette.visibleKinds(isHidden: isObsolete)
+            .contains { placementRefusal($0, at: tile) == .noMoney }
+        // A road goes almost anywhere, so its refusal names what is wrong with the tile.
+        guard let refusal = isShortOfMoney ? .noMoney : placementRefusal(.road, at: tile),
+              hud.rejectionMessage(at: Date()) != refusal.message(in: world)
+        else { return }
+        refuse(refusal)
     }
 
     /// Applies the player's pick. Buildings start a pending placement,
