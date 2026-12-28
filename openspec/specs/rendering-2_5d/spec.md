@@ -1635,6 +1635,22 @@ A player house with residents SHALL report a `.runningShort(good, intervals:, gr
 - **WHEN** a player merchant house is short of cloth before Weaving is researched
 - **THEN** it has no building issue
 
+### Requirement: The armed building's art is loaded ahead
+
+While a building the player can pay for is armed or being placed, the scene SHALL load the sprites a new building of that kind is drawn with off the main thread, one at a time, the ghost's picture first. It SHALL load no other kind's art ahead.
+
+#### Scenario: Arming a building loads its art
+- **WHEN** a building tool is armed
+- **THEN** the ghost's picture, the construction stages and the finished building are loaded, each once
+
+#### Scenario: Nothing is loaded without a building armed
+- **WHEN** no building is armed
+- **THEN** nothing more than the town's own art is loaded
+
+#### Scenario: What is loaded is what a new building draws
+- **WHEN** a building of the armed kind is drawn under construction and finished
+- **THEN** every sprite it asks for was loaded
+
 ### Requirement: Rain and snow fall over the map
 
 While a spell of snow or rain runs (`weather`), the scene SHALL draw it in three depths over the town, with gusts and a cooler light, under the night shade, the badges and the ghost. The number of flakes or drops SHALL follow the view's size, from 450 flakes or 350 drops on a phone to at most twice that, and SHALL not change with the zoom. Far out they are drawn smaller. While a building is being placed 30% of them show. With Reduce Motion only the light stays: switching it on during a spell SHALL fade the fall and the rings out where they are over 0.3 s, as the birds do, and switching it off SHALL fade them back in, also while the game is paused. Rain SHALL ring the water in view from zoom 0.5 and darken the road tiles, which dry after it. While the game is paused nothing moves.

@@ -33,6 +33,7 @@ public struct IsoWorldView: View {
         areaOfEffectProvider: (@MainActor @Sendable () -> AreaOfEffect?)? = nil,
         routeOverlayProvider: (@MainActor @Sendable () -> IsoWorldScene.RouteOverlay?)? = nil,
         roadGapProvider: (@MainActor @Sendable () -> RoadGap?)? = nil,
+        armedKindProvider: (@MainActor @Sendable () -> BuildingKind?)? = nil,
         cameraListener: (@MainActor @Sendable (CameraView) -> Void)? = nil,
         showsStats: Bool = false,
         forcedWeather: WeatherKind? = nil
@@ -69,6 +70,9 @@ public struct IsoWorldView: View {
         }
         if let roadGapProvider {
             prepared.roadGapProvider = { roadGapProvider() }
+        }
+        if let armedKindProvider {
+            prepared.armedKindProvider = { armedKindProvider() }
         }
         if let cameraListener {
             prepared.cameraListener = { view in cameraListener(view) }

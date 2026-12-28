@@ -35,6 +35,9 @@ public final class IsoWorldScene: SKScene {
 
     /// The town's art still to be decoded; tests replace the loader.
     var townPreparation: SpritePreparation?
+    /// The building armed to be placed, polled every frame, so that its art is loaded ahead.
+    public var armedKindProvider: (() -> BuildingKind?)?
+    var armedArt = ArmedArt()
     var spriteLoader: any SpriteLoading = SpriteAtlasCache.shared
     let snowKeeper = SnowKeeper()
     let shownSnowPatches = NSHashTable<SnowPatchNode>.weakObjects()
@@ -343,6 +346,7 @@ public final class IsoWorldScene: SKScene {
         applyLook(culture: snapshot.culture, age: snapshot.age)
         // Before the reconcile, so it starts on the update after the one that drew the map.
         prepareTownArt(with: snapshot)
+        prepareArmedArt(with: snapshot)
         applyTimeOfDay(TimeOfDay(tick: snapshot.tickCount))
         reconcileSprites(with: snapshot)
         updateWindowGlow(with: snapshot)

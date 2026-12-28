@@ -29,15 +29,15 @@ struct CitybuilderMacApp: App {
         self.fullscreenTracker = MacFullscreenTracker()
         UISounds.sink = { [audio] sound in audio.playInterfaceSound(sound.rawValue) }
         SnapshotRendererRegistry.shared
-            .factory = { [audio] provider, tapSink, dragSink, hover, longPress, ghost, selection, inspect, area, route, demolish, gap in
+            .factory = { [audio] provider, tap, drag, hover, longPress, ghost, selection, inspect, area, route, demolish, gap, armed in
                 AnyView(
                     IsoWorldView(
                         snapshotProvider: provider,
                         intentSink: { intent in
                             switch intent {
-                            case let .tapTile(coord): tapSink(coord)
-                            case let .dragTile(coord): dragSink(.tile(coord))
-                            case let .dragEnded(completed): dragSink(.ended(completed: completed))
+                            case let .tapTile(coord): tap(coord)
+                            case let .dragTile(coord): drag(.tile(coord))
+                            case let .dragEnded(completed): drag(.ended(completed: completed))
                             case let .hoverTile(coord): hover(coord)
                             case let .longPressTile(coord): longPress(coord)
                             // The scene never emits these; the placement HUD drives
@@ -59,6 +59,7 @@ struct CitybuilderMacApp: App {
                             }
                         },
                         roadGapProvider: gap,
+                        armedKindProvider: armed,
                         cameraListener: { view in audio.setCameraView(view) },
                         showsStats: UITestSeed.showsStats(fromArguments: ProcessInfo.processInfo.arguments),
                         forcedWeather: UITestSeed.forcedWeather(fromArguments: ProcessInfo.processInfo.arguments)

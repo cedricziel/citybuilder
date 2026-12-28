@@ -243,7 +243,7 @@ private func withHostedTitle(
     defer { registry.factory = previous }
     var maps: [UUID] = []
     var report: (@MainActor () -> Void)?
-    registry.factory = { _, _, _, _, _, _, _, _, _, _, _, _ in
+    registry.factory = { _, _, _, _, _, _, _, _, _, _, _, _, _ in
         AnyView(MapStub { id, onMapDrawn in
             maps.append(id)
             report = onMapDrawn
@@ -307,7 +307,7 @@ struct HostedTitleRevealTests {
         let previous = registry.factory
         defer { registry.factory = previous }
         var notes: [String] = []
-        registry.factory = { _, _, _, _, _, _, _, _, _, _, _, _ in AnyView(PictureStub { notes.append($0) }) }
+        registry.factory = { _, _, _, _, _, _, _, _, _, _, _, _, _ in AnyView(PictureStub { notes.append($0) }) }
         let title = Title()
         let window = testWindow(contentRect: CGRect(x: 0, y: 0, width: 800, height: 600), styleMask: [.titled])
         window.contentView = NSHostingView(rootView: TitleScreenHost(viewModel: title.viewModel))

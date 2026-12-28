@@ -128,7 +128,7 @@ struct TitleBackdrop: View {
                 frame.tickCount = motion.tickCount(at: elapsed)
                 return frame
             },
-            { _ in }, { _ in }, { _ in }, { _ in }, { nil }, { nil }, { false }, { nil }, { nil }, { false }, { nil }
+            { _ in }, { _ in }, { _ in }, { _ in }, { nil }, { nil }, { false }, { nil }, { nil }, { false }, { nil }, { nil }
         )
         // The drifting camera must not move what the game's sound hears.
         .environment(\.reportsMapCamera, false)

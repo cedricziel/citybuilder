@@ -35,7 +35,7 @@ struct CitybuilderTVApp: App {
         self.audio = audio
         UISounds.sink = { [audio] sound in audio.playInterfaceSound(sound.rawValue) }
         SnapshotRendererRegistry.shared
-            .factory = { [audio] provider, tapSink, _, hover, longPress, ghost, selection, inspect, area, route, demolish, gap in
+            .factory = { [audio] provider, tapSink, _, hover, longPress, ghost, selection, inspect, area, route, demolish, gap, armed in
                 AnyView(
                     IsoWorldView(
                         snapshotProvider: provider,
@@ -62,6 +62,7 @@ struct CitybuilderTVApp: App {
                             }
                         },
                         roadGapProvider: gap,
+                        armedKindProvider: armed,
                         cameraListener: { view in audio.setCameraView(view) },
                         showsStats: UITestSeed.showsStats(fromArguments: ProcessInfo.processInfo.arguments),
                         forcedWeather: UITestSeed.forcedWeather(fromArguments: ProcessInfo.processInfo.arguments)

@@ -71,6 +71,14 @@ public extension GameSession {
         return costBreakdown(for: kind, anchor: viewedTile)
     }
 
+    /// The building whose art the map should load ahead: the one being placed, or the armed one the
+    /// player can pay for, so that looking through the tools loads nothing that cannot be placed.
+    var kindToPrepare: BuildingKind? {
+        if let pendingPlacement { return pendingPlacement.kind }
+        guard case let .place(kind) = activeTool, world.economy.balance >= armedToolCost else { return nil }
+        return kind
+    }
+
     /// Whether the armed building would start where the strip looks, so a short good is only waited for.
     internal var armedCanStart: Bool {
         if let site = ghostSite() { return isValidPlacement(site.kind, at: site.tile) }

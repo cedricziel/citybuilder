@@ -13,13 +13,13 @@ func rendererIsToldWhenDemolishIsArmed() {
     let previous = registry.factory
     defer { registry.factory = previous }
     var demolishing: SnapshotRendererRegistry.DemolishingProvider?
-    registry.factory = { _, _, _, _, _, _, _, _, _, _, provider, _ in
+    registry.factory = { _, _, _, _, _, _, _, _, _, _, provider, _, _ in
         demolishing = provider
         return AnyView(Color.clear)
     }
 
     let session = GameSession(world: World.fixtureWithTerrain(width: 4, height: 4, fill: .grass, seed: 1))
-    _ = ImageRenderer(content: session.worldView.reportingDemolish(of: session).frame(width: 10, height: 10)).cgImage
+    _ = ImageRenderer(content: session.worldView.reportingTools(of: session).frame(width: 10, height: 10)).cgImage
 
     #expect(demolishing?() == false)
     session.selectedTool = .demolish
