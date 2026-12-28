@@ -207,6 +207,8 @@ func scenarioFogAtTheCoast() {
     let fog = scene.weather.fogLayer
     #expect(!fog.sprites.isEmpty && fog.parent === scene)
     #expect(fog.sprites.allSatisfy { $0.alpha > 0 })
+    // Installed by a presenting view; a test has none.
+    scene.installNightOverlay()
     #expect(fog.zPosition < scene.nightOverlay.zPosition)
     #expect(Set(fog.sprites.compactMap(\.texture).map(ObjectIdentifier.init)).count == 1, "one draw")
 }
@@ -241,4 +243,24 @@ func scenarioFogPaused() {
     let held = scene.weather.fogLayer.sprites.map(\.position)
     scene.update(20.1)
     #expect(scene.weather.fogLayer.sprites.map(\.position) == held)
+}
+
+@MainActor
+@Test("fog banks still in view are kept when the view moves")
+func fogKeepsBanks() throws {
+    let fog = FogLayerNode()
+    let show = { (zoom: Double, side: CGFloat) in
+        let tiles = try #require(VisibleTiles(
+            camera: Camera(centerX: 12, centerY: 12, zoom: zoom), viewSize: CGSize(width: side, height: side),
+            mapWidth: 24, mapHeight: 24
+        ))
+        fog.show(coast(tick: 180), tiles: tiles, level: 1, elapsed: 0)
+        return Set(fog.sprites.map(ObjectIdentifier.init))
+    }
+    let wide = try show(1, 3000)
+    let close = try show(4, 200)
+    #expect(!close.isEmpty && close.count < wide.count && close.isSubset(of: wide))
+    #expect(fog.children.count == close.count)
+    let again = try show(1, 3000)
+    #expect(again.count == wide.count && close.isSubset(of: again))
 }
