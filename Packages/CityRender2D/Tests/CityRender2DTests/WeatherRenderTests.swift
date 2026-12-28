@@ -120,6 +120,8 @@ func scenarioPausedStill() {
 @Test("scenario: weather lies under the night shade and the badges")
 func scenarioUnderBadges() {
     let (scene, _) = forced(.rain, frames: 100)
+    // Installed by a presenting view; a test has none.
+    scene.installNightOverlay()
     #expect(scene.weather.layer.zPosition < scene.nightOverlay.zPosition)
     #expect(scene.weather.layer.parent === scene.camera)
     #expect(scene.weather.ringLayer.zPosition < IsoWorldScene.depthZ(0))
