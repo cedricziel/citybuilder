@@ -24,6 +24,7 @@ extension World {
             let held = feverHeld.contains(building.id)
             if updateGrowth(&pop, owner: building.owner, modifiers: modifiers, pastGrace: pastGrace, feverHeld: held) {
                 noteHungryLeaving(building)
+                if building.owner == .player { events.append(.residentLeftHungry(house: building.id)) }
             }
             // Spec: `seasonal-events` / Fever holds a district back.
             let missing = held ? nil : missingToAdvance(pop, building: building, modifiers: modifiers, hub: hub)

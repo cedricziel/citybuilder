@@ -69,8 +69,7 @@ extension GameSession {
         case let .market(townCenter):
             // The market opens on a card: without one, the town center takes the selection.
             if !isBuildingCardOpen, let center = world.buildings[townCenter] {
-                selectedTile = center.anchor
-                centerCamera(on: center, animated: animated)
+                selectAndCenter(center, animated: animated)
             }
             openMarket(at: townCenter, first: world.culture.luxury)
         }

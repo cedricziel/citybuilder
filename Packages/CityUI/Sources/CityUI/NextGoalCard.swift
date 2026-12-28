@@ -130,8 +130,7 @@ extension GameSession {
         let issues = snapshot.buildingIssues
         guard let building = links.joined().first(where: { issues[$0.id] != nil }) ?? links.last?.first
         else { return }
-        selectedTile = building.anchor
-        centerCamera(on: building, animated: animated)
+        selectAndCenter(building, animated: animated)
     }
 
     /// The player's buildings that make what `kind` makes, so a quern house

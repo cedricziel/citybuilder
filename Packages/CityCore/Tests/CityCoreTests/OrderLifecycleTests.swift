@@ -7,6 +7,21 @@ import Testing
 // Missing a deadline costs favour, Favour has steps, An ignored order
 // changes nothing else) and difficulty-and-goals / Orders goal.
 
+// MARK: - Waiting commands
+
+@Test("a command of the player's waits for the next tick, a rival's turn does not count")
+func playerCommandPending() {
+    var fixture = OrdersFixture()
+    let id = fixture.world.testAddOrder()
+    #expect(!fixture.world.hasPlayerCommandPending)
+    fixture.world.enqueue(.rivalMarketSell(1, .planks, 20))
+    #expect(!fixture.world.hasPlayerCommandPending)
+    fixture.world.enqueue(.acceptOrder(id))
+    #expect(fixture.world.hasPlayerCommandPending)
+    _ = fixture.world.tick()
+    #expect(!fixture.world.hasPlayerCommandPending)
+}
+
 // MARK: - Accepting, declining, abandoning
 
 @Test("scenario: accepting an offer")

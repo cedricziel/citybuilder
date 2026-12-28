@@ -68,6 +68,30 @@ struct WinterNoteTests {
         #expect(!town.session.isPaused)
     }
 
+    @Test("scenario: Build a farm shows the town the card is about")
+    func buildAFarmShowsTheTown() throws {
+        let town = WinterTown()
+        town.begin(.autumn)
+        _ = try #require(town.session.shownNote)
+        // Out on the other island.
+        town.session.world.camera = Camera(centerX: 5, centerY: 7, zoom: 1)
+        town.session.acceptNote(animated: false)
+        let place = try #require(town.session.world.islandPlaces.first { $0.residents > 0 })
+        #expect(town.town.centre == place.focus)
+        #expect(town.session.buildRail.openDrawer == .gather)
+    }
+
+    @Test("scenario: with a second island the card names its town")
+    func namesTheTownWhenThereAreTwo() throws {
+        let town = WinterTown()
+        town.town.add(.warehouse, at: TileCoordinate(x: 3, y: 3))
+        town.begin(.autumn)
+        let place = try #require(town.session.world.islandPlaces.first { $0.residents > 0 })
+        let name = town.session.islandName(place.islandID)
+        #expect(!name.isEmpty)
+        #expect(town.session.shownNote?.title == "Winter is coming to \(name)")
+    }
+
     @Test("one farm and no farm have words of their own")
     func fewFarms() throws {
         let one = WinterTown(farms: 1)

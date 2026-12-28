@@ -140,6 +140,28 @@ export const CardsKeepTheirPlaces = () => (
   </OnMap>
 );
 
+export const TownWaits = () => (
+  <OnMap>
+    <OrdersBoard
+      cards={[{ ...crownTools, canAccept: true }]}
+      favour={favour}
+      height={420}
+      waitNote="The town waits while an offer is open. Accept it, decline it or close the board."
+    />
+  </OnMap>
+);
+
+export const EmptyInAnOldTown = () => (
+  <OnMap>
+    <OrdersBoard
+      cards={[]}
+      favour={favour}
+      height={240}
+      emptyText="No orders right now. The Crown may ask in Spring 1204; neighbours ask when they are short."
+    />
+  </OnMap>
+);
+
 const neighbourOffer: OrderCard = {
   ...ravenmoorBread,
   accepted: false,

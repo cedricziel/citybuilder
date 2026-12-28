@@ -61,7 +61,8 @@ struct CitybuilderMacApp: App {
                         roadGapProvider: gap,
                         armedKindProvider: armed,
                         cameraListener: { view in audio.setCameraView(view) },
-                        showsStats: UITestSeed.showsStats(fromArguments: ProcessInfo.processInfo.arguments)
+                        showsStats: UITestSeed.showsStats(fromArguments: ProcessInfo.processInfo.arguments),
+                        forcedWeather: UITestSeed.forcedWeather(fromArguments: ProcessInfo.processInfo.arguments)
                     )
                 )
             }

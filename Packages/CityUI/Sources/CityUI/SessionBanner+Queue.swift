@@ -25,16 +25,32 @@ extension GameSession {
     func showNextBanner() {
         let free = bannerState.map { world.tickCount >= $0.hidesAtTick + Self.bannerGapTicks } ?? true
         bannerQueue.removeAll { $0.expiresAtTick.map { world.tickCount >= $0 } ?? false }
-        guard free, let next = bannerQueue.firstIndex(where: { !holds($0) }) else { return }
+        guard free, let next = nextBannerIndex(at: world.tickCount) else { return }
         present(bannerQueue.remove(at: next))
     }
 
+    /// The banner that takes the slot once the gap after the last one has passed; nil when none is
+    /// about to, and in a paused game, where the gap never ends. Spec: `platform-shells` /
+    /// The First steps card stays away between two banners.
+    var comingBanner: SessionBanner? {
+        guard banner == nil, !isPaused, !isBannerShowing, let shown = bannerState else { return nil }
+        let free = shown.hidesAtTick + Self.bannerGapTicks
+        guard world.tickCount < free else { return nil }
+        return nextBannerIndex(at: free).map { bannerQueue[$0].banner }
+    }
+
+    /// The first waiting banner that may take the slot at `tick`.
+    private func nextBannerIndex(at tick: UInt64) -> Int? {
+        bannerQueue.firstIndex { !holds($0) && ($0.expiresAtTick.map { $0 > tick } ?? true) }
+    }
+
     /// Whether `banner` waits. The kept-twice banner has the slot until it was read. On iPhone a
-    /// timed banner would also cover the ground a building is being placed on. Behind a sheet it
-    /// would run out unread; only the market's sheet shows an urgent one itself. Spec:
-    /// `platform-shells` / Banners wait while a building is placed, Banners wait behind sheets.
+    /// timed banner would also cover the ground a building is being placed on, but one that goes
+    /// stale can't wait for that. Behind a sheet it would run out unread; only the market's sheet
+    /// shows an urgent one itself. Spec: `platform-shells` / Banners wait while a building is
+    /// placed, Banners wait behind sheets.
     func holds(_ banner: QueuedBanner) -> Bool {
-        if keptNotice != nil || showsPhonePanels && isPlacementPending { return true }
+        if keptNotice != nil || showsPhonePanels && isPlacementPending && banner.expiresAtTick == nil { return true }
         if banner.isUrgent, showsMarketSheet { return false }
         return isCovered || showsMarketSheet
     }

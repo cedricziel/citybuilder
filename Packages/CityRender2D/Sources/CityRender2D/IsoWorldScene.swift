@@ -157,6 +157,8 @@ public final class IsoWorldScene: SKScene {
     let birdLayer = BirdLayerNode()
     /// Fish jumping near the coast. Spec: `rendering-2_5d` / Fish jump near the coast.
     let fishLayer = FishLayerNode()
+    /// Snow, rain and fog. Spec: `rendering-2_5d` / Rain and snow fall over the map.
+    var weather = SceneWeather()
     /// Sawdust at the working sawmills. Spec: `rendering-2_5d` / Sawdust puffs at the sawmills.
     let sawdustLayer = SawdustLayerNode()
     /// The lights texture per first-choice name, or nil when the atlas has
@@ -367,6 +369,7 @@ public final class IsoWorldScene: SKScene {
         reconcileWaterAndMills(with: snapshot, now: currentTime)
         reconcileAnimals(with: snapshot, now: currentTime)
         reconcileGatherWorkers(with: snapshot, now: currentTime)
+        reconcileWeather(with: snapshot, now: currentTime)
         reconcileGhost(with: snapshot)
         reconcileSignatureRings(with: snapshot)
         reconcileAreaOfEffect(with: snapshot)

@@ -26,29 +26,24 @@ The inspector SHALL show how the market serves a house and how a market hub serv
 
 ### Requirement: Distant-house market hint
 
-The first time this session one of the player's houses stands within 4 road tiles of the edge of its market's reach, or out of every market's reach on a road that leads to a market, the session SHALL show a banner titled "Your town is outgrowing its market" saying that porters carry goods only so many road tiles from the town center or a marketplace and that a marketplace near the outer houses serves them, once no other banner shows. When it showed because a house stood out of every market's reach, the building-problem hint SHALL NOT name "No market in reach" again this session; when it showed only for a house near the edge, a house that later falls out of reach SHALL still raise the building-problem hint.
+The first time this session one of the player's houses stands out of every market's reach on a road that leads to a market, the session SHALL show a banner titled "Your town is outgrowing its market" saying that porters carry goods only so many road tiles from the town center or a marketplace and that a marketplace near the outer houses serves them, once no other banner shows. A house that is supplied SHALL raise no banner, however near the edge of the reach it stands. After the banner, the building-problem hint SHALL NOT name "No market in reach" again this session.
 
-#### Scenario: A house near the edge of the reach raises the hint
+#### Scenario: A house out of reach raises the hint
 
-- **WHEN** a player house stands 15 road tiles from the town center, whose reach is 18
+- **WHEN** a player house stands 38 road tiles from the town center, whose reach is 18
 - **THEN** the banner "Your town is outgrowing its market" shows, once
 
-#### Scenario: A near-edge hint leaves the out-of-reach problem hint
+#### Scenario: A supplied house near the edge raises no hint
 
-- **WHEN** the hint showed for a house near the edge of the reach, and later a house stands out of every market's reach
-- **THEN** the building-problem hint still names "No market in reach"
+- **WHEN** a player house stands 15 road tiles from the town center
+- **THEN** no market banner shows
 
 #### Scenario: A house whose road reaches no market raises no market banner
 
 - **WHEN** a player house stands on a road that reaches no town center or marketplace
 - **THEN** no market banner and no building-problem banner show: road problems have the note card of `offer-the-road-while-building`
 
-#### Scenario: Houses close to the market raise no hint
+#### Scenario: A rival's house out of reach raises no hint
 
-- **WHEN** every player house stands within 10 road tiles of the town center
-- **THEN** no market banner shows
-
-#### Scenario: A rival's distant house raises no hint
-
-- **WHEN** only a rival's house stands at the edge of its town center's reach
+- **WHEN** only a rival's house stands out of its market's reach
 - **THEN** no market banner shows

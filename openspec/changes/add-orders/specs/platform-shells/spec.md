@@ -2,7 +2,7 @@
 
 ### Requirement: Order board
 
-A game with an active calendar SHALL offer an Orders screen (the order board) from the HUD, on iPhone, iPad, Mac and Apple TV. The board SHALL list the open orders, accepted first and then offers by deadline, as cards. A card's status line SHALL read "Offer ends with <season>" for an offer, reading "With your own ship to <town>. Offer ends with <season>" when a rival asks, "In stores X of Q" for an accepted crown order with nothing sent (with ", too late to send" when a shipment could no longer arrive in time, and "No town center to send to" without a town center), "Delivered X of Q, Y on the road" once goods are sent, and "Delivered X of Q by ship" for a rival's, with the lines about the player's own ship below it (`explain-winter-and-ship-orders`). Each card SHALL show the issuer, the title, the good and quantity, the deadline as a date, the reward and the favour at stake. An offer SHALL show Accept and Decline. An accepted crown order SHALL show how much of the good the stores hold against the quantity and a Send button, enabled only when the plan exists; an accepted rival order SHALL show the units delivered. An accepted order that has nothing sent SHALL show Abandon. Accept SHALL be disabled with 2 orders accepted. The board SHALL show the favour of the crown and of each rival with its step and its perk, and every control SHALL be disabled after the game is over. On a phone in landscape the card SHALL leave out the title, which VoiceOver SHALL still read ahead of the buttons, and the order board layout below says what else differs there. The look comes from the approved canvas.
+A game with an active calendar SHALL offer an Orders screen (the order board) from the HUD, on iPhone, iPad, Mac and Apple TV. The board SHALL list the open orders, accepted first and then offers by deadline, as cards. A card's status line SHALL read "Offer ends with <season>" for an offer, reading "With your own ship to <town>. Offer ends with <season>" when a rival asks, "In stores X of Q" for an accepted crown order with nothing sent (with ", too late to send" when a shipment could no longer arrive in time, and "No town center to send to" without a town center), "Delivered X of Q, Y on the road" once goods are sent, and "Delivered X of Q by ship" for a rival's, with the lines about the player's own ship below it (`explain-winter-and-ship-orders`). Each card SHALL show the issuer, the title, the good and quantity, the deadline as a date, the reward and the favour at stake. An offer SHALL show Accept and Decline. An accepted crown order SHALL show how much of the good the stores hold against the quantity and a Send button, enabled only when the plan exists; an accepted rival order SHALL show the units delivered. An accepted order that has nothing sent SHALL show Abandon, which SHALL ask in an alert that names the order and the favour it costs, and give up the order only when the player confirms. A board without cards SHALL say "No orders yet" before the first season orders are issued in, and from then on the season in which the crown may next ask. Accept SHALL be disabled with 2 orders accepted. The board SHALL show the favour of the crown and of each rival with its step and its perk, and every control SHALL be disabled after the game is over. On a phone in landscape the card SHALL leave out the title, which VoiceOver SHALL still read ahead of the buttons, and the order board layout below says what else differs there. The look comes from the approved canvas.
 
 #### Scenario: Board lists accepted orders first
 
@@ -38,6 +38,16 @@ A game with an active calendar SHALL offer an Orders screen (the order board) fr
 
 - **WHEN** an accepted crown order for 30 planks shows while the stores hold 29, and then 30
 - **THEN** Send is disabled and the card reads "In stores 29 of 30", and then Send is enabled, the card reads "In stores 30 of 30" and Send enqueues `dispatchOrder`
+
+#### Scenario: Giving up an order asks first
+
+- **WHEN** the player taps Abandon on an accepted crown order for 19 planks
+- **THEN** an alert reads "Give up the order for 19 planks?" and "The Crown's favour falls by 2.", and `abandonOrder` is enqueued only when the player confirms
+
+#### Scenario: An old town's empty board says when the crown may ask
+
+- **WHEN** the board holds no card in the second year or later
+- **THEN** it does not read "No orders yet", and names the season in which the crown may next ask
 
 #### Scenario: Favour readout lists perks
 
@@ -87,6 +97,25 @@ For one season after an accepted order misses its deadline, a newly opened board
 - **WHEN** an accepted order misses its deadline and the player opens the board within a season
 - **THEN** its faded card reads "Missed. Favour −2."
 
+### Requirement: The town waits while an offer is on the open board
+
+While the order board is open and holds an offer the player could accept, time SHALL NOT pass, so that no offer lapses while it is read, and the board SHALL say so below the cards. A command of the player's SHALL still be applied, at the cost of one tick. At the accept limit the town SHALL NOT wait, so that a slot can come free.
+
+#### Scenario: An offer does not lapse while the board is open
+
+- **WHEN** the board is open with an offer a tick short of its end, at any speed
+- **THEN** no tick runs and the offer stays, until the board closes
+
+#### Scenario: An answer is applied at once
+
+- **WHEN** the board holds two offers and the player accepts one
+- **THEN** one tick runs, the order is accepted, and the town waits for the other
+
+#### Scenario: A full board does not hold the town
+
+- **WHEN** two orders are accepted and an offer waits on the open board
+- **THEN** time passes
+
 ### Requirement: Banners wait behind sheets
 
 While any sheet covers the game, a banner SHALL wait and show after it closes, unless it has lapsed. An urgent banner waits too, except in the market's sheet, which shows it itself.
@@ -98,7 +127,7 @@ While any sheet covers the game, a banner SHALL wait and show after it closes, u
 
 ### Requirement: Order notifications
 
-The game screen SHALL raise a banner when an order is offered, fulfilled or missed, and a lighter notice when one lapses. The banner for an offer SHALL name the issuer and the good, and SHALL say to accept it under "Orders" before the season at whose start it lapses, "in the menu" where Orders is a line in More. The banner for a fulfilled order SHALL name the reward. The banner for a missed order SHALL name the favour lost. Order banners SHALL queue behind the game-over and deficit banners.
+The game screen SHALL raise a banner when an order is offered, fulfilled or missed, and a lighter notice when one lapses. The banner for an offer SHALL name the issuer and the good, and SHALL say to accept it under "Orders" before the season at whose start it lapses, "in the menu" where Orders is a line in More. The banner for a fulfilled order SHALL name the reward. The banner for a missed order SHALL name the favour lost. An order the player gave up SHALL raise no such banner. Order banners SHALL queue behind the game-over and deficit banners.
 
 #### Scenario: An offer raises a banner
 
@@ -117,8 +146,13 @@ The game screen SHALL raise a banner when an order is offered, fulfilled or miss
 
 #### Scenario: A missed order raises a banner
 
-- **WHEN** a tick emits `orderFailed`
+- **WHEN** a tick emits `orderFailed` for an order whose deadline has passed
 - **THEN** the session shows a banner naming the favour lost
+
+#### Scenario: An order given up raises no banner
+
+- **WHEN** the player gives up an accepted order
+- **THEN** no "Order missed" banner shows
 
 ### Requirement: Orders chip in the HUD
 

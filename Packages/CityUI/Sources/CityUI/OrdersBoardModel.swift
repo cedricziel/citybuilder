@@ -57,6 +57,10 @@ public struct OrdersBoardModel: Equatable {
     }
 
     public let cards: [Card]
+    /// What a board without cards says.
+    public let emptyText: String
+    /// Shown while the town waits for an answer to an offer.
+    public let waitNote: String?
     public let favour: [FavourRow]
     public let acceptedCount: Int
     /// The game is over: every control is disabled.
@@ -76,10 +80,20 @@ public struct OrdersBoardModel: Equatable {
         isLocked = world.isBankrupt
         acceptedCount = world.acceptedOrderCount
         let locked = isLocked
-        let accepted = acceptedCount
         cards = (places?.following(world) ?? Self.freshOrders(in: world))
-            .map { Self.card($0, in: world, locked: locked, accepted: accepted, locale: locale) }
+            .map { Self.card($0, in: world, locked: locked, locale: locale) }
         favour = Self.favourRows(in: world)
+        emptyText = Self.emptyText(in: world)
+        waitNote = !isLocked && world.hasAcceptableOffer ? GameText.string("orders.waiting") : nil
+    }
+
+    /// "Yet" only before the first season orders are issued in: after it the board may well
+    /// have had offers, and says when the crown may ask.
+    private static func emptyText(in world: World) -> String {
+        guard world.tickCount >= UInt64(OrderRules.firstSeason) * CalendarState.ticksPerSeason else {
+            return GameText.string("orders.empty")
+        }
+        return GameText.string("orders.empty.later", GameText.date(world.calendar.date(atTick: world.nextCrownOrderTick)))
     }
 
     public init(world: World, locale: Locale = Language.current.locale) {
@@ -115,7 +129,7 @@ public struct OrdersBoardModel: Equatable {
         GameText.string("orders.deadline", GameText.date(world.calendar.date(atTick: order.deadlineTick &- 1)))
     }
 
-    private static func card(_ order: Order, in world: World, locked: Bool, accepted: Int, locale: Locale) -> Card {
+    private static func card(_ order: Order, in world: World, locked: Bool, locale: Locale) -> Card {
         // A closed card keeps the shape it had, so a failed or filled order stays an accepted one.
         let isAccepted = [.accepted, .failed, .fulfilled].contains(order.state)
         let isOpen = order.state.isOpen
@@ -160,7 +174,7 @@ public struct OrdersBoardModel: Equatable {
             isFestival: isFestival,
             progress: isAccepted ? min(1, progress) : 0,
             status: status,
-            canAccept: !locked && order.state == .offered && (isFestival || accepted < OrderRules.maxAccepted),
+            canAccept: !locked && world.canAccept(order),
             canSend: !locked && isOpen && canSend,
             canAbandon: !locked && order.state == .accepted && order.delivered == 0 && inTransit == 0,
             showsFavour: order.state != .failed,
@@ -262,6 +276,55 @@ public struct OrdersChipModel: Equatable {
 
     public var accessibilityLabel: String {
         GameText.string("orders.chip.a11y", accepted, OrderRules.maxAccepted) + (hasOffer ? GameText.string("orders.chip.offerWaits") : "")
+    }
+}
+
+/// Giving up an order, waiting for the player's yes. Spec: `orders` / The player accepts,
+/// declines and abandons orders.
+struct AbandonRequest: Equatable {
+    let id: OrderID
+    /// "Give up the order for 19 planks?"
+    let title: String
+    /// What it costs.
+    let message: String
+
+    init(_ order: Order, in world: World) {
+        id = order.id
+        title = GameText.string(
+            "orders.abandon.title", order.quantity, InspectorViewModel.goodName(order.good, counting: order.quantity)
+        )
+        message = switch order.issuer {
+        case _ where order.favourLoss == 0: GameText.string("orders.abandon.free")
+        case .crown, .town: GameText.string("orders.abandon.cost.crown", order.favourLoss)
+        case .rival:
+            GameText.string("orders.abandon.cost.rival", OrdersBoardModel.name(of: order.issuer, in: world), order.favourLoss)
+        }
+    }
+}
+
+extension World {
+    var hasAcceptableOffer: Bool {
+        orders.orders.contains(where: canAccept)
+    }
+}
+
+extension GameSession {
+    /// The open board holds the game while an offer waits for an answer, so that none runs out
+    /// while it is read. A command of the player's lets one tick through, which applies it. Spec:
+    /// `platform-shells` / The town waits while an offer is on the open board.
+    var holdsForOffer: Bool {
+        isOrdersPresented && !isGameOver && !world.hasPlayerCommandPending && world.hasAcceptableOffer
+    }
+
+    /// Asks before an order is given up.
+    func requestAbandon(_ id: OrderID) {
+        guard !isGameOver, let order = world.order(id) else { return }
+        abandonRequest = AbandonRequest(order, in: world)
+    }
+
+    func confirmAbandon(_ request: AbandonRequest) {
+        abandonRequest = nil
+        abandonOrder(request.id)
     }
 }
 

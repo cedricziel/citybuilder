@@ -143,7 +143,7 @@ An issued order SHALL be an offer on the board. An offer not accepted by the end
 
 ### Requirement: The player accepts, declines and abandons orders
 
-`acceptOrder` SHALL turn an offer into an accepted order, if the offer is still open and fewer than 2 orders are accepted. `declineOrder` SHALL remove an offer from the board without effect on favour. `abandonOrder` SHALL fail an accepted order that has nothing sent or delivered yet, with the favour penalty. A command naming an unknown or closed order, or breaking those conditions, SHALL be dropped without effect.
+`acceptOrder` SHALL turn an offer into an accepted order, if the offer is still open and fewer than 2 orders are accepted. `declineOrder` SHALL remove an offer from the board without effect on favour. `abandonOrder` SHALL fail an accepted order that has nothing sent or delivered yet, with the favour penalty. A command naming an unknown or closed order, or breaking those conditions, SHALL be dropped without effect. The game SHALL ask the player before it sends `abandonOrder`.
 
 #### Scenario: Accepting an offer
 

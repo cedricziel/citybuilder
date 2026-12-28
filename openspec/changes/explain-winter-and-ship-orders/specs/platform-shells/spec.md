@@ -1,7 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: A note warns of a hungry winter
-On the first tick of autumn, when the food of the player's most peopled island will not last the winter, the session SHALL show a note card that names the farms, the people they feed in winter and the people who live there. It SHALL show only when no recorded winter was lived through with residents, when the last winter ended with fewer residents than the autumn before, or when the player's towns have more residents than at the end of that winter. Its button SHALL open the build tray at the farm. It SHALL show at most once per autumn and SHALL NOT pause the game.
+On the first tick of autumn, when the food of the player's most peopled island will not last the winter, the session SHALL show a note card that names the farms, the people they feed in winter and the people who live there. It SHALL show only when no recorded winter was lived through with residents, when the last winter ended with fewer residents than the autumn before, or when the player's towns have more residents than at the end of that winter. Its button SHALL move the camera to that island's town and open the build tray at the farm. With towns on more than one island, the card's title SHALL name that town. It SHALL show at most once per autumn and SHALL NOT pause the game.
+
+#### Scenario: Build a farm shows the town the card is about
+- **WHEN** the camera is out on another island and the player taps "Build a farm"
+- **THEN** the camera moves to the town the card warns, and the build tray opens at the farm
+
+#### Scenario: With a second island the card names its town
+- **WHEN** autumn begins in a town that will go hungry, and the player has buildings on a second island
+- **THEN** the card's title reads "Winter is coming to" and the town's name
 
 #### Scenario: The first winter with people
 - **WHEN** autumn begins in a town with 3 farms on its road, 18 residents, no food in store and no earlier winter with residents
@@ -30,6 +38,21 @@ On the first tick of autumn, when the food of the player's most peopled island w
 #### Scenario: The button leads to the farm
 - **WHEN** the player taps "Build a farm" on the card
 - **THEN** the build tray is open at the farm
+
+### Requirement: Hunger is told once a shortage
+When a resident leaves one of the player's houses because food ran short, the game SHALL show a note card, "People are leaving hungry", whatever island the camera is on. It SHALL say that the house has no food and that bread does not replace it, and in winter and spring SHALL name winter when winter is the main cause (`goods-and-production`). Its button SHALL select that house and bring it into view. The note SHALL come once for a shortage: not again until a season has passed without anyone leaving hungry.
+
+#### Scenario: People leave hungry
+- **WHEN** a resident leaves a house that has run out of food
+- **THEN** the note shows, and "Show me" selects the house and moves the camera to it
+
+#### Scenario: Once for a shortage
+- **WHEN** residents keep leaving hungry within a season of each other
+- **THEN** one note shows
+
+#### Scenario: A later shortage
+- **WHEN** a season passes without anyone leaving hungry, and then a resident leaves hungry
+- **THEN** the note shows again
 
 ### Requirement: A hungry house names winter
 In winter, the problem of a player's house short of food SHALL read "Short of food: farms give half in winter" when winter is the main cause of the island's shortage (`goods-and-production`). Otherwise, and in every other season, the text SHALL stay as it is.

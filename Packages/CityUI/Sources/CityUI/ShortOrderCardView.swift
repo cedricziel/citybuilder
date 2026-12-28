@@ -171,7 +171,7 @@ struct ShortOrderCardView: View {
                         .buttonStyle(.borderedProminent)
                         .disabled(!card.canSend)
                 }
-                Button(role: .destructive) { session.abandonOrder(card.id) } label: {
+                Button(role: .destructive) { session.requestAbandon(card.id) } label: {
                     Text(GameText.string("orders.abandon")).frame(minHeight: ShortOrderBoard.buttonHeight)
                 }
                 .buttonStyle(.borderless)
