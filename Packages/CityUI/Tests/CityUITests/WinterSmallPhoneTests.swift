@@ -32,7 +32,7 @@ private func winterNotes() -> [SailingNote] {
         GameText.string("note.winter.text.none", 148),
         GameText.string("note.winter.text.one", 12, 148),
         GameText.string("note.winter.text.many", 12, 148, 296)
-    ].map { SailingNote(kind: .winter, title: GameText.string("note.winter.title"), text: $0) }
+    ].map { SailingNote(kind: .winter(1), title: GameText.string("note.winter.title.town", "Weißenburg am Wasser"), text: $0) }
 }
 
 @MainActor

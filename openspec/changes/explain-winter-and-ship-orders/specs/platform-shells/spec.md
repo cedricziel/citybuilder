@@ -1,7 +1,15 @@
 ## ADDED Requirements
 
 ### Requirement: A note warns of a hungry winter
-On the first tick of autumn, when the food of the player's most peopled island will not last the winter, the session SHALL show a note card that names the farms, the people they feed in winter and the people who live there. It SHALL show only when no recorded winter was lived through with residents, when the last winter ended with fewer residents than the autumn before, or when the player's towns have more residents than at the end of that winter. Its button SHALL open the build tray at the farm. It SHALL show at most once per autumn and SHALL NOT pause the game.
+On the first tick of autumn, when the food of the player's most peopled island will not last the winter, the session SHALL show a note card that names the farms, the people they feed in winter and the people who live there. It SHALL show only when no recorded winter was lived through with residents, when the last winter ended with fewer residents than the autumn before, or when the player's towns have more residents than at the end of that winter. Its button SHALL move the camera to that island's town and open the build tray at the farm. With towns on more than one island, the card's title SHALL name that town. It SHALL show at most once per autumn and SHALL NOT pause the game.
+
+#### Scenario: Build a farm shows the town the card is about
+- **WHEN** the camera is out on another island and the player taps "Build a farm"
+- **THEN** the camera moves to the town the card warns, and the build tray opens at the farm
+
+#### Scenario: With a second island the card names its town
+- **WHEN** autumn begins in a town that will go hungry, and the player has buildings on a second island
+- **THEN** the card's title reads "Winter is coming to" and the town's name
 
 #### Scenario: The first winter with people
 - **WHEN** autumn begins in a town with 3 farms on its road, 18 residents, no food in store and no earlier winter with residents
