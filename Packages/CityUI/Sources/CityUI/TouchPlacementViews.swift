@@ -141,7 +141,6 @@ private struct PlacementHUDOverlay: View {
     let session: GameSession
     @State private var reasonSize: CGSize = .zero
     @AppStorage private var showsMinimap: Bool
-    @State private var hold = ArrowHold()
     @GestureState private var fingerDown = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -163,15 +162,15 @@ private struct PlacementHUDOverlay: View {
                     overlay(hud, insets: safe.hudInsets(for: layout), layout: layout)
                 }
             }
-            .task(id: [hold.taps, fingerDown ? 1 : 0]) {
+            .task(id: [session.hud.arrowHold.taps, fingerDown ? 1 : 0]) {
                 try? await Task.sleep(for: ArrowHold.delay)
                 guard !Task.isCancelled else { return }
-                hold.lapse(fingerDown: fingerDown)
+                session.hud.arrowHold.lapse(fingerDown: fingerDown)
             }
             // The next placement starts with its controls on its own ghost, and a
             // drag whose arrow left the screen with them is over.
             .onDisappear {
-                hold = ArrowHold()
+                session.hud.arrowHold = ArrowHold()
                 session.endDrag()
             }
         }
@@ -183,12 +182,8 @@ private struct PlacementHUDOverlay: View {
         GeometryReader { proxy in
             let size = proxy.size
             let screen = HUDScreen(size: size, insets: insets, layout: layout)
-            // Held against where the map is heading, so that a glide the game starts is not a pan.
             let camera = session.settledCamera
-            let center = hold.center(
-                for: hud.anchor, camera: camera, viewSize: size,
-                ghostAt: PlacementHUDLayout.viewPoint(forTile: hud.anchor, camera: session.camera, viewSize: size)
-            )
+            let center = session.arrowCenter(for: hud.anchor, viewSize: size, isPhone: true)
             let barHeight = session.hud.placementBarHeight
             let controls = PlacementHUDLayout.controls(
                 center: center, on: screen, chrome: PlacementChrome(showsMinimap: showsMinimap, barHeight: barHeight)
@@ -196,7 +191,7 @@ private struct PlacementHUDOverlay: View {
             let keepClear = {
                 let before = session.settledCamera
                 session.keepGhostClearOfBar(on: screen, showsMinimap: showsMinimap, animated: !reduceMotion)
-                hold.follow(from: before, to: session.settledCamera, viewSize: size)
+                session.hud.arrowHold.follow(from: before, to: session.settledCamera, viewSize: size)
             }
             ZStack {
                 arrows(hud, at: controls.arrows, center: center, camera: camera, viewSize: size, pans: true)
@@ -208,7 +203,7 @@ private struct PlacementHUDOverlay: View {
             .onChange(of: session.isChoosingBuilding) {
                 let before = session.settledCamera
                 session.showPendingBuildingWithBar(animated: !reduceMotion)
-                hold.follow(from: before, to: session.settledCamera, viewSize: size)
+                session.hud.arrowHold.follow(from: before, to: session.settledCamera, viewSize: size)
             }
             .onChange(of: screen) { keepClear() }
             .onChange(of: showsMinimap) { keepClear() }
@@ -230,7 +225,9 @@ private struct PlacementHUDOverlay: View {
         ForEach(hud.arrows, id: \.self) { direction in
             if let position = positions[direction] {
                 hudButton(Self.symbol(for: direction), label: direction.spokenLabel) {
-                    hold.nudge(direction, on: hud, at: center, camera: camera, viewSize: viewSize, animated: !reduceMotion)
+                    session.hud.arrowHold.nudge(
+                        direction, on: hud, at: center, camera: camera, viewSize: viewSize, animated: !reduceMotion
+                    )
                 }
                 .disabled(!hud.isEnabled(direction))
                 // Outside `disabled`, so that a drag from a disabled arrow pans too.
@@ -243,10 +240,7 @@ private struct PlacementHUDOverlay: View {
     private func overlay(_ hud: PlacementHUDViewModel, insets: EdgeInsets, layout: HUDLayout) -> some View {
         GeometryReader { proxy in
             let camera = session.camera
-            let center = hold.center(
-                for: hud.anchor, camera: camera, viewSize: proxy.size,
-                ghostAt: PlacementHUDLayout.viewPoint(forTile: hud.anchor, camera: camera, viewSize: proxy.size)
-            )
+            let center = session.arrowCenter(for: hud.anchor, viewSize: proxy.size, isPhone: false)
             // Confirm and cancel sit side by side under the ghost so the
             // building being placed stays visible. All buttons move inward
             // when the ghost nears an edge or one of the HUD's bars.

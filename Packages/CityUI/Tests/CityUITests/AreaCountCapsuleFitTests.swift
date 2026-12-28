@@ -4,6 +4,11 @@ import SwiftUI
 import Testing
 @testable import CityUI
 
+private func buttonSquare(at center: CGPoint) -> CGRect {
+    let side = PlacementHUDLayout.buttonSize
+    return CGRect(x: center.x - side / 2, y: center.y - side / 2, width: side, height: side)
+}
+
 /// The count capsule with its building at an edge of an iPhone SE. Spec:
 /// `platform-shells` / Count capsule over the ghost.
 @MainActor
@@ -109,28 +114,76 @@ struct AreaCountCapsuleFitTests {
                 let anchor = TileCoordinate(x: x, y: y)
                 let ghost = PlacementHUDLayout.viewPoint(forTile: anchor, camera: camera, viewSize: size)
                 guard CGRect(origin: .zero, size: size).insetBy(dx: -32, dy: -16).contains(ghost) else { continue }
-                let frame = AreaCountCapsuleLayout
-                    .spot(for: .forester, at: anchor, camera: camera, on: screen, chrome: chrome)
-                    .frame(of: capsule)
-                #expect(
-                    frame.minX >= PlacementHUDLayout.edgeMargin && frame.maxX <= size.width - PlacementHUDLayout.edgeMargin,
-                    "ghost \(ghost): \(frame)"
-                )
-                #expect(frame.minY >= topBar, "ghost \(ghost): \(frame) is under the top bar")
-                #expect(frame.maxY <= size.height - PlacementHUDLayout.edgeMargin, "ghost \(ghost): \(frame)")
-                #expect(!showsMinimap || !frame.intersects(minimap), "ghost \(ghost): \(frame) is on the minimap")
-                if chrome.barHeight > 0 {
-                    let bar = PlacementBarLayout.frame(on: screen, height: chrome.barHeight)
-                    #expect(!frame.intersects(bar), "ghost \(ghost): \(frame) is on the placement bar")
-                }
-                let arrows = PlacementHUDLayout.controls(center: ghost, on: screen, chrome: chrome).arrows
-                for arrow in arrows.values {
-                    let size = PlacementHUDLayout.buttonSize
-                    let button = CGRect(x: arrow.x - size / 2, y: arrow.y - size / 2, width: size, height: size)
-                    #expect(!frame.intersects(button), "ghost \(ghost): \(frame) is on an arrow at \(arrow)")
+                // On the ghost, or held a few nudges back from it.
+                for (dx, dy) in [(0, 0), (4, 0), (-4, 0), (0, 4), (0, -4)] {
+                    let from = TileCoordinate(x: x + dx, y: y + dy)
+                    let held = PlacementHUDLayout.viewPoint(forTile: from, camera: camera, viewSize: size)
+                    let frame = AreaCountCapsuleLayout
+                        .spot(for: .forester, at: anchor, camera: camera, on: screen, chrome: chrome, arrowsAt: held)
+                        .frame(of: capsule)
+                    #expect(
+                        frame.minX >= PlacementHUDLayout.edgeMargin && frame.maxX <= size.width - PlacementHUDLayout.edgeMargin,
+                        "ghost \(ghost): \(frame)"
+                    )
+                    #expect(frame.minY >= topBar, "ghost \(ghost): \(frame) is under the top bar")
+                    #expect(frame.maxY <= size.height - PlacementHUDLayout.edgeMargin, "ghost \(ghost): \(frame)")
+                    #expect(!showsMinimap || !frame.intersects(minimap), "ghost \(ghost): \(frame) is on the minimap")
+                    if chrome.barHeight > 0 {
+                        let bar = PlacementBarLayout.frame(on: screen, height: chrome.barHeight)
+                        #expect(!frame.intersects(bar), "ghost \(ghost): \(frame) is on the placement bar")
+                    }
+                    let arrows = PlacementHUDLayout.controls(center: held, on: screen, chrome: chrome).arrows
+                    for arrow in arrows.values {
+                        let button = buttonSquare(at: arrow)
+                        #expect(!frame.intersects(button), "ghost \(ghost): \(frame) is on an arrow at \(arrow)")
+                    }
                 }
             }
         }
+    }
+
+    @Test(
+        "scenario: the capsule keeps off arrows held away from its building",
+        arguments: NudgeDirection.allCases, [
+            (CGSize(width: 375, height: 667), HUDIdiom.phone),
+            (CGSize(width: 667, height: 375), .phone),
+            (CGSize(width: 834, height: 1210), .pad)
+        ]
+    )
+    func keepsOffHeldArrows(direction: NudgeDirection, screen: (CGSize, HUDIdiom)) throws {
+        let (size, idiom) = screen
+        let layout = HUDLayout.make(size: size, idiom: idiom)
+        let shown = HUDScreen(size: size, insets: EdgeInsets(), layout: layout)
+        let session = GameSession(world: World.fixtureWithTerrain(width: 60, height: 60, fill: .grass, seed: 1))
+        session.world.camera = Camera(centerX: 30, centerY: 30, zoom: 1)
+        session.beginPendingPlacement(kind: .forester, at: TileCoordinate(x: 30, y: 30))
+        let view = AreaCountCapsule(session: session, idiom: idiom, hasNudgeArrows: true)
+        let capsule = CGSize(width: 230, height: 24)
+        let held = PlacementHUDLayout.viewPoint(forTile: TileCoordinate(x: 30, y: 30), camera: session.camera, viewSize: size)
+        func frame() throws -> CGRect {
+            let anchor = try #require(session.pendingPlacement?.anchor)
+            let model = AreaCountCapsuleModel(text: "", tone: .neutral, kind: .forester, anchor: anchor)
+            return view.spot(for: model, on: shown).frame(of: capsule)
+        }
+
+        var tops = try [frame().minY]
+        for tap in 1 ... 4 {
+            try session.hud.arrowHold.nudge(
+                direction, on: #require(session.placementHUD), at: held, camera: session.settledCamera, viewSize: size
+            )
+            let placed = try frame()
+            tops.append(placed.minY)
+            let chrome = PlacementChrome(barHeight: session.hud.placementBarHeight, controlsHeight: session.hud.placementControlsHeight)
+            for arrow in PlacementHUDLayout.controls(center: held, on: shown, chrome: chrome).arrows.values {
+                let button = buttonSquare(at: arrow)
+                #expect(!placed.intersects(button), "tap \(tap): \(placed) is on the arrow held at \(arrow)")
+            }
+        }
+        session.hud.arrowHold.lapse(fingerDown: false)
+        try tops.append(frame().minY)
+        // While the arrows hold it goes one way only: it never dodges and comes back. Settling is one move.
+        let nudging = Array(tops.dropLast())
+        #expect(nudging == nudging.sorted() || nudging == nudging.sorted(by: >), "\(tops)")
     }
 }
 #endif

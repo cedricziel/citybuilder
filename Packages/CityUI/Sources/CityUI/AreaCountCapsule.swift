@@ -8,6 +8,12 @@ struct AreaCountCapsule: View {
     let session: GameSession
     let idiom: HUDIdiom
     var showsMinimap = false
+    // The touch placement HUD is iOS's; a test on the Mac asks for its arrows.
+    #if os(iOS)
+    var hasNudgeArrows = true
+    #else
+    var hasNudgeArrows = false
+    #endif
 
     var body: some View {
         GeometryReader { safe in
@@ -29,25 +35,26 @@ struct AreaCountCapsule: View {
         .allowsHitTesting(false)
     }
 
-    private func spot(for model: AreaCountCapsuleModel, on screen: HUDScreen) -> AreaCountCapsuleLayout.Spot {
-        AreaCountCapsuleLayout.spot(
+    func spot(for model: AreaCountCapsuleModel, on screen: HUDScreen) -> AreaCountCapsuleLayout.Spot {
+        let arrows = showsNudgeArrows
+            ? session.arrowCenter(for: model.anchor, viewSize: screen.size, isPhone: screen.layout.isPhone)
+            : nil
+        return AreaCountCapsuleLayout.spot(
             for: model.kind, at: model.anchor, camera: session.camera, on: screen,
             chrome: PlacementChrome(
-                showsArrows: showsNudgeArrows, showsMinimap: showsMinimap,
+                showsArrows: arrows != nil, showsMinimap: showsMinimap,
                 barHeight: session.isPlacementPending ? session.hud.placementBarHeight : 0,
                 controlsHeight: session.hud.placementControlsHeight
-            )
+            ),
+            arrowsAt: arrows
         )
     }
 
     /// The touch placement HUD's arrows ring a pending placement on iOS. The iPhone
     /// takes them away for the build tray and for a demolish question.
     private var showsNudgeArrows: Bool {
-        #if os(iOS)
-        session.isPlacementPending && !(idiom == .phone && (session.isChoosingBuilding || session.asksDemolishInBar))
-        #else
-        false
-        #endif
+        hasNudgeArrows && session.isPlacementPending
+            && !(idiom == .phone && (session.isChoosingBuilding || session.asksDemolishInBar))
     }
 
     private func label(_ model: AreaCountCapsuleModel) -> some View {
@@ -135,6 +142,8 @@ enum AreaCountCapsuleLayout {
         let below: CGFloat
         /// The box around the placement HUD's buttons.
         let buttons: CGRect?
+        /// Quick taps hold the arrows away from the ghost.
+        let isHeld: Bool
         /// The screen inside the safe area and the HUD's bars.
         let area: CGRect
         let minimap: CGRect?
@@ -163,7 +172,9 @@ enum AreaCountCapsuleLayout {
         private func frame(of size: CGSize, in area: CGRect) -> CGRect {
             let bottom = buttons.map { min(above.y, $0.minY - gap) } ?? above.y
             let under = buttons.map { max(below, $0.maxY + gap) } ?? below
-            let y = bottom - size.height >= area.minY ? bottom - size.height : under
+            // Held arrows: it waits at the top, over the ghost's roof, rather than go under and come back.
+            let waits = isHeld && buttons.map { $0.minY - gap - size.height >= area.minY } == true
+            let y = waits || bottom - size.height >= area.minY ? bottom - size.height : under
             return CGRect(
                 x: max(min(above.x - size.width / 2, area.maxX - size.width), area.minX),
                 y: max(min(y, area.maxY - size.height), area.minY),
@@ -172,14 +183,16 @@ enum AreaCountCapsuleLayout {
         }
     }
 
+    /// `arrowsAt` is where the arrows are drawn round: off the ghost while a hold keeps them.
     static func spot(
-        for kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, on screen: HUDScreen, chrome: PlacementChrome
+        for kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, on screen: HUDScreen, chrome: PlacementChrome,
+        arrowsAt: CGPoint? = nil
     ) -> Spot {
         let plot = plot(of: kind, at: anchor, camera: camera, viewSize: screen.size)
         let ghost = PlacementHUDLayout.viewPoint(forTile: anchor, camera: camera, viewSize: screen.size)
         let isPhone = screen.layout.isPhone
         let buttons = chrome.showsArrows
-            ? buttonBox(PlacementHUDLayout.controls(center: ghost, on: screen, chrome: chrome), showsActionRow: !isPhone)
+            ? buttonBox(PlacementHUDLayout.controls(center: arrowsAt ?? ghost, on: screen, chrome: chrome), showsActionRow: !isPhone)
             : nil
         // The minimap only takes its corner from the capsule, not its whole side.
         let insets: EdgeInsets = if !isPhone {
@@ -201,6 +214,7 @@ enum AreaCountCapsuleLayout {
             above: point(above: kind, at: anchor, camera: camera, viewSize: screen.size),
             below: plot.maxY + gap,
             buttons: buttons,
+            isHeld: arrowsAt.map { $0 != ghost } ?? false,
             area: PlacementBarLayout.area(of: screen.size, inside: insets),
             minimap: hasMinimap ? MinimapLayout.frame(in: screen.size, insets: screen.insets, layout: screen.layout) : nil
         )

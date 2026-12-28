@@ -65,6 +65,18 @@ struct ArrowHold: Equatable {
     }
 }
 
+extension GameSession {
+    /// The point the nudge arrows are drawn round for a ghost on `anchor`: where a hold keeps
+    /// them, or else the ghost.
+    func arrowCenter(for anchor: TileCoordinate, viewSize: CGSize, isPhone: Bool) -> CGPoint {
+        // The iPhone holds against where the map is heading, so that a glide the game starts is not a pan.
+        hud.arrowHold.center(
+            for: anchor, camera: isPhone ? settledCamera : camera, viewSize: viewSize,
+            ghostAt: PlacementHUDLayout.viewPoint(forTile: anchor, camera: camera, viewSize: viewSize)
+        )
+    }
+}
+
 extension PlacementHUDLayout {
     /// The areas around `centers` where a tap is a near miss, not a map tap.
     static func guarded(_ centers: [CGPoint]) -> [CGRect] {
