@@ -155,7 +155,7 @@ public final class AudioEngine: @unchecked Sendable {
             return
         }
         guard !started else { return }
-        try engine.start()
+        try nodes.start(engine)
         runCount += 1
         started = true
         nodes.startWaiting(rescheduling: lostPlayers)
@@ -175,7 +175,7 @@ public final class AudioEngine: @unchecked Sendable {
     func suspend() {
         guard !isSuspended else { return }
         isWanted = started
-        engine.pause()
+        nodes.halt(engine) { $0.pause() }
         started = false
         isSuspended = true
     }
@@ -204,7 +204,7 @@ public final class AudioEngine: @unchecked Sendable {
         isWanted = false
         // Also a paused engine, which `started` doesn't count.
         guard runCount > 0 else { return }
-        engine.stop()
+        nodes.halt(engine) { $0.stop() }
         started = false
         lostPlayers = true
     }
