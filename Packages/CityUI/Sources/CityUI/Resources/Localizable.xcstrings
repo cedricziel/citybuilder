@@ -8953,6 +8953,24 @@
         }
       }
     },
+    "note.winter.title.town" : {
+      "comment" : "Title of the winter note when the player has more than one island. %@ is the town's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Winter kommt nach %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Winter is coming to %@"
+          }
+        }
+      }
+    },
     "note.idle.cutOff" : {
       "comment" : "Note card: a road joined to no store.",
       "extractionState" : "manual",

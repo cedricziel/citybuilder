@@ -77,13 +77,20 @@ extension CityRootView {
 
     /// The HUD's top row with the session banner under its First steps card, or in the card's place.
     private func noticeUnderGuide(layout: HUDLayout, @ViewBuilder row: @escaping (_ showsGuide: Bool) -> some View) -> some View {
-        NoticeUnderGuide(hasNotice: session.banner != nil, row: row) { sessionBanner }
+        // Over the gap between two banners the next one holds its room, unseen, so the card stays away.
+        let coming = session.comingBanner
+        let hasNotice = session.banner != nil || coming != nil
+        let notice = NoticeUnderGuide(hasNotice: hasNotice, row: row) {
+            sessionBanner
+            if let coming { SessionBannerView(banner: coming).hidden() }
+        }
+        return notice
             .frame(maxHeight: .infinity, alignment: .top)
             .shieldingGuideCard(
                 Bindable(session.hud).guideShield,
                 isDue: session.banner != nil && session.guideCard != nil && !layout.showsGuideCapsule(session.hud)
             )
-            .padding(.bottom, session.banner == nil ? 0 : SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight))
+            .padding(.bottom, hasNotice ? SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight) : 0)
             .panelAnimation(presenceOf: session.banner)
     }
 

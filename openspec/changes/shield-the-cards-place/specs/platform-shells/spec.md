@@ -11,3 +11,10 @@ On an iPhone in portrait, for 1 second after a banner takes the open First steps
 #### Scenario: A folded card leaves no dead place
 - **WHEN** the player folds the card while a banner shows and taps where it stood
 - **THEN** the tap reaches the map
+
+### Requirement: The First steps card stays away between two banners
+Where a banner takes the First steps card's place and another banner is about to follow it, the card SHALL stay away until the last of them has gone. A paused game, where the next banner does not come, SHALL show the card.
+
+#### Scenario: The card stays away between two banners
+- **WHEN** the first of two waiting banners hides on an upright iPhone where the card and a banner don't both fit
+- **THEN** the card does not show before the second banner, and comes back after it

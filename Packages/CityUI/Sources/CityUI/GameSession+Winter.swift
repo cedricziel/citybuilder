@@ -7,10 +7,10 @@ extension GameSession {
     /// the winter, and it hasn't yet shown that it gets through one at its size.
     func winterNote() -> SailingNote? {
         guard world.calendar.isActive, world.date.season == .autumn,
-              Self.isWinterNews(after: world.statistics.seasons, residents: world.residents(atLeast: .peasants)),
-              let town = world.islandPlaces.filter({ $0.owner == .player }).max(by: { $0.residents < $1.residents }),
-              town.residents > 0
+              Self.isWinterNews(after: world.statistics.seasons, residents: world.residents(atLeast: .peasants))
         else { return nil }
+        let towns = world.islandPlaces.filter { $0.owner == .player }
+        guard let town = towns.max(by: { $0.residents < $1.residents }), town.residents > 0 else { return nil }
         let forecast = world.winterFood(on: town.islandID)
         guard !forecast.lasts else { return nil }
         let text = switch forecast.farms {
@@ -18,7 +18,11 @@ extension GameSession {
         case 1: GameText.string("note.winter.text.one", forecast.feeds, forecast.residents)
         default: GameText.string("note.winter.text.many", forecast.farms, forecast.feeds, forecast.residents)
         }
-        return SailingNote(kind: .winter, title: GameText.string("note.winter.title"), text: text)
+        // With more than one island, "your farms" needs a place.
+        let title = towns.count > 1
+            ? GameText.string("note.winter.title.town", islandName(town.islandID))
+            : GameText.string("note.winter.title")
+        return SailingNote(kind: .winter(town.islandID), title: title, text: text)
     }
 
     /// True before the town's first winter, after one that people left in, and once more people

@@ -30,8 +30,8 @@ struct SailingNote: Equatable {
         case routeNeedsShip(RouteID)
         /// A family fell back for want of the luxury.
         case lostLuxury(ShortageNote.Action)
-        /// The food won't last the winter.
-        case winter
+        /// The food won't last the winter on that island.
+        case winter(IslandID)
         case idleBuilding(EntityID, BuildingKind)
         /// People are leaving this house for lack of food.
         case hunger(EntityID)
@@ -297,8 +297,8 @@ extension GameSession {
             isRoutesPresented = true
         case let .lostLuxury(action):
             follow(action, animated: animated)
-        case .winter:
-            withBuildRail { $0.reveal(.farm, in: self) }
+        case let .winter(island):
+            openFarmTray(on: island, animated: animated)
         case let .idleBuilding(building, _):
             guard let gap = wayToShow(to: building) else { return }
             openRoadGap(to: building, gap)
@@ -306,6 +306,12 @@ extension GameSession {
             guard let building = world.buildings[house] else { return }
             selectAndCenter(building, animated: animated)
         }
+    }
+
+    /// The farm has to go where the hungry town is, wherever the map was left.
+    private func openFarmTray(on island: IslandID, animated: Bool) {
+        guard let town = world.islandPlaces.first(where: { $0.islandID == island }) else { return }
+        openTray(at: .farm, over: town.focus, animated: animated)
     }
 
     private func closeNote() {
