@@ -42,6 +42,18 @@ public enum BuildingIconLoader {
         return image
     }
 
+    /// Reads and crops every building's icon off the main thread, so that opening Build for the
+    /// first time does not (#924).
+    @MainActor static func prepare() async {
+        let missing = BuildingKind.allCases.filter { cache[$0] == nil }
+        let art = await Task.detached(priority: .utility) {
+            missing.map { ($0, SpriteData.icon(textureName(for: $0)).map(croppedToBuilding)) }
+        }.value
+        for (kind, art) in art where cache[kind] == nil {
+            cache[kind] = image(of: art, interpolation: interpolation(for: kind), fallback: fallbackSymbolName(for: kind))
+        }
+    }
+
     /// The ship heading east, for a list's row.
     @MainActor static let ship = loadImage(named: "ship-e-0", interpolation: .high, fallback: "ferry.fill")
 
@@ -52,8 +64,12 @@ public enum BuildingIconLoader {
 
     @MainActor
     private static func loadImage(named name: String, interpolation: Image.Interpolation, fallback: String) -> Image {
-        guard let art = SpriteData.icon(name) else { return Image(systemName: fallback) }
-        return Image(decorative: croppedToBuilding(art), scale: 1).interpolation(interpolation)
+        image(of: SpriteData.icon(name).map(croppedToBuilding), interpolation: interpolation, fallback: fallback)
+    }
+
+    private static func image(of art: CGImage?, interpolation: Image.Interpolation, fallback: String) -> Image {
+        guard let art else { return Image(systemName: fallback) }
+        return Image(decorative: art, scale: 1).interpolation(interpolation)
     }
 
     /// The lowest alpha of a building pixel. The baked shadow is translucent (the rig's shadow colour

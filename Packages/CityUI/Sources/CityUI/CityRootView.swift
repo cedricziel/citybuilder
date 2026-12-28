@@ -48,6 +48,7 @@ public struct CityRootView: View {
         session.bodyProbe?(.root)
         @Bindable var sessionBinding = session
         return handlingBuildPanels(rootContent(isPaused: $sessionBinding.isPaused))
+            .task { await BuildingIconLoader.prepare() }
     }
 
     private func rootContent(isPaused isPausedBinding: Binding<Bool>) -> some View {
