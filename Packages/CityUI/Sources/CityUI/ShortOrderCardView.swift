@@ -100,15 +100,16 @@ struct ShortOrderCardView: View {
                     .minimumScaleFactor(0.7)
                     .opacity(textOpacity)
                 Spacer(minLength: 0)
-                if !typeSize.isAccessibilitySize {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        sum
-                        favour
-                    }
+                if !typeSize.isAccessibilitySize { sum }
+            }
+            // What missing costs shares the favour's line: a line of its own would push the buttons out of view.
+            if !typeSize.isAccessibilitySize {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    OrderMissNote(card: card)
+                    Spacer(minLength: 0)
+                    favour
                 }
             }
-            // A line of its own, so the amount keeps its size.
-            if !typeSize.isAccessibilitySize { OrderMissNote(card: card) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(card.spokenAmount)

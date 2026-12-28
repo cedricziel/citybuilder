@@ -193,10 +193,20 @@ function Progress({ card }: { card: OrderCard }) {
 function Reward({ card }: { card: OrderCard }) {
   return (
     <div className="cb-orders__reward">
-      <div className="cb-headline cb-mono">{card.reward}</div>
-      <div className="cb-caption2 cb-secondary" style={card.favourGone ? { visibility: "hidden" } : undefined}>
-        {card.favour}
-      </div>
+      <Sum card={card} />
+      <Favour card={card} />
+    </div>
+  );
+}
+
+function Sum({ card }: { card: OrderCard }) {
+  return <div className="cb-headline cb-mono">{card.reward}</div>;
+}
+
+function Favour({ card }: { card: OrderCard }) {
+  return (
+    <div className="cb-caption2 cb-secondary" style={card.favourGone ? { visibility: "hidden" } : undefined}>
+      {card.favour}
     </div>
   );
 }
@@ -342,9 +352,16 @@ function CompactOrderCardView({ card }: { card: OrderCard }) {
         <div className="cb-headline cb-orders__grow">
           {card.quantity} {card.goodName}
         </div>
-        <Reward card={card} />
+        <div className="cb-orders__reward">
+          <Sum card={card} />
+        </div>
       </div>
-      <MissNote card={card} />
+      {/* What missing costs shares the favour's line, so the buttons stay in view. */}
+      <div className="cb-orders__row cb-orders__row--cost">
+        <MissNote card={card} />
+        <span className="cb-orders__grow" />
+        <Favour card={card} />
+      </div>
       <div className="cb-orders__foot">
         {card.closed ? <div className="cb-orders__note cb-subheadline cb-semibold">{card.closed}</div> : null}
         {byShip ? (

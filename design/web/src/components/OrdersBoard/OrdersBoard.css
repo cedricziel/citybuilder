@@ -27,6 +27,10 @@
   gap: 10px;
 }
 
+.cb-orders__row--cost {
+  align-items: baseline;
+}
+
 .cb-orders__row--body > .cb-orders__grow {
   flex-basis: 100px;
 }

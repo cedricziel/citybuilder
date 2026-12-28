@@ -178,7 +178,7 @@ public struct OrdersBoardModel: Equatable {
             deadline: deadlineText(order, in: world),
             reward: isFestival ? GameText.string("orders.festivalReward") : HUDViewModel.formatMoney(order.reward, locale: locale),
             favour: isFestival ? GameText.string("orders.noFavour") : GameText.string("orders.favourGain", order.favourGain),
-            missNote: order.favourLoss > 0 ? GameText.string("orders.missCost", order.favourLoss) : nil,
+            missNote: !isFestival && order.favourLoss > 0 ? GameText.string("orders.missCost", order.favourLoss) : nil,
             isAccepted: isAccepted,
             byShip: byShip,
             isFestival: isFestival,
