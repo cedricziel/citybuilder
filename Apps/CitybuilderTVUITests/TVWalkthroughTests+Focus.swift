@@ -64,8 +64,9 @@ extension TVWalkthroughTests {
         let date = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Date: '")).firstMatch
         XCTAssertTrue(date.exists, "the top bar should show the date")
         let season = date.label
-        // A season lasts a minute of game time.
-        wait(for: [expectation(for: NSPredicate(format: "label != %@", season), evaluatedWith: date)], timeout: 90)
+        // A season lasts a minute of game time, and on a hosted runner one
+        // look at the date can take 30 seconds or more.
+        wait(for: [expectation(for: NSPredicate(format: "label != %@", season), evaluatedWith: date)], timeout: 300)
         Thread.sleep(forTimeInterval: 1)
         XCTAssertTrue(demolish.hasFocus, "the new season moved the focus to \(focusedElement.label)")
         snapshot("card-after-a-new-season")
