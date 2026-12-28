@@ -9,6 +9,16 @@ struct HUDScreen: Equatable {
     let layout: HUDLayout
 }
 
+/// What of the HUD is up around a ghost.
+struct PlacementChrome {
+    var showsArrows = false
+    var showsMinimap = false
+    /// The iPhone's placement bar.
+    var barHeight: CGFloat = 0
+    /// The tool strip and the rail or dock, as measured, on the other devices.
+    var controlsHeight: CGFloat = 0
+}
+
 /// Where the iPhone's placement bar and its buttons sit. Spec:
 /// `platform-shells` / Placement bar on iPhone.
 enum PlacementBarLayout {
@@ -79,13 +89,38 @@ enum PlacementBarLayout {
 
     /// Where the pending plot can be seen: below the top bar and inside the safe area.
     static func freeArea(on screen: HUDScreen, showsMinimap: Bool) -> CGRect {
-        let clear = clearInsets(on: screen, showsMinimap: showsMinimap)
+        area(of: screen.size, inside: clearInsets(on: screen, showsMinimap: showsMinimap))
+    }
+
+    /// `size` inside `insets` and the margin every HUD control keeps from them.
+    static func area(of size: CGSize, inside insets: EdgeInsets) -> CGRect {
         let margin = PlacementHUDLayout.edgeMargin
         return CGRect(
-            x: clear.leading + margin, y: clear.top + margin,
-            width: screen.size.width - clear.leading - clear.trailing - margin * 2,
-            height: screen.size.height - clear.top - clear.bottom - margin * 2
+            x: insets.leading + margin, y: insets.top + margin,
+            width: size.width - insets.leading - insets.trailing - margin * 2,
+            height: size.height - insets.top - insets.bottom - margin * 2
         )
+    }
+}
+
+extension PlacementHUDLayout {
+    /// Where the HUD puts its buttons for a ghost at `center`: beside the iPhone's placement bar,
+    /// elsewhere with confirm and cancel under the arrows and above the bottom controls.
+    static func controls(center: CGPoint, on screen: HUDScreen, chrome: PlacementChrome, reasonSize: CGSize? = nil) -> Controls {
+        guard screen.layout.isPhone else {
+            let insets = clearInsets(
+                size: screen.size, insets: screen.insets, layout: screen.layout,
+                showsMinimap: chrome.showsMinimap, bottomControlsHeight: chrome.controlsHeight
+            )
+            return controls(center: center, viewSize: screen.size, insets: insets, reasonSize: reasonSize)
+        }
+        // Room for a reason line, so that a nudge onto a refused tile does not lift the arrows.
+        let height = max(chrome.barHeight, PlacementBarLayout.rowHeight + reservedReasonHeight)
+        let insets = PlacementBarLayout.arrowInsets(
+            on: screen, showsMinimap: chrome.showsMinimap,
+            bar: PlacementBarLayout.frame(on: screen, height: height), centerX: center.x
+        )
+        return controls(center: center, viewSize: screen.size, insets: insets, reasonSize: nil, showsActionRow: false)
     }
 }
 

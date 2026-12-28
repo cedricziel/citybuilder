@@ -190,15 +190,8 @@ private struct PlacementHUDOverlay: View {
                 ghostAt: PlacementHUDLayout.viewPoint(forTile: hud.anchor, camera: session.camera, viewSize: size)
             )
             let barHeight = session.hud.placementBarHeight
-            // Room for a reason line, so that a nudge onto a refused tile does not lift the arrows.
-            let reservedBar = max(barHeight, PlacementBarLayout.rowHeight + PlacementHUDLayout.reservedReasonHeight)
             let controls = PlacementHUDLayout.controls(
-                center: center, viewSize: size,
-                insets: PlacementBarLayout.arrowInsets(
-                    on: screen, showsMinimap: showsMinimap, bar: PlacementBarLayout.frame(on: screen, height: reservedBar),
-                    centerX: center.x
-                ),
-                reasonSize: nil, showsActionRow: false
+                center: center, on: screen, chrome: PlacementChrome(showsMinimap: showsMinimap, barHeight: barHeight)
             )
             let keepClear = {
                 let before = session.settledCamera
@@ -258,11 +251,8 @@ private struct PlacementHUDOverlay: View {
             // building being placed stays visible. All buttons move inward
             // when the ghost nears an edge or one of the HUD's bars.
             let controls = PlacementHUDLayout.controls(
-                center: center, viewSize: proxy.size,
-                insets: PlacementHUDLayout.clearInsets(
-                    size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
-                    bottomControlsHeight: session.hud.placementControlsHeight
-                ),
+                center: center, on: HUDScreen(size: proxy.size, insets: insets, layout: layout),
+                chrome: PlacementChrome(showsMinimap: showsMinimap, controlsHeight: session.hud.placementControlsHeight),
                 reasonSize: hud.reason == nil ? nil : reasonSize
             )
             let row = controls.row

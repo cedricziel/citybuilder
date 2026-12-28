@@ -7,32 +7,44 @@ import SwiftUI
 struct AreaCountCapsule: View {
     let session: GameSession
     let idiom: HUDIdiom
+    var showsMinimap = false
 
     var body: some View {
-        // Full-screen coordinates, the same space the world view projects into.
-        GeometryReader { proxy in
-            // A view builder takes no plain `_ =`.
-            // swiftlint:disable:next redundant_discardable_let
-            let _ = session.bodyProbe?(.areaCapsule)
-            if let model = session.areaCountCapsule {
-                label(model)
-                    .fixedSize()
-                    // A zero-size frame at the point, content bottom-aligned: the capsule rises from it.
-                    .frame(width: 0, height: 0, alignment: .bottom)
-                    .position(AreaCountCapsuleLayout.point(
-                        above: model.kind, at: model.anchor, camera: session.camera, viewSize: proxy.size,
-                        clearsNudgeArrows: showsNudgeArrows
-                    ))
+        GeometryReader { safe in
+            let layout = HUDLayout.make(size: safe.size, idiom: idiom)
+            let insets = safe.hudInsets(for: layout)
+            // Full-screen coordinates, the same space the world view projects into.
+            GeometryReader { proxy in
+                // A view builder takes no plain `_ =`.
+                // swiftlint:disable:next redundant_discardable_let
+                let _ = session.bodyProbe?(.areaCapsule)
+                if let model = session.areaCountCapsule {
+                    AtSpot(spot: spot(for: model, on: HUDScreen(size: proxy.size, insets: insets, layout: layout))) {
+                        label(model).fixedSize()
+                    }
+                }
             }
+            .ignoresSafeArea()
         }
-        .ignoresSafeArea()
         .allowsHitTesting(false)
     }
 
-    /// The touch placement HUD's arrows ring a pending placement on iOS.
+    private func spot(for model: AreaCountCapsuleModel, on screen: HUDScreen) -> AreaCountCapsuleLayout.Spot {
+        AreaCountCapsuleLayout.spot(
+            for: model.kind, at: model.anchor, camera: session.camera, on: screen,
+            chrome: PlacementChrome(
+                showsArrows: showsNudgeArrows, showsMinimap: showsMinimap,
+                barHeight: session.isPlacementPending ? session.hud.placementBarHeight : 0,
+                controlsHeight: session.hud.placementControlsHeight
+            )
+        )
+    }
+
+    /// The touch placement HUD's arrows ring a pending placement on iOS. The iPhone
+    /// takes them away for the build tray and for a demolish question.
     private var showsNudgeArrows: Bool {
         #if os(iOS)
-        session.isPlacementPending
+        session.isPlacementPending && !(idiom == .phone && (session.isChoosingBuilding || session.asksDemolishInBar))
         #else
         false
         #endif
@@ -68,6 +80,24 @@ struct AreaCountCapsule: View {
     }
 }
 
+/// Lays its view out at its spot, which depends on the view's own size.
+private struct AtSpot: Layout {
+    let spot: AreaCountCapsuleLayout.Spot
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews _: Subviews, cache _: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
+        for subview in subviews {
+            let frame = spot.frame(of: subview.sizeThatFits(.unspecified))
+            subview.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size)
+            )
+        }
+    }
+}
+
 /// Where the count capsule sits and how large it is on each device.
 enum AreaCountCapsuleLayout {
     /// How far a workshop's sprite rises above its plot's top corner at
@@ -92,24 +122,90 @@ enum AreaCountCapsuleLayout {
 
     /// The point the capsule's bottom centre sits on: over the middle of
     /// a `kind` plot at `anchor`, a roof's height above its top corner.
-    /// With `clearsNudgeArrows`, it also stays a gap above the placement
-    /// HUD's upper arrows, which keep their size at any zoom.
-    static func point(
-        above kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, viewSize: CGSize, clearsNudgeArrows: Bool = false
-    ) -> CGPoint {
-        let footprint = BuildingCatalog.spec(for: kind).footprint
-        let first = PlacementHUDLayout.viewPoint(forTile: anchor, camera: camera, viewSize: viewSize)
-        let last = PlacementHUDLayout.viewPoint(
-            forTile: TileCoordinate(x: anchor.x + footprint.width - 1, y: anchor.y + footprint.height - 1),
-            camera: camera, viewSize: viewSize
+    static func point(above kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, viewSize: CGSize) -> CGPoint {
+        let plot = plot(of: kind, at: anchor, camera: camera, viewSize: viewSize)
+        return CGPoint(x: plot.midX, y: plot.minY - roofLift * CGFloat(camera.zoom) - gap)
+    }
+
+    /// Everything that decides where a capsule of any size goes.
+    struct Spot {
+        /// Where the capsule's bottom centre wants to be.
+        let above: CGPoint
+        /// Where its top goes instead when there is no room above.
+        let below: CGFloat
+        /// The box around the placement HUD's buttons.
+        let buttons: CGRect?
+        /// The screen inside the safe area and the HUD's bars.
+        let area: CGRect
+        let minimap: CGRect?
+
+        /// A capsule of `size`, shifted rather than cut and kept off the HUD.
+        func frame(of size: CGSize) -> CGRect {
+            let bottom = buttons.map { min(above.y, $0.minY - gap) } ?? above.y
+            let under = buttons.map { max(below, $0.maxY + gap) } ?? below
+            let y = bottom - size.height >= area.minY ? bottom - size.height : under
+            var frame = CGRect(
+                x: max(min(above.x - size.width / 2, area.maxX - size.width), area.minX),
+                y: max(min(y, area.maxY - size.height), area.minY),
+                width: size.width, height: size.height
+            )
+            guard let minimap, frame.intersects(minimap) else { return frame }
+            let beside = minimap.minX - gap - size.width
+            if beside >= area.minX {
+                frame.origin.x = beside
+            } else {
+                frame.origin.y = minimap.midY < area.midY ? minimap.maxY + gap : minimap.minY - gap - size.height
+            }
+            return frame
+        }
+    }
+
+    static func spot(
+        for kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, on screen: HUDScreen, chrome: PlacementChrome
+    ) -> Spot {
+        let plot = plot(of: kind, at: anchor, camera: camera, viewSize: screen.size)
+        let ghost = PlacementHUDLayout.viewPoint(forTile: anchor, camera: camera, viewSize: screen.size)
+        let isPhone = screen.layout.isPhone
+        let buttons = chrome.showsArrows
+            ? buttonBox(PlacementHUDLayout.controls(center: ghost, on: screen, chrome: chrome), showsActionRow: !isPhone)
+            : nil
+        // The minimap only takes its corner from the capsule, not its whole side.
+        let insets: EdgeInsets = if !isPhone {
+            PlacementHUDLayout.clearInsets(
+                size: screen.size, insets: screen.insets, layout: screen.layout,
+                showsMinimap: false, bottomControlsHeight: chrome.controlsHeight
+            )
+        } else if chrome.barHeight > 0 {
+            PlacementBarLayout.arrowInsets(
+                on: screen, showsMinimap: false,
+                bar: PlacementBarLayout.frame(on: screen, height: chrome.barHeight), centerX: ghost.x
+            )
+        } else {
+            PlacementBarLayout.clearInsets(on: screen, showsMinimap: false)
+        }
+        // The iPhone hides its minimap beside the landscape rail.
+        let hasMinimap = chrome.showsMinimap && !(isPhone && MinimapLayout.corner(for: screen.layout) == .bottomTrailing)
+        return Spot(
+            above: point(above: kind, at: anchor, camera: camera, viewSize: screen.size),
+            below: plot.maxY + gap,
+            buttons: buttons,
+            area: PlacementBarLayout.area(of: screen.size, inside: insets),
+            minimap: hasMinimap ? MinimapLayout.frame(in: screen.size, insets: screen.insets, layout: screen.layout) : nil
         )
-        let zoom = CGFloat(camera.zoom)
-        let middle = CGPoint(x: (first.x + last.x) / 2, y: (first.y + last.y) / 2)
-        let top = middle.y - CGFloat(footprint.width + footprint.height) / 2 * PlacementHUDLayout.halfTileHeight * zoom
-        let overRoof = top - roofLift * zoom - gap
-        guard clearsNudgeArrows else { return CGPoint(x: middle.x, y: overRoof) }
-        let highestArrow = NudgeDirection.allCases.map { PlacementHUDLayout.arrowOffset(for: $0).height }.min() ?? 0
-        let arrowTop = first.y + highestArrow - PlacementHUDLayout.buttonSize / 2
-        return CGPoint(x: middle.x, y: min(overRoof, arrowTop - gap))
+    }
+
+    private static func plot(of kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, viewSize: CGSize) -> CGRect {
+        let footprint = BuildingCatalog.spec(for: kind).footprint
+        return PlacementHUDLayout.plotFrame(anchor: anchor, footprint: footprint, camera: camera, viewSize: viewSize)
+    }
+
+    /// The box around the arrows and, where they hang under them, confirm and cancel.
+    private static func buttonBox(_ controls: PlacementHUDLayout.Controls, showsActionRow: Bool) -> CGRect {
+        var centers = Array(controls.arrows.values)
+        if showsActionRow { centers += [controls.row.cancel, controls.row.confirm] }
+        let size = PlacementHUDLayout.buttonSize
+        return centers.reduce(CGRect.null) { box, center in
+            box.union(CGRect(x: center.x - size / 2, y: center.y - size / 2, width: size, height: size))
+        }
     }
 }
