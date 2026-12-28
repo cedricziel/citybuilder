@@ -55,7 +55,7 @@ extension HostedTitleRevealTests {
         let previous = registry.factory
         defer { registry.factory = previous }
         var reports: [Bool] = []
-        registry.factory = { _, _, _, _, _, _, _, _, _, _, _, _ in
+        registry.factory = { _, _, _, _, _, _, _, _, _, _, _, _, _ in
             AnyView(ReportStub { reports.append($0) })
         }
         let viewModel = TitleScreenViewModel(saveStore: NoSaves(), sessionFactory: { GameSession(world: $0) })

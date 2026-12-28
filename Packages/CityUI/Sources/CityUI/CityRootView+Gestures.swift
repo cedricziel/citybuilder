@@ -35,7 +35,7 @@ extension CityRootView {
         tvMapLayer(content)
         #else
         let panned = content
-            .reportingDemolish(of: session)
+            .reportingTools(of: session)
             .modifier(MapPan(session: session))
         #if os(macOS)
         panned

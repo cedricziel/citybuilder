@@ -19,12 +19,13 @@ struct SnapshotHostView: View {
     let roadGapProvider: @MainActor @Sendable () -> RoadGap?
     /// From the environment, set where the map takes its gestures.
     @Environment(\.demolishingProvider) private var demolishingProvider
+    @Environment(\.armedKindProvider) private var armedKindProvider
     var body: some View {
         if let factory = SnapshotRendererRegistry.shared.factory {
             factory(
                 snapshotProvider, tapSink, dragSink, hoverSink, longPressSink, ghostProvider, selectionProvider,
                 inspectingProvider, areaOfEffectProvider, routeOverlayProvider, demolishingProvider,
-                roadGapProvider
+                roadGapProvider, armedKindProvider
             )
         } else {
             Color.black.overlay(
@@ -70,6 +71,10 @@ public final class SnapshotRendererRegistry {
     /// `rendering-2_5d` / The missing road is drawn.
     public typealias RoadGapProvider = @MainActor @Sendable () -> RoadGap?
 
+    /// The building armed to be placed, so its art can be loaded ahead. Spec: `rendering-2_5d` /
+    /// The armed building's art is loaded ahead.
+    public typealias ArmedKindProvider = @MainActor @Sendable () -> BuildingKind?
+
     public typealias Factory = (
         @escaping SnapshotProvider,
         @escaping TapSink,
@@ -82,7 +87,8 @@ public final class SnapshotRendererRegistry {
         @escaping AreaOfEffectProvider,
         @escaping RouteOverlayProvider,
         @escaping DemolishingProvider,
-        @escaping RoadGapProvider
+        @escaping RoadGapProvider,
+        @escaping ArmedKindProvider
     ) -> AnyView
 
     /// The registered renderer; nil until an app registers one, so tests
@@ -92,11 +98,13 @@ public final class SnapshotRendererRegistry {
 
 extension EnvironmentValues {
     @Entry var demolishingProvider: SnapshotRendererRegistry.DemolishingProvider = { false }
+    @Entry var armedKindProvider: SnapshotRendererRegistry.ArmedKindProvider = { nil }
 }
 
 extension View {
-    /// Tells the renderer inside this view when `session` has Demolish armed.
-    func reportingDemolish(of session: GameSession) -> some View {
+    /// Tells the renderer inside this view what `session` has armed: Demolish, or a building.
+    func reportingTools(of session: GameSession) -> some View {
         environment(\.demolishingProvider) { [weak session] in session?.activeTool == .demolish }
+            .environment(\.armedKindProvider) { [weak session] in session?.kindToPrepare }
     }
 }
