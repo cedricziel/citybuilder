@@ -49,7 +49,8 @@ extension IsoWorldScene {
     /// Gives a finished building its overlay in winter. Without the art there is no overlay.
     func dressSnow(_ node: SKSpriteNode, for spec: SpriteSpec) {
         node.childNode(withName: Self.snowNodeName)?.removeFromParent()
-        guard appliedSeason == .winter, case let .building(_, state, _, _, _, _, _, _, _) = spec.kind, state == .operational,
+        guard appliedSeason == .winter, !snowKeeper.isDropped,
+              case let .building(_, state, _, _, _, _, _, _, _) = spec.kind, state == .operational,
               let name = SnowArt.name(for: spriteNames(for: spec).picture), hasSprite(name)
         else { return }
         let snow = SKSpriteNode(texture: textureOrPlaceholder(named: name))
