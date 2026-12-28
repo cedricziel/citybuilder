@@ -124,6 +124,8 @@ func preparedNamesAreTheNamesAskedFor(culture: Culture, age: Age) throws {
 /// Hands out a texture per name and waits to be told it is ready.
 @MainActor
 private final class SlowLoader: SpriteLoading {
+    func releaseSnow() {}
+
     var started: [String] = []
     var adopted: [String] = []
     var nothingToLoad: Set<String> = []

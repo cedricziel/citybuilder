@@ -150,6 +150,21 @@ extension SpriteAtlasCache: SpriteLoading {
         return texture
     }
 
+    /// Forgets the snow atlases and their textures; a later lookup builds them again. A node still
+    /// drawing one keeps its texture until it goes.
+    func releaseSnow() {
+        queue.sync {
+            for name in textures.keys.filter(SnowArt.isOverlay) {
+                if let texture = textures.removeValue(forKey: name) { namesByTexture[ObjectIdentifier(texture)] = nil }
+            }
+            for atlas in atlases.keys.filter({ $0.hasPrefix("Snow") }) {
+                atlases[atlas] = nil
+                nameSets[atlas] = nil
+                entrySuffixes[atlas] = nil
+            }
+        }
+    }
+
     /// Keeps the map's texture where it asked for one while this one was loading.
     func adopt(_ texture: SKTexture, named name: String) {
         guard loaded(name) == nil else { return }

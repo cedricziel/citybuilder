@@ -383,6 +383,20 @@ In winter a finished building SHALL carry its snow overlay, the sprite named `<s
 - **WHEN** the atlases hold no overlay for a building in winter
 - **THEN** the building is drawn as in any other season
 
+### Requirement: Snow art is held only for winter
+
+The scene SHALL load the town's snow overlays off the main thread from the last third of autumn, one at a time, and SHALL let their textures go when the season is no longer autumn or winter. On a memory warning it SHALL take the overlays off and let them go, and buildings SHALL stay bare until snow is next loaded.
+
+#### Scenario: Late autumn
+
+- **WHEN** a snapshot is dated in the last third of autumn
+- **THEN** the overlays of the town's buildings are loaded and none is shown
+
+#### Scenario: Memory runs short in winter
+
+- **WHEN** a memory warning arrives while buildings carry snow
+- **THEN** the buildings are drawn bare and nothing else changes
+
 ### Requirement: Buildings render in the world's culture
 
 An operational building or upgraded house SHALL use its culture variant sprite (`building-<kind>-<culture>`, `building-house-tier<N>-<culture>`) when the world's culture is not Northern European and the variant exists, and the shared sprite otherwise. Construction stages SHALL use the shared sprites.

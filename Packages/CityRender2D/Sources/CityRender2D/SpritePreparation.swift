@@ -11,6 +11,8 @@ protocol SpriteLoading {
     func startLoading(_ name: String, ready: @escaping @Sendable () -> Void) -> SKTexture?
     /// Takes a texture `startLoading` returned, once it is ready.
     func adopt(_ texture: SKTexture, named name: String)
+    /// Lets go of every snow overlay and its atlases.
+    func releaseSnow()
 }
 
 /// Decodes sprites off the main thread ahead of their first use, so seeing them does not stop the
