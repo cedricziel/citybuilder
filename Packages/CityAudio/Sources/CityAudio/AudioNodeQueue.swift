@@ -17,12 +17,41 @@ final class AudioNodeQueue: @unchecked Sendable {
     /// Each step taken on a node, on `queue`, for tests.
     var trace: (@Sendable (ObjectIdentifier, Step) -> Void)?
     private let currentRun = OSAllocatedUnfairLock<Int?>(initialState: nil)
+    /// Guards the engine's starts against its halts on the queue.
+    private let startLock = NSLock()
+    /// The starts so far, under `startLock`.
+    private var starts = 0
 
     /// The engine's run while it runs, nil while it is stopped. Set on the engine's thread, read on
     /// the queue, so a call queued under one run can tell the engine has stopped or started again.
     var liveRun: Int? {
         get { currentRun.withLock { $0 } }
         set { currentRun.withLock { $0 = newValue } }
+    }
+
+    /// Starts `engine` at once, on the caller's thread: a start can't make a `play()` throw.
+    func start(_ engine: AVAudioEngine) throws {
+        try startLock.withLock {
+            try engine.start()
+            starts += 1
+        }
+    }
+
+    /// Pauses or stops `engine` after every node call queued before, so neither lands between a
+    /// node's check and its `play()`. Dropped if the engine is started before its turn.
+    func halt(_ engine: AVAudioEngine, _ body: @escaping @Sendable (AVAudioEngine) -> Void) {
+        let asked = startLock.withLock { starts }
+        let engine = Box(engine)
+        queue.async { [self] in
+            startLock.withLock {
+                if starts == asked { body(engine.value) }
+            }
+        }
+    }
+
+    /// Returns once every call queued so far has run, without holding up the caller's thread.
+    func settled() async {
+        await withCheckedContinuation { done in queue.async { done.resume() } }
     }
 
     /// A file, or the rest of one from `start`, waiting on a node.
@@ -109,8 +138,9 @@ final class AudioNodeQueue: @unchecked Sendable {
     /// mixer; whether it started.
     @discardableResult
     func startIfRunning(_ node: AVAudioPlayerNode) -> Bool {
-        // `play()` on a node that leads nowhere throws, which closes the app.
-        guard node.engine?.isRunning == true, connect(node) else {
+        // `play()` on a node that leads nowhere, or whose engine is not running, throws, which
+        // closes the app. The engine is looked at last: the system stops it off this queue.
+        guard connect(node), node.engine?.isRunning == true else {
             note(node, .skipStart)
             return false
         }

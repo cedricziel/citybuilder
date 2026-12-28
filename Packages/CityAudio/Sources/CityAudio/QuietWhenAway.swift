@@ -141,6 +141,8 @@ final class QuietWhenAway {
             try? await Task.sleep(for: .seconds(Self.silenceSeconds))
             guard !Task.isCancelled else { return }
             self?.engine.suspend()
+            // The pause waits its turn on the node queue; the app stays awake until it has run.
+            await self?.engine.nodes.settled()
         }
     }
 
