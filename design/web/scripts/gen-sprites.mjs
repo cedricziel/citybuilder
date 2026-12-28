@@ -93,6 +93,13 @@ const snow = atlas(
   (key) => twoX(key) && stem(key).replace(/-snow$/, "") in buildings,
   (key) => stem(key).replace(/-snow$/, ""),
 );
+// The snow an animated building's overlay lacks over its still, laid over the overlay.
+const snowPatches = atlas(
+  "Snow.atlas",
+  "building-",
+  (key) => twoX(key) && stem(key).endsWith("-patch-snow") && stem(key).replace(/-patch-snow$/, "") in buildings,
+  (key) => stem(key).replace(/-patch-snow$/, ""),
+);
 // Winter's frozen road takes the road's place rather than lying over it.
 Object.assign(snow, atlas("SnowRoads.atlas", "building-", (key) => key === "road-winter@2x", () => "road"));
 for (const key of Object.keys(buildings)) sizes[`building-${key}`] = sizes[`building-${key}`].map((px) => px / 2);
@@ -117,6 +124,8 @@ const isObject = (key) => /^(forest|mountain)-/.test(key);
 // Ground tiles: the base looks, their grass variants and the shore transitions (seasonal sets
 // included), without animation frames.
 const terrain = atlas("Kit.atlas", "terrain-", (key) => oneX(key) && !isObject(key) && !/-\d$/.test(key));
+// The sand and surf of winter are packed apart from the rest of the ground.
+Object.assign(terrain, atlas("SnowShore.atlas", "terrain-", (key) => oneX(key) && !/-\d$/.test(key)));
 const terrainObjects = atlas("Kit.atlas", "terrain-", (key) => oneX(key) && isObject(key));
 
 function emit(file, exportName, entries) {
@@ -153,6 +162,13 @@ const snowBody = Object.entries(snow)
 writeFileSync(
   join(out, "snow.ts"),
   `import type { buildingSpritesKey } from "./buildings";\nexport const buildingSnow: Partial<Record<buildingSpritesKey, string>> = {\n${snowBody}\n};\n`,
+);
+const patchBody = Object.entries(snowPatches)
+  .map(([key, uri]) => `  ${JSON.stringify(key)}: ${JSON.stringify(uri)},`)
+  .join("\n");
+writeFileSync(
+  join(out, "snowPatches.ts"),
+  `import type { buildingSpritesKey } from "./buildings";\nexport const buildingSnowPatches: Partial<Record<buildingSpritesKey, string>> = {\n${patchBody}\n};\n`,
 );
 const buildingSizes = Object.fromEntries(
   Object.keys(buildings).map((key) => [key, sizes[`building-${key}`]]),

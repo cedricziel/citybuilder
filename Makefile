@@ -153,7 +153,7 @@ sprites:
 sprites-snow:
 	$(SWIFT) run -q -c release --package-path Tools/IsoKit isokit render --snow --catalog $(CATALOG) --out $(ART_DIR)/snow-winter
 	$(SWIFT) run -q -c release --package-path Tools/IsoKit isokit render --catalog $(CATALOG) --out $(ART_DIR)/snow-summer \
-		--only $$(ls $(ART_DIR)/snow-winter | sed -E 's/(@2x)?\.png$$//' | sort -u | paste -sd, -)
+		--only $$(ls $(ART_DIR)/snow-winter | sed -E 's/(-operational-[0-9]+)?(@2x)?\.png$$//' | sort -u | paste -sd, -)
 	cd $(SPRITES_PIPELINE_DIR) && ../$(SPRITES_PY) -m art.snow_overlay $(ART_DIR)/snow-summer $(ART_DIR)/snow-winter $(CURDIR)/Resources
 
 # What ships instead of reading textures back: roof lines, light art and cover masks, ground tiles, HUD icons.

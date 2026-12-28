@@ -128,8 +128,8 @@ func scenarioNoAnimalsInsideATreeClump() {
 
 @Test("scenario: animals hold still at night")
 func scenarioAnimalsHoldStillAtNight() {
-    let early = plan(farmland([farm(1, at: 10, 10)], tick: 700))
-    let later = plan(farmland([farm(1, at: 10, 10)], tick: 1000))
+    let early = plan(farmland([farm(1, at: 10, 10)], tick: AnimalPlanner.nightBegins + 1))
+    let later = plan(farmland([farm(1, at: 10, 10)], tick: AnimalPlanner.nightEnds - 1))
     #expect(!early.isEmpty)
     #expect(early.map(\.col) == later.map(\.col) && early.map(\.row) == later.map(\.row))
 }
@@ -137,7 +137,8 @@ func scenarioAnimalsHoldStillAtNight() {
 @Test("scenario: no jump at dusk or dawn")
 func scenarioNoJumpAtDuskOrDawn() {
     let farms = [farm(1, at: 10, 10), farm(2, .grainFarm, at: 20, 20)]
-    for (first, second) in [(UInt64(599), UInt64(601)), (1019, 1021), (1799, 1801), (2219, 2221)] {
+    let (dusk, dawn, day) = (AnimalPlanner.nightBegins, AnimalPlanner.nightEnds, TimeOfDay.ticksPerDay)
+    for (first, second) in [dusk, dawn, day + dusk, day + dawn].map({ ($0 - 1, $0 + 1) }) {
         let before = plan(farmland(farms, tick: first)), after = plan(farmland(farms, tick: second))
         #expect(before.count == after.count)
         for (old, new) in zip(before, after) {
@@ -148,10 +149,11 @@ func scenarioNoJumpAtDuskOrDawn() {
 
 @Test("the day clock stops at night and runs by day")
 func dayClockStopsAtNight() {
-    #expect(AnimalPlanner.dayClock(tick: 700) == AnimalPlanner.dayClock(tick: 1000))
-    #expect(AnimalPlanner.dayClock(tick: 1021) == AnimalPlanner.dayClock(tick: 1020) + 1)
-    #expect(AnimalPlanner.dayClock(tick: 301) == AnimalPlanner.dayClock(tick: 300) + 1)
-    for tick in UInt64(0) ..< 2400 where TimeOfDay(tick: tick).phase == .night {
+    let (dusk, dawn) = (AnimalPlanner.nightBegins, AnimalPlanner.nightEnds)
+    #expect(AnimalPlanner.dayClock(tick: dusk + 1) == AnimalPlanner.dayClock(tick: dawn - 1))
+    #expect(AnimalPlanner.dayClock(tick: dawn + 1) == AnimalPlanner.dayClock(tick: dawn) + 1)
+    #expect(AnimalPlanner.dayClock(tick: dusk - 1) == AnimalPlanner.dayClock(tick: dusk - 2) + 1)
+    for tick in 0 ..< 2 * TimeOfDay.ticksPerDay where TimeOfDay(tick: tick).phase == .night {
         #expect(AnimalPlanner.dayClock(tick: tick + 1) == AnimalPlanner.dayClock(tick: tick) || TimeOfDay(tick: tick + 1).phase != .night)
     }
 }
@@ -171,7 +173,7 @@ func scenarioNoAnimalsInWinter() {
 @Test("scenario: hens peck by an inhabited house")
 func scenarioHensPeckByAnInhabitedHouse() {
     let cottage = house(5, at: 20, 20)
-    for tick in stride(from: UInt64(100), to: 500, by: 7) {
+    for tick in stride(from: 100, to: AnimalPlanner.nightBegins, by: 7) {
         let snapshot = farmland([cottage], tick: tick, pops: residents([cottage]))
         let hens = plan(snapshot)
         #expect((1 ... 2).contains(hens.count) && hens.allSatisfy { $0.kind == .hen })
@@ -181,7 +183,7 @@ func scenarioHensPeckByAnInhabitedHouse() {
         }
     }
     #expect(plan(farmland([cottage], tick: 180, pops: residents([cottage]), zoom: 0.6)).isEmpty, "too far out for hens")
-    #expect(plan(farmland([cottage], tick: 780, pops: residents([cottage]))).isEmpty, "hens are in at night")
+    #expect(plan(farmland([cottage], tick: TimeOfDay.ticksPerDay * 13 / 20, pops: residents([cottage]))).isEmpty, "hens are in at night")
     #expect(plan(farmland([cottage], tick: 180)).isEmpty, "an empty house keeps no hens")
     #expect(plan(farmland([cottage], tick: 180, pops: residents([cottage])), yard: { _ in false }).isEmpty, "no yard, no hens")
 }

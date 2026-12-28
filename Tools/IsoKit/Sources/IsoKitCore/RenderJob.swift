@@ -8,7 +8,8 @@ public struct RenderJob {
     public let output: URL
     public let scales: [Int]
     public let look: Look
-    /// Winter's art: only the finished buildings snow lies on, one still each, to be laid over summer's.
+    /// Winter's art: only the finished buildings snow lies on, each still and the frames of its moving
+    /// part, to be laid over summer's.
     public let snow: Bool
 
     public init(recipes: [Recipe], output: URL, scales: [Int] = [1, 2], look: Look = .shipped, snow: Bool = false) {
@@ -32,13 +33,14 @@ public struct RenderJob {
         let chosen = snow ? recipes.filter(Self.takesSnow) : recipes
         for recipe in chosen.map({ CellFit.fitted($0, look: look) }) {
             let started = Date()
+            let before = written.count
             for scale in scales {
                 written += try released { try Snow.$isFalling.withValue(snow) { try render(recipe, scale: scale) } }
             }
             log(String(
                 format: "%@: %d sprites in %.2fs",
                 recipe.id,
-                (snow ? 1 : recipe.spriteNames.count) * scales.count,
+                written.count - before,
                 Date().timeIntervalSince(started)
             ))
         }
@@ -57,7 +59,12 @@ public struct RenderJob {
         let overlays = try (0 ..< max(recipe.operationalFrames, 1)).map { try overlay(recipe, frame: $0, scale: scale) }
         let idle = try overlays[0].map { try Renderer.composite(base, $0) } ?? base
         var images: [(String, CGImage)] = [(recipe.id, idle)]
-        if snow { return try write(images, scale: scale) }
+        if snow {
+            for (index, moving) in overlays.enumerated() {
+                if let moving { try images.append(("\(recipe.id)-operational-\(index)", Renderer.composite(base, moving))) }
+            }
+            return try write(images, scale: scale)
+        }
         for index in 0 ..< recipe.constructionFrames {
             let frame = try building(recipe, stage: .constructing(index), scale: scale)
             images.append(("\(recipe.id)-constructing-\(index)", frame))

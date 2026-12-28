@@ -4,6 +4,7 @@ import { buildingFootprints } from "../../generated/buildingFootprints";
 import { buildingLights } from "../../generated/lights";
 import { buildingLooks } from "../../generated/looks";
 import { buildingSnow } from "../../generated/snow";
+import { buildingSnowPatches } from "../../generated/snowPatches";
 import "./BuildingSprite.css";
 import { retina } from "../retina";
 
@@ -50,6 +51,7 @@ export function BuildingSprite({ building, scale = 1, night = false, winter = fa
   const winterArt = winter ? buildingSnow[building] : undefined;
   const frozen = building === "road" ? winterArt : undefined;
   const snow = building === "road" ? undefined : winterArt;
+  const patch = winter ? buildingSnowPatches[building] : undefined;
   const src = frozen ?? (snow ? undefined : buildingLooks[`${building}-v${look}`]) ?? buildingSprites[building];
   const alt = building.replace(/-/g, " ");
   if (!night && !snow) {
@@ -60,6 +62,7 @@ export function BuildingSprite({ building, scale = 1, night = false, winter = fa
     <span className="cb-building-sprite--layered" style={{ zoom: scale, ...style }}>
       <img {...retina(src)} alt={alt} />
       {snow ? <img className="cb-building-sprite__snow" {...retina(snow)} alt="" /> : null}
+      {patch ? <img className="cb-building-sprite__snow" {...retina(patch)} alt="" /> : null}
       {night ? (
         <span className="cb-building-sprite__tint" style={{ maskImage: `url(${src})`, WebkitMaskImage: `url(${src})` }} />
       ) : null}

@@ -5,7 +5,7 @@
 //       to RGBA PNGs in <dir>. `make sprites` quantizes them into the atlases. --only renders the
 //       named recipes (comma-separated), as `make app-icon` does with one at 8x, and checks just those.
 //       --look overrides `Look.shipped`; `rich` is for review until the whole set switches over.
-//       --snow renders winter's stills, for `python -m art.snow_overlay` to cut the snow out of.
+//       --snow renders winter's stills and moving frames, for `python -m art.snow_overlay` to cut the snow out of.
 //   isokit check --catalog <dir>
 //       Recipe/catalog agreement and cell fit. Needs no GPU.
 //   isokit chimneys --catalog <dir>

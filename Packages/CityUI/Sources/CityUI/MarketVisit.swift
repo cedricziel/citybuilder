@@ -1,7 +1,7 @@
 import CityCore
 
 /// How much one Buy or Sell moves: one, five, or all the market allows now.
-public enum MarketAmount: CaseIterable, Sendable {
+public enum MarketAmount: String, CaseIterable, Sendable {
     case one, five, max
 
     var most: Int {

@@ -97,12 +97,14 @@ def tile_sets() -> list[tuple[str, dict[int, list[str]]]]:
         grass = [f"terrain-grass{look}{variant}{frame}" for variant in ["", *(f"-v{n}" for n in range(1, ground.GRASS_VARIANTS))]
                  for frame in ("", "-0", "-1")]
         masks = {m: [f"terrain-grass-beach-t{m}{look}"] for m in range(1, 15)}
-        bare = ["terrain-beach", "terrain-beach-1", f"terrain-grass-beach-t0{look}"]
+        sand = "terrain-beach-winter" if look == "-winter" else "terrain-beach"
+        bare = [sand, f"{sand}-1", f"terrain-grass-beach-t0{look}"]
         sets.append((f"grass-beach{look}", {0: bare, 15: grass, **masks}))
-    masks = {m: [f"terrain-beach-water-t{m}"] for m in range(1, 15)}
-    sea = ["terrain-water", "terrain-water-2", "terrain-beach-water-t0"]
-    sand = ["terrain-beach", "terrain-beach-1", "terrain-beach-water-t15"]
-    sets.append(("beach-water", {0: sea, 15: sand, **masks}))
+    for look in ("", "-winter"):
+        masks = {m: [f"terrain-beach-water-t{m}{look}"] for m in range(1, 15)}
+        sea = ["terrain-water", "terrain-water-2", f"terrain-beach-water-t0{look}"]
+        sand = [f"terrain-beach{look}", f"terrain-beach{look}-1", f"terrain-beach-water-t15{look}"]
+        sets.append((f"beach-water{look}", {0: sea, 15: sand, **masks}))
     return sets
 
 
@@ -126,9 +128,12 @@ def test_neighbouring_tiles_join_without_a_seam(tmp_path: Path) -> None:
                         for east in by_mask[there]:
                             if here in (0, 15) and there in (0, 15) and not (is_patch(west) or is_patch(east)):
                                 continue  # two full tiles: no transition between them
+                            # The old snow line is flecks of white on sand, so single samples differ even
+                            # where it joins; a band cut off at an edge differs along far more of it.
+                            flecks = label == "beach-water-winter"
                             gaps, jumps = seam_faults(tiles[west], tiles[east], offset)
                             checked += 1
-                            if gaps or jumps > (6 if crossed else 0):
+                            if gaps or jumps > ((12 if flecks else 6) if crossed else (8 if flecks else 0)):
                                 faults.append((label, west, east, offset, gaps, jumps))
     assert checked > 200 * len(tile_sets())
     assert faults == []

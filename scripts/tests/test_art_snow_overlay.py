@@ -49,6 +49,7 @@ def test_writes_one_overlay_per_snowed_still(tmp_path):
         sprite().save(summer / f"building-mill{suffix}.png")
         sprite((5, 5, (20, 20, 20, 255))).save(summer / f"building-mill-operational-1{suffix}.png")
         sprite((1, 1, SNOW), (5, 5, SNOW)).save(winter / f"building-mill{suffix}.png")
+        sprite((1, 1, SNOW), (5, 5, (20, 20, 20, 255))).save(winter / f"building-mill-operational-1{suffix}.png")
 
     written = snow_overlay.overlays(summer, winter, out)
 
@@ -58,6 +59,50 @@ def test_writes_one_overlay_per_snowed_still(tmp_path):
         overlay = image.convert("RGBA")
     assert overlay.getpixel((1, 1))[3] == 255
     assert overlay.getpixel((5, 5))[3] == 0
+
+
+def test_a_part_that_moves_gets_a_patch_for_every_picture(tmp_path, monkeypatch):
+    monkeypatch.setattr(snow_overlay, "PATCH_FROM", 4)
+    summer, winter, out = tmp_path / "summer", tmp_path / "winter", tmp_path / "out"
+    summer.mkdir()
+    winter.mkdir()
+    crate = (20, 20, 20, 255)
+    low = [(x, y, crate) for x in range(8) for y in (6, 7)]
+    high = [(x, y, crate) for x in range(8) for y in (0, 1)]
+    snow = [(x, y, SNOW) for x in range(8) for y in range(8)]
+    # The still has the crate low; its one frame has it high.
+    for name, parts in (("building-port", low), ("building-port-operational-0", high)):
+        sprite(*parts).save(summer / f"{name}.png")
+        sprite(*snow, *parts).save(winter / f"{name}.png")
+
+    written = snow_overlay.overlays(summer, winter, out)
+
+    assert sorted(p.name for p in written) == [
+        "building-port-operational-0-patch-snow.png",
+        "building-port-patch-snow.png",
+        "building-port-snow.png",
+    ]
+    def alpha(name, at):
+        with Image.open(out / "Snow.atlas" / f"{name}.png") as image:
+            return image.convert("RGBA").getpixel(at)[3]
+
+    # Under the frame the crate's rest spot is snowed, and the crate itself stays clear.
+    assert alpha("building-port-snow", (0, 7)) == 0
+    assert alpha("building-port-operational-0-patch-snow", (0, 7)) == 255
+    assert alpha("building-port-operational-0-patch-snow", (0, 0)) == 0
+    assert alpha("building-port-patch-snow", (0, 0)) == 255
+    assert alpha("building-port-patch-snow", (0, 7)) == 0
+
+
+def test_overlay_and_patch_together_cover_as_much_as_the_picture_alone():
+    def alpha(value):
+        image = sprite((0, 0, SNOW)).copy()
+        image.putalpha(value)
+        return image
+
+    patch = snow_overlay.patch(sprite(), sprite((0, 0, SNOW)), alpha(128), Image.new("L", (8, 8), 255))
+    over = patch.getpixel((0, 0))[3]
+    assert abs((128 + over * (255 - 128) / 255) - 255) <= 1
 
 
 def test_overlays_are_packed_by_age():

@@ -81,7 +81,7 @@ public struct PauseMenuView: View {
             .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("pause.\(action.kind)")
+        .accessibilityIdentifier("pause.\(action.kind.rawValue)")
         if action.kind == .resume {
             #if os(macOS)
             button.cancelActionHotkey()

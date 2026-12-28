@@ -19,12 +19,11 @@ public struct TerrainTransition: Hashable, Sendable {
     }
 
     /// Grass changes with the season, so a grass edge has autumn and winter sets
-    /// (`terrain-grass-beach-t3-winter`); other pairs look the same all year.
+    /// (`terrain-grass-beach-t3-winter`); sand and surf change in winter only.
     public func assetName(in season: Season) -> String {
-        guard upper == .grass else { return assetName }
         switch season {
         case .spring, .summer: return assetName
-        case .autumn: return assetName + "-autumn"
+        case .autumn: return upper == .grass ? assetName + "-autumn" : assetName
         case .winter: return assetName + "-winter"
         }
     }

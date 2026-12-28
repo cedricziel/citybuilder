@@ -117,7 +117,9 @@ struct WinterRoadTests {
     @Test("the winter tiles of the town are loaded with its overlays")
     func loadedAhead() {
         let town = Town(roads(.winter, at: [first, second]))
-        #expect(town.scene.townSnowNames(in: town.snapshot) == ["building-road-c1-winter", "building-road-c4-winter"])
+        #expect(town.scene.townSnowNames(in: town.snapshot).filter(WinterRoad.isWinter)
+            == ["building-road-c1-winter", "building-road-c4-winter"])
+        #expect(Set(town.scene.townSnowNames(in: town.snapshot)).isSuperset(of: WinterShore.names))
     }
 
     @Test("releasing forgets the winter roads")
