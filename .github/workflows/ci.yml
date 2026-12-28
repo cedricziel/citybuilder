@@ -314,6 +314,7 @@ jobs:
         if: matrix.packages == 'CityCore'
         env:
           COVERAGE_BASE_REF: origin/${{ github.base_ref || 'main' }}
+          COVERAGE_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           COVERAGE_STRICT: "1"
           COVERAGE_REUSE: "1"
         run: |

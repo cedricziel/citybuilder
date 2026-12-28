@@ -16,7 +16,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from art import goods_icons, roads, status_icons, terrain_objects, terrain_tiles
+from art import bird_shadow, goods_icons, roads, status_icons, terrain_objects, terrain_tiles
 
 SPRITE_LINE = re.compile(r"^- `([a-z0-9-]+)`")  # the grammar IsoKit's `Catalog` and the gate read
 SOURCE_LINE = re.compile(r'^source\s*=\s*"([a-z]+)"', re.MULTILINE)
@@ -30,13 +30,15 @@ def all_sources(wanted: set[str] | None = None) -> dict[str, str]:
         **roads.sources(),
         **goods_icons.sources(),
         **status_icons.sources(),
+        **bird_shadow.sources(),
         **terrain_objects.sources(wanted),
     }
 
 
 def drawable_names() -> set[str]:
     """Every sprite name an SVG source exists for, without ray-casting any object."""
-    return {*terrain_tiles.sources(), *roads.sources(), *goods_icons.sources(), *status_icons.sources(), *terrain_objects.names()}
+    return {*terrain_tiles.sources(), *roads.sources(), *goods_icons.sources(), *status_icons.sources(), *bird_shadow.sources(),
+            *terrain_objects.names()}
 
 
 class UnreadableBrief(ValueError):

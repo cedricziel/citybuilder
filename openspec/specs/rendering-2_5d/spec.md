@@ -378,12 +378,16 @@ In winter beach tiles, their animation frames and the `beach-water` transitions 
 
 ### Requirement: Buildings carry snow in winter
 
-In winter a finished building SHALL carry its snow overlay, the sprite named `<still picture>-snow`, over the building and under the night lights, where the atlases hold one. The frames of a working building SHALL share one overlay, which leaves clear what any frame's moving part covers. Where that would show summer's ground, the atlases SHALL hold a patch for the still and each frame, `<picture>-patch-snow`, and the scene SHALL lay the patch of the picture on screen over the overlay, loaded and released with it. Construction sites, burning buildings and ruins SHALL stay bare, and a road takes no overlay: it freezes instead. The overlay SHALL come and go with the season on the buildings already on screen, and a missing overlay SHALL leave the building as it is. Overlays SHALL be packed in one atlas per age, apart from the building art.
+In winter a finished building SHALL carry its snow overlay, the sprite named `<still picture>-snow`, over the building and under the night lights, where the atlases hold one. The frames of a working building SHALL share one overlay, which leaves clear what any frame's moving part covers. Where that would show summer's ground, the atlases SHALL hold a patch for the still and each frame, `<picture>-patch-snow`, and the scene SHALL lay the patch of the picture on screen over the overlay, loaded and released with it. Construction sites, burning buildings and ruins SHALL stay bare, and a road takes no overlay: it freezes instead. An unfinished operational monument, which stands for seasons, is no construction site: each of its construction frames SHALL carry an overlay of its own. The overlay SHALL come and go with the season on the buildings already on screen, and a missing overlay SHALL leave the building as it is. Overlays SHALL be packed in one atlas per age, apart from the building art.
 
 #### Scenario: A building finished in mid-winter
 
 - **WHEN** a construction site turns into a finished building in a snapshot dated winter
 - **THEN** the building shows its snow overlay at once
+
+#### Scenario: An unfinished monument in winter
+- **WHEN** a winter snapshot holds an operational monument at stage 12
+- **THEN** it shows `building-monument-constructing-1` with `building-monument-constructing-1-snow` over it
 
 #### Scenario: Winter ends
 
@@ -1527,19 +1531,29 @@ The renderer SHALL keep what its terrain and building sprites were drawn from: t
 
 ### Requirement: Birds cross the sky
 
-By day and at dusk, with Reduce Motion off, the scene SHALL launch a flock of 5–9 dark, code-drawn birds across the view at intervals of 40–90 s of scene time, with at most one flock in the air. Each bird SHALL flap and cast a faint shadow. When the visible tiles include a water tile next to land and the zoom is at least 0.5, three white gulls SHALL circle over one such tile. There SHALL be no birds at night or with Reduce Motion on. Birds SHALL never change simulation state.
+From dawn until dusk begins, with Reduce Motion off, the scene SHALL launch a flock of 5–9 rooks across the view, with at most one flock in the air: the day's first after 10–25 s at 1×, in proportionally less at a faster speed, and then at intervals of 40–90 s. A flock in the air SHALL always finish its crossing, into the dusk or the night. When the visible tiles include a water tile next to land, three gulls SHALL circle over one such tile from dawn until dusk, fading out over 2 s as dusk begins and in over 2 s at dawn. There SHALL be no birds with Reduce Motion on, and below zoom 0.5 none SHALL be shown, since a bird would be a speck; at both limits they SHALL fade out and in briefly. When the clock jumps, as on loading a save, the birds SHALL be as that moment has them, at once: none at night. Birds SHALL never change simulation state.
+
+Each bird SHALL be drawn with the sprite of the screen direction nearest its flight, of eight, named `bird-<kind>-<heading>-<frame>`, and SHALL cast a small soft shadow. It SHALL beat its wings in short runs and glide with them level between, at its own point of that cycle, so a group never beats in step. All bird sprites and their shadow SHALL be packed in one atlas of their own.
 
 #### Scenario: A flock crosses by day
-- **WHEN** the scene time passes the next flock time at midday
-- **THEN** the bird layer holds a flock of 5 to 9 birds moving across the view
+- **WHEN** the wait for the next flock runs out at midday
+- **THEN** the bird layer holds a flock of 5 to 9 rooks moving across the view, drawn heading the way they fly
 
 #### Scenario: No birds at night or with Reduce Motion
 - **WHEN** the scene renders at midnight, or with Reduce Motion on
 - **THEN** the bird layer is empty
 
+#### Scenario: Night falls on a crossing
+- **WHEN** dusk or night comes while a flock is in view
+- **THEN** the flock flies on until it has crossed, and no other sets out
+
 #### Scenario: Gulls wheel over the coast
 - **WHEN** a visible water tile borders land at midday and zoom 1
-- **THEN** three gulls circle over a coastal water tile
+- **THEN** three gulls circle over a coastal water tile, turning with their circle
+
+#### Scenario: Far out
+- **WHEN** the camera zooms below 0.5 while a flock crosses
+- **THEN** no bird is shown
 
 ### Requirement: Fire trades glow at night
 
