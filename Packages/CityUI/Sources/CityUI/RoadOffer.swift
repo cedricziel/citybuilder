@@ -47,7 +47,7 @@ extension BuildingIssue {
     /// A missing road causes it.
     var isRoadProblem: Bool {
         switch self {
-        case .noRoad, .noRouteToStorage, .noRoadToMarket: true
+        case .noRoad, .noRouteToStorage, .noRoadToMarket, .noRoadToTown, .nothingToStock: true
         default: false
         }
     }

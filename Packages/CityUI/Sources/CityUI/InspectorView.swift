@@ -182,19 +182,25 @@ public struct InspectorViewModel: Sendable {
         case .noRouteToStorage: GameText.string("problem.noRouteToStorage")
         case .noMarketInReach: GameText.string("problem.noMarketInReach")
         case .noRoadToMarket: GameText.string("problem.noRoadToMarket")
+        case .noRoadToTown: GameText.string("problem.noRoadToTown")
+        case .nothingToStock: GameText.string("problem.nothingToStock")
         case .noTreesInReach: GameText.string("problem.noTreesInReach", BuildingKind.lumberjackHut.catchmentRadius ?? 0)
         case .noRoomToPlant: GameText.string("problem.noRoomToPlant", BuildingKind.forester.catchmentRadius ?? 0)
         case let .missingInputs(goods):
             GameText.string("problem.waitingFor", goods.map(goodName).joined(separator: ", "))
         case let .outputStuck(good): GameText.string("problem.outputStuck", goodName(good))
         case let .runningShort(good, _, _):
-            if good == .food, blamesWinter() {
-                GameText.string("problem.shortWinter")
-            } else if issue.isDeclining {
-                GameText.string("problem.shortLeaving", GameText.inSentence(good.dativeName))
-            } else {
-                GameText.string("problem.shortWillLeave", GameText.inSentence(good.dativeName))
-            }
+            shortText(of: good, isDeclining: issue.isDeclining, blamesWinter: good == .food && blamesWinter())
+        }
+    }
+
+    private static func shortText(of good: Good, isDeclining: Bool, blamesWinter: Bool) -> String {
+        if blamesWinter {
+            GameText.string("problem.shortWinter")
+        } else if isDeclining {
+            GameText.string("problem.shortLeaving", GameText.inSentence(good.dativeName))
+        } else {
+            GameText.string("problem.shortWillLeave", GameText.inSentence(good.dativeName))
         }
     }
 

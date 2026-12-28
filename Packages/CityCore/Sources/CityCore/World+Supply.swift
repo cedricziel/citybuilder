@@ -107,7 +107,7 @@ extension World {
         for hub in service.hubs {
             let hubRoads = accessRoads(of: hub)
             guard let spec = hub.kind.hub, hubRoads.first != nil else { continue }
-            let buffers = goodsBuffers(of: hub.owner).filter { $0.state == .operational && $0.id != hub.id }
+            let buffers = restockSources(for: hub)
             let vehicle = CarrierConfig.vehicle(in: age(of: hub.owner))
             for (good, reserve) in (reserves[hub.id] ?? [:]).sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
                 let short = shortfall(of: good, at: hub.id, below: reserve)
@@ -129,6 +129,11 @@ extension World {
                 dispatchSupply(good, from: source, to: hub.id, along: path, haul: haul, events: &events)
             }
         }
+    }
+
+    /// The stores `hub` may restock from. A marketplace's road issue reads the same list.
+    func restockSources(for hub: Building) -> [Building] {
+        goodsBuffers(of: hub.owner).filter { $0.state == .operational && $0.id != hub.id }
     }
 
     /// What each hub keeps of a good for the houses it serves.
