@@ -130,6 +130,7 @@ struct GuideCardRoomTests {
     @Test("the open card ends above the controls along the bottom")
     func endsAboveTheControls() async throws {
         let session = GameSession(world: World.newGame(layout: .singleIsland, seed: 0))
+        stopClock(session)
         session.hud.expandFirstSteps()
         #expect(session.guideCard != nil)
         let size = CGSize(width: 375, height: 420)
@@ -228,10 +229,18 @@ struct GuideCardRoomTests {
     }
 }
 
+/// Only the test's own steps move the game: the 10 Hz timer would run it on while a test waits,
+/// and a slow runner waits long enough for a banner to come and go.
+@MainActor
+private func stopClock(_ session: GameSession) {
+    session.tickTimer?.invalidate()
+}
+
 /// The HUD in a test window, on a phone too low for the card and a banner together. Notes the
 /// card's place in `record`.
 @MainActor
 private func hostHUD(_ session: GameSession, record: Record) -> NSWindow {
+    stopClock(session)
     let size = CGSize(width: 375, height: 420)
     let view = CityRootView(session: session, pauseMenu: nil) { EmptyView() }
         .frame(width: size.width, height: size.height)
