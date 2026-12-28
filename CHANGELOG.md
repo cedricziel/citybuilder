@@ -1,5 +1,53 @@
 # Changelog
 
+## [0.3.9](https://github.com/cedricziel/citybuilder/compare/v0.3.8...v0.3.9) (2026-12-28)
+
+
+### Features
+
+* **art:** give the rooks a faint light rim ([7d204eb](https://github.com/cedricziel/citybuilder/commit/7d204eb16d38b28b42cf8c3ec7a96415a02b4528))
+* **core:** schedule spells of weather ([c52ebac](https://github.com/cedricziel/citybuilder/commit/c52ebac96bf517eaf426c9545e3c9abb8404577e))
+* **core:** schedule spells of weather ([74265f6](https://github.com/cedricziel/citybuilder/commit/74265f64eec93c11ce0b1f28534096d008088bf3))
+* **render:** draw snow and rain over the map ([ed87bcd](https://github.com/cedricziel/citybuilder/commit/ed87bcd33f0c1327e8400225b9f978a6dbb2ea70))
+* **render:** draw snow and rain over the map ([833380c](https://github.com/cedricziel/citybuilder/commit/833380c77ae1f7e1e5fa0d7db729437326ef4804))
+* **render:** lay morning fog along the coast ([ad6dd5d](https://github.com/cedricziel/citybuilder/commit/ad6dd5d19d907347def8c2fd987253525c6c4e0d))
+* **render:** lay morning fog along the coast ([5678757](https://github.com/cedricziel/citybuilder/commit/56787577160cb842f47008986b2ce1b47dd3811d))
+
+
+### Bug Fixes
+
+* **art:** put snow on plank porches and the unfinished monument ([57fcf15](https://github.com/cedricziel/citybuilder/commit/57fcf156223fbb11c3b8e69db50148c5c7846e5a))
+* **art:** put snow on plank porches and the unfinished monument ([2c22c60](https://github.com/cedricziel/citybuilder/commit/2c22c603ac8d74572730c2d6f32a9424cacf9487))
+* **ci:** compare with main when a PR's base branch was merged and deleted ([9cd588b](https://github.com/cedricziel/citybuilder/commit/9cd588bdf9d33e6642a0419c586b7b371e00ded4))
+* **core:** end a spell with its season and let a cut finish ([12a1f1c](https://github.com/cedricziel/citybuilder/commit/12a1f1c818f03eb8343ce72073328fd10ba1bc15))
+* **hud:** keep Demolish off a chosen category's place ([ad0fbdc](https://github.com/cedricziel/citybuilder/commit/ad0fbdcfdea6f4992e67c2310ce9a394320040a4))
+* **hud:** keep Demolish off a chosen category's place ([3ca7f6c](https://github.com/cedricziel/citybuilder/commit/3ca7f6ccbd0aa86b7c49330fd1df55cf119d77d3))
+* **hud:** keep the count capsule off held nudge arrows ([24ec4bb](https://github.com/cedricziel/citybuilder/commit/24ec4bb5f479282e747e50602704abed84bc32a9))
+* **hud:** keep the count capsule off the arrows when it goes below the minimap ([9786b3d](https://github.com/cedricziel/citybuilder/commit/9786b3d857e86e2a0068347112553f096f46f6f4))
+* **hud:** keep the count capsule on screen at every edge ([3aa3238](https://github.com/cedricziel/citybuilder/commit/3aa32388b0773949ba0760b9c8289d125a4548fa))
+* **hud:** keep the count capsule on screen at every edge ([d5b014e](https://github.com/cedricziel/citybuilder/commit/d5b014eb92e1f81dd11d694a2a8f409081078409)), closes [#953](https://github.com/cedricziel/citybuilder/issues/953)
+* **hud:** keep the First steps card away between two banners ([4cc882c](https://github.com/cedricziel/citybuilder/commit/4cc882c40d28bda44506360685031e00402ff2ad))
+* **hud:** say when the food runs out, and warn of the market only in earnest ([e58aaed](https://github.com/cedricziel/citybuilder/commit/e58aaed908c35a4059a7dc4e7ced72d312d8b84c))
+* **hud:** say when the food runs out, and warn of the market only in earnest ([23abeab](https://github.com/cedricziel/citybuilder/commit/23abeab3a2fea2d6f4d3b45446e66a2d01d67f47))
+* **hud:** show the town the winter note is about ([fbe3264](https://github.com/cedricziel/citybuilder/commit/fbe3264d6d5ff65baa7f6beda3850eea014eab9a))
+* **hud:** show the winter note's town and keep the First steps card from flashing ([cb0ae6e](https://github.com/cedricziel/citybuilder/commit/cb0ae6ed7ecfa39b97d972758bc4cbf3d7b45b00))
+* **orders:** ask no food of a hungry town and say what missing costs ([4ca4d78](https://github.com/cedricziel/citybuilder/commit/4ca4d78d634fdd71c5fe2658fcdd906447cc9e22))
+* **orders:** ask no food of a hungry town and say what missing costs ([d1e241c](https://github.com/cedricziel/citybuilder/commit/d1e241c1aaec2f6ddc4eed54ef3096a400d38140))
+* **orders:** keep offers while the board asks about giving one up ([a0ee844](https://github.com/cedricziel/citybuilder/commit/a0ee844ea46f1b0cfd69fd49b6c176e220b6d6c6))
+* **orders:** keep the first offer's buttons in view under the cost ([86eab06](https://github.com/cedricziel/citybuilder/commit/86eab06c4ae5b566a52a5019e106d71539d9f1b7))
+* **orders:** tell the player the truth about offers ([82a7fbb](https://github.com/cedricziel/citybuilder/commit/82a7fbb7a50af6e0946de2240ef5563cd6730205))
+* **orders:** tell the player the truth about offers ([85359d9](https://github.com/cedricziel/citybuilder/commit/85359d97f8bda0a57f9432053af327e0e2018a98))
+* **render:** fade the weather for Reduce Motion ([ded7c9c](https://github.com/cedricziel/citybuilder/commit/ded7c9c1fd498c615a3ee6660e20d96dda3fbce6))
+* **render:** keep rain cheap inland and on still roads ([7fa1cdd](https://github.com/cedricziel/citybuilder/commit/7fa1cdd883197ac59bb113be5a24327ddad8cfe0))
+* **render:** let a flock finish and the birds fade, not pop ([ccfb124](https://github.com/cedricziel/citybuilder/commit/ccfb124e6f1e88e51bb82953b3e16afa8f57d7bd))
+
+
+### Performance
+
+* **render:** keep fog banks while their tile is in view ([9aad9e3](https://github.com/cedricziel/citybuilder/commit/9aad9e3ae65684f596591ff500f1938920c52b36))
+* **render:** load the armed building's art ahead ([66a9a12](https://github.com/cedricziel/citybuilder/commit/66a9a125ceb829145a9805bd41471a49793df3d2))
+* **render:** load the armed building's art ahead ([96a7715](https://github.com/cedricziel/citybuilder/commit/96a771503083ebf091964958aa42450bef33a166))
+
 ## [0.3.8](https://github.com/cedricziel/citybuilder/compare/v0.3.7...v0.3.8) (2026-12-28)
 
 
