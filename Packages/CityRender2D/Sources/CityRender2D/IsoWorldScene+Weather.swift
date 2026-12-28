@@ -1,7 +1,7 @@
 import CityCore
 import SpriteKit
 
-/// The scene's side of the weather: when it runs, the rings on water and the wet roads.
+/// The scene's side of the weather: when it runs, the rings on water, the wet roads and the fog.
 /// Spec: `weather`, and `rendering-2_5d` / Rain and snow fall over the map.
 @MainActor
 struct SceneWeather {
@@ -16,6 +16,7 @@ struct SceneWeather {
     var director = WeatherDirector()
     let layer = WeatherLayerNode()
     let ringLayer = SKNode()
+    let fogLayer = FogLayerNode()
     var lastFrame: TimeInterval?
     var rings: [(node: SKSpriteNode, age: CGFloat)] = []
     /// How often a ring was placed or tried; for tests.
@@ -46,6 +47,7 @@ extension IsoWorldScene {
         guard let kind = weather.director.spell?.kind else {
             weather.layer.removeFromParent()
             weather.ringLayer.removeFromParent()
+            weather.fogLayer.removeFromParent()
             return
         }
         if weather.layer.parent == nil { camera?.addChild(weather.layer) }
@@ -55,7 +57,19 @@ extension IsoWorldScene {
             reduceMotion: reduceMotion, ghost: ghostProvider?() != nil
         ))
         let drops = kind == .rain && !reduceMotion && snapshot.camera.zoom >= SceneWeather.ringMinZoom
-        ripple(drops ? levels.fall * (ghostProvider?() != nil ? WeatherLayerNode.ghostShare : 1) : 0, step: step, in: snapshot)
+        let share = levels.fall * (ghostProvider?() != nil ? WeatherLayerNode.ghostShare : 1)
+        ripple(drops ? share : 0, step: step, in: snapshot)
+        mist(kind == .coastFog && !reduceMotion ? share : 0, step: step, in: snapshot)
+    }
+
+    /// The coast's fog, at `share` of its thickness.
+    private func mist(_ share: Double, step: CGFloat, in snapshot: WorldSnapshot) {
+        guard share > 0, let tiles = shownTiles else {
+            weather.fogLayer.removeFromParent()
+            return
+        }
+        if weather.fogLayer.parent == nil { addChild(weather.fogLayer) }
+        weather.fogLayer.show(snapshot, tiles: tiles, level: CGFloat(share), elapsed: step)
     }
 
     /// Darkens the road tiles on screen; they are dry again at 0. The tiles are gone over only when

@@ -192,3 +192,53 @@ func scenarioRingsInland() {
     let hidden = scene.weather.rings.map(\.node.isHidden)
     #expect(!hidden.contains(false))
 }
+
+@MainActor
+@Test("scenario: fog lies along the coast and thins inland")
+func scenarioFogAtTheCoast() {
+    let snapshot = coast(tick: 180)
+    let at = { (x: Int) in FogLayerNode.strength(at: TileCoordinate(x: x, y: 10), in: snapshot) }
+    // Land ends at column 11.
+    #expect(at(11) == 1 && at(12) == 1)
+    #expect(at(10) < at(11) && at(10) > 0)
+    #expect(at(9) == 0 && at(15) == 0)
+    #expect(at(14) > 0 && at(14) < at(12))
+    let (scene, _) = forced(.coastFog, frames: 100)
+    let fog = scene.weather.fogLayer
+    #expect(!fog.sprites.isEmpty && fog.parent === scene)
+    #expect(fog.sprites.allSatisfy { $0.alpha > 0 })
+    #expect(fog.zPosition < scene.nightOverlay.zPosition)
+    #expect(Set(fog.sprites.compactMap(\.texture).map(ObjectIdentifier.init)).count == 1, "one draw")
+}
+
+@MainActor
+@Test("scenario: no coast, no fog")
+func scenarioNoCoastNoFog() {
+    let base = World.fixtureWithTerrain(width: 12, height: 12, fill: .grass, seed: 1).snapshot()
+    #expect((0 ..< 12).allSatisfy { FogLayerNode.strength(at: TileCoordinate(x: $0, y: 6), in: base) == 0 })
+}
+
+@MainActor
+@Test("scenario: fog thins while placing and is gone with reduce motion")
+func scenarioFogThins() throws {
+    let (scene, source) = forced(.coastFog, frames: 100)
+    let bank = try #require(scene.weather.fogLayer.sprites.first)
+    let thick = bank.alpha
+    scene.ghostProvider = { IsoWorldScene.GhostState(kind: .house, tile: TileCoordinate(x: 2, y: 2), valid: true) }
+    run(scene, source, from: 100, frames: 1)
+    #expect(try abs(#require(scene.weather.fogLayer.sprites.first).alpha - thick * 0.3) < 0.01)
+    scene.reduceMotion = true
+    run(scene, source, from: 101, frames: 1)
+    #expect(scene.weather.fogLayer.parent == nil)
+}
+
+@MainActor
+@Test("scenario: fog stands still while the game is paused")
+func scenarioFogPaused() {
+    let (scene, _) = forced(.coastFog, frames: 100)
+    // Past the pause threshold with the tick unchanged.
+    scene.update(20)
+    let held = scene.weather.fogLayer.sprites.map(\.position)
+    scene.update(20.1)
+    #expect(scene.weather.fogLayer.sprites.map(\.position) == held)
+}

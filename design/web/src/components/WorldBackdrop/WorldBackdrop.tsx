@@ -110,8 +110,8 @@ export interface WorldBackdropProps {
   season?: "summer" | "autumn" | "winter";
   /** Night: the blue night overlay over the world, with houses' and workshops' windows lit. */
   night?: boolean;
-  /** A spell of weather over the map: falling snow, or rain with wet roads. */
-  weather?: "snow" | "rain";
+  /** A spell of weather over the map: falling snow, rain with wet roads, or morning fog at the coast. */
+  weather?: "snow" | "rain" | "fog";
   /** Where `center` lands vertically, as a fraction of the viewport height. Default 0.5. */
   focusY?: number;
   /** Highlight one tile with the selection diamond. */
@@ -290,6 +290,32 @@ export function WorldBackdrop({
   });
   standing.sort((a, b) => a.depth - b.depth);
 
+  // Fog banks on every other tile near the shore, as the game's `FogLayerNode`.
+  const isWater = (x: number, y: number) => terrainAt(x, y) === "water";
+  const fogStrength = (x: number, y: number) => {
+    const sea = isWater(x, y);
+    const reach = sea ? 3 : 2;
+    for (let d = 1; d <= reach; d++) {
+      for (let dy = -d; dy <= d; dy++) {
+        for (let dx = -d; dx <= d; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === d && isWater(x + dx, y + dy) !== sea) return 1 - (d - 1) / reach;
+        }
+      }
+    }
+    return 0;
+  };
+  const fog: ReactNode[] = [];
+  if (weather === "fog") {
+    for (let y = -PAD; y < rows + PAD; y += 2) {
+      for (let x = -PAD; x < cols + PAD; x += 2) {
+        const strength = fogStrength(x, y);
+        if (!strength) continue;
+        const pos = at(x, y);
+        fog.push(<div key={`fog-${x},${y}`} className="cb-world__fog" style={{ left: pos.left - 96, top: pos.top - 48, opacity: 0.42 * strength }} />);
+      }
+    }
+  }
+
   const selection = selected ? at(selected.x, selected.y) : null;
 
   return (
@@ -299,11 +325,12 @@ export function WorldBackdrop({
         {area ? <AreaRing area={area} at={at} /> : null}
         {selection ? <div className="cb-world__selection" style={{ left: selection.left - HALF_W, top: selection.top - HALF_H }} /> : null}
         {standing.map((item) => item.node)}
+        {fog}
         {night ? <div className="cb-world__night" /> : null}
         {standing.map((item) => item.lights)}
         {roadGap ? <RoadGapOverlay gap={roadGap} at={at} /> : null}
       </div>
-      {weather ? <WeatherEffect kind={weather} /> : null}
+      {weather === "snow" || weather === "rain" ? <WeatherEffect kind={weather} /> : null}
       {children ? <div className="cb-world__overlay">{children}</div> : null}
     </div>
   );

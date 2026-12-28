@@ -1682,3 +1682,23 @@ While a spell of snow or rain runs (`weather`), the scene SHALL draw it in three
 #### Scenario: Rain inland tries each ring once a lifetime
 - **WHEN** it rains with no water in view
 - **THEN** each ring looks for water at most once every 0.8 seconds
+
+### Requirement: Fog lies along the coast
+
+While a spell of coast fog runs, the scene SHALL draw banks of fog over the water within 3 tiles of land and over land within 2 tiles of water, thinner the farther from the shore, under the night shade and the badges, from one texture. The banks SHALL sway slowly, stand still while the game is paused, thin to 30% while a building is being placed, and be absent with Reduce Motion, which changes the light only. A view without a coast SHALL have no fog.
+
+#### Scenario: Fog lies along the coast and thins inland
+- **WHEN** coast fog runs
+- **THEN** it lies on the water and land beside the shore and fades with distance from it
+
+#### Scenario: No coast, no fog
+- **WHEN** there is no water near
+- **THEN** no fog lies
+
+#### Scenario: Fog thins while placing and is gone with Reduce Motion
+- **WHEN** a building is being placed, or Reduce Motion is on
+- **THEN** the fog thins to 30%, or is not drawn
+
+#### Scenario: Fog stands still while the game is paused
+- **WHEN** the game is paused in fog
+- **THEN** the banks do not move

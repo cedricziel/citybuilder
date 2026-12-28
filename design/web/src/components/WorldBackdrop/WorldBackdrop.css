@@ -119,6 +119,14 @@
   stroke-width: 2;
 }
 
+.cb-world__fog {
+  position: absolute;
+  width: 192px;
+  height: 96px;
+  background: radial-gradient(closest-side, rgba(222, 229, 232, 0.9), rgba(222, 229, 232, 0));
+  pointer-events: none;
+}
+
 .cb-world__night {
   position: absolute;
   left: -8192px;

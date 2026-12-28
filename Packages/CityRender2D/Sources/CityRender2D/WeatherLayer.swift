@@ -192,6 +192,26 @@ enum WeatherArt {
         context.strokeEllipse(in: CGRect(x: 1, y: 1, width: 38, height: 18))
     }
 
+    /// A soft bank of fog: a few faint round patches that run into one another.
+    static let bank = texture(width: 128, height: 64) { context in
+        let grey = { (alpha: CGFloat) in CGColor(red: 0.87, green: 0.9, blue: 0.91, alpha: alpha) }
+        guard let gradient = CGGradient(
+            colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [grey(0.75), grey(0)] as CFArray, locations: [0, 1]
+        )
+        else { return }
+        // Drawn twice as high as wide and then squeezed, to lie flat on the ground.
+        context.scaleBy(x: 1, y: 0.5)
+        let patches: [(CGPoint, CGFloat)] = [
+            (CGPoint(x: 48, y: 62), 46), (CGPoint(x: 82, y: 70), 42), (CGPoint(x: 64, y: 50), 40),
+            (CGPoint(x: 30, y: 70), 28), (CGPoint(x: 100, y: 56), 26)
+        ]
+        for (centre, radius) in patches {
+            context.drawRadialGradient(
+                gradient, startCenter: centre, startRadius: 0, endCenter: centre, endRadius: radius, options: []
+            )
+        }
+    }
+
     private static func texture(width: Int, height: Int, draw: (CGContext) -> Void) -> SKTexture {
         guard let context = CGContext(
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
