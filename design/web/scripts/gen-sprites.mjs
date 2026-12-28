@@ -86,6 +86,13 @@ const buildingBase = (key) =>
 const twoX = (key) => key.endsWith("@2x");
 const stem = (key) => key.slice(0, -"@2x".length);
 const buildings = atlas("Kit.atlas", "building-", (key) => twoX(key) && buildingBase(stem(key)), stem);
+// Winter's snow: an overlay the size of its sprite, laid over it.
+const snow = atlas(
+  "Snow.atlas",
+  "building-",
+  (key) => twoX(key) && stem(key).replace(/-snow$/, "") in buildings,
+  (key) => stem(key).replace(/-snow$/, ""),
+);
 for (const key of Object.keys(buildings)) sizes[`building-${key}`] = sizes[`building-${key}`].map((px) => px / 2);
 // Night lights: each lit building's first evening (`building-bakery-lights-0`), added over its sprite.
 const lightsSuffix = "-lights-0";
@@ -138,6 +145,13 @@ const looksBody = Object.entries(looks)
   .map(([key, uri]) => `  ${JSON.stringify(key)}: ${JSON.stringify(uri)},`)
   .join("\n");
 writeFileSync(join(out, "looks.ts"), `export const buildingLooks: Record<string, string> = {\n${looksBody}\n};\n`);
+const snowBody = Object.entries(snow)
+  .map(([key, uri]) => `  ${JSON.stringify(key)}: ${JSON.stringify(uri)},`)
+  .join("\n");
+writeFileSync(
+  join(out, "snow.ts"),
+  `import type { buildingSpritesKey } from "./buildings";\nexport const buildingSnow: Partial<Record<buildingSpritesKey, string>> = {\n${snowBody}\n};\n`,
+);
 const buildingSizes = Object.fromEntries(
   Object.keys(buildings).map((key) => [key, sizes[`building-${key}`]]),
 );

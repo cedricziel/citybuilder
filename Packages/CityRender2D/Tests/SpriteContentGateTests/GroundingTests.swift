@@ -43,6 +43,12 @@ struct GroundingTests {
         #expect(try failures(solidTo: 3) { _ in wall.faded(4) }.count == 1)
     }
 
+    @Test("a snow overlay lies where the snow is, on the ground or not")
+    func aSnowOverlayNeedNotReachTheGround() {
+        #expect(SpriteContentGate.isBuildingBase("building-house.png"))
+        #expect(!SpriteContentGate.isBuildingBase("building-house-snow@2x.png"))
+    }
+
     @Test("the visible pixels may stop one point short of the bottom, not two", arguments: [1, 2])
     func visiblePixelsReachTheBottom(scale: Int) throws {
         #expect(try failures(scale: scale, solidTo: 3) { $0 >= 1 ? wall.faded(40) : nil }.isEmpty)
