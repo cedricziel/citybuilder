@@ -29,9 +29,9 @@ extension Builder {
 
     /// Adds `mesh` under `parent` (the recipe's root by default); nil when it is empty.
     @discardableResult
-    func put(_ mesh: Mesh, _ skin: Skin, faded: Bool = false, under parent: SCNNode? = nil) -> SCNNode? {
+    func put(_ mesh: Mesh, _ skin: Skin, faded: Bool = false, snow: SnowCover = .settles, under parent: SCNNode? = nil) -> SCNNode? {
         guard !mesh.points.isEmpty else { return nil }
-        let node = SCNNode(geometry: mesh.geometry(walks ? .figure : skin, faded: faded))
+        let node = SCNNode(geometry: mesh.geometry(walks ? .figure : skin, faded: faded, snow: snow))
         (parent ?? root).addChildNode(node)
         return node
     }
@@ -47,6 +47,8 @@ extension Builder {
             node.addChildNode(burnt)
         } else if case .tile = finish, size.y < 0.45, max(size.x, size.z) > 1 {
             tiledSlab(lo, hi, under: node)
+        } else if Snow.isFalling, case let .paint(colour) = finish, colour == AgePalette.pool {
+            frozenPool(lo, hi, under: node)
         } else if size.y < 0.3, size.x > 1.2, size.z > 1.2 {
             paving(lo, hi, finish, under: node)
         } else if case let .paint(colour) = finish, RGB(colour).isFoliage, size.y >= 0.4, min(size.x, size.z) < 0.5 {
@@ -68,19 +70,21 @@ extension Builder {
         let (tone, skin) = finish.relief
         var rng = rng(lo.x, lo.y + size.y, lo.z + size.x)
         var mesh = Mesh()
+        var ledges = Mesh()
         // Pale painted stone (steps, a cella, a cornice) is cut and laid like ashlar.
         var dressed = false
         if case let .paint(colour) = finish { dressed = colour == Civic.travertine }
         switch dressed ? .ashlar : finish {
-        case .ashlar: mesh = stones(lo, hi, dressed ? RGB(Civic.travertine) : tone, .ashlar, &rng)
-        case .rubble: mesh = stones(lo, hi, tone, .rubble, &rng)
-        case .brick: mesh = stones(lo, hi, tone, .brick, &rng)
+        case .ashlar: (mesh, ledges) = stones(lo, hi, dressed ? RGB(Civic.travertine) : tone, .ashlar, &rng)
+        case .rubble: (mesh, ledges) = stones(lo, hi, tone, .rubble, &rng)
+        case .brick: (mesh, ledges) = stones(lo, hi, tone, .brick, &rng)
         case .planks, .wood: mesh = boards(lo, hi, tone, &rng)
         case .thatch, .wheat: mesh.box(lo.simd, hi.simd, bevel: 0.05, tone)
         default: mesh.box(lo.simd, hi.simd, bevel: 0.03, tone)
         }
         let surface = dressed ? .stone : skin
         put(mesh, surface, under: node)
+        put(ledges, surface, snow: .dusted, under: node)
         // A broad stone top (quay, flat roof) is paved, not one bare face.
         if surface == .stone, size.x > 1.2, size.z > 1.2 {
             paving(SCNVector3(lo.x, hi.y - 0.02, lo.z), hi, .ashlar, under: node)
@@ -93,12 +97,14 @@ extension Builder {
         let (tone, skin) = finish.relief
         var rng = rng(lo.x, lo.y + size.y, lo.z + size.x)
         var mesh = Mesh()
+        var ledges = Mesh()
         if case .rubble = finish { // A chimney or pier: coursed on the two seen sides.
-            mesh = stones(lo, hi, tone, Masonry(course: 0.2, length: 0.3, rough: 0.05), &rng)
+            (mesh, ledges) = stones(lo, hi, tone, Masonry(course: 0.2, length: 0.3, rough: 0.05), &rng)
         } else {
             mesh.box(lo.simd, hi.simd, bevel: 0.025, tone.varied(&rng, 0.12), seed: Float(rng.next()) * 9)
         }
         put(mesh, skin, under: node)
+        put(ledges, skin, snow: .dusted, under: node)
     }
 
     private func sides(_ lo: SCNVector3, _ hi: SCNVector3, inset: Float) -> [(Frame, ClosedRange<Float>)] {
@@ -113,8 +119,11 @@ extension Builder {
         mesh.box(lo.simd, hi.simd - [inset, 0, inset], bevel: 0.01, colour)
     }
 
-    private func stones(_ lo: SCNVector3, _ hi: SCNVector3, _ tone: RGB, _ masonry: Masonry, _ rng: inout Rng) -> Mesh {
-        var mesh = Mesh()
+    /// The wall's stones. In winter those below its top course go to `ledges`, which hold little snow.
+    private func stones(
+        _ lo: SCNVector3, _ hi: SCNVector3, _ tone: RGB, _ masonry: Masonry, _ rng: inout Rng
+    ) -> (face: Mesh, ledges: Mesh) {
+        var mesh = Mesh(), ledges = Mesh()
         let inset = masonry.relief
         core(lo, hi, inset: inset, Tone.mortar, &mesh)
         let rows = max(1, Int((Float(hi.y - lo.y) / masonry.course).rounded()))
@@ -136,7 +145,12 @@ extension Builder {
                         depth: 0 ... (inset - sink),
                         bevel: 0.022 + masonry.rough * 0.5
                     )
-                    mesh.slab(frame, shape, tone.varied(&rng, masonry.rough > 0.03 ? 0.36 : 0.2))
+                    let stone = tone.varied(&rng, masonry.rough > 0.03 ? 0.36 : 0.2)
+                    if Snow.isFalling, row < rows - 1 {
+                        ledges.slab(frame, shape, stone)
+                    } else {
+                        mesh.slab(frame, shape, stone)
+                    }
                     at = end
                 }
             }
@@ -148,7 +162,7 @@ extension Builder {
             [Float(hi.x), level, Float(lo.z)], [Float(lo.x), level, Float(lo.z)]
         ]
         mesh.quad(corners, Mesh.linear(tone.scaled(0.9)))
-        return mesh
+        return (mesh, ledges)
     }
 
     private func boards(_ lo: SCNVector3, _ hi: SCNVector3, _ tone: RGB, _ rng: inout Rng) -> Mesh {

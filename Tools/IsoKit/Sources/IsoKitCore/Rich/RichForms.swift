@@ -182,7 +182,29 @@ extension Builder {
     }
 
     /// Still water with ripples; a shallow garden pond also gets its stone edge and lily pads.
+    /// A roof pool in winter: pale ice inside a darker rim, with one crack.
+    func frozenPool(_ lo: SCNVector3, _ hi: SCNVector3, under node: SCNNode) {
+        let low = lo.simd, high = hi.simd, top = high.y
+        var mesh = Mesh()
+        mesh.box(low, high, bevel: 0.01, RGB(0.23, 0.36, 0.52))
+        let inner: [SIMD3<Float>] = [
+            [low.x + 0.1, top + 0.003, high.z - 0.1], [high.x - 0.1, top + 0.003, high.z - 0.1],
+            [high.x - 0.1, top + 0.003, low.z + 0.1], [low.x + 0.1, top + 0.003, low.z + 0.1]
+        ]
+        mesh.quad(inner, Mesh.linear(RGB(0.40, 0.55, 0.70)), normal: [0, 1, 0])
+        let crack = [(0.2, 0.05), (0.42, 0.4), (0.38, 0.62), (0.6, 0.95)].map { share -> SIMD3<Float> in
+            [low.x + (high.x - low.x) * Float(share.0), top + 0.006, low.z + (high.z - low.z) * Float(share.1)]
+        }
+        for (from, to) in zip(crack, crack.dropFirst()) {
+            let across = simd_normalize(simd_cross(to - from, [0, 1, 0])) * 0.022
+            mesh.quad([from - across, to - across, to + across, from + across], Mesh.linear(RGB(0.20, 0.32, 0.48)), normal: [0, 1, 0])
+        }
+        mesh.uvs = mesh.uvs.map { _ in [0, Snow.bare] }
+        put(mesh, .cloth, under: node)
+    }
+
     private func water(_ radius: Float, _ height: Float) -> SCNGeometry {
+        if Snow.isFalling { return ice(radius, height) }
         var rng = rng(CGFloat(radius), CGFloat(height), 12)
         var mesh = Mesh()
         let tone = RGB(Civic.pond), top = height / 2
@@ -223,6 +245,46 @@ extension Builder {
             let spot = point(Float(rng.next()) * 2 * .pi, radius * (0.3 + 0.45 * Float(rng.next())), 0.015)
             mesh.blob(spot, [0.14, 0.012, 0.14], RGB(0.26, 0.44, 0.18).varied(&rng, 0.25), lumps: 0.15, seed: UInt64(index + 40))
             if index % 3 == 0 { mesh.blob(spot + [0, 0.04, 0], [0.05, 0.035, 0.05], RGB(0.92, 0.62, 0.68), lumps: 0.3, seed: 6) }
+        }
+        return mesh.geometry(.cloth)
+    }
+
+    /// The pond frozen over: pale blue ice, darker round its rim, with a crack across it.
+    private func ice(_ radius: Float, _ height: Float) -> SCNGeometry {
+        var rng = rng(CGFloat(radius), CGFloat(height), 12)
+        var mesh = Mesh()
+        let top = height / 2, sides = 32
+        func point(_ angle: Float, _ reach: Float, _ lift: Float = 0) -> SIMD3<Float> {
+            [cos(angle) * reach, top + lift, sin(angle) * reach]
+        }
+        let bands: [(Float, RGB)] = [(0.55, RGB(0.40, 0.55, 0.70)), (0.84, RGB(0.35, 0.50, 0.66)), (1, RGB(0.23, 0.36, 0.52))]
+        var inner: Float = 0
+        for (outer, tone) in bands {
+            for side in 0 ..< sides {
+                let from = Float(side) / Float(sides) * 2 * .pi, to = Float(side + 1) / Float(sides) * 2 * .pi
+                let corners = [
+                    point(from, inner * radius), point(to, inner * radius), point(to, outer * radius), point(from, outer * radius)
+                ]
+                mesh.quad(corners, Mesh.linear(tone), normal: [0, 1, 0])
+            }
+            inner = outer
+        }
+        let crack = [(0.3, 0.9), (0.9, 0.45), (2.4, 0.12), (3.5, 0.5), (3.9, 0.92)].map {
+            point(Float($0.0), Float($0.1) * radius, 0.004)
+        }
+        for (from, to) in zip(crack, crack.dropFirst()) {
+            let across = simd_normalize(simd_cross(to - from, [0, 1, 0])) * 0.022
+            mesh.quad([from - across, to - across, to + across, from + across], Mesh.linear(RGB(0.20, 0.32, 0.48)), normal: [0, 1, 0])
+        }
+        mesh.uvs = mesh.uvs.map { _ in [0, Snow.bare] }
+        if height <= 0.15 {
+            for index in 0 ..< Int(2 * .pi * radius / 0.27) {
+                let angle = Float(index) / Float(Int(2 * .pi * radius / 0.27)) * 2 * .pi, size = 0.12 + 0.07 * Float(rng.next())
+                mesh.blob(
+                    point(angle, radius + 0.03), [size, size * 0.65, size], Tone.rock.scaled(1.25).varied(&rng, 0.3),
+                    lumps: 0.25, seed: UInt64(index)
+                )
+            }
         }
         return mesh.geometry(.cloth)
     }

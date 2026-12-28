@@ -62,6 +62,11 @@ extension Builder {
         case .planks: roofBoards(slope, tone, &rng, &mesh)
         default: tiles(slope, tone, slate: skin == .tile && tone.blue > tone.red, &rng, &mesh)
         }
+        if Snow.isFalling {
+            for index in mesh.points.indices {
+                mesh.uvs[index] = [simd_dot(mesh.points[index] - slope.frame.origin, slope.frame.up) / slope.top, Snow.roof]
+            }
+        }
         put(mesh, skin)
     }
 
