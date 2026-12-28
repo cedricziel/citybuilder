@@ -448,7 +448,9 @@ public final class IsoWorldScene: SKScene {
         let changesLook = Self.seasonalTerrain.contains {
             Self.seasonalTerrainName(kind: $0, season: season) != Self.seasonalTerrainName(kind: $0, season: appliedSeason)
         }
+        let wasWinter = appliedSeason == .winter
         appliedSeason = season
+        if wasWinter != (season == .winter) { refreshSnow() }
         guard changesLook else { return }
         refreshGroundBackdropLooks()
         for (coord, spec) in terrainSpecs {

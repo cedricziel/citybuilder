@@ -364,6 +364,25 @@ Grass tiles, and the grass that forest and mountain tiles stand on, SHALL use th
 - **WHEN** the scene renders a snapshot dated summer
 - **THEN** visible grass nodes show the regular grass sprite
 
+### Requirement: Buildings carry snow in winter
+
+In winter a finished building SHALL carry its snow overlay, the sprite named `<still picture>-snow`, over the building and under the night lights, where the atlases hold one. The frames of a working building SHALL share one overlay. Construction sites, burning buildings, roads and ruins SHALL stay bare. The overlay SHALL come and go with the season on the buildings already on screen, and a missing overlay SHALL leave the building as it is. Overlays SHALL be packed in one atlas per age, apart from the building art.
+
+#### Scenario: A building finished in mid-winter
+
+- **WHEN** a construction site turns into a finished building in a snapshot dated winter
+- **THEN** the building shows its snow overlay at once
+
+#### Scenario: Winter ends
+
+- **WHEN** a snapshot dated spring follows one dated winter
+- **THEN** no building carries an overlay
+
+#### Scenario: No overlay art
+
+- **WHEN** the atlases hold no overlay for a building in winter
+- **THEN** the building is drawn as in any other season
+
 ### Requirement: Buildings render in the world's culture
 
 An operational building or upgraded house SHALL use its culture variant sprite (`building-<kind>-<culture>`, `building-house-tier<N>-<culture>`) when the world's culture is not Northern European and the variant exists, and the shared sprite otherwise. Construction stages SHALL use the shared sprites.
