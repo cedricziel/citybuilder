@@ -2,8 +2,9 @@ import CryptoKit
 import Foundation
 import SceneKit
 
-/// Everything of a model that decides its render: geometry, placement and shaders. Renders themselves
-/// differ from run to run, so "unchanged art" is checked here.
+/// A model's geometry, placement and shaders. Renders themselves differ from run to run, so
+/// "unchanged art" is checked here. Material colours are left out: under concurrent builds SceneKit
+/// can hand back a property's old `contents` right after it was set.
 func fingerprint(_ root: SCNNode) -> String {
     var hash = SHA256()
     func feed(_ text: String) {
@@ -28,7 +29,6 @@ func fingerprint(_ root: SCNNode) -> String {
         for material in geometry.materials {
             feed(material.name ?? "")
             feed(material.shaderModifiers?.sorted { $0.key.rawValue < $1.key.rawValue }.map(\.value).joined() ?? "")
-            if let colour = material.diffuse.contents as? NSColor { feed("\(colour)") }
         }
     }
     return hash.finalize().map { String(format: "%02x", $0) }.joined()
