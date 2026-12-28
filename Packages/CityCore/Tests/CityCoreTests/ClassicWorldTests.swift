@@ -3,15 +3,22 @@ import Testing
 @testable import CityCore
 
 /// Pins every world that is not an island game to what the build before
-/// island games created (`add-reason-to-sail` task 1.1). A changed digest
-/// means classic games changed: fix the code, not the pin.
+/// island games created (`add-reason-to-sail` task 1.1), and every island
+/// game without islands to settle to what the build before those created
+/// (`settle-a-new-island` task 1.2). A changed digest means such games
+/// changed: fix the code, not the pin.
 private enum ClassicWorld: String, CaseIterable {
     case archipelago0, archipelago1, archipelago2, archipelago3, archipelago4
     case archipelago5, archipelago6, archipelago7, archipelago8, archipelago9
     case singleIsland, islandRivalry, chapter
+    case islandGame0, islandGame1, islandGame2, islandGame3, islandGame4
+    case islandGame5, islandGame6, islandGame7, islandGame8, islandGame9
+    case easyIslandGame, hardIslandGame, playedIslandGame
 
     /// Kept out of `arguments:`, where a closure crashes the Swift 6.0 compiler.
     static let archipelagos = allCases.filter { $0.rawValue.hasPrefix("archipelago") }
+
+    static let islandGames = allCases.filter { $0.rawValue.hasSuffix("IslandGame") || $0.rawValue.hasPrefix("islandGame") }
 
     func make() -> World {
         switch self {
@@ -28,9 +35,32 @@ private enum ClassicWorld: String, CaseIterable {
                 difficulty: .hard,
                 culture: .mediterranean
             )
+        case .easyIslandGame:
+            islandGame(difficulty: .easy)
+        case .hardIslandGame:
+            islandGame(difficulty: .hard)
+        case .playedIslandGame:
+            Self.played(islandGame())
+        case _ where rawValue.hasPrefix("islandGame"):
+            islandGame(seed: UInt64(rawValue.dropFirst("islandGame".count))!)
         default:
             World.newGame(layout: .archipelago, seed: UInt64(rawValue.dropFirst("archipelago".count))!)
         }
+    }
+
+    /// Two minutes with a lumberjack hut at home, so that trees are felled.
+    private static func played(_ start: World) -> World {
+        var world = start
+        let anchors = (0 ..< world.mapHeight).lazy.flatMap { y in (0 ..< start.mapWidth).map { TileCoordinate(x: $0, y: y) } }
+        let hut = anchors.first {
+            start.canPlace(.lumberjackHut, at: $0) == .allowed
+                && start.catchmentCount(kind: .lumberjackHut, anchor: $0, owner: .player) >= 6
+        }
+        world.enqueue(.place(.lumberjackHut, at: hut!))
+        for _ in 0 ..< 1200 {
+            _ = world.tick()
+        }
+        return world
     }
 }
 
@@ -85,7 +115,20 @@ private let pins: [ClassicWorld: UInt64] = [
     .archipelago9: 6_878_513_442_148_929_153,
     .singleIsland: 14_391_459_522_633_277_923,
     .islandRivalry: 12_835_796_533_837_826_116,
-    .chapter: 15_551_925_525_439_005_950
+    .chapter: 15_551_925_525_439_005_950,
+    .islandGame0: 13_041_883_638_683_578_771,
+    .islandGame1: 16_932_035_607_924_097_617,
+    .islandGame2: 1_939_439_893_224_777_694,
+    .islandGame3: 1_037_255_968_281_629_322,
+    .islandGame4: 192_870_132_264_610_709,
+    .islandGame5: 16_005_680_287_319_196_386,
+    .islandGame6: 8_104_459_920_752_624_256,
+    .islandGame7: 6_950_696_721_229_118_701,
+    .islandGame8: 6_183_883_332_336_961_782,
+    .islandGame9: 1_540_344_850_950_726_522,
+    .easyIslandGame: 16_513_765_856_065_407_529,
+    .hardIslandGame: 8_727_392_550_033_571_970,
+    .playedIslandGame: 7_491_191_071_436_477_851
 ]
 
 @Test("scenario: the classic archipelago is unchanged", arguments: ClassicWorld.archipelagos)
@@ -95,5 +138,10 @@ private func scenarioTheClassicArchipelagoIsUnchanged(_ classic: ClassicWorld) {
 
 @Test("other classic worlds are unchanged", arguments: [ClassicWorld.singleIsland, .islandRivalry, .chapter])
 private func otherClassicWorldsAreUnchanged(_ classic: ClassicWorld) {
+    #expect(digest(classic.make()) == pins[classic], "\(classic): \(digest(classic.make()))")
+}
+
+@Test("scenario: an island game without islands to settle is unchanged", arguments: ClassicWorld.islandGames)
+private func scenarioAnIslandGameWithoutIslandsToSettleIsUnchanged(_ classic: ClassicWorld) {
     #expect(digest(classic.make()) == pins[classic], "\(classic): \(digest(classic.make()))")
 }
