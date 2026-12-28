@@ -298,6 +298,17 @@ public enum UITestSeed {
         arguments.contains("-uiTestShowStats")
     }
 
+    /// `-uiTestWeather snow|rain|fog`: that weather at once and again when it ends, in any season
+    /// (Debug only).
+    public static func forcedWeather(fromArguments arguments: [String]) -> WeatherKind? {
+        #if DEBUG
+        guard let flag = arguments.firstIndex(of: "-uiTestWeather"), arguments.indices.contains(flag + 1) else { return nil }
+        return ["snow": WeatherKind.snow, "rain": .rain, "fog": .coastFog][arguments[flag + 1]]
+        #else
+        return nil
+        #endif
+    }
+
     /// `-uiTestPlace kind@x,y`: the building a started game arms, and the tile its ghost stands on, so
     /// shots of placing need no input. A kind the world has not researched yet shows a red ghost.
     public static func placement(fromArguments arguments: [String]) -> (kind: BuildingKind, tile: TileCoordinate)? {

@@ -64,6 +64,7 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 | `-uiTestSeedWish`        | The same island game with a house at home that lacks only the luxury: the family asks as the game starts. With `-uiTestCulture`.                          |
 | `-uiTestOpenStocks`      | Opens the stocks tray under the status pill, for shots of the goods icons.                                                                                 |
 | `-uiTestOpenShips`       | With `-uiTestStartGame`, opens "Ships & islands".                                                                                                         |
+| `-uiTestWeather <snow\|rain\|fog>` | Forces that weather at once, in any season, again and again (40 s each). Put it before the flags without a value. |
 | `-uiTestShowStats`       | Shows the frame rate and the node and draw counts in the corner of the map.                                                                                |
 | `-uiTestFirstSteps`      | Keeps the first-hour guide ("First steps" card), which every other `-uiTest…` launch starts with dismissed.                                                |
 | `-uiTestStartGame`       | Skips the title and starts the game at once, from the seed above (or a regular new game).                                                                  |

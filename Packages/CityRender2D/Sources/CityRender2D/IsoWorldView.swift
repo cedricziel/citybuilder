@@ -34,7 +34,8 @@ public struct IsoWorldView: View {
         routeOverlayProvider: (@MainActor @Sendable () -> IsoWorldScene.RouteOverlay?)? = nil,
         roadGapProvider: (@MainActor @Sendable () -> RoadGap?)? = nil,
         cameraListener: (@MainActor @Sendable (CameraView) -> Void)? = nil,
-        showsStats: Bool = false
+        showsStats: Bool = false,
+        forcedWeather: WeatherKind? = nil
     ) {
         debugOptions = showsStats ? [.showsFPS, .showsNodeCount, .showsDrawCount] : []
         let prepared = IsoWorldScene()
@@ -42,6 +43,7 @@ public struct IsoWorldView: View {
         prepared.scaleMode = .resizeFill
         let bridge = SnapshotProviderBridge(provider: snapshotProvider)
         prepared.dataSource = bridge
+        prepared.forcedWeather = forcedWeather
         if let intentSink {
             prepared.intentSink = { intent in
                 Task { @MainActor in intentSink(intent) }

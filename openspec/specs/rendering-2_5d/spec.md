@@ -1634,3 +1634,39 @@ A player house with residents SHALL report a `.runningShort(good, intervals:, gr
 #### Scenario: A need that does not bind raises no warning
 - **WHEN** a player merchant house is short of cloth before Weaving is researched
 - **THEN** it has no building issue
+
+### Requirement: Rain and snow fall over the map
+
+While a spell of snow or rain runs (`weather`), the scene SHALL draw it in three depths over the town, with gusts and a cooler light, under the night shade, the badges and the ghost. The number of flakes or drops SHALL follow the view's size, from 450 flakes or 350 drops on a phone to at most twice that, and SHALL not change with the zoom. Far out they are drawn smaller. While a building is being placed 30% of them show. With Reduce Motion only the light changes. Rain SHALL ring the water in view from zoom 0.5 and darken the road tiles, which dry after it. While the game is paused nothing moves.
+
+#### Scenario: Rain and snow fall in three depths
+- **WHEN** it snows or rains
+- **THEN** the flakes or drops come in three depths that share one texture
+
+#### Scenario: A larger view has more, up to twice as many
+- **WHEN** it snows on a large view
+- **THEN** there are twice as many flakes as on a phone, and no more
+
+#### Scenario: Reduce Motion shows the light only
+- **WHEN** it rains with Reduce Motion on
+- **THEN** the light changes and nothing falls
+
+#### Scenario: Placing a building thins the fall
+- **WHEN** a building is being placed during a spell
+- **THEN** 30% of the flakes show
+
+#### Scenario: Flakes are smaller far out
+- **WHEN** the camera zooms out during a spell
+- **THEN** the flakes are drawn smaller
+
+#### Scenario: A paused frame moves nothing
+- **WHEN** a frame is drawn while the game is paused
+- **THEN** no drop moves
+
+#### Scenario: Weather lies under the night shade and the badges
+- **WHEN** it rains
+- **THEN** the weather is under the night shade and the rings are under everything that stands
+
+#### Scenario: Rain rings the water and wets the roads
+- **WHEN** it rains over a coast with a road, and then stops
+- **THEN** rings show on the water and the road darkens, and both are gone afterwards
