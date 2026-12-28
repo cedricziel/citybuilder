@@ -165,7 +165,7 @@ enum MarketTarget: Hashable {
         case .open: "market.button"
         case .done: "market.done"
         case let .row(good): "market.row.\(good.rawValue)"
-        case let .amount(amount): "market.amount.\(amount)"
+        case let .amount(amount): "market.amount.\(amount.rawValue)"
         case .buy: "market.buy"
         case .sell: "market.sell"
         case .delivery: "market.delivery"
