@@ -71,7 +71,7 @@ public enum TextureFiltering {
         if spriteName.hasPrefix("overlay-") {
             return .nearest
         }
-        return kitRendered.contains(stem(of: SnowArt.base(of: spriteName))) ? .linear : .nearest
+        return kitRendered.contains(stem(of: WinterRoad.summer(of: SnowArt.base(of: spriteName)))) ? .linear : .nearest
     }
 
     /// `building-sawmill-operational-2` → `building-sawmill`; `terrain-grass-beach-t3-1` and

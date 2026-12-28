@@ -34,14 +34,14 @@ func scenarioTerrainAtlasExists() {
 @Test("scenario: Retired atlases are gone")
 func scenarioRetiredAtlasesAreGone() throws {
     // Terrain, buildings, people, ships and goods icons are kit renders in Kit.atlas; the badges are in Icons.atlas.
-    // Winter's overlays are packed apart, one atlas per age, so only the ages a town shows are held.
+    // Winter's art is packed apart, so it is held only then: overlays by age, and the frozen roads.
     for retired in ["Terrain", "Buildings", "Units"] {
         let url = worktreeRoot().appendingPathComponent("Resources/\(retired).atlas")
         #expect(!FileManager.default.fileExists(atPath: url.path), "Resources/\(retired).atlas must not exist")
     }
     let atlases = try FileManager.default.contentsOfDirectory(atPath: worktreeRoot().appendingPathComponent("Resources").path)
         .filter { $0.hasSuffix(".atlas") }.sorted()
-    let snow = ["Snow", "SnowAntiquity", "SnowIndustrial", "SnowModern", "SnowRenaissance"].map { "\($0).atlas" }
+    let snow = ["Snow", "SnowAntiquity", "SnowIndustrial", "SnowModern", "SnowRenaissance", "SnowRoads"].map { "\($0).atlas" }
     #expect(atlases == ["Icons.atlas", "Kit.atlas"] + snow)
 }
 

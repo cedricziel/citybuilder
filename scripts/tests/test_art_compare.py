@@ -25,7 +25,7 @@ def _sprite(roof: tuple[int, int, int, int] = (170, 70, 45, 255)) -> Image.Image
 
 
 def _commit(resources: Path, name: str, image: Image.Image) -> None:
-    atlas.save_indexed(image, atlas.kit_path(resources, name))
+    atlas.save_indexed(image, atlas.sprite_path(resources, name))
 
 
 @pytest.mark.scenario("Unchanged recipes pass verification")

@@ -8,6 +8,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from art import roads
+
 # Mirrors `SpriteAtlasRouting.kitAtlasName` in CityRender2D. Every art-kit render lives here:
 # SpriteKit filters a whole atlas page with one mode, and kit art is linear while the legacy pixel
 # art in the other atlases stays nearest (design D7). Every raw render, terrain transitions
@@ -17,8 +19,14 @@ from PIL import Image
 KIT_ATLAS = "Kit"
 
 
-def kit_path(resources: Path, file_name: str) -> Path:
-    return resources / f"{KIT_ATLAS}.atlas" / file_name
+# Mirrors `WinterRoad.atlasName`: held only for winter, so apart from the Kit atlas.
+ROAD_SNOW_ATLAS = "SnowRoads"
+
+
+def sprite_path(resources: Path, file_name: str) -> Path:
+    """Where a drawn or rendered sprite is committed."""
+    folder = ROAD_SNOW_ATLAS if roads.is_winter(file_name) else KIT_ATLAS
+    return resources / f"{folder}.atlas" / file_name
 
 
 # IsoKit's soft light leaves faint halos and noise that cost texture memory and page bytes without

@@ -11,8 +11,8 @@ extension IsoWorldScene {
         }
         // A shore building has no facing-free sprite: show the facing it would get there.
         let shore = ShoreOrientationMath.ghostTextureName(kind: ghost.kind, anchor: ghost.tile, terrain: snapshot.terrain(at:))
-        let texture = shore.map(textureOrPlaceholder(named:))
-            ?? SpriteAtlas.buildingTextureOrPlaceholder(for: ghost.kind, coord: ghost.tile)
+        // A road to be placed shows the tile of the season, like the roads it will join.
+        let texture = textureOrPlaceholder(named: shore ?? roadPicture(SpriteAtlas.buildingName(for: ghost.kind, coord: ghost.tile)))
         let node = ghostNode ?? SKSpriteNode(texture: texture)
         node.texture = texture
         // Sprites differ in size (a wide cell fits a long shadow), so the ghost takes each texture's own.

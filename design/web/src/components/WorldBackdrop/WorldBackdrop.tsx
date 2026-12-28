@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { buildingSprites, type buildingSpritesKey } from "../../generated/buildings";
+import { buildingSnow } from "../../generated/snow";
 import { buildingFootprints } from "../../generated/buildingFootprints";
 import { buildingSizes } from "../../generated/buildingSizes";
 import { buildingLights } from "../../generated/lights";
@@ -257,7 +258,8 @@ export function WorldBackdrop({
         <img
           key={key}
           className={`cb-world__building ${building.ghost ? "cb-world__building--ghost" : ""}`}
-          {...retina(buildingSprites[building.art])}
+          // Winter freezes the road: its own tile, in place of the summer one.
+          {...retina((season === "winter" && building.art === "road" && buildingSnow.road) || buildingSprites[building.art])}
           alt={building.art}
           style={place}
         />
