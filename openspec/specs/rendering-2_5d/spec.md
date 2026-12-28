@@ -1670,3 +1670,15 @@ While a spell of snow or rain runs (`weather`), the scene SHALL draw it in three
 #### Scenario: Rain rings the water and wets the roads
 - **WHEN** it rains over a coast with a road, and then stops
 - **THEN** rings show on the water and the road darkens, and both are gone afterwards
+
+#### Scenario: A road built in the rain is wet and dries with the rest
+- **WHEN** a road is built, or built again, while it rains
+- **THEN** its tile is as dark as the others and dries with them
+
+#### Scenario: Steady rain does not repaint the roads
+- **WHEN** the roads are as wet as they get
+- **THEN** they are not tinted again until the wetness changes or a building pass runs
+
+#### Scenario: Rain inland tries each ring once a lifetime
+- **WHEN** it rains with no water in view
+- **THEN** each ring looks for water at most once every 0.8 seconds

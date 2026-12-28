@@ -10,14 +10,21 @@ struct SceneWeather {
     static let ringDepth: CGFloat = 1.5
     /// How dark the wettest road is.
     static let wetBlend: CGFloat = 0.24
+    /// The least change in wetness worth another pass over the road tiles.
+    static let wetStep = 0.05
 
     var director = WeatherDirector()
     let layer = WeatherLayerNode()
     let ringLayer = SKNode()
     var lastFrame: TimeInterval?
     var rings: [(node: SKSpriteNode, age: CGFloat)] = []
-    /// How wet the roads were last drawn.
+    /// How often a ring was placed or tried; for tests.
+    var ringTries = 0
+    /// How wet the roads were last drawn, and after how many building passes.
     var wet = 0.0
+    var wetPass = 0
+    /// How often the road tiles were tinted; for tests.
+    var wetRedraws = 0
     var rng = DeterministicRNG(seed: 0x21A6_5EED)
 }
 
@@ -51,11 +58,18 @@ extension IsoWorldScene {
         ripple(drops ? levels.fall * (ghostProvider?() != nil ? WeatherLayerNode.ghostShare : 1) : 0, step: step, in: snapshot)
     }
 
-    /// Darkens the road tiles on screen; they are dry again at 0.
+    /// Darkens the road tiles on screen; they are dry again at 0. The tiles are gone over only when
+    /// the wetness has moved by a visible step, when it reaches dry or soaked, or when a building pass
+    /// may have brought new road tiles.
     private func wetRoads(_ wet: Double, in snapshot: WorldSnapshot) {
         let wet = reduceMotion ? 0 : wet
         guard wet > 0 || weather.wet > 0 else { return }
+        let pass = spriteReconcileCounts.buildingPasses
+        let moved = abs(wet - weather.wet) >= SceneWeather.wetStep || ((wet == 0 || wet == 1) && wet != weather.wet)
+        guard moved || pass != weather.wetPass else { return }
         weather.wet = wet
+        weather.wetPass = pass
+        weather.wetRedraws += 1
         for (anchor, node) in buildingNodes {
             guard let id = snapshot.occupiedTiles[anchor], snapshot.buildings[id]?.kind == .road else { continue }
             node.color = SKColor(red: 0.07, green: 0.09, blue: 0.13, alpha: 1)
@@ -84,9 +98,11 @@ extension IsoWorldScene {
         for index in weather.rings.indices {
             var age = weather.rings[index].age + step / 0.8
             let node = weather.rings[index].node
-            if age >= 1 || node.isHidden {
+            // A ring is placed once a lifetime, found water or not.
+            if age >= 1 {
                 age = age.truncatingRemainder(dividingBy: 1)
                 node.isHidden = !placeRing(node, on: tiles, in: snapshot)
+                weather.ringTries += 1
             }
             weather.rings[index].age = age
             node.size = CGSize(width: 4 + 14 * age, height: 2 + 7 * age)

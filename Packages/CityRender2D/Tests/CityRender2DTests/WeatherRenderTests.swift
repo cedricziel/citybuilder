@@ -19,13 +19,15 @@ private func frame(
 
 private let road = Building(id: EntityID(raw: 1), kind: .road, anchor: TileCoordinate(x: 8, y: 8), state: .operational)
 
-/// Land west of column 12, sea east of it, one road.
-private func coast(tick: UInt64) -> WorldSnapshot {
+/// Land west of column `shore`, sea east of it, and roads.
+private func coast(tick: UInt64, shore: Int = 12, roads: [Building] = [road]) -> WorldSnapshot {
     let base = World.fixtureWithTerrain(width: 24, height: 24, fill: .grass, seed: 1).snapshot()
     return WorldSnapshot(
         tickCount: tick, simulatedTime: base.simulatedTime, mapWidth: 24, mapHeight: 24,
-        terrainGrid: (0 ..< 576).map { $0 % 24 >= 12 ? .water : .grass }, occupiedTiles: [road.anchor: road.id],
-        buildings: [road.id: road], carriers: [], economy: base.economy, totalPopulation: 0,
+        terrainGrid: (0 ..< 576).map { $0 % 24 >= shore ? .water : .grass },
+        occupiedTiles: Dictionary(uniqueKeysWithValues: roads.map { ($0.anchor, $0.id) }),
+        buildings: Dictionary(uniqueKeysWithValues: roads.map { ($0.id, $0) }), carriers: [],
+        economy: base.economy, totalPopulation: 0,
         camera: Camera(centerX: 10, centerY: 10, zoom: 1)
     )
 }
@@ -136,4 +138,55 @@ func scenarioRingsAndWetRoads() throws {
     run(scene, source, from: 100, frames: 600)
     #expect(node.colorBlendFactor == 0, "the road dries")
     #expect(scene.weather.layer.parent == nil && scene.weather.ringLayer.parent == nil)
+}
+
+@MainActor
+@Test("scenario: a road built in the rain is wet and dries with the rest")
+func scenarioNewRoadInRain() throws {
+    let (scene, source) = forced(.rain, frames: 140)
+    let second = Building(id: EntityID(raw: 2), kind: .road, anchor: TileCoordinate(x: 9, y: 8), state: .operational)
+    let step = { (index: Int, roads: [Building]) in
+        source.snapshot = coast(tick: UInt64(180 + index), roads: roads)
+        scene.update(TimeInterval(index) * 0.1)
+    }
+    step(140, [road, second])
+    let added = try #require(scene.buildingNodes[second.anchor])
+    #expect(added.colorBlendFactor > 0.2)
+    // Removed and built again: the new tile is wet too.
+    step(141, [road])
+    step(142, [road, second])
+    let again = try #require(scene.buildingNodes[second.anchor])
+    #expect(again.colorBlendFactor > 0.2)
+    scene.forcedWeather = nil
+    for index in 143 ..< 743 {
+        step(index, [road, second])
+    }
+    #expect(again.colorBlendFactor == 0 && scene.buildingNodes[road.anchor]?.colorBlendFactor == 0)
+}
+
+@MainActor
+@Test("scenario: steady rain does not repaint the roads")
+func scenarioSteadyRainIsCheap() {
+    let (scene, source) = forced(.rain, frames: 140)
+    let painted = scene.weather.wetRedraws
+    run(scene, source, from: 140, frames: 50)
+    #expect(scene.weather.wetRedraws == painted)
+}
+
+@MainActor
+@Test("scenario: rain inland tries each ring once a lifetime")
+func scenarioRingsInland() {
+    let scene = IsoWorldScene()
+    scene.size = CGSize(width: 1024, height: 768)
+    let source = Source()
+    scene.dataSource = source
+    scene.forcedWeather = .rain
+    for index in 0 ..< 180 {
+        source.snapshot = coast(tick: UInt64(180 + index), shore: 24)
+        scene.update(TimeInterval(index) * 0.1)
+    }
+    // 18 s of frames at most, 0.8 s a lifetime.
+    #expect(scene.weather.ringTries <= scene.weather.rings.count * 24)
+    let hidden = scene.weather.rings.map(\.node.isHidden)
+    #expect(!hidden.contains(false))
 }
