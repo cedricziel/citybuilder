@@ -30,12 +30,7 @@ private func town(balance: Int64 = 1000, stocked: Bool = true) -> World {
 
 @MainActor
 private func phone(_ world: World = town()) -> GameSession {
-    let session = GameSession(world: world)
-    session.showsPhonePanels = true
-    session.undoIdiom = .phone
-    session.confirmsBuildingPlacement = true
-    session.hideFirstSteps()
-    return session
+    phoneSession(world)
 }
 
 @MainActor

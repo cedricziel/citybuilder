@@ -22,10 +22,8 @@ public extension World {
         let footprint = BuildingCatalog.spec(for: kind).footprint
         let roads = scannedRoads(anchor: anchor, footprint: footprint)
         guard roads.first != nil else { return RoadAccess.none }
-        guard let stores = storesToReach(from: kind, at: anchor) else { return .joined }
-        let wanted = roadNetworks(beside: stores)
-        let labels = roadGraph.componentLabels()
-        return roads.contains { labels[$0].map(wanted.contains) ?? false } ? .joined : .cutOff
+        guard let stores = storesToReach(from: kind, at: anchor, along: roads) else { return .joined }
+        return isBeside(roads, networks: roadNetworks(beside: stores)) ? .joined : .cutOff
     }
 }
 
@@ -37,8 +35,13 @@ extension World {
 
     /// The stores a building's road must reach for it to report nothing,
     /// nil when any road will do.
-    private func storesToReach(from kind: BuildingKind, at anchor: TileCoordinate) -> [Building]? {
+    private func storesToReach(from kind: BuildingKind, at anchor: TileCoordinate, along roads: AccessRoads) -> [Building]? {
+        let pending = Building(id: EntityID(raw: 0), kind: kind, anchor: anchor, state: .operational)
         switch kind {
+        case .warehouse, .granary:
+            return townStores()
+        case .marketplace:
+            return marketSuppliers(of: pending, roads: roads) { hubService() }
         case .house:
             return operationalHubs().filter { $0.owner == .player }
         case .port:
@@ -52,8 +55,7 @@ extension World {
             // A colony's port loads what stands beside it.
             return stores.isEmpty ? nil : stores
         default:
-            let built = Building(id: EntityID(raw: 0), kind: kind, anchor: anchor, state: .operational)
-            guard Self.activeRecipe(of: built) != nil else { return nil }
+            guard Self.activeRecipe(of: pending) != nil else { return nil }
             return goodsBuffers(of: .player).filter { $0.state == .operational }
         }
     }

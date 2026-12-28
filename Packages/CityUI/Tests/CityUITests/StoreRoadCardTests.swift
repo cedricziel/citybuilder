@@ -28,6 +28,45 @@ struct StoreRoadCardTests {
         return InspectorViewModel.make(from: snapshot, tile: anchor, buildings: snapshot.buildings)
     }
 
+    @Test("the bar says what a cut-off store or marketplace lacks", arguments: [
+        (
+            BuildingKind.warehouse, "This road doesn't reach the rest of your town.",
+            "Diese Straße führt nicht in den Rest deiner Stadt."
+        ),
+        (.marketplace, "This road reaches nothing to stock it.", "Über diese Straße kommt keine Ware her.")
+    ])
+    func theBarSaysWhatACutOffStoreLacks(kind: BuildingKind, english: String, german: String) {
+        var world = roadGapWorld()
+        layRoads(4 ... 6, y: 10, in: &world)
+        let session = phoneSession(world)
+        // Just above the road.
+        let tile = at(x: 4, y: 10 - BuildingCatalog.spec(for: kind).footprint.height)
+        #expect(session.roadLine(for: kind, at: tile) == english)
+        Language.$scoped.withValue(.de) {
+            #expect(session.roadLine(for: kind, at: tile) == german)
+        }
+    }
+
+    @Test("an old town's cut-off stores are named one card at a time")
+    func anOldTownsCutOffStoresAreNamedOneCardAtATime() {
+        var world = roadGapWorld()
+        inject(.townCenter, 12, 7, in: &world)
+        layRoads(12 ... 14, y: 10, in: &world)
+        inject(.warehouse, 7, 9, in: &world)
+        inject(.warehouse, 3, 3, in: &world)
+        let session = phoneSession(world)
+        func run(ticks: Int) {
+            for _ in 0 ..< ticks {
+                session.step()
+            }
+        }
+        run(ticks: 601)
+        #expect(session.shownNote?.title == "Warehouse stands idle")
+        session.dismissNote()
+        run(ticks: 599)
+        #expect(session.shownNote == nil)
+    }
+
     @Test("scenario: a cut-off warehouse and marketplace say so on their cards")
     func scenarioCutOffStoresSaySoOnTheirCards() {
         #expect(card(of: .warehouse).problem == "Its road doesn't reach the rest of your town")

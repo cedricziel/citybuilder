@@ -96,6 +96,8 @@ extension World {
     private func roadTargets(of building: Building) -> [Building] {
         let targets = switch building.kind {
         case .house: operationalHubs().filter { $0.owner == .player }
+        case .warehouse, .granary: townStores()
+        case .marketplace: marketSuppliers(of: building, roads: nil) { hubService() }
         default: goodsBuffers(of: .player).filter { $0.state == .operational }
         }
         return targets.filter {
@@ -122,9 +124,8 @@ extension World {
         if building.kind == .port {
             return isCutOffPort(building, tileToIsland: tileToIsland)
         }
-        let labels = roadGraph.componentLabels()
-        let isJoined = roads.contains { labels[$0].map(wanted.contains) ?? false }
-        return !isJoined && (building.kind == .house || Self.activeRecipe(of: building) != nil)
+        return !isBeside(roads, networks: wanted) && (building.kind == .house || Self.storeKinds.contains(building.kind)
+            || Self.activeRecipe(of: building) != nil)
     }
 
     /// An operational port with a road, on an island with a town center,

@@ -7,12 +7,8 @@ import Testing
 
 /// Two roads along y = 3, apart: the west one over x 0 to 20, the east one from x 24.
 private func twoRoads() -> World {
-    var world = World.fixtureWithTerrain(width: 44, height: 9, fill: .grass, seed: 1)
-    for x in Array(0 ... 20) + Array(24 ... 43) {
-        let tile = TileCoordinate(x: x, y: 3)
-        SignatureFixture.inject(.road, at: tile, in: &world)
-        world.roadGraph.addRoad(at: tile)
-    }
+    var world = joinedWorld(width: 44, height: 9)
+    layRoads(row(3, 0 ... 20) + row(3, 24 ... 43), in: &world)
     return world
 }
 
@@ -137,6 +133,14 @@ func theMessageAndTheRestockCarriersAgree(source: MarketSource) {
     #expect(world.buildingIssues()[empty] == .nothingToStock)
 }
 
+@Test func aStoreBesideAnEmptyMarketplaceStillStocksIt() {
+    var world = twoRoads()
+    let market = build(.marketplace, at: 0, in: &world)
+    build(.marketplace, at: 8, in: &world)
+    build(.warehouse, at: 16, in: &world)
+    #expect(world.buildingIssues()[market] == nil)
+}
+
 @Test("a marketplace joined to a workshop for the houses is quiet")
 func aMarketplaceJoinedToAWorkshopForTheHousesIsQuiet() {
     var world = twoRoads()
@@ -146,4 +150,21 @@ func aMarketplaceJoinedToAWorkshopForTheHousesIsQuiet() {
 
     build(.farm, at: 12, in: &world)
     #expect(world.buildingIssues()[market] == nil)
+}
+
+// MARK: - The way to build
+
+@Test("the way offered to a cut-off store or marketplace leads to what it lacks", arguments: [
+    (BuildingKind.warehouse, BuildingKind.townCenter),
+    (.granary, .townCenter),
+    (.marketplace, .townCenter),
+    (.marketplace, .farm)
+])
+func theWayOfferedLeadsToWhatItLacks(kind: BuildingKind, target: BuildingKind) {
+    var world = twoRoads()
+    build(target, at: 16, in: &world)
+    let store = build(kind, at: 26, in: &world)
+    let gap = world.roadGap(of: store)
+    #expect(gap?.target.kind == target)
+    #expect(gap?.tiles.isEmpty == false)
 }

@@ -44,10 +44,9 @@ public extension World {
     }
 
     internal func buildingIssues(tileToIsland: [TileCoordinate: IslandID], service: HubService) -> [EntityID: BuildingIssue] {
-        let components = roadGraph.componentLabels()
         let stores = goodsBuffers(of: .player).filter { $0.state == .operational }
         let storageComponents = roadNetworks(beside: stores)
-        let townComponents = roadNetworks(beside: stores.filter { Self.townKinds.contains($0.kind) })
+        let townComponents = roadNetworks(beside: townStores())
         let marketComponents = roadNetworks(beside: service.hubs.filter { $0.owner == .player })
         var issues: [EntityID: BuildingIssue] = [:]
         for building in buildings.values where building.owner == .player && building.state == .operational {
@@ -82,12 +81,12 @@ public extension World {
                 if service.hubOf[building.id] != nil {
                     issues[building.id] = shortageIssue(of: building)
                 } else {
-                    let reachesMarket = roads.contains { components[$0].map(marketComponents.contains) ?? false }
+                    let reachesMarket = isBeside(roads, networks: marketComponents)
                     issues[building.id] = reachesMarket ? .noMarketInReach : .noRoadToMarket
                 }
                 continue
             }
-            guard roads.contains(where: { components[$0].map(storageComponents.contains) ?? false }) else {
+            guard isBeside(roads, networks: storageComponents) else {
                 issues[building.id] = .noRouteToStorage
                 continue
             }
