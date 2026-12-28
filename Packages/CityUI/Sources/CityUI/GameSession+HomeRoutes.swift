@@ -203,7 +203,7 @@ extension GameSession {
 
     /// A banner loses no time while the game waits for the player.
     var isBannerTimeRunning: Bool {
-        !isPaused && !holdsForCard && chapterCard == nil
+        !isStandingStill
     }
 
     func undoHomeRoute() {

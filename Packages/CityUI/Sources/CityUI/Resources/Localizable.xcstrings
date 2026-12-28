@@ -8809,6 +8809,60 @@
         }
       }
     },
+    "note.hunger.text" : {
+      "comment" : "Text of the hunger note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einem Haus fehlt Nahrung, deshalb ziehen Leute fort. Brot ersetzt keine Nahrung. Baue mehr Höfe oder kaufe Nahrung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A house has run out of food, so people move away. Bread doesn't replace food. Build more farms, or buy food."
+          }
+        }
+      }
+    },
+    "note.hunger.text.winter" : {
+      "comment" : "Text of the hunger note when winter is the cause, shown in winter and spring.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einem Haus fehlt Nahrung, deshalb ziehen Leute fort. Im Winter geben Höfe nur die Hälfte, und Brot ersetzt keine Nahrung. Baue mehr Höfe oder kaufe Nahrung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A house has run out of food, so people move away. Farms give half as much in winter, and bread doesn't replace food. Build more farms, or buy food."
+          }
+        }
+      }
+    },
+    "note.hunger.title" : {
+      "comment" : "Note card when residents leave for lack of food.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hunger treibt Leute fort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People are leaving hungry"
+          }
+        }
+      }
+    },
     "note.winter.button" : {
       "comment" : "The winter card's button: the build tray opens at the farm.",
       "extractionState" : "manual",
@@ -9021,6 +9075,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abandon"
+          }
+        }
+      }
+    },
+    "orders.abandon.cost.crown" : {
+      "comment" : "What giving up a crown order costs. %lld is the favour lost.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Gunst der Krone sinkt um %lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Crown's favour falls by %lld."
+          }
+        }
+      }
+    },
+    "orders.abandon.cost.rival" : {
+      "comment" : "What giving up a neighbour's order costs. %1$@ is the town, %2$lld the favour lost.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Gunst von %1$@ sinkt um %2$lld."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@'s favour falls by %2$lld."
+          }
+        }
+      }
+    },
+    "orders.abandon.free" : {
+      "comment" : "Under the question before giving up an order that costs no favour.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das kostet keine Gunst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It costs no favour."
+          }
+        }
+      }
+    },
+    "orders.abandon.title" : {
+      "comment" : "Asks before an accepted order is given up. %lld %@ is the amount and good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auftrag über %lld %@ aufgeben?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give up the order for %lld %@?"
           }
         }
       }
@@ -9457,6 +9583,24 @@
         }
       }
     },
+    "orders.empty.later" : {
+      "comment" : "Empty orders board from the second year on. %@ is a season and year.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerade keine Aufträge. Im %@ fragt vielleicht die Krone; Nachbarstädte fragen, wenn ihnen etwas fehlt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No orders right now. The Crown may ask in %@; neighbours ask when they are short."
+          }
+        }
+      }
+    },
     "orders.favourGain" : {
       "comment" : "Favour an order earns.",
       "extractionState" : "manual",
@@ -9855,6 +9999,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orders"
+          }
+        }
+      }
+    },
+    "orders.waiting" : {
+      "comment" : "On the order board while the game holds for an offer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Stadt wartet, solange ein Angebot offen ist. Nimm an, lehne ab oder schließe die Aufträge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The town waits while an offer is open. Accept it, decline it or close the board."
           }
         }
       }

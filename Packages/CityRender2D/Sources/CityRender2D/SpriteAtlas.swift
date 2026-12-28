@@ -25,6 +25,7 @@ public enum SpriteAtlasRouting {
         if SnowArt.isOverlay(spriteName) { return SnowArt.atlasName(for: spriteName) }
         if WinterRoad.isWinter(spriteName) { return WinterRoad.atlasName }
         if WinterShore.isWinter(spriteName) { return WinterShore.atlasName }
+        if spriteName.hasPrefix("bird-") { return BirdArt.atlasName }
         // Every terrain, building, people (porters too), vehicle, animal and ship family, the goods icons, the building
         // status icons and the effects are art-kit renders; the Terrain, Buildings and Units atlases are retired.
         let kitPrefixes = ["terrain-", "building-", "walker-", "carrier-", "porter-", "animal-", "ship-", "good-", "status-", "effect-"]
@@ -38,7 +39,7 @@ public enum SpriteAtlasRouting {
     /// All atlas names known to the routing table. Used by the
     /// asset-presence check and the lazy-construction probe.
     public static let allAtlasNames: [String] = [
-        iconsAtlasName, kitAtlasName
+        iconsAtlasName, kitAtlasName, BirdArt.atlasName
     ]
 }
 

@@ -166,6 +166,8 @@ public enum WorldEvent: Sendable {
     case shipStillIdle(ship: EntityID)
     /// The first family to fall back because the luxury ran out, once per game; `World.luxurySupply` says why there is none.
     case familyLostLuxury(house: EntityID)
+    /// A resident left a player's house because food ran short past its grace.
+    case residentLeftHungry(house: EntityID)
 }
 
 /// Why a demolition was refused.
@@ -266,7 +268,8 @@ extension WorldEvent: Equatable {
             return lBuilding == rBuilding
         case let (.residentLeftWithFever(lHouse), .residentLeftWithFever(rHouse)),
              let (.houseAskedForLuxury(lHouse), .houseAskedForLuxury(rHouse)),
-             let (.familyLostLuxury(lHouse), .familyLostLuxury(rHouse)):
+             let (.familyLostLuxury(lHouse), .familyLostLuxury(rHouse)),
+             let (.residentLeftHungry(lHouse), .residentLeftHungry(rHouse)):
             return lHouse == rHouse
         case let (.shipThankedForLuxury(lHouse, lIsland), .shipThankedForLuxury(rHouse, rIsland)):
             return lHouse == rHouse && lIsland == rIsland
@@ -317,7 +320,8 @@ public extension WorldEvent {
              let .houseAskedForLuxury(building),
              let .shipThankedForLuxury(building, _),
              let .shipStillIdle(building),
-             let .familyLostLuxury(building):
+             let .familyLostLuxury(building),
+             let .residentLeftHungry(building):
             return building
         case .forestHarvested,
              .placementRejected,
@@ -403,7 +407,8 @@ public extension WorldEvent {
              .houseAskedForLuxury,
              .shipThankedForLuxury,
              .shipStillIdle,
-             .familyLostLuxury:
+             .familyLostLuxury,
+             .residentLeftHungry:
             return nil
         }
     }
@@ -464,6 +469,7 @@ public extension WorldEvent {
         case .shipThankedForLuxury: return 47
         case .shipStillIdle: return 48
         case .familyLostLuxury: return 49
+        case .residentLeftHungry: return 50
         }
     }
 }

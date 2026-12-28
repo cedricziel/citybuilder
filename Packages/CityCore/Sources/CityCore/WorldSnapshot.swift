@@ -40,6 +40,8 @@ public struct IslandSummary: Hashable, Sendable {
 public struct WorldSnapshot: Hashable, Sendable {
     /// Mutable so a renderer can show a still world at another time of day.
     public var tickCount: UInt64
+    /// The world's seed, for looks that must repeat, such as the weather.
+    public let seed: UInt64
     public let simulatedTime: SimulationDuration
     public let mapWidth: Int
     public let mapHeight: Int
@@ -165,9 +167,11 @@ public struct WorldSnapshot: Hashable, Sendable {
         blightedFields: Set<EntityID> = [],
         feverHouses: Set<EntityID> = [],
         isFestivalCrowd: Bool = false,
-        isSeasonalEventUnderWay: Bool = false
+        isSeasonalEventUnderWay: Bool = false,
+        seed: UInt64 = 0
     ) {
         self.tickCount = tickCount
+        self.seed = seed
         self.simulatedTime = simulatedTime
         self.mapWidth = mapWidth
         self.mapHeight = mapHeight
@@ -330,7 +334,8 @@ public extension World {
             blightedFields: Set(buildings.values.filter(isBlighted).map(\.id)),
             feverHouses: Set(feverHouses().map(\.id)),
             isFestivalCrowd: isFestivalCrowd,
-            isSeasonalEventUnderWay: seasonalEvents.active != nil
+            isSeasonalEventUnderWay: seasonalEvents.active != nil,
+            seed: seed
         )
     }
 

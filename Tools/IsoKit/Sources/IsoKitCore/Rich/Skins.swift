@@ -35,6 +35,12 @@ enum Skin: String {
         return material
     }
 
+    /// Winter's snow on a roof that keeps its painted material, or nil in summer.
+    static func snowOnly(_ skin: Skin) -> [SCNShaderModifierEntryPoint: String]? {
+        guard Snow.isFalling else { return nil }
+        return [.surface: noise + "\n#pragma body\n" + Snow.surface(skin, .settles)]
+    }
+
     private static let white = Tex.bitmap(seed: 1) { ctx, _ in
         Tex.fill(ctx, RGB(1, 1, 1), CGRect(x: 0, y: 0, width: Tex.size, height: Tex.size))
     }

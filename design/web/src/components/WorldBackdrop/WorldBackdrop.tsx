@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { WeatherEffect } from "../WeatherEffect/WeatherEffect";
 import { buildingSprites, type buildingSpritesKey } from "../../generated/buildings";
 import { buildingSnow } from "../../generated/snow";
 import { buildingFootprints } from "../../generated/buildingFootprints";
@@ -109,6 +110,8 @@ export interface WorldBackdropProps {
   season?: "summer" | "autumn" | "winter";
   /** Night: the blue night overlay over the world, with houses' and workshops' windows lit. */
   night?: boolean;
+  /** A spell of weather over the map: falling snow, or rain with wet roads. */
+  weather?: "snow" | "rain";
   /** Where `center` lands vertically, as a fraction of the viewport height. Default 0.5. */
   focusY?: number;
   /** Highlight one tile with the selection diamond. */
@@ -187,6 +190,7 @@ export function WorldBackdrop({
   center,
   season = "summer",
   night = false,
+  weather,
   focusY = 0.5,
   selected,
   area,
@@ -261,7 +265,7 @@ export function WorldBackdrop({
           // Winter freezes the road: its own tile, in place of the summer one.
           {...retina((season === "winter" && building.art === "road" && buildingSnow.road) || buildingSprites[building.art])}
           alt={building.art}
-          style={place}
+          style={weather === "rain" && building.art === "road" ? { ...place, filter: "brightness(0.8) saturate(0.9)" } : place}
         />
       ),
       lights: lit ? <img key={`${key}-lights`} className="cb-world__lights" {...retina(lit)} alt="" style={place} /> : undefined,
@@ -299,6 +303,7 @@ export function WorldBackdrop({
         {standing.map((item) => item.lights)}
         {roadGap ? <RoadGapOverlay gap={roadGap} at={at} /> : null}
       </div>
+      {weather ? <WeatherEffect kind={weather} /> : null}
       {children ? <div className="cb-world__overlay">{children}</div> : null}
     </div>
   );

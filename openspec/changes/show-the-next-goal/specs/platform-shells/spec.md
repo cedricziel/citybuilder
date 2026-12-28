@@ -54,7 +54,7 @@ Where the guide folds into a capsule, a note card SHALL wait while the guide car
 - **THEN** its last line can be scrolled above the bottom bar, and every word of its title is whole
 
 ### Requirement: Ticks come from the town
-A good's row SHALL be ticked when a store of the player's holds it, or a recorded season shows it stored or used by houses. Food SHALL be ticked when a recorded winter ended with food stored and no fewer residents than the autumn before. A tick SHALL stay for the session. When every row is ticked, the card SHALL say that a full house moves up soon. Nothing about the goal SHALL be saved with the town.
+A good's row SHALL be ticked when a store of the player's holds it, or a recorded season shows it stored or used by houses. Food SHALL be ticked when the last recorded winter ended with food stored and no fewer residents than the autumn before. A tick SHALL stay for the session, except food's, which SHALL follow the last winter, as "all year round" has to stay true. When every row is ticked, the card SHALL say that a full house moves up soon. Nothing about the goal SHALL be saved with the town.
 
 #### Scenario: The first bread
 - **WHEN** the first bread reaches a store
@@ -67,6 +67,10 @@ A good's row SHALL be ticked when a store of the player's holds it, or a recorde
 #### Scenario: A winter with loss
 - **WHEN** autumn ends with 30 residents and winter with 13
 - **THEN** "Food all year round" stays open
+
+#### Scenario: A later winter with loss
+- **WHEN** "Food all year round" is ticked and a later winter ends with fewer residents than its autumn
+- **THEN** the row loses its tick
 
 ### Requirement: An old town's goal shows where it stands
 When a save is loaded, the goal and its ticks SHALL follow from the town and its recorded seasons, without a change to the save. A town that has merchants, or had them in a recorded season, SHALL see the next age. Loading SHALL NOT show the note for the first merchants or the banner for finished First steps.

@@ -30,6 +30,24 @@ extension World {
         }
     }
 
+    /// An offer the player could accept now.
+    public func canAccept(_ order: Order) -> Bool {
+        order.state == .offered && (!order.issuer.isBoardOrder || acceptedOrderCount < OrderRules.maxAccepted)
+    }
+
+    /// The start of the next season at which the crown may ask. It asks nothing when the town
+    /// has nothing to spare or the board is full.
+    public var nextCrownOrderTick: UInt64 {
+        let season = max(Int(tickCount / Self.seasonTicks) + 1, OrderRules.firstSeason)
+        let past = (season - OrderRules.firstSeason) % crownOrderEvery
+        return UInt64(past == 0 ? season : season + crownOrderEvery - past) * Self.seasonTicks
+    }
+
+    /// Seasons between the crown's orders.
+    private var crownOrderEvery: Int {
+        max(1, (age.orderEvery * difficulty.orderCadencePercent + 50) / 100)
+    }
+
     /// Accepted crown and rival orders: town orders sit outside the limit.
     public var acceptedOrderCount: Int {
         orders.orders.count { $0.state == .accepted && $0.issuer.isBoardOrder }
@@ -100,9 +118,7 @@ extension World {
     // MARK: - Commands
 
     mutating func applyAcceptOrder(_ id: OrderID, events: inout [WorldEvent]) {
-        guard let index = orderIndex(id), orders.orders[index].state == .offered,
-              !orders.orders[index].issuer.isBoardOrder || acceptedOrderCount < OrderRules.maxAccepted
-        else { return }
+        guard let index = orderIndex(id), canAccept(orders.orders[index]) else { return }
         orders.orders[index].state = .accepted
         events.append(.orderAccepted(order: id))
     }
@@ -129,8 +145,7 @@ extension World {
     private mutating func issueOrders(events: inout [WorldEvent]) {
         let season = Int(tickCount / Self.seasonTicks)
         guard season >= OrderRules.firstSeason else { return }
-        let every = max(1, (age.orderEvery * difficulty.orderCadencePercent + 50) / 100)
-        if (season - OrderRules.firstSeason).isMultiple(of: every) {
+        if (season - OrderRules.firstSeason).isMultiple(of: crownOrderEvery) {
             issueCrownOrder(events: &events)
         }
         let slots = rivals.sorted { $0.id < $1.id }

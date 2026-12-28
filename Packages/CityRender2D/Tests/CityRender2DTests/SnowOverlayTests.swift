@@ -62,7 +62,8 @@ struct SnowOverlayTests {
         ("building-house", "building-house-snow"),
         ("building-house-tier2-modern-east-asian", "building-house-tier2-modern-east-asian-snow"),
         ("building-town-center-operational-2", "building-town-center-snow"),
-        ("building-port-n-operational-4", "building-port-n-snow")
+        ("building-port-n-operational-4", "building-port-n-snow"),
+        ("building-monument-constructing-1", "building-monument-constructing-1-snow")
     ])
     func named(picture: String, overlay: String) {
         #expect(SnowArt.name(for: picture) == overlay)
@@ -120,6 +121,14 @@ struct SnowOverlayTests {
         let town = Town(building(kind, state))
         #expect(town.node != nil)
         #expect(town.snow == nil)
+    }
+
+    @Test("an unfinished monument, which stands for seasons, carries snow")
+    func monument() {
+        let town = Town(building(.monument))
+        #expect(town.node != nil)
+        #expect(town.snow != nil)
+        #expect(Town(building(.monument, .constructing)).snow == nil)
     }
 
     @Test("snow comes and goes with the season, on the building already there")

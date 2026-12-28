@@ -312,7 +312,9 @@ func scenarioAFulfilledOrderRaisesABanner() throws {
 @MainActor
 @Test("scenario: a missed order raises a banner")
 func scenarioAMissedOrderRaisesABanner() throws {
-    let session = boardSession([order(1, issuer: .rival(1), good: .bread, quantity: 24, state: .failed, delivered: 8)]) { world in
+    var missed = order(1, issuer: .rival(1), good: .bread, quantity: 24, state: .failed, delivered: 8)
+    missed.closedTick = spring1203Deadline + 1
+    let session = boardSession([missed]) { world in
         world.rivals = [RivalTown(
             id: 1, name: "Ravenmoor", islandID: 1, culture: .mediterranean, colour: .crimson,
             age: world.age, treasury: 100, townCenterID: EntityID(raw: 9), ai: RivalAIState()

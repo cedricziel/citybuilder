@@ -8,10 +8,10 @@ enum SnowArt {
     private static let patchSuffix = "-patch"
 
     /// The overlay for a building drawn with `picture`. A working building's frames share one; a
-    /// construction stage, a road and a ruin have none.
+    /// road, a ruin and a construction stage have none, except the stages an unfinished monument stands in.
     static func name(for picture: String) -> String? {
         guard picture.hasPrefix("building-"), !picture.hasPrefix("building-road"), !picture.hasPrefix("building-ruins"),
-              !picture.contains("-constructing-")
+              !picture.contains("-constructing-") || picture.hasPrefix("building-monument-")
         else { return nil }
         let still = picture.range(of: "-operational-").map { String(picture[..<$0.lowerBound]) } ?? picture
         return still + suffix

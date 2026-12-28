@@ -20,13 +20,14 @@ func knowsTheBasics(age: Age = .medieval, culture: Culture = .northernEuropean) 
     return world
 }
 
-/// An autumn and a winter that lost nobody and ended with food in store.
-private func keepAWinter(in world: inout World) {
+/// An autumn with 18 residents, and a winter that ended with `residents` and food in store.
+private func recordWinter(in world: inout World, year: Int = 0, residents: Int = 18) {
     var autumn = SeasonStatistics()
-    autumn.season = Season.autumn.rawValue
+    autumn.season = year * Season.allCases.count + Season.autumn.rawValue
     autumn.residents = [.citizens: 18]
     var winter = autumn
-    winter.season = Season.winter.rawValue
+    winter.season = year * Season.allCases.count + Season.winter.rawValue
+    winter.residents = [.citizens: residents]
     winter.goods[.food, default: GoodFlow()].stored = 4
     world.statistics.close(autumn)
     world.statistics.close(winter)
@@ -67,7 +68,7 @@ func firstStepsComeBeforeTheNextGoal() {
 @Test("scenario: first steps end with only food")
 func firstStepsEndWithOnlyFood() {
     var world = knowsTheBasics()
-    keepAWinter(in: &world)
+    recordWinter(in: &world)
 
     #expect(count(GameSession(world: world)) == [1, 5])
 }
@@ -87,6 +88,21 @@ func theFirstBreadStaysTicked() throws {
 
     #expect(session.nextGoalGuide?.isTicked(.bread) == true)
     #expect(count(session) == [1, 5])
+}
+
+@MainActor
+@Test("scenario: a winter with loss takes the food tick away")
+func aWinterWithLossTakesTheFoodTickAway() {
+    var world = knowsTheBasics()
+    recordWinter(in: &world)
+    let session = GameSession(world: world)
+    #expect(session.nextGoalGuide?.isTicked(.food) == true)
+
+    recordWinter(in: &session.world, year: 1, residents: 8)
+    step(session, ticks: GameSession.nextGoalInterval)
+
+    #expect(session.nextGoalGuide?.isTicked(.food) == false)
+    #expect(count(session) == [0, 5])
 }
 
 @MainActor

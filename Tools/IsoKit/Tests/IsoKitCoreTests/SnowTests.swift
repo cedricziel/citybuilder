@@ -78,6 +78,37 @@ struct SnowTests {
         #expect(try !shaders(build("building-house", snow: false)).contains { $0.contains(Snow.ridge) })
     }
 
+    @Test("a tower's pyramid roof takes snow")
+    func pyramidRoofsTakeSnow() throws {
+        var bare = 0, roofs = 0
+        try build("building-town-center-mediterranean", snow: true).enumerateHierarchy { node, _ in
+            guard node.geometry is SCNPyramid else { return }
+            roofs += 1
+            if node.geometry?.materials.first?.shaderModifiers?[.surface]?.contains(lies) != true { bare += 1 }
+        }
+        #expect(roofs > 0)
+        #expect(bare == 0)
+    }
+
+    @Test("a porch roof takes snow", arguments: ["building-toolsmith", "building-house-tier2"])
+    func porchRoofsTakeSnow(id: String) throws {
+        var bare = 0, porches = 0
+        try build(id, snow: true).enumerateHierarchy { node, _ in
+            guard node.geometry is SCNBox, node.geometry?.materials.first?.name == Finish.namePrefix + "\(Finish.planks)"
+            else { return }
+            porches += 1
+            if node.geometry?.materials.first?.shaderModifiers?[.surface]?.contains(lies) != true { bare += 1 }
+        }
+        #expect(porches > 0)
+        #expect(bare == 0)
+    }
+
+    @Test("only the monument's stages take snow: it stands unfinished for seasons")
+    func monumentStagesTakeSnow() throws {
+        #expect(try RenderJob.stagesTakeSnow(recipe("building-monument")))
+        #expect(Recipes.all.filter(RenderJob.stagesTakeSnow).map(\.id) == ["building-monument"])
+    }
+
     @Test("roads, ruins and figures take no snow")
     func whatTakesSnow() throws {
         #expect(try RenderJob.takesSnow(recipe("building-house")))
