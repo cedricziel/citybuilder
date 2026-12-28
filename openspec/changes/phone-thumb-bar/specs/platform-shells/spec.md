@@ -626,11 +626,15 @@ On an iPhone in landscape, the corner minimap SHALL hide while the placement bar
 - **THEN** the minimap is hidden while the stocks are open and shown again after
 
 ### Requirement: Banners wait while a building is placed
-On iPhone a timed banner SHALL NOT show while a placement is pending. A banner on screen when the placement starts SHALL go back to the front of the queue. Waiting banners SHALL show in their order once the placement ends. The deficit hint and the game-over banner SHALL show at once.
+On iPhone a timed banner SHALL NOT show while a placement is pending. A banner on screen when the placement starts SHALL go back to the front of the queue. Waiting banners SHALL show in their order once the placement ends. The deficit hint and the game-over banner SHALL show at once. A banner that goes stale, such as an order offer's, SHALL NOT wait, so that it is not told late or lost.
 
 #### Scenario: A banner waits for the placement
 - **WHEN** a house is pending on a phone and a history event raises its banner
 - **THEN** no banner shows until the placement is confirmed or cancelled, and then the banner shows
+
+#### Scenario: An offer's banner does not wait
+- **WHEN** a house is pending on a phone and an order is offered
+- **THEN** the offer's banner shows
 
 #### Scenario: The deficit hint does not wait
 - **WHEN** a house is pending on a phone and the treasury falls below zero for the first time

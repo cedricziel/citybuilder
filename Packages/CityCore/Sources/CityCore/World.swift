@@ -226,6 +226,11 @@ public struct World: Codable, Sendable, Equatable {
     }
 
     /// ---- command queue --------------------------------------------
+    /// A command of the player's waits for the next tick; rivals queue theirs at the end of one.
+    public var hasPlayerCommandPending: Bool {
+        pendingCommands.contains { !$0.isRivalTurn }
+    }
+
     public mutating func enqueue(_ command: Command) {
         pendingCommands.append(command)
     }

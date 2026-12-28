@@ -138,6 +138,8 @@ extension GameSession {
                 )
             ))
         case .orderFailed:
+            // The player who gave the order up knows; only a deadline that passed is news.
+            guard order.wasMissed else { return }
             show(SessionBanner(
                 title: isCrown
                     ? GameText.string("banner.order.missed.title.crown", good)

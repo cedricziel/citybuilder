@@ -99,7 +99,7 @@ struct OrderCardView: View {
                         .disabled(!card.canSend)
                 }
                 // Its space stays once something is delivered, so the card keeps its height.
-                Button(role: .destructive) { session.abandonOrder(card.id) } label: {
+                Button(role: .destructive) { session.requestAbandon(card.id) } label: {
                     label("orders.abandon", height: Self.plainLabelHeight)
                 }
                 .buttonStyle(.borderless)
@@ -236,7 +236,7 @@ struct OrdersBoardContent: View {
                 // A short board starts with the offers; the favour follows them.
                 if !isShort { FavourPillsView(rows: board.favour) }
                 if board.cards.isEmpty {
-                    Text(l10n: "orders.empty")
+                    Text(verbatim: board.emptyText)
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 ForEach(board.cards) { card in
@@ -246,6 +246,12 @@ struct OrdersBoardContent: View {
                         OrderCardView(card: card, session: session, isTV: isTV)
                     }
                 }
+                // Below the cards, so that none moves when it goes.
+                if let note = board.waitNote {
+                    Label(note, systemImage: "pause.circle")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if isShort { FavourPillsView(rows: board.favour) }
                 ForEach(board.favour.filter { $0.step > 0 || $0.value != 0 }) { row in
                     Text(verbatim: "\(row.name): \(row.perk)").font(.caption2).foregroundStyle(.secondary)
@@ -254,6 +260,26 @@ struct OrdersBoardContent: View {
             .padding(.vertical, 2)
         }
         .tvScrollFocus()
+        .abandonConfirmation(session: session)
+    }
+}
+
+private extension View {
+    /// The question before an order is given up, on the board, so that it shows over its sheet too.
+    func abandonConfirmation(session: GameSession) -> some View {
+        alert(
+            session.abandonRequest?.title ?? "",
+            isPresented: Binding(
+                get: { session.abandonRequest != nil },
+                set: { if !$0 { session.abandonRequest = nil } }
+            ),
+            presenting: session.abandonRequest
+        ) { request in
+            Button(GameText.string("orders.abandon"), role: .destructive) { session.confirmAbandon(request) }
+            Button(GameText.string("common.cancel"), role: .cancel) {}
+        } message: { request in
+            Text(request.message)
+        }
     }
 }
 
