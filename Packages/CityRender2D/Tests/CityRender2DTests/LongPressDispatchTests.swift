@@ -45,3 +45,17 @@ func longPressOutsideTheMapSendsNothing() {
     harness.scene.dispatchLongPress(at: IsoMath.screenPoint(forTile: TileCoordinate(x: 12, y: 4)))
     #expect(harness.intents.isEmpty)
 }
+
+/// An 11-inch iPad held upright: 1210 pt tall, with 20 pt under the home indicator.
+@Test("scenario: a touch in the bottom inset starts in the home-swipe strip")
+@MainActor
+func aTouchInTheBottomInsetStartsInTheHomeSwipeStrip() {
+    #expect(IsoWorldScene.startsInHomeSwipeStrip(y: 1200, windowHeight: 1210, bottomInset: 20))
+    #expect(!IsoWorldScene.startsInHomeSwipeStrip(y: 1190, windowHeight: 1210, bottomInset: 20))
+}
+
+@Test("scenario: without a bottom inset no touch starts in the home-swipe strip")
+@MainActor
+func withoutABottomInsetNoTouchStartsInTheHomeSwipeStrip() {
+    #expect(!IsoWorldScene.startsInHomeSwipeStrip(y: 667, windowHeight: 667, bottomInset: 0))
+}

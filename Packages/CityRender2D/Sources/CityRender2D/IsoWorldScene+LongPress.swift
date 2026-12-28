@@ -5,6 +5,12 @@ extension IsoWorldScene {
     var allowsLongPress: Bool {
         inspectingProvider?() == true
     }
+
+    /// Whether a touch at `y`, in window coordinates, starts where the system's home swipe
+    /// does. A window without a bottom inset has no such strip.
+    static func startsInHomeSwipeStrip(y: CGFloat, windowHeight: CGFloat, bottomInset: CGFloat) -> Bool {
+        y > windowHeight - bottomInset
+    }
 }
 
 #if os(iOS)
@@ -41,6 +47,17 @@ extension IsoWorldScene: UIGestureRecognizerDelegate {
     /// touches, and the swipe with them.
     public func gestureRecognizerShouldBegin(_: UIGestureRecognizer) -> Bool {
         allowsLongPress
+    }
+
+    /// A finger that rests before it swipes home is no long press. Judged by where the touch
+    /// started, against the window's inset: the map itself runs under the safe area.
+    public func gestureRecognizer(_: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard let window = touch.window else { return true }
+        return !Self.startsInHomeSwipeStrip(
+            y: touch.location(in: window).y,
+            windowHeight: window.bounds.height,
+            bottomInset: window.safeAreaInsets.bottom
+        )
     }
 }
 #endif

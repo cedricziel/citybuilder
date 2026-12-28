@@ -423,7 +423,17 @@ CityRender2D SHALL expose a public `IsoDirection` enum with four cases — `.ne`
 
 ### Requirement: Long-press intent translation
 
-The renderer's `InputTranslator` SHALL expose `longPressIntent(atScreenPoint:mapWidth:mapHeight:)` that converts a long-press location to a `.longPressTile(coord)` intent, returning `nil` when the press falls outside the map bounds. Long-press is an iOS-only gesture; the renderer's Mac path MUST NOT emit `.longPressTile` intents.
+The renderer's `InputTranslator` SHALL expose `longPressIntent(atScreenPoint:mapWidth:mapHeight:)` that converts a long-press location to a `.longPressTile(coord)` intent, returning `nil` when the press falls outside the map bounds. Long-press is an iOS-only gesture; the renderer's Mac path MUST NOT emit `.longPressTile` intents. A touch that starts in the window's bottom safe area, where the system's home swipe begins, MUST NOT become a long-press; a window without a bottom inset keeps every tile.
+
+#### Scenario: A home swipe is not a long-press
+
+- **WHEN** a finger rests in the window's bottom safe area before it swipes up
+- **THEN** no long-press is recognised
+
+#### Scenario: No bottom inset keeps every tile
+
+- **WHEN** the window has no bottom safe area inset
+- **THEN** a long-press is recognised down to the bottom edge
 
 #### Scenario: Long-press point translates to long-press intent at the tile under the touch
 
