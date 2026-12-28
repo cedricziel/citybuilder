@@ -19,3 +19,8 @@
 .cb-standing__name {
   flex: 1;
 }
+
+/* A name never breaks inside a word; the game shrinks it on a small phone. */
+.cb-standing > span {
+  white-space: nowrap;
+}

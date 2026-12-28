@@ -42,27 +42,35 @@ struct StandingsPanelView: View {
 
     var body: some View {
         NavigationStack {
-            List(model.rows) { row in
-                HStack(spacing: 10) {
-                    Circle()
-                        .fill(Color(hex: row.colourHex))
-                        .frame(width: 12, height: 12)
-                    Text(row.name)
-                    Spacer()
-                    Text(row.population).monospacedDigit()
-                    Text(row.age).foregroundStyle(.secondary)
-                    Text(row.wealth).monospacedDigit()
+            List(model.rows) { StandingsRowView(row: $0) }
+                .navigationTitle(GameText.string("standings.title"))
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button(GameText.string("common.done"), action: done).cancelActionHotkey()
+                    }
                 }
-                .fontWeight(row.isPlayer ? .bold : .regular)
-                .accessibilityElement(children: .combine)
-            }
-            .navigationTitle(GameText.string("standings.title"))
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(GameText.string("common.done"), action: done).cancelActionHotkey() }
-            }
         }
         // A `List` gives a Mac sheet no height of its own.
         .macSheetFloor()
+    }
+}
+
+struct StandingsRowView: View {
+    let row: StandingsPanelModel.Row
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Circle()
+                .fill(Color(hex: row.colourHex))
+                .frame(width: 12, height: 12)
+            // A long name shrinks: on a small phone it would otherwise break inside the word.
+            Text(row.name).lineLimit(1).minimumScaleFactor(0.6)
+            Spacer()
+            Text(row.population).monospacedDigit().fixedSize()
+            Text(row.age).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.6)
+            Text(row.wealth).monospacedDigit().fixedSize()
+        }
+        .fontWeight(row.isPlayer ? .bold : .regular)
+        .accessibilityElement(children: .combine)
     }
 }
 
