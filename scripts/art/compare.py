@@ -18,7 +18,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops
 
-from art import atlas
+from art import atlas, finalize
 
 MAX_MEAN_DIFF = 1.5
 OUTLIER_DELTA = 24
@@ -59,7 +59,7 @@ def compare_trees(raw_dir: Path, resources: Path) -> list[str]:
             if fresh.size != committed.size:
                 failures.append(f"{rel}: size {fresh.size} differs from committed {committed.size}")
                 continue
-            mean, outliers = difference(fresh, committed)
+            mean, outliers = difference(finalize.treated(fresh, fresh_path.name), committed)
         if mean > MAX_MEAN_DIFF or outliers > MAX_OUTLIER_FRACTION:
             failures.append(f"{rel}: mean diff {mean:.3f}/255, {outliers * 100:.3f}% of pixels off by > {OUTLIER_DELTA}")
     return failures
