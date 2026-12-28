@@ -18,7 +18,8 @@ struct BannerCountdown: Equatable {
 }
 
 /// The question, the thanks, the idle ship, the route without one and the winter
-/// ahead, told once each, and a building that stands idle without a road.
+/// ahead, told once each, a building that stands idle without a road, and hunger,
+/// told once a shortage.
 struct SailingNote: Equatable {
     enum Kind: Equatable {
         /// A house asked; the crop grows on the island.
@@ -32,6 +33,8 @@ struct SailingNote: Equatable {
         /// The food won't last the winter.
         case winter
         case idleBuilding(EntityID, BuildingKind)
+        /// People are leaving this house for lack of food.
+        case hunger(EntityID)
     }
 
     let kind: Kind
@@ -50,14 +53,14 @@ struct SailingNote: Equatable {
         case .idleShip, .routeNeedsShip: GameText.string("sailing.idle.button")
         case let .lostLuxury(action): action.title
         case .winter: GameText.string("note.winter.button")
-        case .idleBuilding: GameText.string("roadGap.show")
+        case .idleBuilding, .hunger: GameText.string("roadGap.show")
         }
     }
 
     /// A cross closes it.
     var hasCross: Bool {
         switch kind {
-        case .lostLuxury, .winter, .idleBuilding: true
+        case .lostLuxury, .winter, .idleBuilding, .hunger: true
         default: false
         }
     }
@@ -77,6 +80,7 @@ enum SailingMoment: Equatable {
     case lostLuxury(house: EntityID)
     case winter
     case idleBuilding(EntityID)
+    case hunger(house: EntityID)
 }
 
 /// The planner's Commit, until the route exists.
@@ -95,6 +99,8 @@ struct SailingNotes {
     /// The time it has left.
     var countdown = BannerCountdown()
     var committed: CommittedRoute?
+    /// The tick a resident last left hungry; a season without ends the shortage.
+    var lastHungryLeaving: UInt64?
     /// The layout folds the guide into a capsule: opened, its card takes a note's room.
     var guideFolds = false
     /// The opened guide card holds a note back.
@@ -103,7 +109,8 @@ struct SailingNotes {
 
 /// Spec: `platform-shells` / A house asks for the luxury, The first luxury
 /// after sailing, A ship that waits too long, The game says why a family moved
-/// back down, A planned route without a ship says so, A note warns of a hungry winter.
+/// back down, A planned route without a ship says so, A note warns of a hungry winter,
+/// Hunger is told once a shortage.
 extension GameSession {
     /// The written note, while nothing else has the player's attention.
     var shownNote: SailingNote? {
@@ -132,6 +139,8 @@ extension GameSession {
                 notes.waiting.append(.idleShip(ship))
             case let .familyLostLuxury(house):
                 notes.waiting.append(.lostLuxury(house: house))
+            case let .residentLeftHungry(house):
+                noteHunger(house)
             case .seasonChanged(.autumn):
                 notes.waiting.removeAll { $0 == .winter }
                 notes.waiting.append(.winter)
@@ -215,6 +224,8 @@ extension GameSession {
             return winterNote()
         case let .idleBuilding(building):
             return idleNote(building, in: snapshot)
+        case let .hunger(house):
+            return hungerNote(house: house)
         }
     }
 
@@ -291,6 +302,9 @@ extension GameSession {
         case let .idleBuilding(building, _):
             guard let gap = wayToShow(to: building) else { return }
             openRoadGap(to: building, gap)
+        case let .hunger(house):
+            guard let building = world.buildings[house] else { return }
+            selectAndCenter(building, animated: animated)
         }
     }
 

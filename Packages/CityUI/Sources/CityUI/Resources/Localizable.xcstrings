@@ -8809,6 +8809,60 @@
         }
       }
     },
+    "note.hunger.text" : {
+      "comment" : "Text of the hunger note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einem Haus fehlt Nahrung, deshalb ziehen Leute fort. Brot ersetzt keine Nahrung. Baue mehr Höfe oder kaufe Nahrung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A house has run out of food, so people move away. Bread doesn't replace food. Build more farms, or buy food."
+          }
+        }
+      }
+    },
+    "note.hunger.text.winter" : {
+      "comment" : "Text of the hunger note when winter is the cause, shown in winter and spring.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einem Haus fehlt Nahrung, deshalb ziehen Leute fort. Im Winter geben Höfe nur die Hälfte, und Brot ersetzt keine Nahrung. Baue mehr Höfe oder kaufe Nahrung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A house has run out of food, so people move away. Farms give half as much in winter, and bread doesn't replace food. Build more farms, or buy food."
+          }
+        }
+      }
+    },
+    "note.hunger.title" : {
+      "comment" : "Note card when residents leave for lack of food.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hunger treibt Leute fort"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People are leaving hungry"
+          }
+        }
+      }
+    },
     "note.winter.button" : {
       "comment" : "The winter card's button: the build tray opens at the farm.",
       "extractionState" : "manual",

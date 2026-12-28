@@ -37,10 +37,10 @@ extension GameSession {
 }
 
 extension World {
-    /// Whether winter is what a hungry `house` of the player's suffers from. `known` keeps
-    /// each island's answer, so that a street of houses walks the town once.
-    func blamesWinter(_ house: Building, known: inout [IslandID: Bool]) -> Bool {
-        guard calendar.isActive, date.season == .winter, house.owner == .player,
+    /// Whether winter is what a hungry `house` of the player's suffers from, asked in one of
+    /// `seasons`. `known` keeps each island's answer, so that a street of houses walks the town once.
+    func blamesWinter(_ house: Building, known: inout [IslandID: Bool], seasons: [Season] = [.winter]) -> Bool {
+        guard calendar.isActive, seasons.contains(date.season), house.owner == .player,
               let island = islandFor(building: house, tileToIsland: tileToIslandMap())
         else { return false }
         let answer = known[island] ?? winterFood(on: island).isWinterTheMainCause
@@ -48,8 +48,8 @@ extension World {
         return answer
     }
 
-    func blamesWinter(_ house: Building) -> Bool {
+    func blamesWinter(_ house: Building, seasons: [Season] = [.winter]) -> Bool {
         var known: [IslandID: Bool] = [:]
-        return blamesWinter(house, known: &known)
+        return blamesWinter(house, known: &known, seasons: seasons)
     }
 }

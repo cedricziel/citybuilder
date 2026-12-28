@@ -279,3 +279,13 @@ func rivalHungerIsNoToll() {
     #expect((world.populations[rival]?.population ?? 4) < 4)
     #expect(world.seasonalEvents.counters.residentsLeftHungryInBlight == 0)
 }
+
+@Test("each resident who leaves a player's house hungry is reported")
+func residentsLeavingHungryAreReported() {
+    var world = eventsWorld(seed: 2, size: 30)
+    let house = addOperational(.house, at: TileCoordinate(x: 4, y: 4), residents: 4, in: &world)
+    let events = runEvents(&world, untilTick: 600)
+    let left = 4 - Int(world.populations[house]?.population ?? 0)
+    #expect(left > 0)
+    #expect(events.count(where: { $0 == .residentLeftHungry(house: house) }) == left)
+}

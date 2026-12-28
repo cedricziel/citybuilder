@@ -83,6 +83,17 @@ export const WinterIsComingGerman = () => (
   </OnMap>
 );
 
+export const PeopleLeaveHungry = () => (
+  <OnMap>
+    <SailingNote
+      kind="hunger"
+      title="People are leaving hungry"
+      text="A house has run out of food, so people move away. Farms give half as much in winter, and bread doesn't replace food. Build more farms, or buy food."
+      action="Show me"
+    />
+  </OnMap>
+);
+
 export const ABuildingStandsIdle = () => (
   <OnMap h={200}>
     <SailingNote kind="idleBuilding" art="farm" title="Farm stands idle" text="Without a road, its food never reaches the town." action="Show me" />

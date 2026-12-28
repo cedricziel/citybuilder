@@ -67,6 +67,12 @@ public extension GameSession {
         )
     }
 
+    /// Opens `building`'s card and brings it into view.
+    internal func selectAndCenter(_ building: Building, animated: Bool) {
+        selectedTile = building.anchor
+        centerCamera(on: building, animated: animated)
+    }
+
     /// Starts a glide from the current camera center; `stepCameraGlide`
     /// moves the camera.
     internal func beginCameraGlide(

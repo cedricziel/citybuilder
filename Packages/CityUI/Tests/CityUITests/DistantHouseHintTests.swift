@@ -18,13 +18,15 @@ private func session(houseAt distance: Int, owner: Owner = .player) -> GameSessi
 }
 
 @MainActor
-@Test("scenario: A house near the edge of the reach raises the hint")
-func houseNearTheEdgeRaisesTheHint() {
-    let session = session(houseAt: 15)
+@Test("scenario: A house out of every market's reach raises the hint")
+func houseOutOfReachRaisesTheHint() {
+    let session = session(houseAt: 38)
     session.step()
     #expect(session.banner?.title == title)
     #expect(session.banner?.description
         == "Porters carry goods only 18 road tiles from the town center or a marketplace. Build a marketplace near your outer houses.")
+    // This banner says what the problem hint would.
+    #expect(session.hintedProblems.contains(InspectorViewModel.problemText(.noMarketInReach)))
     for _ in 0 ..< Int(GameSession.bannerTicks) + 5 {
         session.step()
     }
@@ -36,9 +38,9 @@ func houseNearTheEdgeRaisesTheHint() {
 }
 
 @MainActor
-@Test("scenario: Houses close to the market raise no hint")
-func housesCloseToTheMarketRaiseNoHint() {
-    let session = session(houseAt: 10)
+@Test("scenario: A supplied house near the edge of the reach raises no hint")
+func suppliedHouseNearTheEdgeRaisesNoHint() {
+    let session = session(houseAt: 15)
     for _ in 0 ..< 5 {
         session.step()
     }
@@ -46,20 +48,11 @@ func housesCloseToTheMarketRaiseNoHint() {
 }
 
 @MainActor
-@Test("scenario: A rival's distant house raises no hint")
+@Test("scenario: A rival's house out of reach raises no hint")
 func rivalsDistantHouseRaisesNoHint() {
-    let session = session(houseAt: 15, owner: .rival(1))
+    let session = session(houseAt: 38, owner: .rival(1))
     session.step()
     #expect(!session.hintedDistantHouses)
-}
-
-@MainActor
-@Test("a house out of every market's reach raises the hint and stops the problem hint naming it")
-func houseOutOfReachRaisesTheHintInsteadOfTheProblem() {
-    let session = session(houseAt: 38)
-    session.step()
-    #expect(session.banner?.title == title)
-    #expect(session.hintedProblems.contains(InspectorViewModel.problemText(.noMarketInReach)))
 }
 
 @MainActor
@@ -80,20 +73,4 @@ func houseOffTheMarketsRoadRaisesNoBanner() {
 
     #expect(!session.hintedDistantHouses)
     #expect(!session.hintedProblems.contains(problem), "a road problem has its own note card")
-}
-
-@MainActor
-@Test("a hint raised only by a house near the edge leaves a later out-of-reach house to the problem hint")
-func nearEdgeHintLeavesTheOutOfReachProblemHint() {
-    let session = session(houseAt: 15)
-    session.step()
-    #expect(session.banner?.title == title)
-    #expect(!session.hintedProblems.contains(InspectorViewModel.problemText(.noMarketInReach)))
-    placeOperational(.house, at: TileCoordinate(x: 40, y: 4), residents: 2, in: &session.world)
-    var named = false
-    for _ in 0 ..< Int(GameSession.bannerTicks + GameSession.problemHintDelayTicks) + 50 where !named {
-        session.step()
-        named = session.banner?.description.hasPrefix("No market in reach") == true
-    }
-    #expect(named)
 }

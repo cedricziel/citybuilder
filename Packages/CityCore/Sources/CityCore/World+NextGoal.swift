@@ -68,7 +68,7 @@ private extension World {
         var rows: [GoodGoal] = []
         for good in goods {
             guard let missing = missingResearch(for: good) else { return nil }
-            let isTicked = good == .food ? hasKeptAWinter : stored.contains(good) || wasSeen(good)
+            let isTicked = good == .food ? hasKeptItsLastWinter : stored.contains(good) || wasSeen(good)
             rows.append(GoodGoal(good: good, isTicked: isTicked, missingResearch: missing))
         }
         return rows
@@ -91,15 +91,16 @@ private extension World {
         }
     }
 
-    /// A kept winter ended with food in the stores and no fewer residents
-    /// than the autumn before.
-    var hasKeptAWinter: Bool {
-        zip(statistics.seasons, statistics.seasons.dropFirst()).contains { autumn, winter in
-            let before = autumn.residents.values.reduce(0, +)
-            return winter.season % Season.allCases.count == Season.winter.rawValue
-                && winter.goods[.food, default: GoodFlow()].stored > 0
-                && before > 0 && winter.residents.values.reduce(0, +) >= before
-        }
+    /// The last recorded winter ended with food in the stores and no fewer
+    /// residents than the autumn before.
+    var hasKeptItsLastWinter: Bool {
+        let seasons = statistics.seasons
+        // The oldest record has no autumn to compare with.
+        guard let last = seasons.lastIndex(where: { $0.season % Season.allCases.count == Season.winter.rawValue }), last > 0
+        else { return false }
+        let before = seasons[last - 1].residents.values.reduce(0, +)
+        return seasons[last].goods[.food, default: GoodFlow()].stored > 0
+            && before > 0 && seasons[last].residents.values.reduce(0, +) >= before
     }
 
     /// The research the shortest chain to `good` still needs, nil when no

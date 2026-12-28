@@ -190,6 +190,20 @@ func aWinterWithLoss() {
     #expect(row(.food, world)?.isTicked == false)
 }
 
+@Test("scenario: the last winter decides the food tick")
+func theLastWinterDecidesTheFoodTick() {
+    var world = town().world
+    world.statistics.close(season(2, residents: [.citizens: 30]))
+    world.statistics.close(season(3, residents: [.citizens: 30], stored: [.food: 2]))
+    world.statistics.close(season(6, residents: [.citizens: 30]))
+    world.statistics.close(season(7, residents: [.citizens: 13], stored: [.food: 2]))
+    #expect(row(.food, world)?.isTicked == false)
+
+    world.statistics.close(season(10, residents: [.citizens: 13]))
+    world.statistics.close(season(11, residents: [.citizens: 14], stored: [.food: 2]))
+    #expect(row(.food, world)?.isTicked == true)
+}
+
 @Test(arguments: [
     // Food in store now says nothing about the winter.
     [season(0, residents: [.citizens: 30], stored: [.food: 9])],
