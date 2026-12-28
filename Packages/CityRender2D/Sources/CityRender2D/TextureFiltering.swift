@@ -14,7 +14,7 @@ public enum TextureFiltering {
     /// `building-house-mediterranean` is its own (legacy) brief.
     public static let kitRenderedStems: Set<String> = Set([
         "building-house", "building-house-tier2", "building-house-tier3", "building-town-center",
-        "terrain-grass", "terrain-grass-autumn", "terrain-grass-winter", "terrain-beach", "terrain-water",
+        "terrain-grass", "terrain-grass-autumn", "terrain-grass-winter", "terrain-beach", "terrain-beach-winter", "terrain-water",
         "terrain-forest-sparse", "terrain-forest-sparse-autumn", "terrain-forest-sparse-winter",
         "terrain-forest-medium", "terrain-forest-medium-autumn", "terrain-forest-medium-winter",
         "terrain-forest-dense", "terrain-forest-dense-autumn", "terrain-forest-dense-winter",

@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 private let package = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 private let atlas = package.appendingPathComponent("../../Resources/Kit.atlas").standardizedFileURL
+private let shoreAtlas = package.appendingPathComponent("../../Resources/SnowShore.atlas").standardizedFileURL
 private let shipped = package.appendingPathComponent("Sources/CityRender2D/Resources")
 private let rewrites = ProcessInfo.processInfo.environment["UPDATE_SPRITE_DATA"] != nil
 
@@ -176,7 +177,11 @@ func groundTilesMatchTheSprites() throws {
     let kinds = Set(GroundBackdropMap.Look.allCases.map(\.kind.rawValue)).sorted().joined(separator: "|")
     // A kind's own sprite, its seasons, variants and frames; not the transitions to another kind.
     let pattern = "^terrain-(\(kinds))(-(spring|summer|autumn|winter))?(-v[0-9]+)?(-[0-9]+)?(@2x)?\\.png$"
-    let wanted = try atlasFiles().filter { $0.range(of: pattern, options: .regularExpression) != nil }
+    let shore = try FileManager.default.contentsOfDirectory(atPath: shoreAtlas.path)
+    let wanted = try (atlasFiles() + shore).filter { $0.range(of: pattern, options: .regularExpression) != nil }
+    func source(_ file: String) -> URL {
+        (shore.contains(file) ? shoreAtlas : atlas).appendingPathComponent(file)
+    }
     let tiles = shipped.appendingPathComponent("GroundTiles")
     if rewrites {
         try? FileManager.default.removeItem(at: tiles)
@@ -184,7 +189,7 @@ func groundTilesMatchTheSprites() throws {
             let folder = tiles.appendingPathComponent(file.contains("@2x") ? "2x" : "1x")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try FileManager.default.copyItem(
-                at: atlas.appendingPathComponent(file), to: folder.appendingPathComponent(file.replacingOccurrences(of: "@2x", with: ""))
+                at: source(file), to: folder.appendingPathComponent(file.replacingOccurrences(of: "@2x", with: ""))
             )
         }
         return
@@ -194,7 +199,7 @@ func groundTilesMatchTheSprites() throws {
         let scale = file.contains("@2x") ? 2 : 1
         let name = String(file.dropLast(4)).replacingOccurrences(of: "@2x", with: "")
         let copy = tiles.appendingPathComponent("\(scale)x/\(name).png")
-        #expect(try Data(contentsOf: copy) == Data(contentsOf: atlas.appendingPathComponent(file)), "run `make sprite-data`: \(file)")
+        #expect(try Data(contentsOf: copy) == Data(contentsOf: source(file)), "run `make sprite-data`: \(file)")
         #expect(SpriteData.groundTile(name, scale) != nil, "\(file) is not in the bundle")
     }
     let kept = try ["1x", "2x"].flatMap { try FileManager.default.contentsOfDirectory(atPath: tiles.appendingPathComponent($0).path) }

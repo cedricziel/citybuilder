@@ -16,7 +16,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     CURRENT_PROJECT_VERSION: "1"
-    MARKETING_VERSION: "0.3.7" # x-release-please-version
+    MARKETING_VERSION: "0.3.8" # x-release-please-version
     DEVELOPMENT_TEAM: WPW3QSLZ2F
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: "NO"
@@ -46,6 +46,8 @@ targets:
       - path: Resources/Kit.atlas
         buildPhase: resources
       - path: Resources/SnowRoads.atlas
+        buildPhase: resources
+      - path: Resources/SnowShore.atlas
         buildPhase: resources
       - path: Resources/Snow.atlas
         buildPhase: resources
@@ -137,6 +139,8 @@ targets:
         buildPhase: resources
       - path: Resources/SnowRoads.atlas
         buildPhase: resources
+      - path: Resources/SnowShore.atlas
+        buildPhase: resources
       - path: Resources/Snow.atlas
         buildPhase: resources
       - path: Resources/SnowAntiquity.atlas
@@ -211,6 +215,8 @@ targets:
       - path: Resources/Kit.atlas
         buildPhase: resources
       - path: Resources/SnowRoads.atlas
+        buildPhase: resources
+      - path: Resources/SnowShore.atlas
         buildPhase: resources
       - path: Resources/Snow.atlas
         buildPhase: resources

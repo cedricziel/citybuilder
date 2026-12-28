@@ -149,6 +149,29 @@ def beach(frame: int = 0) -> Surface:
     return Surface(0.02 * ripples + 0.04 * pebbles, albedo)
 
 
+# Snow on the winter beach, as a share of the tile: thin patches, none, or the line of old snow.
+BEACH_SNOW = {"": 0.02, "bare": 0.0, "drift": 0.8}
+
+
+def winter_beach(frame: int = 0, snow: float = BEACH_SNOW[""]) -> np.ndarray:
+    """Lit colder, paler sand under old snow. Lit as winter is: the warm summer sun keeps sand tan."""
+    uu, vv = _grid()
+    ripples = np.sin(2 * np.pi * (6 * uu + 9 * vv) + 1.5 * noise("sand-warp", 0.3))
+    grain = framed("sand-grain", frame, 0.03, sharp=1.0)
+    tone = 0.55 + 0.12 * noise("sand-damp", 0.6) + 0.05 * ripples + 0.07 * grain
+    albedo = mix([(0.56, 0.52, 0.45), (0.70, 0.66, 0.57), (0.82, 0.78, 0.69)], tone)
+    pebbles = noise("sand-pebbles", 0.05) > 0.8
+    albedo[pebbles] = (0.56, 0.55, 0.52)
+    height = 0.012 * ripples + 0.04 * pebbles
+    sand = shade(Surface(height, albedo, winter=True))
+    if not snow:
+        return sand
+    field = noise("beach-snow", 0.28, 2.0) + 0.55 * noise("beach-snow-fine", 0.07) + 0.12 * ripples
+    cover = np.clip((field - np.quantile(field, 1 - snow)) / 0.2, 0, 1)
+    white = shade(Surface(height + 0.02 * cover, np.broadcast_to((0.88, 0.91, 0.96), albedo.shape), winter=True))
+    return sand + (white - sand) * cover[..., None]
+
+
 def water(frame: int = 0, frames: int = 4) -> Surface:
     """Swell from a few integer wave vectors, so it stays periodic in space and loops over `frames`."""
     u = np.linspace(0, 1, SIZE, endpoint=False)
@@ -177,13 +200,15 @@ SNOW = (0.82, 0.93, 1.08)  # cool, so the sun leaves it white rather than cream
 
 
 def texture(name: str) -> np.ndarray:
-    """Lit texture for a ground name: `grass`, `grass-autumn`, `beach-1`, `water-3`, ..."""
+    """Lit texture for a ground name: `grass`, `grass-autumn`, `beach-1`, `beach-winter-drift`, `water-3`, ..."""
     parts = name.split("-")
     frame = int(parts[-1]) if parts[-1].isdigit() else 0
     season = next((p for p in parts if p in GRASS), "spring")
     variant = next((int(p[1:]) for p in parts if p[:1] == "v" and p[1:].isdigit()), 0)
     if parts[0] == "grass":
         return shade(grass(season, frame, variant))
+    if parts[0] == "beach" and season == "winter":
+        return winter_beach(frame, BEACH_SNOW[next((p for p in parts if p in BEACH_SNOW), "")])
     if parts[0] == "beach":
         return shade(beach(frame))
     if parts[0] == "water":

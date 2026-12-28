@@ -1,17 +1,17 @@
 import CityCore
 import SpriteKit
 
-/// Autumn and winter looks for vegetation, and per-tile variants. Spec: `rendering-2_5d` /
+/// Autumn and winter looks for vegetation and the shore, and per-tile variants. Spec: `rendering-2_5d` /
 /// Terrain shows the season (design D7), Grass picks a variant per tile (terrain-v2, D2).
 extension IsoWorldScene {
-    static let seasonalTerrain: Set<TerrainType> = [.grass]
+    static let seasonalTerrain: Set<TerrainType> = [.grass, .beach]
 
-    /// `terrain-<kind>-<season>` for seasonal kinds in autumn and winter.
+    /// `terrain-<kind>-<season>` for seasonal kinds: grass in autumn and winter, sand in winter.
     static func seasonalTerrainName(kind: TerrainType, season: Season) -> String? {
         guard seasonalTerrain.contains(kind) else { return nil }
         switch season {
         case .spring, .summer: return nil
-        case .autumn: return "terrain-\(kind.rawValue)-autumn"
+        case .autumn: return kind == .grass ? "terrain-\(kind.rawValue)-autumn" : nil
         case .winter: return "terrain-\(kind.rawValue)-winter"
         }
     }

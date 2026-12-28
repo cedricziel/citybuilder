@@ -37,6 +37,7 @@ public final class IsoWorldScene: SKScene {
     var townPreparation: SpritePreparation?
     var spriteLoader: any SpriteLoading = SpriteAtlasCache.shared
     let snowKeeper = SnowKeeper()
+    let shownSnowPatches = NSHashTable<SnowPatchNode>.weakObjects()
 
     /// Looks per house the atlas holds. Tests raise it, for the richer set that has three.
     var houseLooks = IsoWorldScene.shippedHouseLooks
@@ -334,7 +335,7 @@ public final class IsoWorldScene: SKScene {
         }
         guard let snapshot = dataSource?.currentSnapshot() else { return }
         applyCamera(snapshot.camera)
-        applySeason(snapshot.date.season)
+        applySeason(readySeason(snapshot.date.season))
         keepSnow(with: snapshot)
         reconcileGround(with: snapshot)
         applyLook(culture: snapshot.culture, age: snapshot.age)
@@ -371,6 +372,7 @@ public final class IsoWorldScene: SKScene {
 
     override public func didEvaluateActions() {
         sortCarriers()
+        followSnowPatches()
     }
 
     private func pushListenerIfDue(currentTime: TimeInterval, camera: Camera) {
@@ -442,7 +444,7 @@ public final class IsoWorldScene: SKScene {
         roadLinkCache.links(for: snapshot)
     }
 
-    /// Drops present vegetation nodes, and the grass edges that blend them, on a
+    /// Drops present vegetation and sand nodes, and the edges that blend them, on a
     /// season change so the next reconcile rebuilds them with the season's sprites.
     /// Seasons with the same look (spring and summer) redraw nothing.
     private func applySeason(_ season: Season) {
@@ -457,7 +459,7 @@ public final class IsoWorldScene: SKScene {
         refreshGroundBackdropLooks()
         for (coord, spec) in terrainSpecs {
             guard case let .terrain(kind, transition, object) = spec.kind,
-                  Self.seasonalTerrain.contains(kind) || transition?.upper == .grass || object != nil
+                  Self.seasonalTerrain.contains(kind) || transition != nil || object != nil
             else { continue }
             removeTerrain(at: coord)
             staleTerrain.insert(coord)

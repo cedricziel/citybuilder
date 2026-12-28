@@ -119,7 +119,16 @@ func shoreWithoutSeasonalSetKeepsPlainTransition() {
     let node = scene.makeTerrainNode(kind: .beach, coord: TileCoordinate(x: 0, y: 0), transition: transition)
     #expect(node.userData?[IsoWorldScene.textureNameKey] as? String == "terrain-grass-beach-t3")
     #expect(transition.assetName(in: .winter) == "terrain-grass-beach-t3-winter")
-    #expect(TerrainTransition(upper: .beach, lower: .water, mask: 3).assetName(in: .winter) == "terrain-beach-water-t3")
+    #expect(TerrainTransition(upper: .beach, lower: .water, mask: 3).assetName(in: .winter) == "terrain-beach-water-t3-winter")
+    #expect(TerrainTransition(upper: .beach, lower: .water, mask: 3).assetName(in: .autumn) == "terrain-beach-water-t3")
+}
+
+@MainActor
+@Test("sand changes its look in winter only")
+func sandChangesInWinter() {
+    let names = Season.allCases.map { IsoWorldScene.seasonalTerrainName(kind: .beach, season: $0) }
+    #expect(Set(names) == [nil, "terrain-beach-winter"])
+    #expect(IsoWorldScene.seasonalTerrainName(kind: .beach, season: .winter) == "terrain-beach-winter")
 }
 
 @MainActor
