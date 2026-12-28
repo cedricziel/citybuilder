@@ -328,32 +328,22 @@ extension GameSession {
         show(Self.problemHint(name: BuildTool.place(building.kind).displayName, problem: seen.text))
     }
 
-    /// Road tiles short of a market's reach at which a house counts as distant.
-    static let distantHouseMargin = 4
-
-    /// The first time this session a player's house stands near the edge of
-    /// its market's reach, or out of every market's reach, a banner says a
-    /// marketplace near the outer houses serves them, once no other banner
-    /// shows. Spec: `platform-shells` / Distant-house market hint.
+    /// The first time this session a player's house stands out of every
+    /// market's reach, a banner says a marketplace near the outer houses
+    /// serves them, once no other banner shows. Spec: `platform-shells` /
+    /// Distant-house market hint.
     func noteDistantHouses(in snapshot: WorldSnapshot) {
-        guard !hintedDistantHouses, !isBannerBusy, deficitHint == nil, !isGameOver else { return }
-        let isPlayers = { (house: EntityID) in snapshot.buildings[house]?.owner == .player }
-        let nearEdge = snapshot.marketServing.first { house, serving in
-            let radius = snapshot.buildings[serving.hub]?.kind.hub?.radius ?? 0
-            return isPlayers(house) && serving.distance >= radius - Self.distantHouseMargin
-        }
-        let outOfReach = snapshot.buildingIssues.contains { $0.value == .noMarketInReach && isPlayers($0.key) }
-        guard nearEdge != nil || outOfReach else { return }
+        guard !hintedDistantHouses, !isBannerBusy, deficitHint == nil, !isGameOver,
+              snapshot.buildingIssues.contains(where: {
+                  $0.value == .noMarketInReach && snapshot.buildings[$0.key]?.owner == .player
+              })
+        else { return }
         hintedDistantHouses = true
-        if outOfReach {
-            // This banner says what the problem hint's "No market in reach" would.
-            hintedProblems.insert(InspectorViewModel.problemText(.noMarketInReach))
-        }
-        let hub = nearEdge.flatMap { snapshot.buildings[$0.value.hub]?.kind } ?? .townCenter
-        let radius = hub.hub?.radius ?? 0
+        // This banner says what the problem hint's "No market in reach" would.
+        hintedProblems.insert(InspectorViewModel.problemText(.noMarketInReach))
         show(SessionBanner(
             title: GameText.string("banner.outgrowing.title"),
-            description: GameText.string("banner.outgrowing.text", radius)
+            description: GameText.string("banner.outgrowing.text", BuildingKind.townCenter.hub?.radius ?? 0)
         ))
     }
 

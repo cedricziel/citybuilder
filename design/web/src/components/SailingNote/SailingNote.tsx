@@ -10,9 +10,9 @@ export interface SailingNoteProps {
    * "question": the first citizens ask for the luxury. "thanks": the first beer a ship brought. "idle": the ship never
    * sailed. "needsShip": the route the planner just committed has no ship. "lostLuxury": the first family that moved back down
    * for want of it. "winter": the first day of an autumn whose food won't last the winter. "idleBuilding": a building that
-   * has stood a season without a road.
+   * has stood a season without a road. "hunger": people are leaving a house for lack of food, once a shortage.
    */
-  kind: "question" | "thanks" | "idle" | "needsShip" | "lostLuxury" | "winter" | "idleBuilding";
+  kind: "question" | "thanks" | "idle" | "needsShip" | "lostLuxury" | "winter" | "idleBuilding" | "hunger";
   /** The idle building, for "idleBuilding". */
   art?: BuildingArt;
   title: string;
@@ -20,18 +20,18 @@ export interface SailingNoteProps {
   /** "Show me Kelpwall", "Go to the house", "Ships & islands", "Go to the market", "Build a farm" or "Show me". */
   action: string;
   onAccept?: () => void;
-  /** "Not now" on the question, and the cross of "lostLuxury", "winter" and "idleBuilding". */
+  /** "Not now" on the question, and the cross of "lostLuxury", "winter", "idleBuilding" and "hunger". */
   onDismiss?: () => void;
 }
 
 /**
- * The parchment note card of an island game's first voyage, of the winter ahead
- * and of an idle building, above the bottom controls like `RouteBanner`. It takes
+ * The parchment note card of an island game's first voyage, of the winter ahead,
+ * of an idle building and of hunger, above the bottom controls like `RouteBanner`. It takes
  * no focus, does not pause, and closes by itself after 20 seconds of play.
- * "lostLuxury", "winter" and "idleBuilding" also have a cross.
+ * "lostLuxury", "winter", "idleBuilding" and "hunger" also have a cross.
  */
 export function SailingNote({ kind, art = "farm", title, text, action, onAccept, onDismiss }: SailingNoteProps) {
-  const hasCross = kind === "lostLuxury" || kind === "winter" || kind === "idleBuilding";
+  const hasCross = kind === "lostLuxury" || kind === "winter" || kind === "idleBuilding" || kind === "hunger";
   return (
     <Parchment radius={10} padding="12px" className="cb-route-banner">
       <div role="status" className={hasCross ? "cb-sailing-note--closable" : undefined}>

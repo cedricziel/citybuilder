@@ -46,7 +46,7 @@ struct NextGoalGuide: Equatable {
 struct NextGoalMemory {
     /// The tick the world was last asked at.
     var askedAt: UInt64?
-    /// Goods ticked so far; a ticked good stays ticked.
+    /// Goods ticked so far; a ticked good stays ticked, food aside.
     var ticks: Set<Good> = []
 }
 
@@ -70,6 +70,8 @@ extension GameSession {
         nextGoalMemory.askedAt = world.tickCount
         let goal = world.nextGoal()
         if case let .merchants(rows) = goal {
+            // "All year round" has to stay true, so food's tick is not held.
+            nextGoalMemory.ticks.remove(.food)
             nextGoalMemory.ticks.formUnion(rows.filter(\.isTicked).map(\.good))
         }
         let guide = goal.map { NextGoalGuide(goal: $0, ticked: nextGoalMemory.ticks, in: world) }
