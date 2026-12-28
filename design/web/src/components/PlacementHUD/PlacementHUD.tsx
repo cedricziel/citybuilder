@@ -8,7 +8,7 @@ export type NudgeDirection = "ne" | "se" | "sw" | "nw";
 export interface PlacementHUDProps {
   /** Whether confirming would place the building now: green check when valid, orange when not. Default true. */
   valid?: boolean;
-  /** Why an invalid placement would be refused, e.g. "Tile occupied"; shown under confirm and cancel while `valid` is false. */
+  /** Why an invalid placement would be refused, e.g. "Already here: Sawmill"; shown under confirm and cancel while `valid` is false. */
   reason?: string;
   /** Draw the arrows alone, as on iPhone, where `PlacementBar` holds cancel, check and the reason. */
   arrowsOnly?: boolean;

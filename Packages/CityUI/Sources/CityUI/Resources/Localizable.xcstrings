@@ -1382,13 +1382,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Lohn: %3$@ und %4$lld Gunst. %5$@"
+            "value" : "%1$@, %2$@. Lohn: %3$@ und %4$lld Gunst für günstigere Forschung. %5$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Pays %3$@ and %4$lld favour. %5$@"
+            "value" : "%1$@, %2$@. Pays %3$@ and %4$lld favour towards cheaper research. %5$@"
           }
         }
       }
@@ -1400,13 +1400,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Dein eigenes Schiff muss die Ware bringen. Lohn: %3$@ und %4$lld Gunst. %5$@"
+            "value" : "%1$@, %2$@. Dein eigenes Schiff muss die Ware bringen. Lohn: %3$@ und %4$lld Gunst für bessere Preise. %5$@"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@, %2$@. Your own ship has to bring it. Pays %3$@ and %4$lld favour. %5$@"
+            "value" : "%1$@, %2$@. Your own ship has to bring it. Pays %3$@ and %4$lld favour towards better prices. %5$@"
           }
         }
       }
@@ -9601,6 +9601,42 @@
         }
       }
     },
+    "orders.favour.note" : {
+      "comment" : "What favour is for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunst bei der Krone macht Forschung günstiger, bei Nachbarn bringt sie bessere Preise."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favour with the Crown makes research cheaper, with neighbours it gets you better prices."
+          }
+        }
+      }
+    },
+    "orders.favour.note.crown" : {
+      "comment" : "What favour is for, in a town without neighbours.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunst bei der Krone macht Forschung günstiger."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favour with the Crown makes research cheaper."
+          }
+        }
+      }
+    },
     "orders.favourGain" : {
       "comment" : "Favour an order earns.",
       "extractionState" : "manual",
@@ -10687,6 +10723,24 @@
         }
       }
     },
+    "placement.occupiedBy" : {
+      "comment" : "%@ is the building on the site.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier steht schon: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already here: %@"
+          }
+        }
+      }
+    },
     "placement.onIsland" : {
       "comment" : "Garden tile in place of the price; %@ is the island it grows on.",
       "extractionState" : "manual",
@@ -11259,6 +11313,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld knowledge"
+          }
+        }
+      }
+    },
+    "research.knowledge" : {
+      "comment" : "How much knowledge the town has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wissen: %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knowledge: %lld"
+          }
+        }
+      }
+    },
+    "research.knowledge.source" : {
+      "comment" : "%@ is the name of the third house tier, in the plural.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliotheken erzeugen es mit der Zeit, ebenso %@ und höher."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Libraries make it over time, and so do %@ and higher."
           }
         }
       }

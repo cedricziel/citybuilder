@@ -27,7 +27,7 @@ export interface PlacementBarProps {
    * site, else amber, with a line on top that says what the building will wait for.
    */
   materials?: CostLine[];
-  /** Why the site is refused, e.g. "Tile occupied". It sits on top of the bar and greys the check. */
+  /** Why the site is refused, e.g. "Already here: Sawmill". It sits on top of the bar and greys the check. */
   reason?: string;
   /** A warning on top of the bar about the road, e.g. "No road here yet. It won't work without one." */
   roadLine?: string;

@@ -215,8 +215,19 @@ extension View {
 /// The favour of each issuer as pills, with the perk in the help text.
 struct FavourPillsView: View {
     let rows: [OrdersBoardModel.FavourRow]
+    /// What favour is for, under the pills.
+    var note: String?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            pills
+            if let note {
+                Text(note).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var pills: some View {
         // Each chip is as wide as its name, so a name is never cut to fit a column.
         FlowLayout {
             ForEach(rows) { row in
@@ -251,7 +262,7 @@ struct OrdersBoardContent: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 // A short board starts with the offers; the favour follows them.
-                if !isShort { FavourPillsView(rows: board.favour) }
+                if !isShort { FavourPillsView(rows: board.favour, note: board.favourNote) }
                 if board.cards.isEmpty {
                     Text(verbatim: board.emptyText)
                         .font(.caption).foregroundStyle(.secondary)
@@ -269,7 +280,7 @@ struct OrdersBoardContent: View {
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if isShort { FavourPillsView(rows: board.favour) }
+                if isShort { FavourPillsView(rows: board.favour, note: board.favourNote) }
                 ForEach(board.favour.filter { $0.step > 0 || $0.value != 0 }) { row in
                     Text(verbatim: "\(row.name): \(row.perk)").font(.caption2).foregroundStyle(.secondary)
                 }

@@ -23,6 +23,10 @@ export interface ResearchRow {
 
 export interface ResearchPanelProps {
   techs: ResearchRow[];
+  /** What the town has, counting what went into the tech under way. */
+  knowledge: number;
+  /** The third house tier in the town's culture, as it reads inside a sentence. Default "citizens". */
+  scholars?: string;
   width?: number;
   height?: number;
   onChoose?: (name: string) => void;
@@ -47,10 +51,16 @@ function stateLabel(row: ResearchRow): string {
  * (accent text); the rest dim, except the one with `youHave`, which stays in
  * normal text. The tech in progress shows a bar.
  */
-export function ResearchPanel({ techs, width, height, onChoose, onDone }: ResearchPanelProps) {
+export function ResearchPanel({ techs, knowledge, scholars = "citizens", width, height, onChoose, onDone }: ResearchPanelProps) {
   return (
     <Sheet title="Research" onDone={onDone} width={width} height={height}>
       <InsetList>
+        <ListRow>
+          <div className="cb-tech">
+            <div className="cb-tech__name">Knowledge: {knowledge}</div>
+            <div className="cb-tech__unlocks">Libraries make it over time, and so do {scholars} and higher.</div>
+          </div>
+        </ListRow>
         {techs.map((row) => {
           const isButton = !row.youHave || row.state === "available";
           return (

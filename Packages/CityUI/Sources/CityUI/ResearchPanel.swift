@@ -43,10 +43,17 @@ public struct ResearchPanelModel: Equatable {
     public let rows: [Row]
     /// Knowledge waiting for a tech to be chosen.
     public let unspent: Int
+    /// What the town has, counting what went into the tech under way.
+    let knowledgeTitle: String
+    let knowledgeSource: String
 
     public init(world: World) {
         let research = world.research
         unspent = research.knowledge
+        knowledgeTitle = GameText.string("research.knowledge", research.knowledge + research.progress)
+        knowledgeSource = GameText.string(
+            "research.knowledge.source", GameText.inSentence(HouseTier.citizens.displayName(in: world.culture))
+        )
         rows = Tech.allCases.map { tech in
             let state: State = if research.isResearched(tech) {
                 .researched
@@ -101,16 +108,23 @@ struct ResearchPanelView: View {
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-                List(model.rows) { row in
-                    if row.isButton {
-                        Button {
-                            choose(row.tech)
-                        } label: {
-                            content(row)
+                List {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model.knowledgeTitle).font(.headline)
+                        Text(model.knowledgeSource).font(.caption)
+                    }
+                    .accessibilityElement(children: .combine)
+                    ForEach(model.rows) { row in
+                        if row.isButton {
+                            Button {
+                                choose(row.tech)
+                            } label: {
+                                content(row)
+                            }
+                            .disabled(row.state != .available)
+                        } else {
+                            content(row).accessibilityElement(children: .combine)
                         }
-                        .disabled(row.state != .available)
-                    } else {
-                        content(row).accessibilityElement(children: .combine)
                     }
                 }
                 .onAppear {

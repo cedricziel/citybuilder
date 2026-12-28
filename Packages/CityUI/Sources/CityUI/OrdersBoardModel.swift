@@ -71,6 +71,8 @@ public struct OrdersBoardModel: Equatable {
     /// Shown while the town waits for an answer to an offer.
     public let waitNote: String?
     public let favour: [FavourRow]
+    /// What favour is for.
+    let favourNote: String
     public let acceptedCount: Int
     /// The game is over: every control is disabled.
     public let isLocked: Bool
@@ -92,6 +94,7 @@ public struct OrdersBoardModel: Equatable {
         cards = (places?.following(world) ?? Self.freshOrders(in: world))
             .map { Self.card($0, in: world, locked: locked, locale: locale) }
         favour = Self.favourRows(in: world)
+        favourNote = GameText.string(world.rivals.isEmpty ? "orders.favour.note.crown" : "orders.favour.note")
         emptyText = Self.emptyText(in: world)
         waitNote = !isLocked && world.hasAcceptableOffer ? GameText.string("orders.waiting") : nil
     }

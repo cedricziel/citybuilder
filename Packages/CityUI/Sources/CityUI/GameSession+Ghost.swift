@@ -34,7 +34,9 @@ extension GameSession {
     /// Why the world would turn down `kind` at `tile` right now, nil when
     /// it would build it. Covers the money the simulation charges too.
     func placementRefusal(_ kind: BuildingKind, at tile: TileCoordinate) -> PlacementRefusal? {
-        if case let .rejected(reason) = world.canPlace(kind, at: tile) { return .rejected(reason) }
+        if case let .rejected(reason) = world.canPlace(kind, at: tile) {
+            return .turnedDown(reason, placing: kind, at: tile, in: world)
+        }
         return world.economy.balance >= BuildingCatalog.spec(for: kind).cost ? nil : .noMoney
     }
 
@@ -105,11 +107,24 @@ extension GameSession {
     enum PlacementRefusal: Equatable {
         case rejected(PlacementRejection)
         case noMoney
+        /// A building stands on the site.
+        case occupied(by: BuildingKind)
+
+        /// The world's `reason` against `kind` at `anchor`, with the building in the way where there is one.
+        static func turnedDown(
+            _ reason: PlacementRejection, placing kind: BuildingKind, at anchor: TileCoordinate, in world: World
+        ) -> PlacementRefusal {
+            guard reason == .tileOccupied else { return .rejected(reason) }
+            let blocker = BuildingCatalog.spec(for: kind).footprint.tiles(anchor: anchor).lazy
+                .compactMap { world.occupiedTiles[$0].flatMap { world.buildings[$0] } }.first
+            return blocker.map { .occupied(by: $0.kind) } ?? .rejected(reason)
+        }
 
         func message(in world: World) -> String {
             switch self {
             case let .rejected(reason): PlacementRejectionText.message(for: reason, in: world)
             case .noMoney: GameText.string("placement.noMoney")
+            case let .occupied(kind): GameText.string("placement.occupiedBy", BuildTool.place(kind).displayName)
             }
         }
     }

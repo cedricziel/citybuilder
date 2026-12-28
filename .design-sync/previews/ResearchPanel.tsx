@@ -4,6 +4,7 @@ export const Medieval = () => (
   <ResearchPanel
     width={420}
     height={560}
+    knowledge={26}
     techs={[
       { name: "Masonry", state: "researched", cost: 20, unlocks: "Warehouse" },
       { name: "Milling", state: "inProgress", cost: 40, progress: 26, unlocks: "Windmill, Bakery", requires: "Masonry" },

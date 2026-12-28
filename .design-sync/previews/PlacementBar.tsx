@@ -20,7 +20,7 @@ export const WillWait = () => (
 
 export const Refused = () => (
   <OnMap>
-    <PlacementBar name="House" art="house" cost={50} materials={[{ good: "planks", have: 18, need: 4 }]} reason="Tile occupied" />
+    <PlacementBar name="House" art="house" cost={50} materials={[{ good: "planks", have: 18, need: 4 }]} reason="Already here: Sawmill" />
   </OnMap>
 );
 
@@ -53,7 +53,7 @@ export const RoadGapBlocked = () => (
       art="road"
       offersOthers={false}
       confirmLabel="Build"
-      reason="Tile occupied"
+      reason="Already here: Sawmill"
     />
   </OnMap>
 );

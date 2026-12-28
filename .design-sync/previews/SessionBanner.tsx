@@ -65,7 +65,7 @@ export const OfferFromNeighbour = () => (
     <div style={{ padding: "16px 24px", display: "flex", justifyContent: "center" }}>
       <SessionBanner
         title="Tidemoor wants 23 planks"
-        description="Planks for a neighbour, by Spring 1205. Your own ship has to bring it. Pays $73 and 2 favour. Accept it under &quot;Orders&quot; in the menu before winter."
+        description="Planks for a neighbour, by Spring 1205. Your own ship has to bring it. Pays $73 and 2 favour towards better prices. Accept it under &quot;Orders&quot; in the menu before winter."
       />
     </div>
   </WorldBackdrop>

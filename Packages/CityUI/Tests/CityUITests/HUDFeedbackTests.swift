@@ -57,7 +57,7 @@ func tappingOccupiedTileShowsFeedback() throws {
 
     session.handleTap(at: townCenter.anchor)
 
-    #expect(session.hud.rejectionMessage(at: Date()) == "Tile occupied")
+    #expect(session.hud.rejectionMessage(at: Date()) == "Already here: \(BuildingKind.townCenter.displayName)")
     #expect(session.world.pendingCommands.isEmpty)
 }
 

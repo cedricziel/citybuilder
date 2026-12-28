@@ -85,7 +85,7 @@ func theDragStopsAtABuilding() {
 
     drag([tile(1, 2), tile(2, 2)], in: session)
     #expect(refusals.count == 1, "both ways round are built over, so it says so at once")
-    #expect(message(in: session) == "Tile occupied")
+    #expect(message(in: session) == "Already here: \(BuildingKind.lumberjackHut.displayName)")
 
     drag([tile(3, 2), tile(4, 2), tile(5, 2)], in: session)
     #expect(roads(in: session) == [tile(1, 2)], "no road behind the building")
@@ -103,7 +103,7 @@ func aDragStraightThroughABuilding() {
     drag([tile(3, 2), tile(4, 2)], in: session)
     #expect(roads(in: session) == [tile(1, 2)])
     #expect(refusals.count == 1)
-    #expect(message(in: session) == "Tile occupied")
+    #expect(message(in: session) == "Already here: \(BuildingKind.lumberjackHut.displayName)")
 }
 
 @MainActor
@@ -168,7 +168,7 @@ func aDragThatEndsBlockedSaysWhy() {
 
     #expect(roads(in: session) == [tile(1, 2)])
     #expect(refusals.count == 1)
-    #expect(message(in: session) == "Tile occupied")
+    #expect(message(in: session) == "Already here: \(BuildingKind.lumberjackHut.displayName)")
 }
 
 @MainActor

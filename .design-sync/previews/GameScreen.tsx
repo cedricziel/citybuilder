@@ -140,7 +140,7 @@ export const PhonePlacing = () => (
     placing={{
       art: "house",
       valid: false,
-      reason: "Tile occupied",
+      reason: "Already here: Sawmill",
       bar: { name: "House", cost: 50, materials: [{ good: "planks", have: 18, need: 4 }] },
     }}
   />
@@ -211,6 +211,6 @@ export const PadRoadGapBlocked = () => (
     width={W}
     height={H}
     world={gapWorld(true)}
-    roadGapBar={{ name: "The way is blocked", note: "to the town center", reason: "Tile occupied" }}
+    roadGapBar={{ name: "The way is blocked", note: "to the town center", reason: "Already here: Sawmill" }}
   />
 );

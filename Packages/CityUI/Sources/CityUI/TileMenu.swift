@@ -88,7 +88,8 @@ public struct TileMenuViewModel: Equatable, Sendable {
 
     private static func buildItem(_ kind: BuildingKind, at tile: TileCoordinate, world: World, money: Int64) -> TileMenuItem {
         if case let .rejected(reason) = world.canPlace(kind, at: tile) {
-            return .build(kind, enabled: false, reason: PlacementRejectionText.message(for: reason, in: world))
+            let refusal = GameSession.PlacementRefusal.turnedDown(reason, placing: kind, at: tile, in: world)
+            return .build(kind, enabled: false, reason: refusal.message(in: world))
         }
         let cost = BuildingCatalog.spec(for: kind).cost
         if money < cost {

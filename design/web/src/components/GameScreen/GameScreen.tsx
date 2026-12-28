@@ -77,7 +77,7 @@ export interface GameScreenProps {
   placing?: {
     art: PlacedBuilding["art"];
     valid?: boolean;
-    /** Why an invalid ghost would be refused, under the HUD's confirm and cancel: "Tile occupied". */
+    /** Why an invalid ghost would be refused, under the HUD's confirm and cancel: "Already here: Sawmill". */
     reason?: string;
     /** What the ghost's site reaches, in the count capsule over it: "18 trees in reach". */
     count?: { text: string; tone?: AreaCountTone };

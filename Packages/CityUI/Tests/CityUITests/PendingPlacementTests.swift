@@ -133,7 +133,7 @@ func confirmingARejectedPlacementKeepsItPendingAndSaysWhy() {
     session.confirmPendingPlacement()
     #expect(session.pendingPlacement?.anchor == tile(3, 4))
     #expect(session.world.pendingCommands.isEmpty)
-    #expect(session.hud.rejectionMessage(at: Date()) == "Tile occupied")
+    #expect(session.hud.rejectionMessage(at: Date()) == "Already here: Road")
 }
 
 @Test("confirming a placement the city can't afford keeps it pending and says why")
@@ -214,7 +214,7 @@ func tappingARefusedTileMovesTheGhostThereAndShowsWhy() {
     session.beginPendingPlacement(kind: .house, at: tile(3, 4))
     session.handleTap(at: tile(7, 7))
     #expect(session.pendingPlacement?.anchor == tile(7, 7))
-    #expect(session.placementHUD?.reason == "Tile occupied")
+    #expect(session.placementHUD?.reason == "Already here: Road")
     #expect(session.world.pendingCommands.isEmpty)
 }
 

@@ -230,6 +230,7 @@ export const ShipNotesGerman = () => (
           { ...food, id: 8, shipNote: "Deine Route bringt Nahrung nach Tidenmoor.", progress: 0.4, status: "20 von 50 per Schiff geliefert" },
         ]}
         favour={favour}
+        favourNote="Gunst bei der Krone macht Forschung günstiger, bei Nachbarn bringt sie bessere Preise."
         height={680}
       />
     </div>

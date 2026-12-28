@@ -298,7 +298,8 @@ func scenarioAnOfferRaisesABanner() throws {
     session.noteBannerEvents(in: [.orderOffered(order: 1, issuer: .crown)])
     let banner = try #require(session.banner)
     #expect(banner.title == "The Crown orders 54 planks")
-    #expect(banner.description == "Timber for the fleet, by Spring 1203. Pays $540 and 2 favour. Accept it under \"Orders\" before autumn.")
+    #expect(banner.description == "Timber for the fleet, by Spring 1203. Pays $540 and 2 favour towards cheaper research. " +
+        "Accept it under \"Orders\" before autumn.")
 }
 
 @MainActor
