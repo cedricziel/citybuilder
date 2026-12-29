@@ -101,6 +101,31 @@ func scenarioBuyLabelAndPrice() throws {
     #expect(tools.offer == "20")
 }
 
+@Test("scenario: an ordered good is named in the editor and leads")
+func orderedGoodLeadsTheSale() throws {
+    var (world, port) = try marketWorld(stock: [.planks: 40])
+    world.orders.orders = [order(1, issuer: .rival(1), quantity: 40, state: .accepted, delivered: 1)]
+    let editor = ManifestEditorModel(snapshot: world.snapshot(), port: port)
+    let sale = editor.rows(for: .unload)
+    #expect(sale.first?.title == "Planks — ordered: 39 by Spring 1203")
+    #expect(sale.count == Good.allCases.count)
+    #expect(editor.rows(for: .load).map(\.good) == Good.allCases)
+    #expect(editor.opening == (.unload, .planks))
+    Language.$scoped.withValue(.de) {
+        #expect(editor.rows(for: .unload).first?.title == "Bretter — bestellt: 39 bis Frühling 1203")
+    }
+}
+
+@Test("an offer not yet accepted, or another town's order, is not named")
+func onlyThisTownsAcceptedOrdersAreNamed() throws {
+    var (world, port) = try marketWorld(stock: [.planks: 40])
+    world.orders.orders = [order(1, issuer: .rival(1)), order(2, issuer: .rival(2), state: .accepted), order(3, state: .accepted)]
+    let editor = ManifestEditorModel(snapshot: world.snapshot(), port: port)
+    #expect(editor.rows(for: .unload).map(\.good) == Good.allCases)
+    #expect(editor.rows(for: .unload).allSatisfy { $0.ordered == nil })
+    #expect(editor.opening == (.load, .wood))
+}
+
 @Test("a player port's manifest reads load and unload without prices")
 func playerPortManifestLabels() throws {
     var (world, _) = try marketWorld(stock: [:])

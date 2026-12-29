@@ -78,13 +78,15 @@ public enum ManifestVerb: Hashable, Sendable {
 }
 
 /// One good in the manifest editor; `price` and `offer` are set at a
-/// rival port only.
+/// rival port only, `ordered` instead of both for a good its town has ordered.
 public struct ManifestGoodRow: Hashable, Sendable {
     public let good: Good
     /// "$5", nil without an offer.
     public let price: String?
     /// "12", or "no offer".
     public let offer: String?
+    /// "ordered: 39 by Summer 1203".
+    public var ordered: String?
 }
 
 /// Labels and good rows for one port's manifest. At a rival port a load
@@ -95,8 +97,23 @@ public struct ManifestEditorModel: Sendable {
     /// The rival owning the port, nil for the player's.
     public let rival: RivalSummary?
 
+    /// The accepted orders of the port's town, the one due first leading.
+    private let orders: [Order]
+    private let calendar: CalendarState
+
     public init(snapshot: WorldSnapshot, port: EntityID) {
-        rival = snapshot.buildings[port]?.owner.rivalID.flatMap(snapshot.rival)
+        let rival = snapshot.buildings[port]?.owner.rivalID.flatMap(snapshot.rival)
+        self.rival = rival
+        calendar = snapshot.calendar
+        orders = snapshot.orders.orders
+            .filter { order in order.state == .accepted && rival.map { order.issuer == .rival($0.id) } == true }
+            .sorted { ($0.deadlineTick, $0.id) < ($1.deadlineTick, $1.id) }
+    }
+
+    /// What the editor opens on: selling what the town ordered, else buying wood. Spec:
+    /// `platform-shells` / Manifest editor sheet.
+    var opening: (verb: ManifestVerb, good: Good) {
+        orders.first.map { (.unload, $0.good) } ?? (.load, .wood)
     }
 
     public func label(for verb: ManifestVerb) -> String {
@@ -109,10 +126,16 @@ public struct ManifestEditorModel: Sendable {
     }
 
     /// Every good in catalog order; goods without an offer stay listed,
-    /// since the offer may appear later.
+    /// since the offer may appear later. What the town ordered leads a sale.
     public func rows(for verb: ManifestVerb) -> [ManifestGoodRow] {
         guard let rival else { return Good.allCases.map { ManifestGoodRow(good: $0, price: nil, offer: nil) } }
-        return Good.allCases.map { good in
+        let ordered = verb == .unload ? orders.map(\.good) : []
+        let goods = ordered.reduce(into: [Good]()) { if !$0.contains($1) { $0.append($1) } }
+        return (goods + Good.allCases.filter { !goods.contains($0) }).map { good in
+            if verb == .unload, let order = orders.first(where: { $0.good == good }) {
+                let text = GameText.string("manifest.ordered", order.remaining, OrdersBoardModel.deadlineText(order, calendar: calendar))
+                return ManifestGoodRow(good: good, price: nil, offer: nil, ordered: text)
+            }
             let quantity = verb == .load
                 ? RivalMarket.sellQuantity(of: good, stock: rival.stock)
                 : RivalMarket.buyQuantity(of: good, stock: rival.stock)

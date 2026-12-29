@@ -76,9 +76,10 @@ public extension ManifestEditorModel {
 }
 
 public extension ManifestGoodRow {
-    /// "Wood", or at a rival port "Wood — $5 — 12" / "Iron — no offer".
+    /// "Wood", or at a rival port "Wood — $5 — 12" / "Iron — no offer" /
+    /// "Planks — ordered: 39 by Summer 1203".
     var title: String {
         let name = good.displayName
-        return ([name] + [price, offer].compactMap(\.self)).joined(separator: " — ")
+        return ([name] + [price, offer, ordered].compactMap(\.self)).joined(separator: " — ")
     }
 }

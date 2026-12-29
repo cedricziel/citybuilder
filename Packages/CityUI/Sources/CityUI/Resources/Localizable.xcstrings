@@ -7627,6 +7627,23 @@
         }
       }
     },
+    "manifest.ordered" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bestellt: %1$lld %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ordered: %1$lld %2$@"
+          }
+        }
+      }
+    },
     "manifest.sell" : {
       "comment" : "Ship action at a rival port.",
       "extractionState" : "manual",

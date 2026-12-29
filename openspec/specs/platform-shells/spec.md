@@ -703,12 +703,17 @@ The player SHALL enter route mode from New Route in the route list, or from Rout
 
 ### Requirement: Manifest editor sheet
 
-Each port stop in the route-mode overlay SHALL open a manifest editor for that port. The editor SHALL list the port's actions in order and SHALL add an action from a verb, a good and a quantity from 5 to 100 in steps of 5 (default 20), and remove any action. At a player port an action SHALL read "Load <qty> <good>" or "Unload <qty> <good>"; at a rival port "Buy <qty> <good> — $<sell price>" or "Sell <qty> <good> — $<buy price>". At a rival port each good choice SHALL read "<good> — $<price> — <offer>" or "<good> — no offer". Done SHALL store the actions as the port's manifest (an empty list clears it); Cancel SHALL discard the edits.
+Each port stop in the route-mode overlay SHALL open a manifest editor for that port. The editor SHALL list the port's actions in order and SHALL add an action from a verb, a good and a quantity from 5 to 100 in steps of 5 (default 20), and remove any action. At a player port an action SHALL read "Load <qty> <good>" or "Unload <qty> <good>"; at a rival port "Buy <qty> <good> — $<sell price>" or "Sell <qty> <good> — $<buy price>". At a rival port each good choice SHALL read "<good> — $<price> — <offer>" or "<good> — no offer". While the player holds an accepted order from that port's town, the sale choice of its good SHALL read "<good> — ordered: <units still due> by <season year>" instead and lead the sale choices, and the editor SHALL open on selling it. Done SHALL store the actions as the port's manifest (an empty list clears it); Cancel SHALL discard the edits.
 
 #### Scenario: Draft adds and removes actions
 
 - **WHEN** the player adds "load 20 planks" and "unload 10 wood" and removes the first
 - **THEN** the draft holds only `unloadUpTo(wood, 10)`
+
+#### Scenario: An ordered good leads the sale
+
+- **WHEN** the player edits the manifest of a port whose town has an accepted order with 39 planks still due by Spring 1203
+- **THEN** the editor opens on Sell with planks first, reading "Planks — ordered: 39 by Spring 1203"
 
 #### Scenario: Rival port actions read buy and sell
 
