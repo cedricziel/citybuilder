@@ -423,6 +423,13 @@ On an iPhone in portrait, a banner SHALL show at its normal width under the Firs
 - **WHEN** a banner shows on a screen too short for both
 - **THEN** the card is hidden until the banner has gone
 
+### Requirement: Banners pass behind the top bar
+A session banner that slides in or out from the top SHALL pass behind the status pill and the menus, never over them.
+
+#### Scenario: A banner arrives while a panel is open
+- **WHEN** a banner slides in while the market callout is open
+- **THEN** the top bar stays readable while the banner moves
+
 ### Requirement: Age changes show a banner
 
 When the age advances, the game screen SHALL show a banner titled "The <Age> age begins" for 60 ticks.
