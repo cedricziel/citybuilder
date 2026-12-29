@@ -275,7 +275,7 @@ struct KitGateTests {
 
         try write("\(look)-ne-0")
         try write("\(look)-se-1")
-        #expect(Set(try failures().map(\.file)) == Set(["ne-0", "se-1"].flatMap { ["\(look)-\($0).png", "\(look)-\($0)@2x.png"] }))
+        #expect(try Set(failures().map(\.file)) == Set(["ne-0", "se-1"].flatMap { ["\(look)-\($0).png", "\(look)-\($0)@2x.png"] }))
         #expect(try failures().allSatisfy { $0.reason == .seatedFrameUnexpected })
     }
 
