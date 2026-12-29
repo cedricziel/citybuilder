@@ -15,7 +15,7 @@ What the player gets:
 | | Today | Then |
 |---|---|---|
 | 11 trees, no forester | bare after 33 s, 11 wood | bare after 66 s, 22 wood |
-| One forester beside one lumberjack | badge a third of the time, 0 or 1 tree | no badge, winter included, 8 trees or more in the long run |
+| One forester beside one lumberjack | badge a third of the time, 0 or 1 tree | no badge, winter included; a forester that comes in winter to fewer than 5 trees first leaves it bare for a while |
 | Wood from that pair | 13.5 a minute, 8 in winter | 20 a minute all year |
 | A town's first ten minutes | 62 wood a minute | 75 |
 
