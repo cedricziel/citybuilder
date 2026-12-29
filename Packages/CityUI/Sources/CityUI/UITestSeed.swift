@@ -178,7 +178,8 @@ public enum UITestSeed {
         return world
     }
 
-    /// The seed the launch arguments ask for, if any: `-uiTestSeedLived`, `-uiTestSeedShore`,
+    /// The seed the launch arguments ask for, if any: `-uiTestSeedLived`, `-uiTestSeedDecor` (with
+    /// `-uiTestSeason`), `-uiTestSeedDecor500`, `-uiTestSeedShore`,
     /// `-uiTestSeedPort`, `-uiTestSeedArchipelago` (the largest map, seed 0, for frame times),
     /// `-uiTestSeedShips`, `-uiTestSeedWish` or `-uiTestIslandGame` (island games on seed 0, the last two with
     /// `-uiTestCulture`), `-uiTestSeedOrders`,
@@ -198,6 +199,7 @@ public enum UITestSeed {
 
     private static func seededWorld(fromArguments arguments: [String]) -> World? {
         if arguments.contains("-uiTestSeedLived") { return livedTownWorld() }
+        if let world = decorWorld(fromArguments: arguments) { return world }
         if arguments.contains("-uiTestSeedShore") { return shoreWorld() }
         if arguments.contains("-uiTestSeedPort") { return portWorld() }
         if arguments.contains("-uiTestSeedArchipelago") { return World.newGame(layout: .archipelago, seed: 0) }
@@ -212,6 +214,11 @@ public enum UITestSeed {
             showcase: showcase(fromArguments: arguments), season: season(fromArguments: arguments),
             culture: culture(fromArguments: arguments), age: age(fromArguments: arguments)
         )
+    }
+
+    private static func decorWorld(fromArguments arguments: [String]) -> World? {
+        if arguments.contains("-uiTestSeedDecor") { return decorTownWorld(season: season(fromArguments: arguments)) }
+        return arguments.contains("-uiTestSeedDecor500") ? gardenWorld() : nil
     }
 
     private static func islandGameWorld(fromArguments arguments: [String]) -> World? {

@@ -79,6 +79,7 @@ extension IsoWorldScene {
             }
             return WinterRoad.name(for: building.picture).map { [$0] } ?? []
         }
-        return Set(names + WinterShore.names).filter(hasSprite).sorted()
+        let pieces = townDecorNames(in: snapshot).compactMap(DecorArt.winterName)
+        return Set(names + pieces + WinterShore.names).filter(hasSprite).sorted()
     }
 }

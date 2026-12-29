@@ -183,6 +183,7 @@ extension IsoWorldScene {
         spriteReconcileCounts.lightsChecked += stale.count
         var covers = LightCovers(boxes: stale.map(\.lit))
         addTreesAndRocks(to: &covers)
+        addDecorations(to: &covers)
         for (index, building) in buildings.enumerated() {
             if let cover = cover(of: building, texture: StatusIcons.restingTexture(of: building), at: .zero, in: covers) {
                 covers.add(.init(zPosition: building.zPosition, index: index, cover: cover))
@@ -346,6 +347,13 @@ extension IsoWorldScene {
             let tile = clump.parent === self ? nil : clump.parent
             guard let cover = cover(of: clump, texture: clump.texture, at: tile?.position ?? .zero, in: covers) else { continue }
             covers.add(.init(zPosition: (tile?.zPosition ?? 0) + clump.zPosition, index: -1, cover: cover))
+        }
+    }
+
+    private func addDecorations(to covers: inout LightCovers) {
+        for (spec, node) in decor.nodes where spec.standsUp {
+            guard let cover = cover(of: node, texture: StatusIcons.restingTexture(of: node), at: .zero, in: covers) else { continue }
+            covers.add(.init(zPosition: node.zPosition, index: -1, cover: cover))
         }
     }
 

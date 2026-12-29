@@ -1,0 +1,341 @@
+import CityCore
+import SpriteKit
+import Testing
+@testable import CityRender2D
+
+// openspec/changes/add-decorations, spec rendering-2_5d. The package has no atlases, so the tests read
+// the name each node was drawn from.
+
+private func spot(_ x: Int, _ y: Int) -> TileCoordinate {
+    TileCoordinate(x: x, y: y)
+}
+
+/// Open grass, all of it the player's, with the money for any square.
+private func meadow() -> World {
+    var world = World.fixtureWithTerrain(width: 24, height: 24, fill: .grass, seed: 1)
+    world.seedTestFunds(100_000)
+    return world
+}
+
+private extension World {
+    mutating func send(_ commands: Command...) {
+        for command in commands {
+            enqueue(command)
+        }
+        _ = tick()
+    }
+
+    mutating func road(_ tiles: [TileCoordinate]) {
+        for tile in tiles {
+            send(.place(.road, at: tile))
+        }
+    }
+}
+
+/// A scene with `world` on it, drawn as far as the sprites go.
+@MainActor
+private final class Town {
+    let scene = IsoWorldScene()
+    let source: FixedSnapshotSource
+    private var time: TimeInterval = 1
+
+    convenience init(_ world: World, at centre: TileCoordinate = spot(8, 8)) {
+        self.init(world.snapshot(), at: centre)
+    }
+
+    init(_ from: WorldSnapshot, at centre: TileCoordinate = spot(8, 8)) {
+        var snapshot = from
+        snapshot.camera = Camera(centerX: Double(centre.x), centerY: Double(centre.y), zoom: 1)
+        source = FixedSnapshotSource(snapshot)
+        scene.size = CGSize(width: 1400, height: 1000)
+        scene.hasSprite = { _ in true }
+        scene.dataSource = source
+        draw()
+    }
+
+    func show(_ world: World, tick: UInt64? = nil) {
+        var snapshot = world.snapshot()
+        snapshot.camera = source.snapshot.camera
+        if let tick { snapshot.tickCount = tick }
+        source.snapshot = snapshot
+        draw()
+    }
+
+    func draw() {
+        time += 1.0 / 60
+        scene.update(time)
+    }
+
+    /// The pieces on `tile`, paving first.
+    func pieces(at tile: TileCoordinate) -> [SKSpriteNode] {
+        scene.decor.nodes.filter { $0.key.anchor == tile }.values.sorted { $0.zPosition < $1.zPosition }
+    }
+
+    func names(at tile: TileCoordinate) -> [String] {
+        pieces(at: tile).map(name)
+    }
+
+    func name(_ node: SKNode) -> String {
+        node.userData?[IsoWorldScene.textureNameKey] as? String ?? ""
+    }
+}
+
+/// Tick 0 is at `TimeOfDay.startFraction` of the day.
+/// `world` as it looks in winter.
+private func inWinter(_ world: World) -> WorldSnapshot {
+    let base = world.snapshot()
+    return WorldSnapshot(
+        tickCount: base.tickCount, simulatedTime: base.simulatedTime, mapWidth: base.mapWidth, mapHeight: base.mapHeight,
+        terrainGrid: base.terrainGrid, occupiedTiles: base.occupiedTiles, buildings: base.buildings, carriers: [],
+        economy: base.economy, totalPopulation: 0, camera: base.camera, date: GameDate(year: 1200, season: .winter),
+        decorations: base.decorations
+    )
+}
+
+private let midnight = UInt64((1 - TimeOfDay.startFraction) * Double(TimeOfDay.ticksPerDay))
+private let noon = UInt64((0.5 - TimeOfDay.startFraction) * Double(TimeOfDay.ticksPerDay))
+
+@MainActor
+@Test("scenario: Behind and in front")
+func behindAndInFront() throws {
+    var world = meadow()
+    world.send(.place(.house, at: spot(8, 8)), .decorate(.tree, at: [spot(7, 8), spot(10, 8)]))
+    let town = Town(world)
+    let house = try #require(town.scene.buildingNodes[spot(8, 8)])
+    let behind = try #require(town.pieces(at: spot(7, 8)).first)
+    let front = try #require(town.pieces(at: spot(10, 8)).first)
+    #expect(behind.zPosition < house.zPosition)
+    #expect(front.zPosition > house.zPosition)
+}
+
+@MainActor
+@Test("a piece stands on its footprint as a building does")
+func aPieceStandsOnItsFootprint() throws {
+    var world = meadow()
+    world.send(.decorate(.fountain, at: [spot(4, 4)]), .decorate(.paving, at: [spot(8, 8)]))
+    let town = Town(world)
+    let fountain = try #require(town.pieces(at: spot(4, 4)).first)
+    let tile = IsoMath.screenPoint(forTile: spot(4, 4))
+    #expect(fountain.position == CGPoint(x: tile.x, y: tile.y - 48))
+    #expect(fountain.anchorPoint == CGPoint(x: 0.5, y: 0))
+    let paving = try #require(town.pieces(at: spot(8, 8)).first)
+    // Flat with the roads, and under them.
+    #expect(paving.zPosition < IsoWorldScene.flatGroundZ)
+    #expect(paving.zPosition > 1)
+}
+
+@MainActor
+@Test("scenario: The same tree after loading")
+func theSameTreeAfterLoading() throws {
+    var world = meadow()
+    let tiles = (0 ..< 10).map { spot(3 + $0, 9) }
+    world.send(.decorate(.tree, at: tiles))
+    let town = Town(world)
+    let before = tiles.map { town.names(at: $0) }
+    let shapes: Set = ["decor-tree", "decor-tree-v1", "decor-tree-v2"]
+    #expect(Set(before.joined()).isSubset(of: shapes))
+    #expect(Set(before.joined()).count > 1)
+    let loaded = try JSONDecoder().decode(World.self, from: JSONEncoder().encode(world))
+    let again = Town(loaded)
+    #expect(tiles.map { again.names(at: $0) } == before)
+}
+
+@MainActor
+@Test("scenario: A bench looks at the road")
+func aBenchLooksAtTheRoad() {
+    var world = meadow()
+    world.road([spot(4, 5), spot(10, 4)])
+    world.send(.decorate(.paving, at: [spot(15, 4)]), .decorate(.bench, at: [spot(4, 4), spot(9, 4), spot(14, 4), spot(19, 4)]))
+    let town = Town(world)
+    #expect(town.names(at: spot(4, 4)) == ["decor-bench-s"])
+    #expect(town.names(at: spot(9, 4)) == ["decor-bench-e"])
+    #expect(town.names(at: spot(14, 4)) == ["decor-bench-e"])
+    // Nothing to look at.
+    #expect(town.names(at: spot(19, 4)) == ["decor-bench-s"])
+}
+
+@MainActor
+@Test("scenario: A hedge goes round a corner")
+func aHedgeGoesRoundACorner() {
+    var world = meadow()
+    world.send(.decorate(.hedge, at: [spot(5, 5), spot(4, 5), spot(5, 6)]))
+    let town = Town(world)
+    #expect(town.names(at: spot(5, 5)) == ["decor-hedge-c6"])
+    // Placing or removing a piece redraws the neighbours.
+    world.send(.clearDecorations(at: [spot(5, 6)], all: false))
+    town.show(world)
+    #expect(town.names(at: spot(5, 5)) == ["decor-hedge-c4"])
+    #expect(town.names(at: spot(5, 6)) == [])
+}
+
+@MainActor
+@Test("flower beds join their own kind alone")
+func bedsJoinTheirOwnKind() {
+    var world = meadow()
+    world.send(.decorate(.flowerBed, at: [spot(5, 5), spot(6, 5)]), .decorate(.hedge, at: [spot(5, 6)]))
+    let town = Town(world)
+    #expect(town.names(at: spot(5, 5)) == ["decor-bed-c1"])
+    #expect(town.names(at: spot(5, 6)) == ["decor-hedge-c0"])
+}
+
+@MainActor
+@Test("scenario: Paving meets the road")
+func pavingMeetsTheRoad() {
+    var world = meadow()
+    world.road([spot(6, 5)])
+    world.send(.decorate(.paving, at: [spot(5, 5)]))
+    #expect(Town(world).names(at: spot(5, 5)) == ["decor-paving-c1"])
+}
+
+@MainActor
+@Test("paving meets the town center")
+func pavingMeetsTheTownCenter() {
+    let center = Set(Footprint(width: 2, height: 2).tiles(anchor: spot(5, 5)))
+    let plan = DecorPlanner(layer: nil, roads: [], townCenter: center)
+    #expect(plan.pavingMask(at: spot(4, 5)) == 1)
+}
+
+@MainActor
+@Test("scenario: A road through a square, with no grass between road and paving")
+func aRoadThroughASquare() throws {
+    var world = meadow()
+    let street = (2 ... 12).map { spot($0, 6) }
+    world.road(street)
+    world.send(.decorate(.paving, at: (5 ... 8).flatMap { [spot($0, 5), spot($0, 7)] }))
+    let town = Town(world)
+    let roads = RoadLinks.links(in: town.source.snapshot)
+    for x in 5 ... 8 {
+        #expect(roads[spot(x, 6)] == RoadLink(mask: 1 | 4, plaza: true), "\(x)")
+        // Joins the paving beside it, the road running on: no edge towards either side.
+        let under = try #require(town.names(at: spot(x, 6)).first)
+        let mask = try #require(Int(under.dropFirst("decor-paving-c".count)))
+        #expect(mask & (2 | 8) == 2 | 8, "\(x)")
+        let road = try #require(town.scene.buildingNodes[spot(x, 6)])
+        #expect(road.zPosition > town.pieces(at: spot(x, 6))[0].zPosition, "\(x)")
+    }
+    // A road that only touches the square at a corner is cobbled, with no paving under it.
+    #expect(roads[spot(4, 6)]?.plaza == true)
+    #expect(town.names(at: spot(4, 6)) == [])
+    #expect(roads[spot(3, 6)]?.plaza == false)
+    // The square's end has its kerb: the road beyond it is not part of it.
+    #expect(town.names(at: spot(8, 6)) == ["decor-paving-c14"])
+}
+
+@MainActor
+@Test("scenario: A road that ends at paving")
+func aRoadThatEndsAtPaving() {
+    var world = meadow()
+    world.road([spot(3, 6), spot(4, 6)])
+    world.send(.decorate(.paving, at: [spot(5, 6)]))
+    let town = Town(world)
+    #expect(RoadLinks.links(in: town.source.snapshot)[spot(4, 6)] == RoadLink(mask: 4, plaza: true))
+    #expect(town.names(at: spot(4, 6)).count == 1)
+}
+
+@MainActor
+@Test("scenario: Winter, and Memory runs short")
+func winterAndShortMemory() {
+    var world = meadow()
+    world.send(
+        .decorate(.tree, at: [spot(5, 5)]), .decorate(.flowerBed, at: [spot(7, 5)]),
+        .decorate(.fountain, at: [spot(9, 9)]), .decorate(.paving, at: [spot(3, 3)])
+    )
+    let tiles = [spot(5, 5), spot(7, 5), spot(9, 9), spot(3, 3)]
+    let summer = Town(world)
+    let names = tiles.flatMap { summer.names(at: $0) }
+    let town = Town(inWinter(world))
+    let frozen = ["decor-tree", "decor-bed", "decor-fountain", "decor-paving"]
+    #expect(zip(tiles.flatMap { town.names(at: $0) }, frozen).allSatisfy { $0.hasPrefix($1) && $0.hasSuffix("-winter") })
+    #expect(town.names(at: spot(9, 9)) == ["decor-fountain-winter"])
+    #expect(town.pieces(at: spot(9, 9)).first?.action(forKey: BuildingMotion.key) == nil)
+    town.scene.dropSnow()
+    town.draw()
+    #expect(tiles.flatMap { town.names(at: $0) } == names)
+}
+
+@MainActor
+@Test("scenario: Lamps at night")
+func lampsAtNight() throws {
+    var world = meadow()
+    world.send(.decorate(.lamp, at: [spot(5, 5)]))
+    let town = Town(world)
+    town.show(world, tick: midnight)
+    let lamp = try #require(town.pieces(at: spot(5, 5)).first)
+    let light = try #require(lamp.children.first as? SKSpriteNode)
+    #expect(lamp.children.count == 1)
+    #expect(town.name(light) == "decor-lamp-light")
+    #expect(light.alpha > 0.5)
+    #expect(light.blendMode == .add)
+    // Over the night shade, its pool on the lamp's tile.
+    #expect(lamp.zPosition + light.zPosition > town.scene.nightOverlay.zPosition)
+    #expect(light.position == CGPoint(x: 0, y: 16))
+    #expect(abs(light.anchorPoint.y - 40.0 / 96.0) < 0.001)
+    town.show(world, tick: noon)
+    #expect(light.alpha == 0)
+}
+
+@MainActor
+@Test("the fountain's water runs, holds while paused and stops for Reduce Motion")
+func theFountainsWater() throws {
+    var world = meadow()
+    world.send(.decorate(.fountain, at: [spot(9, 9)]))
+    let town = Town(world)
+    let fountain = try #require(town.pieces(at: spot(9, 9)).first)
+    #expect(town.name(fountain) == "decor-fountain-operational-0")
+    let water = try #require(fountain.action(forKey: BuildingMotion.key))
+    #expect(water.speed == 1)
+    town.scene.reduceMotion = true
+    town.draw()
+    #expect(fountain.action(forKey: BuildingMotion.key)?.speed == 0)
+}
+
+@MainActor
+@Test("scenario: A busy town with a large garden goes over its decorations once")
+func aLargeGardenIsGoneOverOnce() {
+    var world = meadow()
+    let tiles = (0 ..< 24).flatMap { y in (0 ..< 24).map { spot($0, y) } }
+    world.send(.decorate(.flowerBed, at: Array(tiles.dropLast(60).prefix(500))))
+    let town = Town(world)
+    #expect(town.scene.spriteReconcileCounts.decorPasses == 1)
+    let ground = town.scene.spriteReconcileCounts.groundRebuilds
+    let site = tiles[tiles.count - 1]
+    world.send(.place(.house, at: site))
+    for _ in 0 ..< 100 {
+        _ = world.tick()
+        town.show(world)
+    }
+    // The house's arrival changed neither the pieces nor a road.
+    #expect(town.scene.spriteReconcileCounts.decorPasses == 1)
+    world.send(.decorate(.tree, at: [tiles[tiles.count - 3]]))
+    town.show(world)
+    #expect(town.scene.spriteReconcileCounts.decorPasses == 2)
+    #expect(town.scene.spriteReconcileCounts.groundRebuilds == ground)
+}
+
+@MainActor
+@Test("a piece on a forest tile takes the wild trees off it while it stands")
+func aPieceHidesTheWildTrees() {
+    var world = World.fixtureWithTerrain(width: 12, height: 12, fill: .forest, seed: 1)
+    world.seedTestFunds(1000)
+    let town = Town(world, at: spot(5, 5))
+    #expect(town.scene.objectNode(at: spot(5, 5)) != nil)
+    world.send(.decorate(.bench, at: [spot(5, 5)]))
+    town.show(world)
+    #expect(town.scene.objectNode(at: spot(5, 5)) == nil)
+    #expect(town.scene.objectNode(at: spot(6, 5)) != nil)
+    world.send(.clearDecorations(at: [spot(5, 5)], all: false))
+    town.show(world)
+    #expect(town.scene.objectNode(at: spot(5, 5)) != nil)
+}
+
+@MainActor
+@Test("a tap on a roof goes to the house behind a tree")
+func aTapPassesThroughAPiece() {
+    var world = meadow()
+    world.send(.place(.house, at: spot(8, 8)), .decorate(.tree, at: [spot(10, 9)]))
+    let town = Town(world)
+    // The package has no atlases; give the house the height of its art.
+    town.scene.buildingNodes[spot(8, 8)]?.size = CGSize(width: 128, height: 96)
+    let roof = IsoMath.screenPoint(forTile: spot(8, 8))
+    #expect(town.scene.buildingTile(at: CGPoint(x: roof.x, y: roof.y + 16)) == spot(8, 8))
+}

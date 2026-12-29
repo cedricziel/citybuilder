@@ -50,6 +50,8 @@ Debug builds take launch flags that set up a scene, so a shot needs no clicks an
 | Flag                     | Effect                                                                                                                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `-uiTestSeedTown`        | The seed-0 island with four finished houses by the town center. Add `-uiTestShowcase <category>` (`gather`, `craft`, `town`) and `-uiTestSeason <season>`. |
+| `-uiTestSeedDecor`       | The town with the decorated square of the design canvas: a street through paving, a fountain, a statue, lamps, benches, hedges, flower beds and an avenue. Add `-uiTestSeason <season>`. |
+| `-uiTestSeedDecor500`    | The town with 500 decorations round it, zoomed out, for frame times.                                                                                        |
 | `-uiTestSeedShore`       | A port, a shipyard and a ship on the coast, camera on the port.                                                                                            |
 | `-uiTestSeedPort`        | A Renaissance game with a player port, camera on it.                                                                                                       |
 | `-uiTestSeedLived`       | The town with farms and workshops working and residents in the houses.                                                                                     |

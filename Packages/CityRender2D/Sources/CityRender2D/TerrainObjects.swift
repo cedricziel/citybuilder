@@ -45,6 +45,8 @@ public struct TerrainObjectMap: Sendable {
     private let forest: [Int]
     private let mountain: [Int]
     private var occupied: [Bool]
+    /// Tiles under a decoration: their trees are gone, while their neighbours keep theirs as they were.
+    private var cleared: Set<TileCoordinate> = []
     private var objects: [TerrainObject?]
 
     public init(width: Int, height: Int, grid: [TerrainType], occupancy: [TileCoordinate: EntityID]) {
@@ -94,6 +96,20 @@ public struct TerrainObjectMap: Sendable {
         return moved
     }
 
+    /// Takes the objects off `tiles`, and gives them back to those no longer listed. Returns the tiles
+    /// whose object changed.
+    public mutating func clear(_ tiles: Set<TileCoordinate>) -> [TileCoordinate] {
+        let changed = cleared.symmetricDifference(tiles)
+        cleared = tiles
+        return changed.filter { tile in
+            guard let index = index(of: tile) else { return false }
+            let object = object(forIndex: index)
+            guard object != objects[index] else { return false }
+            objects[index] = object
+            return true
+        }
+    }
+
     /// The eight tiles round a tile, as offsets.
     private static let ring = [(-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1)]
     private static let ringAndSelf = ring + [(0, 0)]
@@ -107,6 +123,7 @@ public struct TerrainObjectMap: Sendable {
         guard kind == .forest || kind == .mountain, !occupied[index] else { return nil }
         let x = index % width, y = index / width
         let coord = TileCoordinate(x: x, y: y)
+        guard !cleared.contains(coord) else { return nil }
         let crowded = Self.ring.contains { dx, dy in
             let nx = x + dx, ny = y + dy
             return nx >= 0 && nx < width && ny >= 0 && ny < height && occupied[ny * width + nx]

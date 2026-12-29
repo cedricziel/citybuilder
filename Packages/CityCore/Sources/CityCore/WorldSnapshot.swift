@@ -48,6 +48,9 @@ public struct WorldSnapshot: Hashable, Sendable {
     public let terrainGrid: [TerrainType]
     public let occupiedTiles: [TileCoordinate: EntityID]
     public let buildings: [EntityID: Building]
+    /// The pieces that make the town pretty, nil where there are none. Spec:
+    /// `rendering-2_5d` / Decorations on the map.
+    public let decorations: DecorationLayer?
     public let carriers: [Carrier]
     /// Market porters out, in entity order. Spec: `rendering-2_5d` /
     /// Market porters render.
@@ -168,7 +171,8 @@ public struct WorldSnapshot: Hashable, Sendable {
         feverHouses: Set<EntityID> = [],
         isFestivalCrowd: Bool = false,
         isSeasonalEventUnderWay: Bool = false,
-        seed: UInt64 = 0
+        seed: UInt64 = 0,
+        decorations: DecorationLayer? = nil
     ) {
         self.tickCount = tickCount
         self.seed = seed
@@ -178,6 +182,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         self.terrainGrid = terrainGrid
         self.occupiedTiles = occupiedTiles
         self.buildings = buildings
+        self.decorations = decorations
         self.carriers = carriers
         self.porters = porters
         self.ships = ships
@@ -335,7 +340,8 @@ public extension World {
             feverHouses: Set(feverHouses().map(\.id)),
             isFestivalCrowd: isFestivalCrowd,
             isSeasonalEventUnderWay: seasonalEvents.active != nil,
-            seed: seed
+            seed: seed,
+            decorations: decorations
         )
     }
 

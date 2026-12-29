@@ -24,10 +24,10 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 4. On the map (about 300 lines, CityRender2D)
 
-- [ ] 4.1 Turn the scenarios of `rendering-2_5d`, except "The town enjoys its decorations" and "Decorations follow the culture", into failing tests.
-- [ ] 4.2 Implement to green: the pass over the layer, joining, draw order, winter, lamp light, the cobbled road beside paving with the paving under it (D4, D12). List both atlases in `project.yml`, and name the size of each app before and after.
-- [ ] 4.3 A debug launch flag for the town on the canvas and for a town with 500 pieces.
-- [ ] 4.4 Verify: frame time and draw calls with and without 300 pieces on screen, on the baseline iPad. — DEFERRED (requires an iPad) if none is at hand; then measure in the simulator and say so. **Stop here if the limit of D12 breaks.**
+- [x] 4.1 Turn the scenarios of `rendering-2_5d`, except "The town enjoys its decorations" and "Decorations follow the culture", into failing tests.
+- [x] 4.2 Implement to green: the pass over the layer, joining, draw order, winter, lamp light, the cobbled road beside paving with the paving under it (D4, D12). List both atlases in `project.yml`, and name the size of each app before and after.
+- [x] 4.3 A debug launch flag for the town on the canvas and for a town with 500 pieces.
+- [ ] 4.4 Verify: frame time and draw calls with and without 300 pieces on screen, on the baseline iPad. — DEFERRED (requires an iPad) if none is at hand; then measure in the simulator and say so. **Stop here if the limit of D12 breaks.** Measured so far off screen on macOS only (see the PR of section 4); the iPad is open.
 
 ## 5. The Decor section: the first one players see (about 350 lines, CityUI)
 
