@@ -10669,6 +10669,24 @@
         }
       }
     },
+    "placement.nobodyLives" : {
+      "comment" : "Why a building can't go here.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dieser Insel wohnt noch niemand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody lives on this island yet"
+          }
+        }
+      }
+    },
     "placement.noMoney" : {
       "comment" : "Why a building can't go here.",
       "extractionState" : "manual",

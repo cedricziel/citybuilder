@@ -28,3 +28,13 @@ func everyCropWithAClimateHasItsOwnRefusal(garden: BuildingKind) throws {
     let message = PlacementRejectionText.message(for: .wrongClimate(garden, on: home), in: world)
     #expect(message.contains("Kelpwall"), "\(message)")
 }
+
+// openspec/changes/settle-a-new-island: an island to settle takes no buildings.
+@Test("an island nobody lives on says so")
+func anIslandNobodyLivesOnSaysSo() throws {
+    let world = islandGame()
+    let home = try #require(world.homeIslandID(in: world.tileToIslandMap()))
+    let rejection = PlacementRejection.nobodyLives(on: home)
+    #expect(PlacementRejectionText.message(for: rejection, in: world) == "Nobody lives on this island yet")
+    #expect(GameText.string("placement.nobodyLives", in: .de) == "Auf dieser Insel wohnt noch niemand")
+}

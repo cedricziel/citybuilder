@@ -217,7 +217,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         rivals.first { $0.id == id }
     }
 
-    /// The rival seated on the island, nil for the player's islands.
+    /// The rival seated on the island, nil for the player's islands and the ones to settle.
     public func rival(onIsland islandID: IslandID) -> RivalSummary? {
         rivals.first { $0.islandID == islandID }
     }

@@ -5,9 +5,12 @@ import Foundation
 /// same worlds again and again, and generating one is slow in a debug build,
 /// so each is made once a run.
 func islandGame(
-    seed: UInt64 = 0, culture: Culture = .northernEuropean, difficulty: Difficulty = .normal, rivals: Bool = true
+    seed: UInt64 = 0, culture: Culture = .northernEuropean, difficulty: Difficulty = .normal, rivals: Bool = true,
+    islandsToSettle: Bool = false
 ) -> World {
-    islandGames.world(IslandGames.Key(seed: seed, culture: culture, difficulty: difficulty, rivals: rivals))
+    islandGames.world(IslandGames.Key(
+        seed: seed, culture: culture, difficulty: difficulty, rivals: rivals, islandsToSettle: islandsToSettle
+    ))
 }
 
 private let islandGames = IslandGames()
@@ -18,6 +21,7 @@ private final class IslandGames: @unchecked Sendable {
         let culture: Culture
         let difficulty: Difficulty
         let rivals: Bool
+        let islandsToSettle: Bool
     }
 
     /// One lock a world, so only tests that want the same one wait.
@@ -36,7 +40,7 @@ private final class IslandGames: @unchecked Sendable {
         if let world = slot.world { return world }
         let world = World.newGame(
             layout: .archipelago, seed: key.seed, culture: key.culture, difficulty: key.difficulty,
-            rivals: key.rivals, islandGame: true
+            rivals: key.rivals, islandGame: true, islandsToSettle: key.islandsToSettle
         )
         slot.world = world
         return world

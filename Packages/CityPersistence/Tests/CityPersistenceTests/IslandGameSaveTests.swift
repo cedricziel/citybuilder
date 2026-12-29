@@ -4,7 +4,8 @@ import Testing
 @testable import CityPersistence
 
 // Scenarios from openspec/changes/add-reason-to-sail (persistence-save-load):
-// the flag is an additive key, so no version bump and no migration step.
+// the flag is an additive key, so no version bump and no migration step. So
+// are the islands to settle of openspec/changes/settle-a-new-island.
 
 /// An archipelago save written by the build before island games: seed 0,
 /// Cultivation researched, a hop garden just placed on the tropical home
@@ -12,6 +13,11 @@ import Testing
 private let oldSave = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
     .appendingPathComponent("Fixtures/saves/v12_archipelago_hops.json")
+
+/// An Easy island game written by the build before islands to settle: seed 0,
+/// a finished port on the third island and another free island left alone.
+private let thirdIslandSave = oldSave.deletingLastPathComponent()
+    .appendingPathComponent("v12_island_game_third_port.json")
 
 private func store() -> SaveStore {
     SaveStore(baseDirectory: FileManager.default.temporaryDirectory)
@@ -56,4 +62,48 @@ func scenarioAnIslandGameStaysOne() throws {
     }
     #expect(refusals.contains(.rejected(.wrongClimate(.hopGarden, on: home))))
     #expect(!refusals.contains(.allowed))
+}
+
+/// The islands of `world` besides home and the colony that no rival holds:
+/// those with a port of the player's, and those without a port.
+private func freeIslands(of world: World) throws -> (settled: [IslandID], untouched: [IslandID]) {
+    let map = world.tileToIslandMap()
+    let home = try #require(world.homeIslandID(in: map))
+    let free = world.islands.map(\.id).filter { id in
+        id != home && id != world.colonyIslandID && !world.rivals.contains { $0.islandID == id }
+    }
+    let ports = Set(world.buildings.values.filter { $0.kind == .port }.compactMap { map[$0.anchor] })
+    return (free.filter(ports.contains), free.filter { !ports.contains($0) })
+}
+
+@Test("scenario: a town on another island")
+func scenarioATownOnAnotherIsland() throws {
+    var world = try store().decode(Data(contentsOf: thirdIslandSave))
+    #expect(world.isIslandGame)
+    #expect(world.islandsToSettle.isEmpty)
+    let third = try #require(freeIslands(of: world).settled.first)
+    #expect(world.owner(ofIsland: third) == .player)
+    #expect(world.economy.balance == 1238)
+    for _ in 0 ..< 600 {
+        _ = world.tick()
+    }
+    #expect(world.owner(ofIsland: third) == .player)
+    #expect(world.islandsToSettle.isEmpty)
+}
+
+@Test("scenario: an untouched free island")
+func scenarioAnUntouchedFreeIsland() throws {
+    var world = try store().decode(Data(contentsOf: thirdIslandSave))
+    world.research = .everything
+    let free = try #require(freeIslands(of: world).untouched.first)
+    let map = world.tileToIslandMap()
+    let anchor = try #require(map.filter { $0.value == free }.keys
+        .sorted { ($0.y, $0.x) < ($1.y, $1.x) }
+        .first { world.canPlace(.road, at: $0) == .allowed })
+    var idle = world
+    world.enqueue(.place(.road, at: anchor))
+    _ = world.tick()
+    _ = idle.tick()
+    #expect(world.occupiedTiles[anchor] != nil)
+    #expect(idle.economy.balance - world.economy.balance == Int64(BuildingCatalog.spec(for: .road).cost))
 }

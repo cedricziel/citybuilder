@@ -29,7 +29,8 @@ public extension World {
     }
 
     /// Constructs a fresh new game with the named topology and seed.
-    /// Only an archipelago game can be an island game.
+    /// Only an archipelago game can be an island game, and only an island
+    /// game can have islands to settle.
     /// Spec: `world-terrain` / Requirement: World layout, Island games.
     static func newGame(
         layout: WorldLayout,
@@ -41,18 +42,23 @@ public extension World {
         seasonalEvents: Bool = false,
         directives: [TerrainDirective] = [],
         rivalCount: Int? = nil,
-        islandGame: Bool = false
+        islandGame: Bool = false,
+        islandsToSettle: Bool = false
     ) -> World {
+        let islandsToSettle = islandsToSettle && islandGame && layout == .archipelago
         let (terrain, width, height) = switch layout {
         case .singleIsland:
             (IslandGenerator.generate(), IslandGenerator.width, IslandGenerator.height)
         case .archipelago:
-            (ArchipelagoGenerator.generate(seed: seed), ArchipelagoGenerator.width, ArchipelagoGenerator.height)
+            (
+                ArchipelagoGenerator.generate(seed: seed, islandsToSettle: islandsToSettle),
+                ArchipelagoGenerator.width, ArchipelagoGenerator.height
+            )
         }
         var world = generate(
             layout: layout, seed: seed, width: width, height: height, terrain: terrain,
             culture: culture, age: age, difficulty: difficulty, rivals: rivals, directives: directives, rivalCount: rivalCount,
-            islandGame: islandGame
+            islandGame: islandGame, islandsToSettle: islandsToSettle
         )
         world.seasonalEvents.enabled = seasonalEvents
         return world
@@ -73,7 +79,8 @@ public extension World {
         rivals: Bool = true,
         directives: [TerrainDirective] = [],
         rivalCount: Int? = nil,
-        islandGame: Bool = false
+        islandGame: Bool = false,
+        islandsToSettle: Bool = false
     ) -> World {
         var world = World(seed: seed, mapWidth: width, mapHeight: height, terrainGrid: grid)
         world.layout = layout
@@ -88,7 +95,9 @@ public extension World {
         world.economy.balance = difficulty.startingBalance
         // Chosen before the town centers, because the home town looks toward it.
         let colony = layout == .archipelago && islandGame ? world.colonyCandidate() : nil
-        let groves = world.seedTownCenters(colony: colony)
+        // The added islands put their town centers on the coast, facing home.
+        let homeward = islandsToSettle ? world.addedIslandIDs() : []
+        let groves = world.seedTownCenters(colony: colony, homeward: homeward)
         world.applyTerrainDirectives(directives, groves: groves)
         world.research = initialResearch(for: age)
         world.calendar = CalendarState(startYear: age.startYear, isActive: true)
@@ -99,6 +108,9 @@ public extension World {
         }
         if layout == .archipelago, rivals {
             world.seedRivals(count: rivalCount)
+        }
+        if islandsToSettle {
+            world.leaveIslandsToSettle()
         }
         world.seedStarterRoads()
         world.centerCameraOnHomeTownCenter()
@@ -111,15 +123,21 @@ public extension World {
     /// world-gen, before rivals are seated, so every island gets the
     /// same rule. Spec: `world-terrain` / Fair start sites, Starter grove.
     /// Returns each town center's starter grove tiles. An island game
-    /// passes its `colony`.
+    /// passes its `colony`, and the islands that look toward home.
     @discardableResult
-    internal mutating func seedTownCenters(colony: Island? = nil) -> [EntityID: [TileCoordinate]] {
+    internal mutating func seedTownCenters(
+        colony: Island? = nil, homeward: Set<IslandID> = []
+    ) -> [EntityID: [TileCoordinate]] {
         var groves: [EntityID: [TileCoordinate]] = [:]
         let footprint = BuildingCatalog.spec(for: .townCenter).footprint
         let starter = difficulty.starterStock
         let tileToIsland = tileToIslandMap()
         for island in islands {
-            guard let anchor = townCenterSite(on: island, tileToIsland: tileToIsland, colony: colony)?.anchor else { continue }
+            let site = townCenterSite(on: island, tileToIsland: tileToIsland, colony: colony, homeward: homeward)
+            guard let anchor = site?.anchor else { continue }
+            if homeward.contains(island.id) {
+                clearForest(ofRingAt: anchor)
+            }
             let id = EntityID(raw: nextEntityRaw)
             nextEntityRaw &+= 1
             let building = Building(

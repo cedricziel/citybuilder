@@ -169,9 +169,20 @@ public enum ArchipelagoGenerator {
         IslandSpec(centerX: 230, centerY: 240, radiusX: 36, radiusY: 32)
     ]
 
-    public static func generate(seed: UInt64) -> [TerrainType] {
+    /// West and east of home, only for an island game with islands to
+    /// settle. Larger than the colony and smaller than every island a rival
+    /// takes. Spec: `world-terrain` / Two more islands to settle.
+    private static let settlingSpecs: [IslandSpec] = [
+        IslandSpec(centerX: 44, centerY: 146, radiusX: 30, radiusY: 28),
+        IslandSpec(centerX: 257, centerY: 146, radiusX: 30, radiusY: 28)
+    ]
+
+    /// A tile of each of those islands, water in every other world.
+    static let settlingCentres = settlingSpecs.map { TileCoordinate(x: $0.centerX, y: $0.centerY) }
+
+    public static func generate(seed: UInt64, islandsToSettle: Bool = false) -> [TerrainType] {
         var grid: [TerrainType] = Array(repeating: .water, count: width * height)
-        for spec in islandSpecs {
+        for spec in islandSpecs + (islandsToSettle ? settlingSpecs : []) {
             paintIsland(into: &grid, spec: spec)
         }
         decorate(grid: &grid, seed: seed)

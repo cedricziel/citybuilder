@@ -19,6 +19,19 @@ public struct IslandGame: Codable, Hashable, Sendable {
     /// The house of the first family that fell back for want of the luxury;
     /// nil until one does, and in saves from before it was noted.
     var firstFallen: EntityID?
+    /// Nil in a game without islands to settle, and so in every save from
+    /// before them.
+    var islandsToSettle: [IslandToSettle]?
+}
+
+/// An island an island game leaves to nobody until the player settles it.
+/// Spec: `island-settlement` / Islands that belong to nobody.
+public struct IslandToSettle: Codable, Hashable, Sendable {
+    public let islandID: IslandID
+    /// Where its town center will stand.
+    public let townCenterSite: TileCoordinate
+    /// The island stays in the list once it is the player's.
+    public internal(set) var isSettled = false
 }
 
 extension Island {
@@ -40,6 +53,11 @@ public extension World {
 
     var colonyIslandID: IslandID? {
         islandGame?.colonyIslandID
+    }
+
+    /// The islands nobody had at the start, settled or not.
+    var islandsToSettle: [IslandToSettle] {
+        islandGame?.islandsToSettle ?? []
     }
 
     /// The island to send a player to from `start`, where `garden` does not
@@ -106,6 +124,28 @@ extension World {
         if let home, let center = townCenter(onIsland: home, tileToIsland: map) {
             anchorStartingShip(near: center, reaching: colony, tileToIsland: map)
         }
+    }
+
+    /// The IDs of the two islands only a world with islands to settle has.
+    func addedIslandIDs() -> Set<IslandID> {
+        let map = tileToIslandMap()
+        return Set(ArchipelagoGenerator.settlingCentres.compactMap { map[$0] })
+    }
+
+    /// Takes the town center of every island that is neither home, the colony
+    /// nor a rival's away again and keeps its site. Seeded first like the
+    /// others, so the terrain does not depend on the difficulty.
+    mutating func leaveIslandsToSettle() {
+        let map = tileToIslandMap()
+        let home = homeIslandID(in: map)
+        let taken = Set([home, colonyIslandID].compactMap(\.self) + rivals.map(\.islandID))
+        var open: [IslandToSettle] = []
+        for island in islands where !taken.contains(island.id) {
+            guard let center = townCenter(onIsland: island.id, tileToIsland: map) else { continue }
+            remove(center)
+            open.append(IslandToSettle(islandID: island.id, townCenterSite: center.anchor))
+        }
+        islandGame?.islandsToSettle = open
     }
 
     /// Puts the player's first ship on the water tile nearest `center`, ties

@@ -46,10 +46,10 @@ public extension World {
         return islands.compactMap { island -> IslandPlace? in
             let standing = (built[island.id] ?? []).sorted { $0.id.raw < $1.id.raw }
             let townCenter = standing.first { $0.kind == .townCenter }
-            guard let shown = townCenter ?? standing.first else { return nil }
+            guard let shown = townCenter ?? standing.first, let owner = owner(ofIsland: island.id) else { return nil }
             return IslandPlace(
                 islandID: island.id,
-                owner: owner(ofIsland: island.id),
+                owner: owner,
                 isHome: island.id == home,
                 residents: standing.reduce(0) { $0 + Int(populations[$1.id]?.population ?? 0) },
                 growsLuxury: isIslandGame && island.grows(garden),
