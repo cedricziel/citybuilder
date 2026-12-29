@@ -563,12 +563,17 @@ On iOS, iPadOS and macOS, the New Game dialog SHALL keep Cancel and Start on scr
 
 ### Requirement: Standings panel
 
-When the world has rivals, the HUD SHALL offer a standings panel listing each standing row with a colour swatch, name, population, age and wealth, with the player's row in bold. Without rivals the button SHALL be hidden.
+When the world has rivals, the HUD SHALL offer a standings panel listing each standing row with a colour swatch, name, population, age and wealth, with the player's row in bold. The columns SHALL stand under the headings "Residents", "Age" and "Money". At an accessibility text size there SHALL be no heading row, and each row SHALL name its residents and money itself. Without rivals the button SHALL be hidden.
 
 #### Scenario: Standings row text
 
 - **WHEN** the panel shows a rival named Ravenshore with 52 residents in the Medieval age and $1,234
 - **THEN** its row reads "Ravenshore", "52", "Medieval" and "$1,234"
+
+#### Scenario: Each column stands under its heading
+
+- **WHEN** the panel shows towns with short and long ages and sums
+- **THEN** every row's residents, age and money stand under "Residents", "Age" and "Money"
 
 #### Scenario: Hidden without rivals
 

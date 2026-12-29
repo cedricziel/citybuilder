@@ -1,5 +1,7 @@
+/* Every row has the same columns, so each stands under its heading. */
 .cb-standing {
-  display: flex;
+  display: grid;
+  grid-template-columns: 12px 1fr 3em 7em 4em;
   align-items: center;
   gap: 10px;
   width: 100%;
@@ -10,14 +12,14 @@
 }
 
 .cb-standing__dot {
-  flex: none;
   width: 12px;
   height: 12px;
   border-radius: 50%;
 }
 
-.cb-standing__name {
-  flex: 1;
+/* The residents' heading is wider than its figures: it reaches into the empty name column. */
+.cb-standing__figure {
+  justify-self: end;
 }
 
 /* A name never breaks inside a word; the game shrinks it on a small phone. */
