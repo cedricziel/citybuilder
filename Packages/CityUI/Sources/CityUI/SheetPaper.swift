@@ -28,7 +28,7 @@ private struct SheetPaperGround: ViewModifier {
 
     func body(content: Content) -> some View {
         if (idiom ?? HUDMetrics.idiom) == .phone {
-            content.parchmentListBackground().background(Parchment.paper)
+            content.parchmentListBackground().background(Parchment.paper).paperNavigationBar()
         } else {
             content
         }
@@ -42,6 +42,19 @@ extension View {
 
     func sheetPaperGround() -> some View {
         modifier(SheetPaperGround())
+    }
+
+    /// The system draws a navigation bar's title and buttons by the bar's own scheme, which the
+    /// environment's doesn't reach: a phone in dark mode would draw them white on the paper. The
+    /// scheme only holds while the bar's background shows.
+    func paperNavigationBar() -> some View {
+        #if os(iOS)
+        toolbarBackground(Parchment.paper, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.light, for: .navigationBar)
+        #else
+        self
+        #endif
     }
 }
 

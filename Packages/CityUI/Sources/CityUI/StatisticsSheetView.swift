@@ -32,9 +32,11 @@ struct StatisticsSheetView: View {
             }
             .navigationDestination(for: Good.self) { good in
                 ScrollView { StatisticsGoodDetailView(model: model, good: good).padding() }
+                    .paperNavigationBar()
             }
             .background { tabHotkeys }
             .background(Parchment.paper)
+            .paperNavigationBar()
             .navigationTitle(GameText.string("stats.title"))
             #if !os(macOS)
             .toolbar {
