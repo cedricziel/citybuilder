@@ -35,7 +35,35 @@ func townThatHadMerchantsIsPastFirstSteps() {
     #expect(world.isPastFirstSteps)
 }
 
-@Test("citizens, now or in a kept season, are no sign of it")
+/// A house of `tier` with `residents`, the `index`th of a row.
+private func addHouse(_ index: Int, tier: HouseTier = .citizens, residents: UInt32 = 4, owner: Owner = .player, to world: inout World) {
+    let house = addOperational(.house, at: at(4 + index * 2, 12), residents: residents, owner: owner, in: &world)
+    world.populations[house]?.tier = tier
+}
+
+@Test("citizens in ten houses are past the first steps, in nine they are not")
+func townWithTenHousesOfCitizensIsPastFirstSteps() {
+    var (world, _) = town()
+    for index in 0 ..< 9 {
+        addHouse(index, to: &world)
+    }
+    #expect(!world.isPastFirstSteps)
+    addHouse(9, to: &world)
+    #expect(world.isPastFirstSteps)
+}
+
+@Test("an empty house or a rival's is not a tenth")
+func emptyAndRivalHousesDoNotCount() {
+    var (world, _) = town()
+    for index in 0 ..< 9 {
+        addHouse(index, to: &world)
+    }
+    addHouse(9, residents: 0, to: &world)
+    addHouse(10, owner: .rival(1), to: &world)
+    #expect(!world.isPastFirstSteps)
+}
+
+@Test("a few citizens, now or in a kept season, are no sign of it")
 func townWithCitizensIsNotPastFirstSteps() {
     var (world, house) = town()
     world.populations[house]?.tier = .citizens
