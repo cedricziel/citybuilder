@@ -331,6 +331,8 @@ public final class IsoWorldScene: SKScene {
         didSet { if !isCovered { view?.isPaused = false } }
     }
 
+    var owesCoveredFrame = false
+
     override public func update(_ currentTime: TimeInterval) {
         if hasBuiltMap, let report = onFirstFrameDrawn {
             onFirstFrameDrawn = nil
@@ -340,10 +342,7 @@ public final class IsoWorldScene: SKScene {
             shaderWarmUp?.removeFromParent()
             shaderWarmUp = nil
         }
-        if isCovered, hasBuiltMap {
-            view?.isPaused = true
-            return
-        }
+        if hasBuiltMap, stopsUnderCover() { return }
         guard let snapshot = dataSource?.currentSnapshot() else { return }
         applyCamera(snapshot.camera)
         applySeason(readySeason(snapshot.date.season))
