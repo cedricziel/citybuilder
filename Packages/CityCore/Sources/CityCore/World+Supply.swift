@@ -45,6 +45,14 @@ extension World {
         kind.catchmentRadius.map { _ in (kind, BuildingCatalog.spec(for: kind).footprint) }
     })
 
+    /// Whether `tile` lies within the catchment of a `kind` at `anchor`,
+    /// its footprint included.
+    func isInCatchment(_ tile: TileCoordinate, of kind: BuildingKind, anchor: TileCoordinate) -> Bool {
+        guard let radius = kind.catchmentRadius, let footprint = Self.catchmentFootprints[kind] else { return false }
+        return (anchor.x - radius ... anchor.x + footprint.width - 1 + radius).contains(tile.x)
+            && (anchor.y - radius ... anchor.y + footprint.height - 1 + radius).contains(tile.y)
+    }
+
     /// Visits the tiles matching `isTarget` within `kind`'s catchment
     /// radius of its footprint at `anchor`, row-major from the top-left
     /// corner, while `visit` returns true. A kind without a catchment

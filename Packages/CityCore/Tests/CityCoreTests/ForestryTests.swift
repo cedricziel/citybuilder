@@ -155,6 +155,59 @@ func scenarioForesterNeverPlantsOnARivalIsland() throws {
     #expect((0 ..< 8).allSatisfy { world.terrain(at: TileCoordinate(x: 7, y: $0)) == .grass })
 }
 
+// MARK: - Where it plants first
+
+/// A forester at (4, 4) whose ground starts at (2, 2), with a lumberjack
+/// at (7, 4) that reaches it from column 5 on.
+private func forestersGround(hutOwner: Owner = .player, hutState: BuildingState = .operational) -> World {
+    var world = grassWorld(width: 14, height: 12)
+    inject(.forester, at: TileCoordinate(x: 4, y: 4), in: &world)
+    let hut = inject(.lumberjackHut, at: TileCoordinate(x: 7, y: 4), in: &world, owner: hutOwner)
+    world.buildings[hut]?.state = hutState
+    return world
+}
+
+@Test(
+    "scenario: forester plants within a lumberjack's reach first",
+    arguments: [BuildingState.operational, .constructing, .burning]
+)
+func scenarioForesterPlantsWithinALumberjacksReachFirst(hutState: BuildingState) {
+    var world = forestersGround(hutState: hutState)
+    let events = world.testRun(ticks: WoodPace.planting)
+    #expect(planted(events) == [TileCoordinate(x: 5, y: 2)])
+}
+
+@Test("scenario: a rival's lumberjack doesn't draw a forester")
+func scenarioARivalsLumberjackDoesntDrawAForester() {
+    var world = forestersGround(hutOwner: .rival(1))
+    let events = world.testRun(ticks: WoodPace.planting)
+    #expect(planted(events) == [TileCoordinate(x: 2, y: 2)])
+}
+
+@Test("scenario: a forester goes on elsewhere once the lumberjack's reach is full")
+func scenarioAForesterGoesOnElsewhereOnceTheLumberjacksReachIsFull() {
+    // A lumberjack being built fells nothing that is set here.
+    var world = forestersGround(hutState: .constructing)
+    for y in 2 ... 7 {
+        for x in 5 ... 7 {
+            setTerrain(.forest, at: TileCoordinate(x: x, y: y), in: &world)
+        }
+    }
+    let events = world.testRun(ticks: WoodPace.planting)
+    #expect(planted(events) == [TileCoordinate(x: 2, y: 2)])
+}
+
+@Test("scenario: a late forester plants where the lumberjack reaches")
+func scenarioALateForesterPlantsWhereTheLumberjackReaches() {
+    var world = grassWorld(width: 14, height: 12)
+    inject(.lumberjackHut, at: TileCoordinate(x: 7, y: 4), in: &world)
+    _ = world.testRun(ticks: 600)
+    inject(.forester, at: TileCoordinate(x: 4, y: 4), in: &world)
+    let trees = planted(world.testRun(ticks: 3 * WoodPace.planting))
+    #expect(trees.count == 3)
+    #expect(trees.allSatisfy { $0.x >= 5 }, "\(trees)")
+}
+
 // MARK: - Winter
 
 /// Ticks until a fresh forester cycle started on the first winter tick

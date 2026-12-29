@@ -9,8 +9,8 @@ extension World {
 
     /// Each operational forester, in entity order, advances its cycle
     /// while its catchment holds open grass, at half pace in winter, and
-    /// plants the first open grass tile when the cycle completes
-    /// (design D2, D3). Runs after production, so a tree planted on tick N
+    /// plants when the cycle completes (design D2, D3): the first open
+    /// grass tile a lumberjack of its owner reaches, else the first one. Runs after production, so a tree planted on tick N
     /// can be cut on tick N + 1 at the earliest.
     mutating func runForestrySystem(events: inout [WorldEvent]) {
         regrowOldForest()
@@ -27,11 +27,25 @@ extension World {
                 progress.ticksThisCycle &+= 1
             }
             if progress.ticksThisCycle >= cycle {
-                terrainGrid[tile.y * mapWidth + tile.x] = .forest
-                events.append(.forestPlanted(at: tile, forester: forester.id))
+                let target = firstInReachOfALumberjack(of: forester, where: isOpen) ?? tile
+                terrainGrid[target.y * mapWidth + target.x] = .forest
+                events.append(.forestPlanted(at: target, forester: forester.id))
                 progress.ticksThisCycle = 0
             }
             productions[forester.id] = progress
+        }
+    }
+
+    /// The first tile of the forester's catchment matching `isOpen` that a
+    /// lumberjack of the same owner reaches, standing or being built.
+    private func firstInReachOfALumberjack(
+        of forester: Building, where isOpen: (TileCoordinate) -> Bool
+    ) -> TileCoordinate? {
+        let anchors = buildings.values
+            .filter { $0.kind == .lumberjackHut && $0.owner == forester.owner }
+            .map(\.anchor)
+        return firstInCatchment(of: forester.kind, anchor: forester.anchor) { tile in
+            isOpen(tile) && anchors.contains { isInCatchment(tile, of: .lumberjackHut, anchor: $0) }
         }
     }
 
