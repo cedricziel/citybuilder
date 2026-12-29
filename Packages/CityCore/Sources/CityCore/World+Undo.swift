@@ -14,6 +14,17 @@ public struct UndoOffer: Equatable, Sendable {
         let delivered: [Good: Int]
     }
 
+    /// The pieces one `decorate` command put down.
+    public struct Row: Equatable, Sendable {
+        public let kind: DecorationKind
+        public let anchors: [TileCoordinate]
+        public let paid: Int64
+
+        var pieces: [DecorationLayer.Piece] {
+            anchors.map { DecorationLayer.Piece(kind: kind, anchor: $0) }
+        }
+    }
+
     /// Ticks the offer holds: ten seconds at 3×. The countdown the player
     /// sees is the shell's.
     public static let windowTicks: UInt64 = 300
@@ -23,9 +34,11 @@ public struct UndoOffer: Equatable, Sendable {
     public internal(set) var placements: [Placement]
     /// The tick of the step's latest placement.
     public internal(set) var placedAtTick: UInt64
+    /// Set for a step of decorations, which has no placements.
+    public internal(set) var row: Row?
 
     public var refund: Int64 {
-        placements.reduce(0) { $0 + $1.paid }
+        placements.reduce(row?.paid ?? 0) { $0 + $1.paid }
     }
 }
 
@@ -123,6 +136,16 @@ extension World {
         undoJournal.offer?.placedAtTick = tickCount
     }
 
+    /// Notes a row of decorations. A step holds one command's pieces, or buildings.
+    mutating func recordForUndo(_ row: UndoOffer.Row) {
+        let step = undoJournal.steps
+        guard undoJournal.stepIsOpen, undoJournal.offer?.step != step else {
+            undoJournal.close()
+            return
+        }
+        undoJournal.offer = UndoOffer(step: step, placements: [], placedAtTick: tickCount, row: row)
+    }
+
     /// Runs after the tick's systems: ends an offer that can no longer be
     /// taken up.
     mutating func expireUndoOffer(events: [WorldEvent]) {
@@ -149,13 +172,17 @@ extension World {
         for placement in offer.placements {
             takeBack(placement, inSameSeason: sameSeason, events: &events)
         }
+        if let row = offer.row {
+            takeBack(row)
+        }
     }
 
     /// Whether everything the step built is still as placed: young enough,
     /// not burning, and no good has moved in or out of it.
     private func undoStillHolds(_ offer: UndoOffer) -> Bool {
         guard tickCount - offer.placedAtTick < UndoOffer.windowTicks,
-              offer.placements.allSatisfy(isUntouched)
+              offer.placements.allSatisfy(isUntouched),
+              offer.row?.pieces.allSatisfy({ decorations?.holds($0) == true }) ?? true
         else { return false }
         let ids = Set(offer.placements.map(\.building))
         let carried = carriers.values.contains { ids.contains($0.mission.source) || ids.contains($0.mission.destination) }

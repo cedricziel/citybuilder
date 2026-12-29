@@ -124,6 +124,7 @@ private struct ItemReader {
         case "Logistics": logistics(id).map { data.logistics.append($0) }
         case "Vehicle": vehicle(id).map { data.vehicles.append($0) }
         case "IslandStart": islandStart(id).map { data.islandStarts.append($0) }
+        case "Decoration": decoration(id).map { data.decorations.append($0) }
         case "Order": order(id).map { data.orders.append($0) }
         case "Event": event(id).map { data.events.append($0) }
         case "Campaign": ChapterReader(fields: fields).campaign(id).map { data.campaigns.append($0) }
@@ -293,6 +294,17 @@ private struct ItemReader {
         return IslandStart(
             id: id, colonyStock: stock, oldForestRegrowTicks: regrow, settlePrice: price, settlePriceStep: step,
             settleReserve: reserve, settlerStock: settlers, settlerBuildTicks: build, origin: fields.origin
+        )
+    }
+
+    private func decoration(_ id: String) -> Decoration? {
+        let footprint = fields.ints("footprint"), cost = fields.int("cost")
+        if let footprint, footprint.count != 2 { fields.error("`footprint` must be [width, height]", "footprint") }
+        let onPaving = fields.bool("onPaving", required: false) ?? false
+        guard let footprint, footprint.count == 2, let cost else { return nil }
+        return Decoration(
+            id: id, footprint: Size(width: footprint[0], height: footprint[1]), cost: cost,
+            onPaving: onPaving, origin: fields.origin
         )
     }
 

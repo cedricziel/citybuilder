@@ -23,7 +23,7 @@ extension World {
         var waterCount = 0
         for tile in tiles {
             guard contains(tile) else { return .outOfBounds }
-            if occupiedTiles[tile] != nil { return .tileOccupied }
+            if isTaken(tile) { return .tileOccupied }
             if terrain(at: tile) == .mountain, !mayUseRock(kind) { return .rockKeptForMines }
             if terrain(at: tile) == .water {
                 guard spec.shorePlacement != nil else { return .terrainNotBuildable }

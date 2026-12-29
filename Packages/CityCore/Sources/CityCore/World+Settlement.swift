@@ -164,7 +164,7 @@ extension World {
         let site = island.townCenterSite
         return owner(ofIsland: island.islandID) == nil
             && BuildingCatalog.spec(for: .townCenter).footprint.tiles(anchor: site).allSatisfy { terrain(at: $0) != .water }
-            && Self.ringSquare(of: site).allSatisfy { occupiedTiles[$0] == nil }
+            && Self.ringSquare(of: site).allSatisfy { !isTaken($0) }
     }
 
     private mutating func land(_ voyage: SettlerVoyage, at index: Int, events: inout [WorldEvent]) {

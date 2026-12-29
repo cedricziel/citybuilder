@@ -11,7 +11,7 @@ extension World {
         var steps: [TileCoordinate: Int] = [:]
         // The ring is free at world generation and road once the starter roads are laid.
         var queue = Self.ringSquare(of: anchor).filter { tile in
-            tileToIsland[tile] == island && occupiedTiles[tile].map { buildings[$0]?.kind == .road } ?? true
+            tileToIsland[tile] == island && occupiedTiles[tile].map { buildings[$0]?.kind == .road } ?? !isTaken(tile)
         }
         for tile in queue {
             steps[tile] = 0
@@ -23,7 +23,7 @@ extension World {
             guard let step = steps[tile], step < reach else { continue }
             let free = Self.sideNeighbours(of: Footprint(width: 1, height: 1), at: tile).filter { next in
                 steps[next] == nil && tileToIsland[next] == island
-                    && (occupiedTiles[next] == nil || roadGraph.roadTiles.contains(next))
+                    && (!isTaken(next) || roadGraph.roadTiles.contains(next))
             }
             for next in free {
                 steps[next] = step + 1

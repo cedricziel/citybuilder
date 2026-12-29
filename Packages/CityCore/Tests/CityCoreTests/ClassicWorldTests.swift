@@ -14,6 +14,9 @@ private enum ClassicWorld: String, CaseIterable {
     case islandGame0, islandGame1, islandGame2, islandGame3, islandGame4
     case islandGame5, islandGame6, islandGame7, islandGame8, islandGame9
     case easyIslandGame, hardIslandGame, playedIslandGame
+    case playedArchipelago, playedRivals, playedChain, playedHaul, playedHomeRoute
+
+    static let longGames: [ClassicWorld] = [.playedArchipelago, .playedRivals, .playedChain, .playedHaul, .playedHomeRoute]
 
     /// Kept out of `arguments:`, where a closure crashes the Swift 6.0 compiler.
     static let archipelagos = allCases.filter { $0.rawValue.hasPrefix("archipelago") }
@@ -41,10 +44,36 @@ private enum ClassicWorld: String, CaseIterable {
             islandGame(difficulty: .hard)
         case .playedIslandGame:
             Self.played(islandGame())
+        case .playedArchipelago, .playedRivals, .playedChain, .playedHaul, .playedHomeRoute:
+            playedForward()
         case _ where rawValue.hasPrefix("islandGame"):
             islandGame(seed: UInt64(rawValue.dropFirst("islandGame".count))!)
         default:
             World.newGame(layout: .archipelago, seed: UInt64(rawValue.dropFirst("archipelago".count))!)
+        }
+    }
+
+    private static func run(_ start: World, ticks: Int) -> World {
+        var world = start
+        for _ in 0 ..< ticks {
+            _ = world.tick()
+        }
+        return world
+    }
+
+    /// The long games: run for some thousand ticks from their start.
+    private func playedForward() -> World {
+        switch self {
+        case .playedArchipelago:
+            Self.run(World.newGame(layout: .archipelago, seed: 0xC17B), ticks: 3000)
+        case .playedRivals:
+            Self.run(World.newGame(layout: .archipelago, seed: 42, difficulty: .hard), ticks: 3000)
+        case .playedChain:
+            Self.run(World.chainFixture(), ticks: 1200)
+        case .playedHaul:
+            Self.run(World.haulFixture(), ticks: 1200)
+        default:
+            Self.run(World.homeRouteFixture(), ticks: 1200)
         }
     }
 
@@ -57,10 +86,7 @@ private enum ClassicWorld: String, CaseIterable {
                 && start.catchmentCount(kind: .lumberjackHut, anchor: $0, owner: .player) >= 6
         }
         world.enqueue(.place(.lumberjackHut, at: hut!))
-        for _ in 0 ..< 1200 {
-            _ = world.tick()
-        }
-        return world
+        return run(world, ticks: 1200)
     }
 }
 
@@ -128,7 +154,12 @@ private let pins: [ClassicWorld: UInt64] = [
     .islandGame9: 1_540_344_850_950_726_522,
     .easyIslandGame: 16_513_765_856_065_407_529,
     .hardIslandGame: 8_727_392_550_033_571_970,
-    .playedIslandGame: 7_491_191_071_436_477_851
+    .playedIslandGame: 7_491_191_071_436_477_851,
+    .playedArchipelago: 3_402_659_094_801_258_203,
+    .playedRivals: 4_088_897_760_191_005_592,
+    .playedChain: 5_859_934_729_271_539_048,
+    .playedHaul: 5_955_921_936_794_179_282,
+    .playedHomeRoute: 16_215_963_095_168_995_515
 ]
 
 @Test("scenario: the classic archipelago is unchanged", arguments: ClassicWorld.archipelagos)
@@ -143,5 +174,10 @@ private func otherClassicWorldsAreUnchanged(_ classic: ClassicWorld) {
 
 @Test("scenario: an island game without islands to settle is unchanged", arguments: ClassicWorld.islandGames)
 private func scenarioAnIslandGameWithoutIslandsToSettleIsUnchanged(_ classic: ClassicWorld) {
+    #expect(digest(classic.make()) == pins[classic], "\(classic): \(digest(classic.make()))")
+}
+
+@Test("games played forward are unchanged", arguments: ClassicWorld.longGames)
+private func gamesPlayedForwardAreUnchanged(_ classic: ClassicWorld) {
     #expect(digest(classic.make()) == pins[classic], "\(classic): \(digest(classic.make()))")
 }

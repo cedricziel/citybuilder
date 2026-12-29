@@ -58,7 +58,8 @@ public enum ItemSchema {
                 "settlerStock", "settlerBuildTicks"
             ],
             optional: []
-        )
+        ),
+        "Decoration": Fields(required: ["id", "footprint", "cost"], optional: ["onPaving"])
     ]
 
     /// The mechanics a seasonal event can have, each written in Swift.

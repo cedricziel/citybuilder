@@ -32,7 +32,7 @@ extension World {
         let now = tickCount
         for regrowth in regrowing where regrowth.tick <= now {
             let tile = regrowth.tile
-            if terrain(at: tile) == .grass, occupiedTiles[tile] == nil {
+            if terrain(at: tile) == .grass, !isTaken(tile) {
                 terrainGrid[tile.y * mapWidth + tile.x] = .forest
             }
         }

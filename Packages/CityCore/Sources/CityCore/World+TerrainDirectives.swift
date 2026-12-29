@@ -70,13 +70,13 @@ extension World {
         var probe = self
         probe.research.markResearched(.mining)
         guard !islandTiles.contains(where: { probe.isMineSite($0, map: map) }) else { return }
-        let occupied = occupiedTiles
+        let before = self
         let (startXs, startYs) = startBounds(ofTownCenterAt: anchor)
         let kept = Set(Self.ringSquare(of: anchor) + (groves[center.id] ?? []))
         _ = raiseNearMineOutcrop(
             among: islandTiles,
             raisable: { tile in
-                distance(tile) > radius && occupied[tile] == nil && !kept.contains(tile)
+                distance(tile) > radius && !before.isTaken(tile) && !kept.contains(tile)
                     && !(startXs.contains(tile.x) && startYs.contains(tile.y))
             },
             roads: Dictionary(uniqueKeysWithValues: islandTiles.map { ($0, distance($0)) }),

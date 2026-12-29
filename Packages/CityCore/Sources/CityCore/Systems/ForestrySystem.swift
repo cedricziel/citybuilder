@@ -57,7 +57,7 @@ extension World {
     /// `owner` owns.
     func openGrass(for owner: Owner, tileToIsland: [TileCoordinate: IslandID]) -> (TileCoordinate) -> Bool {
         { tile in
-            guard self.terrain(at: tile) == .grass, self.occupiedTiles[tile] == nil, let island = tileToIsland[tile]
+            guard self.terrain(at: tile) == .grass, !self.isTaken(tile), let island = tileToIsland[tile]
             else { return false }
             return self.owner(ofIsland: island) == owner
         }

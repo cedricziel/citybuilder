@@ -36,6 +36,7 @@ public enum SwiftEmitter {
             ("SeasonalEvent+Generated.swift", types.seasonalEvent),
             ("Logistics+Generated.swift", types.logistics + types.vehicle),
             ("IslandStart+Generated.swift", types.islandStart),
+            ("Decoration+Generated.swift", types.decoration),
             ("Campaign+Generated.swift", ChapterEmitter(data: data, access: types.access).catalog)
         ]
         guard let namespace else {
@@ -296,6 +297,18 @@ private struct Types {
         return enumDecl("Vehicle", "String, CaseIterable, Codable, Hashable, Sendable", all.map(\.id), [
             property("age", "Age", all.map { ($0.id, ".\(caseName($0.age))") }),
             property("capacity", "Int", all.map { ($0.id, "\($0.capacity)") })
+        ])
+    }
+
+    var decoration: String {
+        let all = data.decorations
+        guard !all.isEmpty else { return "" }
+        return enumDecl("DecorationKind", "String, CaseIterable, Codable, Hashable, Sendable", all.map(\.id), [
+            property("price", "Int64", all.map { ($0.id, "\($0.cost)") }),
+            property("footprint", "Footprint", all.map {
+                ($0.id, "Footprint(width: \($0.footprint.width), height: \($0.footprint.height))")
+            }),
+            property("mayStandOnPaving", "Bool", all.map { ($0.id, "\($0.onPaving)") })
         ])
     }
 

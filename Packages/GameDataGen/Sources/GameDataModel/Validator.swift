@@ -14,6 +14,8 @@ struct Validator {
             tiers: unique(data.tiers, kind: "Tier", id: \.id, origin: \.origin),
             events: unique(data.events, kind: "Event", id: \.id, origin: \.origin)
         )
+        _ = unique(data.decorations, kind: "Decoration", id: \.id, origin: \.origin)
+        data.decorations.forEach(check)
         _ = unique(data.orders, kind: "Order", id: \.id, origin: \.origin)
         _ = unique(data.campaigns, kind: "Campaign", id: \.id, origin: \.origin)
         let chapters = unique(data.chapters, kind: "Chapter", id: \.id, origin: \.origin)
@@ -92,6 +94,12 @@ struct Validator {
     }
 
     // MARK: - Items
+
+    private func check(_ decoration: Decoration) {
+        let report = reporter("Decoration", decoration.id, decoration.origin)
+        if decoration.footprint.width <= 0 || decoration.footprint.height <= 0 { report("`footprint` must be positive") }
+        if decoration.cost <= 0 { report("`cost` must be positive") }
+    }
 
     private func check(_ good: Good, _ refs: References) {
         let report = reporter("Good", good.id, good.origin)

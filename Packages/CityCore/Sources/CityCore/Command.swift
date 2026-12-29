@@ -29,6 +29,14 @@ public enum Command: Codable, Equatable, Sendable {
     /// Demolish the building anchored at the given tile (if any).
     case demolish(at: TileCoordinate)
 
+    /// Put a decoration on each tile of the list, in its order. Spec:
+    /// `decorations` / A row is one command.
+    case decorate(DecorationKind, at: [TileCoordinate])
+
+    /// Remove the top piece on each tile, or with `all` the paving below it
+    /// too. Spec: `decorations` / Removing gives everything back.
+    case clearDecorations(at: [TileCoordinate], all: Bool)
+
     /// Open a placement step: the player's placements after it are one
     /// undo. Never saved.
     case beginUndoStep

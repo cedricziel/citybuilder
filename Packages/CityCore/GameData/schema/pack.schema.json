@@ -97,7 +97,7 @@
       "type": "object",
       "required": ["kind", "id"],
       "properties": {
-        "kind": { "enum": ["Good", "Building", "Culture", "Tech", "Age", "Tier", "Order", "Event", "Campaign", "Chapter", "Logistics", "Vehicle", "IslandStart"] }
+        "kind": { "enum": ["Good", "Building", "Culture", "Tech", "Age", "Tier", "Order", "Event", "Campaign", "Chapter", "Logistics", "Vehicle", "IslandStart", "Decoration"] }
       },
       "allOf": [
         {
@@ -400,6 +400,26 @@
               "settleReserve": { "description": "What stays in the till when the settlers are sent.", "$ref": "#/$defs/nonNegative" },
               "settlerStock": { "description": "Goods the settlers' town center holds.", "$ref": "#/$defs/amounts" },
               "settlerBuildTicks": { "description": "Ticks the settlers' town center takes to go up.", "$ref": "#/$defs/positive" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "Decoration" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "id", "footprint", "cost"],
+            "properties": {
+              "kind": true,
+              "id": { "$ref": "#/$defs/id" },
+              "footprint": {
+                "description": "[width, height] in tiles.",
+                "type": "array",
+                "items": { "$ref": "#/$defs/positive" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "cost": { "$ref": "#/$defs/positive" },
+              "onPaving": { "description": "May stand on paving, which stays under it. Defaults to false.", "type": "boolean" }
             }
           }
         },

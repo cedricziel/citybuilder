@@ -19,6 +19,10 @@ extension World {
             applyPlace(kind: kind, anchor: anchor, owner: .rival(id), events: &events)
         case let .demolish(anchor):
             applyDemolish(anchor: anchor, events: &events)
+        case let .decorate(kind, tiles):
+            applyDecorate(kind, at: tiles)
+        case let .clearDecorations(tiles, all):
+            applyClearDecorations(at: tiles, all: all)
         case .beginUndoStep:
             openUndoStep()
         case let .undoPlacement(step):
@@ -68,7 +72,9 @@ extension World {
     /// Forests becoming grass when harvested per spec `world-terrain`
     /// ("Forest tile can be cleared"); never on a rival's island.
     private mutating func applyHarvestForest(at coord: TileCoordinate, events: inout [WorldEvent]) {
-        guard contains(coord), terrain(at: coord) == .forest, isPlayerLand(coord) else { return }
+        guard contains(coord), terrain(at: coord) == .forest, isPlayerLand(coord),
+              decorations?.covers(coord) != true
+        else { return }
         terrainGrid[coord.y * mapWidth + coord.x] = .grass
         events.append(.forestHarvested(at: coord))
     }

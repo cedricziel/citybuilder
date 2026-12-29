@@ -177,7 +177,7 @@ public extension World {
                     let inside = x >= anchor.x && x < anchor.x + footprint.width
                         && y >= anchor.y && y < anchor.y + footprint.height
                     let tile = TileCoordinate(x: x, y: y)
-                    guard !inside, contains(tile), terrain(at: tile) != .water, occupiedTiles[tile] == nil
+                    guard !inside, contains(tile), terrain(at: tile) != .water, !isTaken(tile)
                     else { continue }
                     let id = EntityID(raw: nextEntityRaw)
                     nextEntityRaw &+= 1
@@ -329,7 +329,7 @@ public extension World {
         guard isIslandGame, let home = homeIslandID(in: map), let center = townCenter(onIsland: home, tileToIsland: map),
               let site = houseSite(beside: center, tileToIsland: map)
         else { return }
-        if occupiedTiles[site.road] == nil {
+        if !isTaken(site.road) {
             injectTestBuilding(.road, at: site.road)
         }
         let house = injectTestBuilding(.house, at: site.house)
