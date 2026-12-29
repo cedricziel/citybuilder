@@ -131,7 +131,7 @@ func scenarioForesterAndLumberjackHutSustainEachOther() {
         bareStreak = harvested && trees == 0 ? bareStreak + 1 : 0
         longestBareStreak = max(longestBareStreak, bareStreak)
     }
-    #expect(cycles >= 28)
+    #expect(cycles >= 39)
     #expect(longestBareStreak <= WoodPace.planting)
 }
 
@@ -218,12 +218,12 @@ private func winterPlantingTicks(calendarActive: Bool) throws -> Int {
 
 @Test("scenario: forester takes twice as long in winter")
 func scenarioForesterTakesTwiceAsLongInWinter() throws {
-    #expect(try winterPlantingTicks(calendarActive: true) == 120)
+    #expect(try winterPlantingTicks(calendarActive: true) == 100)
 }
 
 @Test("scenario: forester ignores winter with the calendar inactive")
 func scenarioForesterIgnoresWinterWithTheCalendarInactive() throws {
-    #expect(try winterPlantingTicks(calendarActive: false) == 60)
+    #expect(try winterPlantingTicks(calendarActive: false) == 50)
 }
 
 // MARK: - Trees and open ground in reach

@@ -50,7 +50,7 @@ private let controlSeeds = sweepSeeds(0 ..< 30)
     .enabled(if: isFullSweep, "set RIVAL_SWEEP=1")
 )
 func scenarioTheMarketDoesNotMakeTownsWorseOff() async {
-    let without = await controlRuns(tradesAtMarket: false)
+    let without = await controlWithoutMarket.value
     let with = await controlRuns(tradesAtMarket: true)
     printSweepLine(
         "SOLVENCY_SWEEP control seeds=\(seedSpan(controlSeeds)) layout=archipelago bankrupt_without=\(without.bankrupt) "
@@ -59,6 +59,21 @@ func scenarioTheMarketDoesNotMakeTownsWorseOff() async {
     #expect(with.bankrupt <= without.bankrupt)
     // Within 5%: a town without the market may out-grow one with it (#268).
     #expect(with.residents * 100 >= without.residents * 95)
+}
+
+/// Played once for both checks that read it.
+private let controlWithoutMarket = Task { await controlRuns(tradesAtMarket: false) }
+
+/// The comparison above passes while both sides go broke, so the towns that
+/// have no market need their own gate (`let-a-wood-last`).
+@Test(
+    "scenario: no town goes bankrupt without the market",
+    .enabled(if: isFullSweep, "set RIVAL_SWEEP=1")
+)
+func scenarioNoTownGoesBankruptWithoutTheMarket() async {
+    let without = await controlWithoutMarket.value
+    printSweepLine("SOLVENCY_SWEEP no-market seeds=\(seedSpan(controlSeeds)) bankrupt=\(without.bankrupt)")
+    #expect(without.bankrupt == 0)
 }
 
 /// Bankruptcies and residents in all over the control seeds.
