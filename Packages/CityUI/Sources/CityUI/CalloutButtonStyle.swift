@@ -147,6 +147,17 @@ extension EnvironmentValues {
 }
 
 extension View {
+    /// Reports the card's frame, and how far its footer's touch targets reach below it.
+    func reportingCard(overhang: Binding<CGFloat>) -> some View {
+        anchorPreference(key: CalloutCardFrame.self, value: .bounds) { $0 }
+            .backgroundPreferenceValue(CalloutTouchFrames.self) { frames in
+                GeometryReader { card in
+                    let below = frames.map { card[$0.target].maxY - card.size.height }.max() ?? 0
+                    Color.clear.onChange(of: below, initial: true) { overhang.wrappedValue = max(0, below) }
+                }
+            }
+    }
+
     /// Gives buttons without a style of their own the callout's on iOS, where their default is
     /// borderless. The Mac and Apple TV draw a push button by default, which fades itself.
     func fadingUnstyledButtons() -> some View {

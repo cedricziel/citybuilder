@@ -415,10 +415,11 @@ func warningTakesFromTheList(phone: CalloutPhone, isExpanded: Bool) throws {
             let open = card(on: phone, row: row, isExpanded: isExpanded)
             let opened = open.buttons(issue: nil)
             try #require(opened.count >= 2)
-            let area = freeArea(
+            var area = freeArea(
                 phone.size, of: open.session,
                 insets: EdgeInsets(top: phone.top, leading: phone.side, bottom: phone.bottom, trailing: phone.side), layout: open.layout
             )
+            area.size.height -= max(0, open.record.footerReach - open.layout.margin) // the targets' strip
             let spare = max(0, open.record.card.minY - area.minY)
             // A short screen scrolls the header with the list, so there all of it can give.
             let give: CGFloat = if area.height < InspectorCalloutLayout.unscrolledHeight {
