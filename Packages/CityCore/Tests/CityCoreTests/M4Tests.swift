@@ -30,8 +30,8 @@ func scenarioLumberjackProducesWoodWithoutInputs() {
     world.tick()
     let id = world.snapshot().occupiedTiles[anchor]
     if let buildingId = id {
-        // Skip past construction.
-        for _ in 0 ..< 60 {
+        // Skip past construction and one cycle.
+        for _ in 0 ... WoodPace.hutBuild + WoodPace.hutCycle {
             world.tick()
         }
         let stock = world.stockpiles[buildingId]

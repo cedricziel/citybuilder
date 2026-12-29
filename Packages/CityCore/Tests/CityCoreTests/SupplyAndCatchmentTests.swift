@@ -95,7 +95,7 @@ func scenarioLumberjackHarvestsForestTwoTilesAway() {
     let id = inject(.lumberjackHut, in: &world, at: anchor)
     let forest = TileCoordinate(x: 7, y: 4) // two tiles east of the 2×2 footprint's right edge (x = 5)
     world.terrainGrid[forest.y * 10 + forest.x] = .forest
-    for _ in 0 ..< 31 {
+    for _ in 0 ... WoodPace.hutCycle {
         world.tick()
     }
     #expect((world.stockpiles[id]?.quantity(of: .wood) ?? 0) >= 1)
@@ -107,7 +107,7 @@ func scenarioLumberjackStallsOnceItsCatchmentIsCleared() {
     var world = World.fixtureWithTerrain(width: 12, height: 12, fill: .grass, seed: 1)
     let id = inject(.lumberjackHut, in: &world, at: TileCoordinate(x: 2, y: 2))
     world.terrainGrid[2 * 12 + 9] = .forest // three tiles from the footprint
-    for _ in 0 ..< 60 {
+    for _ in 0 ..< 2 * WoodPace.hutCycle {
         world.tick()
     }
     #expect((world.stockpiles[id]?.quantity(of: .wood) ?? 0) == 0)

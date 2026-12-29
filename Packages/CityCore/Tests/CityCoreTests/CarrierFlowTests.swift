@@ -22,7 +22,7 @@ func carrierLifecycle() {
     world.tick()
 
     // Wait for construction + production to make wood.
-    for _ in 0 ..< 80 {
+    for _ in 0 ..< WoodPace.hutBuild + WoodPace.hutCycle + 25 {
         world.tick()
     }
 
