@@ -72,6 +72,9 @@ extension View {
         onPreferenceChange(PlacementControlsHeightKey.self) { height in
             MainActor.assumeIsolated { hud.placementControlsHeight = height }
         }
+        .onPreferenceChange(BottomControlsHeightKey.self) { height in
+            MainActor.assumeIsolated { hud.bottomControlsHeight = height }
+        }
         .onPreferenceChange(HUDPanelFramesKey.self) { frames in
             MainActor.assumeIsolated { hud.panelFrames = frames }
         }

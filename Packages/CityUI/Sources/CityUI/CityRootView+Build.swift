@@ -64,11 +64,10 @@ extension CityRootView {
         }
         .placementBarSwap(
             session.hud, layout: layout, isShowing: replacesBuildControls(layout: layout),
-            controlsHeight: bottomControlsHeight
+            controlsHeight: session.hud.bottomControlsHeight
         )
         .panelAnimation(value: session.routeAuthoring != nil)
         .panelAnimation(value: session.visibleUndoPill != nil)
-        .onPreferenceChange(BottomControlsHeightKey.self) { bottomControlsHeight = $0 }
         .recordingHUDMeasurements(in: session.hud)
         // VoiceOver would read it over the title.
         .announcingBanners(session.isUnderTitle ? nil : session.banner)
@@ -90,7 +89,7 @@ extension CityRootView {
                 Bindable(session.hud).guideShield,
                 isDue: session.banner != nil && session.guideCard != nil && !layout.showsGuideCapsule(session.hud)
             )
-            .padding(.bottom, hasNotice ? SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight) : 0)
+            .padding(.bottom, hasNotice ? SessionBannerLayout.bottomInset(controlsHeight: session.hud.bottomControlsHeight) : 0)
             .panelAnimation(presenceOf: session.banner)
     }
 
@@ -194,7 +193,7 @@ extension CityRootView {
             .touchPlacementDialogs(
                 session: session,
                 isTrayOpen: session.showsPhonePanels && session.buildRail.openDrawer != nil,
-                hintInset: CoachmarkLayout.bottomInset(idiom: session.panelIdiom, controlsHeight: bottomControlsHeight)
+                hintInset: CoachmarkLayout.bottomInset(idiom: session.panelIdiom, controlsHeight: session.hud.bottomControlsHeight)
             )
     }
 
@@ -223,7 +222,7 @@ extension CityRootView {
             Spacer()
             sessionBanner
                 .bannerStandsAlongBottom()
-                .padding(.bottom, SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight))
+                .padding(.bottom, SessionBannerLayout.bottomInset(controlsHeight: session.hud.bottomControlsHeight))
         }
         .panelAnimation(presenceOf: session.banner)
     }
@@ -273,7 +272,7 @@ extension CityRootView {
         guard layout.placement == .bottomDock, !layout.showsGuideCapsule(session.hud),
               !(noticeGoesUnderGuide(layout: layout) && session.banner != nil)
         else { return 0 }
-        return SessionBannerLayout.bottomInset(controlsHeight: bottomControlsHeight)
+        return SessionBannerLayout.bottomInset(controlsHeight: session.hud.bottomControlsHeight)
     }
 
     @ViewBuilder
