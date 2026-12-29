@@ -15,7 +15,7 @@ private struct Ledger {
 
 /// What the island after `settled` others costs.
 private func price(after settled: Int) -> Int64 {
-    8000 + 4000 * Int64(settled)
+    10000 + 5000 * Int64(settled)
 }
 
 /// One game of random orders, checked against its own books after every tick.
@@ -29,7 +29,7 @@ private struct Play {
     init(seed: UInt64) {
         self.seed = seed
         rng = DeterministicRNG(seed: seed)
-        world = SettlingSea.world(money: Int64(rng.next() % 30000))
+        world = SettlingSea.world(money: Int64(rng.next() % 40000))
         ledger = Ledger(expected: world.economy.balance)
     }
 
@@ -74,11 +74,11 @@ private struct Play {
             world = try JSONDecoder().decode(World.self, from: JSONEncoder().encode(world.settledForSave()))
         case 5:
             // Money from elsewhere, kept out of the sum it is checked against.
-            let amount = Int64(roll(15000))
+            let amount = Int64(roll(20000))
             world.economy.credit(amount)
             ledger.expected += amount
         case 6:
-            let amount = min(max(world.economy.balance, 0), Int64(roll(9000)))
+            let amount = min(max(world.economy.balance, 0), Int64(roll(11000)))
             world.economy.deduct(amount)
             ledger.expected -= amount
         case 7:

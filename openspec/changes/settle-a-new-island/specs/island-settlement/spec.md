@@ -16,15 +16,15 @@ In an island game created with islands to settle, every island other than home, 
 - **THEN** none has an island to settle
 
 ### Requirement: The offer and its price
-The game SHALL offer one island at a time: of the islands to settle, the one with the shortest sea path from home, ties to the lower `IslandID`. The price SHALL be $8,000, and $4,000 more for each island the player has settled in this game. The price SHALL include the settlers, a ship of the default class, 40 wood and 20 planks. Sending SHALL need the price and $1,000 more in the till. All numbers SHALL be content.
+The game SHALL offer one island at a time: of the islands to settle, the one with the shortest sea path from home, ties to the lower `IslandID`. The price SHALL be $10,000, and $5,000 more for each island the player has settled in this game. The price SHALL include the settlers, a ship of the default class, 40 wood and 20 planks. Sending SHALL need the price and $1,000 more in the till. All numbers SHALL be content.
 
 #### Scenario: The offer opens at the price and the reserve
-- **WHEN** the till holds $8,999, and then $9,000
+- **WHEN** the till holds $10,999, and then $11,000
 - **THEN** sending the settlers is rejected first and accepted then, and $1,000 is left
 
 #### Scenario: The second island costs more
 - **WHEN** the player has settled one island
-- **THEN** the offer names another island at $12,000 and opens at $13,000
+- **THEN** the offer names another island at $15,000 and opens at $16,000
 
 #### Scenario: Nothing of the town's is used
 - **WHEN** the only ship sails a route, the stores hold no wood and no planks, and the settlers are sent
@@ -57,8 +57,8 @@ Sending the settlers SHALL take the price and put their ship on the water, at th
 Until the landing the player SHALL be able to call the settlers back. The full price SHALL be back in the till at once, the ship and what it carries SHALL leave the game, and the island SHALL be offered again at the same price. If the ship can't land, the same SHALL happen by itself. An island that is not free any more SHALL NOT be paid for.
 
 #### Scenario: Called back
-- **WHEN** the player pays $8,000 with $9,640 in the till and calls the settlers back later
-- **THEN** the till holds $8,000 more than just before, the ship is gone, and the offer names the same island at $8,000
+- **WHEN** the player pays $10,000 with $11,640 in the till and calls the settlers back later
+- **THEN** the till holds $10,000 more than just before, the ship is gone, and the offer names the same island at $10,000
 
 #### Scenario: They cannot land
 - **WHEN** the island's site is taken when the ship arrives

@@ -4,11 +4,11 @@
 While an island is offered, the next goal card SHALL have one line at its foot with the island's name, the money the town has, the money it needs and a bar. When the town can pay, the line SHALL say so and turn green, and so SHALL the folded capsule. A tap SHALL lead to the island and its offer. When no goal is left, the line SHALL stand alone in the same place. The line SHALL NOT show while "Set sail" or First steps hold the place, or when the player hid the card.
 
 #### Scenario: Saving
-- **WHEN** Stillwick is offered at $8,000 and the till holds $5,640
-- **THEN** the foot reads "Save for Stillwick" and "$5,640 of $9,000", with the bar at 63 percent
+- **WHEN** Stillwick is offered at $10,000 and the till holds $5,640
+- **THEN** the foot reads "Save for Stillwick" and "$5,640 of $11,000", with the bar at 51 percent
 
 #### Scenario: Ready
-- **WHEN** the till reaches $9,000 while the card is folded
+- **WHEN** the till reaches $11,000 while the card is folded
 - **THEN** the capsule is green, and the open card's foot reads "Settle Stillwick now"
 
 #### Scenario: One place, one card
@@ -27,8 +27,8 @@ When the screen is too low for the whole goal card, its title and its foot SHALL
 - **THEN** the foot "Spare für Stillwiek" is wholly on screen without scrolling, and the last row can be scrolled to
 
 #### Scenario: The button on an iPhone SE on its side
-- **WHEN** the offer opens at 667 by 375 points with $9,640 in the till, in German
-- **THEN** "Siedler schicken · $8.000" is wholly on screen without scrolling, clear of the top row and the bar, and can be tapped
+- **WHEN** the offer opens at 667 by 375 points with $11,640 in the till, in German
+- **THEN** "Siedler schicken · $10.000" is wholly on screen without scrolling, clear of the top row and the bar, and can be tapped
 
 #### Scenario: The largest text
 - **WHEN** the offer opens at 667 by 375 points at the largest text size
@@ -39,14 +39,14 @@ From sending on, the line SHALL show the first of these that is open: the settle
 
 #### Scenario: After the landing
 - **WHEN** Stillwick is settled, then gets a port, then a route that brings its wood home
-- **THEN** the foot asks for the port, then for the route, and then saves for the next island at $13,000
+- **THEN** the foot asks for the port, then for the route, and then saves for the next island at $16,000
 
 ### Requirement: The offer stands on the island
 A tap on the line, on the island in "Ships & islands" or on an island to settle on the map SHALL move the map to the island's coast and show its offer card. The card SHALL say that nobody lives there, what old forest does, what the price pays for, and what stays in the till. Its button SHALL name the price. It SHALL NOT pause the game.
 
 #### Scenario: What the player reads before paying
-- **WHEN** the offer for Stillwick opens with $9,640 in the till
-- **THEN** it shows old forest and its use, "$8,000", "Stays in your till $1,640", and the button "Send settlers · $8,000"
+- **WHEN** the offer for Stillwick opens with $11,640 in the till
+- **THEN** it shows old forest and its use, "$10,000", "Stays in your till $1,640", and the button "Send settlers · $10,000"
 
 #### Scenario: Everything fits a small iPhone
 - **WHEN** the offer and the goal card with its line show at 375 by 667 points, in English and German
@@ -57,7 +57,7 @@ When the town can't pay, the offer card SHALL show how much is missing, with the
 
 #### Scenario: Too early
 - **WHEN** the offer opens with $5,640 in the till
-- **THEN** it reads "$3,360 more and they can sail" and has no button to pay
+- **THEN** it reads "$5,360 more and they can sail" and has no button to pay
 
 #### Scenario: Another island comes first
 - **WHEN** the player taps an island on the map that is to settle while Stillwick is offered
@@ -68,7 +68,7 @@ After sending, a card SHALL say that the settlers sail, about how long they need
 
 #### Scenario: Call back
 - **WHEN** the player taps "Call back" while the settlers sail
-- **THEN** one command is sent, and the note says that $8,000 is in the till again
+- **THEN** one command is sent, and the note says that $10,000 is in the till again
 
 #### Scenario: From the list
 - **WHEN** the card is closed and the player opens "Ships & islands"
@@ -90,7 +90,7 @@ When the settlers land, a note SHALL say so and offer "Watch". "Watch" SHALL mov
 
 #### Scenario: The price in the list
 - **WHEN** Stillwick is offered and the player opens the list
-- **THEN** its row reads "Nobody lives here · old forest" and "$8,000", between the player's islands and the rivals'
+- **THEN** its row reads "Nobody lives here · old forest" and "$10,000", between the player's islands and the rivals'
 
 #### Scenario: Old games
 - **WHEN** a save from before this change is loaded

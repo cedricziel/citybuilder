@@ -4,7 +4,7 @@ After the first hour a town earns more than it can spend. In #765 a small town h
 
 ## What Changes
 
-- **Islands to settle.** In a new island game, every island that is not home, the hops island or a rival's belongs to nobody. The player sends settlers there for $8,000, then $12,000 for the next one, and $4,000 more for each one after that.
+- **Islands to settle.** In a new island game, every island that is not home, the hops island or a rival's belongs to nobody. The player sends settlers there for $10,000, then $15,000 for the next one, and $5,000 more for each one after that.
 - **Two more islands** on the archipelago of island games, so every difficulty has at least two to settle. Today Hard has none.
 - **Old forest.** On these islands felled trees grow back by themselves. That is the use the player reads before paying.
 - **One price, all in.** It pays for the settlers, a ship, 40 wood and 20 planks. The town's own ships and stores are not touched. $1,000 always stays in the till.
