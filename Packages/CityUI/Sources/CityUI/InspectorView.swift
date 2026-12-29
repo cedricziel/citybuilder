@@ -132,7 +132,8 @@ public struct InspectorViewModel: Sendable {
         let lacksRoad = building.owner == .player && snapshot.roadDisconnectedBuildings.contains(entityID)
         let problem = issue.map { problemText($0, blamesWinter: blamesWinter(building)) }
             ?? (lacksRoad ? GameText.string("problem.noRoad") : nil)
-        let reach = inReachLine(for: building.kind, count: snapshot.catchments[entityID]) + hubLines(for: building, in: snapshot)
+        let reach = inReachLine(for: building.kind, count: snapshot.catchments[entityID])
+            + woodLines(for: building, in: snapshot) + hubLines(for: building, in: snapshot)
         let signature = signatureLines(for: building, in: snapshot)
         let events = fireLines(for: building, in: snapshot) + seasonalEventLines(for: building, in: snapshot)
             + fireWatchLines(for: building, covering: fireWatchCover(building), in: snapshot)

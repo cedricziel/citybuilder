@@ -2,7 +2,9 @@
   display: inline-block;
   border-radius: var(--cb-radius-pill);
   font-weight: 600;
-  white-space: nowrap;
+  /* A lumberjack's outlook is a second line. */
+  white-space: pre;
+  text-align: center;
 }
 
 .cb-area-count--touch {
