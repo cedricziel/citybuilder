@@ -267,6 +267,11 @@ extension GameSession {
         backupCard ?? (isGameOver ? nil : deficitHint)
     }
 
+    /// What a sheet says over the card it hides: nothing the player orders happens yet (#774).
+    var heldNotice: String? {
+        heldCard == nil ? nil : GameText.string("held.notice")
+    }
+
     /// Resume, the pause control or Esc: the card showing goes. The
     /// simulation runs once none is left, unless the game is paused.
     public func dismissHeldCard() {

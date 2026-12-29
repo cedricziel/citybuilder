@@ -118,8 +118,8 @@ extension GameSession {
     }
 
     private var isNoteCovered: Bool {
-        // On a narrow screen the order board is a sheet.
-        homeRoutes.banner != nil || phonePanel != .none || routeAuthoring != nil || isCovered
+        // On a narrow screen the order board is a sheet. A lost town has nothing left to act on.
+        isGameOver || homeRoutes.banner != nil || phonePanel != .none || routeAuthoring != nil || isCovered
             || showsPhonePanels && isOrdersPresented || isGuideCardOpen
     }
 
