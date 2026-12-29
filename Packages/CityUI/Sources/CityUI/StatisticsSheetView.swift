@@ -31,8 +31,7 @@ struct StatisticsSheetView: View {
                 #endif
             }
             .navigationDestination(for: Good.self) { good in
-                ScrollView { StatisticsGoodDetailView(model: model, good: good).padding() }
-                    .paperNavigationBar()
+                StatisticsGoodScreen(model: model, good: good)
             }
             .background { tabHotkeys }
             .background(Parchment.paper)
@@ -102,6 +101,18 @@ struct StatisticsSheetView: View {
             case .rivals: StatisticsRivalsTab(model: model)
             }
         }
+    }
+}
+
+/// The page a narrow window pushes for a good. It covers the sheet's paper, so it draws its own.
+struct StatisticsGoodScreen: View {
+    let model: StatisticsModel
+    let good: Good
+
+    var body: some View {
+        ScrollView { StatisticsGoodDetailView(model: model, good: good).padding() }
+            .background(Parchment.paper)
+            .paperNavigationBar()
     }
 }
 

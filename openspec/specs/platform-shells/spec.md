@@ -1621,6 +1621,10 @@ The inspector callout and its pointer, the build drawer, the Statistics sheet an
 - **WHEN** a phone shows the Research or the Orders sheet
 - **THEN** the sheet draws on the same paper with dark ink
 
+#### Scenario: A good's statistics page
+- **WHEN** a narrow window opens a good on the Statistics sheet
+- **THEN** its page draws on the same paper with the list's margins, and figures that don't fit one row go on to a second
+
 ### Requirement: Callout shows goods as icons
 
 The inspector callout's header SHALL show the building's picture beside its name. A house's needs SHALL show as one chip per need of its tier, in the tier's order, each with the good's icon and name, and a need the house lacks SHALL be marked short; the chips take the place of the "Needs:" key line. A producer SHALL show its recipe as its inputs' icons, an arrow, and its outputs' icons, each with the amount per cycle. A building's problem SHALL show as an alert with a warning symbol. VoiceOver SHALL read each chip as the good's name followed by "met" or "short".

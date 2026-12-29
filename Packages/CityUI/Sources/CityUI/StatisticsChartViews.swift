@@ -159,7 +159,8 @@ struct StatisticsGoodDetailView: View {
                 Text(detail.row.name).font(.title2.weight(.bold))
                 Spacer()
             }
-            HStack(spacing: 20) {
+            // German's five don't fit one row of a small phone.
+            FlowLayout(spacing: 20) {
                 ForEach(detail.figures, id: \.title) { entry in
                     figure(entry.title, entry.value)
                 }
