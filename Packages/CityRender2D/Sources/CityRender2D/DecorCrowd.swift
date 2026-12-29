@@ -92,21 +92,21 @@ public enum DecorCrowdPlanner {
         let index = (Int(rng.next() % UInt64(ring.count)) + seat.slot * 2 + Int(visit % UInt64(ring.count))) % ring.count
         let target = ring[index], previous = ring[(index + ring.count - 1) % ring.count]
         let progress = tick == 0 ? 1 : min(1, max(0, into / Double(walkTicks)))
-        let u = previous.u + (target.u - previous.u) * progress
-        let v = previous.v + (target.v - previous.v) * progress
+        let along = previous.u + (target.u - previous.u) * progress
+        let across = previous.v + (target.v - previous.v) * progress
         let walking = progress > 0 && progress < 1
         let middle = Double(DecorationKind.fountain.footprint.width) / 2
         return Figure(
             anchor: seat.anchor,
             slot: seat.slot,
             house: seat.house,
-            col: Double(seat.anchor.x) - 0.5 + u,
-            row: Double(seat.anchor.y) - 0.5 + v,
+            col: Double(seat.anchor.x) - 0.5 + along,
+            row: Double(seat.anchor.y) - 0.5 + across,
             walking: walking,
             facing: walking
                 ? SpriteAtlas.WalkerFacing(stepX: target.u - previous.u, stepY: target.v - previous.v)
-                : SpriteAtlas.WalkerFacing(stepX: middle - u, stepY: middle - v),
-            inFront: u + v >= 2 * middle
+                : SpriteAtlas.WalkerFacing(stepX: middle - along, stepY: middle - across),
+            inFront: along + across >= 2 * middle
         )
     }
 }

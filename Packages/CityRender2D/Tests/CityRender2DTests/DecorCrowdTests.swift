@@ -41,7 +41,9 @@ private func town(
     for (index, count) in residents.enumerated() {
         var population = HousePopulation()
         population.population = count
-        world.populations[world.occupiedTiles[plots[index]]!] = population
+        if let house = world.occupiedTiles[plots[index]] {
+            world.populations[house] = population
+        }
     }
     var snapshot = world.snapshot()
     snapshot.tickCount = tick
@@ -109,17 +111,17 @@ func noExtraFigures() {
 }
 
 @Test("scenario: across the square")
-func strollersUsePaving() {
+func strollersUsePaving() throws {
     let lamp = spot(4, 9)
     let snapshot = town(
         residents: [9], road: [spot(3, 4), spot(4, 4)],
         pieces: [(.paving, (5 ... 10).map { spot(4, $0) }), (.lamp, [lamp])]
     )
-    let house = snapshot.occupiedTiles[plots[0]]!
+    let house = try #require(snapshot.occupiedTiles[plots[0]])
     let ways = StrollerPlanner.ways(in: snapshot)
     #expect(ways.contains(spot(4, 6)))
     #expect(!ways.contains(lamp))
-    let route = StrollerPlanner.nearbyRoads(of: snapshot.buildings[house]!, in: ways)
+    let route = try StrollerPlanner.nearbyRoads(of: #require(snapshot.buildings[house]), in: ways)
     #expect(route.contains { snapshot.decorations?.paving(at: $0) != nil })
 }
 
