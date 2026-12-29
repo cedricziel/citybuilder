@@ -21,8 +21,8 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 4. The sweep (about 200 lines, tests only)
 
-- [ ] 4.1 Teach the scripted player to settle, with the player's own commands (D9).
-- [ ] 4.2 Play every game of D9 and its twin at the starting prices. Then play the other prices on seeds 0 to 4.
+- [x] 4.1 Teach the scripted player to settle, with the player's own commands (D9).
+- [x] 4.2 Play every game of D9 and its twin at the starting prices. Then play the other prices on seeds 0 to 4.
 - [ ] 4.3 Send the table to the orchestrator: goals on Normal, the same numbers for Easy and Hard, gates, every map later than its twin, the minute of each purchase, the first wood home, and money from sold wood. **Stop here until the prices are decided.**
 - [ ] 4.4 Keep a short version in the tests: seed 0 to 4, small and growing, Normal and Hard. Add the rest to `scripts/sweeps/README.md`.
 
