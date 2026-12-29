@@ -51,3 +51,8 @@
   border-radius: 2px;
   background: var(--cb-accent);
 }
+
+/* The phone's parchment takes the market's brown for what can be tapped. */
+.cb-sheet.cb-sheet--grouped.cb-sheet--parchment.cb-research--paper {
+  --cb-accent: var(--cb-parchment-edge);
+}

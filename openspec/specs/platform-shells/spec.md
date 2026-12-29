@@ -1601,7 +1601,7 @@ On iPad, Mac and Apple TV the confirmation SHALL be a system dialog. On iPhone i
 
 ### Requirement: Parchment panels
 
-The inspector callout and its pointer, the build drawer, the Statistics sheet and the history and age banners SHALL share one parchment surface: paper #EDDDB3, a 2-point edge #6B4A29 and ink #3D2914, with panel titles in the system serif design. Parchment panels SHALL draw in the light appearance whatever the system appearance, so their text keeps its contrast on the paper. The build rail, the status pill, the HUD buttons and the minimap SHALL stay on glass.
+The inspector callout and its pointer, the build drawer, the Statistics sheet and the history and age banners SHALL share one parchment surface: paper #EDDDB3, a 2-point edge #6B4A29 and ink #3D2914, with panel titles in the system serif design. Parchment panels SHALL draw in the light appearance whatever the system appearance, so their text keeps its contrast on the paper. The build rail, the status pill, the HUD buttons and the minimap SHALL stay on glass. On a phone, the Research and Orders sheets SHALL stand on the same paper in the light appearance, since the map showing through at half height made their grey text hard to read; other screens keep the system's sheet.
 
 #### Scenario: Shared parchment colours
 - **WHEN** the parchment style is read
@@ -1610,6 +1610,10 @@ The inspector callout and its pointer, the build drawer, the Statistics sheet an
 #### Scenario: Parchment in dark mode
 - **WHEN** the system appearance is dark and the inspector callout shows
 - **THEN** the callout draws on the same paper with dark ink
+
+#### Scenario: Research and Orders on a phone
+- **WHEN** a phone shows the Research or the Orders sheet
+- **THEN** the sheet draws on the same paper with dark ink
 
 ### Requirement: Callout shows goods as icons
 

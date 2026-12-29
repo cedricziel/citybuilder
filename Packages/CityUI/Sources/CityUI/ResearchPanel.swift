@@ -104,9 +104,11 @@ struct ResearchPanelView: View {
     var focus: Tech?
     let choose: (Tech) -> Void
     let dismiss: () -> Void
+    @Environment(\.hudSheetIdiom) private var idiom
 
     var body: some View {
-        NavigationStack {
+        let onPaper = (idiom ?? HUDMetrics.idiom) == .phone
+        return NavigationStack {
             ScrollViewReader { proxy in
                 List {
                     VStack(alignment: .leading, spacing: 4) {
@@ -114,6 +116,7 @@ struct ResearchPanelView: View {
                         Text(model.knowledgeSource).font(.caption)
                     }
                     .accessibilityElement(children: .combine)
+                    .listRowBackground(onPaper ? Parchment.raised : nil)
                     ForEach(model.rows) { row in
                         if row.isButton {
                             Button {
@@ -126,11 +129,13 @@ struct ResearchPanelView: View {
                             content(row).accessibilityElement(children: .combine)
                         }
                     }
+                    .listRowBackground(onPaper ? Parchment.raised : nil)
                 }
                 .onAppear {
                     if let focus { proxy.scrollTo(focus, anchor: .center) }
                 }
             }
+            .sheetPaperGround()
             .navigationTitle(GameText.string("research.title"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -139,6 +144,7 @@ struct ResearchPanelView: View {
                 }
             }
         }
+        .sheetPaper()
     }
 
     private func content(_ row: ResearchPanelModel.Row) -> some View {
@@ -146,12 +152,12 @@ struct ResearchPanelView: View {
             HStack {
                 Text(row.tech.displayName).font(.headline)
                 Spacer()
-                Text(stateLabel(row)).font(.caption).foregroundStyle(.secondary)
+                Text(stateLabel(row)).font(.caption).foregroundStyle(SecondLine())
             }
             Text(l10n: "research.unlocks", row.unlocks).font(.caption)
             if !row.prerequisites.isEmpty {
                 Text(row.requiresLine).font(.caption2)
-                    .foregroundStyle(row.count == nil ? HierarchicalShapeStyle.secondary : .primary)
+                    .foregroundStyle(row.count == nil ? AnyShapeStyle(SecondLine()) : AnyShapeStyle(.primary))
             }
             if row.state == .inProgress {
                 ProgressView(value: Double(row.progress), total: Double(row.cost))

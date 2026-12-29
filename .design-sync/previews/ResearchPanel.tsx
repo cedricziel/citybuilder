@@ -15,3 +15,17 @@ export const Medieval = () => (
     ]}
   />
 );
+
+export const OnPhone = () => (
+  <ResearchPanel
+    onPhone
+    width={375}
+    height={420}
+    knowledge={26}
+    techs={[
+      { name: "Masonry", state: "researched", cost: 20, unlocks: "Warehouse" },
+      { name: "Brewing", state: "available", cost: 50, unlocks: "Hop Garden, Brewery" },
+      { name: "Feudal Order", state: "locked", cost: 80, unlocks: "Guild Hall", requires: "Metallurgy, 30 citizens" },
+    ]}
+  />
+);

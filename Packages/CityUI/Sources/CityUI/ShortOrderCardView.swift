@@ -24,7 +24,7 @@ struct ShortOrderBoardTitle: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 title
                 if let offerCount {
-                    Text(offerCount).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(offerCount).font(.caption).foregroundStyle(SecondLine()).lineLimit(1)
                 }
             }
             title
@@ -73,13 +73,13 @@ struct ShortOrderCardView: View {
     private var header: some View {
         OrderHeaderRow {
             OrderIssuerMark(card: card).opacity(isClosed ? 0.45 : 1)
-            Text(card.issuerName).font(.caption).foregroundStyle(.secondary)
+            Text(card.issuerName).font(.caption).foregroundStyle(SecondLine())
             if card.byShip, !card.isAccepted {
-                Image(systemName: "ferry.fill").font(.caption).foregroundStyle(.secondary)
+                Image(systemName: "ferry.fill").font(.caption).foregroundStyle(SecondLine())
                     .accessibilityLabel(GameText.string("orders.byShip.a11y"))
             }
         } deadline: {
-            Text(card.deadline).font(.caption).foregroundStyle(.secondary)
+            Text(card.deadline).font(.caption).foregroundStyle(SecondLine())
         }
     }
 
@@ -135,7 +135,7 @@ struct ShortOrderCardView: View {
 
     /// Keeps its room on a failed order, which takes favour away, so the card doesn't shrink.
     private var favour: some View {
-        Text(card.favour).font(.caption2).foregroundStyle(.secondary)
+        Text(card.favour).font(.caption2).foregroundStyle(SecondLine())
             .opacity(card.showsFavour ? 1 : 0)
             .accessibilityHidden(!card.showsFavour)
     }
@@ -167,7 +167,7 @@ struct ShortOrderCardView: View {
     }
 
     private var status: some View {
-        Text(card.status).font(.caption).foregroundStyle(.secondary)
+        Text(card.status).font(.caption).foregroundStyle(SecondLine())
     }
 
     /// Side by side, so the second is in view as soon as the first is.
