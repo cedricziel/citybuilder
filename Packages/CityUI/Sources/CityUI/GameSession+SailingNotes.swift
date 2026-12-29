@@ -240,10 +240,13 @@ extension GameSession {
         )
     }
 
-    /// Nil once a ship brings the luxury, or a store holds some again, as the text says none does.
+    /// Nil once a ship brings the luxury, or a store or the fallen house holds some again, as the
+    /// text says there is none; nil too once that family has moved up again.
     /// Its button leads to the crop's island, else to the market.
     private func lostLuxuryNote(house: EntityID) -> SailingNote? {
-        guard !world.shipsLuxuryHome, !world.storesHoldLuxury, let supply = world.luxurySupply,
+        let family = world.populations[house]
+        guard !world.shipsLuxuryHome, !world.storesHoldLuxury, family?.tier != .merchants,
+              family?.stock(of: world.culture.luxury) ?? 0 == 0, let supply = world.luxurySupply,
               let action = ShortageNote.Action.island(of: supply, in: world)
               ?? .market(near: world.buildings[house], in: world)
         else { return nil }
