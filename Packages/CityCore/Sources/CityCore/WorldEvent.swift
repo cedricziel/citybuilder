@@ -168,6 +168,14 @@ public enum WorldEvent: Sendable {
     case familyLostLuxury(house: EntityID)
     /// A resident left a player's house because food ran short past its grace.
     case residentLeftHungry(house: EntityID)
+
+    // MARK: Island settlement. Spec: `island-settlement`
+
+    /// The settlers landed: the island is the player's, and its town center goes up.
+    case settlersLanded(island: IslandID, townCenter: EntityID)
+    /// The voyage is over without a landing and `refund` is back in the till:
+    /// the player called them back, or they could not land.
+    case settlersReturned(island: IslandID, refund: Int64, calledBack: Bool)
 }
 
 /// Why a demolition was refused.
@@ -271,6 +279,10 @@ extension WorldEvent: Equatable {
              let (.familyLostLuxury(lHouse), .familyLostLuxury(rHouse)),
              let (.residentLeftHungry(lHouse), .residentLeftHungry(rHouse)):
             return lHouse == rHouse
+        case let (.settlersLanded(lIsland, lCenter), .settlersLanded(rIsland, rCenter)):
+            return lIsland == rIsland && lCenter == rCenter
+        case let (.settlersReturned(lIsland, lRefund, lCalled), .settlersReturned(rIsland, rRefund, rCalled)):
+            return lIsland == rIsland && lRefund == rRefund && lCalled == rCalled
         case let (.shipThankedForLuxury(lHouse, lIsland), .shipThankedForLuxury(rHouse, rIsland)):
             return lHouse == rHouse && lIsland == rIsland
         case let (.shipStillIdle(lShip), .shipStillIdle(rShip)):
@@ -321,7 +333,8 @@ public extension WorldEvent {
              let .shipThankedForLuxury(building, _),
              let .shipStillIdle(building),
              let .familyLostLuxury(building),
-             let .residentLeftHungry(building):
+             let .residentLeftHungry(building),
+             let .settlersLanded(_, building):
             return building
         case .forestHarvested,
              .placementRejected,
@@ -345,7 +358,8 @@ public extension WorldEvent {
              .orderExpired,
              .seasonalEventWarned,
              .seasonalEventStarted,
-             .seasonalEventEnded:
+             .seasonalEventEnded,
+             .settlersReturned:
             return nil
         }
     }
@@ -408,7 +422,9 @@ public extension WorldEvent {
              .shipThankedForLuxury,
              .shipStillIdle,
              .familyLostLuxury,
-             .residentLeftHungry:
+             .residentLeftHungry,
+             .settlersLanded,
+             .settlersReturned:
             return nil
         }
     }
@@ -470,30 +486,8 @@ public extension WorldEvent {
         case .shipStillIdle: return 48
         case .familyLostLuxury: return 49
         case .residentLeftHungry: return 50
+        case .settlersLanded: return 51
+        case .settlersReturned: return 52
         }
-    }
-}
-
-extension [WorldEvent] {
-    /// Stable sort by `(primaryEntityID, caseOrdinal, insertion-index)` so the
-    /// concatenated event log across ticks is byte-identical between two
-    /// runs that share state and inputs. Entity-bearing events sort by
-    /// ascending `EntityID.raw`; events with `primaryEntityID == nil`
-    /// (economy, tile-only) sort after all entity-bearing events, by their
-    /// declared `caseOrdinal`. Insertion order is preserved as the tertiary
-    /// key (Swift's `sort` is not stable — we decorate-sort-undecorate).
-    func stablySortedForEmission() -> [WorldEvent] {
-        // Decorate with original index.
-        let decorated = enumerated().map { (idx: $0.offset, event: $0.element) }
-        let sorted = decorated.sorted { lhs, rhs in
-            let lhsId = lhs.event.primaryEntityID?.raw ?? .max
-            let rhsId = rhs.event.primaryEntityID?.raw ?? .max
-            if lhsId != rhsId { return lhsId < rhsId }
-            if lhs.event.caseOrdinal != rhs.event.caseOrdinal {
-                return lhs.event.caseOrdinal < rhs.event.caseOrdinal
-            }
-            return lhs.idx < rhs.idx
-        }
-        return sorted.map(\.event)
     }
 }

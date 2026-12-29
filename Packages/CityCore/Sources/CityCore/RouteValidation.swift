@@ -151,7 +151,7 @@ extension World {
     }
 
     mutating func applyAssignShipToRoute(shipID: EntityID, routeID: RouteID) {
-        guard routes[routeID] != nil, ships[shipID] != nil else { return }
+        guard routes[routeID] != nil, ships[shipID] != nil, !isSettlerShip(shipID) else { return }
         ships[shipID]?.routeID = routeID
         ships[shipID]?.waypointIdx = 0
         ships[shipID]?.approach = []
@@ -169,7 +169,7 @@ extension World {
     }
 
     mutating func applyUnassignShip(shipID: EntityID) {
-        guard ships[shipID] != nil else { return }
+        guard ships[shipID] != nil, !isSettlerShip(shipID) else { return }
         ships[shipID]?.routeID = nil
         ships[shipID]?.state = .idle
     }

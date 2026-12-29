@@ -60,11 +60,17 @@ public extension World {
         .sorted { (rank($0), $0.islandID) < (rank($1), $1.islandID) }
     }
 
-    /// What each ship of the player's does.
+    /// The player's ships that take orders: all but the settlers' until it has
+    /// landed.
+    var fleet: [EntityID: Ship] {
+        ships.filter { $0.value.owner == .player && !isSettlerShip($0.key) }
+    }
+
+    /// What each ship of the fleet does.
     var shipErrands: [EntityID: ShipErrand] {
         let map = tileToIslandMap()
         let missing = islandsWithoutPort(map: map)
-        return ships.filter { $0.value.owner == .player }.mapValues { errand(of: $0, portsMissingOn: missing, map: map) }
+        return fleet.mapValues { errand(of: $0, portsMissingOn: missing, map: map) }
     }
 }
 

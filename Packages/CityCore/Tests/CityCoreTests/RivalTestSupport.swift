@@ -66,14 +66,15 @@ extension World {
     /// Seats rival 1 without an island, for fixture worlds.
     /// Seats rival `id` in `age` (default: the world's), replacing any
     /// rival with that ID.
-    mutating func testSeatRival(_ id: RivalID = 1, age: Age? = nil) {
+    mutating func testSeatRival(_ id: RivalID = 1, age: Age? = nil, on island: IslandID? = nil) {
         rivals.removeAll { $0.id == id }
         rivals.append(RivalTown(
-            id: id, name: "Ravenshore", islandID: 98 + IslandID(id), culture: .mediterranean, colour: .crimson,
+            id: id, name: "Ravenshore", islandID: island ?? 98 + IslandID(id), culture: .mediterranean, colour: .crimson,
             age: age ?? self.age, treasury: 0, townCenterID: EntityID(raw: 9998 + UInt32(id)), ai: RivalAIState()
         ))
     }
 
+    @discardableResult
     mutating func testRun(ticks: Int) -> [WorldEvent] {
         (0 ..< ticks).flatMap { _ in tick().events }
     }

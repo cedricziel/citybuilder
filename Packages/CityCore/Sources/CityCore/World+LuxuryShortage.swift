@@ -102,7 +102,7 @@ extension World {
         }
         guard let island = luxuryIslandID else { return .nowhere }
         let units = crop(on: island)
-        let hasFreeShip = ships.values.contains { $0.owner == .player && $0.routeID == nil }
+        let hasFreeShip = fleet.values.contains { $0.routeID == nil }
         return units > 0 && hasFreeShip ? .waits(units: units, on: island) : .grows(on: island)
     }
 }

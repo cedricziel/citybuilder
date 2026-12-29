@@ -15,9 +15,9 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 3. Sending, calling back, landing (about 280 lines, CityCore)
 
-- [ ] 3.1 Turn the scenarios of "The offer and its price", "The voyage", "Nothing is lost before the landing" and "The landing" into failing tests.
-- [ ] 3.2 Implement to green: the numbers in the content, both commands, the voyage with its default, and the landing (D6, D7).
-- [ ] 3.3 Test the money by property: for 200 random orders of sending, calling back, saving and loading, the till changes only by the price of islands that were settled, besides taxes, upkeep and trade.
+- [x] 3.1 Turn the scenarios of "The offer and its price", "The voyage", "Nothing is lost before the landing" and "The landing" into failing tests.
+- [x] 3.2 Implement to green: the numbers in the content, both commands, the voyage with its default, and the landing (D6, D7).
+- [x] 3.3 Test the money by property: for 200 random orders of sending, calling back, saving and loading, the till changes only by the price of islands that were settled, besides taxes, upkeep and trade.
 
 ## 4. The sweep (about 200 lines, tests only)
 

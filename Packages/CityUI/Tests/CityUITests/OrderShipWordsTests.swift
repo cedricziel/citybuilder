@@ -74,6 +74,15 @@ struct OrderShipWordsTests {
         #expect(card(shipSession(ships: 2, routed: 1)).shipNote == plan)
     }
 
+    @Test("the settlers' ship is not a free ship")
+    func settlersShip() {
+        let session = shipSession(ships: 2, routed: 1) { world in
+            world.islandGame = IslandGame(colonyIslandID: nil)
+            world.islandGame?.voyage = SettlerVoyage(islandID: 1, shipID: EntityID(raw: ownShip.raw + 1), paid: 8000)
+        }
+        #expect(card(session).shipNote == plan + " Your ship is busy. A shipyard builds another.")
+    }
+
     @Test("without a ship nothing is said to be busy")
     func noShip() {
         #expect(card(shipSession(ships: 0)).shipNote == plan)
