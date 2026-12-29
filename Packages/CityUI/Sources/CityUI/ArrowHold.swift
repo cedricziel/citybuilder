@@ -78,9 +78,15 @@ extension GameSession {
 }
 
 extension PlacementHUDLayout {
+    /// The areas around the arrows at `centers` where a tap is a near miss. A small ring, so
+    /// that a tap on the tiles beside an arrow moves the outline there (#844).
+    static func guardedArrows(_ centers: [CGPoint]) -> [CGRect] {
+        guarded(centers, reach: arrowMissReach)
+    }
+
     /// The areas around `centers` where a tap is a near miss, not a map tap.
-    static func guarded(_ centers: [CGPoint]) -> [CGRect] {
-        let side = buttonSize + nearMissReach * 2
+    static func guarded(_ centers: [CGPoint], reach: CGFloat = nearMissReach) -> [CGRect] {
+        let side = buttonSize + reach * 2
         return centers.map { CGRect(x: $0.x - side / 2, y: $0.y - side / 2, width: side, height: side) }
     }
 }

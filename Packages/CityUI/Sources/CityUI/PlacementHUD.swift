@@ -179,6 +179,9 @@ public enum PlacementHUDLayout {
     /// A tap this close to the checkmark or cancel is a near miss, not a tap on the map.
     static let nearMissReach: CGFloat = 12
 
+    /// The same ring around an arrow, narrow enough to leave the tiles beside it to the map.
+    static let arrowMissReach: CGFloat = 4
+
     /// A reason wrapped over two lines.
     static let reservedReasonHeight: CGFloat = 44
 

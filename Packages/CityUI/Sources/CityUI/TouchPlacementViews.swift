@@ -220,7 +220,7 @@ private struct PlacementHUDOverlay: View {
         pans: Bool = false
     ) -> some View {
         // In the arrows' order, so that a shield stays the same view while a drag holds it.
-        let guarded = PlacementHUDLayout.guarded(hud.arrows.compactMap { positions[$0] })
+        let guarded = PlacementHUDLayout.guardedArrows(hud.arrows.compactMap { positions[$0] })
         ForEach(guarded.indices, id: \.self) { nearMissShield(guarded[$0], pans: pans) }
         ForEach(hud.arrows, id: \.self) { direction in
             if let position = positions[direction] {
@@ -305,6 +305,8 @@ private struct PlacementHUDOverlay: View {
                 .background(.thinMaterial, in: Circle())
                 .overlay(Circle().stroke(tint, lineWidth: 2))
                 .foregroundStyle(tint)
+                // The whole 44 points take the finger, the corners outside the circle too.
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .simultaneousGesture(trackingFinger)
