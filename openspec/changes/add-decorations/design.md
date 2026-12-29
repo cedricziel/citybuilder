@@ -156,6 +156,7 @@ All of it is drawn from the snapshot. Nothing is simulated or saved.
 
 - Strollers use paving like a road for their walks. A tile with a piece on it is left out.
 - By day, people stand at the fountain and sit on benches: one for every 3 residents within 12 tiles, at most 4 at a fountain, 2 on a bench and 24 on screen. Like the crowd at the town center, their place follows from piece, slot and tick. They are gone at night and below zoom 0.5, and stand still with Reduce Motion.
+- Each person at a fountain or on a bench is a stroller of a house within 12 tiles who stopped there, so the town never shows more figures than before. A house gives at most one, and none while it has a single stroller out, so a decorated street doesn't look emptier than a bare one. A town with few houses therefore fills fewer places than its residents alone would.
 - A house card says "They love their street." when at least three different kinds stand within 3 tiles of the house. CityCore answers that when the card opens, as it does for the fire watch. The line has no number and no hint about what is missing. Otherwise the player would read it as a task.
 
 **Options on the canvas:** beauty only (the town doesn't notice), the town answers (chosen), and $1 more tax for a house with three pieces. The last one pays back $60 of pieces in 5 minutes. Every house would have to have them, and it adds to the money nobody can spend.

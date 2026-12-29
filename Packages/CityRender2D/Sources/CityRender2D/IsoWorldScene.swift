@@ -178,6 +178,8 @@ public final class IsoWorldScene: SKScene {
     /// / Residents gather on the plaza.
     var plazaNodes: [PlazaFigureKey: (node: SKSpriteNode, pose: PlazaPose)] = [:]
     var lastPlazaPass: PlazaPass?
+    var decorFigures: [DecorFigureKey: (node: SKSpriteNode, pose: PlazaPose)] = [:]
+    var lastDecorCrowdPass: PlazaPass?
     /// Halves ambient motion when on. `IsoWorldView` sets it from the
     /// Reduce Motion accessibility setting.
     public var reduceMotion = false {
@@ -359,6 +361,7 @@ public final class IsoWorldScene: SKScene {
         reconcileShips(with: snapshot)
         reconcileStrollers(with: snapshot, now: currentTime)
         reconcilePlazaCrowd(with: snapshot, now: currentTime)
+        reconcileDecorCrowd(with: snapshot, now: currentTime)
         reconcileAmbient(with: snapshot)
         reconcileFireGlow(with: snapshot)
         coverNightLights(darkness: TimeOfDay(tick: snapshot.tickCount).darkness)

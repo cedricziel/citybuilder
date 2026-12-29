@@ -189,7 +189,7 @@ extension IsoWorldScene {
     /// Walk frames while moving, frame 0 while standing. The frames come
     /// from `SpriteAtlas.walkerAnimation`, the one walker lookup, so
     /// redrawn walkers show up here unchanged.
-    private static func apply(_ pose: PlazaPose, to node: SKSpriteNode) {
+    static func apply(_ pose: PlazaPose, to node: SKSpriteNode) {
         node.playWalkCycle(
             .walker(pose.facing, pose.look),
             frames: SpriteAtlas.walkerAnimation(facing: pose.facing, look: pose.look),

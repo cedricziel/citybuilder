@@ -71,11 +71,15 @@ Tree, lamp, statue and fountain SHALL be drawn in the look of the world's cultur
 - **THEN** the tree is a cherry and the hedge is the northern one
 
 ### Requirement: The town enjoys its decorations
-By day and at dusk, people SHALL stand at fountains and sit on benches: one for every 3 residents of the houses within 12 tiles, at most 4 at a fountain, 2 on a bench and 24 on screen. Strollers SHALL walk over paving as over roads, except where a piece stands on it. Their places SHALL follow from the snapshot alone and MUST NOT change the simulation. They SHALL NOT be drawn at night or below zoom 0.5, and SHALL stand still with Reduce Motion.
+By day and at dusk, people SHALL stand at fountains and sit on benches: one for every 3 residents of the houses within 12 tiles, at most 4 at a fountain, 2 on a bench and 24 on screen. Each of them SHALL be one of the strollers of a house within 12 tiles of the piece, so the number of figures never grows: a house SHALL give at most one, and none while it has a single stroller out. Strollers SHALL walk over paving as over roads, except where a piece stands on it. Their places SHALL follow from the snapshot alone and MUST NOT change the simulation. They SHALL NOT be drawn at night or below zoom 0.5, and SHALL stand still with Reduce Motion.
 
 #### Scenario: A fountain in a busy town
-- **WHEN** a fountain with 18 residents within 12 tiles is drawn at noon
-- **THEN** 4 people stand around it, each on a place of their own
+- **WHEN** a fountain with four houses of 6 residents within 12 tiles, each beside a road, is drawn at noon
+- **THEN** 4 people stand around it, each on a place of their own, and 4 strollers walk instead of 8
+
+#### Scenario: One from each house
+- **WHEN** the only house near a fountain has 30 residents
+- **THEN** 1 person stands at it, and 2 of the house's strollers walk
 
 #### Scenario: Nobody lives near
 - **WHEN** a bench has no residents within 12 tiles
