@@ -812,7 +812,15 @@ Changing or dropping the armed tool SHALL cancel the pending placement without e
 
 ### Requirement: First-run coach mark for touch placement
 
-CityUI on iOS SHALL show a one-time coach mark "Long-press a tile to build" on first launch. The coach mark MUST be dismissable and MUST NOT show again once dismissed. State persists via `UserDefaults` under a stable key. The coach mark MUST NOT show on macOS.
+CityUI on iOS SHALL show a one-time coach mark "Long-press a tile to build" on first launch. The coach mark MUST be dismissable and MUST NOT show again once dismissed. State persists via `UserDefaults` under a stable key. The coach mark MUST NOT show on macOS. It SHALL wait, without counting as dismissed, while a card waits for Resume and, on iPhone, while the order board is open.
+
+#### Scenario: The order board hides the coach mark
+- **WHEN** the player opens the order board on an iPhone whose coach mark is not dismissed
+- **THEN** the coach mark is hidden, and shows again once the board is closed
+
+#### Scenario: A held card hides the coach mark
+- **WHEN** a card with a Resume button shows before the coach mark is dismissed
+- **THEN** the coach mark is hidden, and shows again once the card is gone
 
 #### Scenario: First-run coach mark shows once and is dismissable
 

@@ -68,11 +68,12 @@ extension GameSession {
     }
 
     /// The one-time touch hint waits while a building is pending, a route is planned or the
-    /// bar asks about a demolish, as their buttons stand where it would, and while an opened
-    /// guide card could be under it. Spec: `rendering-2_5d` / First-run coach mark for touch
-    /// placement.
+    /// bar asks about a demolish, as their buttons stand where it would, while an opened guide
+    /// card or the phone's order board could be under it, and while a card waits for Resume.
+    /// Spec: `rendering-2_5d` / First-run coach mark for touch placement.
     var hidesTouchHint: Bool {
-        isPlacementPending || routeAuthoring != nil || asksDemolishInBar
+        isPlacementPending || routeAuthoring != nil || asksDemolishInBar || heldCard != nil
+            || (showsPhonePanels && isOrdersPresented)
             || (guideCard != nil && hud.isFirstStepsExpanded)
     }
 
