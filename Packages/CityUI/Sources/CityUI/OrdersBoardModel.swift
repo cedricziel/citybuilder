@@ -41,6 +41,8 @@ public struct OrdersBoardModel: Equatable {
         public var shipNote: String?
         /// The lines an order by ship keeps room for.
         var shipRoom: OrderShipWords.Room?
+        /// What an offer by ship will say once accepted.
+        var shipHint: String?
 
         /// What missing costs no longer matters on a closed card.
         var showsMissNote: Bool {
@@ -200,7 +202,9 @@ public struct OrdersBoardModel: Equatable {
         if case let .rival(rival) = order.issuer {
             let town = name(of: order.issuer, in: world)
             card.shipRoom = OrderShipWords.room(order, to: town, in: world)
-            if isAccepted { card.shipNote = OrderShipWords.note(order, rival: rival, to: town, in: world) }
+            let words = OrderShipWords.note(order, rival: rival, to: town, in: world)
+            if isAccepted { card.shipNote = words }
+            if order.state == .offered { card.shipHint = words }
         }
         return card
     }

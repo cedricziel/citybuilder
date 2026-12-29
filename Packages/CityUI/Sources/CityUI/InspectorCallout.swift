@@ -20,6 +20,8 @@ struct InspectorCalloutView: View {
     @State private var footerHeight: CGFloat = 0
     /// The footer stands in two rows.
     @State private var footerWraps = false
+    /// How far the footer's touch targets reach below the card.
+    @State private var overhang: CGFloat = 0
     @State private var hold: CalloutHold?
     @Environment(\.calloutTouchMinimum) private var touchMinimum
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -84,7 +86,7 @@ struct InspectorCalloutView: View {
                     .swapsContentAtOnce(on: tile)
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("inspector.callout")
-                    .anchorPreference(key: CalloutCardFrame.self, value: .bounds) { $0 }
+                    .reportingCard(overhang: $overhang)
                     .background(alignment: .topLeading) { CalloutPointer(placed: placed, anchor: anchor, card: size) }
                     .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
                     .onChange(of: CalloutHold.Settling(key: key, size: full), initial: true) {
@@ -119,7 +121,7 @@ struct InspectorCalloutView: View {
     /// `banner`.
     private func freeArea(in proxy: GeometryProxy, insets: EdgeInsets, width: CGFloat, banner: CGRect?) -> CGRect {
         let showsFirstSteps = session.guideCard != nil && !session.guideMakesWay(for: layout)
-        return InspectorCalloutLayout.freeArea(
+        let area = InspectorCalloutLayout.freeArea(
             size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
             showsFirstSteps: showsFirstSteps,
             showsOrdersBoard: session.isOrdersPresented && OrderBoardLayout.presentation(
@@ -130,6 +132,8 @@ struct InspectorCalloutView: View {
             panels: session.hud.panelFrames.map { local($0, in: proxy) } + [banner].compactMap(\.self),
             calloutWidth: width
         )
+        // The area ends a margin above the screen's edge, which the footer's targets may use.
+        return area.divided(atDistance: max(0, overhang - layout.margin), from: .maxYEdge).remainder
     }
 
     /// A measured frame in the callout's own coordinates.

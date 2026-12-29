@@ -97,7 +97,7 @@ The banner and the card of an offer that goes by ship SHALL say that the player'
 - **THEN** the banner ends with "Vor dem Frühling unter „Aufträge“ im Menü annehmen."
 
 ### Requirement: An accepted order by ship says what to do
-The card of an accepted order by ship SHALL say to plan a route under "Ships & islands", what to load and in which town to unload it, until a route of the player's unloads that good there. While every ship of the player's has a route, it SHALL add that a shipyard builds another ship. The text SHALL NOT be cut off, and accepting an offer SHALL NOT move the cards below, except on a phone in landscape: its short card keeps no room for these lines, and only the first card is in view.
+The card of an accepted order by ship SHALL say to plan a route under "Ships & islands", what to load and in which town to unload it, until a route of the player's unloads that good there. While every ship of the player's has a route, it SHALL add that a shipyard builds another ship. The text SHALL NOT be cut off, and accepting an offer SHALL NOT move the cards below, except on a phone in landscape: its short card keeps no room for these lines, and only the first card is in view. At an accessibility text size their room is more than a screen, so an offer by ship SHALL show these words itself, under its buttons.
 
 #### Scenario: A free ship
 - **WHEN** the player has accepted Tidemoor's order for food and a ship lies at anchor without a route
@@ -110,6 +110,10 @@ The card of an accepted order by ship SHALL say to plan a route under "Ships & i
 #### Scenario: The route is planned
 - **WHEN** a route of the player's unloads food in Tidemoor
 - **THEN** the card reads "Your route brings food to Tidemoor."
+
+#### Scenario: An offer says them at the largest text size
+- **WHEN** an offer by ship shows at the largest text size
+- **THEN** it says under its buttons what the accepted order will say
 
 #### Scenario: Accepting moves no card
 - **WHEN** the player accepts the first of two offers by ship at the largest text size, on any screen but a phone in landscape
