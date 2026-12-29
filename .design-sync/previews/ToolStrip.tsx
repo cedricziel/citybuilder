@@ -56,7 +56,7 @@ export const Phone = () => (
 
 export const Demolish = () => (
   <OnMap>
-    <ToolStrip tool="Demolish" hint="Tap a building to demolish" />
+    <ToolStrip tool="Demolish" hint="Tap what you want to remove" />
   </OnMap>
 );
 

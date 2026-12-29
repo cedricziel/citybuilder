@@ -18292,13 +18292,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicke auf ein Gebäude, um es abzureißen"
+            "value" : "Klicke an, was weg soll"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Click a building to demolish"
+            "value" : "Click what you want to remove"
           }
         }
       }
@@ -18310,13 +18310,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf ein Gebäude, um es abzureißen"
+            "value" : "Tippe an, was weg soll"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap a building to demolish"
+            "value" : "Tap what you want to remove"
           }
         }
       }

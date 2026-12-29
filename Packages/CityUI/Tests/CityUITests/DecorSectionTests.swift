@@ -307,3 +307,21 @@ func theRemoteChoosesDecorations() {
     #expect(mapper.chooseDecoration(.fountain, session: session) == [.focusMap])
     #expect(session.pendingPlacement?.item == .decoration(.fountain))
 }
+
+@MainActor
+@Test("a piece is heard as it goes down, the cheap ones at the tap and the dear ones when confirmed")
+func aPieceIsHeardGoingDown() {
+    var heard: [UISound] = []
+    UISounds.sink = { heard.append($0) }
+    defer { UISounds.sink = nil }
+    let session = makeSession()
+
+    place(.tree, in: session)
+    #expect(heard == [.place])
+
+    session.selectedTool = .decorate(.statue)
+    session.handleTap(at: TileCoordinate(x: 6, y: 6))
+    #expect(heard == [.place])
+    session.confirmPendingPlacement()
+    #expect(heard == [.place, .place])
+}

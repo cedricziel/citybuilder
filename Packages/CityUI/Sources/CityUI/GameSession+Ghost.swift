@@ -87,6 +87,7 @@ extension GameSession {
         beginUndoStep()
         enqueue(command)
         haptics.play(.placed)
+        if case .decoration = item { UISounds.play(.place) }
     }
 
     func costBreakdown(

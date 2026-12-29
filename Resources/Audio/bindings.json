@@ -22,6 +22,11 @@
     "ui.reject": [
       { "file": "sfx/rejected.caf", "bus": "sfx", "volume": 0.7 }
     ],
+    "ui.place": [
+      { "file": "ui/place-thunk.caf", "bus": "sfx", "volume": 0.6 },
+      { "file": "ui/place-thunk-2.caf", "bus": "sfx", "volume": 0.6 },
+      { "file": "ui/place-thunk-3.caf", "bus": "sfx", "volume": 0.6 }
+    ],
     "buildingDemolished": [
       { "file": "sfx/demolish.caf", "bus": "sfx", "volume": 0.8 }
     ],

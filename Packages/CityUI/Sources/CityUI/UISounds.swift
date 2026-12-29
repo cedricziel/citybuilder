@@ -2,6 +2,8 @@
 /// Spec: `platform-shells` / Interface actions make a sound.
 public enum UISound: String, CaseIterable, Sendable {
     case tap, select, toggle, open, close, reject
+    /// A decoration going down, with a building's sound: the world reports no event for one.
+    case place
 }
 
 /// Where interface sounds go. App shells set `sink` at launch to the audio
