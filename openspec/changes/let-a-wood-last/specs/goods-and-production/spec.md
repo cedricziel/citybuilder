@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Producer behavior
-Each producer building SHALL declare its input goods (zero or more), output goods (at least one), and production duration in ticks. Production MUST consume declared inputs from local stockpile and emit declared outputs to local stockpile. A lumberjack hut harvests forest within 2 tiles (Chebyshev distance) of its footprint and clears one such forest tile per cycle, scanning in row-major order. A lumberjack's cycle SHALL take 80 ticks and give 2 wood.
+Each producer building SHALL declare its input goods (zero or more), output goods (at least one), and production duration in ticks. Production MUST consume declared inputs from local stockpile and emit declared outputs to local stockpile. A lumberjack hut harvests forest within 2 tiles (Chebyshev distance) of its footprint and clears one such forest tile per cycle, scanning in row-major order. A lumberjack's cycle SHALL take 60 ticks and give 2 wood.
 
 #### Scenario: Lumberjack produces wood without inputs
 - **WHEN** a lumberjack hut is operational and adjacent to a forest tile
@@ -23,13 +23,13 @@ Each producer building SHALL declare its input goods (zero or more), output good
 - **WHEN** a sawmill has zero wood in its input stockpile
 - **THEN** no plank is produced this tick and no input is consumed
 
-#### Scenario: Eleven trees last a lone lumberjack a minute and a half
+#### Scenario: Eleven trees last a lone lumberjack a minute
 - **WHEN** a lumberjack hut with 11 trees in reach works without a forester and its wood is carried off
-- **THEN** it has a tree in reach for at least 850 ticks, and has cut 22 wood when the last is gone
+- **THEN** it has a tree in reach for at least 650 ticks, and has cut 22 wood when the last is gone
 
 #### Scenario: A town saved in mid-cycle goes on
 - **WHEN** a town is saved with a lumberjack 20 ticks into its cycle, and loaded
-- **THEN** its trees are as they were, and the lumberjack adds 2 wood 60 ticks later
+- **THEN** its trees are as they were, and the lumberjack adds 2 wood 40 ticks later
 
 ### Requirement: Local stockpile capacity
 Every producer SHALL have a finite per-good input and output stockpile capacity. Production MUST halt when the output stockpile is full. Carriers MUST pull from output stockpiles to free capacity.

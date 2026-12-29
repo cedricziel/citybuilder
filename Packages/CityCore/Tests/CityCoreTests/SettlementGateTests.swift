@@ -24,14 +24,34 @@ func scenarioOneMapFarBehind() {
     #expect(gate.failures == ["40th merchant, seed 0: 20601 against 20000"])
 }
 
-@Test("scenario: the median slips")
-func scenarioTheMedianSlips() {
+@Test("scenario: the middle map slips")
+func scenarioTheMiddleMapSlips() {
     let gate = DelayGate(
         "Renaissance", seeds: seeds,
         settlers: [8100, 9100, 10100, 11100, nil], twins: [8000, 9000, 10000, 11000, nil]
     )
-    #expect(gate.failures == ["median Renaissance: 10100 against 10000"])
+    #expect(gate.failures == ["middle Renaissance difference: 100 ticks"])
     #expect(gate.later.count == 4)
+}
+
+@Test("scenario: medians from different maps are no failure")
+func scenarioMediansFromDifferentMapsAreNoFailure() {
+    // The median settler, 10100, is later than the median twin, 10000, though four maps are level.
+    let gate = DelayGate(
+        "Renaissance", seeds: seeds,
+        settlers: [8000, 9000, 10100, 10100, 12000], twins: [8000, 9000, 10000, 10100, 12000]
+    )
+    #expect(gate.failures.isEmpty)
+}
+
+@Test("scenario: a town that never gets there")
+func scenarioATownThatNeverGetsThere() {
+    let gate = DelayGate(
+        "40th merchant", seeds: seeds,
+        settlers: [nil, nil, 21000, 22000, 23000], twins: [20000, nil, 22000, 23000, nil]
+    )
+    #expect(gate.failures == ["40th merchant, seed 0: never against 20000"])
+    #expect(gate.later == ["40th merchant, seed 0: never against 20000"])
 }
 
 @Test("scenario: easy and hard are reported")

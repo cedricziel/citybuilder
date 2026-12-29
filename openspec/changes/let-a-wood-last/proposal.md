@@ -6,20 +6,20 @@ Direction A of #797 (say how long the trees last, and whether a forester plants 
 
 ## What Changes
 
-- **BREAKING (balance):** a tree gives **2 wood** instead of 1, and a lumberjack takes **8 seconds** for it instead of 3. One lumberjack makes 15 wood a minute, which is what a lumberjack with one forester makes today outside winter.
-- **BREAKING (balance):** a forester plants a tree every **6 seconds** instead of 4. Winter still halves that.
+- **BREAKING (balance):** a tree gives **2 wood** instead of 1, and a lumberjack takes **6 seconds** for it instead of 3. One lumberjack still makes 20 wood a minute.
+- **BREAKING (balance):** a forester plants a tree every **5 seconds** instead of 4. Winter still halves that.
 - A forester plants **within a lumberjack's reach first**, and only then on the rest of its ground.
 
 What the player gets:
 
 | | Today | Then |
 |---|---|---|
-| 11 trees, no forester | bare after 33 s, 11 wood | bare after 88 s, 22 wood |
+| 11 trees, no forester | bare after 33 s, 11 wood | bare after 66 s, 22 wood |
 | One forester beside one lumberjack | badge a third of the time, 0 or 1 tree | no badge, winter included, 8 trees or more in the long run |
-| Wood from that pair | 13.5 a minute, 8 in winter | 15 a minute all year |
-| A town's first ten minutes | 62 wood a minute | 60 |
+| Wood from that pair | 13.5 a minute, 8 in winter | 20 a minute all year |
+| A town's first ten minutes | 62 wood a minute | 75 |
 
-A whole hour makes about a quarter more wood in the measured towns, because their sawmills stand idle less from minute 20 on. `design.md` D5 says why that is worth it.
+A town makes a fifth more wood in its first ten minutes and an eighth more in the next ten. `design.md` D1 and D5 say why that is accepted.
 
 A lumberjack without a forester still runs out. That is the rule of the game, and direction A is what says it.
 
@@ -33,6 +33,8 @@ Not in this change: the words of direction A, trees that regrow by themselves at
 ### Modified Capabilities
 - `goods-and-production`: what a lumberjack's cycle gives and how long it takes.
 - `forestry`: the forester's pace, and where it plants first. The old forest scenario counts fewer, richer cycles.
+- `economy`: a new gate, no town without the market goes bankrupt on Normal.
+- `island-settlement` (of the open change `settle-a-new-island`): gate 2 compares each map with its own twin.
 
 ## Impact
 
@@ -43,4 +45,5 @@ Not in this change: the words of direction A, trees that regrow by themselves at
 - **Rivals:** the same rules, no change to their AI.
 - **Balance:** all games. The sweeps in `design.md` must pass before it merges.
 - **Dependencies, build tools:** none.
+- **Sweeps:** one new test in the solvency sweep, and a new rule for gate 2 of the settlement sweep (`design.md` D9 and D10).
 - **Size:** three PRs, each well under 500 lines (`design.md`, "PRs").

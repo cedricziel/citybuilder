@@ -1,7 +1,7 @@
 @testable import CityCore
 
-/// Gate 2 of `settle-a-new-island` D9 for one milestone: the growing towns that settle against
-/// their twins, map by map, in ticks. A town that never gets there is later than any that does.
+/// Gate 2 of `settle-a-new-island` D9 for one milestone: each growing town that settles
+/// against the twin on its own map, in ticks.
 struct DelayGate {
     /// Every map later than its twin, with both times.
     let later: [String]
@@ -9,16 +9,31 @@ struct DelayGate {
     let failures: [String]
 
     init(_ milestone: String, seeds: [UInt64], settlers: [Int?], twins: [Int?]) {
-        let never = 2 * SettlementRun.hour
-        let with = settlers.map { $0 ?? never }, without = twins.map { $0 ?? never }
-        let behind = zip(seeds, zip(with, without)).filter { $1.0 > $1.1 }
-        func line(_ seed: UInt64, _ times: (Int, Int)) -> String {
-            "\(milestone), seed \(seed): \(times.0) against \(times.1)"
+        let games = zip(seeds, zip(settlers, twins)).map { seed, times in
+            let (with, without) = (Self.written(times.0), Self.written(times.1))
+            let line = "\(milestone), seed \(seed): \(with) against \(without)"
+            return (behind: Self.behind(settler: times.0, twin: times.1), line: line)
         }
-        let middle = (with: with.sorted()[with.count / 2], without: without.sorted()[without.count / 2])
-        let median = middle.with > middle.without ? ["median \(milestone): \(middle.with) against \(middle.without)"] : []
-        later = behind.map(line)
-        failures = median + behind.filter { $1.0 > $1.1 + SettlementRun.minute }.map(line)
+        let middle = games.map(\.behind).sorted()[games.count / 2]
+        let by = middle == .max ? "never gets there" : "\(middle) ticks"
+        later = games.filter { $0.behind > 0 }.map(\.line)
+        failures = (middle > 0 ? ["middle \(milestone) difference: \(by)"] : [])
+            + games.filter { $0.behind > SettlementRun.minute }.map(\.line)
+    }
+
+    /// Ticks the settlers come after their twin. A town that never gets there is
+    /// later than any limit when its twin does, and level when neither does.
+    private static func behind(settler: Int?, twin: Int?) -> Int {
+        switch (settler, twin) {
+        case let (settler?, twin?): settler - twin
+        case (nil, nil): 0
+        case (nil, _): .max
+        case (_, nil): .min
+        }
+    }
+
+    private static func written(_ tick: Int?) -> String {
+        tick.map(String.init) ?? "never"
     }
 }
 

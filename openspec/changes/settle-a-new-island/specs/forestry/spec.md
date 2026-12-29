@@ -9,7 +9,7 @@ On an island that is or was an island to settle, a tile that a lumberjack hut cl
 
 #### Scenario: A hut lives without a forester
 - **WHEN** a hut with 14 trees in reach works on a settled island for 6000 ticks without a forester
-- **THEN** it has finished at least 74 cycles
+- **THEN** it has finished at least 99 cycles
 
 #### Scenario: A road keeps its place
 - **WHEN** a road is built on a cleared tile before the 400 ticks are over

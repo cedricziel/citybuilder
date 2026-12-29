@@ -13,7 +13,7 @@ A lumberjack's cycle is a recipe in `GameData/packs/core.yaml`: 1 wood, 30 ticks
 
 ## Goals / Non-Goals
 
-**Goals:** one forester beside one lumberjack is a steady supply, all year, without the badge. The wood there still looks like a wood. The first hour's wood income stays within about 10% of today. Rivals stay viable. Old saves go on without a visible shock.
+**Goals:** one forester beside one lumberjack is a steady supply, all year, without the badge. The wood there still looks like a wood. The first hour's wood income stays within about 10% of today (given up, see D5). Rivals stay viable. Old saves go on without a visible shock.
 
 **Non-Goals:** a lumberjack that lives without a forester at home (islands to settle offer that, for $10,000), direction A's words, new terrain types, a new control for the player.
 
@@ -67,8 +67,8 @@ Each option as *wood per tree / ticks per tree / ticks per planted tree*. Today 
 
 | | What changes |
 |---|---|
-| **1. A richer, slower tree (recommended)** | 2 / 80 / 60, and foresters plant in a lumberjack's reach first |
-| 1b. The same, at today's pace of wood | 2 / 60 / 50, and foresters plant in reach first |
+| **1. A richer, slower tree** | 2 / 80 / 60, and foresters plant in a lumberjack's reach first |
+| **1b. The same, at today's pace of wood (chosen)** | 2 / 60 / 50, and foresters plant in reach first |
 | **2. A forester that keeps pace** | 1 / 30 / 30, and no slowdown in winter |
 | **3. Leave some trees standing** | 1 / 30 / 40, and a lumberjack stops at 4 trees |
 
@@ -134,26 +134,26 @@ With option 3 a rival cuts almost no wood after its opening. The likely reason: 
 
 ## Decisions
 
-### D1: 2 wood for a tree, 8 seconds each
+### D1: 2 wood for a tree, 6 seconds each
 
-This doubles what a place is worth and slows the axe by more than half. "11 trees in reach" then means a minute and a half and 22 wood, not half a minute and 11.
+This doubles what a place is worth and halves the pace of the axe. "11 trees in reach" then means 66 seconds and 22 wood, not 33 seconds and 11. A lumberjack still makes 20 wood a minute.
 
-- *2 wood in 6 seconds (option 1b).* Keeps a lumberjack's 20 wood a minute. The first ten minutes get 20% richer, and money comes faster in a game that already has too much of it after the first hour. It is the choice if nobody's lumberjack may get slower (D6).
+- *2 wood in 8 seconds (option 1).* Chosen first, and dropped after the sweeps (2026-12-29). The wood for a town's first farm came too late: 6 of 30 towns that use neither the market nor the guide went bankrupt on Normal. At 6 seconds none does (D9).
 - *3 wood in 9 seconds.* 11 trees last 99 s and give 33 wood. With today's forester one would nearly keep two lumberjacks going (by the numbers, not measured), so foresters stop mattering.
 - *1 wood, only slower.* A place would be worth as little as today, and the first hour would starve.
 
-### D2: A forester plants every 6 seconds, half as fast in winter
+### D2: A forester plants every 5 seconds, half as fast in winter
 
-A lumberjack now needs 7.5 trees a minute. A forester plants 10, and 5 in winter: 8.75 over the year. So the wood grows for three seasons and gives back 2 or 3 trees in winter. Winter stays visible on the forester and costs the player nothing.
+A lumberjack needs 10 trees a minute. A forester plants 12, and 6 in winter: 10.5 over the year. So the wood grows for three seasons and gives back some trees in winter. Winter stays visible on the forester and costs the player nothing.
 
-- *Leave it at 4 seconds.* Measured: minutes 0 to 10 +6%, 10 to 20 +12%. More wood than needed for a steady pair, and the late game gets the most of it.
-- *7 seconds.* 7.5 trees a minute over the year, exactly what a lumberjack needs. No reserve, so a wood that is bare once stays bare.
+- *Leave it at 4 seconds.* Measured as 2 / 60 / 40: 13% and 78% more wood in the hour than today on maps 0 and 1. More than a steady pair needs.
+- *6 seconds.* 8.75 trees a minute over the year, less than a lumberjack needs.
 
 ### D3: Foresters plant in a lumberjack's reach first
 
 The first open grass tile, row by row, that lies in the reach of a lumberjack of the same owner, standing or being built. With none, the first open tile of its ground, as today.
 
-With a forester that comes 60 seconds late, the wood later holds 11 trees on average instead of 8.5, and 8 at least instead of 5. In towns it takes the served badge from 5% to 3% in the first ten minutes. It costs nothing, and it does what players believe already happens.
+With a forester that comes 60 seconds late, the wood later holds 11 trees on average instead of 8.5, and 8 at least instead of 5. In towns it takes the served badge from 5% to 3% in the first ten minutes (both measured with option 1's values). It costs nothing, and it does what players believe already happens.
 
 - *Leave it out.* The numbers of D1 and D2 carry most of the effect. This one is worth having because a player judges a forester in its first minute.
 
@@ -167,14 +167,12 @@ With a forester that comes 60 seconds late, the wood later holds 11 trees on ave
 
 | | Against today |
 |---|---|
-| Minutes 0 to 10 | −4% |
-| Minutes 10 to 20 | +5% |
-| First 20 minutes together | +3% |
-| Whole hour, mean of three maps | +24% (+3%, +34%, +48%) |
+| Wood, minutes 0 to 10 | +20% |
+| Wood, minutes 10 to 20 | +13% |
+| Money at minute 20 | +29% ($20,100 against $15,600) |
+| Residents at minute 20 | 101 against 87 |
 
-The first 20 minutes are inside the 10%. Within them it is slower at first: up to minute 8 a town has made about 10% less wood, and minutes 5 and 6 are the lowest, at about 70% of today.
-
-The whole hour is not inside the 10%, and I found no values that do that and still give a steady pair: D2 has only a small reserve, and what makes the hour richer is that woods stop running dry. I think it is better, for three reasons. The extra wood comes after minute 20, when half of today's sawmills stand without wood. It is used and not sold: the towns sell none after minute 10, and they still make less than they want (230 against 340). And the money at minute 60 rises by only 10%.
+This is more than the 10% the goals ask for. It is accepted, because the values that stay within it bankrupt towns without a market (D1). The whole hour was not measured with these values. The settlement sweep's goals on the small town's money must still hold.
 
 ### D6: Old saves
 
@@ -182,50 +180,54 @@ Nothing to migrate. The numbers are not in the save, and a cycle that runs goes 
 
 | Town in the save | What the player sees |
 |---|---|
-| Lumberjack with one forester | The badge stops. The count climbs, to about 10 after six to ten minutes. Wood 15 a minute instead of 13.5 |
-| Lumberjack with two foresters | Wood falls from 20 to 15 a minute. The wood gets thicker. One forester is free for a second lumberjack |
-| Lumberjack at a large wood, no forester | 15 a minute instead of 20, but 32 trees last 256 s instead of 96 s and give 64 wood instead of 32 |
+| Lumberjack with one forester | The badge stops and the count climbs. Wood 20 a minute instead of 13.5 |
+| Lumberjack with two foresters | Wood stays at 20 a minute and the wood gets thicker. One forester is free for a second lumberjack |
+| Lumberjack at a large wood, no forester | 20 a minute as before, but 32 trees last 192 s instead of 96 s and give 64 wood instead of 32 |
 | Bare lumberjack | As before |
 
-One bot town (map 1) was saved and loaded at minute 30 and went on with the new numbers. Over the next 30 minutes it made 107, 110 and 108 wood a minute in ten-minute steps, against 97, 101 and 97 without the change. No dip.
-
-The second row is the one real loss: a careful player who found out today's rule of two. The release notes should say "one forester is now enough for one lumberjack".
+Nobody loses. The release notes should say "one forester is now enough for one lumberjack".
 
 ### D7: Rivals and other rules
 
 - Rivals and bots build by thresholds in trees (4 left, 6 for a new place). They stay. A rival counts a tree as 1 wood to come, which is now careful. Counting 2 gave the same towns in both Normal games, so it stays too.
 - Charcoal (2 wood) and planks (1 wood) don't change. Neither does what anything costs.
 - The crown's wood orders are sized by the town's output, so they grow with it a little.
-- **Islands to settle:** trees there come back after 40 seconds. A lumberjack with 14 trees makes 15 wood a minute there instead of 19.5, and needs only about 5 trees for it instead of 14. The old island needs a fourth lumberjack for the 60 wood a minute its design counts on. The regrow time stays.
+- **Islands to settle:** trees there come back after 40 seconds. A lumberjack still makes about 20 wood a minute there, and needs about 7 trees for it instead of 14 (by the numbers, not measured). The regrow time stays.
 
 ### D8: Framework and determinism
 
 Only `CityCore` and its game data change, with Foundation alone. The planting rule reads buildings and terrain, takes foresters in entity order and tiles row by row, and never touches the random numbers. "In reach of any lumberjack" doesn't depend on the order in which lumberjacks are looked at. So a replay stays byte-identical. The digests of played worlds change and are recorded again in the PR that causes it.
 
+### D9: Towns without a market have their own gate
+
+The solvency sweep only compared towns with the market against towns without it. It passed while 6 of 30 went bankrupt on both sides of the comparison. It now also asks that none of the 30 without the market goes bankrupt on Normal. The same test fails with 80 ticks a tree (6 of 30).
+
+### D10: The settlement sweep compares each map with its twin
+
+Gate 2 of `settle-a-new-island` compared the median time of the settlers with the median time of the twins. The two medians can come from different maps, so it failed on 12% of five-map picks even on the game as it was. It now takes each map's difference to its own twin: the middle one is 0 or earlier, and none is more than 600 ticks later. A settler that never gets there while its twin does is later than any limit. The ship gate stays at 1.25.
+
 ## Risks / Trade-offs
 
-- [Wood income falls in minutes 5 to 7] → The first sawmill and house don't move. The solvency sweep on Hard decides; if a guided town fails, take 1b.
-- [Two-forester towns lose a quarter of their wood] → Release notes, and direction A's line on the card. Or 1b.
-- [More planks late make money pile up faster] → 10% at minute 60 in three maps. The settlement sweep's goals on the small town's money must still hold.
+- [The first 20 minutes get richer, and money comes faster in a game that has much of it after the first hour] → Accepted for D1. The settlement sweep's goals on the small town's money must still hold.
 - [A new island is less worth its price, because home has more wood] → The settlement sweep's two gates. If they fail, shorten the regrow time before touching the price.
-- [The bot's towns still show the badge on half of their lumberjacks late in the hour] → That is ground, not pace: they build over it. Direction A must tell "no forester plants here" from "waits for the next tree".
-- [Few maps, large spread from +3% to +48%] → Nothing merges on these numbers alone; the CI sweeps have ten maps.
-- [Fewer felled trees make the woodcutter on the map look slow] → Its walk is drawn on its own clock (40 ticks of work) and fits 80 ticks better than 30. Look at it once in the game.
+- [The bot's towns still show the badge on many of their lumberjacks late in the hour] → That is ground, not pace: they build over it. Direction A must tell "no forester plants here" from "waits for the next tree".
+- [1b has no full hour and no rival measurement, and the maps were few] → Nothing merges on these numbers alone; the CI sweeps have ten maps.
+- [Fewer felled trees make the woodcutter on the map look slow] → Its walk is drawn on its own clock (40 ticks of work) and fits 60 ticks better than 30. Look at it once in the game.
 
 ## Tests and sweeps
 
 **Failing tests first (CityCore):**
 
-1. A lumberjack adds 2 wood and clears one tree every 80 ticks.
-2. A lumberjack with 11 trees and no forester has a tree in reach for at least 85 seconds.
-3. One forester touching one lumberjack, 9 trees, four years with the calendar on: never `noTreesInReach`, at least 14 wood a minute in every season, never fewer than 6 trees after the first year.
-4. The same with the forester 60 seconds late: 6 trees in reach within two minutes, and never `noTreesInReach`.
-5. A forester plants after 60 ticks, and after 120 in winter.
+1. A lumberjack adds 2 wood and clears one tree every 60 ticks.
+2. A lumberjack with 11 trees and no forester has a tree in reach for at least 65 seconds.
+3. One forester touching one lumberjack, 9 trees, four years with the calendar on: never `noTreesInReach`, at least 18 wood a minute in every season, never fewer than 6 trees after the first year.
+4. The same with the forester 30 seconds late (9 trees alone are gone after 54 seconds): 6 trees in reach within two minutes, and never `noTreesInReach`.
+5. A forester plants after 50 ticks, and after 100 in winter.
 6. A forester plants a tile in a lumberjack's reach before an earlier one outside it; without a lumberjack, row by row; a rival's lumberjack doesn't count.
 7. A lumberjack with 15 of 16 wood in its store waits and says that its store is full.
 8. A save from before with a lumberjack in mid-cycle loads, keeps its trees, and finishes the cycle.
 
-**Existing tests that must change:** "Forester and lumberjack hut sustain each other" (50 cycles in 2,400 ticks become 28), "A hut lives without a forester" (190 cycles in 6,000 ticks become 74), planting at 40 and 80 ticks, and the tests in `ChainTests`, `SupplyAndCatchmentTests`, `M4Tests` and `RivalForestryTests` that count in 30 or 40 ticks. The digests in `ClassicWorldTests`.
+**Existing tests that must change:** "Forester and lumberjack hut sustain each other" (50 cycles in 2,400 ticks become 39), "A hut lives without a forester" (190 cycles in 6,000 ticks become 99), planting at 40 and 80 ticks become 50 and 100, and the tests in `ChainTests`, `SupplyAndCatchmentTests`, `M4Tests` and `RivalForestryTests` that count in 30 or 40 ticks. The digests in `ClassicWorldTests`.
 
 **Must stay green as they are:** `FirstSawmillTests`, `FirstStepsTownTests`, `RivalViabilityTests` (3 years), `OldForestTests` apart from the count, the save fixtures in `CityPersistence`, the determinism gate on macOS and Linux.
 
@@ -234,12 +236,12 @@ Only `CityCore` and its game data change, with Foundation alone. The planting ru
 | Sweep | Must hold |
 |---|---|
 | rivals | the floors after year 5; no rival empty after year 2 or in debt for a year |
-| solvency | no bankruptcies on Normal; guided Hard starts have 25 residents or more; the order kit fills half |
+| solvency | no bankruptcies on Normal, with or without the market; guided Hard starts have 25 residents or more; the order kit fills half |
 | islands | the four gates; merchants in years 6 to 8 no lower than on `main` |
-| settlement | both gates, and the money goals of the small town |
+| settlement | both gates (gate 2 as in D10), and the money goals of the small town |
 | pacing, easy, normal, hard | no gate; report years to the first merchant and to the Renaissance. More than 10% later in the median is a reason to stop |
 
-Any miss goes to the orchestrator with the numbers. The first thing to try is 1b, with the same tests.
+Any miss goes to the orchestrator with the numbers.
 
 ## PRs
 
@@ -255,8 +257,8 @@ Test 4 has today's numbers in PR 2 (three plantings in reach after the first thr
 
 None. All three are answered (2026-12-29):
 
-1. **1 or 1b?** Option 1: 2 wood a tree, 80 ticks a tree, a tree planted every 60 ticks (half as fast in winter), and planting in a lumberjack's reach first.
-2. **Is +24% wood over the first hour accepted?** Yes. It comes after minute 20.
+1. **1 or 1b?** 1b: 2 wood a tree, 60 ticks a tree, a tree planted every 50 ticks (half as fast in winter), and planting in a lumberjack's reach first. Option 1 was chosen first. The sweeps then showed that with 80 ticks 6 of 30 towns that use neither the market nor the guide go bankrupt, because the wood for the first farm comes too late. With 60 none does.
+2. **Is more wood in the first hour accepted?** Yes (D5).
 3. **Does direction A ship in the same release?** Yes.
 
 If a sweep misses its bar, the numbers go to the orchestrator. Nobody tunes a value on their own.
