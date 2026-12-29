@@ -3,11 +3,11 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 ## 1. The rules (about 330 lines, CityCore and CityPersistence)
 
 - [ ] 1.1 Look at the canvas for comments of the owner. A comment overrides the approval.
-- [ ] 1.2 Turn the scenarios of `decorations`, `forestry` and `persistence-save-load` into failing tests. Pin the determinism hashes and one save without decorations on `main` first.
-- [ ] 1.3 Move every place that asks `occupiedTiles[…] == nil` to `isTaken`, in a commit of its own that changes no result (D2).
-- [ ] 1.4 Implement to green: the eight pieces in the game data, its schema and its generator, the layer, both commands, the refund and the undo offer (D1, D3, D8, D9, D10).
-- [ ] 1.5 Test the money by property: after 200 random orders of placing, removing and undoing, the till has changed by exactly the price of the pieces that stand.
-- [ ] 1.6 Verify: hashes and the save without decorations are unchanged, 500 pieces cost at most 2% more CPU time per tick, and the save grows by less than 10 KB.
+- [x] 1.2 Turn the scenarios of `decorations`, `forestry` and `persistence-save-load` into failing tests. Pin the determinism hashes and one save without decorations on `main` first.
+- [x] 1.3 Move every place that asks `occupiedTiles[…] == nil` to `isTaken`, in a commit of its own that changes no result (D2).
+- [x] 1.4 Implement to green: the eight pieces in the game data, its schema and its generator, the layer, both commands, the refund and the undo offer (D1, D3, D8, D9, D10).
+- [x] 1.5 Test the money by property: after 200 random orders of placing, removing and undoing, the till has changed by exactly the price of the pieces that stand.
+- [x] 1.6 Verify: hashes and the save without decorations are unchanged, 500 pieces cost at most 2% more CPU time per tick, and the save grows by less than 10 KB.
 
 ## 2. Art: tree, hedge, flower bed, paving (about 250 lines of recipes)
 

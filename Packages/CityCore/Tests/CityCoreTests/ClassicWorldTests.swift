@@ -44,16 +44,8 @@ private enum ClassicWorld: String, CaseIterable {
             islandGame(difficulty: .hard)
         case .playedIslandGame:
             Self.played(islandGame())
-        case .playedArchipelago:
-            Self.run(World.newGame(layout: .archipelago, seed: 0xC17B), ticks: 3000)
-        case .playedRivals:
-            Self.run(World.newGame(layout: .archipelago, seed: 42, difficulty: .hard), ticks: 3000)
-        case .playedChain:
-            Self.run(World.chainFixture(), ticks: 1200)
-        case .playedHaul:
-            Self.run(World.haulFixture(), ticks: 1200)
-        case .playedHomeRoute:
-            Self.run(World.homeRouteFixture(), ticks: 1200)
+        case .playedArchipelago, .playedRivals, .playedChain, .playedHaul, .playedHomeRoute:
+            playedForward()
         case _ where rawValue.hasPrefix("islandGame"):
             islandGame(seed: UInt64(rawValue.dropFirst("islandGame".count))!)
         default:
@@ -67,6 +59,22 @@ private enum ClassicWorld: String, CaseIterable {
             _ = world.tick()
         }
         return world
+    }
+
+    /// The long games: run for some thousand ticks from their start.
+    private func playedForward() -> World {
+        switch self {
+        case .playedArchipelago:
+            Self.run(World.newGame(layout: .archipelago, seed: 0xC17B), ticks: 3000)
+        case .playedRivals:
+            Self.run(World.newGame(layout: .archipelago, seed: 42, difficulty: .hard), ticks: 3000)
+        case .playedChain:
+            Self.run(World.chainFixture(), ticks: 1200)
+        case .playedHaul:
+            Self.run(World.haulFixture(), ticks: 1200)
+        default:
+            Self.run(World.homeRouteFixture(), ticks: 1200)
+        }
     }
 
     /// Two minutes with a lumberjack hut at home, so that trees are felled.

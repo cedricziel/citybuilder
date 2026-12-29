@@ -39,6 +39,9 @@ public struct World: Codable, Sendable, Equatable {
     /// Coordinates currently claimed by a building footprint. Buildings are
     /// modeled as opaque entity IDs for M1; full catalog arrives in M3.
     public internal(set) var occupiedTiles: [TileCoordinate: EntityID]
+    /// Trees, paving and the other pretty pieces; nil while there is none, so
+    /// that a town without them is saved as before. Spec: `decorations`.
+    public internal(set) var decorations: DecorationLayer?
     /// Buildings keyed by EntityID. Construction state lives here.
     public internal(set) var buildings: [EntityID: Building] = [:]
     /// Per-building stockpiles. Warehouses, producers, and consumers all

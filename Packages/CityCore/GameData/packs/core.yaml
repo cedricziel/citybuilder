@@ -61,6 +61,19 @@ items:
   # Spec: forestry / Old forest grows back.
   - { kind: IslandStart, id: island-start, colonyStock: { wood: 40, planks: 20 }, oldForestRegrowTicks: 400 }
 
+  # --- Decorations ---------------------------------------------------
+  # Pieces that only make the town pretty: money, no goods, no building
+  # time. Order is build order in the Decor section. Spec: decorations.
+  # onPaving: may stand on paving, which stays under it.
+  - { kind: Decoration, id: paving,     footprint: [1, 1], cost: 10 }
+  - { kind: Decoration, id: tree,       footprint: [1, 1], cost: 25 }
+  - { kind: Decoration, id: hedge,      footprint: [1, 1], cost: 15 }
+  - { kind: Decoration, id: flower-bed, footprint: [1, 1], cost: 20 }
+  - { kind: Decoration, id: lamp,       footprint: [1, 1], cost: 30, onPaving: true }
+  - { kind: Decoration, id: bench,      footprint: [1, 1], cost: 20, onPaving: true }
+  - { kind: Decoration, id: statue,     footprint: [1, 1], cost: 600, onPaving: true }
+  - { kind: Decoration, id: fountain,   footprint: [2, 2], cost: 400, onPaving: true }
+
   # --- Buildings -----------------------------------------------------
   # Holds residents. Spec: population-and-needs
   - kind: Building

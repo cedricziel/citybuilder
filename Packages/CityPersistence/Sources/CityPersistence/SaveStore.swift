@@ -322,6 +322,9 @@ public final class SaveStore: @unchecked Sendable {
                 throw SaveError.integrityFailed(reason: "occupied tile out of bounds")
             }
         }
+        guard world.decorations?.coveredTiles.allSatisfy(world.contains) ?? true else {
+            throw SaveError.integrityFailed(reason: "decoration out of bounds")
+        }
     }
 
     public func exists(gameID: UUID) -> Bool {

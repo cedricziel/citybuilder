@@ -97,7 +97,7 @@
       "type": "object",
       "required": ["kind", "id"],
       "properties": {
-        "kind": { "enum": ["Good", "Building", "Culture", "Tech", "Age", "Tier", "Order", "Event", "Campaign", "Chapter", "Logistics", "Vehicle", "IslandStart"] }
+        "kind": { "enum": ["Good", "Building", "Culture", "Tech", "Age", "Tier", "Order", "Event", "Campaign", "Chapter", "Logistics", "Vehicle", "IslandStart", "Decoration"] }
       },
       "allOf": [
         {
@@ -395,6 +395,26 @@
               "id": { "$ref": "#/$defs/id" },
               "colonyStock": { "description": "Goods the colony's town center of an island game holds on top of the starter stock.", "$ref": "#/$defs/amounts" },
               "oldForestRegrowTicks": { "description": "Ticks until a tree felled on an island to settle stands again.", "$ref": "#/$defs/positive" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "Decoration" } } },
+          "then": {
+            "additionalProperties": false,
+            "required": ["kind", "id", "footprint", "cost"],
+            "properties": {
+              "kind": true,
+              "id": { "$ref": "#/$defs/id" },
+              "footprint": {
+                "description": "[width, height] in tiles.",
+                "type": "array",
+                "items": { "$ref": "#/$defs/positive" },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "cost": { "$ref": "#/$defs/positive" },
+              "onPaving": { "description": "May stand on paving, which stays under it. Defaults to false.", "type": "boolean" }
             }
           }
         },

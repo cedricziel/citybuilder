@@ -13,6 +13,8 @@ public struct GameData: Equatable, Sendable {
     public var vehicles: [Vehicle] = []
     /// What an island game starts with; at most one item declares it.
     public var islandStarts: [IslandStart] = []
+    /// Decorations in load order.
+    public var decorations: [Decoration] = []
     public var orders: [OrderTemplate] = []
     public var events: [SeasonalEvent] = []
     public var campaigns: [CampaignData] = []
@@ -321,6 +323,16 @@ public struct IslandStart: Equatable, Sendable {
     public var colonyStock: GoodAmounts
     /// Ticks until a tree felled on an island to settle stands again.
     public var oldForestRegrowTicks: Int
+    public var origin: Origin
+}
+
+/// A piece that only makes the town pretty (`add-decorations` D1, D3).
+public struct Decoration: Equatable, Sendable {
+    public var id: String
+    public var footprint: Size
+    public var cost: Int
+    /// Whether it may stand on paving, which then stays under it.
+    public var onPaving: Bool
     public var origin: Origin
 }
 

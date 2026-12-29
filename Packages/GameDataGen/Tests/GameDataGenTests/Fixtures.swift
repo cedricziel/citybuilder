@@ -184,6 +184,7 @@ enum Fixtures {
         ],
         "Vehicle": ["id": "barrow", "age": "antiquity", "capacity": "3"],
         "IslandStart": ["id": "kit", "colonyStock": "{ wood: 4 }", "oldForestRegrowTicks": "9"],
+        "Decoration": ["id": "gnome", "footprint": "[1, 1]", "cost": "5"],
         "Order": [
             "id": "crown-wood", "issuer": "crown", "good": "wood", "title": "Wood", "text": "Wood for the winter.",
             "seasons": "2", "size": "80", "min": "10", "max": "50", "reward": "120"
@@ -202,6 +203,7 @@ enum Fixtures {
 
     /// Every optional field of each kind, as raw YAML values.
     static let optionalFields: [String: [String: String]] = [
+        "Decoration": ["onPaving": "true"],
         "Good": ["market": "{ buy: 10, sell: 20 }", "neededBy": "[merchants]"],
         "Building": [
             "name": "Salt Pan", "legacyIds": "[salt_pan]", "upkeep": "1", "buildTicks": "20", "storage": "16", "storagePerGood": "8",
