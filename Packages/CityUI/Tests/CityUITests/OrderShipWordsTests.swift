@@ -57,6 +57,130 @@ struct OrderShipWordsTests {
         #expect(card.shipNote == nil)
     }
 
+    @Test("scenario: the words lead to route planning")
+    func wordsLeadToRoutePlanning() throws {
+        let session = shipSession()
+        session.toggleOrdersBoard()
+        let plan = try #require(session.routePlanner(for: card(session)))
+        plan()
+        #expect(!session.isOrdersPresented)
+        #expect(session.routeAuthoring != nil)
+    }
+
+    @Test("words that ask for no route lead nowhere")
+    func nothingToPlan() {
+        let offer = shipSession(state: .offered)
+        #expect(offer.routePlanner(for: card(offer)) == nil)
+        let routed = shipSession(routed: 1) { unload(.food, in: &$0) }
+        #expect(routed.routePlanner(for: card(routed)) == nil)
+        // No ship and no port: there is nothing to plan with yet.
+        let ashore = shipSession(ships: 0)
+        #expect(ashore.routePlanner(for: card(ashore)) == nil)
+    }
+
+    @Test("the words take no more room as a button", arguments: Language.shipped)
+    func theButtonTakesNoMoreRoom(language: Language) {
+        Language.$scoped.withValue(language) {
+            let text = GameText.string("orders.planRoute", "food", "Kestrel")
+            let plain = wrappedHeight(OrderShipNote(text: text), width: 300, .large)
+            #expect(wrappedHeight(OrderShipNote(text: text, plan: {}), width: 300, .large) == plain)
+        }
+    }
+
+    /// Where the card's ship words are, and the area that takes a finger for them.
+    private struct Words {
+        var label = CGRect.zero
+        var target = CGRect.zero
+    }
+
+    /// What the card stands on: the system's sheet, light or dark, or a phone's parchment.
+    enum Ground: CaseIterable {
+        case light, dark, paper
+    }
+
+    /// The order card with 44 point touch targets, as on an iPhone.
+    private func layOut(_ session: GameSession, on ground: Ground = .light) -> (NSWindow, () -> [Words]) {
+        let dark = ground == .dark
+        let colour = switch ground {
+        case .light: Color.white
+        case .dark: Color(red: 0.11, green: 0.11, blue: 0.118)
+        case .paper: Parchment.paper
+        }
+        final class Record { var words: [Words] = [] }
+        let record = Record()
+        let view = OrderCardView(card: card(session), session: session, isTV: false)
+            .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
+                GeometryReader { proxy in
+                    let laidOut = frames.map { frame in
+                        Words(label: frame.label.map { proxy[$0] } ?? .zero, target: proxy[frame.target])
+                    }
+                    Color.clear.onChange(of: laidOut.map { [$0.label, $0.target] }, initial: true) { record.words = laidOut }
+                }
+            }
+            .environment(\.calloutTouchMinimum, 44)
+            .frame(width: 300)
+            // As `sheetPaper` sets them on a phone.
+            .foregroundStyle(ground == .paper ? AnyShapeStyle(Parchment.ink) : AnyShapeStyle(.primary))
+            .environment(\.isOnSheetPaper, ground == .paper)
+            .background(colour)
+            .environment(\.colorScheme, dark ? .dark : .light)
+        let host = NSHostingView(rootView: AnyView(view))
+        host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        host.frame = CGRect(origin: .zero, size: host.fittingSize)
+        let window = testWindow(contentRect: host.frame)
+        window.contentView = host
+        window.orderFront(nil)
+        host.layoutSubtreeIfNeeded()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        return (window, { record.words })
+    }
+
+    @Test("scenario: the words take a finger on 44 points", .closesWindows)
+    func theWordsTakeAFinger() throws {
+        let session = shipSession()
+        session.toggleOrdersBoard()
+        let (window, words) = layOut(session)
+        let found = try #require(words().first)
+        #expect(words().count == 1 && found.target.height >= 44, "\(found)")
+        // The buttons stand below the words, so the reach takes nothing from theirs.
+        #expect(found.target.maxY <= found.label.maxY + 0.5, "\(found)")
+        // Above the words, where only the reach of the button is.
+        try click(CGPoint(x: found.target.midX, y: found.target.minY + 3), in: window)
+        #expect(session.routeAuthoring != nil)
+    }
+
+    /// WCAG's relative luminance.
+    private func luminance(_ colour: NSColor) -> CGFloat {
+        let srgb = colour.usingColorSpace(.sRGB) ?? colour
+        let linear = [srgb.redComponent, srgb.greenComponent, srgb.blueComponent]
+            .map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    }
+
+    @Test("the words can be read on the card", .closesWindows, arguments: Ground.allCases)
+    func theWordsCanBeRead(ground: Ground) throws {
+        let dark = ground == .dark
+        let (window, words) = layOut(shipSession(), on: ground)
+        let host = try #require(window.contentView)
+        let label = try #require(words().first).label
+        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
+        var found: [CGFloat] = []
+        // Past the ferry, which is no text.
+        for x in stride(from: (label.minX + 24) * scale, to: label.maxX * scale, by: 1) {
+            for y in stride(from: label.minY * scale, to: label.maxY * scale, by: 1) {
+                if let colour = bitmap.colorAt(x: Int(x), y: Int(y)) { found.append(luminance(colour)) }
+            }
+        }
+        // Most of the words' frame is the card; their strokes are what differs most from it.
+        let card = found.sorted()[found.count / 2]
+        let strokes = try #require(dark ? found.max() : found.min())
+        let contrast = (max(card, strokes) + 0.05) / (min(card, strokes) + 0.05)
+        print("contrast \(ground): \(contrast)")
+        #expect(contrast >= 4.5)
+    }
+
     @Test("scenario: a free ship")
     func freeShip() {
         #expect(card(shipSession()).shipNote == plan)

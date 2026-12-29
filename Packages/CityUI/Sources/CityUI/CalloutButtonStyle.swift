@@ -21,8 +21,8 @@ struct CalloutButtonStyle: PrimitiveButtonStyle {
     }
 }
 
-/// The callout's button for its footer. Its labels are small, so the button is larger than its
-/// label while taking the label's place in the layout. A content shape reaching past the frame
+/// The callout's button for its footer, and for an order card's ship words. Its labels are small,
+/// so the button is larger than its label while taking the label's place in the layout. A content shape reaching past the frame
 /// would not do: iOS takes no tap for it.
 struct CalloutFooterButtonStyle: PrimitiveButtonStyle {
     let reach: CalloutTouchReach

@@ -34,14 +34,22 @@ export function StandingsPanel({ rows, width, height, onDone }: StandingsPanelPr
   return (
     <Sheet title="Standings" onDone={onDone} width={width} height={height}>
       <InsetList>
+        <ListRow>
+          <span className="cb-standing cb-standing--head cb-caption cb-secondary" aria-hidden="true">
+            <span />
+            <span />
+            <span className="cb-standing__figure">Residents</span>
+            <span className="cb-standing__figure">Money</span>
+          </span>
+        </ListRow>
         {rows.map((row) => (
           <ListRow key={row.name}>
             <span className={`cb-standing ${row.player ? "cb-standing--player" : ""}`}>
               <span className="cb-standing__dot" style={{ background: ownerColours[row.colour] }} />
               <span className="cb-standing__name">{row.name}</span>
-              <span className="cb-mono">{row.population}</span>
-              <span className="cb-secondary">{row.age}</span>
-              <span className="cb-mono">{row.wealth}</span>
+              <span className="cb-mono cb-standing__figure">{row.population}</span>
+              <span className="cb-mono cb-standing__figure">{row.wealth}</span>
+              <span className="cb-standing__age cb-caption cb-secondary">{row.age}</span>
             </span>
           </ListRow>
         ))}

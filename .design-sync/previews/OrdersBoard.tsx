@@ -42,6 +42,7 @@ const ravenmoorBread: OrderCard = {
   progress: 8 / 24,
   status: "Delivered 8 of 24 by ship",
   shipNote: planBread,
+  plansRoute: true,
   shipRoom: breadRoom,
 };
 
@@ -225,8 +226,8 @@ export const ShipNotesGerman = () => (
     <div style={{ padding: 16, display: "flex", justifyContent: "flex-end" }}>
       <OrdersBoard
         cards={[
-          { ...food, shipNote: planFood },
-          { ...food, id: 7, shipNote: `${planFood} Dein Schiff ist unterwegs. Eine Werft baut ein weiteres.` },
+          { ...food, shipNote: planFood, plansRoute: true },
+          { ...food, id: 7, shipNote: `${planFood} Dein Schiff ist unterwegs. Eine Werft baut ein weiteres.`, plansRoute: true },
           { ...food, id: 8, shipNote: "Deine Route bringt Nahrung nach Tidenmoor.", progress: 0.4, status: "20 von 50 per Schiff geliefert" },
         ]}
         favour={favour}

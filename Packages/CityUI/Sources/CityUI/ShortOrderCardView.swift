@@ -146,7 +146,7 @@ struct ShortOrderCardView: View {
         ZStack(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: ShortOrderBoard.cardSpacing) {
                 if card.isAccepted, card.byShip {
-                    if let note = card.shipNote { OrderShipNote(text: note) }
+                    if let note = card.shipNote { OrderShipNote(text: note, plan: session.routePlanner(for: card)) }
                     ProgressView(value: card.progress).tint(.green)
                     status
                     buttons
