@@ -216,6 +216,10 @@ The solvency sweep only compared towns with the market against towns without it.
 
 Gate 2 of `settle-a-new-island` compared the median time of the settlers with the median time of the twins. The two medians can come from different maps, so it failed on 12% of five-map picks even on the game as it was. It now takes each map's difference to its own twin: the middle one is 0 or earlier, and none is more than 600 ticks later. A settler that never gets there while its twin does is later than any limit. The ship gate stays at 1.25.
 
+### D11: The islands sweep's script buys the whole import
+
+The first islands run with the new pace failed on one expectation: on map 0, the town that buys its beer by hand never reached 40 merchants. The cause is the script, not the game. It took at most 8 beer at once, from the time when the Renaissance import was 7. `steady-the-merchants` raised the import to 10. The town center uses up the 8, and the last 2 come later and go the same way. Buying all 10 at once brings all 30 maps to 40 merchants, including the 22 minutes that map 1 had to wait before. The gate, its maps and the game values stay. The settlement sweep uses the same script.
+
 ## Risks / Trade-offs
 
 - [The first 20 minutes get richer, and money comes faster in a game that has much of it after the first hour] → Accepted for D1. The settlement sweep's goals on the small town's money must still hold.

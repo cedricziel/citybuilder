@@ -152,7 +152,7 @@ struct IslandKit {
         }
         if importing == .untilRoute, !world.routes.isEmpty { return }
         let quote = world.marketQuote(luxury)
-        let amount = min(quote.buyLeft, 8, Int(max(0, world.economy.balance - 100) / quote.buyPrice))
+        let amount = min(quote.buyLeft, Int(max(0, world.economy.balance - 100) / quote.buyPrice))
         guard amount > 0 else { return }
         world.enqueue(.marketBuy(home.id, luxury, amount))
         importTaps[world.age, default: 0] += (amount + 4) / 5
