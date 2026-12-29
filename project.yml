@@ -61,6 +61,10 @@ targets:
         buildPhase: resources
       - path: Resources/SnowModern.atlas
         buildPhase: resources
+      - path: Resources/Decor.atlas
+        buildPhase: resources
+      - path: Resources/SnowDecor.atlas
+        buildPhase: resources
       - path: Resources/Icons.atlas
         buildPhase: resources
         excludes:
@@ -155,6 +159,10 @@ targets:
         buildPhase: resources
       - path: Resources/SnowModern.atlas
         buildPhase: resources
+      - path: Resources/Decor.atlas
+        buildPhase: resources
+      - path: Resources/SnowDecor.atlas
+        buildPhase: resources
       - path: Resources/Icons.atlas
         buildPhase: resources
         excludes:
@@ -233,6 +241,10 @@ targets:
       - path: Resources/SnowIndustrial.atlas
         buildPhase: resources
       - path: Resources/SnowModern.atlas
+        buildPhase: resources
+      - path: Resources/Decor.atlas
+        buildPhase: resources
+      - path: Resources/SnowDecor.atlas
         buildPhase: resources
       - path: Resources/Icons.atlas
         buildPhase: resources

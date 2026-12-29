@@ -1,8 +1,6 @@
 /// The decorations' sprites: what they are called and where they are packed. Each has a winter twin of the
 /// same size that takes its place, held with the snow overlays. `Tools/IsoKit` renders both.
 /// Spec: `rendering-2_5d` / Decorations follow the season and the night.
-///
-/// No app target lists the two atlases yet: they ship once the map draws decorations.
 enum DecorArt {
     static let atlasName = "Decor"
     static let winterAtlasName = "SnowDecor"

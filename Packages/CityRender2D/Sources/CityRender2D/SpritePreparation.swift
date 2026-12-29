@@ -102,6 +102,7 @@ extension IsoWorldScene {
                 names.insert(lights)
             }
         }
+        names.formUnion(townDecorNames(in: snapshot))
         return names.sorted()
     }
 

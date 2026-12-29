@@ -16,6 +16,8 @@ struct BuildingSpriteInputs: Equatable {
     /// The smoky houses, the one house modifier the sprite shows.
     let smokyHouses: Set<EntityID>
     let rivals: [RivalLook]
+    /// Paving cobbles the roads beside it.
+    let paving: Set<TileCoordinate>
 
     init(_ snapshot: WorldSnapshot, view: VisibleTiles) {
         xRange = view.xRange
@@ -26,6 +28,7 @@ struct BuildingSpriteInputs: Equatable {
         houseTiers = snapshot.housePopulations.mapValues(\.tier)
         smokyHouses = Set(snapshot.houseModifiers.lazy.filter(\.value.smoky).map(\.key))
         rivals = snapshot.rivals.map(RivalLook.init)
+        paving = snapshot.decorations?.pavedTiles ?? []
     }
 }
 
@@ -34,6 +37,7 @@ struct BuildingSpriteInputs: Equatable {
 struct SpriteReconcileCounts: Equatable {
     var terrainPasses = 0
     var buildingPasses = 0
+    var decorPasses = 0
     var tilesAdded = 0
     var tilesRemoved = 0
     /// Builds of the transition map and the backdrop, each a pass over every tile of the map.
@@ -54,6 +58,7 @@ extension IsoWorldScene {
         else { return }
         reconcileTerrain(in: view, with: snapshot)
         reconcileBuildings(in: view, with: snapshot)
+        reconcileDecor(in: view, with: snapshot)
     }
 
     private func reconcileTerrain(in view: VisibleTiles, with snapshot: WorldSnapshot) {

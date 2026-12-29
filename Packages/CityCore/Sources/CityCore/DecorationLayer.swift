@@ -3,7 +3,7 @@ import Foundation
 /// The pieces that only make a town pretty, in a layer beside the buildings.
 /// Only the anchors of each kind are saved, in row order; which piece covers a
 /// tile is worked out from them. Spec: `decorations`, `add-decorations` D1.
-public struct DecorationLayer: Equatable, Sendable {
+public struct DecorationLayer: Equatable, Hashable, Sendable {
     public struct Piece: Hashable, Sendable {
         public let kind: DecorationKind
         public let anchor: TileCoordinate
@@ -27,6 +27,11 @@ public struct DecorationLayer: Equatable, Sendable {
     /// Every covered tile, a paved one with a piece on it once.
     public var coveredTiles: Set<TileCoordinate> {
         paved.union(standing.keys)
+    }
+
+    /// The tiles that hold paving, with or without a piece on it.
+    public var pavedTiles: Set<TileCoordinate> {
+        paved
     }
 
     /// The anchors of `kind`, by row, then column.

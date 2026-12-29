@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ImageIO
 import SpriteKit
 import Testing
 @testable import CityCore
@@ -25,12 +26,15 @@ private func town(
     back kind: BuildingKind = .house, state: BuildingState = .operational, lit: Bool = true,
     others: [(BuildingKind, TileCoordinate)], trees: [TileCoordinate] = [],
     alsoLit: [TileCoordinate] = [], side: Int = 12, camera: TileCoordinate = back, tick: UInt64 = midnight, demolished: Bool = false,
-    age: Age = .medieval
+    age: Age = .medieval, planted: [TileCoordinate] = []
 ) -> WorldSnapshot {
     var world = World.fixtureWithTerrain(width: side, height: side, fill: .grass, seed: 1)
     for coord in trees {
         world.terrainGrid[coord.y * side + coord.x] = .forest
     }
+    world.seedTestFunds()
+    world.enqueue(.decorate(.tree, at: planted))
+    _ = world.tick()
     let base = world.snapshot()
     var buildings: [EntityID: Building] = [:]
     var tiles: [TileCoordinate: EntityID] = [:]
@@ -52,7 +56,7 @@ private func town(
         tickCount: tick, simulatedTime: base.simulatedTime, mapWidth: side, mapHeight: side,
         terrainGrid: base.terrainGrid, occupiedTiles: tiles, buildings: buildings, carriers: [],
         economy: base.economy, totalPopulation: 0, camera: Camera(centerX: Double(camera.x), centerY: Double(camera.y), zoom: 1),
-        housePopulations: pops, age: age
+        housePopulations: pops, age: age, decorations: world.decorations
     )
 }
 
@@ -81,9 +85,11 @@ private func pixels(_ snapshot: WorldSnapshot) throws -> [UInt8] {
 /// The pixels the lit window of the house at `back` changes. A view draws at its screen's scale, 1x on a
 /// hosted runner and 2x on a Retina Mac, so compare these with each other, not with a pixel number.
 @MainActor
-private func lightShowing(_ others: [(BuildingKind, TileCoordinate)] = [], trees: [TileCoordinate] = []) throws -> Set<Int> {
-    let lit = try pixels(town(lit: true, others: others, trees: trees))
-    let dark = try pixels(town(lit: false, others: others, trees: trees))
+private func lightShowing(
+    _ others: [(BuildingKind, TileCoordinate)] = [], trees: [TileCoordinate] = [], planted: [TileCoordinate] = []
+) throws -> Set<Int> {
+    let lit = try pixels(town(lit: true, others: others, trees: trees, planted: planted))
+    let dark = try pixels(town(lit: false, others: others, trees: trees, planted: planted))
     try #require(lit.count == dark.count)
     return Set(stride(from: 0, to: lit.count, by: 4).filter { lit[$0] > dark[$0] &+ 20 })
 }
@@ -105,6 +111,27 @@ func whatStandsInFrontCoversTheWindowBehindIt() throws {
     #expect(moved <= partly.count / 20, "what is left stands where it stood: \(moved) of \(partly.count) moved")
     #expect(try lightShowing(trees: [twoTilesInFront]).isEmpty, "a tree covers it too")
     #expect(try lightShowing([(.house, behind)]) == alone, "a house behind changes nothing")
+}
+
+/// openspec/changes/add-decorations: a piece stands in front of a light as a tree of the forest does.
+@MainActor
+@Test("scenario: a planted tree covers the lit window behind it")
+func aPlantedTreeCoversTheWindowBehindIt() throws {
+    let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        .appendingPathComponent("../../../../Resources/Decor.atlas").standardizedFileURL
+    var textures = try art(["building-house"])
+    for name in ["decor-tree", "decor-tree-v1", "decor-tree-v2"] {
+        let file = folder.appendingPathComponent("\(name).png") as CFURL
+        let source = try #require(CGImageSourceCreateWithURL(file, nil))
+        textures[name] = try SKTexture(cgImage: #require(CGImageSourceCreateImageAtIndex(source, 0, nil)))
+    }
+    SpriteAtlas.stub(textures)
+    defer { SpriteAtlas.stub([:]) }
+    let alone = try lightShowing()
+    try #require(alone.count > 20, "the window alone lights \(alone.count) pixels")
+    let planted = [TileCoordinate(x: 7, y: 6), TileCoordinate(x: 6, y: 7), twoTilesInFront]
+    let covered = try lightShowing(planted: planted)
+    #expect(covered.count < alone.count, "\(covered.count) of \(alone.count)")
 }
 
 /// The night lights of the building at `back`, once a scene has shown each snapshot in turn.

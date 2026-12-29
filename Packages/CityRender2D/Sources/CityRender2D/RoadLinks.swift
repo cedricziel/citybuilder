@@ -6,7 +6,8 @@ import CityCore
 /// bit where two adjacent arms are paved and so is the diagonal between them ((+x,+y) = 16,
 /// (-x,+y) = 32, (-x,-y) = 64, (+x,-y) = 128). Paved means a road or the town center's footprint,
 /// so the starter ring paves right up to the square. A road touching the town center, even
-/// diagonally, is the cobbled plaza; every other road is worn earth. `scripts/art/roads.py` draws
+/// diagonally, or a paving decoration is the cobbled plaza; every other road is worn earth. No arm
+/// reaches into paving, so the picture promises no way for carts. `scripts/art/roads.py` draws
 /// one sprite per mask and surface.
 public struct RoadLink: Hashable, Sendable {
     public let mask: Int
@@ -22,10 +23,15 @@ public struct RoadLink: Hashable, Sendable {
     }
 }
 
-/// The links of the last snapshot, kept until a building is placed or removed: links depend only on
-/// which tiles hold roads and the town center, so the scene need not work them out every frame.
+/// The links of the last snapshot, kept until a building or paving is placed or removed: links depend
+/// only on which tiles hold roads, the town center and paving, so the scene need not work them out
+/// every frame.
 public struct RoadLinkCache {
     private var occupancy: [TileCoordinate: EntityID]?
+    private var paving: Set<TileCoordinate> = []
+    /// The tiles with a road, and those of the town center, in the snapshot last asked about.
+    private(set) var roads: Set<TileCoordinate> = []
+    private(set) var townCenter: Set<TileCoordinate> = []
     private var links: [TileCoordinate: RoadLink] = [:]
     /// How many times the links were worked out; for tests.
     public private(set) var computations = 0
@@ -33,9 +39,12 @@ public struct RoadLinkCache {
     public init() {}
 
     public mutating func links(for snapshot: WorldSnapshot) -> [TileCoordinate: RoadLink] {
-        if occupancy != snapshot.occupiedTiles {
+        let paved = snapshot.decorations?.pavedTiles ?? []
+        if occupancy != snapshot.occupiedTiles || paving != paved {
             occupancy = snapshot.occupiedTiles
-            links = RoadLinks.links(in: snapshot)
+            paving = paved
+            (roads, townCenter) = RoadLinks.pavedBuildings(in: snapshot)
+            links = RoadLinks.links(roads: roads, paved: roads.union(townCenter), townCenter: townCenter, paving: paved)
             computations += 1
         }
         return links
@@ -71,11 +80,13 @@ public enum RoadLinks {
         }
     }
 
-    /// The link of every tile in `roads`, given the paved tiles and the town center's footprint.
+    /// The link of every tile in `roads`, given the tiles carts can take, the town center's footprint
+    /// and the paving decorations.
     public static func links(
         roads: some Sequence<TileCoordinate>,
         paved: Set<TileCoordinate>,
-        townCenter: Set<TileCoordinate>
+        townCenter: Set<TileCoordinate>,
+        paving: Set<TileCoordinate> = []
     ) -> [TileCoordinate: RoadLink] {
         var links: [TileCoordinate: RoadLink] = [:]
         for tile in roads {
@@ -90,7 +101,9 @@ public enum RoadLinks {
                     mask |= corner.bit
                 }
             }
-            let plaza = (-1 ... 1).contains { dx in (-1 ... 1).contains { dy in townCenter.contains(at(dx, dy)) } }
+            let plaza = (-1 ... 1).contains { dx in
+                (-1 ... 1).contains { dy in townCenter.contains(at(dx, dy)) || paving.contains(at(dx, dy)) }
+            }
             links[tile] = RoadLink(mask: mask, plaza: plaza)
         }
         return links
@@ -98,19 +111,26 @@ public enum RoadLinks {
 
     /// The links of every road in a snapshot.
     public static func links(in snapshot: WorldSnapshot) -> [TileCoordinate: RoadLink] {
-        var roads: [TileCoordinate] = [], paved: Set<TileCoordinate> = [], townCenter: Set<TileCoordinate> = []
+        let (roads, townCenter) = pavedBuildings(in: snapshot)
+        return links(
+            roads: roads, paved: roads.union(townCenter), townCenter: townCenter,
+            paving: snapshot.decorations?.pavedTiles ?? []
+        )
+    }
+
+    /// The tiles with a road, and those of the town center.
+    static func pavedBuildings(in snapshot: WorldSnapshot) -> (roads: Set<TileCoordinate>, townCenter: Set<TileCoordinate>) {
+        var roads: Set<TileCoordinate> = [], townCenter: Set<TileCoordinate> = []
         for (tile, id) in snapshot.occupiedTiles {
             switch snapshot.buildings[id]?.kind {
             case .road:
-                roads.append(tile)
-                paved.insert(tile)
+                roads.insert(tile)
             case .townCenter:
                 townCenter.insert(tile)
-                paved.insert(tile)
             default:
                 continue
             }
         }
-        return links(roads: roads, paved: paved, townCenter: townCenter)
+        return (roads, townCenter)
     }
 }

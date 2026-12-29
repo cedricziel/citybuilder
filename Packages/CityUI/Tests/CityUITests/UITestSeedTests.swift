@@ -290,3 +290,16 @@ func wishSeed() throws {
     }
     #expect(world.luxuryWish != nil)
 }
+
+@Test("-uiTestSeedDecor lays out the canvas's square, -uiTestSeedDecor500 five hundred pieces")
+func theDecorationSeeds() throws {
+    let square = try #require(UITestSeed.world(fromArguments: ["-uiTestSeedDecor"])?.decorations)
+    #expect(square.anchors(of: .fountain).count == 1)
+    #expect(square.anchors(of: .statue).count == 1)
+    #expect(square.anchors(of: .lamp).count == 4)
+    #expect(square.anchors(of: .bench).count == 4)
+    #expect(square.anchors(of: .tree).count == 12)
+    #expect(DecorationKind.allCases.allSatisfy { !square.anchors(of: $0).isEmpty })
+    let garden = try #require(UITestSeed.world(fromArguments: ["-uiTestSeedDecor500"])?.decorations)
+    #expect(DecorationKind.allCases.reduce(0) { $0 + garden.anchors(of: $1).count } == 500)
+}

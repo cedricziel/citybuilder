@@ -486,3 +486,14 @@ func noRuleAsksOccupiedTilesForAFreeTile() throws {
     }
     #expect(asking == [])
 }
+
+@Test("a snapshot carries the pieces, and tells the paved tiles")
+func aSnapshotCarriesThePieces() {
+    var world = meadow()
+    #expect(world.snapshot().decorations == nil)
+    world.send(.decorate(.paving, at: [spot(3, 3), spot(4, 3)]))
+    world.send(.decorate(.lamp, at: [spot(3, 3)]))
+    let layer = world.snapshot().decorations
+    #expect(layer == world.decorations)
+    #expect(layer?.pavedTiles == [spot(3, 3), spot(4, 3)])
+}

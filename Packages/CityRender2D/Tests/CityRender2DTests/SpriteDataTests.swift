@@ -14,6 +14,20 @@ private let package = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 private let atlas = package.appendingPathComponent("../../Resources/Kit.atlas").standardizedFileURL
 private let shoreAtlas = package.appendingPathComponent("../../Resources/SnowShore.atlas").standardizedFileURL
+/// The decorations that rise far enough to stand in front of a light, summer and winter.
+private let decorAtlases = ["Decor", "SnowDecor"].map {
+    package.appendingPathComponent("../../Resources/\($0).atlas").standardizedFileURL
+}
+
+private func decorCovers() throws -> [URL] {
+    try decorAtlases.flatMap { folder in
+        try FileManager.default.contentsOfDirectory(atPath: folder.path)
+            .filter { $0.range(of: "^decor-(tree|hedge|lamp|bench|statue|fountain)", options: .regularExpression) != nil }
+            .filter { !$0.hasPrefix("decor-lamp-light") && $0.range(of: "-operational-[1-9]", options: .regularExpression) == nil }
+            .sorted().map { folder.appendingPathComponent($0) }
+    }
+}
+
 private let shipped = package.appendingPathComponent("Sources/CityRender2D/Resources")
 private let rewrites = ProcessInfo.processInfo.environment["UPDATE_SPRITE_DATA"] != nil
 
@@ -50,7 +64,11 @@ private func litBox(_ image: CGImage, scale: Int) throws -> [Double] {
 }
 
 func atlasImage(_ file: String) throws -> CGImage {
-    let source = try #require(CGImageSourceCreateWithURL(atlas.appendingPathComponent(file) as CFURL, nil))
+    try image(at: atlas.appendingPathComponent(file))
+}
+
+private func image(at url: URL) throws -> CGImage {
+    let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
     return try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
 }
 
@@ -107,14 +125,14 @@ private func expectShipped<Value: Codable & Equatable>(_ measured: [String: Valu
 
 @Test("the shipped light art, lit boxes and cover masks are those of the sprites")
 func nightLightDataMatchesTheSprites() throws {
-    // What can stand in front of a light: buildings at rest, which is their first operational frame, trees
-    // and rocks.
+    // What can stand in front of a light: buildings at rest, which is their first operational frame, trees,
+    // rocks and the taller decorations.
     let pattern = "^(building-|terrain-(forest|mountain)-(sparse|medium|dense|peak))"
     let sprites = try atlasFiles().filter { $0.range(of: pattern, options: .regularExpression) != nil }
     let lights = sprites.filter { $0.contains("-lights") }
-    let covers = sprites.filter {
+    let covers = try sprites.filter {
         !$0.contains("-lights") && $0.range(of: "-operational-[1-9]", options: .regularExpression) == nil
-    }
+    }.map { atlas.appendingPathComponent($0) } + decorCovers()
     let lightFolder = shipped.appendingPathComponent("Lights"), maskFolder = shipped.appendingPathComponent("Masks")
     let path = { (folder: URL, file: String) in
         let scale = folder.appendingPathComponent(file.contains("@2x") ? "2x" : "1x")
@@ -138,8 +156,8 @@ func nightLightDataMatchesTheSprites() throws {
         for file in lights {
             try FileManager.default.copyItem(at: atlas.appendingPathComponent(file), to: path(lightFolder, file))
         }
-        for file in covers {
-            try writeMask(atlasImage(file), to: path(maskFolder, file))
+        for source in covers {
+            try writeMask(image(at: source), to: path(maskFolder, source.lastPathComponent))
         }
         return
     }
@@ -147,13 +165,14 @@ func nightLightDataMatchesTheSprites() throws {
         try (try? Data(contentsOf: path(lightFolder, file))) != Data(contentsOf: atlas.appendingPathComponent(file))
     }
     #expect(staleLights.isEmpty, "run `make sprite-data`: \(staleLights.prefix(5))")
-    let staleMasks = try covers.filter { file in
+    let staleMasks = try covers.filter { source in
+        let file = source.lastPathComponent
         let name = String(file.dropLast(4)).replacingOccurrences(of: "@2x", with: "")
         let mask = SpriteData.coverMask(name, scale: file.contains("@2x") ? 2 : 1).flatMap(AlphaMask.init)
-        return try mask?.alpha != alpha(atlasImage(file))
+        return try mask?.alpha != alpha(image(at: source))
     }
     #expect(staleMasks.isEmpty, "run `make sprite-data`: \(staleMasks.prefix(5))")
-    for (folder, files) in [(lightFolder, lights), (maskFolder, covers)] {
+    for (folder, files) in [(lightFolder, lights), (maskFolder, covers.map(\.lastPathComponent))] {
         let kept = try ["1x", "2x"].flatMap { try FileManager.default.contentsOfDirectory(atPath: folder.appendingPathComponent($0).path) }
         #expect(kept.count == files.count, "run `make sprite-data`: \(folder.lastPathComponent) holds what the atlas no longer does")
     }

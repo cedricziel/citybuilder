@@ -53,7 +53,7 @@ extension IsoWorldScene {
         let state = motionState(now: now)
         guard state != buildingMotionState else { return }
         buildingMotionState = state
-        for node in buildingNodes.values {
+        for node in Array(buildingNodes.values) + decor.nodes.values {
             BuildingMotion.apply(state, to: node)
         }
     }

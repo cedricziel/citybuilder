@@ -52,7 +52,7 @@ public final class IsoWorldScene: SKScene {
     /// Terrain transitions for the current map, rebuilt only when the terrain grid changes.
     private(set) var transitionMap: TerrainTransitionMap?
     /// What stands on each tile (trees), rebuilt only when terrain or occupancy changes.
-    private(set) var objectMap: TerrainObjectMap?
+    var objectMap: TerrainObjectMap?
     /// Road links, worked out again only when a building is placed or removed.
     private(set) var roadLinkCache = RoadLinkCache()
     /// The terrain sprite on screen per tile, and the view those tiles fill.
@@ -70,6 +70,7 @@ public final class IsoWorldScene: SKScene {
     var groundLooksSettling: TimeInterval?
     var groundLooksPreparedAfter: Season?
     var shownTiles: VisibleTiles?
+    var decor = DecorState()
     /// Tiles whose terrain sprite the next reconcile works out again: their object changed, or a
     /// season change dropped their node.
     var staleTerrain: Set<TileCoordinate> = []
@@ -459,6 +460,7 @@ public final class IsoWorldScene: SKScene {
             objectMap = TerrainObjectMap(width: width, height: height, grid: grid, occupancy: snapshot.occupiedTiles)
             gridChanged = true
         }
+        clearUnderDecorations(snapshot, rebuilt: gridChanged)
         return gridChanged
     }
 
