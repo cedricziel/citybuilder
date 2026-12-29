@@ -191,9 +191,8 @@ enum AreaCountCapsuleLayout {
         let plot = plot(of: kind, at: anchor, camera: camera, viewSize: screen.size)
         let ghost = PlacementHUDLayout.viewPoint(forTile: anchor, camera: camera, viewSize: screen.size)
         let isPhone = screen.layout.isPhone
-        let buttons = chrome.showsArrows
-            ? buttonBox(PlacementHUDLayout.controls(center: arrowsAt ?? ghost, on: screen, chrome: chrome), showsActionRow: !isPhone)
-            : nil
+        let controls = chrome.showsArrows ? PlacementHUDLayout.controls(center: arrowsAt ?? ghost, on: screen, chrome: chrome) : nil
+        let buttons = controls.map { PlacementHUDLayout.buttonBox($0, showsActionRow: !isPhone) }
         // The minimap only takes its corner from the capsule, not its whole side.
         let insets: EdgeInsets = if !isPhone {
             PlacementHUDLayout.clearInsets(
@@ -223,15 +222,5 @@ enum AreaCountCapsuleLayout {
     private static func plot(of kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, viewSize: CGSize) -> CGRect {
         let footprint = BuildingCatalog.spec(for: kind).footprint
         return PlacementHUDLayout.plotFrame(anchor: anchor, footprint: footprint, camera: camera, viewSize: viewSize)
-    }
-
-    /// The box around the arrows and, where they hang under them, confirm and cancel.
-    private static func buttonBox(_ controls: PlacementHUDLayout.Controls, showsActionRow: Bool) -> CGRect {
-        var centers = Array(controls.arrows.values)
-        if showsActionRow { centers += [controls.row.cancel, controls.row.confirm] }
-        let size = PlacementHUDLayout.buttonSize
-        return centers.reduce(CGRect.null) { box, center in
-            box.union(CGRect(x: center.x - size / 2, y: center.y - size / 2, width: size, height: size))
-        }
     }
 }

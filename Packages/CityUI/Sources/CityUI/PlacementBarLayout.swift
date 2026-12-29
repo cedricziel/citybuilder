@@ -107,6 +107,32 @@ extension PlacementHUDLayout {
     /// Where the HUD puts its buttons for a ghost at `center`: beside the iPhone's placement bar,
     /// elsewhere with confirm and cancel under the arrows and above the bottom controls.
     static func controls(center: CGPoint, on screen: HUDScreen, chrome: PlacementChrome, reasonSize: CGSize? = nil) -> Controls {
+        var bare = chrome
+        bare.showsMinimap = false
+        let free = controlsInside(center: center, on: screen, chrome: bare, reasonSize: reasonSize)
+        guard chrome.showsMinimap else { return free }
+        // The minimap takes its corner only: the buttons give way where they would sit on it.
+        let minimap = MinimapLayout.frame(in: screen.size, insets: screen.insets, layout: screen.layout)
+            .insetBy(dx: -edgeMargin, dy: -edgeMargin)
+        guard !buttonBox(free, showsActionRow: !screen.layout.isPhone).intersects(minimap) else {
+            return controlsInside(center: center, on: screen, chrome: chrome, reasonSize: reasonSize)
+        }
+        guard !screen.layout.isPhone, let reasonSize else { return free }
+        return Controls(arrows: free.arrows, row: free.row.keepingReason(of: reasonSize, off: minimap))
+    }
+
+    /// The box around the arrows and, where they hang under them, confirm and cancel.
+    static func buttonBox(_ controls: Controls, showsActionRow: Bool) -> CGRect {
+        var centers = Array(controls.arrows.values)
+        if showsActionRow { centers += [controls.row.cancel, controls.row.confirm] }
+        return centers.reduce(CGRect.null) { box, center in
+            box.union(CGRect(x: center.x - buttonSize / 2, y: center.y - buttonSize / 2, width: buttonSize, height: buttonSize))
+        }
+    }
+
+    private static func controlsInside(
+        center: CGPoint, on screen: HUDScreen, chrome: PlacementChrome, reasonSize: CGSize?
+    ) -> Controls {
         guard screen.layout.isPhone else {
             let insets = clearInsets(
                 size: screen.size, insets: screen.insets, layout: screen.layout,
@@ -121,6 +147,15 @@ extension PlacementHUDLayout {
             bar: PlacementBarLayout.frame(on: screen, height: height), centerX: center.x
         )
         return controls(center: center, viewSize: screen.size, insets: insets, reasonSize: nil, showsActionRow: false)
+    }
+}
+
+private extension PlacementHUDLayout.ActionRow {
+    /// The row with its reason, wider than the buttons, moved left of `corner` where it would reach into it.
+    func keepingReason(of size: CGSize, off corner: CGRect) -> Self {
+        let frame = CGRect(x: reason.x - size.width / 2, y: reason.y - size.height / 2, width: size.width, height: size.height)
+        guard frame.intersects(corner) else { return self }
+        return Self(cancel: cancel, confirm: confirm, reason: CGPoint(x: corner.minX - size.width / 2, y: reason.y))
     }
 }
 
