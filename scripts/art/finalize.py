@@ -1,4 +1,4 @@
-"""Quantize a directory of raw RGBA renders into their atlases: Kit, and SnowRoads for winter roads.
+"""Quantize a directory of raw RGBA renders into the atlas each name belongs to (`art.atlas.sprite_path`).
 
 usage: python -m art.finalize <raw-dir> <resources-dir>
 """

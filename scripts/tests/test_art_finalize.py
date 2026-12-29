@@ -82,6 +82,20 @@ def test_birds_and_their_shadow_go_into_an_atlas_of_their_own(tmp_path: Path) ->
     assert {path.parent.name for path in written} == {"Birds.atlas"}
 
 
+def test_decorations_go_into_an_atlas_of_their_own_and_winter_apart(tmp_path: Path) -> None:
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    for name in ("decor-tree.png", "decor-paving-c3@2x.png", "decor-tree-winter.png", "decor-paving-c3-winter@2x.png"):
+        Image.new("RGBA", (16, 8), (10, 10, 10, 255)).save(raw / name)
+    written = finalize.finalize(raw, tmp_path / "Resources")
+    assert sorted(path.relative_to(tmp_path / "Resources").as_posix() for path in written) == [
+        "Decor.atlas/decor-paving-c3@2x.png",
+        "Decor.atlas/decor-tree.png",
+        "SnowDecor.atlas/decor-paving-c3-winter@2x.png",
+        "SnowDecor.atlas/decor-tree-winter.png",
+    ]
+
+
 def test_a_rook_gets_a_faint_light_rim_and_a_gull_none(tmp_path: Path) -> None:
     raw = tmp_path / "raw"
     raw.mkdir()

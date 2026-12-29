@@ -166,7 +166,7 @@ extension SpriteAtlasCache: SpriteLoading {
     }
 
     private static func isWinterArt(_ name: String) -> Bool {
-        SnowArt.isOverlay(name) || WinterRoad.isWinter(name) || WinterShore.isWinter(name)
+        SnowArt.isOverlay(name) || WinterRoad.isWinter(name) || WinterShore.isWinter(name) || DecorArt.isWinter(name)
     }
 
     /// Keeps the map's texture where it asked for one while this one was loading.

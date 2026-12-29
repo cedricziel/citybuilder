@@ -26,6 +26,7 @@ public enum SpriteAtlasRouting {
         if WinterRoad.isWinter(spriteName) { return WinterRoad.atlasName }
         if WinterShore.isWinter(spriteName) { return WinterShore.atlasName }
         if spriteName.hasPrefix("bird-") { return BirdArt.atlasName }
+        if let decor = DecorArt.atlas(for: spriteName) { return decor }
         // Every terrain, building, people (porters too), vehicle, animal and ship family, the goods icons, the building
         // status icons and the effects are art-kit renders; the Terrain, Buildings and Units atlases are retired.
         let kitPrefixes = ["terrain-", "building-", "walker-", "carrier-", "porter-", "animal-", "ship-", "good-", "status-", "effect-"]
