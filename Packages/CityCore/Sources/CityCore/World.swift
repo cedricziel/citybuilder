@@ -35,6 +35,9 @@ public struct World: Codable, Sendable, Equatable {
     /// Set for an island game only, so no other save carries the key and a
     /// save without it decodes to nil (see `IslandGame.swift`).
     public internal(set) var islandGame: IslandGame?
+    /// When each good was last said to have cost a family its standing, by the
+    /// good's name; nil while nothing was said, as in an older save.
+    public internal(set) var toldShortages: [String: UInt64]?
 
     /// Coordinates currently claimed by a building footprint. Buildings are
     /// modeled as opaque entity IDs for M1; full catalog arrives in M3.

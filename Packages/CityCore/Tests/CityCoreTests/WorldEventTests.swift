@@ -60,6 +60,7 @@ private let eventSamples: [WorldEvent] = [
     .shipThankedForLuxury(house: EntityID(raw: 1), from: 1),
     .shipStillIdle(ship: EntityID(raw: 1)),
     .familyLostLuxury(house: EntityID(raw: 1)),
+    .familyLostGood(house: EntityID(raw: 1), good: .bread),
     .residentLeftHungry(house: EntityID(raw: 1)),
     .settlersLanded(island: 1, townCenter: EntityID(raw: 1)),
     .settlersReturned(island: 1, refund: 8000, calledBack: true)
@@ -70,7 +71,7 @@ func scenarioEventEnumIsExhaustiveOverMvpCapabilities() {
     // Construct one event of every case. Exhaustiveness is enforced by the
     // case-less switch below: removing a case breaks the construction;
     // adding a case without updating the test makes the compiler warn.
-    #expect(eventSamples.count == 53)
+    #expect(eventSamples.count == 54)
     for event in eventSamples {
         switch event {
         case .buildingPlaced,
@@ -123,6 +124,7 @@ func scenarioEventEnumIsExhaustiveOverMvpCapabilities() {
              .shipThankedForLuxury,
              .shipStillIdle,
              .familyLostLuxury,
+             .familyLostGood,
              .residentLeftHungry,
              .settlersLanded,
              .settlersReturned:
