@@ -61,6 +61,27 @@ export const AFamilyMovedBackDown = () => (
   </OnMap>
 );
 
+export const BreadRanOut = () => (
+  <OnMap>
+    <SailingNote
+      kind="lostGood"
+      title="A family moved back down"
+      text="There is no bread left. Build a bakery, and check that it gets flour."
+      action="Build a bakery"
+    />
+  </OnMap>
+);
+
+export const ToolsRanOutGerman = () => (
+  <OnMap h={200}>
+    <SailingNote
+      kind="lostGood"
+      title="Eine Familie ist abgestiegen"
+      text="Es gibt kein Werkzeug mehr. Baue eine Schmiede und prüfe, ob sie Eisen und Bretter bekommt."
+    />
+  </OnMap>
+);
+
 export const WinterIsComing = () => (
   <OnMap>
     <SailingNote

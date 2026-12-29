@@ -11,7 +11,8 @@ private final class Recorder {
     var frames: [BannerPart: CGRect] = [:]
 }
 
-/// The notes with a cross: a family that fell back, and the idle building with the longest name.
+/// The notes with a cross: a family that fell back, the idle building with the longest name, and a
+/// good run out whose maker can't be built.
 @MainActor
 private func notes() -> [SailingNote] {
     let longest = BuildingKind.allCases
@@ -27,6 +28,12 @@ private func notes() -> [SailingNote] {
             kind: .idleBuilding(EntityID(raw: 1), .farm),
             title: GameText.string("note.idle.title", longest),
             text: GameText.string("note.idle.cutOff")
+        ),
+        // A building not yet open: the cross is all it has.
+        SailingNote(
+            kind: .lostGood(house: EntityID(raw: 1), build: nil),
+            title: GameText.string("lostLuxury.title"),
+            text: GameText.string("lostGood.text.coffee")
         )
     ]
 }

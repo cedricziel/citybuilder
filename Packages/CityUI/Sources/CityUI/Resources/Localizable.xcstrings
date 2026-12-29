@@ -7140,6 +7140,278 @@
         }
       }
     },
+    "lostGood.build.bakery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bäckerei bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a bakery"
+          }
+        }
+      }
+    },
+    "lostGood.build.brewery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brauerei bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a brewery"
+          }
+        }
+      }
+    },
+    "lostGood.build.roastery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rösterei bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a roastery"
+          }
+        }
+      }
+    },
+    "lostGood.build.sawmill" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sägewerk bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a sawmill"
+          }
+        }
+      }
+    },
+    "lostGood.build.tea-house" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teehaus bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a tea house"
+          }
+        }
+      }
+    },
+    "lostGood.build.toolsmith" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schmiede bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a toolsmith"
+          }
+        }
+      }
+    },
+    "lostGood.build.weaver" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weberei bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a weaver"
+          }
+        }
+      }
+    },
+    "lostGood.build.winery" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kelterei bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a winery"
+          }
+        }
+      }
+    },
+    "lostGood.text.beer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein Bier mehr. Baue eine Brauerei und prüfe, ob sie Hopfen bekommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no beer left. Build a brewery, and check that it gets hops."
+          }
+        }
+      }
+    },
+    "lostGood.text.bread" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein Brot mehr. Baue eine Bäckerei und prüfe, ob sie Mehl bekommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no bread left. Build a bakery, and check that it gets flour."
+          }
+        }
+      }
+    },
+    "lostGood.text.cloth" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein Tuch mehr. Baue eine Weberei und prüfe, ob sie Wolle bekommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no cloth left. Build a weaver, and check that it gets wool."
+          }
+        }
+      }
+    },
+    "lostGood.text.coffee" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Kaffee mehr. Baue eine Rösterei und prüfe, ob sie Kaffeekirschen bekommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no coffee left. Build a roastery, and check that it gets coffee cherries."
+          }
+        }
+      }
+    },
+    "lostGood.text.planks" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Bretter mehr. Baue ein Sägewerk oder kaufe Bretter am Markt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no planks left. Build a sawmill, or buy planks at the market."
+          }
+        }
+      }
+    },
+    "lostGood.text.tea" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Tee mehr. Baue ein Teehaus und prüfe, ob es Teeblätter bekommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no tea left. Build a tea house, and check that it gets tea leaves."
+          }
+        }
+      }
+    },
+    "lostGood.text.tools" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt kein Werkzeug mehr. Baue eine Schmiede und prüfe, ob sie Eisen und Bretter bekommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no tools left. Build a toolsmith, and check that it gets iron and planks."
+          }
+        }
+      }
+    },
+    "lostGood.text.wine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keinen Wein mehr. Baue eine Kelterei und prüfe, ob sie Trauben bekommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no wine left. Build a winery, and check that it gets grapes."
+          }
+        }
+      }
+    },
     "lostLuxury.marketHasSome.coffee-grove" : {
       "extractionState" : "manual",
       "localizations" : {

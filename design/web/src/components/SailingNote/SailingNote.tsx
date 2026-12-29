@@ -12,18 +12,22 @@ export interface SailingNoteProps {
    * sailed. "needsShip": the route the planner just committed has no ship. "lostLuxury": the first family that moved back down
    * for want of it. "winter": the first day of an autumn whose food won't last the winter. "idleBuilding": a building that
    * has stood a season without a road. "hunger": people are leaving a house for lack of food, once a shortage.
+   * "lostGood": merchants moved back down for want of a good, told again no sooner than ten minutes later.
    * "landed": the settlers reached their island. "yours": its town center stands, told at once to a player who watched,
    * else when they look at the island.
    */
-  kind: "question" | "thanks" | "idle" | "needsShip" | "lostLuxury" | "winter" | "idleBuilding" | "hunger" | "landed" | "yours";
+  kind: "question" | "thanks" | "idle" | "needsShip" | "lostLuxury" | "lostGood" | "winter" | "idleBuilding" | "hunger" | "landed" | "yours";
   /** The idle building, for "idleBuilding". */
   art?: BuildingArt;
   title: string;
   text: string;
-  /** "Show me Kelpwall", "Go to the house", "Ships & islands", "Go to the market", "Build a farm", "Show me", "Watch" or "Build a port". */
-  action: string;
+  /**
+   * "Show me Kelpwall", "Go to the house", "Ships & islands", "Go to the market", "Build a farm", "Build a bakery",
+   * "Show me", "Watch" or "Build a port". "lostGood" has none while its building can't be built.
+   */
+  action?: string;
   onAccept?: () => void;
-  /** The second button of "question", "landed" and "yours", and the cross of "lostLuxury", "winter", "idleBuilding" and "hunger". */
+  /** The second button of "question", "landed" and "yours", and the cross of "lostLuxury", "lostGood", "winter", "idleBuilding" and "hunger". */
   onDismiss?: () => void;
   /** The second button's words. Default "Later" for "yours", else "Not now". */
   dismissLabel?: string;
@@ -33,11 +37,11 @@ export interface SailingNoteProps {
  * The parchment note card of an island game's first voyage, of the winter ahead,
  * of an idle building and of hunger, above the bottom controls like `RouteBanner`. It takes
  * no focus, does not pause, and closes by itself after 20 seconds of play.
- * "lostLuxury", "winter", "idleBuilding" and "hunger" also have a cross; "question", "landed" and "yours" a second button.
+ * "lostLuxury", "lostGood", "winter", "idleBuilding" and "hunger" also have a cross; "question", "landed" and "yours" a second button.
  */
 export function SailingNote({ kind, art = "farm", title, text, action, onAccept, onDismiss, dismissLabel }: SailingNoteProps) {
   const hasSecond = kind === "question" || kind === "landed" || kind === "yours";
-  const hasCross = kind === "lostLuxury" || kind === "winter" || kind === "idleBuilding" || kind === "hunger";
+  const hasCross = kind === "lostLuxury" || kind === "lostGood" || kind === "winter" || kind === "idleBuilding" || kind === "hunger";
   return (
     <Parchment radius={10} padding="12px" className="cb-route-banner">
       <div role="status" className={hasCross ? "cb-sailing-note--closable" : undefined}>
@@ -60,12 +64,16 @@ export function SailingNote({ kind, art = "farm", title, text, action, onAccept,
           </button>
         ) : null}
       </div>
-      <div className="cb-route-banner__actions">
-        <PortButton primary={hasSecond || hasCross} onClick={onAccept}>
-          {action}
-        </PortButton>
-        {hasSecond ? <PortButton onClick={onDismiss}>{dismissLabel ?? (kind === "yours" ? "Later" : "Not now")}</PortButton> : null}
-      </div>
+      {action || hasSecond ? (
+        <div className="cb-route-banner__actions">
+          {action ? (
+            <PortButton primary={hasSecond || hasCross} onClick={onAccept}>
+              {action}
+            </PortButton>
+          ) : null}
+          {hasSecond ? <PortButton onClick={onDismiss}>{dismissLabel ?? (kind === "yours" ? "Later" : "Not now")}</PortButton> : null}
+        </div>
+      ) : null}
     </Parchment>
   );
 }

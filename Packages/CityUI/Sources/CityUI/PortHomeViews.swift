@@ -253,10 +253,12 @@ struct SailingNoteView: View {
             title: note.title, text: note.text, identifier: "sailing.note", icon: icon, onClose: note.hasCross ? onDismiss : nil
         ) {
             HStack(spacing: 8) {
-                Button(action: onAccept) {
-                    Text(note.action).frame(maxWidth: .infinity)
+                if let action = note.action {
+                    Button(action: onAccept) {
+                        Text(action).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(PortButtonStyle(isPrimary: note.isActionPrimary))
                 }
-                .buttonStyle(PortButtonStyle(isPrimary: note.isActionPrimary))
                 if let dismiss = note.dismiss {
                     Button(dismiss, action: onDismiss)
                         .buttonStyle(PortButtonStyle(isPrimary: false))
@@ -269,7 +271,7 @@ struct SailingNoteView: View {
 
     private var icon: Image {
         switch note.kind {
-        case .question, .thanks, .lostLuxury, .hunger: BuildingIconLoader.image(for: .house)
+        case .question, .thanks, .lostLuxury, .lostGood, .hunger: BuildingIconLoader.image(for: .house)
         case .idleShip, .routeNeedsShip: Image(systemName: "ferry.fill")
         case .winter: BuildingIconLoader.image(for: .farm)
         case let .idleBuilding(_, kind): BuildingIconLoader.image(for: kind)
