@@ -16,6 +16,11 @@ enum ShipsWords {
         GameText.string("ships.wish.grows.\(culture.luxuryChain.garden.rawValue)", island)
     }
 
+    /// "Waiting: no room for wood in Ashford".
+    static func noRoom(for good: Good, on island: String) -> String {
+        GameText.string("ships.waiting.noRoom", GameText.inSentence(good.displayName), island)
+    }
+
     static func cropNote(_ culture: Culture) -> String {
         GameText.string("ships.island.crop.\(culture.luxuryChain.garden.rawValue)")
     }

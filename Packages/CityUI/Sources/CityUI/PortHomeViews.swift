@@ -8,6 +8,7 @@ struct PortHomeSectionView: View {
     let onBring: (Good) -> Void
     let onStop: (RouteID) -> Void
     let onShow: (PortHomeSection.ShowMe) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -38,15 +39,21 @@ struct PortHomeSectionView: View {
     }
 
     private func sailing(_ voyage: PortHomeSection.Voyage) -> some View {
-        HStack(spacing: 8) {
-            GoodIcon(good: voyage.good, size: 28)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(voyage.title).font(.subheadline.weight(.semibold))
-                Text(voyage.detail).font(.caption)
+        // Beside the text, "Stop" squeezes it until words break at the larger sizes.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            HStack(spacing: 8) {
+                GoodIcon(good: voyage.good, size: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(voyage.title).font(.subheadline.weight(.semibold))
+                    Text(voyage.detail).font(.caption)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
             Button(GameText.string("home.stop")) { onStop(voyage.route) }
                 .buttonStyle(PortButtonStyle(isPrimary: false))
                 .accessibilityLabel(voyage.stopSpoken)
