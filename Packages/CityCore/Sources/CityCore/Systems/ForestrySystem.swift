@@ -13,6 +13,7 @@ extension World {
     /// (design D2, D3). Runs after production, so a tree planted on tick N
     /// can be cut on tick N + 1 at the earliest.
     mutating func runForestrySystem(events: inout [WorldEvent]) {
+        regrowOldForest()
         let foresters = buildings.values
             .compactMap { building in building.state == .operational ? building.kind.plantTicks.map { (building, $0) } : nil }
             .sorted { $0.0.id.raw < $1.0.id.raw }

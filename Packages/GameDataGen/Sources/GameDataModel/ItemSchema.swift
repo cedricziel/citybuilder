@@ -52,7 +52,7 @@ public enum ItemSchema {
             optional: []
         ),
         "Vehicle": Fields(required: ["id", "age", "capacity"], optional: []),
-        "IslandStart": Fields(required: ["id", "colonyStock"], optional: [])
+        "IslandStart": Fields(required: ["id", "colonyStock", "oldForestRegrowTicks"], optional: [])
     ]
 
     /// The mechanics a seasonal event can have, each written in Swift.

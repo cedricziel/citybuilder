@@ -379,12 +379,14 @@ struct Validator {
 }
 
 extension Validator {
-    /// At most one `IslandStart`, whose stock names known goods.
+    /// At most one `IslandStart`, whose stock names known goods and whose
+    /// forest takes some time to grow back.
     func checkIslandStart(_ refs: References) {
         for (index, start) in data.islandStarts.enumerated() {
             let report = { (message: String) in log.error(message, at: start.origin, item: "IslandStart \(start.id)") }
             if index > 0 { report("a second `IslandStart` item, first declared at \(data.islandStarts[0].origin)") }
             checkGoods(start.colonyStock, field: "colonyStock", refs, report)
+            if start.oldForestRegrowTicks < 1 { report("`oldForestRegrowTicks` must be at least 1") }
         }
     }
 

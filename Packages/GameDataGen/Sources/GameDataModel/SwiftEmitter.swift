@@ -243,13 +243,16 @@ private struct Types {
         ])
     }
 
-    /// What an island game starts with; empty stock when no pack declares it.
+    /// The island game's own numbers; empty stock and no ticks when no pack
+    /// declares them.
     var islandStart: String {
         """
 
         \(access)enum IslandStartCatalog {
             /// Goods the colony's town center holds on top of the starter stock.
             \(access)static let colonyStock: [Good: Int] = \(amounts(data.islandStarts.first?.colonyStock ?? []))
+            /// Ticks until a tree felled on an island to settle stands again.
+            \(access)static let oldForestRegrowTicks: UInt64 = \(data.islandStarts.first?.oldForestRegrowTicks ?? 0)
         }
 
         """

@@ -287,3 +287,9 @@ items:
     #expect(source.contains("public static let houseStockConsumptions = 2"))
     #expect(source.contains("public static let houseStockMinimum = 2"))
 }
+
+@Test func anOldForestThatGrowsBackInNoTimeIsRejected() {
+    let extra = "items:\n  - { kind: IslandStart, id: kit, colonyStock: { wood: 4 }, oldForestRegrowTicks: 0 }\n"
+    let errors = Fixtures.errors(Fixtures.withExtraPack(extra))
+    #expect(errors.contains { $0.contains("IslandStart kit") && $0.contains("oldForestRegrowTicks") })
+}

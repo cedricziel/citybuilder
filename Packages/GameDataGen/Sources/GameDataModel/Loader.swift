@@ -286,7 +286,9 @@ private struct ItemReader {
     }
 
     private func islandStart(_ id: String) -> IslandStart? {
-        fields.amounts("colonyStock").map { IslandStart(id: id, colonyStock: $0, origin: fields.origin) }
+        let stock = fields.amounts("colonyStock"), regrow = fields.int("oldForestRegrowTicks")
+        guard let stock, let regrow else { return nil }
+        return IslandStart(id: id, colonyStock: stock, oldForestRegrowTicks: regrow, origin: fields.origin)
     }
 
     private func vehicle(_ id: String) -> Vehicle? {

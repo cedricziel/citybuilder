@@ -22,6 +22,8 @@ public struct IslandGame: Codable, Hashable, Sendable {
     /// Nil in a game without islands to settle, and so in every save from
     /// before them.
     var islandsToSettle: [IslandToSettle]?
+    /// Felled trees that will stand again, in the order they were felled.
+    var regrowing: [Regrowth]?
 }
 
 /// An island an island game leaves to nobody until the player settles it.

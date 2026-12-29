@@ -57,7 +57,9 @@ items:
   # What the colony of an island game holds beyond the starter stock: enough
   # for its port and two gardens, and some to ship home.
   # Spec: world-terrain / What an island game starts with.
-  - { kind: IslandStart, id: island-start, colonyStock: { wood: 40, planks: 20 } }
+  # On an island to settle a felled tree stands again after the regrow ticks.
+  # Spec: forestry / Old forest grows back.
+  - { kind: IslandStart, id: island-start, colonyStock: { wood: 40, planks: 20 }, oldForestRegrowTicks: 400 }
 
   # --- Buildings -----------------------------------------------------
   # Holds residents. Spec: population-and-needs

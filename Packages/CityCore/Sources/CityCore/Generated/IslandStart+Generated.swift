@@ -7,6 +7,8 @@ import Foundation
 public enum IslandStartCatalog {
     /// Goods the colony's town center holds on top of the starter stock.
     public static let colonyStock: [Good: Int] = [.planks: 20, .wood: 40]
+    /// Ticks until a tree felled on an island to settle stands again.
+    public static let oldForestRegrowTicks: UInt64 = 400
 }
 
 // swiftlint:enable superfluous_disable_command cyclomatic_complexity file_length line_length type_body_length
