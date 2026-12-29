@@ -368,3 +368,26 @@ func theGhostWithoutALayer() throws {
     town.draw()
     #expect(ghost.userData?[IsoWorldScene.textureNameKey] == nil)
 }
+
+@MainActor
+@Test("a dragged row shows every piece, see-through and joined, and goes when the drag does")
+func aRowShowsItsPieces() throws {
+    let town = Town(meadow())
+    let row = [spot(8, 8), spot(9, 8), spot(10, 8)]
+    var held: IsoWorldScene.GhostState? = .init(item: .decoration(.hedge), tile: row[0], valid: true, row: row)
+    town.scene.ghostProvider = { held }
+    town.draw()
+
+    #expect(Set(town.scene.rowGhostNodes.keys) == Set(row))
+    let middle = try #require(town.scene.rowGhostNodes[row[1]])
+    #expect(middle.alpha < 1)
+    #expect(middle.parent === town.scene)
+    let arms = RoadLinks.arms.filter { $0.dy == 0 }.reduce(0) { $0 | $1.bit }
+    #expect(middle.userData?[IsoWorldScene.textureNameKey] as? String == "decor-hedge-c\(arms)")
+    #expect(town.scene.ghostNode == nil)
+
+    held = nil
+    town.draw()
+    #expect(town.scene.rowGhostNodes.isEmpty)
+    #expect(middle.parent == nil)
+}

@@ -19,9 +19,17 @@ struct DecorPlanner {
     let layer: DecorationLayer?
     let roads: Set<TileCoordinate>
     let townCenter: Set<TileCoordinate>
+    /// Pieces still under the finger, which join as placed ones will.
+    var planned: (kind: DecorationKind, tiles: Set<TileCoordinate>) = (.paving, [])
 
     private var paving: Set<TileCoordinate> {
-        layer?.pavedTiles ?? []
+        let placed = layer?.pavedTiles ?? []
+        return planned.kind == .paving ? placed.union(planned.tiles) : placed
+    }
+
+    /// Whether a `kind` stands on `tile`, or will when the finger lifts.
+    private func stands(_ kind: DecorationKind, on tile: TileCoordinate) -> Bool {
+        layer?.piece(at: tile)?.kind == kind || (planned.kind == kind && planned.tiles.contains(tile))
     }
 
     /// The paving's shape on `tile`: roads and the town center count as paving.
@@ -57,8 +65,8 @@ struct DecorPlanner {
     func picture(of kind: DecorationKind, at tile: TileCoordinate) -> String {
         switch kind {
         case .paving: "decor-paving-c\(pavingMask(at: tile))"
-        case .hedge: "decor-hedge-c\(Self.mask(at: tile) { layer?.piece(at: $0)?.kind == .hedge })"
-        case .flowerBed: "decor-bed-c\(Self.mask(at: tile) { layer?.piece(at: $0)?.kind == .flowerBed })"
+        case .hedge: "decor-hedge-c\(Self.mask(at: tile) { stands(.hedge, on: $0) })"
+        case .flowerBed: "decor-bed-c\(Self.mask(at: tile) { stands(.flowerBed, on: $0) })"
         case .tree: SpriteAtlas.variantAssetName(stem: "decor-tree", variant: SpriteAtlas.variantIndex(coord: tile, count: 3))
         case .bench: facesEast(tile) ? "decor-bench-e" : "decor-bench-s"
         case .lamp: "decor-lamp"

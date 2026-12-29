@@ -99,6 +99,7 @@ public final class IsoWorldScene: SKScene {
     /// armed. The scene polls `ghostProvider` on every update; the
     /// controller (GameSession) returns the current ghost state.
     var ghostNode: SKSpriteNode?
+    var rowGhostNodes: [TileCoordinate: SKSpriteNode] = [:]
     public var ghostProvider: (() -> GhostState?)?
     /// Tile the inspector has selected; a selected signature building
     /// shows its range rings.

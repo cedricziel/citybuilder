@@ -95,6 +95,7 @@ public struct RemoteInputMapper {
             return selectReleased(at: time, session: session)
         case let .swipe(dx, dy) where focus == .map:
             session.handlePanDelta(deltaX: -dx, deltaY: -dy)
+            stretchRow(session: session)
         case let .click(direction) where focus == .map:
             let previous = session.reticleTile
             session.stepCamera(direction)

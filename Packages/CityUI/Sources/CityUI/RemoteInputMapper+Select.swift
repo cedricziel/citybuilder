@@ -108,6 +108,9 @@ extension RemoteInputMapper {
             toggleRoadPainting(session: session)
             return []
         }
+        if case let .decorate(kind) = session.selectedTool, !kind.isDear, session.routeAuthoring == nil {
+            return selectRow(session: session)
+        }
         session.handleTap(at: reticle)
         // The demolish confirmation takes the remote until it closes.
         guard session.demolishRequest != nil else { return [] }

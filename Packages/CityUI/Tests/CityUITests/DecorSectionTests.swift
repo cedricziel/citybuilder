@@ -261,10 +261,10 @@ func aHouseBesidePavingOnly() {
 }
 
 @MainActor
-@Test("a drag with a decoration moves the map and places nothing")
+@Test("a drag with the statue or the fountain moves the map and places nothing")
 func aDragPans() {
     let session = makeSession()
-    session.selectedTool = .decorate(.hedge)
+    session.selectedTool = .decorate(.statue)
     #expect(session.allowsCameraPan)
     session.handleDrag(at: spot)
     #expect(session.world.pendingCommands.isEmpty)

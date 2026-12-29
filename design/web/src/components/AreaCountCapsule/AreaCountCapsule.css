@@ -35,3 +35,8 @@
   color: #ffffff;
   background: var(--cb-area-none);
 }
+
+.cb-area-count--placing {
+  color: #ffffff;
+  background: rgb(31, 128, 56);
+}
