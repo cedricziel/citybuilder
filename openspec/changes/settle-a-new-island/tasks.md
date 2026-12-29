@@ -2,10 +2,10 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 1. The islands (about 160 lines, CityCore)
 
-- [ ] 1.1 Look at the canvas for comments of the owner. A comment overrides the approval.
-- [ ] 1.2 Turn the scenarios of `world-terrain` and of "Islands that belong to nobody" and "Old games keep their islands" into failing tests. Pin the hashes of island games without islands to settle on `main` first. Use a save from before this change with a port on a third island.
-- [ ] 1.3 Implement to green: the two islands, the kept sites, islands without an owner, the rejection, and the first field of `IslandGame` with its default (D1, D2, D10).
-- [ ] 1.4 Verify: the determinism gate is unchanged for every other game, and the time per tick on seven islands is within 10% of five.
+- [x] 1.1 Look at the canvas for comments of the owner. A comment overrides the approval.
+- [x] 1.2 Turn the scenarios of `world-terrain` and of "Islands that belong to nobody" and "Old games keep their islands" into failing tests. Pin the hashes of island games without islands to settle on `main` first. Use a save from before this change with a port on a third island.
+- [x] 1.3 Implement to green: the two islands, the kept sites, islands without an owner, the rejection, and the first field of `IslandGame` with its default (D1, D2, D10).
+- [x] 1.4 Verify: the determinism gate is unchanged for every other game, and the time per tick on seven islands is within 10% of five.
 
 ## 2. Old forest (about 120 lines, CityCore)
 

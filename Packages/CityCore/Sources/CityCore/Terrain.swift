@@ -57,6 +57,9 @@ public enum PlacementRejection: Hashable, Sendable {
     /// Spec: `buildings-and-construction` / Placement on another owner's
     /// island is rejected.
     case foreignIsland(Owner)
+    /// A land tile lies on an island still to settle. Spec:
+    /// `island-settlement` / Islands that belong to nobody.
+    case nobodyLives(on: IslandID)
     /// The chapter closes this building. Spec: `campaigns` / Chapter build
     /// lists.
     case closed
@@ -80,6 +83,7 @@ public enum PlacementRejection: Hashable, Sendable {
         case .wrongCulture: "wrong_culture"
         case .alreadyBuilt: "already_built"
         case .foreignIsland: "foreign_island"
+        case .nobodyLives: "nobody_lives"
         case .closed: "closed"
         case .wrongClimate: "wrong_climate"
         }

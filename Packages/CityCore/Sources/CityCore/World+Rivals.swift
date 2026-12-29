@@ -6,9 +6,11 @@ public extension World {
         rivals.first { $0.id == id }
     }
 
-    /// The rival seated on the island, otherwise the player (design D3).
-    func owner(ofIsland islandID: IslandID) -> Owner {
-        rivals.first { $0.islandID == islandID }?.owner ?? .player
+    /// The rival seated on the island, otherwise the player (design D3); nil
+    /// for an island still to settle, which is nobody's.
+    func owner(ofIsland islandID: IslandID) -> Owner? {
+        if let rival = rivals.first(where: { $0.islandID == islandID }) { return rival.owner }
+        return islandsToSettle.contains { $0.islandID == islandID && !$0.isSettled } ? nil : .player
     }
 
     /// A building's owner. Unknown IDs count as the player's, so houses
@@ -123,7 +125,8 @@ extension World {
     }
 
     /// Rejects a footprint with a land tile on an island `owner` doesn't
-    /// own, naming the island's owner. Water tiles are not checked.
+    /// own, naming the island's owner, or the island when it is nobody's.
+    /// Water tiles are not checked.
     func foreignIslandRejection(
         tiles: [TileCoordinate],
         for owner: Owner,
@@ -131,7 +134,7 @@ extension World {
     ) -> PlacementRejection? {
         for tile in tiles {
             guard let islandID = tileToIsland[tile] else { continue }
-            let islandOwner = self.owner(ofIsland: islandID)
+            guard let islandOwner = self.owner(ofIsland: islandID) else { return .nobodyLives(on: islandID) }
             if islandOwner != owner { return .foreignIsland(islandOwner) }
         }
         return nil

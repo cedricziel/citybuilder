@@ -19,6 +19,7 @@ public enum PlacementRejectionText {
         case let .wrongCulture(culture): GameText.string("placement.wrongCulture", culture.displayName)
         case let .alreadyBuilt(kind): GameText.string("placement.alreadyBuilt", GameText.inSentence(BuildTool.place(kind).displayName))
         case .foreignIsland: GameText.string("placement.foreignIsland")
+        case .nobodyLives: GameText.string("placement.nobodyLives")
         case .closed: GameText.string("placement.closed")
         case .wrongClimate: GameText.string("placement.wrongClimate")
         case let .insufficientMaterials(shortfall):

@@ -33,7 +33,7 @@ extension World {
         let here = carrier.currentTile ?? carrier.path.last ?? TileCoordinate(x: 0, y: 0)
         // With both ends demolished, the island underfoot names the owner.
         let owner = buildings[mission.source]?.owner ?? buildings[mission.destination]?.owner
-            ?? islandID(at: here).map(owner(ofIsland:))
+            ?? islandID(at: here).flatMap(owner(ofIsland:))
         if let owner, let (target, path) = nearestRoom(for: mission, from: here, owner: owner) {
             var onward = carrier
             onward.pathIndex = 0

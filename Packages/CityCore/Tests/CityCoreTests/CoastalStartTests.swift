@@ -9,7 +9,7 @@ private func homeCenter(of world: World) throws -> Building {
 }
 
 /// Every anchor at which a port could touch `island`.
-private func portAnchors(on island: Island) -> [TileCoordinate] {
+func portAnchors(on island: Island) -> [TileCoordinate] {
     let port = BuildingCatalog.spec(for: .port).footprint
     return (island.bounds.minY - port.height + 1 ... island.bounds.maxY).flatMap { y in
         (island.bounds.minX - port.width + 1 ... island.bounds.maxX).map { TileCoordinate(x: $0, y: y) }
@@ -37,7 +37,7 @@ private func portRoadSteps(from center: Building, in world: World) throws -> Int
 }
 
 /// Water tiles a ship can reach from the coast of `island`.
-private func waters(reachedFrom island: Island, in world: World) -> [TileCoordinate] {
+func waters(reachedFrom island: Island, in world: World) -> [TileCoordinate] {
     var seen = [Bool](repeating: false, count: world.terrainGrid.count)
     var reached: [TileCoordinate] = []
     func visit(besides tile: TileCoordinate) {

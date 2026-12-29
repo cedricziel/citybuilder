@@ -205,7 +205,7 @@ extension World {
     /// they are lost, as a carrier's are.
     private mutating func sendOn(_ load: Porter.Load, from porter: Porter, events: inout [WorldEvent]) {
         let here = porter.currentTile ?? porter.path.last ?? TileCoordinate(x: 0, y: 0)
-        let owner = buildings[porter.hub]?.owner ?? buildings[porter.house]?.owner ?? islandID(at: here).map(owner(ofIsland:))
+        let owner = buildings[porter.hub]?.owner ?? buildings[porter.house]?.owner ?? islandID(at: here).flatMap(owner(ofIsland:))
         guard let owner,
               let (store, path) = findRoadConnectedBuffer(
                   fromRoads: AccessRoads(here), good: load.good,
