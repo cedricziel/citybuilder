@@ -60,7 +60,8 @@ struct DecorTests {
             var seat: Set<String> = [], back: Set<String> = []
             try model(id).enumerateHierarchy { node, _ in
                 guard let geometry = node.geometry, let material = geometry.materials.first,
-                      material.name?.contains("wood") == true else { return }
+                      material.name?.contains("wood") == true
+                else { return }
                 let snow = material.shaderModifiers?[.surface] ?? ""
                 if geometry.boundingBox.max.y < 0.6 { seat.insert(snow) } else { back.insert(snow) }
             }

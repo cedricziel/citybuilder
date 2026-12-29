@@ -34,7 +34,12 @@ struct DecorCultureTests {
     func sameRim(culture: String) throws {
         let own = try CellFit.worldBounds(of: recipe("decor-fountain-\(culture)").build(stage: .finished))
         let northern = try CellFit.worldBounds(of: recipe("decor-fountain").build(stage: .finished))
-        for (mine, theirs) in [(own.min.x, northern.min.x), (own.min.z, northern.min.z), (own.max.x, northern.max.x), (own.max.z, northern.max.z)] {
+        for (mine, theirs) in [
+            (own.min.x, northern.min.x),
+            (own.min.z, northern.min.z),
+            (own.max.x, northern.max.x),
+            (own.max.z, northern.max.z)
+        ] {
             #expect(abs(mine - theirs) < 0.25, "\(culture)")
         }
     }

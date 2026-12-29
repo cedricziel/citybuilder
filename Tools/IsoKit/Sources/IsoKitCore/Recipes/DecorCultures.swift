@@ -25,7 +25,7 @@ extension Recipes {
             "middle-eastern", tree: { $0.datePalm($1) }, lamp: { $0.brassLamp() }, statue: { $0.armillary() },
             fountain: ({ $0.tiledFountain() }, FountainSprays.middleEastern)
         )
-    ].flatMap { $0 }
+    ].flatMap(\.self)
 
     private static func cultureDecor(
         _ look: String, tree: @escaping (Builder, Int) -> Void, lamp: @escaping (Builder) -> Void,

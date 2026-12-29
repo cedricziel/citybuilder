@@ -48,20 +48,53 @@ extension Builder {
         for tier in 0 ..< 3 {
             let half = 0.46 - Float(tier) * 0.09, wall = 0.75 - Float(tier) * 0.1
             block(half, base, base + wall, DecorTone.stone.scaled(0.9), &stone)
-            stone.box(foot + [-half * 0.45, base + 0.15, half - 0.02], foot + [half * 0.45, base + wall - 0.12, half + 0.02], bevel: 0.01, CultureTone.lacquer)
-            stone.box(foot + [half - 0.02, base + 0.15, -half * 0.45], foot + [half + 0.02, base + wall - 0.12, half * 0.45], bevel: 0.01, CultureTone.lacquer)
+            stone.box(
+                foot + [-half * 0.45, base + 0.15, half - 0.02],
+                foot + [half * 0.45, base + wall - 0.12, half + 0.02],
+                bevel: 0.01,
+                CultureTone.lacquer
+            )
+            stone.box(
+                foot + [half - 0.02, base + 0.15, -half * 0.45],
+                foot + [half + 0.02, base + wall - 0.12, half * 0.45],
+                bevel: 0.01,
+                CultureTone.lacquer
+            )
             let eave = half * 2.15
             roofs.rod(foot + [0, base + wall, 0], foot + [0, base + wall + 0.1, 0], Rod(radius: eave, sides: 4), Tone.slate)
-            roofs.rod(foot + [0, base + wall + 0.1, 0], foot + [0, base + wall + 0.42, 0], Rod(radius: eave * 0.95, tip: half * 0.7, sides: 4), Tone.slate.scaled(1.15))
+            roofs.rod(
+                foot + [0, base + wall + 0.1, 0],
+                foot + [0, base + wall + 0.42, 0],
+                Rod(radius: eave * 0.95, tip: half * 0.7, sides: 4),
+                Tone.slate.scaled(1.15)
+            )
             base += wall + 0.4
         }
         bronze.rod(foot + [0, base, 0], foot + [0, base + 0.7, 0], Rod(radius: 0.05, tip: 0.015, sides: 6), CultureTone.brass)
         for disc in 0 ..< 3 {
-            bronze.blob(foot + [0, base + 0.12 + Float(disc) * 0.18, 0], [0.16 - Float(disc) * 0.03, 0.045, 0.16 - Float(disc) * 0.03], CultureTone.brass, lumps: 0, seed: 1)
+            bronze.blob(
+                foot + [0, base + 0.12 + Float(disc) * 0.18, 0],
+                [0.16 - Float(disc) * 0.03, 0.045, 0.16 - Float(disc) * 0.03],
+                CultureTone.brass,
+                lumps: 0,
+                seed: 1
+            )
         }
         for (index, corner) in [SIMD2<Float>(-1.3, 1.25), [1.3, 1.3], [1.3, -1.25]].enumerated() {
-            stone.blob(foot + [corner.x, 0.22, corner.y], [0.34, 0.3, 0.3], CultureTone.darkStone.scaled(1.2), lumps: 0.28, seed: UInt64(index + 3))
-            moss.blob(foot + [corner.x + 0.3, 0.08, corner.y - 0.08], [0.3, 0.14, 0.28], CultureTone.moss, lumps: 0.3, seed: UInt64(index + 9))
+            stone.blob(
+                foot + [corner.x, 0.22, corner.y],
+                [0.34, 0.3, 0.3],
+                CultureTone.darkStone.scaled(1.2),
+                lumps: 0.28,
+                seed: UInt64(index + 3)
+            )
+            moss.blob(
+                foot + [corner.x + 0.3, 0.08, corner.y - 0.08],
+                [0.3, 0.14, 0.28],
+                CultureTone.moss,
+                lumps: 0.3,
+                seed: UInt64(index + 9)
+            )
         }
         put(stone, .stone)
         put(roofs, .stone)
@@ -119,7 +152,11 @@ extension Builder {
         let middle = Fountain.middle
         stone.rod(middle + [0, rise - 0.3, 0], middle + [0, rise, 0], Rod(radius: 0.3, tip: radius, sides: 20), tone)
         ring(middle + [0, rise - 0.05, 0], Rim(radius: radius + 0.04, thick: 0.16, height: 0.12, stones: 20), tone.scaled(1.05), &stone)
-        add(SCNCylinder(radius: CGFloat(radius - 0.14), height: 0.2), Finish.paint(Civic.pond).material(), at: SCNVector3(4, CGFloat(rise) - 0.05, 4))
+        add(
+            SCNCylinder(radius: CGFloat(radius - 0.14), height: 0.2),
+            Finish.paint(Civic.pond).material(),
+            at: SCNVector3(4, CGFloat(rise) - 0.05, 4)
+        )
     }
 
     private func basinPots(_ blossoms: [RGB], pot: RGB) {
@@ -156,7 +193,13 @@ extension Builder {
         ]
         for (index, rock) in rocks.enumerated() {
             stone.blob(middle + rock.0, rock.1, Tone.rock.scaled(1.05).varied(&rng, 0.15), lumps: 0.3, seed: UInt64(index + 21))
-            moss.blob(middle + rock.0 + [0.05, rock.1.y * 0.75, 0.05], [rock.1.x * 0.6, 0.14, rock.1.z * 0.6], CultureTone.moss, lumps: 0.3, seed: UInt64(index + 31))
+            moss.blob(
+                middle + rock.0 + [0.05, rock.1.y * 0.75, 0.05],
+                [rock.1.x * 0.6, 0.14, rock.1.z * 0.6],
+                CultureTone.moss,
+                lumps: 0.3,
+                seed: UInt64(index + 31)
+            )
         }
         // The pine leans out over the water.
         let trunk = middle + [-0.2, 2.4, -0.15], crook = trunk + [0.1, 0.5, 0], tip = crook + [0.55, 0.35, 0.15]
@@ -168,7 +211,12 @@ extension Builder {
         }
         let cane = RGB(0.62, 0.58, 0.26)
         for leg in [Float(-0.14), 0.14] {
-            bamboo.rod(middle + [1.75 + leg, 0.2, -1.35], middle + [1.75 + leg, 1.55, -1.35], Rod(radius: 0.08, sides: 6), cane.scaled(0.85))
+            bamboo.rod(
+                middle + [1.75 + leg, 0.2, -1.35],
+                middle + [1.75 + leg, 1.55, -1.35],
+                Rod(radius: 0.08, sides: 6),
+                cane.scaled(0.85)
+            )
         }
         bamboo.rod(middle + [2.0, 1.65, -1.55], middle + [0.8, 1.38, -0.55], Rod(radius: 0.12, sides: 8), cane)
         put(stone, .stone)

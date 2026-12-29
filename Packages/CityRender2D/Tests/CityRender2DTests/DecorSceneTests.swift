@@ -1,6 +1,6 @@
-@testable import CityCore
 import SpriteKit
 import Testing
+@testable import CityCore
 @testable import CityRender2D
 
 // openspec/changes/add-decorations, spec rendering-2_5d. The package has no atlases, so the tests read
