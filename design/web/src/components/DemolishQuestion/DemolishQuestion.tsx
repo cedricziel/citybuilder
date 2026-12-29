@@ -2,10 +2,14 @@ import { Glass } from "../Glass/Glass";
 import "./DemolishQuestion.css";
 
 export interface DemolishQuestionProps {
-  /** "Demolish 3 road tiles?", or "Demolish Sawmill?". */
+  /** "Demolish 3 road tiles?", "Demolish Sawmill?", or "Remove 6 trees?". */
   title: string;
   /** "You get $6 back.", or "You get nothing back." */
   message: string;
+  /** The destructive answer. "Remove" where only decorations go. Default "Demolish". */
+  confirmLabel?: string;
+  /** "Keep" where only decorations go. Default "Cancel". */
+  cancelLabel?: string;
   onConfirm?: () => void;
   onCancel?: () => void;
 }
@@ -17,7 +21,14 @@ export interface DemolishQuestionProps {
  * bottom trailing corner in landscape. Buttons that do not fit side by side
  * stack, Demolish on top. iPad, Mac and Apple TV ask in a system dialog.
  */
-export function DemolishQuestion({ title, message, onConfirm, onCancel }: DemolishQuestionProps) {
+export function DemolishQuestion({
+  title,
+  message,
+  confirmLabel = "Demolish",
+  cancelLabel = "Cancel",
+  onConfirm,
+  onCancel,
+}: DemolishQuestionProps) {
   return (
     <Glass padding="14px 16px" style={{ borderRadius: 24 }} className="cb-demolish-question">
       <div role="alertdialog" aria-label={title} aria-description={message}>
@@ -25,10 +36,10 @@ export function DemolishQuestion({ title, message, onConfirm, onCancel }: Demoli
         <div className="cb-demolish-question__message">{message}</div>
         <div className="cb-demolish-question__buttons">
           <button type="button" onClick={onCancel}>
-            Cancel
+            {cancelLabel}
           </button>
           <button type="button" className="cb-demolish-question__confirm" onClick={onConfirm}>
-            Demolish
+            {confirmLabel}
           </button>
         </div>
       </div>

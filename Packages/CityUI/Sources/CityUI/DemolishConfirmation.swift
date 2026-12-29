@@ -8,19 +8,46 @@ public struct DemolishRequest: Equatable, Sendable {
     public let tiles: [TileCoordinate]
     public let kind: BuildingKind
     public let refund: Int64
+    /// The tiles of the decorations a drag crossed, and how many pieces of each kind they hold.
+    var pieces: [TileCoordinate] = []
+    var pieceCounts: [DecorationKind: Int] = [:]
 
-    /// "Demolish Sawmill?", or "Demolish 3 road tiles?".
+    /// "Demolish Sawmill?", "Demolish 3 road tiles?", or with decorations everything that goes:
+    /// "Remove 3 road tiles and 2 trees?".
     public var title: String {
-        tiles.count > 1
+        if !pieceCounts.isEmpty { return GameText.string("demolish.confirm.remove", everything) }
+        return tiles.count > 1
             ? GameText.string("demolish.confirm.roads", tiles.count)
             : GameText.string("demolish.confirm.title", kind.displayName)
     }
 
     /// "You get $60 back.", or "You get nothing back."
     public var message: String {
-        refund > 0
+        if !pieceCounts.isEmpty, tiles.isEmpty {
+            return GameText.string("demolish.confirm.refundAll", HUDViewModel.formatMoney(refund))
+        }
+        return refund > 0
             ? GameText.string("demolish.confirm.refund", HUDViewModel.formatMoney(refund))
             : GameText.string("demolish.confirm.noRefund")
+    }
+
+    /// Pieces come back in full, so the question offers to keep them rather than to cancel.
+    var confirmTitle: String {
+        GameText.string(tiles.isEmpty && !pieceCounts.isEmpty ? "demolish.remove" : "tool.demolish")
+    }
+
+    var cancelTitle: String {
+        GameText.string(tiles.isEmpty && !pieceCounts.isEmpty ? "demolish.keep" : "common.cancel")
+    }
+
+    private var everything: String {
+        var named = tiles.isEmpty ? [] : [GameText.string("demolish.confirm.roadTiles", tiles.count)]
+        named += DecorationKind.allCases.compactMap { kind in
+            pieceCounts[kind].map { GameText.string("row.decor.\(kind.rawValue)", $0) }
+        }
+        return named.count < 2
+            ? named.joined()
+            : named.dropLast().joined(separator: ", ") + GameText.string("list.and") + named[named.count - 1]
     }
 }
 
@@ -40,12 +67,24 @@ extension GameSession {
         return building.kind == .road && building.owner == .player
     }
 
-    /// Asks before demolishing the roads a drag crossed.
-    func requestDemolish(roads: [TileCoordinate]) {
-        guard !isGameOver, !roads.isEmpty else { return }
+    /// Asks once about everything a drag marked. A single piece goes without a question.
+    func requestDemolish(roads: [TileCoordinate], pieces tiles: [TileCoordinate] = []) {
+        guard !isGameOver else { return }
+        let pieces = piecesStanding(on: tiles)
+        if roads.isEmpty, pieces.count == 1 { return removeDecorations(at: tiles[0], all: false) }
+        guard !roads.isEmpty || !pieces.isEmpty else { return }
         let refund = roads.compactMap { world.occupiedTiles[$0].flatMap { world.buildings[$0] } }
             .reduce(0) { $0 + World.demolitionRefund(for: $1) }
-        demolishRequest = DemolishRequest(tiles: roads, kind: .road, refund: refund)
+        demolishRequest = DemolishRequest(
+            tiles: roads, kind: .road, refund: refund + pieces.reduce(0) { $0 + $1.kind.price },
+            pieces: tiles, pieceCounts: pieces.reduce(into: [:]) { $0[$1.kind, default: 0] += 1 }
+        )
+    }
+
+    /// Each piece on `tiles` once, a fountain's four tiles and the paving under a lamp among them.
+    private func piecesStanding(on tiles: [TileCoordinate]) -> Set<DecorationLayer.Piece> {
+        guard let layer = world.decorations else { return [] }
+        return Set(tiles.flatMap { [layer.piece(at: $0), layer.paving(at: $0)].compactMap(\.self) })
     }
 
     /// Demolishes at `tile`, asking first where a standing building would go.
@@ -54,25 +93,26 @@ extension GameSession {
         if let request = demolishConfirmation(at: tile) {
             demolishRequest = request
         } else if world.decorations?.covers(tile) == true {
-            removeDecoration(at: tile)
+            removeDecorations(at: tile, all: false)
         } else {
             enqueue(.demolish(at: tile))
         }
     }
 
-    /// The top piece goes at once, without a question: all its money comes back.
-    private func removeDecoration(at tile: TileCoordinate) {
-        let command = Command.clearDecorations(at: [tile], all: false)
+    /// Goes at once, without a question: all its money comes back. A tap takes the top piece, a
+    /// drag the paving below it too.
+    func removeDecorations(at tile: TileCoordinate, all: Bool) {
+        let gone = all ? piecesStanding(on: [tile]) : Set([world.decorations?.topPiece(at: tile)].compactMap(\.self))
         // Asked again while the game stands still, it would take the paving below too.
-        guard !world.pendingCommands.contains(command),
-              let piece = world.decorations?.topPiece(at: tile)
-        else { return }
-        enqueue(command)
+        let isWaiting = world.pendingCommands.contains { command in
+            if case let .clearDecorations(tiles, _) = command { return gone.contains { !Set($0.tiles).isDisjoint(with: tiles) } }
+            return false
+        }
+        guard !isWaiting, let top = world.decorations?.topPiece(at: tile) else { return }
+        enqueue(.clearDecorations(at: [tile], all: all))
         UISounds.play(.tap)
-        hud.showNote(
-            GameText.string("decor.removed", piece.kind.displayName, HUDViewModel.formatMoney(piece.kind.price)),
-            now: Date()
-        )
+        let back = gone.reduce(0) { $0 + $1.kind.price }
+        hud.showNote(GameText.string("decor.removed", top.kind.displayName, HUDViewModel.formatMoney(back)), now: Date())
     }
 
     /// The player said yes: demolishes, and drops the selection when it
@@ -80,6 +120,7 @@ extension GameSession {
     public func confirmDemolish() {
         guard let request = demolishRequest else { return }
         demolishRequest = nil
+        if !request.pieces.isEmpty { enqueue(.clearDecorations(at: request.pieces, all: true)) }
         for tile in request.tiles {
             enqueue(.demolish(at: tile))
             if let selectedTile, world.occupiedTiles[selectedTile] == world.occupiedTiles[tile] {
@@ -101,8 +142,8 @@ extension View {
             isPresented: session.demolishAlertBinding,
             presenting: session.demolishRequest
         ) { _ in
-            Button(GameText.string("tool.demolish"), role: .destructive, action: session.confirmDemolish)
-            Button(GameText.string("common.cancel"), role: .cancel, action: session.cancelDemolish)
+            Button(session.demolishRequest?.confirmTitle ?? "", role: .destructive, action: session.confirmDemolish)
+            Button(session.demolishRequest?.cancelTitle ?? "", role: .cancel, action: session.cancelDemolish)
         } message: { request in
             Text(request.message)
         }

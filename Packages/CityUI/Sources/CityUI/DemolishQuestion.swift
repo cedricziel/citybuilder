@@ -21,16 +21,17 @@ extension GameSession {
     func keepMarkedTilesClear(on screen: HUDScreen, showsMinimap: Bool = false, cardHeight: CGFloat, animated: Bool) {
         guard let request = demolishRequest, cardHeight > 0 else { return }
         let camera = settledCamera
-        let plots = request.tiles.compactMap { world.occupiedTiles[$0].flatMap { world.buildings[$0] } }.map {
-            PlacementHUDLayout.plotFrame(
-                anchor: $0.anchor, footprint: BuildingCatalog.spec(for: $0.kind).footprint, camera: camera, viewSize: screen.size
-            )
+        let marked = request.tiles.compactMap { world.occupiedTiles[$0].flatMap { world.buildings[$0] } }
+            .map { (anchor: $0.anchor, footprint: BuildingCatalog.spec(for: $0.kind).footprint) }
+            + request.pieces.map { (anchor: $0, footprint: DecorationKind.tree.footprint) }
+        let plots = marked.map {
+            PlacementHUDLayout.plotFrame(anchor: $0.anchor, footprint: $0.footprint, camera: camera, viewSize: screen.size)
         }
         guard let last = plots.last else { return }
-        let marked = plots.reduce(last) { $0.union($1) }
+        let stretch = plots.reduce(last) { $0.union($1) }
         let card = PlacementBarLayout.frame(on: screen, height: cardHeight)
         let area = PlacementBarLayout.freeArea(on: screen, showsMinimap: showsMinimap)
-        let kept = marked.height <= PlacementBarLayout.room(in: area, above: card) ? marked : last
+        let kept = stretch.height <= PlacementBarLayout.room(in: area, above: card) ? stretch : last
         let shift = PlacementClearance.shift(
             ghost: CGPoint(x: kept.midX, y: kept.midY), reach: PlacementClearance.reach(around: kept.size),
             bar: card, topLimit: area.minY, leadingLimit: screen.insets.leading
@@ -124,12 +125,12 @@ struct DemolishQuestionView: View {
     }
 
     private var cancelButton: some View {
-        button(GameText.string("common.cancel"), tint: .primary, action: cancel)
+        button(request.cancelTitle, tint: .primary, action: cancel)
             .cancelActionHotkey()
     }
 
     private var demolishButton: some View {
-        button(GameText.string("tool.demolish"), tint: .red, action: confirm)
+        button(request.confirmTitle, tint: .red, action: confirm)
     }
 
     private func button(_ title: String, tint: Color, action: @escaping () -> Void) -> some View {

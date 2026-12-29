@@ -170,3 +170,42 @@ func backDropsTheRow() {
     #expect(session.ghostState() == nil)
     #expect(session.selectedTool == .decorate(.hedge))
 }
+
+@MainActor
+@Test("two selects on the same free tile place exactly one piece on Apple TV")
+func twoSelectsPlaceOne() {
+    let session = makeSession()
+    session.selectedTool = .decorate(.hedge)
+    var mapper = RemoteInputMapper()
+
+    _ = mapper.selectRow(session: session)
+    _ = mapper.selectRow(session: session)
+    session.step()
+
+    #expect(session.world.decorations?.anchors(of: .hedge) == [session.reticleTile])
+}
+
+@MainActor
+@Test("two selects on a road tile place no more than its two sides")
+func twoSelectsOnARoad() {
+    let session = makeSession()
+    var mapper = RemoteInputMapper()
+    road((-1 ... 1).map { at(session.reticleTile.x + $0, session.reticleTile.y) }, in: session)
+    session.selectedTool = .decorate(.tree)
+
+    _ = mapper.selectRow(session: session)
+    _ = mapper.selectRow(session: session)
+    session.step()
+
+    let tile = session.reticleTile
+    #expect(session.world.decorations?.anchors(of: .tree) == [at(tile.x, tile.y - 1), at(tile.x, tile.y + 1)])
+}
+
+@Test("the Apple TV says what select does with a row, before and after its start")
+func theRemoteHintsSpeakOfTheRow() {
+    let hedge = BuildTool.decorate(.hedge)
+    #expect(ToolStripText.hint(for: hedge, idiom: .tv) == "Click to start a row")
+    #expect(ToolStripText.hint(for: hedge, idiom: .tv, draggingRow: true) == "Click to end the row · Back drops it")
+    // The dear two stand one at a time.
+    #expect(ToolStripText.hint(for: .decorate(.statue), idiom: .tv) == GameText.string("tool.placeTV", "statue"))
+}

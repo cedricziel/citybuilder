@@ -17,3 +17,26 @@ export const Building = () => (
     <DemolishQuestion title="Demolish Sawmill?" message="You get $60 back." />
   </OnMap>
 );
+
+export const Trees = () => (
+  <OnMap width={375}>
+    <DemolishQuestion title="Remove 6 trees?" message="You get all $150 back." confirmLabel="Remove" cancelLabel="Keep" />
+  </OnMap>
+);
+
+export const TreesInGerman = () => (
+  <OnMap width={375}>
+    <DemolishQuestion
+      title="6 Bäume entfernen?"
+      message="Du bekommst die ganzen $150 zurück."
+      confirmLabel="Entfernen"
+      cancelLabel="Behalten"
+    />
+  </OnMap>
+);
+
+export const RoadsAndTrees = () => (
+  <OnMap width={375}>
+    <DemolishQuestion title="Remove 3 road tiles and 2 trees?" message="You get $56 back." />
+  </OnMap>
+);

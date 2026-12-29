@@ -41,9 +41,9 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 6. Rows and avenues (about 280 lines, CityUI)
 
-- [ ] 6.1 Turn the scenarios of "A row with one finger", "The row says what it costs" and "Removing a row" into failing tests.
-- [ ] 6.2 Implement to green: the row with its preview, both sides of a road, the filled square, the question, and Select at start and end on Apple TV.
-- [ ] 6.3 `design/web`: the label at the finger and the removal question. Verify as in 5.4.
+- [x] 6.1 Turn the scenarios of "A row with one finger", "The row says what it costs" and "Removing a row" into failing tests.
+- [x] 6.2 Implement to green: the row with its preview, both sides of a road, the filled square, the question, and Select at start and end on Apple TV.
+- [x] 6.3 `design/web`: the label at the finger and the removal question. Verify as in 5.4.
 - [ ] 6.4 Verify as in 5.5, with an avenue of 12 trees up to the temple.
 - [ ] 6.5 The release note, with the sentence about updating every device (D11).
 
