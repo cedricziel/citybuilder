@@ -49,6 +49,8 @@ public final class HUDViewModel {
     /// The height of the dock and tool strip, or of the strip beside the
     /// rail: the placement buttons stay above it.
     var placementControlsHeight: CGFloat = 0
+    /// The build controls' measured height, which the banners and the goal card clear.
+    var bottomControlsHeight: CGFloat = 0
     /// Keeps the nudge arrows in place between quick taps.
     var arrowHold = ArrowHold()
     /// The iPhone's placement bar as laid out, zero until it is.

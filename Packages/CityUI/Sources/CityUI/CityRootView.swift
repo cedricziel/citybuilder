@@ -9,8 +9,6 @@ import SwiftUI
 public struct CityRootView: View {
     @State var session: GameSession
     @State var settingsPresented: Bool = false
-    /// The build controls' measured height, which a full-width banner clears.
-    @State var bottomControlsHeight: CGFloat = 0
     @State var researchPresented: Bool = false
     @State var goalsPresented: Bool = false
     @State var standingsPresented: Bool = false

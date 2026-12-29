@@ -40,7 +40,7 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 - [ ] 6.3 The New Game dialog asks for islands to settle in every new island game. Its hint says so in one sentence, in both languages.
 - [x] 6.4 `design/web`: `SailingNote` gets both notes, `GameScreen` shows them. Verify as in 5.4.
 - [ ] 6.5 Verify on iPhone, iPad, Mac and Apple TV, with before and after shots in the PR.
-- [ ] 6.6 Refactor under a green bar, and verify `make test-scenarios` is clean for this change.
+- [x] 6.6 Refactor under a green bar, and verify `make test-scenarios` is clean for this change.
 
 **Acceptance, in the simulator:** a new island game on Hard on a 375-point iPhone: save, open the offer too early, pay, call back, pay again, save and load on the way, watch the landing, build a port and a hut, bring the wood home. Then load a save from before this change. In English and German.
 

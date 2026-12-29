@@ -47,15 +47,30 @@ private func play(
     }
 }
 
+/// One line for each town and difficulty among `runs`, over the games that settle.
+private func reports(on runs: [SettlementRun]) -> [PurchaseReport] {
+    SweepTown.allCases.flatMap { town in
+        Difficulty.allCases.compactMap { difficulty in
+            let games = runs
+                .filter { $0.town == town && $0.difficulty == difficulty && $0.arm == .settles }
+                .map { PurchaseReport.Game(seed: $0.seed, paid: $0.paid, money: $0.money) }
+            return games.isEmpty ? nil : PurchaseReport(town: town, difficulty: difficulty, games: games)
+        }
+    }
+}
+
 @Test("island settlement games, a report", .enabled(if: environment["SETTLE_SWEEP"] == "1", "set SETTLE_SWEEP=1"))
 func islandSettlementReport() async {
-    _ = await play(
+    let runs = await play(
         towns: chosen("SETTLE_TOWNS", of: SweepTown.allCases),
         difficulties: chosen("SETTLE_DIFFICULTIES", of: Difficulty.allCases),
         seeds: chosenSeeds,
         arms: chosen("SETTLE_ARMS", of: SweepArm.allCases),
         events: environment["SETTLE_EVENTS"] == "1"
     )
+    for report in reports(on: runs) {
+        printSweepLine(report.line)
+    }
 }
 
 private let gateDifficulties: [Difficulty] = [.normal, .hard]
@@ -74,13 +89,28 @@ private func name(_ run: SettlementRun) -> Comment {
 
 @Test("scenario: a town on Normal can pay for a new island", .enabled(if: isFullSweep, "set RIVAL_SWEEP=1"))
 func scenarioATownCanPayForANewIsland() async {
-    for run in await gateGames.value where run.arm == .settles && run.difficulty == .normal {
-        #expect(run.paid.first ?? 0 > 1000, name(run))
+    for report in await reports(on: gateGames.value) {
+        printSweepLine(report.line)
+        #expect(report.failures.isEmpty, "\(report.line), maps \(report.failures)")
     }
 }
 
-@Test("scenario: paying for an island breaks no town", .enabled(if: isFullSweep, "set RIVAL_SWEEP=1"))
-func scenarioPayingForAnIslandBreaksNoTown() async {
+@Test("scenario: the sweep really settles", .enabled(if: isFullSweep, "set RIVAL_SWEEP=1"))
+func scenarioTheSweepReallySettles() async throws {
+    let runs = await gateGames.value.filter { $0.difficulty == .normal && $0.seed == 0 && $0.arm == .settles }
+    for run in runs {
+        #expect(!run.landings.isEmpty, name(run))
+        // A home route starts at a port there.
+        #expect(run.woodRoutes >= 1, name(run))
+        #expect(run.islandHuts >= 1, name(run))
+    }
+    // The small town's wood stores are full at home, so its ship waits there with the load.
+    let growing = try #require(runs.first { $0.town == .growing })
+    #expect(growing.woodHome > 0, name(growing))
+}
+
+@Test("scenario: paying ruins nobody", .enabled(if: isFullSweep, "set RIVAL_SWEEP=1"))
+func scenarioPayingRuinsNobody() async {
     for run in await gateGames.value {
         #expect(!run.isBankrupt, name(run))
         #expect(run.lowestAfterPaying >= 0, name(run))
@@ -90,20 +120,19 @@ func scenarioPayingForAnIslandBreaksNoTown() async {
 @Test("scenario: settling does not hold a growing town back", .enabled(if: isFullSweep, "set RIVAL_SWEEP=1"))
 func scenarioSettlingDoesNotHoldAGrowingTownBack() async {
     let milestones = [("Renaissance", \SettlementRun.renaissance), ("40th merchant", \SettlementRun.forty)]
-    // A town that never gets there is later than any that does.
-    let never = 2 * SettlementRun.hour
-    let oneMinute = 600
     for difficulty in gateDifficulties {
         let games = await gateGames.value.filter { $0.town == .growing && $0.difficulty == difficulty }
         let settlers = games.filter { $0.arm == .settles }
         let twins = games.filter { $0.arm == .twin }
         for (milestone, tick) in milestones {
-            let with = settlers.map { $0[keyPath: tick] ?? never }
-            let without = twins.map { $0[keyPath: tick] ?? never }
-            #expect(with.sorted()[with.count / 2] <= without.sorted()[without.count / 2], "\(difficulty.rawValue) \(milestone)")
-            for (run, (late, early)) in zip(settlers, zip(with, without)) {
-                #expect(late <= early + oneMinute, "\(milestone), \(name(run))")
+            let gate = DelayGate(
+                milestone, seeds: settlers.map(\.seed),
+                settlers: settlers.map { $0[keyPath: tick] }, twins: twins.map { $0[keyPath: tick] }
+            )
+            for line in gate.later {
+                printSweepLine("SETTLE_SWEEP later difficulty=\(difficulty.rawValue) \(line)")
             }
+            #expect(gate.failures.isEmpty, "\(difficulty.rawValue): \(gate.failures)")
         }
     }
 }

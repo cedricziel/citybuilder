@@ -70,16 +70,6 @@ private func cutOff(_ kind: BuildingKind, configure: (inout World, EntityID) -> 
     return session(inspecting: world, at: offRoad)
 }
 
-/// `KEEP_CARD_SHOTS=<folder>` writes what the test laid out, to look at.
-@MainActor
-private func keepShot(_ host: NSHostingView<AnyView>, _ name: String) {
-    guard let folder = ProcessInfo.processInfo.environment["KEEP_CARD_SHOTS"],
-          let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)
-    else { return }
-    host.cacheDisplay(in: host.bounds, to: bitmap)
-    try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
-}
-
 /// The card lies inside the screen, and every part whole inside it. A sideways phone is too short for
 /// that: its card scrolls, and only what stops the building and what shows the way must be in sight.
 @MainActor

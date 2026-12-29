@@ -184,14 +184,4 @@ func scenarioTheFootIsInSight(language: Language) throws {
         #expect(foot.height >= 44)
     }
 }
-
-/// `KEEP_CARD_SHOTS=<folder>` writes what the test laid out, to look at.
-@MainActor
-private func keepShot(_ host: NSHostingView<AnyView>, _ name: String) {
-    guard let folder = ProcessInfo.processInfo.environment["KEEP_CARD_SHOTS"],
-          let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds)
-    else { return }
-    host.cacheDisplay(in: host.bounds, to: bitmap)
-    try? bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("\(name).png"))
-}
 #endif

@@ -141,19 +141,6 @@ struct GuideCardShieldTests {
         #expect(!stage.shield.swallows(CGPoint(x: card.minX - 40, y: card.midY), at: lastMoment), "beside the card the map stays live")
     }
 
-    private func click(_ point: CGPoint, in window: NSWindow) throws {
-        let content = try #require(window.contentView)
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-            let event = try #require(NSEvent.mouseEvent(
-                with: type, location: NSPoint(x: point.x, y: content.bounds.height - point.y), modifierFlags: [],
-                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
-                eventNumber: 0, clickCount: 1, pressure: type == .leftMouseDown ? 1 : 0
-            ))
-            window.sendEvent(event)
-        }
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
-    }
-
     @Test("scenario: only the map loses its taps where the card stood")
     func onlyTheMap() async throws {
         let height = try tightHeight()

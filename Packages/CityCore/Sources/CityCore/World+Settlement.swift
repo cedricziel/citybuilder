@@ -71,13 +71,15 @@ public extension World {
         guard !settled.isEmpty else { return nil }
         let ports = settled.map { (island: $0, port: playerPort(on: $0)) }
         if let bare = ports.first(where: { $0.port == nil }) { return .port(bare.island) }
-        // The islands whose wood a route with a ship takes.
+        // The islands a route with a ship takes wood from, sawn or not.
         let sailed = Set(ships.values.compactMap(\.routeID))
         let loading = routes.values
             .filter { $0.state == .active && sailed.contains($0.id) }
             .flatMap { route in
                 route.manifest.filter { _, actions in
-                    actions.contains { if case .loadUpTo(.wood, _) = $0 { true } else { false } }
+                    actions.contains {
+                        if case let .loadUpTo(good, _) = $0 { good == .wood || good == .planks } else { false }
+                    }
                 }.keys
             }
         let map = tileToIslandMap()
