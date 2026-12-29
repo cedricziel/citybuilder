@@ -63,12 +63,12 @@ public extension GameSession {
     }
 
     /// The tool strip's material chips: the hovered tile's when there is
-    /// one, otherwise the camera-center tile's, so touch players see them
+    /// one, otherwise the viewed island's, so touch players see them
     /// before the first tap. Nil when the armed tool needs no materials.
     var armedCostBreakdown: [Good: GhostCost]? {
         if let ghost = ghostState() { return ghost.costBreakdown }
         guard case let .place(kind) = selectedTool else { return nil }
-        return costBreakdown(for: kind, anchor: viewedTile)
+        return costBreakdown(for: kind, on: viewedIsland)
     }
 
     /// The building whose art the map should load ahead: the one being placed, or the armed one the
