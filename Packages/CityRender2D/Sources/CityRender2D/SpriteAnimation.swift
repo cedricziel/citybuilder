@@ -208,7 +208,7 @@ public enum SpriteAnimation {
 }
 
 /// Pure function selecting the construction-scaffold frame index from the
-/// snapshot's `ticksSincePlacement` and the kind's `buildDurationTicks`.
+/// snapshot's `ticksSincePlacement` and the building's `buildDurationTicks`.
 /// No RNG, no clock — two replays of the same save show the same frame at
 /// the same tick (design D3, D7).
 public func constructionFrame(

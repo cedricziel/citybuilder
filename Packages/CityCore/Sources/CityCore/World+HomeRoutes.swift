@@ -52,8 +52,7 @@ public extension World {
         if voyage == nil, case let .failure(reason) = homePassage(from: port) {
             obstacle = reason
         }
-        let fleet = ships.values.filter { $0.owner == .player }
-        let onlyRoute = fleet.count == 1 ? fleet[0].routeID.flatMap { routes[$0] } : nil
+        let onlyRoute = fleet.count == 1 ? fleet.values.first?.routeID.flatMap { routes[$0] } : nil
         return HomeOffer(
             home: homeIslandID(in: tileToIslandMap()),
             goods: homeGoods(at: port).filter { voyage?.goods.contains($0.good) != true },
@@ -234,6 +233,21 @@ extension World {
 
     // MARK: - The way home
 
+    /// The player's operational ports on the home island.
+    func homePorts(tileToIsland: [TileCoordinate: IslandID]) -> [Building] {
+        let home = homeIslandID(in: tileToIsland)
+        return goodsBuffers(of: .player).filter {
+            $0.kind == .port && $0.state == .operational && islandFor(building: $0, tileToIsland: tileToIsland) == home
+        }
+    }
+
+    /// The length of a sea path, leg by leg.
+    static func seaLength(of path: [TileCoordinate]) -> Int64 {
+        zip(path, path.dropFirst()).reduce(Int64(0)) { sum, leg in
+            sum + Int64(Fixed2D(leg.0).distance(to: Fixed2D(leg.1)).raw)
+        }
+    }
+
     private struct Crossing {
         let homePort: EntityID
         let path: [TileCoordinate]
@@ -249,11 +263,7 @@ extension World {
     /// The way to the home port with the shortest sea path, ties by lower ID,
     /// and the free ship of the lowest ID that can reach the port.
     private func homePassage(from port: Building) -> Result<Passage, HomeOffer.Obstacle> {
-        let map = tileToIslandMap()
-        let home = homeIslandID(in: map)
-        let homePorts = goodsBuffers(of: .player).filter {
-            $0.kind == .port && $0.state == .operational && islandFor(building: $0, tileToIsland: map) == home
-        }
+        let homePorts = homePorts(tileToIsland: tileToIslandMap())
         guard !homePorts.isEmpty else { return .failure(.noHomePort) }
         let crossings = homePorts.compactMap { crossing(from: port, to: $0) }
         guard let best = crossings.min(by: { ($0.length, $0.homePort.raw) < ($1.length, $1.homePort.raw) }) else {
@@ -272,9 +282,6 @@ extension World {
 
     private func crossing(from port: Building, to homePort: Building) -> Crossing? {
         guard let from = port.shipAnchor, let to = homePort.shipAnchor, let path = seaPath(from: from, to: to) else { return nil }
-        let length = zip(path, path.dropFirst()).reduce(Int64(0)) { sum, leg in
-            sum + Int64(Fixed2D(leg.0).distance(to: Fixed2D(leg.1)).raw)
-        }
-        return Crossing(homePort: homePort.id, path: path, length: length)
+        return Crossing(homePort: homePort.id, path: path, length: Self.seaLength(of: path))
     }
 }

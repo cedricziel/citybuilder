@@ -52,7 +52,13 @@ public enum ItemSchema {
             optional: []
         ),
         "Vehicle": Fields(required: ["id", "age", "capacity"], optional: []),
-        "IslandStart": Fields(required: ["id", "colonyStock", "oldForestRegrowTicks"], optional: []),
+        "IslandStart": Fields(
+            required: [
+                "id", "colonyStock", "oldForestRegrowTicks", "settlePrice", "settlePriceStep", "settleReserve",
+                "settlerStock", "settlerBuildTicks"
+            ],
+            optional: []
+        ),
         "Decoration": Fields(required: ["id", "footprint", "cost"], optional: ["onPaving"])
     ]
 

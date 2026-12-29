@@ -183,7 +183,10 @@ enum Fixtures {
             "houseStockConsumptions": "2", "houseStockMinimum": "2"
         ],
         "Vehicle": ["id": "barrow", "age": "antiquity", "capacity": "3"],
-        "IslandStart": ["id": "kit", "colonyStock": "{ wood: 4 }", "oldForestRegrowTicks": "9"],
+        "IslandStart": [
+            "id": "kit", "colonyStock": "{ wood: 4 }", "oldForestRegrowTicks": "9", "settlePrice": "80",
+            "settlePriceStep": "40", "settleReserve": "10", "settlerStock": "{ wood: 4 }", "settlerBuildTicks": "5"
+        ],
         "Decoration": ["id": "gnome", "footprint": "[1, 1]", "cost": "5"],
         "Order": [
             "id": "crown-wood", "issuer": "crown", "good": "wood", "title": "Wood", "text": "Wood for the winter.",

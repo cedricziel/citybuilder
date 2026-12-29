@@ -323,6 +323,15 @@ public struct IslandStart: Equatable, Sendable {
     public var colonyStock: GoodAmounts
     /// Ticks until a tree felled on an island to settle stands again.
     public var oldForestRegrowTicks: Int
+    /// What settling the first island costs, and how much more each next one.
+    public var settlePrice: Int
+    public var settlePriceStep: Int
+    /// What stays in the till when the settlers are sent.
+    public var settleReserve: Int
+    /// Goods the new town center holds.
+    public var settlerStock: GoodAmounts
+    /// Ticks the new town center takes to go up.
+    public var settlerBuildTicks: Int
     public var origin: Origin
 }
 

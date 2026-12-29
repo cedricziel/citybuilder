@@ -59,7 +59,18 @@ items:
   # Spec: world-terrain / What an island game starts with.
   # On an island to settle a felled tree stands again after the regrow ticks.
   # Spec: forestry / Old forest grows back.
-  - { kind: IslandStart, id: island-start, colonyStock: { wood: 40, planks: 20 }, oldForestRegrowTicks: 400 }
+  # Settling costs the price, one step more for each island settled, and the
+  # reserve stays in the till. The settlers bring their stock and their town
+  # center goes up in the build ticks. Spec: island-settlement.
+  - kind: IslandStart
+    id: island-start
+    colonyStock: { wood: 40, planks: 20 }
+    oldForestRegrowTicks: 400
+    settlePrice: 8000
+    settlePriceStep: 4000
+    settleReserve: 1000
+    settlerStock: { wood: 40, planks: 20 }
+    settlerBuildTicks: 100
 
   # --- Decorations ---------------------------------------------------
   # Pieces that only make the town pretty: money, no goods, no building

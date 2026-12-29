@@ -138,4 +138,12 @@ public enum Command: Codable, Equatable, Sendable {
 
     /// Send a crown order's goods from the stores to a town center.
     case dispatchOrder(OrderID)
+
+    // MARK: - island-settlement
+
+    /// Pay for the island on offer and send settlers to it.
+    case settleIsland(IslandID)
+
+    /// Call the settlers back before they land, for the full price.
+    case recallSettlers
 }

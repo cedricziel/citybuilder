@@ -171,7 +171,7 @@ public struct InspectorViewModel: Sendable {
 
     private static func buildProgress(of building: Building) -> Double? {
         guard building.state == .planned || building.state == .constructing else { return nil }
-        let ticks = max(1, BuildingCatalog.spec(for: building.kind).buildDurationTicks)
+        let ticks = max(1, building.buildDurationTicks)
         return min(1, Double(building.ticksSincePlacement) / Double(ticks))
     }
 

@@ -394,7 +394,17 @@ extension Validator {
             let report = { (message: String) in log.error(message, at: start.origin, item: "IslandStart \(start.id)") }
             if index > 0 { report("a second `IslandStart` item, first declared at \(data.islandStarts[0].origin)") }
             checkGoods(start.colonyStock, field: "colonyStock", refs, report)
-            if start.oldForestRegrowTicks < 1 { report("`oldForestRegrowTicks` must be at least 1") }
+            checkGoods(start.settlerStock, field: "settlerStock", refs, report)
+            let atLeastOne = [
+                ("oldForestRegrowTicks", start.oldForestRegrowTicks), ("settlePrice", start.settlePrice),
+                ("settlerBuildTicks", start.settlerBuildTicks)
+            ]
+            for (field, value) in atLeastOne where value < 1 {
+                report("`\(field)` must be at least 1")
+            }
+            for (field, value) in [("settlePriceStep", start.settlePriceStep), ("settleReserve", start.settleReserve)] where value < 0 {
+                report("`\(field)` must not be negative")
+            }
         }
     }
 

@@ -288,8 +288,13 @@ private struct ItemReader {
 
     private func islandStart(_ id: String) -> IslandStart? {
         let stock = fields.amounts("colonyStock"), regrow = fields.int("oldForestRegrowTicks")
-        guard let stock, let regrow else { return nil }
-        return IslandStart(id: id, colonyStock: stock, oldForestRegrowTicks: regrow, origin: fields.origin)
+        let price = fields.int("settlePrice"), step = fields.int("settlePriceStep"), reserve = fields.int("settleReserve")
+        let settlers = fields.amounts("settlerStock"), build = fields.int("settlerBuildTicks")
+        guard let stock, let regrow, let price, let step, let reserve, let settlers, let build else { return nil }
+        return IslandStart(
+            id: id, colonyStock: stock, oldForestRegrowTicks: regrow, settlePrice: price, settlePriceStep: step,
+            settleReserve: reserve, settlerStock: settlers, settlerBuildTicks: build, origin: fields.origin
+        )
     }
 
     private func decoration(_ id: String) -> Decoration? {

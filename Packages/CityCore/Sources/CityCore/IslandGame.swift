@@ -24,6 +24,11 @@ public struct IslandGame: Codable, Hashable, Sendable {
     var islandsToSettle: [IslandToSettle]?
     /// Felled trees that will stand again, in the order they were felled.
     var regrowing: [Regrowth]?
+    /// The settlers on their way; nil while none sail.
+    var voyage: SettlerVoyage?
+    /// Where settlers set out from without a home port: where the game's first
+    /// ship started.
+    var settlerDock: TileCoordinate?
 }
 
 /// An island an island game leaves to nobody until the player settles it.
@@ -34,6 +39,8 @@ public struct IslandToSettle: Codable, Hashable, Sendable {
     public let townCenterSite: TileCoordinate
     /// The island stays in the list once it is the player's.
     public internal(set) var isSettled = false
+    /// The water where the settlers land; nil when no ship can get there.
+    var landingTile: TileCoordinate?
 }
 
 extension Island {
@@ -148,16 +155,12 @@ extension World {
             open.append(IslandToSettle(islandID: island.id, townCenterSite: center.anchor))
         }
         islandGame?.islandsToSettle = open
+        planVoyages()
     }
 
-    /// Puts the player's first ship on the water tile nearest `center`, ties
-    /// by row then column, among those a ship can sail from to the coast of
-    /// `colony`.
-    private mutating func anchorStartingShip(
-        near center: Building, reaching colony: Island, tileToIsland: [TileCoordinate: IslandID]
-    ) {
-        // Flood the water from the colony's coast. Tile indices, not
-        // coordinates, because the sea is most of the map.
+    /// The water a ship can sail to from the water beside `starts`, as tile
+    /// indices: the sea is most of the map.
+    func water(besides starts: [TileCoordinate]) -> (tiles: [Int], isReached: [Bool]) {
         var reached = [Bool](repeating: false, count: terrainGrid.count)
         var queue: [Int] = []
         func visit(_ index: Int) {
@@ -173,7 +176,7 @@ extension World {
             if index >= mapWidth { visit(index - mapWidth) }
             if index < terrainGrid.count - mapWidth { visit(index + mapWidth) }
         }
-        for tile in islandTiles(of: colony, tileToIsland: tileToIsland) {
+        for tile in starts {
             visit(besides: tile.y * mapWidth + tile.x)
         }
         var head = 0
@@ -181,6 +184,16 @@ extension World {
             visit(besides: queue[head])
             head += 1
         }
+        return (queue, reached)
+    }
+
+    /// Puts the player's first ship on the water tile nearest `center`, ties
+    /// by row then column, among those a ship can sail from to the coast of
+    /// `colony`.
+    private mutating func anchorStartingShip(
+        near center: Building, reaching colony: Island, tileToIsland: [TileCoordinate: IslandID]
+    ) {
+        let sea = water(besides: islandTiles(of: colony, tileToIsland: tileToIsland)).tiles
         let footprint = BuildingCatalog.spec(for: .townCenter).footprint
         let middleX = center.anchor.x + footprint.width / 2, middleY = center.anchor.y + footprint.height / 2
         func distance(_ index: Int) -> Int {
@@ -188,7 +201,7 @@ extension World {
             return dx * dx + dy * dy
         }
         // Index order is row, then column.
-        if let index = queue.min(by: { (distance($0), $0) < (distance($1), $1) }) {
+        if let index = sea.min(by: { (distance($0), $0) < (distance($1), $1) }) {
             addShip(at: TileCoordinate(x: index % mapWidth, y: index / mapWidth), owner: .player)
         }
     }
