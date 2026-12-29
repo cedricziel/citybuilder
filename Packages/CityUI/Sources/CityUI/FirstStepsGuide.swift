@@ -55,6 +55,10 @@ enum GuideTap: Equatable {
     case settlement(IslandID)
     /// The settlers' ship.
     case settlers
+    /// The build tray at the port, on a settled island that has none.
+    case buildPort(IslandID)
+    /// The settled island's port, with its card.
+    case islandPort(EntityID)
 }
 
 /// The first-hour guide: five steps and one collection's ledger. Spec:

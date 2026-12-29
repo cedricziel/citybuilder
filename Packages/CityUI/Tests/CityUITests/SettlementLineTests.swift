@@ -205,3 +205,72 @@ func scenarioOldGames() {
     let world = World.newGame(layout: .archipelago, seed: 0, islandGame: true)
     #expect(ShipsList.make(world: world, routes: []).settling == nil)
 }
+
+// MARK: - No way there
+
+@MainActor
+@Test("no line for an island no ship can reach, so the folded card stays as it was")
+func noLineForAnIslandNoShipCanReach() throws {
+    let game = try SettlingGame(reachable: false)
+    game.knowsTheBasics()
+    #expect(game.session.guideCard != nil)
+    #expect(game.line == nil)
+}
+
+@MainActor
+@Test("an island no ship can reach is listed without a price, and no row asks to settle it")
+func anIslandNoShipCanReachHasNoPrice() throws {
+    let game = try SettlingGame(reachable: false)
+    let settling = try #require(list(game).settling)
+    #expect(settling.name == game.name)
+    #expect(settling.price == nil)
+    #expect(settling.readyTitle == nil)
+}
+
+extension SettlingGame {
+    /// Puts the settlers' ship on a route that loads wood at `port`.
+    func takeWood(from port: EntityID) throws {
+        let id = EntityID(raw: session.world.nextEntityRaw)
+        session.world.nextEntityRaw &+= 1
+        session.world.routes[id] = Route(
+            id: id, waypoints: [.port(id: port)], manifest: [port: [.loadUpTo(good: .wood, qty: 40)]],
+            speed: ShipClass.default.baseSpeed, state: .active
+        )
+        let ship = try #require(session.world.ships.values.filter { $0.owner == .player }.map(\.id).max { $0.raw < $1.raw })
+        session.world.ships[ship]?.routeID = id
+    }
+}
+
+@MainActor
+@Test("scenario: after the landing")
+func scenarioAfterTheLanding() throws {
+    let game = try SettlingGame(money: 100_000)
+    game.knowsTheBasics()
+    game.land()
+    game.buildTownCenter()
+
+    let noPort = try #require(game.line)
+    #expect(noPort.title == "\(game.name): build a port")
+    #expect(noPort.detail == "Then ships can bring the wood home")
+    #expect(noPort.fill == nil)
+    #expect(!noPort.isReady)
+    let site = try #require(game.session.world.harbour(on: game.first))
+    game.session.follow(noPort.tap, animated: false)
+    #expect(game.session.buildRail.openDrawer == BuildCategory.of(.port))
+    #expect(game.cameraPoint == [Double(site.x), Double(site.y)])
+
+    let port = try game.buildPort()
+    game.session.refreshNextGoal()
+    let noRoute = try #require(game.line)
+    #expect(noRoute.title == "Bring the wood home")
+    #expect(noRoute.detail == "Tap the port on \(game.name)")
+    game.session.follow(noRoute.tap, animated: false)
+    #expect(game.session.selectedTile == game.session.world.buildings[port]?.anchor)
+
+    try game.takeWood(from: port)
+    game.session.world.economy.balance = 5000
+    game.session.refreshNextGoal()
+    let next = try #require(game.line)
+    #expect(next.title == "Save for \(game.session.islandName(game.later))")
+    #expect(next.detail == "$5,000 of $16,000 · wood grows back")
+}

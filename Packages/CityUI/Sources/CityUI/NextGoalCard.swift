@@ -115,6 +115,10 @@ extension GameSession {
         case let .good(good): followGood(good, animated: animated)
         case let .settlement(island): showOffer(of: island, animated: animated)
         case .settlers: followSettlers()
+        case let .buildPort(island): openPortTray(on: island, animated: animated)
+        case let .islandPort(id):
+            guard let port = world.buildings[id] else { return }
+            selectAndCenter(port, animated: animated)
         }
     }
 

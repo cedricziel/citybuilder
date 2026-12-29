@@ -23,6 +23,7 @@ import { Button } from "../Button/Button";
 import { FirstStepsCard, type FirstStepsCardProps } from "../FirstStepsCard/FirstStepsCard";
 import { NextGoalCard, type NextGoalCardProps } from "../NextGoalCard/NextGoalCard";
 import { AreaCountCapsule, type AreaCountTone } from "../AreaCountCapsule/AreaCountCapsule";
+import { SailingNote, type SailingNoteProps } from "../SailingNote/SailingNote";
 import "./GameScreen.css";
 
 export interface GameScreenProps {
@@ -59,6 +60,8 @@ export interface GameScreenProps {
   undo?: UndoPillProps;
   /** The iPhone's demolish question, in place of the tool strip and thumb bar. Phone only. */
   question?: DemolishQuestionProps;
+  /** The parchment note above the bottom controls: a voyage's, a landing's, winter's, hunger's or an idle building's. */
+  note?: SailingNoteProps;
   /** The red rejection capsule above the tool strip. */
   rejection?: string;
   /** The parchment announcement; `onResume` makes it hold the game (the deficit hint). */
@@ -139,6 +142,7 @@ export function GameScreen({
   undo,
   question,
   rejection,
+  note,
   banner,
   firstSteps,
   nextGoal,
@@ -226,6 +230,7 @@ export function GameScreen({
     ) : null;
   const bottomStack = (
     <div className="cb-game__bottom-stack">
+      {note ? <SailingNote {...note} /> : null}
       {rejection ? <RejectionBanner message={rejection} /> : null}
       {touch && undo ? <UndoPill {...undo} /> : null}
       {/* An open tray hides the strip, but not the first-steps guide's warning. */}

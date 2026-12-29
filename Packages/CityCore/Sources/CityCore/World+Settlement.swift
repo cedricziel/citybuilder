@@ -15,6 +15,14 @@ public struct SettlementOffer: Equatable, Sendable {
     public let reserve: Int64
 }
 
+/// What a settled island lacks before its wood comes home. Spec:
+/// `platform-shells` / The line leads on after paying.
+public enum SettlementNeed: Equatable, Sendable {
+    case port(IslandID)
+    /// No ship takes wood from the port.
+    case woodHome(IslandID, port: EntityID)
+}
+
 /// Why sending settlers is refused.
 public enum SettlementRefusal: Equatable, Sendable {
     case voyageUnderWay
@@ -36,6 +44,12 @@ public extension World {
         return islandsToSettle.first { $0.islandID == island }?.townCenterSite
     }
 
+    /// A ship can get from home to `island`; false unless it is one to settle.
+    /// The offer stays on such an island, to say so.
+    func canSail(to island: IslandID) -> Bool {
+        landingTile(of: island) != nil
+    }
+
     /// About how many ticks until the settlers reach the coast; nil while none
     /// sail. Fixed-point steps can add a tick to a leg.
     var settlerTicksLeft: Int? {
@@ -48,6 +62,28 @@ public extension World {
             // A ship stops at each waypoint, whatever is left of the tick.
             return ticks + Int((leg + speed - 1) / speed)
         }
+    }
+
+    /// Nil when every settled island has a port and a ship for its wood, and
+    /// while none is settled.
+    var settlementNeed: SettlementNeed? {
+        let settled = islandsToSettle.filter(\.isSettled).map(\.islandID)
+        guard !settled.isEmpty else { return nil }
+        let ports = settled.map { (island: $0, port: playerPort(on: $0)) }
+        if let bare = ports.first(where: { $0.port == nil }) { return .port(bare.island) }
+        // The islands whose wood a route with a ship takes.
+        let sailed = Set(ships.values.compactMap(\.routeID))
+        let loading = routes.values
+            .filter { $0.state == .active && sailed.contains($0.id) }
+            .flatMap { route in
+                route.manifest.filter { _, actions in
+                    actions.contains { if case .loadUpTo(.wood, _) = $0 { true } else { false } }
+                }.keys
+            }
+        let map = tileToIslandMap()
+        let served = Set(loading.compactMap { buildings[$0] }.compactMap { islandFor(building: $0, tileToIsland: map) })
+        guard let waiting = ports.first(where: { !served.contains($0.island) }), let port = waiting.port else { return nil }
+        return .woodHome(waiting.island, port: port.id)
     }
 
     /// The nearest island still free, by sea from home; nil while settlers
