@@ -91,12 +91,12 @@ func scenarioOneForesterKeepsOneLumberjackSuppliedAllYear() {
 @Test("scenario: a late forester still catches up")
 func scenarioALateForesterStillCatchesUp() {
     var camp = Camp(trees: 9)
-    var fewest = camp.treesInReach
-    for _ in 0 ..< 300 {
+    for _ in 0 ..< 420 {
         _ = camp.tick()
-        fewest = min(fewest, camp.treesInReach)
     }
+    #expect(camp.treesInReach == 2)
     camp.addForester()
+    var fewest = camp.treesInReach
     var most = 0
     for _ in 0 ..< 1200 {
         _ = camp.tick()
@@ -105,6 +105,49 @@ func scenarioALateForesterStillCatchesUp() {
     }
     #expect(fewest > 0)
     #expect(most >= 6, "\(most)")
+}
+
+private struct YearFromWinter {
+    let left: Int
+    let fewest: Int
+    let most: Int
+}
+
+/// The year after a forester comes on the first day of winter to a lumberjack
+/// that has worked alone for `alone` ticks: the trees it found, and the fewest
+/// and the most there were afterwards.
+private func yearFromWinter(alone: Int) -> YearFromWinter {
+    var camp = Camp(trees: 9, calendar: true)
+    camp.world.tickCount = UInt64(3 * Int(CalendarState.ticksPerSeason) - alone)
+    for _ in 0 ..< alone {
+        _ = camp.tick()
+    }
+    let left = camp.treesInReach
+    camp.addForester()
+    var fewest = left
+    var most = 0
+    for _ in 0 ..< 4 * Int(CalendarState.ticksPerSeason) {
+        _ = camp.tick()
+        fewest = min(fewest, camp.treesInReach)
+        most = max(most, camp.treesInReach)
+    }
+    return YearFromWinter(left: left, fewest: fewest, most: most)
+}
+
+@Test("scenario: a forester that comes in winter holds a wood of 5 trees")
+func scenarioAForesterThatComesInWinterHoldsAWoodOf5Trees() {
+    let year = yearFromWinter(alone: 240)
+    #expect(year.left == 5)
+    #expect(year.fewest > 0)
+    #expect(year.most >= 6, "\(year.most)")
+}
+
+@Test("scenario: a wood with fewer trees recovers after winter")
+func scenarioAWoodWithFewerTreesRecoversAfterWinter() {
+    let year = yearFromWinter(alone: 420)
+    #expect(year.left == 2)
+    #expect(year.fewest == 0)
+    #expect(year.most >= 6, "\(year.most)")
 }
 
 @Test("scenario: a lumberjack with room for one wood waits")
