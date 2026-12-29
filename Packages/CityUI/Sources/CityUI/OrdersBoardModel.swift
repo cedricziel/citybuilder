@@ -138,7 +138,11 @@ public struct OrdersBoardModel: Equatable {
 
     /// "by Spring 1203": the date of the season the window ends in.
     static func deadlineText(_ order: Order, in world: World) -> String {
-        GameText.string("orders.deadline", GameText.date(world.calendar.date(atTick: order.deadlineTick &- 1)))
+        deadlineText(order, calendar: world.calendar)
+    }
+
+    static func deadlineText(_ order: Order, calendar: CalendarState) -> String {
+        GameText.string("orders.deadline", GameText.date(calendar.date(atTick: order.deadlineTick &- 1)))
     }
 
     private static func card(_ order: Order, in world: World, locked: Bool, locale: Locale) -> Card {

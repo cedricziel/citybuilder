@@ -16,8 +16,8 @@ struct ManifestEditorSheet: View {
     let model: ManifestEditorModel
     let onDone: ([ManifestAction]) -> Void
     @State private var draft: ManifestDraft
-    @State private var verb: ManifestVerb = .load
-    @State private var good: Good = .wood
+    @State private var verb: ManifestVerb
+    @State private var good: Good
     @State private var quantity = ManifestDraft.defaultQuantity
     @Environment(\.dismiss) private var dismiss
 
@@ -26,6 +26,8 @@ struct ManifestEditorSheet: View {
         self.model = model
         self.onDone = onDone
         _draft = State(initialValue: ManifestDraft(actions: actions))
+        _verb = State(initialValue: model.opening.verb)
+        _good = State(initialValue: model.opening.good)
     }
 
     var body: some View {
