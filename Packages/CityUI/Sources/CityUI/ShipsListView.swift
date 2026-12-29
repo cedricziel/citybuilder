@@ -14,6 +14,11 @@ struct ShipsListView: View {
         return NavigationStack {
             ScrollViewReader { proxy in
                 List {
+                    if let notice = session.heldNotice {
+                        Section {
+                            HeldNoticeRow(text: notice, resume: session.dismissHeldCard)
+                        }
+                    }
                     if let wish = list.wish {
                         Section {
                             WishRow(wish: wish) { session.showWish(wish, animated: !reduceMotion) }
@@ -104,6 +109,23 @@ struct ShipsListView: View {
         } footer: {
             Text(l10n: "routes.idleShips", idle)
         }
+    }
+}
+
+/// Why the sheet's orders wait, and the way on: the card that says so is behind the sheet.
+struct HeldNoticeRow: View {
+    let text: String
+    let resume: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(text, systemImage: "pause.circle.fill")
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(GameText.string("pause.resume"), action: resume)
+                .buttonStyle(.borderedProminent)
+        }
+        .padding(.vertical, 4)
     }
 }
 

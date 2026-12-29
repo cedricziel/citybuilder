@@ -41,6 +41,8 @@ export interface IslandListRoute {
 }
 
 export interface IslandListProps {
+  /** A card behind the sheet holds the game: the first row says so and offers Resume. */
+  held?: boolean;
   /** The open wish for the luxury, first in the list. */
   wish?: IslandListWish;
   islands?: IslandListIsland[];
@@ -51,6 +53,7 @@ export interface IslandListProps {
   idleShips?: string;
   width?: number;
   height?: number;
+  onResume?: () => void;
   onShow?: () => void;
   onIsland?: (index: number) => void;
   onShip?: (index: number) => void;
@@ -67,6 +70,8 @@ const chevron = <Icon name="chevron.right" size={13} color="var(--cb-secondary-l
  * to what it names.
  */
 export function IslandList({
+  held,
+  onResume,
   wish,
   islands = [],
   ships = [],
@@ -83,6 +88,17 @@ export function IslandList({
 }: IslandListProps) {
   return (
     <Sheet title="Ships & islands" width={width} height={height} onDone={onDone}>
+      {held ? (
+        <InsetList>
+          <div className="cb-island-list__held">
+            <span className="cb-island-list__held-text">
+              <Icon name="pause.circle" size={18} />
+              The game is stopped. Your changes take effect when you resume.
+            </span>
+            <Button onClick={onResume}>Resume</Button>
+          </div>
+        </InsetList>
+      ) : null}
       {wish ? (
         <InsetList>
           <button type="button" className="cb-island-list__row cb-island-list__row--wish" onClick={onShow}>

@@ -4992,6 +4992,24 @@
         }
       }
     },
+    "held.notice" : {
+      "comment" : "In a sheet, while a card behind it holds the game.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Spiel steht. Deine Änderungen gelten, sobald es weitergeht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The game is stopped. Your changes take effect when you resume."
+          }
+        }
+      }
+    },
     "history.bountifulHarvest.text" : {
       "comment" : "{food} is the food the harvest adds.",
       "extractionState" : "manual",
