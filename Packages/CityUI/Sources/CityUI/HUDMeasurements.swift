@@ -66,7 +66,22 @@ struct HUDPanelFramesKey: PreferenceKey {
     }
 }
 
+/// The frame of the First steps or next goal card, which a building's card may stand under.
+struct GuideCardFrameKey: PreferenceKey {
+    static let defaultValue: CGRect? = nil
+
+    static func reduce(value: inout CGRect?, nextValue: () -> CGRect?) {
+        value = value ?? nextValue()
+    }
+}
+
 extension View {
+    func measuringGuideCard() -> some View {
+        background(GeometryReader { proxy in
+            Color.clear.preference(key: GuideCardFrameKey.self, value: proxy.frame(in: .global))
+        })
+    }
+
     /// Keeps what the HUD layer measured, for the views drawn over the map.
     func recordingHUDMeasurements(in hud: HUDViewModel) -> some View {
         onPreferenceChange(PlacementControlsHeightKey.self) { height in
@@ -74,6 +89,9 @@ extension View {
         }
         .onPreferenceChange(BottomControlsHeightKey.self) { height in
             MainActor.assumeIsolated { hud.bottomControlsHeight = height }
+        }
+        .onPreferenceChange(GuideCardFrameKey.self) { frame in
+            MainActor.assumeIsolated { hud.guideCardFrame = frame }
         }
         .onPreferenceChange(HUDPanelFramesKey.self) { frames in
             MainActor.assumeIsolated { hud.panelFrames = frames }

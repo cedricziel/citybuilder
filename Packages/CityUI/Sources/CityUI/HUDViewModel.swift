@@ -46,6 +46,8 @@ public final class HUDViewModel {
     var panelFrames: [CGRect] = []
     /// The message banner, which an open callout lets draw over it rather than move.
     var messageBanner: SessionBannerFrame?
+    /// The First steps or next goal card as laid out, in full-screen coordinates.
+    var guideCardFrame: CGRect?
     /// The height of the dock and tool strip, or of the strip beside the
     /// rail: the placement buttons stay above it.
     var placementControlsHeight: CGFloat = 0

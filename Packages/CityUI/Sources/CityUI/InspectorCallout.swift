@@ -21,7 +21,7 @@ struct InspectorCalloutView: View {
     /// The footer stands in two rows.
     @State private var footerWraps = false
     /// How far the footer's touch targets reach below the card.
-    @State private var overhang: CGFloat = 0
+    @State var overhang: CGFloat = 0
     @State private var hold: CalloutHold?
     @Environment(\.calloutTouchMinimum) private var touchMinimum
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -35,20 +35,21 @@ struct InspectorCalloutView: View {
         }
     }
 
-    /// The event chip under the top bar, as the HUD layer shows it.
-    private var leadingChipsHeight: CGFloat {
-        session.hud.eventChip == nil ? 0 : EventChipLayout.height(layout: layout)
-    }
-
     private func fullScreen(insets: EdgeInsets) -> some View {
         // Full-screen coordinates, the same space the world view projects into.
         GeometryReader { proxy in
             let port = session.portHomeSection
             let (anchor, half) = projection(viewSize: proxy.size)
-            let banner = session.hud.messageBanner.map {
-                SessionBannerFrame(frame: local($0.frame, in: proxy), isAlongBottom: $0.isAlongBottom)
-            }
-            let (open, bounds) = freeAreas(in: proxy, insets: insets, width: width(holding: port), banner: banner?.frame)
+            let banner = localBanner(in: proxy)
+            // Details needs the height left of First steps, whatever room stands under it.
+            let building = isExpanded ? nil : CGRect(origin: anchor, size: .zero).insetBy(dx: -half.width, dy: -half.height)
+            let (open, bounds) = freeAreas(
+                in: proxy,
+                insets: insets,
+                width: width(holding: port),
+                banner: banner?.frame,
+                building: building
+            )
             let neighbours = neighbourRects(viewSize: proxy.size)
             let roomAbove = InspectorCalloutLayout.roomAbove(viewModel)
             let fresh = { (size: CGSize) in
@@ -93,53 +94,12 @@ struct InspectorCalloutView: View {
                         // Lines and banners that came or went since the card settled leave its buttons where they are.
                         guard hold?.key != key || (hold?.lines == lines && hold?.banner == banner) else { return }
                         let fitted = CGSize(width: full.width, height: min(full.height, bounds.height))
-                        let settled = fresh(fitted)
-                        // The card stands right under a banner from the top that was up as it settled.
-                        let underBanner = banner.map {
-                            !$0.isAlongBottom && abs(settled.origin.y - $0.frame.maxY - MinimapLayout.gap) < 1
-                        } ?? false
-                        hold = CalloutHold(
-                            key: key, lines: lines, banner: banner, side: settled.side, x: settled.origin.x,
-                            bottom: settled.origin.y + fitted.height, bannerTop: underBanner ? settled.origin.y : nil
-                        )
+                        hold = CalloutHold(key: key, lines: lines, banner: banner, settled: fresh(fitted), height: fitted.height)
                     }
                     .offset(x: placed.origin.x, y: placed.origin.y)
             }
         }
         .ignoresSafeArea()
-    }
-
-    /// The free area for a card or panel `width` wide, without the message `banner` and clear of it.
-    func freeAreas(
-        in proxy: GeometryProxy, insets: EdgeInsets, width: CGFloat, banner: CGRect?
-    ) -> (open: CGRect, bounds: CGRect) {
-        let open = freeArea(in: proxy, insets: insets, width: width, banner: nil)
-        return (open, banner == nil ? open : freeArea(in: proxy, insets: insets, width: width, banner: banner))
-    }
-
-    /// The free area for a card or panel `width` wide, clear of the HUD's panels and of the message
-    /// `banner`.
-    private func freeArea(in proxy: GeometryProxy, insets: EdgeInsets, width: CGFloat, banner: CGRect?) -> CGRect {
-        let showsFirstSteps = session.guideCard != nil && !session.guideMakesWay(for: layout)
-        let area = InspectorCalloutLayout.freeArea(
-            size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
-            showsFirstSteps: showsFirstSteps,
-            showsOrdersBoard: session.isOrdersPresented && OrderBoardLayout.presentation(
-                in: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
-                showsFirstSteps: showsFirstSteps
-            ) == .column,
-            leadingChipsHeight: leadingChipsHeight,
-            panels: session.hud.panelFrames.map { local($0, in: proxy) } + [banner].compactMap(\.self),
-            calloutWidth: width
-        )
-        // The area ends a margin above the screen's edge, which the footer's targets may use.
-        return area.divided(atDistance: max(0, overhang - layout.margin), from: .maxYEdge).remainder
-    }
-
-    /// A measured frame in the callout's own coordinates.
-    private func local(_ frame: CGRect, in proxy: GeometryProxy) -> CGRect {
-        let origin = proxy.frame(in: .global).origin
-        return frame.offsetBy(dx: -origin.x, dy: -origin.y)
     }
 
     private func footer(of hold: CalloutHold, width: CGFloat) -> InspectorCalloutLayout.HeldFooter {

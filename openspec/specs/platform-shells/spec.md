@@ -423,6 +423,17 @@ On an iPhone in portrait, a banner SHALL show at its normal width under the Firs
 - **WHEN** a banner shows on a screen too short for both
 - **THEN** the card is hidden until the banner has gone
 
+### Requirement: A building's card stands by its building
+Beside an open First steps or next goal card, a building's callout SHALL keep left of the card's column. Where the building stands within that column and under the card, Details is closed and the callout fits below the card without scrolling, it SHALL use that room instead, so that it stays by its building.
+
+#### Scenario: A house under the First steps card
+- **WHEN** the player selects a house under the open First steps card on an 11-inch iPad and the callout fits below the card
+- **THEN** the callout stands by the house, below the card
+
+#### Scenario: A callout that doesn't fit under the card stays whole
+- **WHEN** the room below the First steps card is shorter than the callout, or Details is open
+- **THEN** the callout stands left of the card's column
+
 ### Requirement: Banners pass behind the top bar
 A session banner that slides in or out from the top SHALL pass behind the status pill and the menus, never over them.
 

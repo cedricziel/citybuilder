@@ -251,6 +251,7 @@ extension CityRootView {
                     onRow: { session.follow($0, animated: !reduceMotion) },
                     onFold: session.hud.foldFirstSteps
                 )
+                .measuringGuideCard()
                 // Folded, the card shrinks toward its capsule's corner.
                 .panelTransition(layout.showsGuideCapsule(session.hud) ? .fade : .fold)
                 .id(layout.showsGuideCapsule(session.hud))
