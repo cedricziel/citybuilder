@@ -136,6 +136,11 @@ struct BuildDrawerView: View {
     private static let maxTilesHeight: CGFloat = 280
     private static let minTilesHeight: CGFloat = 96
 
+    /// The eight decorations stand in two rows of four, as the canvas draws them.
+    static func columns(for category: BuildCategory, layout: HUDLayout) -> Int {
+        category == .decor ? 4 : layout.drawerColumns
+    }
+
     static func tilesHeight(availableHeight: CGFloat) -> CGFloat {
         max(minTilesHeight, min(maxTilesHeight, availableHeight - chromeHeight))
     }
@@ -144,7 +149,7 @@ struct BuildDrawerView: View {
         if let category = rail.openDrawer, !session.isGameOver {
             let items = BuildCategory.items(in: category, isHidden: session.isHidden)
             let tileWidth: CGFloat = layout.isPhone ? 78 : 92
-            let columnCount = layout.drawerColumns
+            let columnCount = Self.columns(for: category, layout: layout)
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(category.label).font(Parchment.title())

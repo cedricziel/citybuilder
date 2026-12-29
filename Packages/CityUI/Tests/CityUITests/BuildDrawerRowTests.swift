@@ -36,9 +36,20 @@ func drawerRowTilesShareTopAndHeight(_ category: BuildCategory) throws {
     let first = try #require(kinds.first.flatMap { frames[$0] }, "no tile was measured")
     // As tall as its content, not stretched over the drawer.
     #expect((60 ... 130).contains(first.height))
-    for start in stride(from: 0, to: kinds.count, by: layout.drawerColumns) {
-        let row = kinds[start ..< min(start + layout.drawerColumns, kinds.count)].compactMap { frames[$0] }
+    let columns = BuildDrawerView.columns(for: category, layout: layout)
+    for start in stride(from: 0, to: kinds.count, by: columns) {
+        let row = kinds[start ..< min(start + columns, kinds.count)].compactMap { frames[$0] }
         #expect(Set(row.map { $0.minY.rounded() }).count <= 1, "tops differ: \(row.map(\.minY))")
         #expect(Set(row.map { $0.height.rounded() }).count <= 1, "heights differ: \(row.map(\.height))")
     }
+}
+
+@MainActor
+@Test("the Decor drawer shows its eight pieces in two rows of four")
+func theDecorDrawerHasTwoRows() {
+    let layout = HUDLayout.make(size: CGSize(width: 1180, height: 820), idiom: .pad)
+    let frames = tileFrames(of: .decor, in: GameSession(), layout: layout)
+
+    #expect(frames.count == 8)
+    #expect(Set(frames.values.map { $0.minY.rounded() }).count == 2)
 }
