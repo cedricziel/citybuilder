@@ -154,9 +154,9 @@ private let pins: [ClassicWorld: UInt64] = [
     .islandGame9: 1_540_344_850_950_726_522,
     .easyIslandGame: 16_513_765_856_065_407_529,
     .hardIslandGame: 8_727_392_550_033_571_970,
-    .playedIslandGame: 7_491_191_071_436_477_851,
-    .playedArchipelago: 3_402_659_094_801_258_203,
-    .playedRivals: 9_643_300_464_521_852_378,
+    .playedIslandGame: 12_810_151_775_168_347_106,
+    .playedArchipelago: 17_938_671_598_840_059_346,
+    .playedRivals: 12_440_328_364_455_468_951,
     .playedChain: 5_859_934_729_271_539_048,
     .playedHaul: 5_955_921_936_794_179_282,
     .playedHomeRoute: 16_215_963_095_168_995_515

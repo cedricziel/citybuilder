@@ -160,7 +160,7 @@ items:
     cost: 80                         # money only, so wood can always restart
     buildTicks: 25
     catchmentRadius: 2               # cuts forest within 2 tiles of its plot
-    recipe: { outputs: { wood: 1 }, cycleTicks: 30 }
+    recipe: { outputs: { wood: 2 }, cycleTicks: 80 }
 
   # Plants one forest tile on open grass within 2 tiles every cycle;
   # planting is Swift (Systems/ForestrySystem.swift). Spec: forestry
@@ -171,7 +171,7 @@ items:
     footprint: [2, 2]
     cost: 60
     buildTicks: 20
-    plantTicks: 40                   # a hut cuts a tree every 30 ticks
+    plantTicks: 60                   # a hut cuts a tree every 80 ticks
     catchmentRadius: 2               # the same reach as a hut
 
   - kind: Building

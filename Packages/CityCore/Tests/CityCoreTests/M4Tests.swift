@@ -23,20 +23,24 @@ func scenarioCatalogEnumerable() {
 }
 
 @Test("scenario: lumberjack produces wood without inputs")
-func scenarioLumberjackProducesWoodWithoutInputs() {
+func scenarioLumberjackProducesWoodWithoutInputs() throws {
     var world = mapWithForestNeighbor()
+    world.terrainGrid[6 * 12 + 7] = .forest
     let anchor = TileCoordinate(x: 5, y: 5)
     world.enqueue(.place(.lumberjackHut, at: anchor))
     world.tick()
-    let id = world.snapshot().occupiedTiles[anchor]
-    if let buildingId = id {
-        // Skip past construction and one cycle.
-        for _ in 0 ... WoodPace.hutBuild + WoodPace.hutCycle {
-            world.tick()
-        }
-        let stock = world.stockpiles[buildingId]
-        #expect((stock?.quantity(of: .wood) ?? 0) >= 1, "lumberjack should produce at least one wood")
+    let id = try #require(world.occupiedTiles[anchor])
+    while world.buildings[id]?.state != .operational {
+        world.tick()
     }
+    // The tick that finished the hut was its first tick of work.
+    for _ in 0 ..< 78 {
+        world.tick()
+    }
+    #expect(world.stockpiles[id]?.quantity(of: .wood) == 0)
+    world.tick()
+    #expect(world.stockpiles[id]?.quantity(of: .wood) == 2)
+    #expect(world.terrainGrid.count { $0 == .forest } == 1)
 }
 
 @Test("scenario: sawmill consumes wood to produce planks")
