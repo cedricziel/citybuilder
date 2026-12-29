@@ -8,3 +8,9 @@
   line-height: 16px;
   font-weight: 600;
 }
+
+/* News in the refusal's place: parchment ink, not red. */
+.cb-rejection--neutral {
+  background: color-mix(in srgb, var(--cb-parchment-ink) 90%, transparent);
+  color: var(--cb-parchment);
+}

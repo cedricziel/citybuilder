@@ -53,9 +53,26 @@ extension GameSession {
         guard !isGameOver else { return }
         if let request = demolishConfirmation(at: tile) {
             demolishRequest = request
+        } else if world.decorations?.covers(tile) == true {
+            removeDecoration(at: tile)
         } else {
             enqueue(.demolish(at: tile))
         }
+    }
+
+    /// The top piece goes at once, without a question: all its money comes back.
+    private func removeDecoration(at tile: TileCoordinate) {
+        let command = Command.clearDecorations(at: [tile], all: false)
+        // Asked again while the game stands still, it would take the paving below too.
+        guard !world.pendingCommands.contains(command),
+              let piece = world.decorations?.piece(at: tile) ?? world.decorations?.paving(at: tile)
+        else { return }
+        enqueue(command)
+        UISounds.play(.tap)
+        hud.showNote(
+            GameText.string("decor.removed", piece.kind.displayName, HUDViewModel.formatMoney(piece.kind.price)),
+            now: Date()
+        )
     }
 
     /// The player said yes: demolishes, and drops the selection when it

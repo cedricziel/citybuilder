@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
-import { buildingSprites } from "../../generated/buildings";
 import { drawerCaption, type DrawerTile } from "../BuildDrawer/BuildDrawer";
 import { GoodIcon, type Good } from "../GoodIcon/GoodIcon";
 import { Icon } from "../Icon/Icon";
 import { Parchment } from "../Parchment/Parchment";
 import "./BuildTray.css";
 import { retina } from "../retina";
+import { tileArtSource } from "../BuildDrawer/tileArt";
 
-export type TrayCategory = "Town" | "Gather" | "Craft";
+export type TrayCategory = "Town" | "Gather" | "Craft" | "Decor";
 
 export interface TrayTile extends DrawerTile {
   category: TrayCategory;
@@ -18,7 +18,7 @@ export interface TrayTile extends DrawerTile {
 }
 
 export interface BuildTrayProps {
-  /** Every visible building, category after category: Town, Gather, Craft. */
+  /** Every visible building and decoration, category after category: Town, Gather, Craft, Decor. */
   tiles: TrayTile[];
   /** Label of the armed tile: a red outline. */
   armed?: string;
@@ -48,7 +48,7 @@ export function trayCategory(
 }
 
 /**
- * The iPhone's build tray: every building in one scrolling row or column, with
+ * The iPhone's build tray: every building and decoration in one scrolling row or column, with
  * a separator between categories. It stays open after a pick, so a second house
  * takes two taps. Each tile shows the sprite, name and price; a locked one the
  * tech that unlocks it. iPad, Mac and Apple TV use `BuildDrawer`.
@@ -101,7 +101,7 @@ export function BuildTray({
                 onClick={() => !locked && onSelect?.(tile.label)}
               >
                 <span className="cb-tray__art">
-                  <img {...retina(buildingSprites[tile.art])} alt="" />
+                  <img {...retina(tileArtSource(tile.art))} alt="" />
                 </span>
                 <span className="cb-tray__name">{tile.label}</span>
                 <span

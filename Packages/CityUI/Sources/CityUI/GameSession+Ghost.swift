@@ -7,43 +7,64 @@ extension GameSession {
     /// the tick boundary, so the green / red tint matches reality.
     /// A pending placement overrides the hover.
     public func ghostState() -> GhostPreview? {
-        ghostSite().map { ghostPreview(kind: $0.kind, tile: $0.tile) }
+        ghostSite().map { ghostPreview($0.item, tile: $0.tile) }
     }
 
-    /// The building and tile the ghost shows: the pending placement, else
-    /// the armed building at the hovered tile.
-    func ghostSite() -> (kind: BuildingKind, tile: TileCoordinate)? {
-        if let pending = pendingPlacement { return (pending.kind, pending.anchor) }
-        guard let tile = hoveredTile, case let .place(kind) = selectedTool else { return nil }
-        return (kind, tile)
+    /// What the ghost shows and where: the pending placement, else
+    /// the armed building or decoration at the hovered tile.
+    func ghostSite() -> (item: BuildItem, tile: TileCoordinate)? {
+        if let pending = pendingPlacement { return (pending.item, pending.anchor) }
+        guard let tile = hoveredTile else { return nil }
+        return switch selectedTool {
+        case let .place(kind): (.building(kind), tile)
+        case let .decorate(kind): (.decoration(kind), tile)
+        case .inspect, .demolish: nil
+        }
     }
 
-    private func ghostPreview(kind: BuildingKind, tile: TileCoordinate) -> GhostPreview {
+    private func ghostPreview(_ item: BuildItem, tile: TileCoordinate) -> GhostPreview {
         GhostPreview(
-            kind: kind, tile: tile, valid: isValidPlacement(kind, at: tile),
-            costBreakdown: costBreakdown(for: kind, anchor: tile)
+            item: item, tile: tile, valid: isValidPlacement(item, at: tile),
+            costBreakdown: item.building.flatMap { costBreakdown(for: $0, anchor: tile) }
         )
     }
 
-    /// Whether the player may place `kind` at `tile` and can pay for it,
+    /// Whether the player may place `item` at `tile` and can pay for it,
     /// the ghost's green tint.
+    func isValidPlacement(_ item: BuildItem, at tile: TileCoordinate) -> Bool {
+        placementRefusal(item, at: tile) == nil
+    }
+
     func isValidPlacement(_ kind: BuildingKind, at tile: TileCoordinate) -> Bool {
-        placementRefusal(kind, at: tile) == nil
+        isValidPlacement(.building(kind), at: tile)
     }
 
-    /// Why the world would turn down `kind` at `tile` right now, nil when
+    /// Why the world would turn down `item` at `tile` right now, nil when
     /// it would build it. Covers the money the simulation charges too.
-    func placementRefusal(_ kind: BuildingKind, at tile: TileCoordinate) -> PlacementRefusal? {
-        if case let .rejected(reason) = world.canPlace(kind, at: tile) {
-            return .turnedDown(reason, placing: kind, at: tile, in: world)
+    func placementRefusal(_ item: BuildItem, at tile: TileCoordinate) -> PlacementRefusal? {
+        switch item {
+        case let .building(kind):
+            if case let .rejected(reason) = world.canPlace(kind, at: tile) {
+                return .turnedDown(reason, placing: item, at: tile, in: world)
+            }
+        case let .decoration(kind):
+            switch world.decorationRejection(kind, at: tile) {
+            case let .site(reason): return .turnedDown(reason, placing: item, at: tile, in: world)
+            case .needsSoil: return .needsSoil(kind)
+            case nil: break
+            }
         }
-        return world.economy.balance >= BuildingCatalog.spec(for: kind).cost ? nil : .noMoney
+        return world.economy.balance >= item.price ? nil : .noMoney
     }
 
-    /// Shows why `kind` can't go on `tile` and returns true, or returns
+    func placementRefusal(_ kind: BuildingKind, at tile: TileCoordinate) -> PlacementRefusal? {
+        placementRefusal(.building(kind), at: tile)
+    }
+
+    /// Shows why `item` can't go on `tile` and returns true, or returns
     /// false when it can.
-    func refusesPlacement(_ kind: BuildingKind, at tile: TileCoordinate) -> Bool {
-        guard let refusal = placementRefusal(kind, at: tile) else { return false }
+    func refusesPlacement(_ item: BuildItem, at tile: TileCoordinate) -> Bool {
+        guard let refusal = placementRefusal(item, at: tile) else { return false }
         refuse(refusal)
         return true
     }
@@ -57,8 +78,11 @@ extension GameSession {
 
     /// Queues a placement and taps the haptic, unless the same one is
     /// already waiting for the tick: it could only be rejected there.
-    func enqueuePlacement(_ kind: BuildingKind, at tile: TileCoordinate) {
-        let command = Command.place(kind, at: tile)
+    func enqueuePlacement(_ item: BuildItem, at tile: TileCoordinate) {
+        let command: Command = switch item {
+        case let .building(kind): .place(kind, at: tile)
+        case let .decoration(kind): .decorate(kind, at: [tile])
+        }
         guard !world.pendingCommands.contains(command) else { return }
         beginUndoStep()
         enqueue(command)
@@ -107,30 +131,36 @@ extension GameSession {
     enum PlacementRefusal: Equatable {
         case rejected(PlacementRejection)
         case noMoney
-        /// A building stands on the site.
-        case occupied(by: BuildingKind)
+        /// A building or a decoration stands on the site.
+        case occupied(by: BuildItem)
+        /// Paving lies where something grows.
+        case needsSoil(DecorationKind)
 
-        /// The world's `reason` against `kind` at `anchor`, with the building in the way where there is one.
+        /// The world's `reason` against `item` at `anchor`, with what is in the way where there is something.
         static func turnedDown(
-            _ reason: PlacementRejection, placing kind: BuildingKind, at anchor: TileCoordinate, in world: World
+            _ reason: PlacementRejection, placing item: BuildItem, at anchor: TileCoordinate, in world: World
         ) -> PlacementRefusal {
             guard reason == .tileOccupied else { return .rejected(reason) }
-            let blocker = BuildingCatalog.spec(for: kind).footprint.tiles(anchor: anchor).lazy
-                .compactMap { world.occupiedTiles[$0].flatMap { world.buildings[$0] } }.first
-            return blocker.map { .occupied(by: $0.kind) } ?? .rejected(reason)
+            let blocker = item.footprint.tiles(anchor: anchor).lazy.compactMap { tile -> BuildItem? in
+                if let building = world.occupiedTiles[tile].flatMap({ world.buildings[$0] }) { return .building(building.kind) }
+                let piece = world.decorations?.piece(at: tile) ?? world.decorations?.paving(at: tile)
+                return piece.map { .decoration($0.kind) }
+            }.first
+            return blocker.map { .occupied(by: $0) } ?? .rejected(reason)
         }
 
         func message(in world: World) -> String {
             switch self {
             case let .rejected(reason): PlacementRejectionText.message(for: reason, in: world)
             case .noMoney: GameText.string("placement.noMoney")
-            case let .occupied(kind): GameText.string("placement.occupiedBy", BuildTool.place(kind).displayName)
+            case let .occupied(item): GameText.string("placement.occupiedBy", item.displayName)
+            case let .needsSoil(kind): GameText.string("placement.needsSoil.\(kind.rawValue)")
             }
         }
     }
 
     public struct GhostPreview: Equatable, Sendable {
-        public let kind: BuildingKind
+        public let item: BuildItem
         public let tile: TileCoordinate
         public let valid: Bool
         /// Per-good `(need, have)` pair for the armed building on the
@@ -140,13 +170,18 @@ extension GameSession {
         /// red.
         public let costBreakdown: [Good: GhostCost]?
 
+        /// The building; nil for a decoration.
+        public var kind: BuildingKind? {
+            item.building
+        }
+
         public init(
-            kind: BuildingKind,
+            item: BuildItem,
             tile: TileCoordinate,
             valid: Bool,
             costBreakdown: [Good: GhostCost]? = nil
         ) {
-            self.kind = kind
+            self.item = item
             self.tile = tile
             self.valid = valid
             self.costBreakdown = costBreakdown

@@ -233,7 +233,7 @@ private func armedPathToolOutlivesTheDrawer(tool: BuildTool) {
 func scrolledTrayBecomesThatDrawer() {
     let session = makeSession(width: narrow)
     session.withBuildRail { $0.showTray(at: .town, in: session) }
-    session.buildRail.leadingTile = BuildCategory.kinds(in: .gather, isHidden: session.isHidden).first
+    session.buildRail.leadingTile = BuildCategory.items(in: .gather, isHidden: session.isHidden).first
 
     resize(session, to: wide)
 
@@ -324,7 +324,7 @@ func narrowingKeepsOnePanel() {
 func buildKeysNameTheRailEntries() {
     let keys = Dictionary(uniqueKeysWithValues: GameSession.buildKeys.map { ($0.key, $0.item) })
     #expect(keys == [
-        "1": .category(.town), "2": .category(.gather), "3": .category(.craft), "r": .road, "x": .demolish
+        "1": .category(.town), "2": .category(.gather), "3": .category(.craft), "4": .category(.decor), "r": .road, "x": .demolish
     ])
 }
 

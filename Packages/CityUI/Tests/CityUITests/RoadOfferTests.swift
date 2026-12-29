@@ -460,11 +460,11 @@ func roadLinesWrap(language: Language, typeSize: DynamicTypeSize) {
     Language.$scoped.withValue(language) {
         let materials = PlacementBarContent.materials([.wood: GhostCost(need: 2, have: 0, status: .queueable)], canStart: true)
         var warned = PlacementBarContent(
-            kind: .farm, name: BuildTool.place(.farm).displayName, price: "$60", materials: materials, reason: nil
+            item: .building(.farm), name: BuildTool.place(.farm).displayName, price: "$60", materials: materials, reason: nil
         )
         warned.roadLine = GameText.string("placement.bar.cutOff")
         var offered = PlacementBarContent(
-            kind: .road, name: GameText.string("roadGap.missing.many", 60), price: "$300", materials: [], reason: nil
+            item: .building(.road), name: GameText.string("roadGap.missing.many", 60), price: "$300", materials: [], reason: nil
         )
         offered.nextLine = GameText.string("roadGap.next")
         offered.note = GameText.string("roadGap.to.marketplace")

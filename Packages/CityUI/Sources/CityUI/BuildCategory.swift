@@ -21,18 +21,20 @@ public enum BuildPalette {
     }
 }
 
-/// The build rail's drawers. Spec: `platform-shells` / Build categories,
+/// The build rail's drawers: three of buildings and one of decorations. Spec: `platform-shells` / Build categories,
 /// rail and drawers.
 public enum BuildCategory: String, CaseIterable, Hashable, Sendable {
     case town
     case gather
     case craft
+    case decor
 
     public var label: String {
         switch self {
         case .town: GameText.string("build.category.town")
         case .gather: GameText.string("build.category.gather")
         case .craft: GameText.string("build.category.craft")
+        case .decor: GameText.string("build.category.decor")
         }
     }
 
@@ -41,15 +43,17 @@ public enum BuildCategory: String, CaseIterable, Hashable, Sendable {
         case .town: "1"
         case .gather: "2"
         case .craft: "3"
+        case .decor: "4"
         }
     }
 
-    /// The kind whose sprite stands for the category on the rail.
-    public var representative: BuildingKind {
+    /// What stands for the category on the rail and the iPhone's bar.
+    public var representative: BuildItem {
         switch self {
-        case .town: .house
-        case .gather: .lumberjackHut
-        case .craft: .sawmill
+        case .town: .building(.house)
+        case .gather: .building(.lumberjackHut)
+        case .craft: .building(.sawmill)
+        case .decor: .decoration(.tree)
         }
     }
 
@@ -59,8 +63,23 @@ public enum BuildCategory: String, CaseIterable, Hashable, Sendable {
         kind.category.flatMap(BuildCategory.init(rawValue:))
     }
 
+    public static func of(_ item: BuildItem) -> BuildCategory? {
+        switch item {
+        case let .building(kind): of(kind)
+        case .decoration: .decor
+        }
+    }
+
+    /// The category's buildings; none for Decor.
     public static func kinds(in category: BuildCategory, isHidden: (BuildingKind) -> Bool) -> [BuildingKind] {
         BuildPalette.visibleKinds(isHidden: isHidden).filter { of($0) == category }
+    }
+
+    /// Everything the category offers, in the order shown. Decorations are never hidden.
+    public static func items(in category: BuildCategory, isHidden: (BuildingKind) -> Bool) -> [BuildItem] {
+        category == .decor
+            ? DecorationKind.allCases.map(BuildItem.decoration)
+            : kinds(in: category, isHidden: isHidden).map(BuildItem.building)
     }
 }
 
@@ -72,7 +91,7 @@ public struct BuildRailModel: Equatable, Sendable {
 
     public private(set) var openDrawer: BuildCategory?
     /// The tray's tile at its leading edge: where it is scrolled to, and whose category it highlights.
-    public var leadingTile: BuildingKind?
+    public var leadingTile: BuildItem?
     /// The tray was closed when the bar's picture opened it, so leaving without a pick closes it.
     private var openedForChoosing = false
 
@@ -90,13 +109,18 @@ public struct BuildRailModel: Equatable, Sendable {
 
     @MainActor
     public mutating func arm(_ kind: BuildingKind, in session: GameSession, keepsOpen: Bool = false) {
-        guard !session.isLocked(kind) else { return }
+        arm(.building(kind), in: session, keepsOpen: keepsOpen)
+    }
+
+    @MainActor
+    public mutating func arm(_ item: BuildItem, in session: GameSession, keepsOpen: Bool = false) {
+        if let kind = item.building, session.isLocked(kind) { return }
         if session.isChoosingBuilding {
             openedForChoosing = false
-            session.changePendingBuilding(to: kind)
-        } else if session.selectedTool != .place(kind) {
+            session.changePendingBuilding(to: item)
+        } else if session.selectedTool != item.tool {
             // Setting the tool again would drop a pending building.
-            session.selectTool(.place(kind))
+            session.selectTool(item.tool)
         }
         if !keepsOpen { close() }
     }
@@ -132,7 +156,7 @@ public struct BuildRailModel: Equatable, Sendable {
     @MainActor
     private mutating func openTray(at category: BuildCategory, in session: GameSession) {
         openDrawer = category
-        leadingTile = BuildCategory.kinds(in: category, isHidden: session.isHidden).first
+        leadingTile = BuildCategory.items(in: category, isHidden: session.isHidden).first
         session.selectedTile = nil
         session.hud.closeStocksTray()
         session.yieldToPhonePanel()
@@ -145,13 +169,13 @@ public struct BuildRailModel: Equatable, Sendable {
         session.clearTool()
         if openDrawer == nil { UISounds.play(.open) }
         openTray(at: category, in: session)
-        leadingTile = kind
+        leadingTile = .building(kind)
     }
 
     /// The placement bar's picture: the tray opens over the waiting building, where it was left.
     @MainActor
     public mutating func chooseAnother(in session: GameSession) {
-        guard let pending = session.pendingPlacement, let category = BuildCategory.of(pending.kind) else { return }
+        guard let pending = session.pendingPlacement, let category = BuildCategory.of(pending.item) else { return }
         openedForChoosing = openDrawer == nil
         if openDrawer == nil { openTray(at: category, in: session) }
         UISounds.play(.open)
@@ -186,7 +210,11 @@ public struct BuildRailModel: Equatable, Sendable {
             return
         }
         guard !session.isPlacementPending else { return }
-        if case let .place(kind) = session.selectedTool, kind != .road { session.clearTool() }
+        switch session.selectedTool {
+        case let .place(kind) where kind != .road: session.clearTool()
+        case .decorate: session.clearTool()
+        default: break
+        }
         close()
     }
 
@@ -199,7 +227,10 @@ public struct BuildRailModel: Equatable, Sendable {
     /// The open drawer or the tray's leading tile, else the armed kind's category.
     public func highlightedCategory(armed: BuildTool) -> BuildCategory? {
         if let openDrawer { return leadingTile.flatMap(BuildCategory.of) ?? openDrawer }
-        if case let .place(kind) = armed { return BuildCategory.of(kind) }
-        return nil
+        switch armed {
+        case let .place(kind): return BuildCategory.of(kind)
+        case .decorate: return .decor
+        case .inspect, .demolish: return nil
+        }
     }
 }

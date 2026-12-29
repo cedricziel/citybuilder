@@ -1609,6 +1609,24 @@
         }
       }
     },
+    "build.category.decor" : {
+      "comment" : "The build section of decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deko"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decor"
+          }
+        }
+      }
+    },
     "build.category.gather" : {
       "comment" : "Build rail category.",
       "extractionState" : "manual",
@@ -3441,6 +3459,168 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ BC"
+          }
+        }
+      }
+    },
+    "decor.removed" : {
+      "comment" : "A decoration was removed: its name, the money back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ entfernt · %2$@ zurück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ removed · %2$@ back"
+          }
+        }
+      }
+    },
+    "decoration.name.bench" : {
+      "comment" : "A decoration's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bank"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bench"
+          }
+        }
+      }
+    },
+    "decoration.name.flower-bed" : {
+      "comment" : "A decoration's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flower bed"
+          }
+        }
+      }
+    },
+    "decoration.name.fountain" : {
+      "comment" : "A decoration's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brunnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fountain"
+          }
+        }
+      }
+    },
+    "decoration.name.hedge" : {
+      "comment" : "A decoration's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecke"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedge"
+          }
+        }
+      }
+    },
+    "decoration.name.lamp" : {
+      "comment" : "A decoration's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laterne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lamp"
+          }
+        }
+      }
+    },
+    "decoration.name.paving" : {
+      "comment" : "A decoration's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pflaster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paving"
+          }
+        }
+      }
+    },
+    "decoration.name.statue" : {
+      "comment" : "A decoration's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statue"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statue"
+          }
+        }
+      }
+    },
+    "decoration.name.tree" : {
+      "comment" : "A decoration's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tree"
           }
         }
       }
@@ -10668,6 +10848,60 @@
         }
       }
     },
+    "placement.needsSoil.flower-bed" : {
+      "comment" : "Refused: it would stand on paving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beete brauchen Erde. Entferne zuerst das Pflaster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flower beds need soil. Remove the paving first."
+          }
+        }
+      }
+    },
+    "placement.needsSoil.hedge" : {
+      "comment" : "Refused: it would stand on paving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecken brauchen Erde. Entferne zuerst das Pflaster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hedges need soil. Remove the paving first."
+          }
+        }
+      }
+    },
+    "placement.needsSoil.tree" : {
+      "comment" : "Refused: it would stand on paving.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bäume brauchen Erde. Entferne zuerst das Pflaster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trees need soil. Remove the paving first."
+          }
+        }
+      }
+    },
     "placement.needsTerrain" : {
       "comment" : "%@ is the terrain.",
       "extractionState" : "manual",
@@ -11042,6 +11276,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No road: connect it to a road"
+          }
+        }
+      }
+    },
+    "problem.noRoad.paving" : {
+      "comment" : "A house beside paving but no road.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karren brauchen eine Straße. Pflaster ist zum Gehen da."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carts need a road. Paving is for walking."
           }
         }
       }
@@ -17601,6 +17853,24 @@
         }
       }
     },
+    "tileMenu.removeDecoration" : {
+      "comment" : "Tile menu: the decoration's name, the money back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ entfernen · %2$@ zurück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %1$@ · %2$@ back"
+          }
+        }
+      }
+    },
     "time.lastSeason" : {
       "comment" : "No time left but this season.",
       "extractionState" : "manual",
@@ -17957,6 +18227,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@. It waits for the rest"
+          }
+        }
+      }
+    },
+    "tool.decorate.click" : {
+      "comment" : "Tool strip hint for a decoration, pointer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicken zum Setzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to place"
+          }
+        }
+      }
+    },
+    "tool.decorate.tap" : {
+      "comment" : "Tool strip hint for a decoration, touch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen zum Setzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to place"
           }
         }
       }
@@ -19031,6 +19337,342 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ built · %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "undo.decor.bench" : {
+      "comment" : "The undo pill after placing decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bank aufgestellt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Bänke aufgestellt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bench placed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld benches placed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "undo.decor.flower-bed" : {
+      "comment" : "The undo pill after placing decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Beet angelegt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Beete angelegt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Flower bed planted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld flower beds planted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "undo.decor.fountain" : {
+      "comment" : "The undo pill after placing decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Brunnen aufgestellt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Brunnen aufgestellt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Fountain placed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fountains placed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "undo.decor.hedge" : {
+      "comment" : "The undo pill after placing decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hecke gepflanzt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Hecken gepflanzt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hedge planted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hedges planted"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "undo.decor.lamp" : {
+      "comment" : "The undo pill after placing decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Laterne aufgestellt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Laternen aufgestellt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lamp placed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lamps placed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "undo.decor.paving" : {
+      "comment" : "The undo pill after placing decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Pflaster gelegt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Pflasterfelder gelegt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Paving laid"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld paving tiles laid"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "undo.decor.statue" : {
+      "comment" : "The undo pill after placing decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Statue aufgestellt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Statuen aufgestellt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Statue placed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld statues placed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "undo.decor.tree" : {
+      "comment" : "The undo pill after placing decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Baum gepflanzt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Bäume gepflanzt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tree planted"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld trees planted"
+                }
+              }
+            }
           }
         }
       }

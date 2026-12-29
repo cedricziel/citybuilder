@@ -1,7 +1,7 @@
 import CityCore
 import SwiftUI
 
-/// Town, Gather and Craft, then Road and Demolish: a rail on the left edge
+/// Town, Gather, Craft and Decor, then Road and Demolish: a rail on the left edge
 /// in landscape, a dock along the bottom in portrait. Spec:
 /// `platform-shells` / Build categories, rail and drawers. The iPhone has its `ThumbBarView`.
 struct BuildRailView: View {
@@ -21,7 +21,7 @@ struct BuildRailView: View {
             ForEach(BuildCategory.allCases, id: \.self) { category in
                 item(
                     label: category.label,
-                    art: .building(category.representative),
+                    art: .item(category.representative),
                     hotkey: category.hotkey,
                     isOn: rail.highlightedCategory(armed: session.selectedTool) == category
                         && session.selectedTool != .place(.road)
@@ -30,7 +30,7 @@ struct BuildRailView: View {
             separator
             item(
                 label: GameText.string("build.road"),
-                art: .building(.road),
+                art: .item(.building(.road)),
                 hotkey: BuildRailModel.roadHotkey,
                 isOn: session.selectedTool == .place(.road)
             ) { session.pressRailItem(.road) }
@@ -59,7 +59,7 @@ struct BuildRailView: View {
     }
 
     enum Art {
-        case building(BuildingKind)
+        case item(BuildItem)
         case symbol(String, Color)
     }
 
@@ -101,10 +101,10 @@ struct BuildRailView: View {
     @ViewBuilder
     private func artView(_ art: Art) -> some View {
         switch art {
-        case let .building(kind):
-            BuildingIconLoader.image(for: kind)
+        case let .item(item):
+            BuildingIconLoader.image(for: item)
                 .resizable()
-                .interpolation(BuildingIconLoader.interpolation(for: kind))
+                .interpolation(BuildingIconLoader.interpolation(for: item))
                 .scaledToFit()
         case let .symbol(name, color):
             Image(systemName: name)
@@ -123,7 +123,7 @@ struct BuildRailView: View {
     }
 }
 
-/// The open category's buildings with sprite, name, cost and lock.
+/// The open category's buildings or decorations with sprite, name, cost and lock.
 struct BuildDrawerView: View {
     let session: GameSession
     @Binding var rail: BuildRailModel
@@ -142,7 +142,7 @@ struct BuildDrawerView: View {
 
     var body: some View {
         if let category = rail.openDrawer, !session.isGameOver {
-            let kinds = BuildCategory.kinds(in: category, isHidden: session.isHidden)
+            let items = BuildCategory.items(in: category, isHidden: session.isHidden)
             let tileWidth: CGFloat = layout.isPhone ? 78 : 92
             let columnCount = layout.drawerColumns
             VStack(alignment: .leading, spacing: 8) {
@@ -165,8 +165,11 @@ struct BuildDrawerView: View {
                         columns: Array(repeating: GridItem(.fixed(tileWidth), spacing: 6), count: columnCount),
                         spacing: 6
                     ) {
-                        ForEach(kinds, id: \.self) { kind in
-                            tile(kind)
+                        ForEach(items, id: \.self) { item in
+                            switch item {
+                            case let .building(kind): tile(kind)
+                            case let .decoration(kind): tile(kind)
+                            }
                         }
                     }
                 }
@@ -232,7 +235,43 @@ struct BuildDrawerView: View {
         .accessibilityLabel(accessibility.label)
         .accessibilityValue(accessibility.value)
         .background(GeometryReader { proxy in
-            Color.clear.preference(key: BuildDrawerTileFramesKey.self, value: [kind: proxy.frame(in: .global)])
+            Color.clear.preference(key: BuildDrawerTileFramesKey.self, value: [.building(kind): proxy.frame(in: .global)])
+        })
+    }
+
+    private func tile(_ kind: DecorationKind) -> some View {
+        let isArmed = session.selectedTool == .decorate(kind)
+        let price = HUDViewModel.formatMoney(kind.price)
+        return Button {
+            rail.arm(.decoration(kind), in: session)
+        } label: {
+            VStack(spacing: 2) {
+                BuildingIconLoader.image(for: kind)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(height: 46, alignment: .bottom)
+                Text(kind.displayName)
+                    .font(.system(size: 11, weight: .semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text(price)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(Parchment.paper)
+                    .padding(.horizontal, 5)
+                    .background(Parchment.ink, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+            }
+            .padding(.vertical, 6)
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .parchmentTile(isArmed: isArmed)
+            .contentShape(RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(kind.displayName)
+        .accessibilityValue(price)
+        .background(GeometryReader { proxy in
+            Color.clear.preference(key: BuildDrawerTileFramesKey.self, value: [.decoration(kind): proxy.frame(in: .global)])
         })
     }
 
@@ -255,9 +294,9 @@ struct BuildDrawerView: View {
 
 /// Where the drawer's tiles lie, for its layout test.
 struct BuildDrawerTileFramesKey: PreferenceKey {
-    static let defaultValue: [BuildingKind: CGRect] = [:]
+    static let defaultValue: [BuildItem: CGRect] = [:]
 
-    static func reduce(value: inout [BuildingKind: CGRect], nextValue: () -> [BuildingKind: CGRect]) {
+    static func reduce(value: inout [BuildItem: CGRect], nextValue: () -> [BuildItem: CGRect]) {
         value.merge(nextValue()) { _, new in new }
     }
 }

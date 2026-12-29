@@ -6,11 +6,11 @@ import Testing
 
 @MainActor
 private final class TileFrames {
-    var frames: [BuildingKind: CGRect] = [:]
+    var frames: [BuildItem: CGRect] = [:]
 }
 
 @MainActor
-private func tileFrames(of category: BuildCategory, in session: GameSession, layout: HUDLayout) -> [BuildingKind: CGRect] {
+private func tileFrames(of category: BuildCategory, in session: GameSession, layout: HUDLayout) -> [BuildItem: CGRect] {
     var rail = BuildRailModel()
     rail.toggle(category)
     let measured = TileFrames()
@@ -32,7 +32,7 @@ func drawerRowTilesShareTopAndHeight(_ category: BuildCategory) throws {
     let session = GameSession()
     let layout = HUDLayout.make(size: CGSize(width: 1180, height: 820), idiom: .pad)
     let frames = tileFrames(of: category, in: session, layout: layout)
-    let kinds = BuildCategory.kinds(in: category, isHidden: session.isHidden)
+    let kinds = BuildCategory.items(in: category, isHidden: session.isHidden)
     let first = try #require(kinds.first.flatMap { frames[$0] }, "no tile was measured")
     // As tall as its content, not stretched over the drawer.
     #expect((60 ... 130).contains(first.height))

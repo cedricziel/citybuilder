@@ -21,6 +21,12 @@ extension BuildingKind {
     }
 }
 
+extension DecorationKind {
+    var displayName: String {
+        GameText.string("decoration.name.\(rawValue)")
+    }
+}
+
 extension Tech {
     var displayName: String {
         GameText.string(nameKey)

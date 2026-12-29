@@ -76,7 +76,7 @@ private func barFrame(phone: Phone) {
 /// The bar as SwiftUI lays it out, `width` points wide.
 @MainActor
 private func barSize(reason: String?, name: String = "House", price: String = "$50", width: CGFloat) -> CGSize {
-    let content = PlacementBarContent(kind: .house, name: name, price: price, materials: [], reason: reason)
+    let content = PlacementBarContent(item: .building(.house), name: name, price: price, materials: [], reason: reason)
     let renderer = ImageRenderer(content: PlacementBarView(content: content, confirm: {}, cancel: {}, chooseAnother: {})
         .frame(width: width))
     return renderer.cgImage.map { CGSize(width: $0.width, height: $0.height) } ?? .zero

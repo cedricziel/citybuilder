@@ -25,7 +25,7 @@ struct PlacementBarContent: Equatable {
         }
     }
 
-    let kind: BuildingKind
+    let item: BuildItem
     let name: String
     let price: String
     let materials: [Material]
@@ -103,17 +103,15 @@ extension GameSession {
     /// The bar's content; nil unless a placement is pending.
     var placementBar: PlacementBarContent? {
         guard let pending = pendingPlacement else { return roadGapBar }
-        let spec = BuildingCatalog.spec(for: pending.kind)
-        let refusal = placementRefusal(pending.kind, at: pending.anchor)
+        let refusal = placementRefusal(pending.item, at: pending.anchor)
+        let breakdown = pending.kind.flatMap { costBreakdown(for: $0, anchor: pending.anchor) } ?? [:]
         return PlacementBarContent(
-            kind: pending.kind,
-            name: BuildTool.place(pending.kind).displayName,
-            price: HUDViewModel.formatMoney(spec.cost, locale: Language.current.locale),
-            materials: PlacementBarContent.materials(
-                costBreakdown(for: pending.kind, anchor: pending.anchor) ?? [:], canStart: refusal == nil
-            ),
+            item: pending.item,
+            name: pending.item.displayName,
+            price: HUDViewModel.formatMoney(pending.item.price, locale: Language.current.locale),
+            materials: PlacementBarContent.materials(breakdown, canStart: refusal == nil),
             reason: refusal?.message(in: world),
-            roadLine: refusal == nil ? roadLine(for: pending.kind, at: pending.anchor) : nil
+            roadLine: refusal == nil ? pending.kind.flatMap { roadLine(for: $0, at: pending.anchor) } : nil
         )
     }
 

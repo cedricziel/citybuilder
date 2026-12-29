@@ -23,6 +23,7 @@ public enum ToolStripText {
         let count: String? = if case let .place(kind) = tool, let inReach { inReachText(kind, count: inReach) } else { nil }
         let base = switch (tool, idiom) {
         case (.inspect, _): ""
+        case (.decorate, _): decorateHint(idiom: idiom, name: name)
         case (.demolish, _): if touch { GameText.string("tool.demolishHint.tap") } else { GameText.string("tool.demolishHint.click") }
         case (.place(.road), .tv): if paintingRoad { GameText.string("tool.roadStop") } else { GameText.string("tool.roadStart") }
         case (.place, .tv): GameText.string("tool.placeTV", name)
@@ -34,6 +35,11 @@ public enum ToolStripText {
         guard let count else { return base }
         // The Apple TV instruction ends in a sentence, so the count leads.
         return idiom == .tv ? "\(count) · \(base)" : "\(base) · \(count)"
+    }
+
+    private static func decorateHint(idiom: HUDIdiom, name: String) -> String {
+        if idiom == .tv { return GameText.string("tool.placeTV", name) }
+        return idiom.isTouch ? GameText.string("tool.decorate.tap") : GameText.string("tool.decorate.click")
     }
 
     /// With a count after it the full hint overflows a small phone's strip, and so it does beside the material costs.
@@ -56,10 +62,11 @@ public enum ToolStripText {
 public extension GameSession {
     /// Cost of the currently-armed building (0 if no place tool armed).
     var armedToolCost: Int64 {
-        if case let .place(kind) = selectedTool {
-            return BuildingCatalog.spec(for: kind).cost
+        switch selectedTool {
+        case let .place(kind): BuildingCatalog.spec(for: kind).cost
+        case let .decorate(kind): kind.price
+        case .inspect, .demolish: 0
         }
-        return 0
     }
 
     /// The tool strip's material chips: the hovered tile's when there is
@@ -81,7 +88,7 @@ public extension GameSession {
 
     /// Whether the armed building would start where the strip looks, so a short good is only waited for.
     internal var armedCanStart: Bool {
-        if let site = ghostSite() { return isValidPlacement(site.kind, at: site.tile) }
+        if let site = ghostSite() { return isValidPlacement(site.item, at: site.tile) }
         return world.economy.balance >= armedToolCost
     }
 
@@ -101,7 +108,8 @@ public extension GameSession {
     /// placement waits with its reason beside it, so rock under the preview is
     /// named here before the click; otherwise the first-hour guide's warning.
     internal func armedWarning(idiom: HUDIdiom) -> String? {
-        if !idiom.isTouch, let (kind, tile) = ghostSite(), case .rejected(.rockKeptForMines) = world.canPlace(kind, at: tile) {
+        let site = ghostSite().flatMap { site in site.item.building.map { (kind: $0, tile: site.tile) } }
+        if !idiom.isTouch, let (kind, tile) = site, case .rejected(.rockKeptForMines) = world.canPlace(kind, at: tile) {
             return PlacementRejectionText.message(for: .rockKeptForMines)
         }
         return armedGuideWarning(idiom: idiom)
@@ -111,7 +119,7 @@ public extension GameSession {
     /// placement, else the armed building at the hovered tile, else on
     /// touch at the camera-center tile.
     internal func armedCandidateSite(idiom: HUDIdiom) -> (kind: BuildingKind, anchor: TileCoordinate)? {
-        if let pending = pendingPlacement { return (pending.kind, pending.anchor) }
+        if let pending = pendingPlacement { return pending.kind.map { ($0, pending.anchor) } }
         // The view's middle is read only where it is used, so that a pan redraws nothing else.
         guard case let .place(armed) = selectedTool, let tile = hoveredTile ?? (idiom.isTouch ? viewedTile : nil) else { return nil }
         return (armed, tile)
@@ -228,10 +236,15 @@ struct ToolStripView: View {
 
     @ViewBuilder
     private func art(_ tool: BuildTool) -> some View {
-        if case let .place(kind) = tool {
-            BuildingIconLoader.image(for: kind)
+        let item: BuildItem? = switch tool {
+        case let .place(kind): .building(kind)
+        case let .decorate(kind): .decoration(kind)
+        case .inspect, .demolish: nil
+        }
+        if let item {
+            BuildingIconLoader.image(for: item)
                 .resizable()
-                .interpolation(BuildingIconLoader.interpolation(for: kind))
+                .interpolation(BuildingIconLoader.interpolation(for: item))
                 .scaledToFit()
                 .frame(width: ToolStripArrangement.artWidth, height: 28)
         } else {

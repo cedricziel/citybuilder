@@ -191,15 +191,6 @@ public final class IsoWorldScene: SKScene {
         signatureRingSource?.affected ?? []
     }
 
-    public struct GhostState {
-        public let kind: BuildingKind
-        public let tile: TileCoordinate
-        public let valid: Bool
-        public init(kind: BuildingKind, tile: TileCoordinate, valid: Bool) {
-            self.kind = kind; self.tile = tile; self.valid = valid
-        }
-    }
-
     /// Where the drag under way last reported the pointer; nil while nothing drags.
     var lastDragPoint: CGPoint?
     #if canImport(AppKit) && !canImport(UIKit)

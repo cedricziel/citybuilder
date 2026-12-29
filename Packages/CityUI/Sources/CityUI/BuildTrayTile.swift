@@ -4,7 +4,7 @@ import CoreGraphics
 /// What one tile of the iPhone's build tray shows. Spec: `platform-shells` /
 /// Build tray marks what is missing, Locked tiles in the build tray.
 struct BuildTrayTile: Equatable {
-    let kind: BuildingKind
+    let item: BuildItem
     /// Set on a category's first tile, all but the tray's first: its separator hangs on it.
     var startsCategory = false
     /// The price, or beside the lock what keeps the tile locked.
@@ -22,8 +22,13 @@ struct BuildTrayTile: Equatable {
         !isLocked && !namesIsland
     }
 
+    /// The building; nil for a decoration.
+    var kind: BuildingKind? {
+        item.building
+    }
+
     var category: BuildCategory? {
-        BuildCategory.of(kind)
+        BuildCategory.of(item)
     }
 }
 
@@ -63,16 +68,31 @@ extension GameSession {
         var stocks: [IslandID?: [Good: Int]] = [:]
         var tiles: [BuildTrayTile] = []
         for category in BuildCategory.allCases {
-            for (index, kind) in BuildCategory.kinds(in: category, isHidden: isHidden).enumerated() {
-                let island = world.islandID(for: kind, at: anchor, tileToIsland: tileToIsland)
-                let stock = stocks[island] ?? world.islandStockpile(on: island, tileToIsland: tileToIsland)
-                stocks[island] = stock
-                var tile = buildTrayTile(kind, anchor: anchor, stock: stock)
+            for (index, item) in BuildCategory.items(in: category, isHidden: isHidden).enumerated() {
+                var tile: BuildTrayTile
+                switch item {
+                case let .building(kind):
+                    let island = world.islandID(for: kind, at: anchor, tileToIsland: tileToIsland)
+                    let stock = stocks[island] ?? world.islandStockpile(on: island, tileToIsland: tileToIsland)
+                    stocks[island] = stock
+                    tile = buildTrayTile(kind, anchor: anchor, stock: stock)
+                case let .decoration(kind):
+                    tile = decorationTile(kind)
+                }
                 tile.startsCategory = index == 0 && !tiles.isEmpty
                 tiles.append(tile)
             }
         }
         return tiles
+    }
+
+    /// Money only: no locks, materials or island.
+    private func decorationTile(_ kind: DecorationKind) -> BuildTrayTile {
+        let caption = HUDViewModel.formatMoney(kind.price)
+        return BuildTrayTile(
+            item: .decoration(kind), caption: caption, spokenLabel: "\(kind.displayName), \(caption)",
+            isLocked: false, isUnaffordable: world.economy.balance < kind.price, isMissingGoods: false, badge: nil
+        )
     }
 
     private func buildTrayTile(_ kind: BuildingKind, anchor: TileCoordinate, stock: [Good: Int]) -> BuildTrayTile {
@@ -81,14 +101,14 @@ extension GameSession {
         if isLocked(kind) {
             // A chapter's closed building has no tech to name: the caption says it is closed.
             return BuildTrayTile(
-                kind: kind, caption: lockingTech(for: kind)?.displayName ?? caption, spokenLabel: "\(name), \(caption)",
+                item: .building(kind), caption: lockingTech(for: kind)?.displayName ?? caption, spokenLabel: "\(name), \(caption)",
                 isLocked: true, isUnaffordable: false, isMissingGoods: false, badge: nil
             )
         }
         if let island = islandElsewhere(for: kind) {
             // It will be built over there: this island's money and goods say nothing about it.
             return BuildTrayTile(
-                kind: kind, caption: caption, spokenLabel: "\(name), \(GameText.string("placement.onIsland.spoken", island))",
+                item: .building(kind), caption: caption, spokenLabel: "\(name), \(GameText.string("placement.onIsland.spoken", island))",
                 isLocked: false, isUnaffordable: false, isMissingGoods: false, namesIsland: true,
                 badge: BuildDrawerView.badge(for: kind)
             )
@@ -102,7 +122,7 @@ extension GameSession {
         }
         let spoken = [name, caption] + missing.map { ToolStripView.label(for: $0.good, cost: $0.cost) }
         return BuildTrayTile(
-            kind: kind, caption: caption, spokenLabel: spoken.joined(separator: ", "),
+            item: .building(kind), caption: caption, spokenLabel: spoken.joined(separator: ", "),
             isLocked: false, isUnaffordable: world.economy.balance < spec.cost,
             isMissingGoods: !missing.isEmpty, badge: missing.first?.good ?? BuildDrawerView.badge(for: kind)
         )

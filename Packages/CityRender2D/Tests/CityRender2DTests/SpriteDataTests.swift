@@ -28,6 +28,11 @@ private func decorCovers() throws -> [URL] {
     }
 }
 
+/// The @2x sprite an icon is copied from.
+private func iconSource(_ name: String) -> URL {
+    (name.hasPrefix("decor-") ? decorAtlases[0] : atlas).appendingPathComponent("\(name)@2x.png")
+}
+
 private let shipped = package.appendingPathComponent("Sources/CityRender2D/Resources")
 private let rewrites = ProcessInfo.processInfo.environment["UPDATE_SPRITE_DATA"] != nil
 
@@ -229,21 +234,25 @@ func groundTilesMatchTheSprites() throws {
 func iconArtMatchesTheSprites() throws {
     // Port and shipyard have one sprite per facing; the HUD shows the south-facing one.
     let buildings = BuildingKind.allCases.map { "building-\($0.rawValue)" + ($0 == .port || $0 == .shipyard ? "-s" : "") }
-    let wanted = buildings + Good.allCases.map { "good-\($0.rawValue)" } + ["ship-e-0"]
+    let pieces = [
+        "decor-paving-c0", "decor-tree", "decor-hedge-c5", "decor-bed-c0", "decor-lamp", "decor-bench-s", "decor-statue",
+        "decor-fountain-operational-0"
+    ]
+    let wanted = buildings + Good.allCases.map { "good-\($0.rawValue)" } + ["ship-e-0"] + pieces
     let icons = shipped.appendingPathComponent("IconArt")
     if rewrites {
         try? FileManager.default.removeItem(at: icons)
         try FileManager.default.createDirectory(at: icons, withIntermediateDirectories: true)
         for name in wanted {
             try FileManager.default.copyItem(
-                at: atlas.appendingPathComponent("\(name)@2x.png"), to: icons.appendingPathComponent("\(name).png")
+                at: iconSource(name), to: icons.appendingPathComponent("\(name).png")
             )
         }
         return
     }
     for name in wanted {
         let copy = icons.appendingPathComponent("\(name).png")
-        let sprite = try Data(contentsOf: atlas.appendingPathComponent("\(name)@2x.png"))
+        let sprite = try Data(contentsOf: iconSource(name))
         #expect((try? Data(contentsOf: copy)) == sprite, "run `make sprite-data`: \(name)")
         #expect(SpriteData.icon(name) != nil, "\(name) is not in the bundle")
     }

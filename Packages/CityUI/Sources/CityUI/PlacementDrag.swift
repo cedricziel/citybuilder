@@ -93,7 +93,7 @@ extension GameSession {
     private func takeBuilding(at start: CGPoint) {
         guard lastMagnification == 1, let pending = pendingPlacement, let screen = hud.placementScreen,
               let drag = PlacementDrag(
-                  start: start, anchor: pending.anchor, footprint: BuildingCatalog.spec(for: pending.kind).footprint,
+                  start: start, anchor: pending.anchor, footprint: pending.item.footprint,
                   camera: world.camera, viewSize: screen.size
               )
         else { return }

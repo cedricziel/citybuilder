@@ -62,7 +62,8 @@ extension IsoWorldScene {
 
     private func signatureRingSourceKindAndAnchor(in snapshot: WorldSnapshot) -> (BuildingKind, TileCoordinate)? {
         if let ghost = ghostProvider?() {
-            return ghost.kind.signatureReaches.isEmpty ? nil : (ghost.kind, ghost.tile)
+            guard case let .building(kind) = ghost.item, !kind.signatureReaches.isEmpty else { return nil }
+            return (kind, ghost.tile)
         }
         guard let tile = selectionProvider?(), let id = snapshot.occupiedTiles[tile],
               let building = snapshot.buildings[id], !building.kind.signatureReaches.isEmpty

@@ -17,9 +17,10 @@ struct ThumbBarView: View {
     }
 
     var body: some View {
-        let stack = isVertical
-            ? AnyLayout(VStackLayout(spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 8))
+        let resting = isVertical
+            ? AnyLayout(VStackLayout(spacing: ThumbBarRow.spacing))
+            : AnyLayout(HStackLayout(spacing: ThumbBarRow.spacing))
+        let stack = session.buildRail.openDrawer == nil ? resting : AnyLayout(ThumbBarRow(isVertical: isVertical))
         stack {
             ForEach(session.swappingThumbBarItems, id: \.self) { button($0) }
             button(.pause)
@@ -77,8 +78,8 @@ struct ThumbBarView: View {
         switch item {
         case .build: art(BuildCategory.town.representative)
         case let .category(category): art(category.representative)
-        case .road: art(.road)
-        case .stocks: art(.warehouse)
+        case .road: art(.building(.road))
+        case .stocks: art(.building(.warehouse))
         case .demolish: symbol("xmark").foregroundStyle(.red)
         case .done: symbol("chevron.down")
         case .pause: symbol(pauseButtonSymbolName(isPaused: session.isPaused))
@@ -86,10 +87,10 @@ struct ThumbBarView: View {
         }
     }
 
-    private func art(_ kind: BuildingKind) -> some View {
-        BuildingIconLoader.image(for: kind)
+    private func art(_ item: BuildItem) -> some View {
+        BuildingIconLoader.image(for: item)
             .resizable()
-            .interpolation(BuildingIconLoader.interpolation(for: kind))
+            .interpolation(BuildingIconLoader.interpolation(for: item))
             .scaledToFit()
     }
 

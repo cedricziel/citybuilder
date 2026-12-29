@@ -1,12 +1,11 @@
-import { buildingSprites } from "../../generated/buildings";
-import type { BuildingArt } from "../BuildingSprite/BuildingSprite";
 import { Glass } from "../Glass/Glass";
 import { Icon } from "../Icon/Icon";
 import type { GameSpeed } from "../StatusPill/StatusPill";
 import "./ThumbBar.css";
 import { retina } from "../retina";
+import { tileArtSource, type TileArt } from "../BuildDrawer/tileArt";
 
-export type ThumbBarItem = "Build" | "Road" | "Demolish" | "Stocks" | "Done" | "Town" | "Gather" | "Craft";
+export type ThumbBarItem = "Build" | "Road" | "Demolish" | "Stocks" | "Done" | "Town" | "Gather" | "Craft" | "Decor";
 
 export interface ThumbBarProps {
   /**
@@ -14,7 +13,7 @@ export interface ThumbBarProps {
    * a 62pt row along the bottom (portrait). Default `dock`.
    */
   placement?: "rail" | "dock";
-  /** The build tray is open: Done and the three categories take the four leading places. Default false. */
+  /** The build tray is open: Done and the four categories take the leading places. Default false. */
   building?: boolean;
   /** The highlighted item: the tray's category, the armed Road or Demolish, or Stocks. */
   active?: ThumbBarItem;
@@ -25,19 +24,22 @@ export interface ThumbBarProps {
   onSelect?: (item: ThumbBarItem) => void;
   onTogglePause?: () => void;
   onSpeed?: (speed: GameSpeed) => void;
+  /** Visible words where they are not the item's own name, as in German: `{ Decor: "Deko" }`. */
+  labels?: Partial<Record<ThumbBarItem | "Pause" | "Resume" | "Speed", string>>;
 }
 
-const art: Partial<Record<ThumbBarItem, BuildingArt>> = {
+const art: Partial<Record<ThumbBarItem, TileArt>> = {
   Build: "house",
   Road: "road",
   Stocks: "warehouse",
   Town: "house",
   Gather: "lumberjack-hut",
   Craft: "sawmill",
+  Decor: "decor:tree",
 };
 
 const resting: ThumbBarItem[] = ["Build", "Demolish", "Road", "Stocks"];
-const choosing: ThumbBarItem[] = ["Done", "Town", "Gather", "Craft"];
+const choosing: ThumbBarItem[] = ["Done", "Town", "Gather", "Craft", "Decor"];
 
 /**
  * The iPhone's thumb bar (`ThumbBarView` in CityUI): Build, Demolish, Road and
@@ -53,6 +55,7 @@ export function ThumbBar({
   onSelect,
   onTogglePause,
   onSpeed,
+  labels: words = {},
 }: ThumbBarProps) {
   const labels = placement === "dock";
   return (
@@ -60,9 +63,9 @@ export function ThumbBar({
       {(building ? choosing : resting).map((item) => {
         const sprite = art[item];
         return (
-          <Item key={item} label={item} labels={labels} on={active === item} onClick={() => onSelect?.(item)}>
+          <Item key={item} label={words[item] ?? item} labels={labels} on={active === item} onClick={() => onSelect?.(item)}>
             {sprite ? (
-              <img {...retina(buildingSprites[sprite])} alt="" />
+              <img {...retina(tileArtSource(sprite))} alt="" />
             ) : item === "Done" ? (
               <Icon name="chevron.down" size={20} />
             ) : (
@@ -72,10 +75,10 @@ export function ThumbBar({
         );
       })}
       <span className="cb-thumb__separator" />
-      <Item label={paused ? "Resume" : "Pause"} labels={labels} on={paused} onClick={onTogglePause}>
+      <Item label={words[paused ? "Resume" : "Pause"] ?? (paused ? "Resume" : "Pause")} labels={labels} on={paused} onClick={onTogglePause}>
         <Icon name={paused ? "play.fill" : "pause.fill"} size={20} />
       </Item>
-      <Item label="Speed" name={`Game speed ${speed}×`} labels={labels} onClick={() => onSpeed?.(((speed % 3) + 1) as GameSpeed)}>
+      <Item label={words.Speed ?? "Speed"} name={`Game speed ${speed}×`} labels={labels} onClick={() => onSpeed?.(((speed % 3) + 1) as GameSpeed)}>
         <span className="cb-thumb__speed">{speed}×</span>
       </Item>
     </Glass>

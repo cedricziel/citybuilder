@@ -44,12 +44,12 @@ public extension GameSession {
     /// The count capsule over the ghost, while the ghost stands where its
     /// building could be placed and the building has something to count.
     var areaCountCapsule: AreaCountCapsuleModel? {
-        guard let site = ghostSite(), isValidPlacement(site.kind, at: site.tile),
+        guard let site = ghostSite(), let kind = site.item.building, isValidPlacement(kind, at: site.tile),
               let count = areaOfEffect()?.count,
-              let text = AreaCountCapsuleModel.text(kind: site.kind, count: count)
+              let text = AreaCountCapsuleModel.text(kind: kind, count: count)
         else { return nil }
         return AreaCountCapsuleModel(
-            text: text, tone: AreaCountCapsuleModel.tone(kind: site.kind, count: count), kind: site.kind, anchor: site.tile
+            text: text, tone: AreaCountCapsuleModel.tone(kind: kind, count: count), kind: kind, anchor: site.tile
         )
     }
 
@@ -61,8 +61,9 @@ public extension GameSession {
     internal func areaOfEffectSource() -> AreaOfEffectCache.Source? {
         if let site = ghostSite() {
             // A red ghost shows no catchment, as it shows no count; a mine's sites still point the way.
-            guard site.kind.catchmentRadius == nil || isValidPlacement(site.kind, at: site.tile) else { return nil }
-            return AreaOfEffectCache.Source(kind: site.kind, anchor: site.tile, owner: .player, placing: true)
+            // A decoration reaches nothing.
+            guard let kind = site.item.building, kind.catchmentRadius == nil || isValidPlacement(kind, at: site.tile) else { return nil }
+            return AreaOfEffectCache.Source(kind: kind, anchor: site.tile, owner: .player, placing: true)
         }
         guard let tile = inspectedTile, let id = world.occupiedTiles[tile],
               let building = world.buildings[id]
