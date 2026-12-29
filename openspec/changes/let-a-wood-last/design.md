@@ -253,6 +253,10 @@ Test 4 has today's numbers in PR 2 (three plantings in reach after the first thr
 
 ## Open Questions
 
-1. **1 or 1b?** 1 keeps the first 20 minutes as they are and takes a quarter of the wood from towns with two foresters for each lumberjack. 1b takes nothing from anyone and makes the first 20 minutes about 15% richer.
-2. **Is +24% wood over the first hour accepted?** It comes after minute 20.
-3. **Does direction A ship in the same release?** Recommended. Without it a lone lumberjack still ends under a badge whose sentence ignores a forester beside it.
+None. All three are answered (2026-12-29):
+
+1. **1 or 1b?** Option 1: 2 wood a tree, 80 ticks a tree, a tree planted every 60 ticks (half as fast in winter), and planting in a lumberjack's reach first.
+2. **Is +24% wood over the first hour accepted?** Yes. It comes after minute 20.
+3. **Does direction A ship in the same release?** Yes.
+
+If a sweep misses its bar, the numbers go to the orchestrator. Nobody tunes a value on their own.
