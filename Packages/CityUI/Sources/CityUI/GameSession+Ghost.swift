@@ -65,12 +65,12 @@ extension GameSession {
         haptics.play(.placed)
     }
 
-    /// The island the build tools price from: the one under the middle of the view. Over water,
-    /// the one the status pill still names if the player has built there, else their nearest.
+    /// The island the build tools price from: the one under the middle of the view. Over water or a
+    /// rival's island, the one the status pill still names if the player has built there, else their nearest.
     var viewedIsland: IslandID? {
         let view = viewedTile
         let tileToIsland = world.tileToIslandMap()
-        if let island = tileToIsland[view] { return island }
+        if let island = drawable(tileToIsland[view]) { return island }
         let theirs = world.buildings.values.filter { $0.owner == .player }.compactMap { building in
             world.islandFor(building: building, tileToIsland: tileToIsland).map { (island: $0, building: building) }
         }
@@ -85,8 +85,14 @@ extension GameSession {
         for kind: BuildingKind,
         anchor: TileCoordinate
     ) -> [Good: GhostCost]? {
-        // A site over open water has no island of its own, so no stock to call short.
-        costBreakdown(for: kind, on: world.islandID(for: kind, at: anchor, tileToIsland: world.tileToIslandMap()) ?? viewedIsland)
+        // A site over open water or on a rival's island has no stock of the player's own.
+        let site = world.islandID(for: kind, at: anchor, tileToIsland: world.tileToIslandMap())
+        return costBreakdown(for: kind, on: drawable(site) ?? viewedIsland)
+    }
+
+    /// Nil for a rival's island: the player draws nothing from their stores.
+    private func drawable(_ island: IslandID?) -> IslandID? {
+        island.flatMap { world.owner(ofIsland: $0)?.rivalID == nil ? $0 : nil }
     }
 
     func costBreakdown(for kind: BuildingKind, on islandID: IslandID?) -> [Good: GhostCost]? {

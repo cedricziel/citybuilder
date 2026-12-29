@@ -913,11 +913,15 @@ While a build or demolish tool is armed, the HUD SHALL show a tool strip with th
 - **WHEN** the sawmill tool is armed, no tile is hovered, and the camera is on the starting island
 - **THEN** the armed cost breakdown lists 4 wood with 6 on hand and 1 plank with 5 on hand
 
-The strip's chips without a hovered tile, the marks on the iPhone's build tray and the island a garden tile names SHALL go by the island under the middle of the screen. Over water they SHALL go by the island the status pill still names, if the player has built there, else by the player's island nearest the middle of the screen. A site with no land tile SHALL count the same island.
+The strip's chips without a hovered tile, the marks on the iPhone's build tray and the island a garden tile names SHALL go by the island under the middle of the screen. Over water, and over a rival's island, whose stores the player can't use, they SHALL go by the island the status pill still names, if the player has built there, else by the player's island nearest the middle of the screen. A site with no land tile, or on a rival's island, SHALL count the same island.
 
 #### Scenario: Over water the town's stock counts
 - **WHEN** the middle of the screen is over water and the town holds the materials for a fire watch
 - **THEN** its tile is not marked short, VoiceOver names no missing good and the strip's chips count the town's stock
+
+#### Scenario: Over a rival's island the town's stock counts
+- **WHEN** a rival's island is in the middle of the screen
+- **THEN** the tiles and the chips count the town's stock, and nothing from the rival's stores
 
 The strip MUST show the name and the price whole. The material chips stand beside them in one row where they fit; where they do not, they take a row of their own under the name and the hint, inside the same strip. Whether they fit SHALL be judged as if each stock had six digits, so that a stock changing while the tool stays armed neither adds nor removes a row. The strip SHALL stand in the middle of its row, beside the minimap where it shows, and SHALL neither move nor change rows when the undo button appears or goes. The button's text SHALL take the longest form that fits the row.
 
