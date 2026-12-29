@@ -4,6 +4,8 @@ import SwiftUI
 enum CalloutPart: Hashable {
     case notice, showMe, shortage, shortageButton, wait, needs
     case line(String)
+    /// The main button of an island's card.
+    case action
 }
 
 /// Their places in the card.

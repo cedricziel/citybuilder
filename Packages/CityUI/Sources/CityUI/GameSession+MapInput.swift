@@ -34,6 +34,7 @@ public extension GameSession {
             // Also on the town center itself, which leaves the selection as it was.
             closeMarket()
             selectedTile = tile
+            showSelectedIsland(animated: true)
         case let .place(kind) where needsConfirmation(kind):
             beginPendingPlacement(kind: kind, at: tile)
         case let .place(kind):

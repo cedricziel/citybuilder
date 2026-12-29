@@ -35,6 +35,8 @@ func anIslandNobodyLivesOnSaysSo() throws {
     let world = islandGame()
     let home = try #require(world.homeIslandID(in: world.tileToIslandMap()))
     let rejection = PlacementRejection.nobodyLives(on: home)
-    #expect(PlacementRejectionText.message(for: rejection, in: world) == "Nobody lives on this island yet")
+    let name = PortHomeSection.islandName(home, in: world)
+    #expect(PlacementRejectionText.message(for: rejection, in: world) == "Nobody lives on \(name) yet. Send settlers first.")
+    #expect(PlacementRejectionText.message(for: rejection) == "Nobody lives on this island yet")
     #expect(GameText.string("placement.nobodyLives", in: .de) == "Auf dieser Insel wohnt noch niemand")
 }

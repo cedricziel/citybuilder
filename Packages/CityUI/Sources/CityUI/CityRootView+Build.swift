@@ -239,7 +239,7 @@ extension CityRootView {
     /// The trailing column under the top bar: the minimap in the dock
     /// layout, the first-steps card and the order board.
     private func rightColumn(layout: HUDLayout, worldViewSize: CGSize, boardFrame: CGRect?, showsGuide: Bool) -> some View {
-        let card = session.guideCard
+        let card = session.guideMakesWay(for: layout) ? nil : session.guideCard
         return VStack(alignment: .trailing, spacing: 8) {
             if MinimapLayout.corner(for: layout) == .topTrailing {
                 minimap(layout: layout, worldViewSize: worldViewSize)
@@ -426,7 +426,7 @@ extension CityRootView {
 
     @ViewBuilder
     private var inspectorCalloutContent: some View {
-        if let tile = session.cardTile, session.selectsBuilding {
+        if let tile = session.cardTile, session.selectsCard {
             let inspector = session.inspector
             GeometryReader { proxy in
                 InspectorCalloutView(
