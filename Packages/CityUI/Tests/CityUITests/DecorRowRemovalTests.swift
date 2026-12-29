@@ -72,6 +72,8 @@ func roadsAndTreesAreOneQuestion() {
 
     #expect(session.demolishRequest?.title == "Remove 3 road tiles and 2 trees?")
     #expect(session.demolishRequest?.message == "You get $56 back.")
+    #expect(session.demolishRequest?.confirmTitle == "Remove")
+    #expect(session.demolishRequest?.cancelTitle == "Cancel")
     session.confirmDemolish()
     session.step()
     #expect(session.world.decorations == nil)

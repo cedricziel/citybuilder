@@ -31,11 +31,12 @@ public struct DemolishRequest: Equatable, Sendable {
             : GameText.string("demolish.confirm.noRefund")
     }
 
-    /// Pieces come back in full, so the question offers to keep them rather than to cancel.
+    /// The title says "Remove" as soon as pieces are in the question, and so does the button.
     var confirmTitle: String {
-        GameText.string(tiles.isEmpty && !pieceCounts.isEmpty ? "demolish.remove" : "tool.demolish")
+        GameText.string(pieceCounts.isEmpty ? "tool.demolish" : "demolish.remove")
     }
 
+    /// Pieces come back in full, so a question for them alone offers to keep them.
     var cancelTitle: String {
         GameText.string(tiles.isEmpty && !pieceCounts.isEmpty ? "demolish.keep" : "common.cancel")
     }
