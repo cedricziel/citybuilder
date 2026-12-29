@@ -142,6 +142,28 @@ struct CoveredMapTests {
         #expect(hosted.calls.updates > before + 5, "goes on: \(state(of: view))")
     }
 
+    /// Without that frame the map keeps its old size in the middle of the larger window (#900).
+    @Test("scenario: a covered map draws one frame at a new size, and stops again")
+    func coveredMapFollowsTheWindow() async throws {
+        let hosted = HostedMap(covered: true)
+        defer { hosted.close() }
+        let view = try await hosted.spriteView()
+        try await hosted.waitUntil { hosted.calls.isDrawn && view.isPaused }
+
+        for size in [CGSize(width: 640, height: 480), CGSize(width: 400, height: 300)] {
+            let before = hosted.calls.updates
+            hosted.window.setContentSize(size)
+            try await hosted.waitUntil { hosted.calls.updates > before && view.isPaused }
+            #expect(hosted.calls.updates > before, "draws at \(size): \(state(of: view))")
+            let sceneSize = view.scene?.size
+            #expect(sceneSize == size)
+
+            let after = try await hosted.updatesInASecond()
+            #expect(after == 0, "stops again: \(state(of: view))")
+            #expect(hosted.calls.updates - before <= 2, "one frame for a new size, not a run of them")
+        }
+    }
+
     @Test("scenario: a map covered from the start is drawn before it stops")
     func coveredFromTheStartIsDrawn() async throws {
         let hosted = HostedMap(covered: true)
