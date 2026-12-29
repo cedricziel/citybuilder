@@ -51,14 +51,23 @@ func fiveQuickTapsOnOneSpotMoveTheGhostFiveTiles() {
     let finger = overlay.arrow
     for _ in 0 ..< 5 {
         #expect(overlay.arrow == finger)
-        #expect(PlacementHUDLayout.guarded(Array(overlay.controls().arrows.values)).contains { $0.contains(finger) })
+        #expect(PlacementHUDLayout.guardedArrows(Array(overlay.controls().arrows.values)).contains { $0.contains(finger) })
         overlay.tapArrow()
     }
     #expect(overlay.anchor == TileCoordinate(x: 25, y: 20))
 }
 
-@Test("a tap within 12 points of an arrow does not reach the map")
-func aTapBesideAnArrowDoesNotReachTheMap() {
+@Test("a tap just off an arrow does not reach the map, one clearly beside it does")
+func aTapClearlyBesideAnArrowReachesTheMap() {
+    let area = PlacementHUDLayout.guardedArrows([CGPoint(x: 100, y: 100)])
+    // The arrow reaches 22 points from its middle.
+    #expect(area.contains { $0.contains(CGPoint(x: 100 + 25, y: 100)) })
+    #expect(!area.contains { $0.contains(CGPoint(x: 100 + 30, y: 100)) })
+    #expect(!area.contains { $0.contains(CGPoint(x: 100, y: 100 - 30)) })
+}
+
+@Test("a tap within 12 points of the checkmark or cancel does not reach the map")
+func aTapBesideConfirmOrCancelDoesNotReachTheMap() {
     let area = PlacementHUDLayout.guarded([CGPoint(x: 100, y: 100)])
     #expect(area.contains { $0.contains(CGPoint(x: 100 + 33, y: 100)) })
     #expect(!area.contains { $0.contains(CGPoint(x: 100 + 35, y: 100)) })
