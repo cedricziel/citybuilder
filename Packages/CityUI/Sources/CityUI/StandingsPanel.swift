@@ -38,34 +38,35 @@ public struct StandingsPanelModel: Equatable {
 
 /// The columns that have a heading.
 enum StandingsColumn: CaseIterable {
-    case population, age, wealth
+    case population, wealth
 
     /// Between the cells of a row, and no more than a small phone can spare.
     static let spacing: CGFloat = 8
 
     /// Whether a panel `width` wide names each value rather than head columns: at an accessibility
-    /// size, and on a phone held upright above the default size, where the columns cut names off.
+    /// size, and on a phone held upright above `.xxLarge`, where the columns leave too little for a name.
     static func stacks(width: CGFloat, typeSize: DynamicTypeSize) -> Bool {
-        typeSize.isAccessibilitySize || (typeSize > .large && width < 500)
+        typeSize.isAccessibilitySize || (typeSize > .xxLarge && width < 500)
     }
 
     var heading: String {
         switch self {
         case .population: GameText.string("goalsPanel.residents")
-        case .age: GameText.string("standings.age")
         case .wealth: GameText.string("hud.money")
         }
     }
 
-    /// What the column holds, by which it is sized. The residents' heading is wider than its
-    /// numbers and reaches into the empty place of the name instead.
-    func contents(of rows: [StandingsPanelModel.Row]) -> [String] {
+    func value(of row: StandingsPanelModel.Row) -> String {
         switch self {
-        case .population: rows.map(\.population)
-        case .age: [heading] + rows.map(\.age)
-        case .wealth: [heading] + rows.map(\.wealth)
+        case .population: row.population
+        case .wealth: row.wealth
         }
     }
+}
+
+extension EnvironmentValues {
+    /// The font of the headings and the ages. Tests set a phone's size: a Mac's caption is smaller.
+    @Entry var standingsCaption: Font = .caption
 }
 
 /// Where the cells are, for tests to read.
@@ -84,55 +85,43 @@ struct StandingsCellFrames: PreferenceKey {
     }
 }
 
-/// `shown`, as wide as the widest of `contents`: every row lays out the same, so the columns line up.
+/// `shown`, as wide as its column's heading and widest value: every row lays out the same, so the columns line up.
 private struct SizedCell<Shown: View>: View {
-    let contents: [String]
-    var alignment: Alignment = .trailing
+    let column: StandingsColumn
+    let rows: [StandingsPanelModel.Row]
     @ViewBuilder let shown: Shown
+    @Environment(\.standingsCaption) private var caption
 
     var body: some View {
-        ZStack(alignment: alignment) {
+        ZStack(alignment: .trailing) {
             // Bold, as the player's row is.
-            ForEach(Array(contents.enumerated()), id: \.offset) { Text($0.element).bold().hidden() }
+            Text(column.heading).font(caption).bold().hidden()
+            ForEach(rows) { Text(column.value(of: $0)).bold().hidden() }
             shown
         }
         .lineLimit(1)
         .monospacedDigit()
-    }
-}
-
-private extension View {
-    func standingsCell(_ column: StandingsColumn) -> some View {
-        anchorPreference(key: StandingsCellFrames.self, value: .bounds) { [StandingsCellFrames.Cell(column: column, bounds: $0)] }
+        .fixedSize()
+        .anchorPreference(key: StandingsCellFrames.self, value: .bounds) { [StandingsCellFrames.Cell(column: column, bounds: $0)] }
     }
 }
 
 /// What the columns hold.
 struct StandingsHeadingRow: View {
     let rows: [StandingsPanelModel.Row]
+    @Environment(\.standingsCaption) private var caption
 
     var body: some View {
         HStack(spacing: StandingsColumn.spacing) {
-            Color.clear.frame(width: 12, height: 1)
-            SizedCell(contents: rows.map(\.name), alignment: .leading) { EmptyView() }
-                .minimumScaleFactor(0.6)
-            Spacer(minLength: 0)
-            SizedCell(contents: StandingsColumn.population.contents(of: rows)) { Color.clear.frame(width: 0, height: 0) }
-                .overlay(alignment: .trailing) { heading(.population).fixedSize() }
-                .standingsCell(.population)
-            SizedCell(contents: StandingsColumn.age.contents(of: rows), alignment: .leading) { heading(.age) }
-                .minimumScaleFactor(0.5)
-                .standingsCell(.age)
-            SizedCell(contents: StandingsColumn.wealth.contents(of: rows)) { heading(.wealth) }
-                .fixedSize()
-                .standingsCell(.wealth)
+            Color.clear.frame(height: 1).frame(maxWidth: .infinity)
+            ForEach(StandingsColumn.allCases, id: \.self) { column in
+                SizedCell(column: column, rows: rows) {
+                    Text(column.heading).font(caption).foregroundStyle(.secondary)
+                }
+            }
         }
         // Each value says to VoiceOver what it is.
         .accessibilityHidden(true)
-    }
-
-    private func heading(_ column: StandingsColumn) -> some View {
-        Text(column.heading).font(.caption).foregroundStyle(.secondary).lineLimit(1)
     }
 }
 
@@ -167,6 +156,7 @@ struct StandingsRowView: View {
     /// Every row, so that each column is as wide as its widest.
     var rows: [StandingsPanelModel.Row] = []
     var stacks = false
+    @Environment(\.standingsCaption) private var caption
 
     var body: some View {
         Group {
@@ -176,34 +166,36 @@ struct StandingsRowView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private static let dotWidth: CGFloat = 12
+
     private var dot: some View {
         Circle()
             .fill(Color(hex: row.colourHex))
-            .frame(width: 12, height: 12)
+            .frame(width: Self.dotWidth, height: Self.dotWidth)
+    }
+
+    /// A very long name shrinks, to 11 points at the least: on a small phone it would otherwise be cut.
+    private var name: some View {
+        Text(row.name).lineLimit(1).minimumScaleFactor(0.65)
+    }
+
+    private var age: some View {
+        Text(row.age).font(caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.65)
     }
 
     private var columns: some View {
-        HStack(spacing: StandingsColumn.spacing) {
-            dot
-            // A long name shrinks: on a small phone it would otherwise break inside the word.
-            SizedCell(contents: rows.map(\.name), alignment: .leading) { Text(row.name) }
-                .minimumScaleFactor(0.6)
-            Spacer(minLength: 0)
-            SizedCell(contents: StandingsColumn.population.contents(of: rows)) {
-                Text(row.population).accessibilityLabel(named(.population, row.population))
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: StandingsColumn.spacing) {
+                dot
+                name.frame(maxWidth: .infinity, alignment: .leading)
+                ForEach(StandingsColumn.allCases, id: \.self) { column in
+                    SizedCell(column: column, rows: rows) {
+                        Text(column.value(of: row)).accessibilityLabel(named(column))
+                    }
+                }
             }
-            .fixedSize()
-            .standingsCell(.population)
-            SizedCell(contents: StandingsColumn.age.contents(of: rows), alignment: .leading) {
-                Text(row.age).foregroundStyle(.secondary)
-            }
-            .minimumScaleFactor(0.5)
-            .standingsCell(.age)
-            SizedCell(contents: StandingsColumn.wealth.contents(of: rows)) {
-                Text(row.wealth).accessibilityLabel(named(.wealth, row.wealth))
-            }
-            .fixedSize()
-            .standingsCell(.wealth)
+            // Under the name, and as wide as the row: an age is never cut.
+            age.padding(.leading, Self.dotWidth + StandingsColumn.spacing)
         }
     }
 
@@ -211,19 +203,17 @@ struct StandingsRowView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 10) {
                 dot
-                Text(row.name).lineLimit(1).minimumScaleFactor(0.6)
+                name
             }
-            Text(verbatim: named(.population, row.population))
-            // One long word at these sizes: it shrinks rather than break.
-            Text(row.age).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
-            Text(verbatim: named(.wealth, row.wealth))
+            age
+            ForEach(StandingsColumn.allCases, id: \.self) { Text(verbatim: named($0)) }
         }
         .monospacedDigit()
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func named(_ column: StandingsColumn, _ value: String) -> String {
-        "\(column.heading): \(value)"
+    private func named(_ column: StandingsColumn) -> String {
+        "\(column.heading): \(column.value(of: row))"
     }
 }
 

@@ -11,8 +11,8 @@ private func height(name: String, age: String) -> CGFloat {
     let row = StandingsPanelModel.Row(
         id: 0, name: name, colourHex: "#000000", population: "480", age: age, wealth: "$30,775", isPlayer: true
     )
-    // A phone's body size; a Mac's is smaller.
-    let view = StandingsRowView(row: row).font(.system(size: 17))
+    // A phone's body and caption sizes; a Mac's are smaller.
+    let view = StandingsRowView(row: row).font(.system(size: 17)).environment(\.standingsCaption, .system(size: 12))
     return NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: smallPhoneRow, height: 1000)).height
 }
 

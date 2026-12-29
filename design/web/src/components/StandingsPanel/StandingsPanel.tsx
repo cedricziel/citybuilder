@@ -39,7 +39,6 @@ export function StandingsPanel({ rows, width, height, onDone }: StandingsPanelPr
             <span />
             <span />
             <span className="cb-standing__figure">Residents</span>
-            <span>Age</span>
             <span className="cb-standing__figure">Money</span>
           </span>
         </ListRow>
@@ -49,8 +48,8 @@ export function StandingsPanel({ rows, width, height, onDone }: StandingsPanelPr
               <span className="cb-standing__dot" style={{ background: ownerColours[row.colour] }} />
               <span className="cb-standing__name">{row.name}</span>
               <span className="cb-mono cb-standing__figure">{row.population}</span>
-              <span className="cb-secondary">{row.age}</span>
               <span className="cb-mono cb-standing__figure">{row.wealth}</span>
+              <span className="cb-standing__age cb-caption cb-secondary">{row.age}</span>
             </span>
           </ListRow>
         ))}

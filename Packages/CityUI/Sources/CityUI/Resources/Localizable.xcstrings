@@ -16851,24 +16851,6 @@
         }
       }
     },
-    "standings.age" : {
-      "comment" : "Standings column heading.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zeitalter"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Age"
-          }
-        }
-      }
-    },
     "standings.title" : {
       "comment" : "Standings panel title and button.",
       "extractionState" : "manual",
