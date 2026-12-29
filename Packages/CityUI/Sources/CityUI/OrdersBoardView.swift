@@ -7,6 +7,7 @@ struct OrderCardView: View {
     let card: OrdersBoardModel.Card
     let session: GameSession
     let isTV: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isClosed: Bool {
         card.closedNote != nil
@@ -42,6 +43,7 @@ struct OrderCardView: View {
                     statusLine(card.status)
                     if let note = card.shipNote { OrderShipNote(text: note) }
                     buttons
+                    if !card.isAccepted, let note = card.note(at: typeSize) { OrderShipNote(text: note) }
                 }
                 .opacity(isClosed ? 0 : 1)
                 .disabled(isClosed)
@@ -147,6 +149,14 @@ struct OrderCardView: View {
     private static let plainLabelHeight: CGFloat? = nil
     private static let controlSize = ControlSize.small
     #endif
+}
+
+extension OrdersBoardModel.Card {
+    /// What the card says about a ship. At an accessibility text size the room kept for it is a
+    /// screenful, so an offer says it too.
+    func note(at typeSize: DynamicTypeSize) -> String? {
+        shipNote ?? (typeSize.isAccessibilitySize ? shipHint : nil)
+    }
 }
 
 /// What missing the order costs. Its room stays on a closed card, so no card below it moves.

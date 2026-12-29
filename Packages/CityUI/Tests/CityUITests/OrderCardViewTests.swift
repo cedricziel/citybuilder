@@ -40,6 +40,30 @@ struct OrderCardViewTests {
         #expect(height(of: session.ordersBoard.cards[0], in: session) == before)
     }
 
+    /// The room for an accepted order's words is a screenful there (#831).
+    @Test("scenario: an offer says them at the largest text size", arguments: Language.shipped)
+    func anOfferSaysTheWordsAtTheLargestSize(language: Language) throws {
+        try Language.$scoped.withValue(language) {
+            let session = boardSession([order(1, issuer: .rival(1))])
+            session.toggleOrdersBoard()
+            let offer = session.ordersBoard.cards[0]
+            #expect(offer.note(at: .large) == nil)
+            let words = try #require(offer.note(at: .accessibility5))
+
+            session.world.orders.orders[0].state = .accepted
+            let accepted = session.ordersBoard.cards[0]
+            #expect(accepted.note(at: .large) == words)
+            #expect(accepted.note(at: .accessibility5) == words)
+        }
+    }
+
+    @Test("an order without a ship has no words to say", arguments: [DynamicTypeSize.large, .accessibility5])
+    func anOrderByLandSaysNothing(typeSize: DynamicTypeSize) {
+        let session = boardSession([order(1)])
+        session.toggleOrdersBoard()
+        #expect(session.ordersBoard.cards[0].note(at: typeSize) == nil)
+    }
+
     @Test("a first delivery keeps the card's height, though it can no longer be given up", arguments: [CGFloat(268), 150])
     func aFirstDeliveryKeepsTheHeight(width: CGFloat) {
         let session = boardSession([order(1, issuer: .rival(1), state: .accepted)])
