@@ -48,6 +48,7 @@ The canvas shows a square laid over the road to the temple. Under this rule that
 
 - A road that touches paving, also at a corner, is drawn with the cobbled surface that roads at the town center already have. No new art, and carts keep a way that the player can see.
 - A road never draws an arm into paving, so the picture doesn't promise a way for carts.
+- The paving is drawn under such a road tile as well. A road is only half a tile wide, so without this a strip of grass parts it from the square. It uses the same 16 paving sprites and changes nothing in the rules: the tile holds a road and no piece.
 - Paving has no edge stones towards a road or the town center, so the square looks like one surface.
 
 Rejected: paving on top of a road tile, with the road kept below. It looks more even, but the player couldn't see where carts can go, and removing it would need two steps.
@@ -115,7 +116,7 @@ Rejected: save version 13. Older builds would then refuse every town, also those
 - One node per piece, and only for those on screen. In winter the piece swaps its picture for its winter twin, like a road, instead of wearing a second node.
 - The pass over the layer runs when the layer, the view or the season changes, not when a building does. Buildings change on many ticks, decorations only by the player's hand.
 - Paving lies flat with the roads. Everything else sorts with the buildings by depth.
-- Decorations have an atlas for summer and one for winter. The winter one is loaded and let go like the snow art.
+- Decorations have an atlas for summer and one for winter. The winter one is loaded and let go like the snow art. The app projects list both atlases only from PR 4 on, so the art of PRs 2 and 3 adds nothing to the apps.
 - Lamps share one light texture above the night shade.
 - Pieces don't wear the grass around them, so placing one doesn't redraw the ground.
 
