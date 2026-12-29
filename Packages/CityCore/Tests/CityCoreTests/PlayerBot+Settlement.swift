@@ -1,5 +1,18 @@
 @testable import CityCore
 
+extension World {
+    var settledIslandIDs: Set<IslandID> {
+        Set(islandsToSettle.filter(\.isSettled).map(\.islandID))
+    }
+
+    /// The player's buildings of `kind` on `island`, oldest first.
+    func playerBuildings(_ kind: BuildingKind, on island: IslandID?, map: [TileCoordinate: IslandID]) -> [Building] {
+        buildings.values
+            .filter { $0.kind == kind && $0.owner == .player && islandFor(building: $0, tileToIsland: map) == island }
+            .sorted { $0.id.raw < $1.id.raw }
+    }
+}
+
 /// The scripted player's settling (`settle-a-new-island` D9): it pays when it
 /// can, builds a port and huts beside the forest on the new island, and sets
 /// the home route for wood. It never gets goods or money from the test.
@@ -27,25 +40,21 @@ struct SettlementKit {
     /// One step a turn: the port, then the huts, then the route with its home port.
     private func develop(_ island: IslandID, in world: inout World, map: [TileCoordinate: IslandID]) {
         guard let center = world.townCenter(onIsland: island, tileToIsland: map), center.state == .operational else { return }
-        func owned(_ kind: BuildingKind, on island: IslandID?) -> [Building] {
-            world.buildings.values
-                .filter { $0.kind == kind && $0.owner == .player && world.islandFor(building: $0, tileToIsland: map) == island }
-                .sorted { $0.id.raw < $1.id.raw }
-        }
-        guard let port = owned(.port, on: island).first else {
+        guard let port = world.playerBuildings(.port, on: island, map: map).first else {
             _ = PlayerBot.build(.port, from: center, in: &world) {
                 PlayerBot.portSlot(on: island, nearest: home.anchor, in: $0)
             }
             return
         }
-        if owned(.lumberjackHut, on: island).count < huts {
+        if world.playerBuildings(.lumberjackHut, on: island, map: map).count < huts {
             _ = PlayerBot.build(.lumberjackHut, from: center, in: &world) { Self.hutSlot(near: center, in: $0) }
             return
         }
-        guard port.state == .operational, world.homeRoute(from: port.id) == nil else { return }
-        guard let homePort = owned(.port, on: map[home.anchor]).first else {
-            _ = PlayerBot.build(.port, from: home, in: &world) { later in
-                map[home.anchor].flatMap { PlayerBot.portSlot(on: $0, nearest: home.anchor, in: later) }
+        guard port.state == .operational, world.homeRoute(from: port.id) == nil, let homeIsland = map[home.anchor]
+        else { return }
+        guard let homePort = world.playerBuildings(.port, on: homeIsland, map: map).first else {
+            _ = PlayerBot.build(.port, from: home, in: &world) {
+                PlayerBot.portSlot(on: homeIsland, nearest: home.anchor, in: $0)
             }
             return
         }

@@ -10,8 +10,8 @@ import Testing
 
 private let environment = ProcessInfo.processInfo.environment
 
-private func chosen(_ key: String, of all: [String]) -> [String] {
-    environment[key].map { $0.split(separator: ",").map(String.init) } ?? all
+private func chosen<Value: RawRepresentable>(_ key: String, of all: [Value]) -> [Value] where Value.RawValue == String {
+    environment[key].map { $0.split(separator: ",").compactMap { Value(rawValue: String($0)) } } ?? all
 }
 
 private var chosenSeeds: [UInt64] {
@@ -21,9 +21,9 @@ private var chosenSeeds: [UInt64] {
 
 @Test("island settlement games, a report", .enabled(if: environment["SETTLE_SWEEP"] == "1", "set SETTLE_SWEEP=1"))
 func islandSettlementReport() async {
-    let towns = chosen("SETTLE_TOWNS", of: SweepTown.allCases.map(\.rawValue)).compactMap(SweepTown.init(rawValue:))
-    let difficulties = chosen("SETTLE_DIFFICULTIES", of: ["easy", "normal", "hard"]).compactMap(Difficulty.init(rawValue:))
-    let arms = chosen("SETTLE_ARMS", of: SweepArm.allCases.map(\.rawValue)).compactMap(SweepArm.init(rawValue:))
+    let towns = chosen("SETTLE_TOWNS", of: SweepTown.allCases)
+    let difficulties = chosen("SETTLE_DIFFICULTIES", of: Difficulty.allCases)
+    let arms = chosen("SETTLE_ARMS", of: SweepArm.allCases)
     let events = environment["SETTLE_EVENTS"] == "1"
     await withTaskGroup(of: String.self) { group in
         for town in towns {

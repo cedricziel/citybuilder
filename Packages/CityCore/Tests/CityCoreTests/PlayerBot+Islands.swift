@@ -211,9 +211,7 @@ struct IslandKit {
         let map = world.tileToIslandMap()
         let garden = world.culture.luxuryChain.garden
         func owned(_ kind: BuildingKind, beside center: Building) -> [Building] {
-            world.buildings.values
-                .filter { $0.kind == kind && $0.owner == .player && world.islandFor(building: $0, tileToIsland: map) == map[center.anchor] }
-                .sorted { $0.id.raw < $1.id.raw }
+            world.playerBuildings(kind, on: map[center.anchor], map: map)
         }
         guard let port = owned(.port, beside: colony).first else {
             return PlayerBot.build(.port, from: colony, in: &world) { shoreSlot(on: colony, isLinked: false, in: $0) }

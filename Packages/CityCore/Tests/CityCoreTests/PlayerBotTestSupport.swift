@@ -170,7 +170,7 @@ struct PlayerBot {
 
         /// The home town: what stands on a settled island is not counted.
         init(world: World) {
-            let settled = Set(world.islandsToSettle.filter(\.isSettled).map(\.islandID))
+            let settled = world.settledIslandIDs
             let map = settled.isEmpty ? [:] : world.tileToIslandMap()
             for building in world.buildings.values where building.owner == .player {
                 if map[building.anchor].map(settled.contains) == true { continue }
@@ -185,7 +185,7 @@ struct PlayerBot {
             }
         }
 
-        func thresholdKinds(stock: [Good: Int], pastOpening: Bool, staysSmall: Bool = false) -> [BuildingKind] {
+        func thresholdKinds(stock: [Good: Int], pastOpening: Bool, staysSmall: Bool) -> [BuildingKind] {
             let huts = counts[.lumberjackHut, default: 0]
             var kinds: [BuildingKind] = []
             // Without the growth script's farms, a small town adds them while food is short.

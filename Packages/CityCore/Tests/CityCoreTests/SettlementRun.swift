@@ -98,12 +98,9 @@ struct SettlementRun {
 
     private mutating func play(_ world: inout World, turn: (inout World) -> Void) {
         var voyage: EntityID?
-        var cargo: [EntityID: Int] = [:]
-        var islandPorts: Set<EntityID> = []
         for tick in 1 ... Self.hour {
             if tick.isMultiple(of: Self.turn) {
                 turn(&world)
-                islandPorts = settledPorts(in: world)
                 note(world, tick: tick)
             }
             let results = world.tick().events
@@ -113,16 +110,11 @@ struct SettlementRun {
                 paid.append(sailing.paid)
             }
             for event in results {
-                switch event {
-                case .settlersLanded: landings.append(tick)
-                case .settlersReturned: failedVoyages += 1
-                case let .marketTraded(.wood, _, total, .sold):
-                    woodSales += total
-                    if let firstWood, tick <= firstWood + 20 * Self.minute { earlyWoodSales += total }
-                default: break
-                }
+                record(event, tick: tick)
             }
-            if !islandPorts.isEmpty { countWood(in: world, tick: tick, from: islandPorts, cargo: &cargo) }
+            // Only a settled island's route brings wood home by ship.
+            woodHome = world.goalCounters.landedAtHome[.wood, default: 0]
+            if woodHome > 0 { firstWood = firstWood ?? tick }
             lowestTill = min(lowestTill, world.economy.balance)
             if let last = purchases.last, tick <= last + 10 * Self.minute {
                 lowestAfterPaying = min(lowestAfterPaying, world.economy.balance)
@@ -132,41 +124,21 @@ struct SettlementRun {
         }
         money = world.economy.balance
         residents = world.population(of: .player)
-        woodRoutes = settledPorts(in: world).count { world.homeRoute(from: $0) != nil }
         let map = world.tileToIslandMap()
-        let settled = settledIslands(in: world)
-        islandHuts = world.buildings.values.count {
-            $0.kind == .lumberjackHut && world.islandFor(building: $0, tileToIsland: map).map(settled.contains) == true
+        for island in world.settledIslandIDs {
+            woodRoutes += world.playerBuildings(.port, on: island, map: map).count { world.homeRoute(from: $0.id) != nil }
+            islandHuts += world.playerBuildings(.lumberjackHut, on: island, map: map).count
         }
     }
 
-    private func settledIslands(in world: World) -> Set<IslandID> {
-        Set(world.islandsToSettle.filter(\.isSettled).map(\.islandID))
-    }
-
-    private func settledPorts(in world: World) -> Set<EntityID> {
-        let settled = settledIslands(in: world)
-        guard !settled.isEmpty else { return [] }
-        let map = world.tileToIslandMap()
-        return Set(world.buildings.values.filter {
-            $0.kind == .port && world.islandFor(building: $0, tileToIsland: map).map(settled.contains) == true
-        }.map(\.id))
-    }
-
-    /// Wood counts as home when it leaves the hold of a ship on a route from
-    /// a settled island's port.
-    private mutating func countWood(in world: World, tick: Int, from ports: Set<EntityID>, cargo: inout [EntityID: Int]) {
-        for (id, ship) in world.ships {
-            guard let route = ship.routeID.flatMap({ world.routes[$0] }), route.isHomeRoute,
-                  case let .port(loading)? = route.waypoints.first, ports.contains(loading)
-            else { continue }
-            let held = ship.cargo[.wood] ?? 0
-            let unloaded = cargo[id, default: 0] - held
-            if unloaded > 0 {
-                woodHome += unloaded
-                firstWood = firstWood ?? tick
-            }
-            cargo[id] = held
+    private mutating func record(_ event: WorldEvent, tick: Int) {
+        switch event {
+        case .settlersLanded: landings.append(tick)
+        case .settlersReturned: failedVoyages += 1
+        case let .marketTraded(.wood, _, total, .sold):
+            woodSales += total
+            if let firstWood, tick <= firstWood + 20 * Self.minute { earlyWoodSales += total }
+        default: break
         }
     }
 
