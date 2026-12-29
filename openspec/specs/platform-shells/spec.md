@@ -659,12 +659,16 @@ The route list SHALL show the number of the player's idle ships (state `.idle`, 
 
 ### Requirement: Route mode
 
-The player SHALL enter route mode from New Route in the route list, or from Route from here on any port's inspector, which adds that port as the first stop. Entering SHALL clear a pending placement, the tile menu and the route selection and SHALL reset the tool to inspect. While route mode is on, a world tap SHALL go to the route-authoring view-model (ports of any owner and water tiles add stops, land is rejected) and SHALL NOT select a tile or enqueue a command, a long-press SHALL do nothing, and the build palette and inspector SHALL be hidden. A bottom overlay SHALL list the stops and offer Undo (remove the last stop), Cancel and Commit. Its message SHALL read "Tap ports and water to add stops.", "Ships can't stop on land." after a rejected land tap, "A route needs at least two ports." after a commit with fewer than two ports, and "A red leg crosses land. Add water stops around it." after a commit with a red segment. A successful commit SHALL enqueue `CreateRoute` and leave route mode; a rejected commit SHALL stay in route mode.
+The player SHALL enter route mode from New Route in the route list, or from Route from here on any port's inspector, which adds that port as the first stop. Entering SHALL clear a pending placement, the tile menu and the route selection and SHALL reset the tool to inspect. While route mode is on, a world tap SHALL go to the route-authoring view-model (ports of any owner and water tiles add stops, land is rejected) and SHALL NOT select a tile or enqueue a command, a long-press SHALL do nothing, and the build palette and inspector SHALL be hidden. A bottom overlay SHALL list the stops and offer Undo (remove the last stop), Cancel and Commit. Its message SHALL read "Tap ports and water to add stops.", "Ships can't stop on land." after a rejected land tap, "A route needs at least two ports." after a commit with fewer than two ports, and "A red leg crosses land. Add water stops around it." after a commit with a red segment. A successful commit SHALL enqueue `CreateRoute` and leave route mode; a rejected commit SHALL stay in route mode. A port picked by name SHALL show in the middle of the map the overlay leaves free: above it, or beside it where the overlay stands to one side. The map SHALL follow as the overlay takes its new height, unless the player has moved it since.
 
 #### Scenario: World taps add stops in route mode
 
 - **WHEN** route mode is on and the player taps a water tile
 - **THEN** the in-progress route gains a sea waypoint, the selected tile is unchanged and no command is enqueued
+
+#### Scenario: A picked port shows clear of the overlay
+- **WHEN** the player picks a port by name
+- **THEN** the port stands in the middle of the map above or beside the overlay, not behind it
 
 #### Scenario: Route from here starts at the port
 

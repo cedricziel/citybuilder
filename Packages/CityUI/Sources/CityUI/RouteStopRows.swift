@@ -42,6 +42,8 @@ extension RouteAuthoringViewModel {
 enum RouteTarget: Hashable {
     case message
     case commit
+    /// The card all of it stands on.
+    case panel
     /// The "Goods" button of the port with this number.
     case goods(Int)
 }

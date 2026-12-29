@@ -9,6 +9,10 @@ struct RouteAuthoringOverlay: View {
     let authoring: RouteAuthoringViewModel
     /// A short screen shows two rows before they scroll, a tall one three.
     var isCompactHeight = false
+    /// The screen the panel stands on, where a picked port is to show clear of it.
+    var screen: HUDScreen?
+    /// The panel's card as laid out, in full-screen coordinates.
+    @State private var panel = CGRect.zero
     @State private var editing: ManifestEditTarget?
     /// The mean height of the rows as they are laid out.
     @State private var rowHeight: CGFloat = 57
@@ -54,6 +58,11 @@ struct RouteAuthoringOverlay: View {
         }
         .padding(12)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.clear.routeTarget(.panel))
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { panel = $0 }
+        // The pick comes before the layout with its row, which then moves the map again.
+        .onChange(of: panel) { showPickedPort() }
+        .onChange(of: authoring.pickedPort?.port) { showPickedPort() }
         // A short screen is wide: the panel stands to one side, and the map beside it takes the next tap.
         .frame(maxWidth: isCompactHeight ? 320 : nil)
         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -67,6 +76,11 @@ struct RouteAuthoringOverlay: View {
     }
 
     private static let messageID = "message"
+
+    private func showPickedPort() {
+        guard let screen, panel.height > 0 else { return }
+        session.showPickedPort(clearOf: panel, on: screen, animated: !reduceMotion)
+    }
 
     private func list(_ rows: [RouteStopRow]) -> some View {
         RouteStopList(rows: rows) { row in

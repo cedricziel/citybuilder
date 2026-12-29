@@ -50,8 +50,11 @@ extension CityRootView {
                 VStack {
                     // Some map stays free above the panel for the next tap.
                     Spacer(minLength: layout.isCompactHeight ? 56 : 120)
-                    RouteAuthoringOverlay(session: session, authoring: authoring, isCompactHeight: layout.isCompactHeight)
-                        .tvFocusSection()
+                    RouteAuthoringOverlay(
+                        session: session, authoring: authoring, isCompactHeight: layout.isCompactHeight,
+                        screen: HUDScreen(size: worldViewSize, insets: insets, layout: layout)
+                    )
+                    .tvFocusSection()
                 }
                 .panelTransition(.slide(.bottom))
             } else {

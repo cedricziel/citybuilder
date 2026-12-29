@@ -1,4 +1,5 @@
 import CityCore
+import CoreGraphics
 
 /// A port by name, as the route planner and the ships list call it. Spec: `platform-shells` / Route mode.
 struct RoutePort: Equatable, Identifiable {
@@ -42,6 +43,12 @@ extension RoutePort {
     }
 }
 
+/// The port picked by name, and the camera that shows it.
+struct PickedPort: Equatable {
+    let port: EntityID
+    var camera: Camera
+}
+
 extension GameSession {
     func refreshRoutePorts() {
         guard let routeAuthoring, let ports = RoutePort.renamed(routeAuthoring.ports, in: world) else { return }
@@ -51,9 +58,34 @@ extension GameSession {
     /// Makes `port` the next stop, with the water stops that lead there, and
     /// shows it on the map.
     func addRouteStop(at port: EntityID, animated: Bool) {
-        guard let routeAuthoring, let site = world.buildings[port]?.anchor else { return }
+        guard let routeAuthoring, let building = world.buildings[port] else { return }
         let way = routeAuthoring.inProgressWaypoints.last.flatMap { world.waterStops(from: $0, to: .port(id: port)) }
         routeAuthoring.addPort(port, after: way ?? [])
-        centerCamera(onX: Double(site.x), y: Double(site.y), animated: animated)
+        centerCamera(onX: Double(building.anchor.x), y: Double(building.anchor.y), animated: animated)
+        routeAuthoring.pickedPort = PickedPort(port: port, camera: settledCamera)
+    }
+
+    /// Moves the picked port to the middle of the map the planner's `panel` leaves free: above it, or
+    /// beside it where it stands to one side. A map moved since the pick stays.
+    func showPickedPort(clearOf panel: CGRect, on screen: HUDScreen, animated: Bool) {
+        guard let routeAuthoring, let picked = routeAuthoring.pickedPort, let building = world.buildings[picked.port]
+        else { return }
+        guard settledCamera == picked.camera else {
+            routeAuthoring.pickedPort = nil
+            return
+        }
+        let (size, insets, layout) = (screen.size, screen.insets, screen.layout)
+        let isBeside = panel.width < size.width / 2
+        let top = InspectorCalloutLayout.topBarBottom(topInset: insets.top, layout: layout)
+        let bottom = isBeside ? size.height - insets.bottom : panel.minY
+        // Route mode hides the build rail, so the map starts at the edge.
+        let left = insets.leading
+        let right = isBeside ? panel.minX : size.width - insets.trailing
+        let shift = CGSize(width: (left + right - size.width) / 2, height: (top + bottom - size.height) / 2)
+        let move = Self.cameraDelta(forScreenDelta: shift, zoom: picked.camera.zoom)
+        let middle = Self.middle(of: building)
+        let target = cameraOnMap(x: middle.x + move.x, y: middle.y + move.y)
+        centerCamera(onX: target.x, y: target.y, animated: animated)
+        routeAuthoring.pickedPort?.camera = settledCamera
     }
 }
