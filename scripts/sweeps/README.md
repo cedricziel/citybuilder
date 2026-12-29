@@ -46,6 +46,14 @@ The events sweeps (`guidedHardStartWithFireSeason`, `forcedFireFirstHour`; lines
 
 The island games (`add-reason-to-sail`, `add-regular-delivery`) aren't either. `--filter IslandGameSweepTests` runs their gates on seeds 0–4 on Normal. `ISLAND_WIDE=1 swift test ... --filter islandGamesReport` plays seeds 0–9 at every difficulty and prints one `ISLAND_SWEEP` line a game, with no gate.
 
+The settlement sweep (`settle-a-new-island` D9) isn't in the script. It plays an hour of an island game with islands to settle, as a small town and as a growing one, and prints one `SETTLE_SWEEP` line a game, with no gate:
+
+```sh
+SETTLE_SWEEP=1 xcrun swift test -c release -Xswiftc -enable-testing --package-path <snapshot> --filter islandSettlementReport
+```
+
+Each map is played by a town that settles (`arm=settles`, up to two islands), a small town that settles once (`arm=one`), and a twin that never does (`arm=twin`). `SETTLE_TOWNS=small,growing`, `SETTLE_DIFFICULTIES`, `SETTLE_ARMS`, `SETTLE_SEEDS=0-9` and `SETTLE_EVENTS=1` split a run into parts. The prices are game data: to try others, change `island-start` in `GameData/packs/core.yaml`, run `make gamedata`, and take the snapshot again.
+
 ## In CI
 
 `.github/workflows/rival-sweep.yml` runs the same tests weekly, one job per sweep. It also sets `PACING_ORDERS=1` for pacing, and runs pacing as one job per difficulty (`PACING_DIFFICULTIES`). A run started by hand with the `careful_only` input plays the careful bot order alone and leaves out the order-kit arm:

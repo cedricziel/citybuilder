@@ -98,6 +98,8 @@ struct IslandKit {
     let colony: Building
     let plan: LuxuryPlan
     let importing: ImportHabit
+    /// The town sails for the crop from this many houses on.
+    let sailsFromHouses: Int
     /// Taps on the market's "Buy 5" button, which buys what is left below 5.
     private(set) var importTaps: [Age: Int] = [:]
     private var savingTurns = 0
@@ -110,7 +112,9 @@ struct IslandKit {
     /// The import stops at this much luxury in the town center.
     static let luxuryInStore = 6
 
-    init?(_ world: World, plan: LuxuryPlan, importing: ImportHabit = .byHand) {
+    init?(
+        _ world: World, plan: LuxuryPlan, importing: ImportHabit = .byHand, sailsFromHouses: Int = PlayerBot.midGameHouses
+    ) {
         let map = world.tileToIslandMap()
         guard let homeID = world.homeIslandID(in: map), let colonyID = world.colonyIslandID,
               let home = world.townCenter(onIsland: homeID, tileToIsland: map),
@@ -120,6 +124,7 @@ struct IslandKit {
         self.colony = colony
         self.plan = plan
         self.importing = importing
+        self.sailsFromHouses = sailsFromHouses
     }
 
     /// Plays the kit's part of a turn; false when the town must wait for it.
@@ -200,8 +205,8 @@ struct IslandKit {
     /// gardens, the home port, then the route. False while a step waits for
     /// money or materials.
     private func sail(in world: inout World) -> Bool {
-        guard world.luxuryWish != nil, world.routes.isEmpty, world.research.isResearched(.cultivation),
-              world.buildings.values.count(where: { $0.kind == .house && $0.owner == .player }) >= PlayerBot.midGameHouses
+        guard world.luxuryWish != nil, !world.shipsLuxuryHome, world.research.isResearched(.cultivation),
+              world.buildings.values.count(where: { $0.kind == .house && $0.owner == .player }) >= sailsFromHouses
         else { return true }
         let map = world.tileToIslandMap()
         let garden = world.culture.luxuryChain.garden
@@ -211,14 +216,14 @@ struct IslandKit {
                 .sorted { $0.id.raw < $1.id.raw }
         }
         guard let port = owned(.port, beside: colony).first else {
-            return build(.port, from: colony, in: &world) { shoreSlot(on: colony, isLinked: false, in: $0) }
+            return PlayerBot.build(.port, from: colony, in: &world) { shoreSlot(on: colony, isLinked: false, in: $0) }
         }
         guard port.state == .operational else { return true }
         if owned(garden, beside: colony).count < Self.gardens {
-            return build(garden, from: colony, in: &world) { PlayerBot.slot(for: garden, within: 14, of: port.anchor, in: $0) }
+            return PlayerBot.build(garden, from: colony, in: &world) { PlayerBot.slot(for: garden, within: 14, of: port.anchor, in: $0) }
         }
         guard let homePort = owned(.port, beside: home).first else {
-            return build(.port, from: home, in: &world) { shoreSlot(on: home, isLinked: true, in: $0) }
+            return PlayerBot.build(.port, from: home, in: &world) { shoreSlot(on: home, isLinked: true, in: $0) }
         }
         if homePort.state == .operational {
             world.enqueue(.bringHome(port: port.id, good: world.culture.luxuryChain.raw))
@@ -226,13 +231,22 @@ struct IslandKit {
         return true
     }
 
+    private func shoreSlot(on center: Building, isLinked: Bool, in world: World) -> PlayerBot.Slot? {
+        guard let island = world.tileToIslandMap()[center.anchor] else { return nil }
+        return PlayerBot.portSlot(on: island, nearest: home.anchor, isLinked: isLinked, in: world)
+    }
+}
+
+extension PlayerBot {
     /// Buys what the island lacks and builds; false while money or the
     /// season's market must grow first. A kind without a slot waits for nothing.
-    private func build(_ kind: BuildingKind, from center: Building, in world: inout World, slot find: (World) -> PlayerBot.Slot?) -> Bool {
+    static func build(
+        _ kind: BuildingKind, from center: Building, in world: inout World, slot find: (World) -> Slot?
+    ) -> Bool {
         let map = world.tileToIslandMap()
         let stock = world.islandStockpile(on: map[center.anchor], tileToIsland: map)
         var commands: [Command] = []
-        var cost = BuildingCatalog.spec(for: kind).cost + PlayerBot.cushion
+        var cost = BuildingCatalog.spec(for: kind).cost + cushion
         for (good, amount) in world.materialCost(of: kind, for: .player).sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
             let missing = amount - stock[good, default: 0]
             guard missing > 0 else { continue }
@@ -251,13 +265,6 @@ struct IslandKit {
         return true
     }
 
-    private func shoreSlot(on center: Building, isLinked: Bool, in world: World) -> PlayerBot.Slot? {
-        guard let island = world.tileToIslandMap()[center.anchor] else { return nil }
-        return PlayerBot.portSlot(on: island, nearest: home.anchor, isLinked: isLinked, in: world)
-    }
-}
-
-extension PlayerBot {
     /// The port site on `island` nearest `anchor`: with a road to that
     /// island's network, or with one road tile beside it.
     static func portSlot(

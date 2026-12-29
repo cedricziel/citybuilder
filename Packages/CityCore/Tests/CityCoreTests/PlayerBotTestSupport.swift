@@ -17,15 +17,21 @@ struct PlayerBot {
     /// Set in an island game, where the luxury's crop does not grow at home
     /// (`PlayerBot+Islands.swift`).
     let luxury: LuxuryPlan?
+    /// Builds the first steps and what the stores run short of, and grows no further.
+    let staysSmall: Bool
     private var script = RivalAIState()
     private var expandsAt: UInt64 = 0
 
-    init(center: Building, tradesAtMarket: Bool, firstSteps: [BuildingKind] = [], midGame: MidGameOrder? = nil, luxury: LuxuryPlan? = nil) {
+    init(
+        center: Building, tradesAtMarket: Bool, firstSteps: [BuildingKind] = [], midGame: MidGameOrder? = nil,
+        luxury: LuxuryPlan? = nil, staysSmall: Bool = false
+    ) {
         self.center = center
         self.tradesAtMarket = tradesAtMarket
         self.firstSteps = firstSteps
         self.midGame = midGame
         self.luxury = luxury
+        self.staysSmall = staysSmall
     }
 
     /// The first-hour guide's order: food first so houses fill, then the
@@ -55,12 +61,12 @@ struct PlayerBot {
             return
         }
         let kinds = (needsMarketplace ? [.marketplace] : [])
-            + town.thresholdKinds(stock: stock, pastOpening: script.isPastOpening)
+            + town.thresholdKinds(stock: stock, pastOpening: script.isPastOpening, staysSmall: staysSmall)
         for kind in kinds where !town.waiting || kind == .lumberjackHut {
             if place(kind, in: &world, plan: &plan, stock: stock) { return }
         }
         guard !town.waiting else { return }
-        if buildChains(in: &world, town: town, plan: &plan, stock: stock) { return }
+        if buildChains(in: &world, town: town, plan: &plan, stock: stock) || staysSmall { return }
         if RivalAI.scriptKind(at: script.scriptIndex) == .house, town.houses >= Self.houseCap {
             script.advance()
         }
@@ -162,8 +168,12 @@ struct PlayerBot {
             counts[.house, default: 0]
         }
 
+        /// The home town: what stands on a settled island is not counted.
         init(world: World) {
+            let settled = Set(world.islandsToSettle.filter(\.isSettled).map(\.islandID))
+            let map = settled.isEmpty ? [:] : world.tileToIslandMap()
             for building in world.buildings.values where building.owner == .player {
+                if map[building.anchor].map(settled.contains) == true { continue }
                 if building.state == .constructing, building.constructionState == .waitingForMaterials { waiting = true }
                 if building.kind == .lumberjackHut {
                     allHuts += 1
@@ -175,10 +185,12 @@ struct PlayerBot {
             }
         }
 
-        func thresholdKinds(stock: [Good: Int], pastOpening: Bool) -> [BuildingKind] {
+        func thresholdKinds(stock: [Good: Int], pastOpening: Bool, staysSmall: Bool = false) -> [BuildingKind] {
             let huts = counts[.lumberjackHut, default: 0]
             var kinds: [BuildingKind] = []
-            if stock[.food, default: 0] < 4, counts[.farm, default: 0] < (houses * 4 + 4) / 5 { kinds.append(.farm) }
+            // Without the growth script's farms, a small town adds them while food is short.
+            let farms = staysSmall ? 2 * houses : (houses * 4 + 4) / 5
+            if stock[.food, default: 0] < 4, counts[.farm, default: 0] < farms { kinds.append(.farm) }
             if pastOpening, stock[.planks, default: 0] < 6, counts[.sawmill, default: 0] < huts { kinds.append(.sawmill) }
             if stock[.wood, default: 0] < 4, huts < 1 + houses / 4 || forestLeft < RivalAI.hutMinForest {
                 kinds.append(.lumberjackHut)
