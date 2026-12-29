@@ -17,9 +17,9 @@ struct BannerCountdown: Equatable {
     }
 }
 
-/// The question, the thanks, the idle ship, the route without one and the winter
-/// ahead, told once each, a building that stands idle without a road, and hunger,
-/// told once a shortage.
+/// The question, the thanks, the idle ship, the route without one, the winter
+/// ahead and the settlers' landing, told once each, a building that stands idle
+/// without a road, and hunger, told once a shortage.
 struct SailingNote: Equatable {
     enum Kind: Equatable {
         /// A house asked; the crop grows on the island.
@@ -35,15 +35,23 @@ struct SailingNote: Equatable {
         case idleBuilding(EntityID, BuildingKind)
         /// People are leaving this house for lack of food.
         case hunger(EntityID)
+        /// The settlers are ashore.
+        case landed(IslandID)
+        /// Their town center stands; the player's port there, if one was built already.
+        case yours(IslandID, port: EntityID?)
     }
 
     let kind: Kind
     let title: String
     let text: String
 
-    /// "Not now"; only the question has a second button.
+    /// The second button, "Not now" or "Later"; only an offer to act has one.
     var dismiss: String? {
-        if case .question = kind { GameText.string("sailing.question.notNow") } else { nil }
+        switch kind {
+        case .question, .landed: GameText.string("sailing.question.notNow")
+        case .yours: GameText.string("settle.yours.later")
+        default: nil
+        }
     }
 
     var action: String {
@@ -54,6 +62,8 @@ struct SailingNote: Equatable {
         case let .lostLuxury(action): action.title
         case .winter: GameText.string("note.winter.button")
         case .idleBuilding, .hunger: GameText.string("roadGap.show")
+        case .landed: GameText.string("settle.landed.watch")
+        case let .yours(_, port): GameText.string(port == nil ? "settle.yours.port" : "roadGap.show")
         }
     }
 
@@ -81,6 +91,16 @@ enum SailingMoment: Equatable {
     case winter
     case idleBuilding(EntityID)
     case hunger(house: EntityID)
+    case landed(IslandID)
+    case yours(IslandID, townCenter: EntityID)
+}
+
+/// Settlers ashore whose island the player has not yet been told is theirs. View
+/// state only, so a loaded game tells nothing of them.
+struct Landing: Equatable {
+    let island: IslandID
+    let townCenter: EntityID
+    var isWatched = false
 }
 
 /// The planner's Commit, until the route exists.
@@ -99,6 +119,7 @@ struct SailingNotes {
     /// The time it has left.
     var countdown = BannerCountdown()
     var committed: CommittedRoute?
+    var landings: [Landing] = []
     /// The tick a resident last left hungry; a season without ends the shortage.
     var lastHungryLeaving: UInt64?
     /// The layout folds the guide into a capsule: opened, its card takes a note's room.
@@ -110,7 +131,7 @@ struct SailingNotes {
 /// Spec: `platform-shells` / A house asks for the luxury, The first luxury
 /// after sailing, A ship that waits too long, The game says why a family moved
 /// back down, A planned route without a ship says so, A note warns of a hungry winter,
-/// Hunger is told once a shortage.
+/// Hunger is told once a shortage, The landing can be watched.
 extension GameSession {
     /// The written note, while nothing else has the player's attention.
     var shownNote: SailingNote? {
@@ -150,6 +171,18 @@ extension GameSession {
         }
     }
 
+    /// Puts `moment` ahead of the notes that wait.
+    func tellFirst(_ moment: SailingMoment) {
+        notes.waiting.insert(moment, at: 0)
+        notes.shown = nil
+    }
+
+    /// Drops a moment that is over, shown or not.
+    func forget(_ moment: SailingMoment) {
+        if notes.waiting.first == moment { notes.shown = nil }
+        notes.waiting.removeAll { $0 == moment }
+    }
+
     /// Puts the note about a route the planner committed ahead of the others,
     /// once the command has run. It speaks for an idle ship too.
     func noteCommittedRoute() {
@@ -165,8 +198,7 @@ extension GameSession {
             default: false
             }
         }
-        notes.waiting.insert(.routeNeedsShip(route), at: 0)
-        notes.shown = nil
+        tellFirst(.routeNeedsShip(route))
     }
 
     /// Writes the next note from what the last tick left, so it says nothing
@@ -226,7 +258,34 @@ extension GameSession {
             return idleNote(building, in: snapshot)
         case let .hunger(house):
             return hungerNote(house: house)
+        case let .landed(island):
+            return landedNote(island)
+        case let .yours(island, townCenter):
+            return yoursNote(island, townCenter: townCenter)
         }
+    }
+
+    /// Nil once the town center stands, as the text says it is going up. A note
+    /// already read stays for its time.
+    private func landedNote(_ island: IslandID) -> SailingNote? {
+        guard notes.landings.contains(where: {
+            $0.island == island && world.buildings[$0.townCenter]?.state == .constructing
+        })
+        else { return nil }
+        return SailingNote(
+            kind: .landed(island),
+            title: GameText.string("settle.landed.title"),
+            text: GameText.string("settle.landed.text", islandName(island))
+        )
+    }
+
+    private func yoursNote(_ island: IslandID, townCenter: EntityID) -> SailingNote? {
+        guard let stock = world.stockpiles[townCenter]?.contents else { return nil }
+        return SailingNote(
+            kind: .yours(island, port: world.playerPort(on: island)?.id),
+            title: GameText.string("settle.yours.title", islandName(island)),
+            text: GameText.string("settle.yours.text", stock[.wood] ?? 0, stock[.planks] ?? 0)
+        )
     }
 
     /// Nil once the route has a ship or is gone.
@@ -291,8 +350,7 @@ extension GameSession {
         case let .question(island, _):
             setSail(to: island, animated: animated)
         case let .thanks(house):
-            guard let building = world.buildings[house] else { return }
-            centerCamera(on: building, animated: animated)
+            withBuilding(house) { centerCamera(on: $0, animated: animated) }
         case .idleShip:
             isRoutesPresented = true
         case let .routeNeedsShip(route):
@@ -306,9 +364,15 @@ extension GameSession {
             guard let gap = wayToShow(to: building) else { return }
             openRoadGap(to: building, gap)
         case let .hunger(house):
-            guard let building = world.buildings[house] else { return }
-            selectAndCenter(building, animated: animated)
+            withBuilding(house) { selectAndCenter($0, animated: animated) }
+        case .landed, .yours:
+            acceptLandingNote(note.kind, animated: animated)
         }
+    }
+
+    /// Nothing once the building is gone.
+    private func withBuilding(_ id: EntityID, _ show: (Building) -> Void) {
+        if let building = world.buildings[id] { show(building) }
     }
 
     /// The farm has to go where the hungry town is, wherever the map was left.

@@ -38,3 +38,74 @@ func anIslandNoShipCanGetToIsOutOfReach() {
     world.islandGame?.islandsToSettle?[0].landingTile = nil
     #expect(!world.canSail(to: SettlingSea.near))
 }
+
+private extension World {
+    /// Lands settlers on the island on offer.
+    mutating func settleNext() {
+        sendSettlers()
+        sailOut()
+    }
+
+    mutating func buildPort(on island: IslandID) throws -> EntityID {
+        try testPlace(.port, at: #require(harbour(on: island)), owner: .player)
+    }
+
+    /// A route that loads wood at `port`, with the settlers' ship on it.
+    mutating func takeWood(from port: EntityID, state: RouteState = .active) throws {
+        let id = EntityID(raw: nextEntityRaw)
+        nextEntityRaw &+= 1
+        routes[id] = Route(
+            id: id, waypoints: [.port(id: port)], manifest: [port: [.loadUpTo(good: .wood, qty: 40)]],
+            speed: ShipClass.default.baseSpeed, state: state
+        )
+        let ship = try #require(playerShips.first { $0.routeID == nil })
+        ships[ship.id]?.routeID = id
+    }
+}
+
+@Test("a settled island needs a port, then a ship for its wood")
+func aSettledIslandNeedsAPortThenAShipForItsWood() throws {
+    var world = SettlingSea.world(money: 100_000)
+    #expect(world.settlementNeed == nil)
+    world.settleNext()
+    #expect(world.settlementNeed == .port(SettlingSea.near))
+
+    let port = try world.buildPort(on: SettlingSea.near)
+    #expect(world.playerPort(on: SettlingSea.near)?.id == port)
+    #expect(world.settlementNeed == .woodHome(SettlingSea.near, port: port))
+
+    try world.takeWood(from: port)
+    #expect(world.settlementNeed == nil)
+}
+
+@Test("a route that stands still brings no wood home")
+func aRouteThatStandsStillBringsNoWoodHome() throws {
+    var world = SettlingSea.world(money: 100_000)
+    world.settleNext()
+    let port = try world.buildPort(on: SettlingSea.near)
+    try world.takeWood(from: port, state: .paused)
+    #expect(world.settlementNeed == .woodHome(SettlingSea.near, port: port))
+
+    let route = try #require(world.routes.keys.first)
+    world.routes[route]?.state = .active
+    #expect(world.settlementNeed == nil)
+
+    // Bringing wood there is not taking it away.
+    world.routes[route]?.manifest = [port: [.unloadUpTo(good: .wood, qty: 40)]]
+    #expect(world.settlementNeed == .woodHome(SettlingSea.near, port: port))
+    world.routes[route]?.manifest = [port: [.loadUpTo(good: .wood, qty: 40)]]
+
+    for ship in world.playerShips {
+        world.ships[ship.id]?.routeID = nil
+    }
+    #expect(world.settlementNeed == .woodHome(SettlingSea.near, port: port))
+}
+
+@Test("every settled island gets a port before any wood is asked for")
+func everySettledIslandGetsAPortBeforeAnyWoodIsAskedFor() throws {
+    var world = SettlingSea.world(money: 100_000)
+    world.settleNext()
+    _ = try world.buildPort(on: SettlingSea.near)
+    world.settleNext()
+    #expect(world.settlementNeed == .port(SettlingSea.far))
+}

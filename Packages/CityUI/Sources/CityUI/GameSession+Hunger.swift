@@ -8,8 +8,7 @@ extension GameSession {
         notes.lastHungryLeaving = world.tickCount
         guard isNews else { return }
         notes.waiting.removeAll { if case .hunger = $0 { true } else { false } }
-        notes.waiting.insert(.hunger(house: house), at: 0)
-        notes.shown = nil
+        tellFirst(.hunger(house: house))
     }
 
     /// Nil once the house is gone or fed. A note that goes unshown leaves the shortage untold, so

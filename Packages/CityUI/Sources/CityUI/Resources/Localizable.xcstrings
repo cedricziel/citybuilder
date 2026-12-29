@@ -15281,6 +15281,204 @@
         }
       }
     },
+    "settle.landed.title" : {
+      "comment" : "Note title: the settlers reached their island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Siedler sind gelandet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settlers have landed"
+          }
+        }
+      }
+    },
+    "settle.landed.text" : {
+      "comment" : "Note text. %@ is the island's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie bauen auf %@ ein Rathaus."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They are building a town center on %@."
+          }
+        }
+      }
+    },
+    "settle.landed.watch" : {
+      "comment" : "Button: move the map to the settlers' building site.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch"
+          }
+        }
+      }
+    },
+    "settle.yours.title" : {
+      "comment" : "Note title: the new island's town center stands. %@ is the island's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gehört dir"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is yours"
+          }
+        }
+      }
+    },
+    "settle.yours.text" : {
+      "comment" : "Note text: what lies in the new town center.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im neuen Rathaus liegen %1$lld Holz und %2$lld Bretter. Auch das Schiff bleibt bei dir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld wood and %2$lld planks are in the new town center. The ship stays with you, too."
+          }
+        }
+      }
+    },
+    "settle.yours.port" : {
+      "comment" : "Button: open the build tray at the port.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafen bauen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build a port"
+          }
+        }
+      }
+    },
+    "settle.yours.later" : {
+      "comment" : "Button: close the note.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Später"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        }
+      }
+    },
+    "settle.line.noPort" : {
+      "comment" : "Goal card line. %@ is the settled island's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Baue einen Hafen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: build a port"
+          }
+        }
+      }
+    },
+    "settle.line.noPort.detail" : {
+      "comment" : "Goal card line, second row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dann holen Schiffe das Holz heim"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Then ships can bring the wood home"
+          }
+        }
+      }
+    },
+    "settle.line.noRoute" : {
+      "comment" : "Goal card line: the settled island's wood has no ship yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol das Holz heim"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring the wood home"
+          }
+        }
+      }
+    },
+    "settle.line.noRoute.detail" : {
+      "comment" : "Goal card line, second row. %@ is the island's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf den Hafen von %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the port on %@"
+          }
+        }
+      }
+    },
     "ships.title" : {
       "comment" : "Card of the four steps.",
       "extractionState" : "manual",

@@ -29,12 +29,16 @@ public extension World {
         return best?.anchor
     }
 
+    /// The player's oldest port on the island.
+    func playerPort(on island: IslandID) -> Building? {
+        let map = tileToIslandMap()
+        return goodsBuffers(of: .player).first { $0.kind == .port && islandFor(building: $0, tileToIsland: map) == island }
+    }
+
     /// The anchor of the player's port on the island, or of a free site for
     /// one. Of several ports it is the oldest.
     func harbour(on island: IslandID) -> TileCoordinate? {
-        let map = tileToIslandMap()
-        let port = goodsBuffers(of: .player).first { $0.kind == .port && islandFor(building: $0, tileToIsland: map) == island }
-        return port?.anchor ?? freeShoreSite(for: .port, on: island)
+        playerPort(on: island)?.anchor ?? freeShoreSite(for: .port, on: island)
     }
 
     private func townSpot(on island: IslandID, in map: [TileCoordinate: IslandID]) -> TileCoordinate {

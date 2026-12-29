@@ -214,3 +214,11 @@ export const PadRoadGapBlocked = () => (
     roadGapBar={{ name: "The way is blocked", note: "to the town center", reason: "Already here: Sawmill" }}
   />
 );
+
+export const TheSettlersLanded = () => (
+  <GameScreen
+    width={W}
+    height={H}
+    note={{ kind: "landed", title: "Your settlers have landed", text: "They are building a town center on Stillwick.", action: "Watch" }}
+  />
+);

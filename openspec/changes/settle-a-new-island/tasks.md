@@ -35,10 +35,10 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 6. The landing, and switching it on (about 220 lines, CityUI)
 
-- [ ] 6.1 Turn the scenarios of the landing and "The line leads on after paying" into failing tests.
-- [ ] 6.2 Implement to green: the two notes, "Watch", and the last states of the line.
+- [x] 6.1 Turn the scenarios of the landing and "The line leads on after paying" into failing tests.
+- [x] 6.2 Implement to green: the two notes, "Watch", and the last states of the line.
 - [ ] 6.3 The New Game dialog asks for islands to settle in every new island game. Its hint says so in one sentence, in both languages.
-- [ ] 6.4 `design/web`: `SailingNote` gets both notes, `GameScreen` shows them. Verify as in 5.4.
+- [x] 6.4 `design/web`: `SailingNote` gets both notes, `GameScreen` shows them. Verify as in 5.4.
 - [ ] 6.5 Verify on iPhone, iPad, Mac and Apple TV, with before and after shots in the PR.
 - [ ] 6.6 Refactor under a green bar, and verify `make test-scenarios` is clean for this change.
 

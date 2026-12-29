@@ -105,3 +105,44 @@ export const ABuildingStandsIdleGerman = () => (
     <SailingNote kind="idleBuilding" art="farm" title="Hof steht still" text="Ohne Straße kommt seine Nahrung nie in der Stadt an." action="Zeig es mir" />
   </OnMap>
 );
+
+export const TheSettlersLanded = () => (
+  <OnMap>
+    <SailingNote kind="landed" title="Your settlers have landed" text="They are building a town center on Stillwick." action="Watch" />
+  </OnMap>
+);
+
+export const TheSettlersLandedGerman = () => (
+  <OnMap>
+    <SailingNote
+      kind="landed"
+      title="Deine Siedler sind gelandet"
+      text="Sie bauen auf Grünwald ein Rathaus."
+      action="Ansehen"
+      dismissLabel="Nicht jetzt"
+    />
+  </OnMap>
+);
+
+export const TheIslandIsYours = () => (
+  <OnMap>
+    <SailingNote
+      kind="yours"
+      title="Stillwick is yours"
+      text="40 wood and 20 planks are in the new town center. The ship stays with you, too."
+      action="Build a port"
+    />
+  </OnMap>
+);
+
+export const TheIslandIsYoursGerman = () => (
+  <OnMap>
+    <SailingNote
+      kind="yours"
+      title="Grünwald gehört dir"
+      text="Im neuen Rathaus liegen 40 Holz und 20 Bretter. Auch das Schiff bleibt bei dir."
+      action="Hafen bauen"
+      dismissLabel="Später"
+    />
+  </OnMap>
+);
