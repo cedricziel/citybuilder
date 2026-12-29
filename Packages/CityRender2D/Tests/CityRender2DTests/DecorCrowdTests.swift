@@ -243,6 +243,8 @@ func theSceneSeatsThem() {
     #expect(scene.decorFigures.count == 2)
     for figure in scene.decorFigures.values {
         #expect(figure.pose.seated)
+        // A node with no size shows nothing.
+        #expect(figure.node.size.width > 0 && figure.node.size.height > 0)
         #expect(figure.pose.facing == SpriteAtlas.WalkerFacing(stepX: 1, stepY: 0))
         #expect(figure.node.zPosition > (seat?.value.zPosition ?? .infinity))
     }

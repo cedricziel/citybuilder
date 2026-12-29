@@ -238,7 +238,9 @@ extension IsoWorldScene {
         guard pose.seated else { return Self.apply(pose, to: node) }
         node.removeAllActions()
         let east = pose.facing == SpriteAtlas.WalkerFacing(stepX: 1, stepY: 0)
-        node.texture = textureOrPlaceholder(named: DecorCrowdPlanner.seatedSprite(look: pose.look, east: east))
+        let texture = textureOrPlaceholder(named: DecorCrowdPlanner.seatedSprite(look: pose.look, east: east))
+        node.texture = texture
+        node.size = texture.size()
     }
 
     /// As on the plaza: no new tick for a while stops walk cycles mid-stride.
