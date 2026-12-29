@@ -180,8 +180,9 @@ func houseWithoutBeer(phone: CalloutPhone, tier: HouseTier) throws {
     }
 }
 
-/// The card of a merchants' house with no beer while the market still sells it, on a screen
-/// `height` points low. An iPhone's text is taller than a Mac's, so a lower screen stands for it.
+/// The card of a merchants' house with no beer while the market still sells it, and of a hungry
+/// house, on a screen `height` points low. An iPhone's text is taller than a Mac's, so a lower
+/// screen stands for the largest sizes.
 @MainActor
 @Test(
     "a card on a low screen keeps its footer's targets on it", .closesWindows,
@@ -189,25 +190,31 @@ func houseWithoutBeer(phone: CalloutPhone, tier: HouseTier) throws {
 )
 func footerStaysOnALowScreen(height: CGFloat, language: Language) throws {
     try Language.$scoped.withValue(language) {
-        let town = PortTown.islandGame()
-        town.addHomeStore()
-        let house = town.addCitizens(at: TileCoordinate(x: 17, y: 5), isFed: true)
-        town.session.world.populations[house]?.tier = .merchants
-        for good in HouseTier.merchants.needs(in: town.session.world.culture) where good != .beer {
-            town.session.world.populations[house]?.addStock(good, amount: 60)
-        }
-        town.session.world.populations[house]?.setShort(.beer, true)
-        town.step()
-        town.session.showsPhonePanels = true
-        town.session.selectedTile = TileCoordinate(x: 17, y: 5)
-        let phone = CalloutPhone(name: "low \(Int(height))", size: CGSize(width: 667, height: height), top: 0, side: 0, bottom: 0)
-        let (record, host) = layOut(town.session, on: phone)
-        keepShot(host, "low-card-\(Int(height))-\(language.rawValue)")
+        for isHungry in [false, true] {
+            let town = PortTown.islandGame()
+            town.addHomeStore()
+            let house = town.addCitizens(at: TileCoordinate(x: 17, y: 5), isFed: !isHungry)
+            if isHungry {
+                town.session.world.populations[house]?.recordConsumption(of: .food, short: true)
+            } else {
+                town.session.world.populations[house]?.tier = .merchants
+                for good in HouseTier.merchants.needs(in: town.session.world.culture) where good != .beer {
+                    town.session.world.populations[house]?.addStock(good, amount: 60)
+                }
+                town.session.world.populations[house]?.setShort(.beer, true)
+            }
+            town.step()
+            town.session.showsPhonePanels = true
+            town.session.selectedTile = TileCoordinate(x: 17, y: 5)
+            let phone = CalloutPhone(name: "low \(Int(height))", size: CGSize(width: 667, height: height), top: 0, side: 0, bottom: 0)
+            let (record, host) = layOut(town.session, on: phone)
+            keepShot(host, "low-card-\(isHungry ? "hungry" : "beer")-\(Int(height))-\(language.rawValue)")
 
-        #expect(record.card.minY >= 0 && record.card.maxY <= height, "\(record.card)")
-        #expect(record.targets.count == 2, "Details and Demolish: \(record.targets)")
-        for target in record.targets {
-            #expect(target.height >= 44 && target.maxY <= height + 0.5, "\(target) on \(height)")
+            #expect(record.card.minY >= 0 && record.card.maxY <= height, "\(record.card)")
+            #expect(record.targets.count == 2, "Details and Demolish: \(record.targets)")
+            for target in record.targets {
+                #expect(target.height >= 44 && target.maxY <= height + 0.5, "\(target) on \(height)")
+            }
         }
     }
 }
