@@ -54,6 +54,7 @@ export * from "./components/UndoPill/UndoPill";
 export * from "./components/UndoHold/UndoHold";
 export * from "./components/SessionBanner/SessionBanner";
 export * from "./components/Inspector/Inspector";
+export * from "./components/IslandOfferCard/IslandOfferCard";
 export * from "./components/Coachmark/Coachmark";
 export * from "./components/PlacementHUD/PlacementHUD";
 export * from "./components/PlacementBar/PlacementBar";

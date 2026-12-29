@@ -118,7 +118,7 @@ struct InspectorCalloutView: View {
     /// The free area for a card or panel `width` wide, clear of the HUD's panels and of the message
     /// `banner`.
     private func freeArea(in proxy: GeometryProxy, insets: EdgeInsets, width: CGFloat, banner: CGRect?) -> CGRect {
-        let showsFirstSteps = session.guideCard != nil
+        let showsFirstSteps = session.guideCard != nil && !session.guideMakesWay(for: layout)
         return InspectorCalloutLayout.freeArea(
             size: proxy.size, insets: insets, layout: layout, showsMinimap: showsMinimap,
             showsFirstSteps: showsFirstSteps,
@@ -154,7 +154,8 @@ struct InspectorCalloutView: View {
         return false
         #else
         let detailButtons = isExpanded && viewModel.routeStartPort != nil
-        return !session.isGameOver && (port?.hasButtons == true || viewModel.hasControls || detailButtons)
+        let hasButtons = port?.hasButtons == true || viewModel.hasControls || session.settlementCard != nil
+        return !session.isGameOver && (hasButtons || detailButtons)
         #endif
     }
 
@@ -167,12 +168,15 @@ struct InspectorCalloutView: View {
 
     private func scrolled(port: PortHomeSection?, areaHeight: CGFloat) -> Scrolled {
         if port != nil { return .port }
+        // An island's card always scrolls above its buttons once it outgrows its room.
+        if session.settlementCard != nil { return .headerAndDetails }
         if areaHeight < InspectorCalloutLayout.unscrolledHeight { return .headerAndDetails }
         return isExpanded && viewModel.hasDetails ? .details : .nothing
     }
 
     private func width(holding port: PortHomeSection?) -> CGFloat {
-        port == nil ? InspectorCalloutLayout.width(for: layout.idiom) : InspectorCalloutLayout.portWidth(for: layout.idiom)
+        port == nil && session.settlementCard == nil
+            ? InspectorCalloutLayout.width(for: layout.idiom) : InspectorCalloutLayout.portWidth(for: layout.idiom)
     }
 
     /// The building's center and half extent on screen, from its footprint.
@@ -221,48 +225,60 @@ struct InspectorCalloutView: View {
     private func card(maxHeight: CGFloat, scroll: Scrolled, port: PortHomeSection?) -> some View {
         let room = max(InspectorCalloutLayout.minListHeight, maxHeight - (size.height - scrollHeight))
         return VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-            if let port {
-                scrolling(room: room) {
-                    VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-                        header(place: port.place)
-                        portHome(port)
-                        details
-                    }
-                }
-            } else if scroll == .headerAndDetails {
-                scrolling(room: room) {
-                    VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
-                        header()
-                        details
-                    }
-                }
+            if let settlement = session.settlementCard {
+                scrolling(room: room) { SettlementCardBody(session: session, card: settlement) }
+                SettlementCardFooter(session: session, card: settlement)
+                    .onGeometryChange(for: CGFloat.self, of: \.size.height) { footerHeight = $0 }
             } else {
-                header()
-                if scroll == .details {
-                    scrolling(room: room) { details }
-                } else {
-                    details
-                }
+                building(room: room, scroll: scroll, port: port)
             }
-            // Below what scrolls, so that it is there on a short screen too.
-            if let action = viewModel.shortage?.action {
-                ShortageButton(session: session, action: action)
-                    .calloutPart(.shortageButton)
-            }
-            if hasMarketButton {
-                MarketButton(session: session)
-            }
-            footer
-                .onGeometryChange(for: CGFloat.self, of: \.size.height) { footerHeight = $0 }
-                .onPreferenceChange(CalloutFooterWraps.self) { wraps in
-                    MainActor.assumeIsolated { footerWraps = wraps }
-                }
         }
         .padding(.horizontal, InspectorCalloutLayout.padding.width)
         .padding(.vertical, InspectorCalloutLayout.padding.height)
         .frame(width: width(holding: port), alignment: .leading)
         .fadingUnstyledButtons()
         .parchmentPanel()
+    }
+
+    /// A building's card: what scrolls, and the buttons below it.
+    @ViewBuilder
+    private func building(room: CGFloat, scroll: Scrolled, port: PortHomeSection?) -> some View {
+        if let port {
+            scrolling(room: room) {
+                VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
+                    header(place: port.place)
+                    portHome(port)
+                    details
+                }
+            }
+        } else if scroll == .headerAndDetails {
+            scrolling(room: room) {
+                VStack(alignment: .leading, spacing: InspectorCalloutLayout.spacing) {
+                    header()
+                    details
+                }
+            }
+        } else {
+            header()
+            if scroll == .details {
+                scrolling(room: room) { details }
+            } else {
+                details
+            }
+        }
+        // Below what scrolls, so that it is there on a short screen too.
+        if let action = viewModel.shortage?.action {
+            ShortageButton(session: session, action: action)
+                .calloutPart(.shortageButton)
+        }
+        if hasMarketButton {
+            MarketButton(session: session)
+        }
+        footer
+            .onGeometryChange(for: CGFloat.self, of: \.size.height) { footerHeight = $0 }
+            .onPreferenceChange(CalloutFooterWraps.self) { wraps in
+                MainActor.assumeIsolated { footerWraps = wraps }
+            }
     }
 
     private func portHome(_ port: PortHomeSection) -> some View {

@@ -38,6 +38,9 @@ public enum PlacementRejectionText {
             return island.map { GameText.string("placement.wrongClimate.\(garden.rawValue)", GameText.townName($0.name)) }
                 ?? message(for: rejection)
         }
+        if case let .nobodyLives(island) = rejection {
+            return GameText.string("placement.nobodyLives.named", PortHomeSection.islandName(island, in: world))
+        }
         if case let .foreignIsland(.rival(id)) = rejection, let name = world.rival(id)?.displayName {
             return GameText.string("placement.rivalIsland", name)
         }

@@ -378,12 +378,18 @@ public final class GameSession {
         }
     }
 
+    /// Settlers who came back and whose card is still to be read. Never saved.
+    var settlementNews: SettlementNews?
+
     /// The inspector's Details are open; they stay open across selections.
     public var inspectorExpanded = false
 
     public var selectedTile: TileCoordinate? {
         didSet {
-            if selectedTile != oldValue { closeMarket() }
+            if selectedTile != oldValue {
+                closeMarket()
+                leaveSettlementNews(at: oldValue)
+            }
             refreshRoadGap()
             guard selectedTile != nil else { return }
             if ordersReplaceInspector { isOrdersPresented = false }

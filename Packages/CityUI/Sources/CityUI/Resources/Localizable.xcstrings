@@ -10740,6 +10740,24 @@
         }
       }
     },
+    "placement.nobodyLives.named" : {
+      "comment" : "Why a building can't go on an island to settle: island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf %@ wohnt noch niemand. Schick zuerst Siedler."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody lives on %@ yet. Send settlers first."
+          }
+        }
+      }
+    },
     "placement.obsolete" : {
       "comment" : "%@ is the tech.",
       "extractionState" : "manual",
@@ -14809,6 +14827,312 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, thanks to your ship"
+          }
+        }
+      }
+    },
+    "settle.back.ok" : {
+      "comment" : "Closes the card about the settlers' return.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good"
+          }
+        }
+      }
+    },
+    "settle.back.text" : {
+      "comment" : "The money is back and the island can be settled later: amount, island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sind wieder in deiner Kasse. %2$@ kann warten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is in your till again. %2$@ can wait."
+          }
+        }
+      }
+    },
+    "settle.back.title" : {
+      "comment" : "Title of the card after the settlers came back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Siedler sind zurück"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your settlers are back"
+          }
+        }
+      }
+    },
+    "settle.card.forest" : {
+      "comment" : "What an island to settle is good for.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alter Wald"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old forest"
+          }
+        }
+      }
+    },
+    "settle.card.forest.why" : {
+      "comment" : "What old forest does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefällte Bäume wachsen von selbst nach. Holzfäller brauchen hier keine Förster."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felled trees grow back by themselves. Lumberjacks here need no foresters."
+          }
+        }
+      }
+    },
+    "settle.card.later" : {
+      "comment" : "Which island is offered before this one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuerst kommt %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ comes first"
+          }
+        }
+      }
+    },
+    "settle.card.missing" : {
+      "comment" : "The money still missing before settlers can sail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch %@, dann segeln sie los"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ more and they can sail"
+          }
+        }
+      }
+    },
+    "settle.card.noWay" : {
+      "comment" : "No ship route leads to the island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Schiff kommt nach %@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ship can reach %@."
+          }
+        }
+      }
+    },
+    "settle.card.pays" : {
+      "comment" : "What the price pays for: wood, planks.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siedler, ein Schiff, %1$lld Holz und %2$lld Bretter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settlers, a ship, %1$lld wood and %2$lld planks"
+          }
+        }
+      }
+    },
+    "settle.card.promise" : {
+      "comment" : "Under the button that sends settlers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zur Landung kannst du sie zurückrufen. Dann bekommst du alles zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until they land you can call them back. You get everything back."
+          }
+        }
+      }
+    },
+    "settle.card.reserve" : {
+      "comment" : "Price of the island and the money that stays: price, reserve.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Insel kostet %1$@. %2$@ bleiben immer in deiner Kasse."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The island costs %1$@. %2$@ always stays in your till."
+          }
+        }
+      }
+    },
+    "settle.card.send" : {
+      "comment" : "The button that pays and sends settlers: price.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siedler schicken · %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send settlers · %@"
+          }
+        }
+      }
+    },
+    "settle.card.stays" : {
+      "comment" : "The money left after paying.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleibt in deiner Kasse"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stays in your till"
+          }
+        }
+      }
+    },
+    "settle.card.unowned" : {
+      "comment" : "Under the name of an island nobody lives on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier wohnt noch niemand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody lives here yet"
+          }
+        }
+      }
+    },
+    "settle.voyage.callBack" : {
+      "comment" : "Orders the settlers back and returns the money.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurückrufen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call back"
+          }
+        }
+      }
+    },
+    "settle.voyage.text" : {
+      "comment" : "How long the voyage takes and what calling back returns: seconds, amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie landen in etwa %1$lld Sekunden. Rufst du sie zurück, bekommst du auch deine %2$@ zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They land in about %1$lld seconds. If you call them back, your %2$@ comes back too."
+          }
+        }
+      }
+    },
+    "settle.voyage.title" : {
+      "comment" : "Title of the card while settlers sail: island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siedler segeln nach %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settlers sail to %@"
           }
         }
       }
