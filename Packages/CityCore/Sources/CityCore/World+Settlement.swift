@@ -29,6 +29,27 @@ public extension World {
         islandGame?.voyage
     }
 
+    /// Where settlers would put the town center on `island`; nil unless it is
+    /// still free to settle.
+    func settlementSite(on island: IslandID) -> TileCoordinate? {
+        guard owner(ofIsland: island) == nil else { return nil }
+        return islandsToSettle.first { $0.islandID == island }?.townCenterSite
+    }
+
+    /// About how many ticks until the settlers reach the coast; nil while none
+    /// sail. Fixed-point steps can add a tick to a leg.
+    var settlerTicksLeft: Int? {
+        guard let voyage = settlerVoyage, let ship = ships[voyage.shipID] else { return nil }
+        let speed = Int64(ship.shipClass.baseSpeed.raw)
+        var from = ship.position
+        return ship.approach.reduce(0) { ticks, stop in
+            let leg = Int64(from.distance(to: Fixed2D(stop)).raw)
+            from = Fixed2D(stop)
+            // A ship stops at each waypoint, whatever is left of the tick.
+            return ticks + Int((leg + speed - 1) / speed)
+        }
+    }
+
     /// The nearest island still free, by sea from home; nil while settlers
     /// sail and when none is left.
     var settlementOffer: SettlementOffer? {
