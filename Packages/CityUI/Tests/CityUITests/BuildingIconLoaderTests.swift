@@ -105,3 +105,14 @@ func fireSeedShowsTheEventArt() {
     #expect(later.buildings.values.count { $0.state == .burning } >= 2)
     #expect(later.snapshot().watchmen.contains { !$0.isDousing })
 }
+
+@Test("the build tray shows the town's own tree, lamp, statue and fountain", arguments: Culture.allCases)
+func decorationIconsFollowTheCulture(culture: Culture) {
+    let own = DecorationKind.allCases.filter {
+        BuildingIconLoader.textureName(for: $0, in: culture) != BuildingIconLoader.textureName(for: $0, in: .northernEuropean)
+    }
+    #expect(Set(own) == (culture == .northernEuropean ? [] : [.tree, .lamp, .statue, .fountain]))
+    for kind in DecorationKind.allCases {
+        #expect(SpriteData.icon(BuildingIconLoader.textureName(for: kind, in: culture)) != nil, "\(kind)")
+    }
+}

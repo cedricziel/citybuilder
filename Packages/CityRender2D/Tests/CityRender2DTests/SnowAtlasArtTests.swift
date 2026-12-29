@@ -1,3 +1,4 @@
+import CityCore
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -95,17 +96,23 @@ func everyDecorationHasAWinterTwin() {
     let trees = ["decor-tree", "decor-tree-v1", "decor-tree-v2"]
     let street = ["decor-lamp", "decor-bench-s", "decor-bench-e", "decor-statue", "decor-fountain", DecorArt.lampLight]
     let water = (0 ..< 4).map { "decor-fountain-operational-\($0)" }
-    #expect(Set((shapes + trees + street + water).flatMap { [$0, "\($0)@2x"] }).isSubset(of: Set(summer)))
+    // Each culture has its own three trees, lamp, lamp light, statue and fountain.
+    let own: [String] = trees + water + ["decor-lamp", "decor-statue", "decor-fountain", DecorArt.lampLight]
+    let cultured: [String] = Culture.allCases.filter { $0 != .northernEuropean }.flatMap { culture in
+        own.map { DecorArt.picture($0, in: culture) }
+    }
+    #expect(Set((shapes + trees + street + water + cultured).flatMap { [$0, "\($0)@2x"] }).isSubset(of: Set(summer)))
     var twins: Set<String> = []
     for file in summer {
         let twoX = file.hasSuffix("@2x"), name = twoX ? String(file.dropLast(3)) : file
         #expect(SpriteAtlasRouting.atlasName(for: name) == "Decor" && TextureFiltering.mode(for: name) == .linear, "\(name)")
         guard let twin = DecorArt.winterName(for: name) else {
-            #expect(name == DecorArt.lampLight)
+            #expect(name.hasPrefix(DecorArt.lampLight))
             continue
         }
         #expect(SpriteAtlasRouting.atlasName(for: twin) == "SnowDecor" && TextureFiltering.mode(for: twin) == .linear, "\(twin)")
-        #expect(DecorArt.summer(of: twin) == (water.contains(name) ? "decor-fountain" : name))
+        // Every frame of a fountain's water freezes to one picture.
+        #expect(DecorArt.summer(of: twin) == (name.range(of: "-operational-").map { String(name[..<$0.lowerBound]) } ?? name))
         let packed = twin + (twoX ? "@2x" : "")
         twins.insert(packed)
         #expect(size(of: "SnowDecor.atlas/\(packed)") == size(of: "Decor.atlas/\(file)"), "\(packed)")

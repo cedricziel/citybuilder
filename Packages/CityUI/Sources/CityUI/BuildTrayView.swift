@@ -79,7 +79,7 @@ struct BuildTrayView: View {
             rail.arm(tile.item, in: session, keepsOpen: true)
         } label: {
             VStack(spacing: 3) {
-                BuildingIconLoader.image(for: tile.item)
+                BuildingIconLoader.image(for: tile.item, in: session.world.culture)
                     .resizable()
                     .interpolation(BuildingIconLoader.interpolation(for: tile.item))
                     .scaledToFit()

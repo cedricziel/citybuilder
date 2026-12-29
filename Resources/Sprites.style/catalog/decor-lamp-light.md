@@ -3,7 +3,7 @@ source = "svg"
 ---
 ## Function
 
-The light of a street lamp. The map adds it over the shade of the night, one texture for all lamps.
+The light of a street lamp. The map adds it over the shade of the night, one texture for all lamps of a culture.
 
 ## Visual identity
 
@@ -14,6 +14,9 @@ It is the same in every season.
 ## Sprites
 
 - `decor-lamp-light`
+- `decor-lamp-light-mediterranean` — the halo on the pier's lantern
+- `decor-lamp-light-east-asian` — the halo on the paper lantern
+- `decor-lamp-light-middle-eastern` — the halo on the brass lantern
 
 ## Recipe
 

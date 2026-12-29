@@ -247,7 +247,7 @@ struct ToolStripView: View {
         case .inspect, .demolish: nil
         }
         if let item {
-            BuildingIconLoader.image(for: item)
+            BuildingIconLoader.image(for: item, in: session.world.culture)
                 .resizable()
                 .interpolation(BuildingIconLoader.interpolation(for: item))
                 .scaledToFit()

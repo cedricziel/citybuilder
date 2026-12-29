@@ -88,7 +88,7 @@ struct ThumbBarView: View {
     }
 
     private func art(_ item: BuildItem) -> some View {
-        BuildingIconLoader.image(for: item)
+        BuildingIconLoader.image(for: item, in: session.world.culture)
             .resizable()
             .interpolation(BuildingIconLoader.interpolation(for: item))
             .scaledToFit()

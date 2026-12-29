@@ -102,7 +102,7 @@ struct BuildRailView: View {
     private func artView(_ art: Art) -> some View {
         switch art {
         case let .item(item):
-            BuildingIconLoader.image(for: item)
+            BuildingIconLoader.image(for: item, in: session.world.culture)
                 .resizable()
                 .interpolation(BuildingIconLoader.interpolation(for: item))
                 .scaledToFit()
@@ -251,7 +251,7 @@ struct BuildDrawerView: View {
             rail.arm(.decoration(kind), in: session)
         } label: {
             VStack(spacing: 2) {
-                BuildingIconLoader.image(for: kind)
+                BuildingIconLoader.image(for: kind, in: session.world.culture)
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()

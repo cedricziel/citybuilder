@@ -169,7 +169,7 @@ PR 5, the Decor section. PRs 1 to 4 have no button. A debug launch flag puts pie
 
 A player who can place must also be able to remove. So the canvas's PR 6 gives some of its work to PR 5: tap to remove, and Undo for one piece. PR 6 keeps the rows, for placing and for removing. `main` can be released after PR 5, but the release note waits for PR 6, because the avenue is what players asked for.
 
-Until PR 8 every culture shows the northern pieces.
+Each culture has its own tree (three shapes), lamp, statue and fountain; where one is missing the northern piece stands. Two differ from the canvas and were accepted: the East Asian statue is a pagoda and its fountain a rock with a pine, so the round rim keeps the four places, and the Middle Eastern statue is a brass sphere of rings.
 
 ## Determinism
 

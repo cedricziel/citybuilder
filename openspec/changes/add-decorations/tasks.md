@@ -56,11 +56,11 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 8. The other three cultures (about 300 lines of recipes)
 
-- [ ] 8.1 Turn the scenario of "Decorations follow the culture" into a failing test.
-- [ ] 8.2 Tree, lamp, statue and fountain for Mediterranean, East Asian and Middle Eastern towns, in summer and winter, from the study recipes.
-- [ ] 8.3 Implement to green, and verify each culture beside its own houses. The canvas shows them beside northern ones.
-- [ ] 8.4 `design/web`: the sprites in `gen-sprites.mjs`.
-- [ ] 8.5 Refactor under a green bar, and verify `make test-scenarios` is clean for this change.
+- [x] 8.1 Turn the scenario of "Decorations follow the culture" into a failing test.
+- [x] 8.2 Tree, lamp, statue and fountain for Mediterranean, East Asian and Middle Eastern towns, in summer and winter, from the study recipes.
+- [x] 8.3 Implement to green, and verify each culture beside its own houses. The canvas shows them beside northern ones.
+- [x] 8.4 `design/web`: the sprites in `gen-sprites.mjs`.
+- [x] 8.5 Refactor under a green bar, and verify `make test-scenarios` is clean for this change.
 
 ## 9. What a playtest must confirm
 

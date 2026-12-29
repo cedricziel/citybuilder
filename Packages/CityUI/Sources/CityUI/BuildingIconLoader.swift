@@ -18,7 +18,11 @@ public enum BuildingIconLoader {
     }
 
     /// The picture of a piece on its own: joined to nothing, a hedge running along.
-    public static func textureName(for kind: DecorationKind) -> String {
+    public static func textureName(for kind: DecorationKind, in culture: Culture) -> String {
+        DecorArt.picture(northernTextureName(for: kind), in: culture)
+    }
+
+    private static func northernTextureName(for kind: DecorationKind) -> String {
         switch kind {
         case .paving: "decor-paving-c0"
         case .tree: "decor-tree"
@@ -31,21 +35,22 @@ public enum BuildingIconLoader {
         }
     }
 
-    @MainActor private static var decorCache: [DecorationKind: Image] = [:]
+    @MainActor private static var decorCache: [String: Image] = [:]
 
     @MainActor
-    public static func image(for kind: DecorationKind) -> Image {
-        if let cached = decorCache[kind] { return cached }
-        let image = loadImage(named: textureName(for: kind), interpolation: .high, fallback: "leaf.fill")
-        decorCache[kind] = image
+    public static func image(for kind: DecorationKind, in culture: Culture) -> Image {
+        let name = textureName(for: kind, in: culture)
+        if let cached = decorCache[name] { return cached }
+        let image = loadImage(named: name, interpolation: .high, fallback: "leaf.fill")
+        decorCache[name] = image
         return image
     }
 
     @MainActor
-    public static func image(for item: BuildItem) -> Image {
+    public static func image(for item: BuildItem, in culture: Culture) -> Image {
         switch item {
         case let .building(kind): image(for: kind)
-        case let .decoration(kind): image(for: kind)
+        case let .decoration(kind): image(for: kind, in: culture)
         }
     }
 

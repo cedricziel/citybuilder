@@ -1,4 +1,4 @@
-import CityCore
+@testable import CityCore
 import SpriteKit
 import Testing
 @testable import CityRender2D
@@ -88,7 +88,7 @@ private func inWinter(_ world: World) -> WorldSnapshot {
         tickCount: base.tickCount, simulatedTime: base.simulatedTime, mapWidth: base.mapWidth, mapHeight: base.mapHeight,
         terrainGrid: base.terrainGrid, occupiedTiles: base.occupiedTiles, buildings: base.buildings, carriers: [],
         economy: base.economy, totalPopulation: 0, camera: base.camera, date: GameDate(year: 1200, season: .winter),
-        decorations: base.decorations
+        culture: base.culture, decorations: base.decorations
     )
 }
 
@@ -390,4 +390,81 @@ func aRowShowsItsPieces() throws {
     town.draw()
     #expect(town.scene.rowGhostNodes.isEmpty)
     #expect(middle.parent == nil)
+}
+
+/// A town of `culture` with one of each kind that differs, and two that don't.
+private func street(of culture: Culture) -> World {
+    var world = meadow()
+    world.culture = culture
+    world.send(
+        .decorate(.tree, at: [spot(5, 5)]), .decorate(.hedge, at: [spot(7, 5)]), .decorate(.lamp, at: [spot(9, 5)]),
+        .decorate(.statue, at: [spot(11, 5)]), .decorate(.fountain, at: [spot(5, 9)]), .decorate(.bench, at: [spot(9, 9)])
+    )
+    return world
+}
+
+private let culturedTiles = [spot(5, 5), spot(9, 5), spot(11, 5), spot(5, 9)]
+
+@MainActor
+@Test("scenario: An East Asian avenue", arguments: [Culture.mediterranean, .eastAsian, .middleEastern])
+func decorationsFollowTheCulture(culture: Culture) {
+    let town = Town(street(of: culture))
+    let look = culture.rawValue
+    #expect(town.names(at: spot(5, 5)).allSatisfy { $0.hasPrefix("decor-tree-\(look)") })
+    #expect(town.names(at: spot(9, 5)) == ["decor-lamp-\(look)"])
+    #expect(town.names(at: spot(11, 5)) == ["decor-statue-\(look)"])
+    #expect(town.names(at: spot(5, 9)) == ["decor-fountain-\(look)-operational-0"])
+    #expect(town.names(at: spot(7, 5)) == ["decor-hedge-c0"])
+    #expect(town.names(at: spot(9, 9)) == ["decor-bench-s"])
+    #expect(town.pieces(at: spot(5, 9)).first?.action(forKey: BuildingMotion.key) != nil)
+    let light = town.pieces(at: spot(9, 5)).first?.children.first
+    #expect(light.map(town.name) == "decor-lamp-light-\(look)")
+}
+
+@MainActor
+@Test("a culture's pieces freeze to their own winter pictures")
+func cultureWinterTwins() {
+    let town = Town(inWinter(street(of: .eastAsian)))
+    let names = culturedTiles.flatMap { town.names(at: $0) }
+    #expect(names.allSatisfy { $0.contains("-east-asian") && $0.hasSuffix("-winter") })
+    #expect(town.names(at: spot(5, 9)) == ["decor-fountain-east-asian-winter"])
+}
+
+@MainActor
+@Test("where a culture's art is missing, the northern piece stands")
+func theNorthernPieceFillsIn() {
+    let town = Town(meadow())
+    town.scene.hasSprite = { !$0.contains("-middle-eastern") }
+    town.show(street(of: .middleEastern))
+    #expect(town.names(at: spot(9, 5)) == ["decor-lamp"])
+    #expect(town.names(at: spot(5, 9)) == ["decor-fountain-operational-0"])
+}
+
+@MainActor
+@Test("the held piece is the culture's own")
+func theGhostFollowsTheCulture() throws {
+    var world = meadow()
+    world.culture = .mediterranean
+    let town = Town(world)
+    town.scene.ghostProvider = { .init(item: .decoration(.statue), tile: spot(8, 8), valid: true) }
+    town.draw()
+    let ghost = try #require(town.scene.ghostNode)
+    #expect(ghost.userData?[IsoWorldScene.textureNameKey] as? String == "decor-statue-mediterranean")
+}
+
+@MainActor
+@Test("a saved town loads with its culture's pieces")
+func aSavedTownKeepsItsCulture() throws {
+    let saved = try JSONEncoder().encode(street(of: .middleEastern))
+    let town = try Town(JSONDecoder().decode(World.self, from: saved))
+    #expect(town.names(at: spot(11, 5)) == ["decor-statue-middle-eastern"])
+}
+
+@Test("the culture's pictures are in the decoration atlases, filtered as renders")
+func cultureArtIsKnown() {
+    for name in ["decor-tree-east-asian-v2", "decor-fountain-middle-eastern-operational-3", "decor-lamp-light-mediterranean"] {
+        #expect(SpriteAtlasRouting.atlasName(for: name) == DecorArt.atlasName)
+        #expect(TextureFiltering.mode(for: name) == .linear, "\(name)")
+    }
+    #expect(DecorArt.winterName(for: "decor-lamp-light-mediterranean") == nil)
 }

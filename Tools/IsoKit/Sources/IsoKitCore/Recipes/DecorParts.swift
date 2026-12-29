@@ -44,7 +44,8 @@ extension Builder {
     func ring(_ centre: SIMD3<Float>, _ rim: Rim, _ tone: RGB, _ mesh: inout Mesh) {
         let radius = rim.radius, thick = rim.thick, height = rim.height, stones = rim.stones
         var rng = rng(CGFloat(radius), CGFloat(height), CGFloat(stones))
-        let wide = radius * .pi / Float(stones) - 0.012
+        // Few stones meet at their corners, as the sides of a polygon.
+        let wide = radius * (stones <= 8 ? tan(.pi / Float(stones)) : .pi / Float(stones)) - 0.012
         for stone in 0 ..< stones {
             let turn = Float(stone) / Float(stones) * 2 * .pi, out = SIMD3(cos(turn), 0, sin(turn))
             let shade = tone.varied(&rng, 0.18)
