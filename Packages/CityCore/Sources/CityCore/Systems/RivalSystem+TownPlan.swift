@@ -284,7 +284,7 @@ struct RivalTownPlan {
     private func candidateAnchors(for kind: BuildingKind, in block: Block) -> [TileCoordinate] {
         let corner = origin(of: block)
         guard BuildingCatalog.spec(for: kind).footprint.width <= 2 else {
-            let empty = !Footprint(width: 4, height: 4).tiles(anchor: corner).contains { world.occupiedTiles[$0] != nil }
+            let empty = !Footprint(width: 4, height: 4).tiles(anchor: corner).contains { world.isTaken($0) }
             return empty ? [corner] : []
         }
         return [(0, 0), (2, 0), (0, 2), (2, 2)].map { TileCoordinate(x: corner.x + $0.0, y: corner.y + $0.1) }

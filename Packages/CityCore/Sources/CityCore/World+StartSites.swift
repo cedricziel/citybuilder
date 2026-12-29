@@ -80,7 +80,7 @@ extension World {
             for x in stride(from: xs.lowerBound, through: xs.upperBound - hut.width + 1, by: 1) {
                 let site = TileCoordinate(x: x, y: y)
                 let onFreeGrass = hut.tiles(anchor: site).allSatisfy {
-                    terrain(at: $0) == .grass && occupiedTiles[$0] == nil
+                    terrain(at: $0) == .grass && !isTaken($0)
                 }
                 if onFreeGrass {
                     bestTrees = max(bestTrees, forestTiles(inCatchmentOf: .lumberjackHut, at: site))
@@ -157,7 +157,7 @@ extension World {
 
     private func isFreeFootprint(_ anchor: TileCoordinate, island: IslandID, tileToIsland: [TileCoordinate: IslandID]) -> Bool {
         BuildingCatalog.spec(for: .townCenter).footprint.tiles(anchor: anchor).allSatisfy {
-            tileToIsland[$0] == island && occupiedTiles[$0] == nil
+            tileToIsland[$0] == island && !isTaken($0)
         }
     }
 
@@ -294,7 +294,7 @@ extension World {
             grove.tiles(anchor: corner).allSatisfy { tile in
                 let kind = terrain(at: tile)
                 return (kind == .grass || kind == .forest) && tileToIsland[tile] == island
-                    && occupiedTiles[tile] == nil && !ring.contains(tile)
+                    && !isTaken(tile) && !ring.contains(tile)
             }
         }
     }
@@ -327,9 +327,9 @@ extension World {
         let stepsToSite = { (corner: TileCoordinate) in Self.sideNeighbours(of: footprint, at: corner).compactMap { roads[$0] }.min() }
         guard !islandTiles.contains(where: { stepsToSite($0) != nil && isMineSite($0) }) else { return }
         let (startXs, startYs) = startBounds(ofTownCenterAt: anchor)
-        let occupied = occupiedTiles
+        let before = self
         let isRaisable = { (tile: TileCoordinate) in
-            tileToIsland[tile] == island.id && occupied[tile] == nil && !(startXs.contains(tile.x) && startYs.contains(tile.y))
+            tileToIsland[tile] == island.id && !before.isTaken(tile) && !(startXs.contains(tile.x) && startYs.contains(tile.y))
         }
         if raiseNearMineOutcrop(
             among: islandTiles,
@@ -479,7 +479,7 @@ extension World {
     ) -> Bool {
         Self.ringSquare(of: anchor).allSatisfy {
             let ground = terrain(at: $0)
-            return (ground == .grass || orForest && ground == .forest) && tileToIsland[$0] == island && occupiedTiles[$0] == nil
+            return (ground == .grass || orForest && ground == .forest) && tileToIsland[$0] == island && !isTaken($0)
         }
     }
 

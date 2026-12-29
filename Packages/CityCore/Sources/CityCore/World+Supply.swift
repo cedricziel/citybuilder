@@ -35,7 +35,7 @@ extension World {
     }
 
     func isUnoccupiedForest(_ tile: TileCoordinate) -> Bool {
-        terrain(at: tile) == .forest && occupiedTiles[tile] == nil
+        terrain(at: tile) == .forest && !isTaken(tile)
     }
 
     /// The footprint of every kind with a catchment, looked up once: a
