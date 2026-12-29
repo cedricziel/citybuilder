@@ -56,6 +56,7 @@ struct ThumbBarView: View {
         .opacity(session.isThumbBarItemDisabled(item) ? 0.4 : 1)
         .accessibilityLabel(spokenLabel(item))
         .accessibilityAddTraits(isOn(item) ? .isSelected : [])
+        .anchorPreference(key: ThumbButtonFrames.self, value: .bounds) { [item: $0] }
     }
 
     private func tap(_ item: ThumbBarItem) {
@@ -134,5 +135,16 @@ struct ThumbBarView: View {
                 .fill(Color.accentColor.opacity(0.18))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.accentColor, lineWidth: 1.5))
         }
+    }
+}
+
+/// Where each button of the thumb bar is, for the tests of its room.
+struct ThumbButtonFrames: PreferenceKey {
+    static var defaultValue: [ThumbBarItem: Anchor<CGRect>] {
+        [:]
+    }
+
+    static func reduce(value: inout [ThumbBarItem: Anchor<CGRect>], nextValue: () -> [ThumbBarItem: Anchor<CGRect>]) {
+        value.merge(nextValue()) { $1 }
     }
 }

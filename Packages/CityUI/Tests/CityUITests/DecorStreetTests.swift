@@ -35,7 +35,7 @@ func aPrettyStreet() throws {
 }
 
 @MainActor
-@Test("scenario: a plain street, and an empty house")
+@Test("scenario: a plain street")
 func aPlainStreet() throws {
     #expect(try !card(residents: 3, decorated: false).frontLines.contains("They love their street."))
     #expect(try !card(residents: 0, decorated: true).frontLines.contains("They love their street."))

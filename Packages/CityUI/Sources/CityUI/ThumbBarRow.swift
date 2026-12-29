@@ -17,7 +17,12 @@ struct ThumbBarRow: Layout {
     static func shares(wanted: [CGFloat], available: CGFloat) -> [CGFloat] {
         let needs = wanted.map { max($0, minWidth) }
         let total = needs.reduce(0, +)
-        guard total < available else { return needs.map { $0 * available / total } }
+        guard total < available else {
+            // Short of room, the long words give it up first: each button keeps the minimum while all can.
+            let floors = minWidth * CGFloat(needs.count)
+            guard available >= floors, total > floors else { return needs.map { $0 * available / total } }
+            return needs.map { minWidth + ($0 - minWidth) * (available - floors) / (total - floors) }
+        }
         // The widest words keep their need while they are wider than an equal share of what is left.
         var room = available
         var left = needs.count

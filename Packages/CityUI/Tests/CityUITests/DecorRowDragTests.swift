@@ -38,7 +38,7 @@ private func drag(_ kind: DecorationKind, from start: TileCoordinate, to end: Ti
 }
 
 @MainActor
-@Test("scenario: an avenue shows six trees and its price, and lifting places them with one command")
+@Test("scenario: an avenue")
 func anAvenue() {
     let session = makeSession()
     road((2 ... 6).map { at($0, 5) }, in: session)
@@ -60,6 +60,31 @@ func anAvenue() {
 }
 
 @MainActor
+@Test("scenario: a hedge on grass")
+func aHedgeOnGrass() {
+    let session = makeSession()
+
+    drag(.hedge, from: at(2, 3), to: at(6, 3), in: session)
+    session.handleDragEnd(completed: true)
+    session.step()
+
+    #expect(session.world.decorations?.anchors(of: .hedge) == (2 ... 6).map { at($0, 3) })
+}
+
+@MainActor
+@Test("scenario: a square")
+func aSquare() {
+    let session = makeSession()
+
+    drag(.paving, from: at(2, 3), to: at(5, 5), in: session)
+    session.handleDragEnd(completed: true)
+    session.step()
+
+    #expect(session.world.decorations?.pavedTiles.count == 12)
+    #expect(session.world.economy.balance == 2000 - 120)
+}
+
+@MainActor
 @Test("an armed piece's drag draws a row, so it leaves the camera alone; the dear two still pan")
 func aRowDragDoesNotPan() {
     let session = makeSession()
@@ -70,7 +95,7 @@ func aRowDragDoesNotPan() {
 }
 
 @MainActor
-@Test("scenario: tiles that are taken are left out of the row without a message")
+@Test("tiles that are taken are left out of the row without a message")
 func takenTilesAreLeftOut() {
     let session = makeSession()
     road([at(4, 3)], in: session)
@@ -82,7 +107,7 @@ func takenTilesAreLeftOut() {
 }
 
 @MainActor
-@Test("scenario: four of six trees with $110, and the label says it is all the money")
+@Test("scenario: not enough money")
 func theMoneyRunsOut() {
     let session = makeSession()
     road((2 ... 6).map { at($0, 5) }, in: session)
@@ -110,7 +135,7 @@ func noMoneyAtAll() {
 }
 
 @MainActor
-@Test("scenario: a second finger takes the row away")
+@Test("scenario: a second finger")
 func aSecondFinger() {
     let session = makeSession()
 
@@ -134,7 +159,7 @@ func anotherToolDropsTheRow() {
 }
 
 @MainActor
-@Test("scenario: select sets the start of a row on Apple TV and a second select its end")
+@Test("scenario: on apple tv")
 func twoSelectsOnTheRemote() {
     let session = makeSession()
     session.confirmsBuildingPlacement = true

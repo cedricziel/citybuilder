@@ -28,7 +28,7 @@ private func place(_ kind: DecorationKind, at tile: TileCoordinate = spot, in se
 }
 
 @MainActor
-@Test("scenario: the iPhone's tray opens at Decor, paving first")
+@Test("scenario: decor in the tray")
 func theTrayOpensAtDecor() {
     let session = makeSession()
     session.tapThumbBar(.build, at: Date())
@@ -44,10 +44,15 @@ func theTrayOpensAtDecor() {
 }
 
 @MainActor
-@Test("scenario: the open bar offers Done and four sections, the resting bar is as before")
+@Test("scenario: the resting bar")
+func theRestingBarIsAsBefore() {
+    #expect(makeSession().thumbBarItems == [.build, .demolish, .road, .stocks, .pause, .speed])
+}
+
+@MainActor
+@Test("the open bar offers Done and four sections")
 func theBarHasDecorOnlyWhileTheTrayIsOpen() {
     let session = makeSession()
-    #expect(session.thumbBarItems == [.build, .demolish, .road, .stocks, .pause, .speed])
     session.tapThumbBar(.build, at: Date())
     #expect(session.thumbBarItems == [
         .done, .category(.town), .category(.gather), .category(.craft), .category(.decor), .pause, .speed
@@ -55,7 +60,7 @@ func theBarHasDecorOnlyWhileTheTrayIsOpen() {
 }
 
 @MainActor
-@Test("scenario: key 4 opens and closes the Decor drawer")
+@Test("scenario: key 4 on the mac")
 func keyFourTogglesDecor() {
     let session = makeSession(phone: false)
     #expect(BuildCategory.decor.hotkey == "4")
@@ -66,7 +71,7 @@ func keyFourTogglesDecor() {
 }
 
 @MainActor
-@Test("scenario: picking a hedge in the drawer arms it and closes the drawer")
+@Test("scenario: a decoration arms like a building")
 func aDecorationArmsLikeABuilding() {
     let session = makeSession(phone: false)
     session.withBuildRail { $0.toggle(.decor) }
@@ -78,7 +83,7 @@ func aDecorationArmsLikeABuilding() {
 }
 
 @MainActor
-@Test("scenario: three taps plant three trees and the tree stays picked")
+@Test("scenario: three trees")
 func threeTrees() {
     let session = makeSession()
     session.selectedTool = .decorate(.tree)
@@ -94,7 +99,7 @@ func threeTrees() {
 }
 
 @MainActor
-@Test("scenario: a fountain waits for the tick on iPhone")
+@Test("scenario: a fountain waits for the tick")
 func aFountainWaits() {
     let session = makeSession()
     session.selectedTool = .decorate(.fountain)
@@ -120,7 +125,7 @@ func aStatueStandsAtOnceOnTheMac() {
 }
 
 @MainActor
-@Test("scenario: a tree on paving is refused with the reason")
+@Test("scenario: a tree on paving")
 func aTreeOnPaving() {
     let session = makeSession()
     place(.paving, in: session)
@@ -146,7 +151,7 @@ func refusalsNameWhatIsInTheWay() {
 }
 
 @MainActor
-@Test("scenario: one tap removes a tree and names the money")
+@Test("scenario: no question for one tree")
 func oneTapRemovesAPiece() {
     let session = makeSession()
     place(.tree, in: session)
@@ -196,7 +201,7 @@ func aRefusalAfterANoteIsNoNote() {
 }
 
 @MainActor
-@Test("scenario: the tile menu offers to remove a bench")
+@Test("scenario: the tile menu")
 func theTileMenuRemovesABench() {
     let session = makeSession()
     place(.bench, in: session)
@@ -211,7 +216,7 @@ func theTileMenuRemovesABench() {
 }
 
 @MainActor
-@Test("scenario: the pill offers the last piece, by name and price")
+@Test("the pill offers the last piece, by name and price")
 func thePillOffersTheLastPiece() {
     let session = makeSession()
     place(.tree, in: session)
@@ -228,7 +233,7 @@ func thePillOffersTheLastPiece() {
 }
 
 @MainActor
-@Test("scenario: the pill counts six trees placed in one row, and takes them all back")
+@Test("scenario: the pill counts the trees")
 func thePillCountsTheRow() {
     let session = makeSession()
     let row = (0 ..< 6).map { TileCoordinate(x: 3 + $0, y: 3) }
@@ -247,7 +252,7 @@ func thePillCountsTheRow() {
 }
 
 @MainActor
-@Test("scenario: a house beside paving only is told that carts need a road")
+@Test("scenario: paving to the door")
 func aHouseBesidePavingOnly() {
     let session = makeSession(phone: false)
     session.selectedTool = .place(.house)

@@ -103,7 +103,7 @@ func piecesStayOnThePlayersIslands() throws {
     #expect(world.economy.balance == money)
 }
 
-@Test("scenario: a lamp on paving, and paving under a bench")
+@Test("scenario: a lamp on paving")
 func scenarioALampOnPaving() {
     var world = meadow()
     world.send(.decorate(.paving, at: [spot(2, 2)]))
@@ -179,7 +179,7 @@ func scenarioPavingIsNoRoad() {
     #expect(world.roadGraph.roadTiles == [spot(2, 2)])
 }
 
-@Test("scenario: six trees removed")
+@Test("scenario: six trees")
 func scenarioSixTrees() {
     var world = meadow()
     world.send(.decorate(.tree, at: row(6)))
@@ -419,7 +419,7 @@ func aRoadOfferGoesAroundAPiece() throws {
     #expect(steps[spot(10, 2)] == nil)
 }
 
-@Test("the layer is saved in row order, a few bytes a piece")
+@Test("scenario: a large garden is small")
 func theLayerIsSavedSmall() throws {
     var world = World.fixtureWithTerrain(width: 40, height: 40, fill: .grass, seed: 1)
     world.economy.balance = 100_000
