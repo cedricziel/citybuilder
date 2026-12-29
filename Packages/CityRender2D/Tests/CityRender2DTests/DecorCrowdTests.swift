@@ -92,6 +92,43 @@ func reducedMotionStandsStill() {
     #expect(first.allSatisfy { !$0.walking })
 }
 
+/// Where `figure` is in tiles from the fountain's far corner.
+private func offset(_ figure: DecorCrowdPlanner.Figure) -> (u: Double, v: Double) {
+    (figure.col - Double(fountain.x) + 0.5, figure.row - Double(fountain.y) + 0.5)
+}
+
+private func apart(_ one: (u: Double, v: Double), _ other: (u: Double, v: Double)) -> Double {
+    ((one.u - other.u) * (one.u - other.u) + (one.v - other.v) * (one.v - other.v)).squareRoot()
+}
+
+@Test("people stand only in the middle of a side, and pass no pot, basin or far corner", arguments: 1 ... 4)
+func theyKeepClear(people: Int) {
+    var snapshot = town(residents: Array(repeating: 6, count: people))
+    let sides = [(u: 0.15, v: 1.0), (u: 1, v: 1.85), (u: 1.85, v: 1), (u: 1, v: 0.15)]
+    let pots = [(u: 0.25, v: 0.25), (u: 1.75, v: 0.25), (u: 1.75, v: 1.75), (u: 0.25, v: 1.75)]
+    var walked = false
+    for tick in noon ..< noon + 300 {
+        snapshot.tickCount = tick
+        let figures = crowd(snapshot)
+        #expect(figures.count == people)
+        let places = figures.map(offset)
+        for (figure, place) in zip(figures, places) {
+            walked = walked || figure.walking
+            if !figure.walking {
+                #expect(sides.contains { apart($0, place) < 0.001 }, "tick \(tick) stands at \(place)")
+            }
+            #expect(pots.allSatisfy { apart($0, place) > 0.24 }, "tick \(tick) in a pot at \(place)")
+            #expect(apart((u: 1, v: 1), place) > 0.82, "tick \(tick) in the basin at \(place)")
+            #expect(place.u + place.v > 1.1, "tick \(tick) at the far corner")
+        }
+        for (index, place) in places.enumerated() {
+            #expect(places.dropFirst(index + 1).allSatisfy { apart($0, place) > 0.5 }, "tick \(tick) two share a place")
+        }
+    }
+    // With all four places taken there is nowhere to step to.
+    #expect(walked == (people < 4))
+}
+
 @Test("no more than 24 people stand on screen")
 func atMostTwentyFour() {
     let fountains = stride(from: 6, to: 22, by: 2).flatMap { x in [spot(x, 11), spot(x, 13)] }

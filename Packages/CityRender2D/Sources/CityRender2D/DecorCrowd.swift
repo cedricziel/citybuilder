@@ -30,11 +30,14 @@ public enum DecorCrowdPlanner {
     static let residentsPerFigure: UInt32 = 3
     static let reach = 12
     static let ticksPerVisit: UInt64 = 90
-    static let walkTicks: UInt64 = 20
-    /// Around the basin in tiles from the footprint's far corner, in walking order.
-    static let ring: [(u: Double, v: Double)] = [
-        (0.15, 0.15), (1, 0.15), (1.85, 0.15), (1.85, 1), (1.85, 1.85), (1, 1.85), (0.15, 1.85), (0.15, 1)
-    ]
+    static let walkTicks = 30.0
+    /// Each sets off this much after the one ahead, so a row of them never moves as one.
+    static let stagger = 8.0
+    /// The middle of each side of the basin, in tiles from the footprint's far corner. They form a row that
+    /// ends on either side of the far corner: from there someone would seem to stand on top of the fountain.
+    static let places: [(u: Double, v: Double)] = [(0.15, 1), (1, 1.85), (1.85, 1), (1, 0.15)]
+    /// The way round from each place to the next goes by a footprint corner, outside its flower pot.
+    static let corners: [(u: Double, v: Double)] = [(-0.1, 2.1), (2.1, 2.1), (2.1, -0.1)]
 
     public static func figures(
         in snapshot: WorldSnapshot,
@@ -48,9 +51,10 @@ public enum DecorCrowdPlanner {
     static func figures(
         at seats: [Seat], tick: UInt64, in view: (x: ClosedRange<Int>, y: ClosedRange<Int>), reduceMotion: Bool
     ) -> [Figure] {
-        seats.lazy.filter { view.x.contains($0.anchor.x) && view.y.contains($0.anchor.y) }
+        let company = seats.reduce(into: [TileCoordinate: Int]()) { $0[$1.anchor, default: 0] += 1 }
+        return seats.lazy.filter { view.x.contains($0.anchor.x) && view.y.contains($0.anchor.y) }
             .prefix(maxOnScreen)
-            .map { figure(at: $0, tick: reduceMotion ? 0 : tick) }
+            .map { figure(at: $0, of: company[$0.anchor] ?? 1, tick: reduceMotion ? 0 : tick) }
     }
 
     /// Who stops where. `walkers` counts each house's strollers: a house sends one at most, and none
@@ -81,32 +85,47 @@ public enum DecorCrowdPlanner {
         return seats
     }
 
-    /// Two places apart on the ring, so no two share one; every so often they all move on by one, each
-    /// a little after the one before.
-    static func figure(at seat: Seat, tick: UInt64) -> Figure {
+    /// Those at one fountain keep to neighbouring places. Every so often they all step one place on, or
+    /// back, into those nobody has taken, the one in front first. Four fill the row and stay.
+    static func figure(at seat: Seat, of company: Int, tick: UInt64) -> Figure {
         var rng = DeterministicRNG(seed: UInt64(bitPattern: Int64(seat.anchor.x &* 73_856_093 ^ seat.anchor.y &* 19_349_663)))
         let clock = tick &+ rng.next() % ticksPerVisit
         let visit = clock / ticksPerVisit
-        let into = Double(clock % ticksPerVisit) - Double(seat.slot * 6)
-        // Who has not set off yet is still on the last visit's place.
-        let index = (Int(rng.next() % UInt64(ring.count)) + seat.slot * 2 + Int(visit % UInt64(ring.count))) % ring.count
-        let target = ring[index], previous = ring[(index + ring.count - 1) % ring.count]
-        let progress = tick == 0 ? 1 : min(1, max(0, into / Double(walkTicks)))
-        let along = previous.u + (target.u - previous.u) * progress
-        let across = previous.v + (target.v - previous.v) * progress
-        let walking = progress > 0 && progress < 1
-        let middle = Double(DecorationKind.fountain.footprint.width) / 2
+        let phase = rng.next() % 6
+        let free = places.count - company
+        func shift(_ visit: UInt64) -> Int {
+            guard free > 0 else { return 0 }
+            let step = Int((visit &+ phase) % UInt64(2 * free))
+            return step <= free ? step : 2 * free - step
+        }
+        let target = seat.slot + shift(visit), previous = visit == 0 ? target : seat.slot + shift(visit - 1)
+        let turn = target > previous ? company - 1 - seat.slot : seat.slot
+        let into = Double(clock % ticksPerVisit) - Double(turn) * stagger
+        let progress = min(1, max(0, into / walkTicks))
+        let walking = previous != target && progress > 0 && progress < 1
+        let spot: (u: Double, v: Double)
+        var heading: (u: Double, v: Double)
+        if walking {
+            // Half the way to the corner, half from it.
+            let corner = corners[min(previous, target)]
+            let (from, to) = progress < 0.5 ? (places[previous], corner) : (corner, places[target])
+            let part = progress < 0.5 ? progress * 2 : progress * 2 - 1
+            spot = (from.u + (to.u - from.u) * part, from.v + (to.v - from.v) * part)
+            heading = (to.u - from.u, to.v - from.v)
+        } else {
+            spot = places[progress < 1 ? previous : target]
+            heading = (1 - spot.u, 1 - spot.v)
+        }
         return Figure(
             anchor: seat.anchor,
             slot: seat.slot,
             house: seat.house,
-            col: Double(seat.anchor.x) - 0.5 + along,
-            row: Double(seat.anchor.y) - 0.5 + across,
+            col: Double(seat.anchor.x) - 0.5 + spot.u,
+            row: Double(seat.anchor.y) - 0.5 + spot.v,
             walking: walking,
-            facing: walking
-                ? SpriteAtlas.WalkerFacing(stepX: target.u - previous.u, stepY: target.v - previous.v)
-                : SpriteAtlas.WalkerFacing(stepX: middle - along, stepY: middle - across),
-            inFront: along + across >= 2 * middle
+            facing: SpriteAtlas.WalkerFacing(stepX: heading.u, stepY: heading.v),
+            // Past the middle of the footprint is the near side; the side corners count, too.
+            inFront: spot.u + spot.v >= 1.99
         )
     }
 }
