@@ -120,7 +120,7 @@ The card of an accepted order by ship SHALL say to plan a route under "Ships & i
 - **THEN** the second card keeps its place
 
 ### Requirement: The ship words lead to route planning
-Where the words on an accepted order's card ask for a route and the player has a port or a ship, choosing them SHALL close the order board and start planning a route. They SHALL take no more room than before.
+Where the words on an accepted order's card ask for a route and the player has a port or a ship, choosing them SHALL close the order board and start planning a route. They SHALL take no more room than before, and SHALL read at a contrast of at least 4.5:1 against the card.
 
 #### Scenario: The words lead to route planning
 - **WHEN** the player chooses "Plan a route under "Ships & islands": …" on an accepted order's card

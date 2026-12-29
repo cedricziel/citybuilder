@@ -87,39 +87,83 @@ struct OrderShipWordsTests {
         }
     }
 
-    /// The order card with 44 point touch targets, as on an iPhone, and where its ship words are.
-    private func layOut(_ session: GameSession) -> (NSWindow, () -> [CGRect]) {
-        final class Record { var targets: [CGRect] = [] }
+    /// Where the card's ship words are, and the area that takes a finger for them.
+    private struct Words {
+        var label = CGRect.zero
+        var target = CGRect.zero
+    }
+
+    /// The order card with 44 point touch targets, as on an iPhone, on a sheet's ground.
+    private func layOut(_ session: GameSession, dark: Bool = false) -> (NSWindow, () -> [Words]) {
+        final class Record { var words: [Words] = [] }
         let record = Record()
         let view = OrderCardView(card: card(session), session: session, isTV: false)
             .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
                 GeometryReader { proxy in
-                    let targets = frames.map { proxy[$0.target] }
-                    Color.clear.onChange(of: targets, initial: true) { record.targets = targets }
+                    let laidOut = frames.map { frame in
+                        Words(label: frame.label.map { proxy[$0] } ?? .zero, target: proxy[frame.target])
+                    }
+                    Color.clear.onChange(of: laidOut.map { [$0.label, $0.target] }, initial: true) { record.words = laidOut }
                 }
             }
             .environment(\.calloutTouchMinimum, 44)
             .frame(width: 300)
-        let host = NSHostingView(rootView: view)
+            .background(dark ? Color(red: 0.11, green: 0.11, blue: 0.118) : .white)
+            .environment(\.colorScheme, dark ? .dark : .light)
+        let host = NSHostingView(rootView: AnyView(view))
+        host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         host.frame = CGRect(origin: .zero, size: host.fittingSize)
         let window = testWindow(contentRect: host.frame)
         window.contentView = host
         window.orderFront(nil)
         host.layoutSubtreeIfNeeded()
         RunLoop.current.run(until: Date().addingTimeInterval(0.1))
-        return (window, { record.targets })
+        return (window, { record.words })
     }
 
     @Test("scenario: the words take a finger on 44 points", .closesWindows)
     func theWordsTakeAFinger() throws {
         let session = shipSession()
         session.toggleOrdersBoard()
-        let (window, targets) = layOut(session)
-        let target = try #require(targets().first)
-        #expect(targets().count == 1 && target.height >= 44, "\(targets())")
+        let (window, words) = layOut(session)
+        let found = try #require(words().first)
+        #expect(words().count == 1 && found.target.height >= 44, "\(found)")
+        // The buttons stand below the words, so the reach takes nothing from theirs.
+        #expect(found.target.maxY <= found.label.maxY + 0.5, "\(found)")
         // Above the words, where only the reach of the button is.
-        try click(CGPoint(x: target.midX, y: target.minY + 3), in: window)
+        try click(CGPoint(x: found.target.midX, y: found.target.minY + 3), in: window)
         #expect(session.routeAuthoring != nil)
+    }
+
+    /// WCAG's relative luminance.
+    private func luminance(_ colour: NSColor) -> CGFloat {
+        let srgb = colour.usingColorSpace(.sRGB) ?? colour
+        let linear = [srgb.redComponent, srgb.greenComponent, srgb.blueComponent]
+            .map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    }
+
+    @Test("the words can be read on the card", .closesWindows, arguments: [false, true])
+    func theWordsCanBeRead(dark: Bool) throws {
+        let (window, words) = layOut(shipSession(), dark: dark)
+        let host = try #require(window.contentView)
+        let label = try #require(words().first).label
+        let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        host.cacheDisplay(in: host.bounds, to: bitmap)
+        let scale = CGFloat(bitmap.pixelsWide) / host.bounds.width
+        var found: [CGFloat] = []
+        // Past the ferry, which is no text.
+        for x in stride(from: (label.minX + 24) * scale, to: label.maxX * scale, by: 1) {
+            for y in stride(from: label.minY * scale, to: label.maxY * scale, by: 1) {
+                if let colour = bitmap.colorAt(x: Int(x), y: Int(y)) { found.append(luminance(colour)) }
+            }
+        }
+        // Most of the words' frame is the card; their strokes are what differs most from it.
+        let card = found.sorted()[found.count / 2]
+        let strokes = try #require(dark ? found.max() : found.min())
+        let contrast = (max(card, strokes) + 0.05) / (min(card, strokes) + 0.05)
+        print("contrast \(dark ? "dark" : "light"): \(contrast)")
+        #expect(contrast >= 4.5)
     }
 
     @Test("scenario: a free ship")

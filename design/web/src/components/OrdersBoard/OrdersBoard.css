@@ -241,8 +241,17 @@
   background: none;
   font-family: inherit;
   text-align: left;
-  color: var(--cb-accent);
+  color: inherit;
   cursor: pointer;
+}
+
+/* The accent colour is too faint for caption text on a card: the ferry has it, and the words are underlined. */
+.cb-orders__ship--link > :first-child {
+  color: var(--cb-accent);
+}
+
+.cb-orders__ship--link > :last-child {
+  text-decoration: underline;
 }
 
 .cb-orders__favour {

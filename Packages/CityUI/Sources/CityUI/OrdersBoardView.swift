@@ -185,16 +185,23 @@ struct OrderShipNote: View {
             // grows upwards, over text, clear of the buttons below.
             Button(action: plan) { words }
                 .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .top, nearGap: 0)))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(.primary)
         } else {
             words.foregroundStyle(.secondary)
         }
     }
 
+    /// A link shows by its underline and blue ferry: caption text in the accent colour is too
+    /// faint on a card.
     private var words: some View {
-        Label(text, systemImage: "ferry.fill")
-            .font(.caption)
-            .fixedSize(horizontal: false, vertical: true)
+        Label {
+            Text(text).underline(plan != nil)
+        } icon: {
+            Image(systemName: "ferry.fill")
+                .foregroundStyle(plan == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.accentColor))
+        }
+        .font(.caption)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
