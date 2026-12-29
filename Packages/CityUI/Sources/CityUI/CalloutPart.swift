@@ -19,6 +19,7 @@ struct CalloutPartsKey: PreferenceKey {
 
 extension View {
     func calloutPart(_ part: CalloutPart) -> some View {
-        anchorPreference(key: CalloutPartsKey.self, value: .bounds) { [part: $0] }
+        // Adds to the parts inside, where `anchorPreference` would replace them.
+        transformAnchorPreference(key: CalloutPartsKey.self, value: .bounds) { $0[part] = $1 }
     }
 }

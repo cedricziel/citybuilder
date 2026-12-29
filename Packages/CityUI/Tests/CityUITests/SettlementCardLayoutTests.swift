@@ -133,6 +133,10 @@ func theCloseButtonLeavesNoStrip(language: Language) throws {
         let button = try #require(voyage.parts[.action])
         #expect(abs(line.minY - heading.maxY - 8) <= 1, "\(heading) \(line)")
         #expect(cross.maxY <= button.minY, "\(cross) over \(button)")
+        // The drawn circle stays clear of the text, level with the title's line.
+        let circle = try #require(voyage.parts[.line("circle")])
+        #expect(line.minY - circle.maxY >= 2, "\(circle) at \(line)")
+        #expect(abs(circle.midY - heading.midY) <= 1, "\(circle) beside \(heading)")
     }
 }
 

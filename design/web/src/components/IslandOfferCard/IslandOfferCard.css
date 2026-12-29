@@ -38,7 +38,7 @@
   opacity: 0.75;
 }
 
-/* A 32px circle in a 44px target, over the title's end so the text below keeps its place. */
+/* A 28px circle in a 44px target, over the title's end so the text below keeps its place. */
 .cb-island-offer__close {
   position: absolute;
   top: -11px;
@@ -59,8 +59,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: rgba(107, 74, 41, 0.12);
 }

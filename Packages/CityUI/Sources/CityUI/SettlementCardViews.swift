@@ -57,12 +57,21 @@ struct SettlementCardBody: View {
 
     private var close: some View {
         Button(action: session.dismissSettlementCard) {
-            Image(systemName: "xmark")
-                .font(.footnote.weight(.bold))
-                .frame(width: 32, height: 32)
-                .background(Parchment.sunk, in: Circle())
-                .padding(.top, 1)
-                .frame(width: PortButtonStyle.minHeight, height: PortButtonStyle.minHeight, alignment: .top)
+            // One line of the title with the lift above and below it, so the circle sits level
+            // with that line; the target reaches down from there.
+            Text(verbatim: " ")
+                .font(Parchment.title())
+                .hidden()
+                .padding(.vertical, Self.headerLift)
+                .frame(width: PortButtonStyle.minHeight)
+                .overlay {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.bold))
+                        .frame(width: 28, height: 28)
+                        .background(Parchment.sunk, in: Circle())
+                        .calloutPart(.line("circle"))
+                }
+                .frame(minHeight: PortButtonStyle.minHeight, alignment: .top)
                 .contentShape(Rectangle())
                 .calloutPart(.line("close"))
         }
