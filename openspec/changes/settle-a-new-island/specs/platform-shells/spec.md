@@ -35,7 +35,7 @@ When the screen is too low for the whole goal card, its title and its foot SHALL
 - **THEN** the button is wholly on screen, and the text above it scrolls
 
 ### Requirement: The line leads on after paying
-From sending on, the line SHALL show the first of these that is open: the settlers are under way; the settled island needs a port; its wood can be brought home. A tap SHALL lead to the ship, to the port in the build tray, or to the island's port. After that it SHALL save for the next island, if one is left.
+From sending on, the line SHALL show the first of these that is open: the settlers are under way; the settled island needs a port; its wood or planks can be brought home. A tap SHALL lead to the ship, to the port in the build tray, or to the island's port. After that it SHALL save for the next island, if one is left.
 
 #### Scenario: After the landing
 - **WHEN** Stillwick is settled, then gets a port, then a route that brings its wood home

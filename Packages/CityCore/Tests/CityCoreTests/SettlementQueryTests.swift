@@ -50,12 +50,12 @@ private extension World {
         try testPlace(.port, at: #require(harbour(on: island)), owner: .player)
     }
 
-    /// A route that loads wood at `port`, with the settlers' ship on it.
-    mutating func takeWood(from port: EntityID, state: RouteState = .active) throws {
+    /// A route that loads `good` at `port`, with the settlers' ship on it.
+    mutating func take(_ good: Good, from port: EntityID, state: RouteState = .active) throws {
         let id = EntityID(raw: nextEntityRaw)
         nextEntityRaw &+= 1
         routes[id] = Route(
-            id: id, waypoints: [.port(id: port)], manifest: [port: [.loadUpTo(good: .wood, qty: 40)]],
+            id: id, waypoints: [.port(id: port)], manifest: [port: [.loadUpTo(good: good, qty: 40)]],
             speed: ShipClass.default.baseSpeed, state: state
         )
         let ship = try #require(playerShips.first { $0.routeID == nil })
@@ -74,8 +74,17 @@ func aSettledIslandNeedsAPortThenAShipForItsWood() throws {
     #expect(world.playerPort(on: SettlingSea.near)?.id == port)
     #expect(world.settlementNeed == .woodHome(SettlingSea.near, port: port))
 
-    try world.takeWood(from: port)
+    try world.take(.wood, from: port)
     #expect(world.settlementNeed == nil)
+}
+
+@Test("planks sawn over there bring the wood home too, other goods do not", arguments: [Good.planks, .food])
+func planksBringTheWoodHomeToo(good: Good) throws {
+    var world = SettlingSea.world(money: 100_000)
+    world.settleNext()
+    let port = try world.buildPort(on: SettlingSea.near)
+    try world.take(good, from: port)
+    #expect(world.settlementNeed == (good == .planks ? nil : .woodHome(SettlingSea.near, port: port)))
 }
 
 @Test("a route that stands still brings no wood home")
@@ -83,7 +92,7 @@ func aRouteThatStandsStillBringsNoWoodHome() throws {
     var world = SettlingSea.world(money: 100_000)
     world.settleNext()
     let port = try world.buildPort(on: SettlingSea.near)
-    try world.takeWood(from: port, state: .paused)
+    try world.take(.wood, from: port, state: .paused)
     #expect(world.settlementNeed == .woodHome(SettlingSea.near, port: port))
 
     let route = try #require(world.routes.keys.first)
