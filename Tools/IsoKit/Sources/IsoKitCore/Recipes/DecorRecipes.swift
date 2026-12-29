@@ -3,7 +3,7 @@
 import SceneKit
 
 extension Recipes {
-    static let decor: [Recipe] = garden.map { CellFit.fitted($0, look: .shipped) }
+    static let decor: [Recipe] = (garden + street).map { CellFit.fitted($0, look: .shipped) }
 
     /// Paving, hedge and flower bed in the 16 shapes of their neighbours, and three trees.
     private static let garden: [Recipe] = (0 ..< 16).flatMap { mask in
@@ -17,11 +17,23 @@ extension Recipes {
         piece(shape == 0 ? "decor-tree" : "decor-tree-v\(shape)", of: "decor-tree", heightPx: 112) { $0.lindenTree(shape) }
     }
 
+    /// Lamp, statue and fountain, and the bench facing +y and +x.
+    private static let street: [Recipe] = [
+        piece("decor-lamp", of: "decor-lamp", heightPx: 80) { $0.streetLamp() },
+        piece("decor-bench-s", of: "decor-bench", heightPx: 48) { $0.bench(east: false) },
+        piece("decor-bench-e", of: "decor-bench", heightPx: 48) { $0.bench(east: true) },
+        piece("decor-statue", of: "decor-statue", heightPx: 96) { $0.statue() },
+        Recipe(
+            id: "decor-fountain", cell: SpriteCell(footprint: 2, heightPx: 128), constructionFrames: 0,
+            operationalFrames: Fountain.frames, moving: MovingPart(name: "water") { $0.fountainWater(frame: $1) }, plot: nil
+        ) { kit, _ in kit.fountain() }
+    ]
+
     /// A decoration stands at once, on whatever ground is there: no stages and no plot.
     private static func piece(
-        _ id: String, of entry: String, size: Int = 1, heightPx: Int, _ body: @escaping (Builder) -> Void
+        _ id: String, of entry: String, heightPx: Int, _ body: @escaping (Builder) -> Void
     ) -> Recipe {
-        Recipe(id: id, entry: entry, cell: SpriteCell(footprint: size, heightPx: heightPx), constructionFrames: 0, plot: nil) { kit, _ in
+        Recipe(id: id, entry: entry, cell: SpriteCell(footprint: 1, heightPx: heightPx), constructionFrames: 0, plot: nil) { kit, _ in
             body(kit)
         }
     }
@@ -29,7 +41,7 @@ extension Recipes {
 
 extension Builder {
     /// Limestone slabs in rows of half a metre, so the joints run on from tile to tile, with a kerb on
-    /// the open sides only.
+    /// the open sides only. In winter the slabs are swept, and snow stays in the joints and on the kerb.
     func paving(_ joins: Joins) {
         var rng = rng(CGFloat(joins.mask), 2, 7)
         let inset: Float = 0.22
@@ -37,22 +49,7 @@ extension Builder {
         let east: Float = joins.east ? 4 : 4 - inset, south: Float = joins.south ? 4 : 4 - inset
         var mesh = Mesh()
         mesh.box([west, -0.05, north], [east, 0, south], bevel: 0.01, Tone.mortar.scaled(0.9))
-        for row in 0 ..< 8 {
-            let near = max(north, Float(row) * 0.5), far = min(south, Float(row + 1) * 0.5)
-            guard far - near > 0.08 else { continue }
-            for left in stride(from: row % 2 == 0 ? Float(0) : -0.5, to: 4, by: 1) {
-                let from = max(west, left), to = min(east, left + 1)
-                guard to - from > 0.08 else { continue }
-                let shade = DecorTone.slab.varied(&rng, 0.2), top = 0.02 + Float(rng.next()) * 0.014
-                let slab = Slab(
-                    across: (from + 0.012) ... (to - 0.012),
-                    rise: (near + 0.012) ... (far - 0.012),
-                    depth: -0.02 ... top,
-                    bevel: 0.022
-                )
-                mesh.slab(.ground(0), slab, shade)
-            }
-        }
+        slabs(across: west ... east, deep: north ... south, &rng)
         func kerb(_ low: SIMD3<Float>, _ high: SIMD3<Float>) {
             mesh.box(low, high, bevel: 0.03, DecorTone.stone.varied(&rng, 0.15))
         }
@@ -64,6 +61,35 @@ extension Builder {
             if !joins.east { kerb([east - 0.2, 0, max(from, north)], [east + 0.02, 0.07, min(to, south)]) }
         }
         put(mesh, .stone)
+    }
+
+    private func slabs(across: ClosedRange<Float>, deep: ClosedRange<Float>, _ rng: inout Rng) {
+        var mesh = Mesh()
+        let swept = Snow.isFalling, joint: Float = swept ? 0.028 : 0.012
+        for row in 0 ..< 8 {
+            let near = max(deep.lowerBound, Float(row) * 0.5), far = min(deep.upperBound, Float(row + 1) * 0.5)
+            guard far - near > 0.08 else { continue }
+            // Every other row has a slab that runs on into the next tile: both halves take the row's own tone.
+            var shared = self.rng(CGFloat(row), 5, 1)
+            let running = tone(&shared)
+            for left in stride(from: row % 2 == 0 ? Float(0) : -0.5, to: 4, by: 1) {
+                let from = max(across.lowerBound, left), to = min(across.upperBound, left + 1)
+                guard to - from > 0.08 else { continue }
+                let own = tone(&rng), runsOn = (left < 0 && from == 0) || (left + 1 > 4 && to == 4)
+                let slab = Slab(
+                    across: (left < from ? from : from + joint) ... (left + 1 > to ? to : to - joint),
+                    rise: (near + joint) ... (far - joint),
+                    depth: -0.02 ... (runsOn ? 0.027 : 0.02 + Float(rng.next()) * 0.014),
+                    bevel: 0.022
+                )
+                mesh.slab(.ground(0), slab, runsOn ? running : own)
+            }
+        }
+        put(mesh, .stone, snow: swept ? .dusted : .settles)
+    }
+
+    private func tone(_ rng: inout Rng) -> RGB {
+        (Snow.isFalling ? DecorTone.swept : DecorTone.slab).varied(&rng, 0.3)
     }
 
     /// A clipped box hedge. A ball marks an end, a corner or a crossing; a straight run stays plain.
@@ -94,7 +120,7 @@ extension Builder {
     /// Flowers in bands of one colour, which read as a garden from far away; a full mix turns to noise.
     func flowerBed(_ joins: Joins) {
         var rng = rng(CGFloat(joins.mask) + 1, 9, 4)
-        var stone = Mesh(), earth = Mesh(), plants = Plants()
+        var stone = Mesh(), earth = Mesh(), plants = Plants(evergreen: 0.3)
         let inset: Float = 0.45, step: Float = 0.46
         let west: Float = joins.west ? 0 : inset, north: Float = joins.north ? 0 : inset
         let east: Float = joins.east ? 4 : 4 - inset, south: Float = joins.south ? 4 : 4 - inset

@@ -57,8 +57,8 @@ STEP = 4
 
 
 def is_render(file_name: str) -> bool:
-    """Whether IsoKit rendered the sprite; terrain, roads and icons are drawn and stay exact."""
-    return not file_name.startswith(("terrain-", "building-road", "good-", "status-"))
+    """Whether IsoKit rendered the sprite; terrain, roads, icons and the lamp light are drawn and stay exact."""
+    return not file_name.startswith(("terrain-", "building-road", "good-", "status-", "decor-lamp-light"))
 
 
 def _round(value: int) -> int:

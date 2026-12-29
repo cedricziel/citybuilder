@@ -9,11 +9,17 @@ enum DecorArt {
     private static let prefix = "decor-"
     private static let suffix = "-winter"
 
-    static let stems = ["decor-paving", "decor-hedge", "decor-bed", "decor-tree"]
+    /// The light of a lamp, added over the night shade in every season, so it has no twin.
+    static let lampLight = "decor-lamp-light"
+    static let stems = [
+        "decor-paving", "decor-hedge", "decor-bed", "decor-tree", "decor-lamp", "decor-bench-s", "decor-bench-e",
+        "decor-statue", "decor-fountain", lampLight
+    ]
 
-    /// The winter twin of a decoration; nil for any other sprite.
+    /// The winter twin of a decoration; nil for any other sprite. Every frame of running water freezes to the same one.
     static func winterName(for picture: String) -> String? {
-        picture.hasPrefix(prefix) && !isWinter(picture) ? picture + suffix : nil
+        guard picture.hasPrefix(prefix), !isWinter(picture), picture != lampLight else { return nil }
+        return (picture.range(of: "-operational-").map { String(picture[..<$0.lowerBound]) } ?? picture) + suffix
     }
 
     static func isWinter(_ name: String) -> Bool {

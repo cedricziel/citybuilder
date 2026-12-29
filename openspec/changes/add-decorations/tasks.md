@@ -18,9 +18,9 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 3. Art: lamp, bench, statue, fountain (about 250 lines of recipes)
 
-- [ ] 3.1 The same for the other four: two directions for the bench, running water in 4 frames and ice in winter for the fountain, the light of the lamp.
-- [ ] 3.2 Verify as in 2.3, on grass and on paving, by day and by night.
-- [ ] 3.3 `design/web`: the sprites in `gen-sprites.mjs`.
+- [x] 3.1 The same for the other four: two directions for the bench, running water in 4 frames and ice in winter for the fountain, the light of the lamp.
+- [x] 3.2 Verify as in 2.3, on grass and on paving, by day and by night.
+- [x] 3.3 `design/web`: the sprites in `gen-sprites.mjs`.
 
 ## 4. On the map (about 300 lines, CityRender2D)
 

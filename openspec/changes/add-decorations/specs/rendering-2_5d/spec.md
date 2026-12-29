@@ -46,7 +46,7 @@ In winter each piece SHALL show its winter picture, while winter's art is on the
 
 #### Scenario: Winter
 - **WHEN** the season turns to winter
-- **THEN** the trees are bare, the beds have berries and the fountain is frozen
+- **THEN** the trees are bare, the beds have berries, the paving is swept and the fountain is frozen
 
 #### Scenario: Memory runs short
 - **WHEN** a memory warning arrives in winter

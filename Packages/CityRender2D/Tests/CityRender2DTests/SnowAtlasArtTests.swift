@@ -93,14 +93,19 @@ func everyDecorationHasAWinterTwin() {
     let summer = pngs(in: "Decor.atlas")
     let shapes = ["paving", "hedge", "bed"].flatMap { kind in (0 ..< 16).map { "decor-\(kind)-c\($0)" } }
     let trees = ["decor-tree", "decor-tree-v1", "decor-tree-v2"]
-    #expect(Set((shapes + trees).flatMap { [$0, "\($0)@2x"] }).isSubset(of: Set(summer)))
+    let street = ["decor-lamp", "decor-bench-s", "decor-bench-e", "decor-statue", "decor-fountain", DecorArt.lampLight]
+    let water = (0 ..< 4).map { "decor-fountain-operational-\($0)" }
+    #expect(Set((shapes + trees + street + water).flatMap { [$0, "\($0)@2x"] }).isSubset(of: Set(summer)))
     var twins: Set<String> = []
     for file in summer {
         let twoX = file.hasSuffix("@2x"), name = twoX ? String(file.dropLast(3)) : file
-        let twin = DecorArt.winterName(for: name) ?? ""
-        #expect(SpriteAtlasRouting.atlasName(for: name) == "Decor" && SpriteAtlasRouting.atlasName(for: twin) == "SnowDecor", "\(name)")
-        #expect(DecorArt.summer(of: twin) == name)
-        #expect(TextureFiltering.mode(for: name) == .linear && TextureFiltering.mode(for: twin) == .linear, "\(name)")
+        #expect(SpriteAtlasRouting.atlasName(for: name) == "Decor" && TextureFiltering.mode(for: name) == .linear, "\(name)")
+        guard let twin = DecorArt.winterName(for: name) else {
+            #expect(name == DecorArt.lampLight)
+            continue
+        }
+        #expect(SpriteAtlasRouting.atlasName(for: twin) == "SnowDecor" && TextureFiltering.mode(for: twin) == .linear, "\(twin)")
+        #expect(DecorArt.summer(of: twin) == (water.contains(name) ? "decor-fountain" : name))
         let packed = twin + (twoX ? "@2x" : "")
         twins.insert(packed)
         #expect(size(of: "SnowDecor.atlas/\(packed)") == size(of: "Decor.atlas/\(file)"), "\(packed)")

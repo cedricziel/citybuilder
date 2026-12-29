@@ -66,7 +66,7 @@ def test_drawn_art_keeps_its_exact_colours(tmp_path: Path) -> None:
     raw, resources = tmp_path / "raw", tmp_path / "Resources"
     raw.mkdir()
     pixels = [(101, 82, 71, 5), (101, 82, 71, 255)]
-    for name in ("terrain-grass", "building-road-c3", "good-wood", "status-fire"):
+    for name in ("terrain-grass", "building-road-c3", "good-wood", "status-fire", "decor-lamp-light"):
         quantized(pixels).save(raw / f"{name}.png")
     for path in finalize.finalize(raw, resources):
         back = Image.open(path).convert("RGBA")
