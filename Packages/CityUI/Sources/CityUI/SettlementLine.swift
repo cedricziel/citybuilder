@@ -12,7 +12,7 @@ struct SettlementLine: Equatable {
     let isReady: Bool
     let tap: GuideTap
 
-    /// Nil when no island is on offer and none is being sailed to.
+    /// Nil when no island is on offer that a ship can reach, and none is being sailed to.
     static func make(world: World, speed: GameSpeed) -> SettlementLine? {
         if let voyage = world.settlerVoyage {
             let name = PortHomeSection.islandName(voyage.islandID, in: world)
@@ -22,7 +22,8 @@ struct SettlementLine: Equatable {
                 fill: nil, isReady: false, tap: .settlers
             )
         }
-        guard let offer = world.settlementOffer else { return nil }
+        // Islands without a way there are offered last, so none within reach is left.
+        guard let offer = world.settlementOffer, world.canSail(to: offer.islandID) else { return nil }
         let name = PortHomeSection.islandName(offer.islandID, in: world)
         let needed = offer.price + offer.reserve, balance = world.economy.balance
         let isReady = balance >= needed

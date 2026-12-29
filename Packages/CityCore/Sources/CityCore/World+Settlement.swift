@@ -36,6 +36,12 @@ public extension World {
         return islandsToSettle.first { $0.islandID == island }?.townCenterSite
     }
 
+    /// A ship can get from home to `island`; false unless it is one to settle.
+    /// The offer stays on such an island, to say so.
+    func canSail(to island: IslandID) -> Bool {
+        landingTile(of: island) != nil
+    }
+
     /// About how many ticks until the settlers reach the coast; nil while none
     /// sail. Fixed-point steps can add a tick to a leg.
     var settlerTicksLeft: Int? {

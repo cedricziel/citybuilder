@@ -205,3 +205,24 @@ func scenarioOldGames() {
     let world = World.newGame(layout: .archipelago, seed: 0, islandGame: true)
     #expect(ShipsList.make(world: world, routes: []).settling == nil)
 }
+
+// MARK: - No way there
+
+@MainActor
+@Test("no line for an island no ship can reach, so the folded card stays as it was")
+func noLineForAnIslandNoShipCanReach() throws {
+    let game = try SettlingGame(reachable: false)
+    game.knowsTheBasics()
+    #expect(game.session.guideCard != nil)
+    #expect(game.line == nil)
+}
+
+@MainActor
+@Test("an island no ship can reach is listed without a price, and no row asks to settle it")
+func anIslandNoShipCanReachHasNoPrice() throws {
+    let game = try SettlingGame(reachable: false)
+    let settling = try #require(list(game).settling)
+    #expect(settling.name == game.name)
+    #expect(settling.price == nil)
+    #expect(settling.readyTitle == nil)
+}

@@ -28,3 +28,13 @@ func theSettlersSayHowLongTheyNeed(dock: TileCoordinate) throws {
     #expect(abs(sailed - left) <= 2, "\(sailed) sailed, \(left) said")
     #expect(world.settlerTicksLeft == nil)
 }
+
+@Test("an island no ship can get to is out of reach")
+func anIslandNoShipCanGetToIsOutOfReach() {
+    var world = SettlingSea.world()
+    #expect(world.canSail(to: SettlingSea.near))
+    #expect(!world.canSail(to: SettlingSea.home))
+
+    world.islandGame?.islandsToSettle?[0].landingTile = nil
+    #expect(!world.canSail(to: SettlingSea.near))
+}

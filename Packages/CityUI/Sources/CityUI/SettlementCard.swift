@@ -83,7 +83,7 @@ extension SettlementCard {
         } else if let offer = world.settlementOffer {
             if offer.islandID != island {
                 content = .later(first: PortHomeSection.islandName(offer.islandID, in: world))
-            } else if world.settlementRefusal(of: island) == .noSeaPath {
+            } else if !world.canSail(to: island) {
                 content = .noWay
             } else {
                 content = .offer(Offer(

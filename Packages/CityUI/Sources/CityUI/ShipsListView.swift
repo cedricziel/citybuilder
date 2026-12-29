@@ -93,7 +93,11 @@ struct ShipsListView: View {
             ShipsRow(title: settling.name, detail: settling.detail) {
                 IslandDot(colour: .white)
             } trailing: {
-                Text(settling.price).font(.system(.subheadline, design: .monospaced).weight(.semibold))
+                if let price = settling.price {
+                    Text(price).font(.system(.subheadline, design: .monospaced).weight(.semibold))
+                } else {
+                    RowChevron()
+                }
             }
         }
         .buttonStyle(.plain)

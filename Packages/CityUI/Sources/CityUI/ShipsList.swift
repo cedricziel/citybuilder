@@ -44,7 +44,8 @@ struct ShipsList: Equatable {
         let island: IslandID
         let name: String
         let detail: String
-        let price: String
+        /// Nil when no ship can reach the island: its card says so.
+        let price: String?
         /// The row at the top, while the town can pay.
         let readyTitle: String?
     }
@@ -107,12 +108,13 @@ extension ShipsList {
     private static func settling(in world: World) -> Settling? {
         world.settlementOffer.map { offer in
             let island = name(of: offer.islandID, in: world)
+            let isInReach = world.canSail(to: offer.islandID)
             return Settling(
                 island: offer.islandID,
                 name: island,
                 detail: GameText.string("settle.list.detail"),
-                price: HUDViewModel.formatMoney(offer.price),
-                readyTitle: world.economy.balance >= offer.price + offer.reserve
+                price: isInReach ? HUDViewModel.formatMoney(offer.price) : nil,
+                readyTitle: isInReach && world.economy.balance >= offer.price + offer.reserve
                     ? GameText.string("settle.list.ready", island) : nil
             )
         }

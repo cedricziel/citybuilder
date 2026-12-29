@@ -10,11 +10,17 @@ struct SettlingGame {
     /// The island on offer, and one that comes later.
     let first, later: IslandID
 
-    init(money: Int64 = 11640) throws {
+    /// `reachable: false` leaves every island without a way there.
+    init(money: Int64 = 11640, reachable: Bool = true) throws {
         var world = World.newGame(
             layout: .archipelago, seed: 0, difficulty: .normal, islandGame: true, islandsToSettle: true
         )
         world.economy.balance = money
+        if !reachable {
+            for index in world.islandsToSettle.indices {
+                world.islandGame?.islandsToSettle?[index].landingTile = nil
+            }
+        }
         first = try #require(world.settlementOffer?.islandID)
         later = try #require(world.islandsToSettle.map(\.islandID).first { $0 != world.settlementOffer?.islandID })
         session = GameSession(world: world)
@@ -204,4 +210,13 @@ func buildingOnAnIslandToSettleNamesIt() throws {
         PlacementRejectionText.message(for: .nobodyLives(on: game.first), in: game.session.world)
             == "Nobody lives on \(game.name) yet. Send settlers first."
     )
+}
+
+@MainActor
+@Test("an island no ship can reach says so, with the money or without", arguments: [11640, 5640] as [Int64])
+func anIslandNoShipCanReachSaysSo(money: Int64) throws {
+    let game = try SettlingGame(money: money, reachable: false)
+    try game.tap(game.first)
+    #expect(game.card?.content == .noWay)
+    #expect(game.card?.noWayText == "No ship can reach \(game.name).")
 }
