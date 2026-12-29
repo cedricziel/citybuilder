@@ -331,7 +331,7 @@ export const Forester = () => (
     <Inspector
       title="Forester"
       art="forester"
-      lines={["Open grass in reach: 12", "Plants a tree every 6 s, every 12 s in winter"]}
+      lines={["Open grass in reach: 12", "Plants a tree every 5 s, every 10 s in winter"]}
     />
   </OnMap>
 );

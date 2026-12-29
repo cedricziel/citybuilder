@@ -6,7 +6,7 @@ export interface AreaCountCapsuleProps {
   /**
    * "18 trees in reach", "No trees in reach", "Mine site: 4 rock tiles". A
    * lumberjack adds a second line after a newline: "A forester plants here",
-   * "Lasts 1:28 without a forester". With a forester it stays `neutral`.
+   * "Lasts 1:06 without a forester". With a forester it stays `neutral`.
    */
   text: string;
   /**

@@ -45,7 +45,7 @@ private func hutLines(trees: Int, forester: Bool) -> [String] {
 @Test("scenario: a hut's card says how long its trees last")
 func scenarioAHutsCardSaysHowLongItsTreesLast() {
     // 9 trees at 8 seconds each.
-    #expect(hutLines(trees: 9, forester: false) == ["Trees in reach: 9", "Lasts 1:12 without a forester"])
+    #expect(hutLines(trees: 9, forester: false) == ["Trees in reach: 9", "Lasts 0:54 without a forester"])
 }
 
 @Test("scenario: a hut's card says that a forester plants there")
@@ -61,7 +61,7 @@ func scenarioABareHutsCardWaitsForTheForestersNextTree() {
 
 @Test("scenario: a forester without room is told on the hut's card")
 func scenarioAForesterWithoutRoomIsToldOnTheHutsCard() {
-    #expect(InspectorViewModel.outlookLine(.foresterWithoutRoom, trees: 4) == "Lasts 0:32: the forester has no room here")
+    #expect(InspectorViewModel.outlookLine(.foresterWithoutRoom, trees: 4) == "Lasts 0:24: the forester has no room here")
     #expect(InspectorViewModel.outlookLine(.foresterWithoutRoom, trees: 0) == nil)
 }
 
@@ -75,15 +75,15 @@ func scenarioAForestersCardSaysHowFastItPlants() {
     var world = camp(trees: 0)
     stand(.forester, at: foresterAnchor, in: &world)
     world.calendar = CalendarState(startYear: 1200, isActive: true)
-    #expect(card(at: foresterAnchor, in: world).frontLines.contains("Plants a tree every 6 s, every 12 s in winter"))
+    #expect(card(at: foresterAnchor, in: world).frontLines.contains("Plants a tree every 5 s, every 10 s in winter"))
     world.calendar = .inactive
-    #expect(card(at: foresterAnchor, in: world).frontLines.contains("Plants a tree every 6 s"))
+    #expect(card(at: foresterAnchor, in: world).frontLines.contains("Plants a tree every 5 s"))
 }
 
 @Test("scenario: the capsule says how long the trees last")
 func scenarioTheCapsuleSaysHowLongTheTreesLast() {
     #expect(AreaCountCapsuleModel.text(kind: .lumberjackHut, count: 11, outlook: .runsOut)
-        == "11 trees in reach\nLasts 1:28 without a forester")
+        == "11 trees in reach\nLasts 1:06 without a forester")
     #expect(AreaCountCapsuleModel.tone(kind: .lumberjackHut, count: 3, outlook: .runsOut) == .low)
 }
 
@@ -109,11 +109,11 @@ func woodWordsInGerman() {
     Language.$scoped.withValue(.de) {
         #expect(InspectorViewModel.outlookLine(.forester, trees: 0) == "Wartet auf den nächsten Baum des Försters")
         #expect(InspectorViewModel.outlookLine(.forester, trees: 2) == "Hier pflanzt ein Förster")
-        #expect(InspectorViewModel.outlookLine(.runsOut, trees: 9) == "Reicht 1:12 ohne Förster")
+        #expect(InspectorViewModel.outlookLine(.runsOut, trees: 9) == "Reicht 0:54 ohne Förster")
         #expect(InspectorViewModel.outlookLine(.foresterWithoutRoom, trees: 4)
-            == "Reicht 0:32: Der Förster hat hier keinen Platz")
+            == "Reicht 0:24: Der Förster hat hier keinen Platz")
         #expect(InspectorViewModel.outlookLine(.regrows, trees: 1) == "Gefällte Bäume wachsen hier nach")
-        #expect(InspectorViewModel.plantingLine(winter: true) == "Pflanzt alle 6 s einen Baum, im Winter alle 12 s")
+        #expect(InspectorViewModel.plantingLine(winter: true) == "Pflanzt alle 5 s einen Baum, im Winter alle 10 s")
     }
 }
 

@@ -22,7 +22,7 @@ The inspector's key lines for a lumberjack hut SHALL include "Trees in reach: N"
 
 #### Scenario: A hut's card says how long its trees last
 - **WHEN** a hut with 9 trees in reach and no forester is selected
-- **THEN** its card reads "Lasts 1:12 without a forester"
+- **THEN** its card reads "Lasts 0:54 without a forester"
 
 #### Scenario: A hut's card says that a forester plants there
 - **WHEN** a hut with trees in reach that a forester plants for is selected
@@ -34,7 +34,7 @@ The inspector's key lines for a lumberjack hut SHALL include "Trees in reach: N"
 
 #### Scenario: A forester without room is told on the hut's card
 - **WHEN** a hut with 4 trees in reach has only a forester without room there
-- **THEN** its card reads "Lasts 0:32: the forester has no room here"
+- **THEN** its card reads "Lasts 0:24: the forester has no room here"
 
 #### Scenario: A hut in an old forest says that trees grow back
 - **WHEN** a hut without a forester stands on an island where felled trees grow back
@@ -42,7 +42,7 @@ The inspector's key lines for a lumberjack hut SHALL include "Trees in reach: N"
 
 #### Scenario: A forester's card says how fast it plants
 - **WHEN** a forester with open grass in reach is selected while the calendar is active
-- **THEN** its card reads "Plants a tree every 6 s, every 12 s in winter"
+- **THEN** its card reads "Plants a tree every 5 s, every 10 s in winter"
 
 ### Requirement: Count capsule over the ghost
 
@@ -54,7 +54,7 @@ While a lumberjack hut, forester or mine ghost stands where it could be placed, 
 
 #### Scenario: Enough trees reads neutral
 - **WHEN** a lumberjack hut ghost could be placed where 18 trees are in reach
-- **THEN** the capsule reads "18 trees in reach", with "Lasts 2:24 without a forester" under it, in the neutral tone
+- **THEN** the capsule reads "18 trees in reach", with "Lasts 1:48 without a forester" under it, in the neutral tone
 
 #### Scenario: Few trees read amber
 - **WHEN** the ghost's site has 3 trees in reach
@@ -86,7 +86,7 @@ While a lumberjack hut, forester or mine ghost stands where it could be placed, 
 
 #### Scenario: The capsule says how long the trees last
 - **WHEN** a hut ghost could be placed where 11 trees are in reach and no forester
-- **THEN** the capsule reads "11 trees in reach" and "Lasts 1:28 without a forester"
+- **THEN** the capsule reads "11 trees in reach" and "Lasts 1:06 without a forester"
 
 #### Scenario: The capsule says that a forester plants there
 - **WHEN** a hut ghost could be placed where a forester would plant for it
