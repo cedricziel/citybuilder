@@ -234,7 +234,9 @@ struct InspectorCalloutView: View {
             }
         }
         .padding(.horizontal, InspectorCalloutLayout.padding.width)
-        .padding(.vertical, InspectorCalloutLayout.padding.height)
+        // An island's title brings its own room above, for the cross.
+        .padding(.top, InspectorCalloutLayout.padding.height - (session.settlementCard == nil ? 0 : SettlementCardBody.headerLift))
+        .padding(.bottom, InspectorCalloutLayout.padding.height)
         .frame(width: width(holding: port), alignment: .leading)
         .fadingUnstyledButtons()
         .parchmentPanel()

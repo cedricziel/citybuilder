@@ -14,9 +14,9 @@
 }
 
 .cb-island-offer__head {
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
 }
 
 .cb-island-offer__titles {
@@ -24,6 +24,7 @@
   flex: 1;
   flex-direction: column;
   gap: 3px;
+  padding-right: 40px;
 }
 
 .cb-island-offer__title {
@@ -37,8 +38,11 @@
   opacity: 0.75;
 }
 
-/* A 32px circle in a 44px target. */
+/* A 32px circle in a 44px target, over the title's end so the text below keeps its place. */
 .cb-island-offer__close {
+  position: absolute;
+  top: -11px;
+  right: -6px;
   display: flex;
   align-items: center;
   justify-content: center;

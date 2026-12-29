@@ -28,10 +28,10 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 5. Saving, offer and voyage (about 300 lines, CityUI)
 
-- [ ] 5.1 Turn the scenarios of the goal card, the offer, the voyage and the list into failing tests.
-- [ ] 5.2 Implement to green: the card's foot with its states up to "under way", the offer card, the voyage card, the rows in "Ships & islands" (D8).
-- [ ] 5.3 Add the texts of D11 in English and German. Verify: `make l10n-check` passes, and nothing is cut off on iPhone SE, 375 points, on iPhone SE on its side (667 by 375 points) and at the largest text size. There, tap the foot and "Siedler schicken" without scrolling first.
-- [ ] 5.4 `design/web`: `NextGoalCard` gets its foot, `IslandOfferCard` is new, with previews for saving, ready and too early in both languages. Verify: `npm run typecheck` and `npm run build` pass.
+- [x] 5.1 Turn the scenarios of the goal card, the offer, the voyage and the list into failing tests.
+- [x] 5.2 Implement to green: the card's foot with its states up to "under way", the offer card, the voyage card, the rows in "Ships & islands" (D8).
+- [x] 5.3 Add the texts of D11 in English and German. Verify: `make l10n-check` passes, and nothing is cut off on iPhone SE, 375 points, on iPhone SE on its side (667 by 375 points) and at the largest text size. There, tap the foot and "Siedler schicken" without scrolling first.
+- [x] 5.4 `design/web`: `NextGoalCard` gets its foot, `IslandOfferCard` is new, with previews for saving, ready and too early in both languages. Verify: `npm run typecheck` and `npm run build` pass.
 
 ## 6. The landing, and switching it on (about 220 lines, CityUI)
 

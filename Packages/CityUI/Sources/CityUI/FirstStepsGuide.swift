@@ -51,6 +51,10 @@ enum GuideTap: Equatable {
     case good(Good)
     case build(BuildingKind)
     case research(Tech)
+    /// The island on offer, with its card.
+    case settlement(IslandID)
+    /// The settlers' ship.
+    case settlers
 }
 
 /// The first-hour guide: five steps and one collection's ledger. Spec:

@@ -29,6 +29,24 @@ struct ShipsList: Equatable {
         let title: String
         let detail: String
         let stop: Stop?
+        /// On the settlers' ship.
+        var recall: Recall?
+    }
+
+    /// "Call back", on the settlers' ship.
+    struct Recall: Equatable {
+        /// The order waits for its tick.
+        let isSending: Bool
+    }
+
+    /// The island on offer, listed after the player's.
+    struct Settling: Equatable {
+        let island: IslandID
+        let name: String
+        let detail: String
+        let price: String
+        /// The row at the top, while the town can pay.
+        let readyTitle: String?
     }
 
     /// "Stop", on a ship of a home route.
@@ -43,6 +61,12 @@ struct ShipsList: Equatable {
     var islands: [Place] = []
     var ships: [Vessel] = []
     var routes: [RouteListRow] = []
+    var settling: Settling?
+
+    /// The player's islands, which `islands` begins with.
+    var ownIslands: [Place] {
+        Array(islands.prefix { $0.rivalColour == nil })
+    }
 }
 
 extension ShipsList {
@@ -61,9 +85,37 @@ extension ShipsList {
         return ShipsList(
             wish: world.luxuryWish.map { wish(for: $0, in: world) },
             islands: places.map { place(for: $0, in: world) },
-            ships: ships,
-            routes: routes.filter { !sailing.contains($0.id) }
+            ships: ships + [settlers(among: fleet, in: world)].compactMap(\.self),
+            routes: routes.filter { !sailing.contains($0.id) },
+            settling: settling(in: world)
         )
+    }
+
+    /// The settlers' ship is nobody's to route until it lands, so it is not among the fleet.
+    private static func settlers(among fleet: [Ship], in world: World) -> Vessel? {
+        guard let voyage = world.settlerVoyage, let index = fleet.firstIndex(where: { $0.id == voyage.shipID })
+        else { return nil }
+        return Vessel(
+            id: voyage.shipID,
+            title: GameText.string("ships.ship", index + 1),
+            detail: GameText.string("settle.voyage.title", name(of: voyage.islandID, in: world)),
+            stop: nil,
+            recall: Recall(isSending: world.pendingCommands.contains(.recallSettlers))
+        )
+    }
+
+    private static func settling(in world: World) -> Settling? {
+        world.settlementOffer.map { offer in
+            let island = name(of: offer.islandID, in: world)
+            return Settling(
+                island: offer.islandID,
+                name: island,
+                detail: GameText.string("settle.list.detail"),
+                price: HUDViewModel.formatMoney(offer.price),
+                readyTitle: world.economy.balance >= offer.price + offer.reserve
+                    ? GameText.string("settle.list.ready", island) : nil
+            )
+        }
     }
 
     /// One name per island in the whole list: the rival town's, where there is one.

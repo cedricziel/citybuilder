@@ -22,9 +22,20 @@ extension GameSession {
         enqueue(.settleIsland(card.island))
     }
 
+    /// From the voyage's card or the ship's row.
     func recallSettlers() {
-        guard case let .voyage(voyage) = settlementCard?.content, !voyage.isCallingBack else { return }
+        guard world.settlerVoyage != nil, !world.pendingCommands.contains(.recallSettlers) else { return }
         enqueue(.recallSettlers)
+        refreshShipsList()
+    }
+
+    /// The goal card's line and "Ships & islands" lead here: the island comes into view with its card.
+    func showOffer(of island: IslandID, animated: Bool) {
+        guard let site = world.settlementSite(on: island) else { return }
+        isRoutesPresented = false
+        clearTool()
+        selectedTile = site
+        showSelectedIsland(animated: animated)
     }
 
     func followSettlers(now: TimeInterval = CACurrentMediaTime()) {
