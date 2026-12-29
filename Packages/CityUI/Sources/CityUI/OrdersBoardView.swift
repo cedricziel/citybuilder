@@ -181,9 +181,10 @@ struct OrderShipNote: View {
 
     var body: some View {
         if let plan {
-            // The target reaches into the space around the words, which keep their place.
-            Button(action: plan) { words.contentShape(Rectangle().inset(by: -6)) }
-                .buttonStyle(.plain)
+            // Borderless, as Abandon is. Its target takes the words' place in the layout and
+            // grows upwards, over text, clear of the buttons below.
+            Button(action: plan) { words }
+                .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .top, nearGap: 0)))
                 .foregroundStyle(Color.accentColor)
         } else {
             words.foregroundStyle(.secondary)

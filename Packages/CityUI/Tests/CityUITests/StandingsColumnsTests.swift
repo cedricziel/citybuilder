@@ -71,14 +71,34 @@ func standingsColumnsLineUp(width: CGFloat, language: Language) throws {
     }
 }
 
+@Test("a phone held upright stacks above the default size, a wider panel at accessibility sizes")
+func standingsStackRule() {
+    #expect(!StandingsColumn.stacks(width: 375, typeSize: .large))
+    #expect(StandingsColumn.stacks(width: 375, typeSize: .xLarge))
+    #expect(StandingsColumn.stacks(width: 440, typeSize: .xxxLarge))
+    #expect(!StandingsColumn.stacks(width: 667, typeSize: .xxxLarge))
+    #expect(StandingsColumn.stacks(width: 667, typeSize: .accessibility1))
+}
+
+/// The small phone's rows in German, with an iPhone's body sizes: the default and the largest.
+/// macOS does not grow its fonts with the text size, so the size is set here.
 @MainActor
-@Test("at an accessibility text size a row names its values one under the other")
-func standingsRowStacksAtLargeText() {
-    let height = { (typeSize: DynamicTypeSize) in
-        NSHostingController(rootView: StandingsRowView(row: towns[1], rows: towns).dynamicTypeSize(typeSize))
-            .sizeThatFits(in: CGSize(width: 311, height: 1000)).height
+@Test("the rows on a small phone, to look at", .closesWindows, arguments: [(false, CGFloat(17)), (true, 23), (true, 53)])
+func standingsShots(stacks: Bool, body: CGFloat) {
+    Language.$scoped.withValue(.de) {
+        let view = VStack(alignment: .leading, spacing: 16) {
+            if !stacks { StandingsHeadingRow(rows: towns) }
+            ForEach(towns) { StandingsRowView(row: $0, rows: towns, stacks: stacks) }
+        }
+        .font(.system(size: body))
+        .frame(width: 311)
+        .padding(8)
+        .background(Color.white)
+        let host = NSHostingView(rootView: AnyView(view))
+        host.frame = CGRect(origin: .zero, size: host.fittingSize)
+        host.layoutSubtreeIfNeeded()
+        keepShot(host, "panel-\(Int(body))")
     }
-    #expect(height(.accessibility3) > 3 * height(.large))
 }
 
 @MainActor

@@ -87,6 +87,41 @@ struct OrderShipWordsTests {
         }
     }
 
+    /// The order card with 44 point touch targets, as on an iPhone, and where its ship words are.
+    private func layOut(_ session: GameSession) -> (NSWindow, () -> [CGRect]) {
+        final class Record { var targets: [CGRect] = [] }
+        let record = Record()
+        let view = OrderCardView(card: card(session), session: session, isTV: false)
+            .overlayPreferenceValue(CalloutTouchFrames.self) { frames in
+                GeometryReader { proxy in
+                    let targets = frames.map { proxy[$0.target] }
+                    Color.clear.onChange(of: targets, initial: true) { record.targets = targets }
+                }
+            }
+            .environment(\.calloutTouchMinimum, 44)
+            .frame(width: 300)
+        let host = NSHostingView(rootView: view)
+        host.frame = CGRect(origin: .zero, size: host.fittingSize)
+        let window = testWindow(contentRect: host.frame)
+        window.contentView = host
+        window.orderFront(nil)
+        host.layoutSubtreeIfNeeded()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.1))
+        return (window, { record.targets })
+    }
+
+    @Test("scenario: the words take a finger on 44 points", .closesWindows)
+    func theWordsTakeAFinger() throws {
+        let session = shipSession()
+        session.toggleOrdersBoard()
+        let (window, targets) = layOut(session)
+        let target = try #require(targets().first)
+        #expect(targets().count == 1 && target.height >= 44, "\(targets())")
+        // Above the words, where only the reach of the button is.
+        try click(CGPoint(x: target.midX, y: target.minY + 3), in: window)
+        #expect(session.routeAuthoring != nil)
+    }
+
     @Test("scenario: a free ship")
     func freeShip() {
         #expect(card(shipSession()).shipNote == plan)

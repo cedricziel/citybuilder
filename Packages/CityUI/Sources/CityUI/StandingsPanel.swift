@@ -43,6 +43,12 @@ enum StandingsColumn: CaseIterable {
     /// Between the cells of a row, and no more than a small phone can spare.
     static let spacing: CGFloat = 8
 
+    /// Whether a panel `width` wide names each value rather than head columns: at an accessibility
+    /// size, and on a phone held upright above the default size, where the columns cut names off.
+    static func stacks(width: CGFloat, typeSize: DynamicTypeSize) -> Bool {
+        typeSize.isAccessibilitySize || (typeSize > .large && width < 500)
+    }
+
     var heading: String {
         switch self {
         case .population: GameText.string("goalsPanel.residents")
@@ -134,14 +140,17 @@ struct StandingsPanelView: View {
     let model: StandingsPanelModel
     let done: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var width: CGFloat = 0
 
     var body: some View {
-        NavigationStack {
+        let stacks = StandingsColumn.stacks(width: width, typeSize: typeSize)
+        return NavigationStack {
             List {
-                // At these sizes each row names its own values.
-                if !typeSize.isAccessibilitySize { StandingsHeadingRow(rows: model.rows) }
-                ForEach(model.rows) { StandingsRowView(row: $0, rows: model.rows) }
+                // A stacked row names its own values.
+                if !stacks { StandingsHeadingRow(rows: model.rows) }
+                ForEach(model.rows) { StandingsRowView(row: $0, rows: model.rows, stacks: stacks) }
             }
+            .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
             .navigationTitle(GameText.string("standings.title"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button(GameText.string("common.done"), action: done).cancelActionHotkey()
@@ -157,11 +166,11 @@ struct StandingsRowView: View {
     let row: StandingsPanelModel.Row
     /// Every row, so that each column is as wide as its widest.
     var rows: [StandingsPanelModel.Row] = []
-    @Environment(\.dynamicTypeSize) private var typeSize
+    var stacks = false
 
     var body: some View {
         Group {
-            if typeSize.isAccessibilitySize { stacked } else { columns }
+            if stacks { stacked } else { columns }
         }
         .fontWeight(row.isPlayer ? .bold : .regular)
         .accessibilityElement(children: .combine)
@@ -205,7 +214,8 @@ struct StandingsRowView: View {
                 Text(row.name).lineLimit(1).minimumScaleFactor(0.6)
             }
             Text(verbatim: named(.population, row.population))
-            Text(row.age).foregroundStyle(.secondary)
+            // One long word at these sizes: it shrinks rather than break.
+            Text(row.age).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.5)
             Text(verbatim: named(.wealth, row.wealth))
         }
         .monospacedDigit()
