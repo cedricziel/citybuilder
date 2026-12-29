@@ -8473,13 +8473,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Stadt an der Küste, ein Schiff vor Anker und eine zweite Insel, auf der anderes wächst."
+            "value" : "Deine Stadt an der Küste, ein Schiff vor Anker und eine zweite Insel, auf der anderes wächst. Später kannst du Siedler auf weitere Inseln schicken."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your town by the coast, a ship at anchor, and a second island of yours where other crops grow."
+            "value" : "Your town by the coast, a ship at anchor, and a second island of yours where other crops grow. Later you can send settlers to more islands."
           }
         }
       }

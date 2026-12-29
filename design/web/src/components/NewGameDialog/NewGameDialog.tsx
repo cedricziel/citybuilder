@@ -28,7 +28,7 @@ export interface NewGameDialogProps {
 }
 
 const layouts: Record<string, string> = {
-  Islands: "Your town by the coast, a ship at anchor, and a second island of yours where other crops grow.",
+  Islands: "Your town by the coast, a ship at anchor, and a second island of yours where other crops grow. Later you can send settlers to more islands.",
   "One island": "One large island for your town, no ships needed.",
 };
 
