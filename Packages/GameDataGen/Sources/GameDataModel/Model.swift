@@ -313,11 +313,14 @@ public struct Vehicle: Equatable, Sendable {
     public var origin: Origin
 }
 
-/// What an island game starts with beyond any other game.
+/// What only an island game has: its start and the forest of the islands to
+/// settle.
 public struct IslandStart: Equatable, Sendable {
     public var id: String
     /// Goods the colony's town center holds on top of the starter stock.
     public var colonyStock: GoodAmounts
+    /// Ticks until a tree felled on an island to settle stands again.
+    public var oldForestRegrowTicks: Int
     public var origin: Origin
 }
 

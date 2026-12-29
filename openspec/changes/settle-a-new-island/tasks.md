@@ -9,9 +9,9 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 2. Old forest (about 120 lines, CityCore)
 
-- [ ] 2.1 Turn the scenarios of `forestry` into failing tests.
-- [ ] 2.2 Implement to green: the tiles growing back, with their default (D5).
-- [ ] 2.3 Verify: a hut with 14 trees in reach keeps its full pace for ten minutes.
+- [x] 2.1 Turn the scenarios of `forestry` into failing tests.
+- [x] 2.2 Implement to green: the tiles growing back, with their default (D5).
+- [x] 2.3 Verify: a hut with 14 trees in reach keeps its full pace for ten minutes.
 
 ## 3. Sending, calling back, landing (about 280 lines, CityCore)
 

@@ -104,5 +104,6 @@ extension World {
               let tile = firstForestInCatchment(of: building.kind, anchor: building.anchor)
         else { return }
         terrainGrid[tile.y * mapWidth + tile.x] = .grass
+        startRegrowth(at: tile)
     }
 }

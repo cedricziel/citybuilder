@@ -115,9 +115,11 @@ extension World {
         )
         building.waivedMaterials = waived
         buildings[id] = building
-        for tile in spec.footprint.tiles(anchor: anchor) {
+        let tiles = spec.footprint.tiles(anchor: anchor)
+        for tile in tiles {
             occupiedTiles[tile] = id
         }
+        endRegrowth(on: tiles)
         if kind == .road {
             roadGraph.addRoad(at: anchor)
         }

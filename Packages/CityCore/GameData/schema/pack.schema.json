@@ -389,11 +389,12 @@
           "if": { "properties": { "kind": { "const": "IslandStart" } } },
           "then": {
             "additionalProperties": false,
-            "required": ["kind", "id", "colonyStock"],
+            "required": ["kind", "id", "colonyStock", "oldForestRegrowTicks"],
             "properties": {
               "kind": true,
               "id": { "$ref": "#/$defs/id" },
-              "colonyStock": { "description": "Goods the colony's town center of an island game holds on top of the starter stock.", "$ref": "#/$defs/amounts" }
+              "colonyStock": { "description": "Goods the colony's town center of an island game holds on top of the starter stock.", "$ref": "#/$defs/amounts" },
+              "oldForestRegrowTicks": { "description": "Ticks until a tree felled on an island to settle stands again.", "$ref": "#/$defs/positive" }
             }
           }
         },
