@@ -185,6 +185,7 @@ public struct InspectorViewModel: Sendable {
         case .noRoadToTown: GameText.string("problem.noRoadToTown")
         case .nothingToStock: GameText.string("problem.nothingToStock")
         case .noTreesInReach: GameText.string("problem.noTreesInReach", BuildingKind.lumberjackHut.catchmentRadius ?? 0)
+        case .noRoomForTrees: GameText.string("problem.noRoomForTrees")
         case .noRoomToPlant: GameText.string("problem.noRoomToPlant", BuildingKind.forester.catchmentRadius ?? 0)
         case let .missingInputs(goods):
             GameText.string("problem.waitingFor", goods.map(goodName).joined(separator: ", "))

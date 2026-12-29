@@ -77,6 +77,8 @@ public struct WorldSnapshot: Hashable, Sendable {
     /// reach of each player forester. Spec: `forestry` / Trees and open
     /// ground in reach.
     public let catchments: [EntityID: Int]
+    /// What keeps each player lumberjack in trees.
+    public let woodOutlooks: [EntityID: WoodOutlook]
     /// Population state of every house, keyed by building. Spec:
     /// `rendering-2_5d` / Houses render their tier.
     public let housePopulations: [EntityID: HousePopulation]
@@ -150,6 +152,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         roadDisconnectedBuildings: Set<EntityID> = [],
         buildingIssues: [EntityID: BuildingIssue] = [:],
         catchments: [EntityID: Int] = [:],
+        woodOutlooks: [EntityID: WoodOutlook] = [:],
         housePopulations: [EntityID: HousePopulation] = [:],
         marketServing: [EntityID: MarketServing] = [:],
         marketsWithMerchants: Set<EntityID> = [],
@@ -195,6 +198,7 @@ public struct WorldSnapshot: Hashable, Sendable {
         self.roadDisconnectedBuildings = roadDisconnectedBuildings
         self.buildingIssues = buildingIssues
         self.catchments = catchments
+        self.woodOutlooks = woodOutlooks
         self.housePopulations = housePopulations
         self.marketServing = marketServing
         self.marketsWithMerchants = marketsWithMerchants
@@ -319,6 +323,7 @@ public extension World {
             roadDisconnectedBuildings: roadDisconnectedBuildings(),
             buildingIssues: buildingIssues(tileToIsland: tileToIsland, service: service),
             catchments: catchmentCounts(tileToIsland: tileToIsland),
+            woodOutlooks: woodOutlooks(tileToIsland: tileToIsland),
             housePopulations: populations,
             marketServing: service.hubOf.mapValues(\.market),
             marketsWithMerchants: Set(service.hubOf.filter { populations[$0.key]?.tier == .merchants }.values.map(\.hub)),

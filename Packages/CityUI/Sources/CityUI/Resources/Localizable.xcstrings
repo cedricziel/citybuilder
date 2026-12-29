@@ -11100,6 +11100,24 @@
         }
       }
     },
+    "problem.noRoomForTrees" : {
+      "comment" : "A lumberjack without trees: its forester has no free ground there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Baum mehr: Der Förster hat hier keinen Platz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No trees left: the forester has no room here"
+          }
+        }
+      }
+    },
     "problem.noRoomToPlant" : {
       "comment" : "%lld is the forester's reach.",
       "extractionState" : "manual",
