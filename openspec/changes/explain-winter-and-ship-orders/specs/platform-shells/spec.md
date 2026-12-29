@@ -118,3 +118,14 @@ The card of an accepted order by ship SHALL say to plan a route under "Ships & i
 #### Scenario: Accepting moves no card
 - **WHEN** the player accepts the first of two offers by ship at the largest text size, on any screen but a phone in landscape
 - **THEN** the second card keeps its place
+
+### Requirement: The ship words lead to route planning
+Where the words on an accepted order's card ask for a route and the player has a port or a ship, choosing them SHALL close the order board and start planning a route. They SHALL take no more room than before.
+
+#### Scenario: The words lead to route planning
+- **WHEN** the player chooses "Plan a route under "Ships & islands": …" on an accepted order's card
+- **THEN** the board closes and route planning starts
+
+#### Scenario: A route brings the good already
+- **WHEN** the card reads "Your route brings food to Tidemoor."
+- **THEN** choosing the words does nothing

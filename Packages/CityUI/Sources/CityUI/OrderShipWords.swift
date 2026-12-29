@@ -28,6 +28,11 @@ enum OrderShipWords {
         )
     }
 
+    /// Whether no route of the player's brings the good there yet.
+    static func needsRoute(_ order: Order, rival: RivalID, in world: World) -> Bool {
+        !world.hasRoute(landing: order.good, at: rival)
+    }
+
     /// That a route brings the good there, or how to plan one, and that no ship is free for it.
     static func note(_ order: Order, rival: RivalID, to town: String, in world: World) -> String {
         if world.hasRoute(landing: order.good, at: rival) {

@@ -57,6 +57,36 @@ struct OrderShipWordsTests {
         #expect(card.shipNote == nil)
     }
 
+    @Test("scenario: the words lead to route planning")
+    func wordsLeadToRoutePlanning() throws {
+        let session = shipSession()
+        session.toggleOrdersBoard()
+        let plan = try #require(session.routePlanner(for: card(session)))
+        plan()
+        #expect(!session.isOrdersPresented)
+        #expect(session.routeAuthoring != nil)
+    }
+
+    @Test("words that ask for no route lead nowhere")
+    func nothingToPlan() {
+        let offer = shipSession(state: .offered)
+        #expect(offer.routePlanner(for: card(offer)) == nil)
+        let routed = shipSession(routed: 1) { unload(.food, in: &$0) }
+        #expect(routed.routePlanner(for: card(routed)) == nil)
+        // No ship and no port: there is nothing to plan with yet.
+        let ashore = shipSession(ships: 0)
+        #expect(ashore.routePlanner(for: card(ashore)) == nil)
+    }
+
+    @Test("the words take no more room as a button", arguments: Language.shipped)
+    func theButtonTakesNoMoreRoom(language: Language) {
+        Language.$scoped.withValue(language) {
+            let text = GameText.string("orders.planRoute", "food", "Kestrel")
+            let plain = wrappedHeight(OrderShipNote(text: text), width: 300, .large)
+            #expect(wrappedHeight(OrderShipNote(text: text, plan: {}), width: 300, .large) == plain)
+        }
+    }
+
     @Test("scenario: a free ship")
     func freeShip() {
         #expect(card(shipSession()).shipNote == plan)

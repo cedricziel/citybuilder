@@ -41,7 +41,7 @@ struct OrderCardView: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     statusLine(card.status)
-                    if let note = card.shipNote { OrderShipNote(text: note) }
+                    if let note = card.shipNote { OrderShipNote(text: note, plan: session.routePlanner(for: card)) }
                     buttons
                     if !card.isAccepted, let note = card.note(at: typeSize) { OrderShipNote(text: note) }
                 }
@@ -176,10 +176,23 @@ struct OrderMissNote: View {
 /// What an accepted order by ship says to do, whole on as many lines as it takes.
 struct OrderShipNote: View {
     let text: String
+    /// Set where the words ask for a route: they then lead to where it is planned.
+    var plan: (() -> Void)?
 
     var body: some View {
+        if let plan {
+            // The target reaches into the space around the words, which keep their place.
+            Button(action: plan) { words.contentShape(Rectangle().inset(by: -6)) }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+        } else {
+            words.foregroundStyle(.secondary)
+        }
+    }
+
+    private var words: some View {
         Label(text, systemImage: "ferry.fill")
-            .font(.caption).foregroundStyle(.secondary)
+            .font(.caption)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

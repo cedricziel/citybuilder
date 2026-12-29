@@ -47,6 +47,8 @@ export interface OrderCard {
    * or "Your route brings bread to Ravenmoor."
    */
   shipNote?: string;
+  /** The ship note asks for a route: it reads as a link and leads to planning one. */
+  plansRoute?: boolean;
   /**
    * The offer's status and the longest ship note of an order by ship. The card keeps their room in
    * every state, so accepting it moves no card below. The compact card keeps none.
@@ -262,7 +264,7 @@ function OrderCardView({ card }: { card: OrderCard }) {
           ) : null}
           <div className="cb-orders__layer">
             <div className="cb-caption cb-secondary">{card.status}</div>
-            {card.accepted && card.shipNote ? <ShipNote text={card.shipNote} /> : null}
+            {card.accepted && card.shipNote ? <ShipNote text={card.shipNote} link={card.plansRoute} /> : null}
             {card.accepted ? <AcceptedButtons card={card} /> : <OfferButtons card={card} />}
           </div>
         </div>
@@ -271,12 +273,19 @@ function OrderCardView({ card }: { card: OrderCard }) {
   );
 }
 
-function ShipNote({ text }: { text: string }) {
-  return (
-    <div className="cb-orders__ship cb-caption cb-secondary">
+function ShipNote({ text, link }: { text: string; link?: boolean }) {
+  const words = (
+    <>
       <Icon name="ferry.fill" size={12} />
       <span>{text}</span>
-    </div>
+    </>
+  );
+  return link ? (
+    <button type="button" className="cb-orders__ship cb-orders__ship--link cb-caption">
+      {words}
+    </button>
+  ) : (
+    <div className="cb-orders__ship cb-caption cb-secondary">{words}</div>
   );
 }
 
@@ -372,7 +381,7 @@ function CompactOrderCardView({ card }: { card: OrderCard }) {
         {card.closed ? <div className="cb-orders__note cb-subheadline cb-semibold">{card.closed}</div> : null}
         {byShip ? (
           <>
-            {card.shipNote ? <ShipNote text={card.shipNote} /> : null}
+            {card.shipNote ? <ShipNote text={card.shipNote} link={card.plansRoute} /> : null}
             <Progress card={card} />
             {status}
             {buttons}

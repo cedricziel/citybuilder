@@ -235,6 +235,16 @@
   gap: 4px;
 }
 
+.cb-orders__ship--link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  color: var(--cb-accent);
+  cursor: pointer;
+}
+
 .cb-orders__favour {
   display: flex;
   flex-direction: column;
