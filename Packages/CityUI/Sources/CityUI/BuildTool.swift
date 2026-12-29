@@ -38,3 +38,17 @@ extension BuildItem {
         if case let .building(kind) = self { kind } else { nil }
     }
 }
+
+extension DecorationKind {
+    /// The two dear ones wait for a confirmation, as a building does.
+    var isDear: Bool {
+        self == .statue || self == .fountain
+    }
+}
+
+extension DecorationLayer {
+    /// What a removal takes first: the piece standing on the tile, else its paving.
+    func topPiece(at tile: TileCoordinate) -> Piece? {
+        piece(at: tile) ?? paving(at: tile)
+    }
+}

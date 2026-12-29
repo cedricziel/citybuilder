@@ -33,7 +33,7 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 - [x] 5.1 Turn the scenarios of "The Decor section", "Room for Decor in the iPhone's bar", "Keys for the build controls", "One piece at a time", "One tap removes a piece" and "Undo for decorations" into failing tests.
 - [x] 5.2 Implement to green: the section in tray, rail and drawer on every device, key 4 on the Mac, placing by tap, removing by tap and in the tile menu, the pill, the Mac's Edit menu and the hold on Apple TV.
-- [ ] 5.3 Texts in English and German (D13). Verify: `make l10n-check` passes, and no label is cut off at 375 points in portrait and at 667 by 375 points.
+- [x] 5.3 Texts in English and German (D13). Verify: `make l10n-check` passes, and no label is cut off at 375 points in portrait and at 667 by 375 points.
 - [x] 5.4 `design/web`: `ThumbBar`, `BuildTray`, `BuildRail`, `BuildDrawer`, `UndoPill`, with previews in both languages. Verify: `npm run typecheck` and `npm run build` pass.
 - [ ] 5.5 Verify on iPhone, iPad, Mac and Apple TV, with before and after shots in the PR.
 

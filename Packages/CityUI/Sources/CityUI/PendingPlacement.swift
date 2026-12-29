@@ -64,7 +64,7 @@ extension GameSession {
 
     /// Of the decorations only the two dear ones wait; the others stand at the tap, like a road.
     func needsConfirmation(_ kind: DecorationKind) -> Bool {
-        confirmsBuildingPlacement && (kind == .statue || kind == .fountain)
+        confirmsBuildingPlacement && kind.isDear
     }
 }
 

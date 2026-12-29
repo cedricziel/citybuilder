@@ -71,7 +71,7 @@ public struct TileMenuViewModel: Equatable, Sendable {
             items.append(paid.map { .demolishPaid($0.title) } ?? .demolish)
         }
         // A piece on paving goes first.
-        if let piece = world.decorations?.piece(at: tile) ?? world.decorations?.paving(at: tile) {
+        if let piece = world.decorations?.topPiece(at: tile) {
             items.append(.demolishPaid(GameText.string(
                 "tileMenu.removeDecoration", piece.kind.displayName, HUDViewModel.formatMoney(piece.kind.price)
             )))

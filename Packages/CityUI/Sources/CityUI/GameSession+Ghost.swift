@@ -143,8 +143,7 @@ extension GameSession {
             guard reason == .tileOccupied else { return .rejected(reason) }
             let blocker = item.footprint.tiles(anchor: anchor).lazy.compactMap { tile -> BuildItem? in
                 if let building = world.occupiedTiles[tile].flatMap({ world.buildings[$0] }) { return .building(building.kind) }
-                let piece = world.decorations?.piece(at: tile) ?? world.decorations?.paving(at: tile)
-                return piece.map { .decoration($0.kind) }
+                return world.decorations?.topPiece(at: tile).map { .decoration($0.kind) }
             }.first
             return blocker.map { .occupied(by: $0) } ?? .rejected(reason)
         }

@@ -39,7 +39,7 @@ extension RemoteInputMapper {
         }
         guard session.selectedTool == .decorate(kind) else { return [] }
         session.tileMenuRequest = nil
-        if kind == .statue || kind == .fountain {
+        if kind.isDear {
             session.beginPendingPlacement(.decoration(kind), at: session.reticleTile)
         }
         focus = .map

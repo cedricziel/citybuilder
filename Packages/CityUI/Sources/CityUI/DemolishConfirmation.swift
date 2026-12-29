@@ -65,7 +65,7 @@ extension GameSession {
         let command = Command.clearDecorations(at: [tile], all: false)
         // Asked again while the game stands still, it would take the paving below too.
         guard !world.pendingCommands.contains(command),
-              let piece = world.decorations?.piece(at: tile) ?? world.decorations?.paving(at: tile)
+              let piece = world.decorations?.topPiece(at: tile)
         else { return }
         enqueue(command)
         UISounds.play(.tap)
