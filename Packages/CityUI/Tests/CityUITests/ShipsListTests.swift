@@ -232,9 +232,9 @@ func aShipThatWaitsSaysWhatFor() {
     let home = town.id(at: PortTown.homePortSpot)
     town.sail(.docked, next: 1, cargo: [.hops: 5])
     town.store(10000, .hops, in: home)
-    #expect(detail() == "Waiting: the port is full")
+    #expect(detail() == "Waiting: no room for hops in \(town.homeName)")
     Language.$scoped.withValue(.de) {
-        #expect(detail() == "Wartet: Der Hafen ist voll")
+        #expect(detail() == "Wartet: In \(town.homeName) ist kein Platz für Hopfen")
     }
 
     // A full ship cannot take what the route loads.
@@ -243,6 +243,19 @@ func aShipThatWaitsSaysWhatFor() {
     Language.$scoped.withValue(.de) {
         #expect(detail() == "Wartet: Das Schiff ist voll")
     }
+}
+
+@MainActor
+@Test("scenario: a ship waiting at an away port names that island and its good")
+func aShipWaitingAtAnAwayPortNamesIt() {
+    let town = PortTown.islandGame()
+    let port = town.colonyPort
+    town.store(10000, .wood, in: port)
+    let route = town.sail(.docked, next: 0, isHome: false, cargo: [.wood: 5])
+    town.session.world.routes[route]?.manifest[port] = [.unloadUpTo(good: .wood, qty: 5)]
+    _ = town.openList()
+    town.step(1)
+    #expect(town.session.shipsList?.ships.first?.detail == "Waiting: no room for wood in \(town.colonyName)")
 }
 
 @MainActor

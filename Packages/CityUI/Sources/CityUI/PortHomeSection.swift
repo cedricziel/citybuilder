@@ -173,11 +173,24 @@ extension PortHomeSection {
         return Voyage(
             good: first,
             title: sails(voyage.goods, to: home),
-            detail: aboard.map { GameText.string("home.ship", number, $0) } ?? GameText.string("home.shipEmpty", number),
+            detail: noRoom(for: ship, in: world)
+                ?? aboard.map { GameText.string("home.ship", number, $0) }
+                ?? GameText.string("home.shipEmpty", number),
             route: voyage.route,
             isStopping: world.pendingCommands.contains(.deleteRoute(id: voyage.route)),
             stopSpoken: GameText.string("a11y.homeStop", list(voyage.goods), home)
         )
+    }
+
+    /// Nil unless the ship lies in a port that has no room for what it brings.
+    private static func noRoom(for ship: Ship, in world: World) -> String? {
+        guard let stalled = world.stalledAction(of: ship), stalled.rival == nil,
+              case let .unloadUpTo(good, _) = stalled.action,
+              let waypoints = ship.routeID.flatMap({ world.routes[$0] })?.waypoints,
+              case let .port(id) = waypoints[ship.waypointIdx % waypoints.count],
+              let port = world.buildings[id], let island = island(of: port, in: world)
+        else { return nil }
+        return ShipsWords.noRoom(for: good, on: islandName(island, in: world))
     }
 
     private static func showMe(past obstacle: HomeOffer.Obstacle?, site: TileCoordinate?, yard: Building?) -> ShowMe? {

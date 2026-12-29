@@ -80,6 +80,22 @@ struct BringHomeCalloutTests {
         #expect(section.heading == nil)
     }
 
+    @Test("scenario: the port says that home has no room")
+    func noRoomAtHome() throws {
+        let town = PortTown()
+        town.store(12, .hops)
+        town.bring(.hops)
+        let home = town.id(at: PortTown.homePortSpot)
+        town.store(10000, .hops, in: home)
+        let ship = EntityID(raw: 9000)
+        town.session.world.ships[ship]?.cargo = [.hops: 40]
+        town.session.world.ships[ship]?.state = .docked
+        let route = try #require(town.session.world.routes.values.first)
+        town.session.world.ships[ship]?.waypointIdx = try #require(route.waypoints.firstIndex(of: .port(id: home)))
+        town.session.step()
+        #expect(town.open()?.voyage?.detail == "Waiting: no room for hops in \(town.homeName)")
+    }
+
     @Test("an empty ship says so")
     func emptyShip() {
         let town = PortTown()
