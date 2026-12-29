@@ -27,7 +27,7 @@ Paving, hedge and flower bed SHALL each draw one of 16 shapes, by which of their
 - **THEN** it draws its edge on the three other sides only
 
 ### Requirement: Roads beside paving show the carts' way
-A road that touches paving, edge-on or at a corner, SHALL draw the cobbled surface that roads at the town center have. It MUST NOT draw an arm into paving.
+A road that touches paving, edge-on or at a corner, SHALL draw the cobbled surface that roads at the town center have. It MUST NOT draw an arm into paving. Under a road tile with paving at an edge, the paving SHALL be drawn too, in the shape that joins the paving beside it, with the road over it.
 
 #### Scenario: A road through a square
 - **WHEN** a straight road runs through a square with paving on both sides
@@ -36,6 +36,10 @@ A road that touches paving, edge-on or at a corner, SHALL draw the cobbled surfa
 #### Scenario: A road that ends at paving
 - **WHEN** a road ends beside paving
 - **THEN** its last tile has no arm towards the paving
+
+#### Scenario: No grass between road and paving
+- **WHEN** a straight road has paving on both sides
+- **THEN** paving is drawn under its tiles without an edge towards either side
 
 ### Requirement: Decorations follow the season and the night
 In winter each piece SHALL show its winter picture, while winter's art is on the map, and otherwise its summer picture. The art SHALL be loaded and let go with the snow art. At dusk and at night each lamp SHALL light the ground around it. The fountain's water SHALL run except in winter, with Reduce Motion and while the game is paused.

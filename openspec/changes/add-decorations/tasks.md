@@ -11,10 +11,10 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 2. Art: tree, hedge, flower bed, paving (about 250 lines of recipes)
 
-- [ ] 2.1 Bring the study recipes of look B into IsoKit, with catalog briefs and names, in summer and winter. Leave looks A and C out.
-- [ ] 2.2 Paving without edge stones towards roads and the town center (D4).
-- [ ] 2.3 Verify: `make sprites-check` passes, and all 16 shapes of each joining piece meet without a gap on a composed patch, in summer and in snow.
-- [ ] 2.4 `design/web`: the sprites in `gen-sprites.mjs`.
+- [x] 2.1 Bring the study recipes of look B into IsoKit, with catalog briefs and names, in summer and winter. Leave looks A and C out.
+- [x] 2.2 Paving without edge stones towards roads and the town center (D4).
+- [x] 2.3 Verify: `make sprites-check` passes, and all 16 shapes of each joining piece meet without a gap on a composed patch, in summer and in snow.
+- [x] 2.4 `design/web`: the sprites in `gen-sprites.mjs`.
 
 ## 3. Art: lamp, bench, statue, fountain (about 250 lines of recipes)
 
@@ -25,7 +25,7 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 ## 4. On the map (about 300 lines, CityRender2D)
 
 - [ ] 4.1 Turn the scenarios of `rendering-2_5d`, except "The town enjoys its decorations" and "Decorations follow the culture", into failing tests.
-- [ ] 4.2 Implement to green: the pass over the layer, joining, draw order, winter, lamp light, the cobbled road beside paving (D4, D12).
+- [ ] 4.2 Implement to green: the pass over the layer, joining, draw order, winter, lamp light, the cobbled road beside paving with the paving under it (D4, D12). List both atlases in `project.yml`, and name the size of each app before and after.
 - [ ] 4.3 A debug launch flag for the town on the canvas and for a town with 500 pieces.
 - [ ] 4.4 Verify: frame time and draw calls with and without 300 pieces on screen, on the baseline iPad. — DEFERRED (requires an iPad) if none is at hand; then measure in the simulator and say so. **Stop here if the limit of D12 breaks.**
 

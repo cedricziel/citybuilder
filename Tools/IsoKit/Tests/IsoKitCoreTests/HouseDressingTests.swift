@@ -8,7 +8,7 @@ struct HouseDressingTests {
     private static let houses = Recipes.set(.rich).filter { $0.entry.hasPrefix("building-house") }
 
     private func isVariant(_ id: String) -> Bool {
-        id.hasSuffix("-v1") || id.hasSuffix("-v2")
+        id.hasPrefix("building-house") && (id.hasSuffix("-v1") || id.hasSuffix("-v2"))
     }
 
     private func dressing(_ recipe: Recipe) -> [SCNNode] {

@@ -128,6 +128,13 @@ const terrain = atlas("Kit.atlas", "terrain-", (key) => oneX(key) && !isObject(k
 Object.assign(terrain, atlas("SnowShore.atlas", "terrain-", (key) => oneX(key) && !/-\d$/.test(key)));
 const terrainObjects = atlas("Kit.atlas", "terrain-", (key) => oneX(key) && isObject(key));
 
+// Decorations, and the winter twin that takes each one's place.
+const decor = atlas("Decor.atlas", "decor-", twoX, stem);
+const decorWinter = atlas("SnowDecor.atlas", "decor-", twoX, (key) => stem(key).replace(/-winter$/, ""));
+const decorWithoutTwin = Object.keys(decor).filter((key) => !(key in decorWinter));
+if (decorWithoutTwin.length > 0) throw new Error(`gen-sprites: no winter twin for decor-${decorWithoutTwin.join(", decor-")}`);
+const decorSizes = Object.fromEntries(Object.keys(decor).map((key) => [key, sizes[`decor-${key}`].map((px) => px / 2)]));
+
 function emit(file, exportName, entries) {
   const body = Object.entries(entries)
     .map(([key, uri]) => `  ${JSON.stringify(key)}: ${JSON.stringify(uri)},`)
@@ -145,6 +152,12 @@ emit("status.ts", "statusSprites", status);
 emit("buildings.ts", "buildingSprites", buildings);
 emit("terrain.ts", "terrainSprites", terrain);
 emit("terrainObjects.ts", "terrainObjectSprites", terrainObjects);
+emit("decor.ts", "decorSprites", decor);
+emit("decorWinter.ts", "decorWinterSprites", decorWinter);
+writeFileSync(
+  join(out, "decorSizes.ts"),
+  `import type { decorSpritesKey } from "./decor";\nexport const decorSizes: Record<decorSpritesKey, [number, number]> = ${JSON.stringify(decorSizes)};\n`,
+);
 const lightsBody = Object.entries(lights)
   .map(([key, uri]) => `  ${JSON.stringify(key)}: ${JSON.stringify(uri)},`)
   .join("\n");
@@ -246,5 +259,6 @@ console.log(
   `sprites: ${Object.keys(goods).length} goods, ${Object.keys(status).length} status icons, ` +
     `${Object.keys(buildings).length} buildings (${Object.keys(lights).length} lit, ${Object.keys(looks).length} further looks), ` +
     `${Object.keys(terrain).length} terrain tiles, ${Object.keys(terrainObjects).length} terrain objects, ` +
+    `${Object.keys(decor).length} decorations, ` +
     `${Object.keys(unitFrames).length} unit cycles (${Object.values(unitFrames).reduce((sum, frames) => sum + frames.length, 0)} frames)`,
 );

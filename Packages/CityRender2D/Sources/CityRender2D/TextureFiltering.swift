@@ -42,7 +42,7 @@ public enum TextureFiltering {
         "building-marketplace", "building-marketplace-east-asian", "building-marketplace-mediterranean",
         "building-marketplace-middle-eastern"
     ]).union(houseAgeLooks).union(figureStems).union(goodsIcons).union(statusIcons).union(ruins)
-        .union(BirdArt.stems + [BirdArt.shadowName])
+        .union(BirdArt.stems + [BirdArt.shadowName]).union(DecorArt.stems)
 
     /// The ruins, one per footprint that can burn.
     static let ruins = SpriteAtlas.ruinSides.map { SpriteAtlas.ruinsName(footprint: Footprint(width: $0, height: $0)) }
@@ -72,7 +72,7 @@ public enum TextureFiltering {
         if spriteName.hasPrefix("overlay-") {
             return .nearest
         }
-        return kitRendered.contains(stem(of: WinterRoad.summer(of: SnowArt.base(of: spriteName)))) ? .linear : .nearest
+        return kitRendered.contains(stem(of: DecorArt.summer(of: WinterRoad.summer(of: SnowArt.base(of: spriteName))))) ? .linear : .nearest
     }
 
     /// `building-sawmill-operational-2` → `building-sawmill`; `terrain-grass-beach-t3-1` and

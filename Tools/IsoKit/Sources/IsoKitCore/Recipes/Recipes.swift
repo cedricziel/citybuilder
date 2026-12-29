@@ -56,7 +56,7 @@ public enum Recipes {
         }
     ] + gather + craft + civic + market + shore + culture + ages + events)
         .map { CellFit.fitted(CellFit.roomForShadow($0), look: .shipped) } + walkers + porters + handcarts + animals + birds
-        + [fire]
+        + [fire] + decor
 
     /// Recipes that get night lights: every house look, the workshops and the fire watch's lantern.
     public static let lit: Set<String> = Set(
