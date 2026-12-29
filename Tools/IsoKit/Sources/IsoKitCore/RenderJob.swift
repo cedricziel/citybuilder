@@ -86,7 +86,10 @@ public struct RenderJob {
         }
         if Recipes.lit.contains(recipe.id) { try images += lights(of: recipe, scale: scale) }
         if Self.hasWinterTwin(recipe) {
-            let winter = try Snow.$isFalling.withValue(true) { try building(recipe, stage: .finished, scale: scale) }
+            let winter = try Snow.$isFalling.withValue(true) {
+                let still = try building(recipe, stage: .finished, scale: scale)
+                return try overlay(recipe, frame: 0, scale: scale).map { try Renderer.composite(still, $0) } ?? still
+            }
             images.append(("\(recipe.id)-winter", winter))
         }
         return try write(images, scale: scale)

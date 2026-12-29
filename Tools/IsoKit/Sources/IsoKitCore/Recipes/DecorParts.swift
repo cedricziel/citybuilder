@@ -24,7 +24,8 @@ struct Joins {
 
 enum DecorTone {
     static let linden = RGB(0.31, 0.42, 0.13), box = RGB(0.23, 0.36, 0.13), bark = RGB(0.33, 0.25, 0.18)
-    static let stone = RGB(0.74, 0.69, 0.60), slab = RGB(0.75, 0.69, 0.59)
+    static let stone = RGB(0.74, 0.69, 0.60), slab = RGB(0.54, 0.485, 0.41), swept = RGB(0.25, 0.27, 0.31), glow = RGB(0.98, 0.80, 0.42)
+    static let water = RGB(0.80, 0.90, 0.96), ice = RGB(0.90, 0.96, 1.0)
 }
 
 /// A ring of dressed stones: a basin's rim, a tree's edging.
@@ -35,6 +36,8 @@ struct Rim {
 /// What grows in a piece: the green, and the blossoms or berries on it.
 struct Plants {
     var leaves = Mesh(), blooms = Mesh()
+    /// How many of the plants stand in winter, with berries.
+    var evergreen = 0.45
 }
 
 extension Builder {
@@ -65,7 +68,7 @@ extension Builder {
     /// Stems and leaves with blooms on top; in winter low evergreens with red berries, or a bare bed.
     func flowers(_ spot: SIMD3<Float>, height: Float, _ colour: RGB, _ rng: inout Rng, _ plants: inout Plants) {
         if Snow.isFalling {
-            guard rng.next() < 0.45 else { return }
+            guard rng.next() < plants.evergreen else { return }
             plants.leaves.leaves(spot + [0, 0.17, 0], [0.25, 0.2, 0.25], Foliage(count: 60, size: 0.06), RGB(0.16, 0.30, 0.13), rng: &rng)
             for _ in 0 ..< 7 {
                 let at = spot + [Float(rng.jitter(0.44)), 0.24 + 0.16 * Float(rng.next()), Float(rng.jitter(0.44))]

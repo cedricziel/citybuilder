@@ -31,6 +31,29 @@ struct DecorTests {
         #expect(bare * 10 < leaves, "\(bare) of \(leaves)")
     }
 
+    @Test("the fountain's water moves on with every frame and stands as icicles in winter")
+    func waterRuns() throws {
+        let fountain = try #require(Recipes.all.first { $0.id == "decor-fountain" })
+        let water = try #require(fountain.moving)
+        func model(_ frame: Int) -> String {
+            let kit = Builder(look: .shipped)
+            water.build(kit, frame)
+            return fingerprint(kit.root)
+        }
+        #expect(fountain.operationalFrames == 4)
+        #expect(Set((0 ..< 4).map(model)).count == 4)
+        #expect(model(4) == model(0), "the last frame leads back to the first")
+        #expect(Snow.$isFalling.withValue(true) { Set((0 ..< 4).map(model)).count == 1 })
+    }
+
+    @Test("the bench faces +y, or +x with its back to the west")
+    func benchFaces() throws {
+        for (id, across) in [("decor-bench-s", true), ("decor-bench-e", false)] {
+            let bounds = try CellFit.worldBounds(of: model(id))
+            #expect((bounds.max.x - bounds.min.x > bounds.max.z - bounds.min.z) == across, "\(id)")
+        }
+    }
+
     private func leafCount(of root: SCNNode) -> Int {
         var count = 0
         root.enumerateHierarchy { node, _ in

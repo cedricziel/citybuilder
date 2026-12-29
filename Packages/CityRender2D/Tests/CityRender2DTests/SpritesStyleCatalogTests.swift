@@ -131,8 +131,8 @@ private func expectedCatalogIds() -> Set<String> {
     ids.insert("ship")
     // The birds of the life layer and the shadow under each.
     ids.formUnion(["bird", "bird-shadow"])
-    // The decorations (`add-decorations`).
-    ids.formUnion(DecorArt.stems)
+    // The decorations (`add-decorations`), one brief for both directions of the bench.
+    ids.formUnion(DecorArt.stems.map { $0.hasPrefix("decor-bench-") ? "decor-bench" : $0 })
     for good in Good.allCases {
         ids.insert("good-\(good.rawValue)")
     }

@@ -7,7 +7,7 @@ Paving for a square or a path. People walk on it; carts need a road.
 
 ## Visual identity
 
-Pale limestone slabs in rows whose joints run on from tile to tile. Kerb stones edge the open sides only, so a square of any shape gets one border. A road or the town center beside it counts as a neighbour, so no kerb stands towards them. Under snow the joints and the kerb still show. Design canvas: https://claude.ai/artifact/1NdNNSzaDcbfudU23TC1Bm (look B).
+Warm limestone slabs, a little darker than a house wall, in rows whose joints run on from tile to tile. Kerb stones edge the open sides only, so a square of any shape gets one border. A road or the town center beside it counts as a neighbour, so no kerb stands towards them. In winter the slabs are swept: cold grey stone, with snow left in the joints and on the kerb. Design canvas: https://claude.ai/artifact/1NdNNSzaDcbfudU23TC1Bm (look B).
 
 Each sprite has a `-winter` twin in `SnowDecor.atlas`, so the list below names each once. The game shows
 the twin in place of the sprite while the calendar is in winter.

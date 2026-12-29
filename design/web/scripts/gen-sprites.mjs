@@ -131,7 +131,8 @@ const terrainObjects = atlas("Kit.atlas", "terrain-", (key) => oneX(key) && isOb
 // Decorations, and the winter twin that takes each one's place.
 const decor = atlas("Decor.atlas", "decor-", twoX, stem);
 const decorWinter = atlas("SnowDecor.atlas", "decor-", twoX, (key) => stem(key).replace(/-winter$/, ""));
-const decorWithoutTwin = Object.keys(decor).filter((key) => !(key in decorWinter));
+// The lamp's light is the same all year, and every frame of the fountain's water freezes to one picture.
+const decorWithoutTwin = Object.keys(decor).filter((key) => key !== "lamp-light" && !(key.replace(/-operational-\d$/, "") in decorWinter));
 if (decorWithoutTwin.length > 0) throw new Error(`gen-sprites: no winter twin for decor-${decorWithoutTwin.join(", decor-")}`);
 const decorSizes = Object.fromEntries(Object.keys(decor).map((key) => [key, sizes[`decor-${key}`].map((px) => px / 2)]));
 
