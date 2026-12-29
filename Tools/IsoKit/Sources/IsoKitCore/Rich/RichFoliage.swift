@@ -24,7 +24,7 @@ extension Builder {
     }
 
     /// Leaves over a dark heart, so the ground never shows through.
-    private func clump(_ centre: SIMD3<Float>, _ radius: SIMD3<Float>, _ colour: RGB, _ rng: inout Rng, _ mesh: inout Mesh) {
+    func clump(_ centre: SIMD3<Float>, _ radius: SIMD3<Float>, _ colour: RGB, _ rng: inout Rng, _ mesh: inout Mesh) {
         mesh.blob(centre, radius * 0.6, colour.scaled(0.45), lumps: 0.2, seed: 11)
         let widest = max(radius.x, radius.z)
         let size = min(0.075, max(0.028, widest * 0.2))

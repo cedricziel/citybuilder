@@ -20,9 +20,16 @@ public struct RenderJob {
         self.snow = snow
     }
 
-    /// Roads lie in the winter ground, ruins stay as they burnt, and figures carry no snow.
+    /// Roads lie in the winter ground, ruins stay as they burnt, figures carry no snow, and a decoration has a
+    /// winter picture of its own.
     public static func takesSnow(_ recipe: Recipe) -> Bool {
-        !recipe.unit && !recipe.id.hasPrefix("building-road") && !recipe.id.hasPrefix("building-ruins")
+        !recipe.unit && !recipe.id.hasPrefix("building-road") && !recipe.id.hasPrefix("building-ruins") && !hasWinterTwin(recipe)
+    }
+
+    /// Whether the recipe also renders `<id>-winter`, a whole picture the game shows instead: a tree drops its
+    /// leaves in winter, which no overlay of snow can draw.
+    public static func hasWinterTwin(_ recipe: Recipe) -> Bool {
+        recipe.id.hasPrefix("decor-")
     }
 
     /// Whether winter covers the recipe's construction stages too. Other sites are short-lived and stay
@@ -78,6 +85,10 @@ public struct RenderJob {
             images.append(("\(recipe.id)-operational-\(index)", frame))
         }
         if Recipes.lit.contains(recipe.id) { try images += lights(of: recipe, scale: scale) }
+        if Self.hasWinterTwin(recipe) {
+            let winter = try Snow.$isFalling.withValue(true) { try building(recipe, stage: .finished, scale: scale) }
+            images.append(("\(recipe.id)-winter", winter))
+        }
         return try write(images, scale: scale)
     }
 
