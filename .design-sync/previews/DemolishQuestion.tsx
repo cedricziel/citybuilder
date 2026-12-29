@@ -37,6 +37,6 @@ export const TreesInGerman = () => (
 
 export const RoadsAndTrees = () => (
   <OnMap width={375}>
-    <DemolishQuestion title="Remove 3 road tiles and 2 trees?" message="You get $56 back." />
+    <DemolishQuestion title="Remove 3 road tiles and 2 trees?" message="You get $56 back." confirmLabel="Remove" />
   </OnMap>
 );

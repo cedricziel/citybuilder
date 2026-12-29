@@ -45,7 +45,7 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 - [x] 6.2 Implement to green: the row with its preview, both sides of a road, the filled square, the question, and Select at start and end on Apple TV.
 - [x] 6.3 `design/web`: the label at the finger and the removal question. Verify as in 5.4.
 - [ ] 6.4 Verify as in 5.5, with an avenue of 12 trees up to the temple.
-- [ ] 6.5 The release note, with the sentence about updating every device (D11).
+- [x] 6.5 The release note, with the sentence about updating every device (D11). The text is in the body of PR #998.
 
 ## 7. The town answers (about 300 lines, CityRender2D and CityUI)
 
