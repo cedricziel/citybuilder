@@ -12,6 +12,7 @@ Rendered by IsoKit in the shared light rig, with the cast shadow baked in. A wal
 Looks:
 
 - `walker`: the worker: light madder tunic, light enough to read against the earth roads, fustian hose, felt cap
+- `walker-sit` and `walker-sit-woman`: the worker and the woman sitting on a bench, without the basket, hands in the lap; one frame each, facing south-east and south-west as the two benches do (change `add-decorations`)
 - `walker-woman`: a woman in a woad dress with a linen apron and coif, a bread basket on her head
 - `walker-watchman`: the fire watch's watchman in a deep madder tunic and walnut hose, a leather fire bucket swinging from his right hand (`SpriteAtlas.watchmanAnimation(facing:)`)
 - `carrier-sack`: a carrier with a sack on the shoulder, straw hat
@@ -245,6 +246,10 @@ Looks:
 - `carrier-logs-sw-5`
 - `carrier-logs-sw-6`
 - `carrier-logs-sw-7`
+- `walker-sit-se-0`
+- `walker-sit-sw-0`
+- `walker-sit-woman-se-0`
+- `walker-sit-woman-sw-0`
 
 ## Recipe
 

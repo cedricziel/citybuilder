@@ -370,6 +370,8 @@ public enum SpriteAtlas {
             names += (0 ..< frames).map { SpriteAnimation.assetName(for: key, frame: $0) }
         }
 
+        names += TextureFiltering.sitterStems.map { "\($0)-0" }
+
         // Ship sprites: 8 facings × 2 frames = 16 entries.
         for facing in SpriteName.shipFacings {
             for frame in 0 ..< 2 {

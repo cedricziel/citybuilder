@@ -42,7 +42,7 @@ public enum TextureFiltering {
         "building-marketplace", "building-marketplace-east-asian", "building-marketplace-mediterranean",
         "building-marketplace-middle-eastern"
     ]).union(houseAgeLooks).union(figureStems).union(goodsIcons).union(statusIcons).union(ruins)
-        .union(BirdArt.stems + [BirdArt.shadowName]).union(DecorArt.stems)
+        .union(BirdArt.stems + [BirdArt.shadowName]).union(DecorArt.stems).union(sitterStems)
 
     /// The ruins, one per footprint that can burn.
     static let ruins = SpriteAtlas.ruinSides.map { SpriteAtlas.ruinsName(footprint: Footprint(width: $0, height: $0)) }
@@ -61,6 +61,9 @@ public enum TextureFiltering {
             ["building-house", "building-house-tier2", "building-house-tier3"].map { "\($0)-\(age)\(culture)" }
         }
     }
+
+    /// The residents sitting on a bench (`walker-sit-woman-se`): one frame each, so not an animation.
+    static let sitterStems = ["walker-sit", "walker-sit-woman"].flatMap { ["\($0)-se", "\($0)-sw"] }
 
     /// One stem per resident look, carrier load or animal action and facing (`walker-woman-se`,
     /// `carrier-logs-nw`, `animal-sheep-graze-sw`).

@@ -21,7 +21,9 @@ struct WalkerRecipeTests {
         let walkerNames = Set(walkers.flatMap(\.spriteNames))
         let carrierNames = Set(carriers.flatMap(\.spriteNames))
         #expect(allUnits)
-        #expect(walkerNames == Self.names(["walker", "walker-woman", "walker-watchman"]))
+        // Those on a bench have one frame each, toward the two ways a bench faces.
+        let sitting = ["walker-sit", "walker-sit-woman"].flatMap { ["\($0)-se-0", "\($0)-sw-0"] }
+        #expect(walkerNames == Self.names(["walker", "walker-woman", "walker-watchman"]).union(sitting))
         #expect(carrierNames == Self.names(["carrier-sack", "carrier-crate", "carrier-barrel", "carrier-logs"]))
     }
 
