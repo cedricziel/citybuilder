@@ -333,13 +333,9 @@ func everyIslandToSettleHasSomewhereToLand(seed: UInt64) {
     #expect(world.islandsToSettle.allSatisfy { $0.landingTile != nil }, "seed \(seed)")
 }
 
-@Test("scenario: a port at once, and wood comes home")
-func scenarioAPortAtOnceAndWoodComesHome() throws {
-    var (world, center) = try landedGame()
-    let map = world.tileToIslandMap()
-    let island = try #require(map[center.anchor])
-
-    // Both go up from what the settlers brought.
+/// Puts a port and a hut up on the newly settled island; their anchors.
+private func buildOn(_ world: inout World, by center: Building) throws -> (port: TileCoordinate, hut: TileCoordinate) {
+    let island = try #require(world.tileToIslandMap()[center.anchor])
     let port = try #require(PlayerBot.portSlot(on: island, nearest: center.anchor, in: world))
     layRoads(port.roads, in: &world)
     world.enqueue(.place(.port, at: port.anchor))
@@ -350,10 +346,28 @@ func scenarioAPortAtOnceAndWoodComesHome() throws {
     layRoads(hut.roads, in: &world)
     world.enqueue(.place(.lumberjackHut, at: hut.anchor))
     world.testRun(ticks: 1)
-    for anchor in [port.anchor, hut.anchor] {
+    return (port.anchor, hut.anchor)
+}
+
+@Test("scenario: a port at once")
+func scenarioAPortAtOnce() throws {
+    var (world, center) = try landedGame()
+    #expect(world.stockpiles[center.id]?.quantity(of: .wood) == 40)
+    #expect(world.stockpiles[center.id]?.quantity(of: .planks) == 20)
+
+    // Both go up from what the settlers brought.
+    let (port, hut) = try buildOn(&world, by: center)
+    for anchor in [port, hut] {
         let site = try #require(world.occupiedTiles[anchor].flatMap { world.buildings[$0] })
         #expect(site.constructionState == .actively, "\(site.kind)")
     }
+}
+
+@Test("scenario: wood comes home")
+func scenarioWoodComesHome() throws {
+    var (world, center) = try landedGame()
+    let map = world.tileToIslandMap()
+    let (port, _) = try buildOn(&world, by: center)
 
     let homeIsland = try #require(world.homeIslandID(in: map))
     let home = try #require(world.townCenter(onIsland: homeIsland, tileToIsland: map))
@@ -363,7 +377,7 @@ func scenarioAPortAtOnceAndWoodComesHome() throws {
     world.enqueue(.place(.port, at: homePort.anchor))
     world.testRun(ticks: 600)
 
-    let new = try #require(world.occupiedTiles[port.anchor])
+    let new = try #require(world.occupiedTiles[port])
     let atHome = try #require(world.occupiedTiles[homePort.anchor])
     world.enqueue(.bringHome(port: new, good: .wood))
     var landed = 0

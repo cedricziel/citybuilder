@@ -62,7 +62,7 @@ jobs:
             filter: scenarioAPlayerWhoNeverSailsStillAdvances|scenarioSailingSolvesTheWishForTheLuxury|scenarioSailingCostsNoMerchants|scenarioAShipBringsMoreThanTheDelivery
           - sweep: settlement
             prefix: SETTLE_SWEEP
-            filter: scenarioATownCanPayForANewIsland|scenarioPayingForAnIslandBreaksNoTown|scenarioSettlingDoesNotHoldAGrowingTownBack
+            filter: scenarioATownCanPayForANewIsland|scenarioTheSweepReallySettles|scenarioPayingRuinsNobody|scenarioSettlingDoesNotHoldAGrowingTownBack
           - sweep: pacing-easy
             prefix: PACING_SWEEP
             filter: midGamePacingAcrossSeeds

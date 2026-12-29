@@ -69,7 +69,7 @@ struct SettlementRun {
 
     static let hour = 36000
     private static let turn = 50
-    private static let minute = 600
+    static let minute = 600
 
     init(town: SweepTown, seed: UInt64, difficulty: Difficulty, events: Bool, arm: SweepArm) {
         self.town = town
