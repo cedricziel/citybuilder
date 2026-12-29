@@ -112,7 +112,7 @@ public enum SnapshotReconciler {
         var result = Set<SpriteSpec>()
         for building in snapshot.buildings.values where xRange.contains(building.anchor.x) && yRange.contains(building.anchor.y) {
             let spec = BuildingCatalog.spec(for: building.kind)
-            let frameIndex: Int? = constructionFrameIndex(for: building, spec: spec)
+            let frameIndex: Int? = constructionFrameIndex(for: building)
             // Shore buildings (port, shipyard) carry landFace/seaFace tile
             // lists from placement; derive a cardinal orientation so the
             // renderer can pick the right `-n/-e/-s/-w` sprite variant.
@@ -146,16 +146,13 @@ public enum SnapshotReconciler {
     /// Scaffold-stage index for a constructing building, or nil for any
     /// other state. Factored out of `desiredSprites` so the formatting
     /// stays clean and the helper is unit-testable in isolation.
-    private static func constructionFrameIndex(
-        for building: Building,
-        spec: BuildingSpec
-    ) -> Int? {
+    private static func constructionFrameIndex(for building: Building) -> Int? {
         guard building.state == .constructing,
               let entry = SpriteAnimation.entry(for: .buildingConstructing(building.kind))
         else { return nil }
         return constructionFrame(
             ticksSincePlacement: building.ticksSincePlacement,
-            duration: spec.buildDurationTicks,
+            duration: building.buildDurationTicks,
             frameCount: entry.frameCount
         )
     }

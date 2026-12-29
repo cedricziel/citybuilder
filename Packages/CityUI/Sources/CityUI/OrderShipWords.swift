@@ -33,7 +33,7 @@ enum OrderShipWords {
         if world.hasRoute(landing: order.good, at: rival) {
             return GameText.string("orders.routeSet", GameText.inSentence(order.good.displayName), town)
         }
-        let ships = world.ships.values.filter { $0.owner == .player }
+        let ships = world.fleet.values
         guard !ships.isEmpty, ships.allSatisfy({ $0.routeID != nil }) else { return plan(order, to: town) }
         return plan(order, to: town) + " " + GameText.string(ships.count == 1 ? "orders.shipBusy" : "orders.shipsBusy")
     }

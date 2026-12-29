@@ -389,12 +389,17 @@
           "if": { "properties": { "kind": { "const": "IslandStart" } } },
           "then": {
             "additionalProperties": false,
-            "required": ["kind", "id", "colonyStock", "oldForestRegrowTicks"],
+            "required": ["kind", "id", "colonyStock", "oldForestRegrowTicks", "settlePrice", "settlePriceStep", "settleReserve", "settlerStock", "settlerBuildTicks"],
             "properties": {
               "kind": true,
               "id": { "$ref": "#/$defs/id" },
               "colonyStock": { "description": "Goods the colony's town center of an island game holds on top of the starter stock.", "$ref": "#/$defs/amounts" },
-              "oldForestRegrowTicks": { "description": "Ticks until a tree felled on an island to settle stands again.", "$ref": "#/$defs/positive" }
+              "oldForestRegrowTicks": { "description": "Ticks until a tree felled on an island to settle stands again.", "$ref": "#/$defs/positive" },
+              "settlePrice": { "description": "What settling the first island costs.", "$ref": "#/$defs/positive" },
+              "settlePriceStep": { "description": "How much more each next island costs.", "$ref": "#/$defs/nonNegative" },
+              "settleReserve": { "description": "What stays in the till when the settlers are sent.", "$ref": "#/$defs/nonNegative" },
+              "settlerStock": { "description": "Goods the settlers' town center holds.", "$ref": "#/$defs/amounts" },
+              "settlerBuildTicks": { "description": "Ticks the settlers' town center takes to go up.", "$ref": "#/$defs/positive" }
             }
           }
         },

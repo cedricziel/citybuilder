@@ -202,6 +202,8 @@ public final class AudioCoordinator: @unchecked Sendable {
         case .shipStillIdle: return "shipStillIdle"
         case .familyLostLuxury: return "familyLostLuxury"
         case .residentLeftHungry: return "residentLeftHungry"
+        case .settlersLanded: return "settlersLanded"
+        case .settlersReturned: return "settlersReturned"
         }
     }
 }

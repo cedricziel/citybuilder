@@ -268,6 +268,7 @@ public struct World: Codable, Sendable, Equatable {
         let service = hubService()
         runCarrierSystem(service: service, events: &events)
         runShipSystem(events: &events)
+        runSettlementSystem(events: &events)
         let festive = festivalHouses(service: service)
         runPopulationSystem(signatureSources: signatureSources, service: service, festive: festive, events: &events)
         runResearchSystem(signatureSources: signatureSources, events: &events)
@@ -308,8 +309,7 @@ public struct World: Codable, Sendable, Equatable {
             // accrues while the substate is `.actively`.
             guard updated.constructionState == .actively else { continue }
             updated.ticksSincePlacement &+= 1
-            let spec = BuildingCatalog.spec(for: building.kind)
-            if updated.ticksSincePlacement >= spec.buildDurationTicks {
+            if updated.ticksSincePlacement >= building.buildDurationTicks {
                 updated.state = .operational
                 events.append(.constructionCompleted(
                     building: id,

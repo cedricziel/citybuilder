@@ -77,7 +77,11 @@ public extension World {
     }
 
     private mutating func tickShipSailing(_ ship: inout Ship) {
-        guard let routeID = ship.routeID, let route = routes[routeID] else { return }
+        guard let routeID = ship.routeID, let route = routes[routeID] else {
+            // Settlers have no route, only the way they set out on.
+            _ = followApproach(&ship, speed: ship.shipClass.baseSpeed)
+            return
+        }
         guard !route.waypoints.isEmpty else { return }
         let idx = ((ship.waypointIdx % route.waypoints.count) + route.waypoints.count)
             % route.waypoints.count

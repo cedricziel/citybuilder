@@ -251,23 +251,30 @@ struct IslandKit {
         return true
     }
 
-    /// The port site on `center`'s island nearest the home town: with a road
-    /// to that island's network, or with one road tile beside it.
     private func shoreSlot(on center: Building, isLinked: Bool, in world: World) -> PlayerBot.Slot? {
+        guard let island = world.tileToIslandMap()[center.anchor] else { return nil }
+        return PlayerBot.portSlot(on: island, nearest: home.anchor, isLinked: isLinked, in: world)
+    }
+}
+
+extension PlayerBot {
+    /// The port site on `island` nearest `anchor`: with a road to that
+    /// island's network, or with one road tile beside it.
+    static func portSlot(
+        on island: IslandID, nearest anchor: TileCoordinate, isLinked: Bool = true, in world: World
+    ) -> Slot? {
         let map = world.tileToIslandMap()
-        guard let island = world.islands.first(where: { $0.id == map[center.anchor] }) else { return nil }
+        guard let bounds = world.islands.first(where: { $0.id == island })?.bounds else { return nil }
         let footprint = BuildingCatalog.spec(for: .port).footprint
-        let sites = PlayerBot.tiles(
-            from: island.bounds.minX - 3,
-            island.bounds.minY - 3,
-            to: island.bounds.maxX + 1,
-            island.bounds.maxY + 1
-        )
-        .filter { world.siteRejection(.port, at: $0, for: .player, tileToIsland: map) == nil }
-        .sorted { (PlayerBot.distance($0, home.anchor), $0.y, $0.x) < (PlayerBot.distance($1, home.anchor), $1.y, $1.x) }
+        let sites = tiles(from: bounds.minX - 3, bounds.minY - 3, to: bounds.maxX + 1, bounds.maxY + 1)
+            .filter { site in
+                footprint.tiles(anchor: site).contains { map[$0] == island }
+                    && world.siteRejection(.port, at: site, for: .player, tileToIsland: map) == nil
+            }
+            .sorted { (distance($0, anchor), $0.y, $0.x) < (distance($1, anchor), $1.y, $1.x) }
         for site in sites {
             if isLinked {
-                if let roads = PlayerBot.link(site, footprint, in: world, limit: 80) { return (roads, site) }
+                if let roads = link(site, footprint, in: world, limit: 80) { return (roads, site) }
                 continue
             }
             let besides = World.sideNeighbours(of: footprint, at: site)

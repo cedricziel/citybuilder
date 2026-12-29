@@ -9,6 +9,15 @@ public enum IslandStartCatalog {
     public static let colonyStock: [Good: Int] = [.planks: 20, .wood: 40]
     /// Ticks until a tree felled on an island to settle stands again.
     public static let oldForestRegrowTicks: UInt64 = 400
+    /// What settling the first island costs, and how much more each next one.
+    public static let settlePrice: Int64 = 8000
+    public static let settlePriceStep: Int64 = 4000
+    /// What stays in the till when the settlers are sent.
+    public static let settleReserve: Int64 = 1000
+    /// Goods the settlers' town center holds.
+    public static let settlerStock: [Good: Int] = [.planks: 20, .wood: 40]
+    /// Ticks the settlers' town center takes to go up.
+    public static let settlerBuildTicks: UInt64 = 100
 }
 
 // swiftlint:enable superfluous_disable_command cyclomatic_complexity file_length line_length type_body_length

@@ -165,9 +165,9 @@ public extension World {
     /// Ring each player town center with free road so the first
     /// buildings can reach its goods. Rivals lay their own grid. Spec:
     /// `buildings-and-construction` / Town center starter road.
-    internal mutating func seedStarterRoads() {
+    internal mutating func seedStarterRoads(around only: Building? = nil) {
         let footprint = BuildingCatalog.spec(for: .townCenter).footprint
-        let centers = buildings.values
+        let centers = only.map { [$0] } ?? buildings.values
             .filter { $0.kind == .townCenter && $0.owner == .player }
             .sorted { $0.id.raw < $1.id.raw }
         for center in centers {

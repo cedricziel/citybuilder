@@ -162,7 +162,7 @@ Its small town uses one hut and buys a second island only if it can pay. If a go
 
 ### D10: Old saves and running games
 
-- `IslandGame` gets three fields: the islands to settle with their site and state (default: none), the voyage (default: none), and the tiles growing back (default: none).
+- `IslandGame` gets four fields: the islands to settle with their site, state and landing water (default: none), the voyage (default: none), the tiles growing back (default: none), and where the first ship started, which is where settlers set out from without a home port (default: none). The landing water and the order of the offers are fixed when the game is made.
 - A save from before has none of them. Every island that was the player's stays the player's, with or without buildings, for free. It sees no line and no offer, and its forest doesn't grow back.
 - A game in progress when the update arrives is such a save. Nothing changes in it.
 - **Rejected:** offering the untouched free islands of old saves for money. It would take away something the player has, and on Hard there is none to offer.

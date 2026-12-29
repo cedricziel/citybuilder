@@ -288,8 +288,16 @@ items:
     #expect(source.contains("public static let houseStockMinimum = 2"))
 }
 
-@Test func anOldForestThatGrowsBackInNoTimeIsRejected() {
-    let extra = "items:\n  - { kind: IslandStart, id: kit, colonyStock: { wood: 4 }, oldForestRegrowTicks: 0 }\n"
+@Test(arguments: [
+    "oldForestRegrowTicks", "settlePrice", "settlePriceStep", "settleReserve", "settlerBuildTicks"
+])
+func anIslandStartNumberTooSmallIsRejected(field: String) {
+    var numbers = [
+        "oldForestRegrowTicks": 1, "settlePrice": 1, "settlePriceStep": 0, "settleReserve": 0, "settlerBuildTicks": 1
+    ]
+    numbers[field] = -1
+    let fields = numbers.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")
+    let extra = "items:\n  - { kind: IslandStart, id: kit, colonyStock: { wood: 4 }, settlerStock: { wood: 4 }, \(fields) }\n"
     let errors = Fixtures.errors(Fixtures.withExtraPack(extra))
-    #expect(errors.contains { $0.contains("IslandStart kit") && $0.contains("oldForestRegrowTicks") })
+    #expect(errors.contains { $0.contains("IslandStart kit") && $0.contains(field) })
 }

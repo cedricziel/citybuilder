@@ -113,6 +113,9 @@ public struct Building: Hashable, Codable, Sendable {
     public let anchor: TileCoordinate
     public var state: BuildingState
     public var ticksSincePlacement: UInt64
+    /// Set on a building that takes longer to go up than its kind; nil
+    /// writes no key.
+    var buildTicksOverride: UInt64?
     /// Subset of the footprint tiles that sit on a buildable land
     /// terrain at placement time. Empty for non-shore-placement
     /// buildings (whose whole footprint is land).
@@ -256,6 +259,7 @@ public extension Building {
         self.ruinOf = try container.decodeIfPresent(BuildingKind.self, forKey: .ruinOf)
         self.burntAtTick = try container.decodeIfPresent(UInt64.self, forKey: .burntAtTick)
         self.awaitingShipOrder = try container.decodeIfPresent(Bool.self, forKey: .awaitingShipOrder)
+        self.buildTicksOverride = try container.decodeIfPresent(UInt64.self, forKey: .buildTicksOverride)
     }
 }
 
@@ -300,5 +304,12 @@ extension Building {
     /// The materials delivered so far cover its material cost.
     var hasAllMaterials: Bool {
         materialCost.allSatisfy { (materialsDelivered[$0.key] ?? 0) >= $0.value }
+    }
+}
+
+public extension Building {
+    /// Ticks the site takes to go up.
+    var buildDurationTicks: UInt64 {
+        buildTicksOverride ?? BuildingCatalog.spec(for: kind).buildDurationTicks
     }
 }

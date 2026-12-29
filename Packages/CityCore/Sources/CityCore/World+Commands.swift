@@ -47,6 +47,8 @@ extension World {
             applyAbandonOrder(id, events: &events)
         case let .dispatchOrder(id):
             applyDispatch(id)
+        case .settleIsland, .recallSettlers:
+            applySettlementCommand(command, events: &events)
         }
     }
 
