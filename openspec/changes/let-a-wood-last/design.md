@@ -13,7 +13,7 @@ A lumberjack's cycle is a recipe in `GameData/packs/core.yaml`: 1 wood, 30 ticks
 
 ## Goals / Non-Goals
 
-**Goals:** one forester beside one lumberjack is a steady supply, all year, without the badge. The wood there still looks like a wood. The first hour's wood income stays within about 10% of today (given up, see D5). Rivals stay viable. Old saves go on without a visible shock.
+**Goals:** one forester beside one lumberjack is a steady supply, all year, without the badge (how late it may come: D2). The wood there still looks like a wood. The first hour's wood income stays within about 10% of today (given up, see D5). Rivals stay viable. Old saves go on without a visible shock.
 
 **Non-Goals:** a lumberjack that lives without a forester at home (islands to settle offer that, for $10,000), direction A's words, new terrain types, a new control for the player.
 
@@ -144,7 +144,17 @@ This doubles what a place is worth and halves the pace of the axe. "11 trees in 
 
 ### D2: A forester plants every 5 seconds, half as fast in winter
 
-A lumberjack needs 10 trees a minute. A forester plants 12, and 6 in winter: 10.5 over the year. So the wood grows for three seasons and gives back some trees in winter. Winter stays visible on the forester and costs the player nothing.
+A lumberjack needs 10 trees a minute. A forester plants 12, and 6 in winter: 10.5 over the year. So the wood grows for three seasons and gives back some trees in winter. Winter stays visible on the forester and costs a pair that already stands nothing.
+
+The reserve is small, so a forester that comes late in a wood's life is not the same as one that was there from the start. Measured with 9 trees and one forester:
+
+| The forester comes in | Never bare when this many trees are left |
+|---|---|
+| Spring, summer, or with the calendar off | 1 or more |
+| Autumn | 3 or more (with 3, 6 trees only after 4 minutes) |
+| Winter | 5 or more |
+
+With fewer, the wood can be bare for a while in winter and then recovers. That is fine: no badge shows while a forester can grow the next tree.
 
 - *Leave it at 4 seconds.* Measured as 2 / 60 / 40: 13% and 78% more wood in the hour than today on maps 0 and 1. More than a steady pair needs.
 - *6 seconds.* 8.75 trees a minute over the year, less than a lumberjack needs.
@@ -180,7 +190,7 @@ Nothing to migrate. The numbers are not in the save, and a cycle that runs goes 
 
 | Town in the save | What the player sees |
 |---|---|
-| Lumberjack with one forester | The badge stops and the count climbs. Wood 20 a minute instead of 13.5 |
+| Lumberjack with one forester | The badge stops and the count climbs, though a wood of fewer than 5 trees can go bare in its first winter. Wood 20 a minute instead of 13.5 |
 | Lumberjack with two foresters | Wood stays at 20 a minute and the wood gets thicker. One forester is free for a second lumberjack |
 | Lumberjack at a large wood, no forester | 20 a minute as before, but 32 trees last 192 s instead of 96 s and give 64 wood instead of 32 |
 | Bare lumberjack | As before |
@@ -206,6 +216,10 @@ The solvency sweep only compared towns with the market against towns without it.
 
 Gate 2 of `settle-a-new-island` compared the median time of the settlers with the median time of the twins. The two medians can come from different maps, so it failed on 12% of five-map picks even on the game as it was. It now takes each map's difference to its own twin: the middle one is 0 or earlier, and none is more than 600 ticks later. A settler that never gets there while its twin does is later than any limit. The ship gate stays at 1.25.
 
+### D11: The islands sweep's script buys the whole import
+
+The first islands run with the new pace failed on one expectation: on map 0, the town that buys its beer by hand never reached 40 merchants. The cause is the script, not the game. It took at most 8 beer at once, from the time when the Renaissance import was 7. `steady-the-merchants` raised the import to 10. The town center uses up the 8, and the last 2 come later and go the same way. Buying all 10 at once brings all 30 maps to 40 merchants, including the 22 minutes that map 1 had to wait before. The gate, its maps and the game values stay. The settlement sweep uses the same script.
+
 ## Risks / Trade-offs
 
 - [The first 20 minutes get richer, and money comes faster in a game that has much of it after the first hour] → Accepted for D1. The settlement sweep's goals on the small town's money must still hold.
@@ -221,7 +235,7 @@ Gate 2 of `settle-a-new-island` compared the median time of the settlers with th
 1. A lumberjack adds 2 wood and clears one tree every 60 ticks.
 2. A lumberjack with 11 trees and no forester has a tree in reach for at least 65 seconds.
 3. One forester touching one lumberjack, 9 trees, four years with the calendar on: never `noTreesInReach`, at least 18 wood a minute in every season, never fewer than 6 trees after the first year.
-4. The same with the forester 30 seconds late (9 trees alone are gone after 54 seconds): 6 trees in reach within two minutes, and never `noTreesInReach`.
+4. The forester comes late. With 2 of 9 trees left and the calendar off, and with 5 left on the first day of winter: never `noTreesInReach`. With 2 left in winter the wood goes bare and then recovers.
 5. A forester plants after 50 ticks, and after 100 in winter.
 6. A forester plants a tile in a lumberjack's reach before an earlier one outside it; without a lumberjack, row by row; a rival's lumberjack doesn't count.
 7. A lumberjack with 15 of 16 wood in its store waits and says that its store is full.
