@@ -126,6 +126,27 @@ func showSitsUnderTheTextAtAccessibilitySizes() {
     #expect(height(.accessibility1) >= height(.xxxLarge) + 12)
 }
 
+/// Beside the text, "Stop" squeezed it until German words broke. The Mac's
+/// fonts don't grow, so only the layout changes the height.
+@MainActor
+@Test("The port card puts Stop under the line at the largest text sizes")
+func theCardStacksStop() {
+    let voyage = PortHomeSection.Voyage(
+        good: .hops, title: "Hops sail to Ashford", detail: "Waiting: no room for hops in Ashford",
+        route: EntityID(raw: 1), isStopping: false, stopSpoken: ""
+    )
+    let section = PortHomeSection(
+        place: "", heading: nil, voyage: voyage, message: nil, main: nil, others: [], showMe: nil
+    )
+    func height(_ typeSize: DynamicTypeSize) -> CGFloat {
+        let view = PortHomeSectionView(section: section, onBring: { _ in }, onStop: { _ in }, onShow: { _ in })
+            .environment(\.dynamicTypeSize, typeSize)
+        return NSHostingController(rootView: view).sizeThatFits(in: CGSize(width: 276, height: 800)).height
+    }
+    // Side by side the button sets the height; on a line of its own it adds most of that again.
+    #expect(height(.accessibility1) >= height(.xxxLarge) + PortButtonStyle.minHeight / 2)
+}
+
 /// A Mac sheet sizes to its content, and a `List` has none.
 @MainActor
 @Test("On the Mac the sheet has room for its list")
