@@ -246,13 +246,23 @@ private struct Types {
     /// The island game's own numbers; empty stock and no ticks when no pack
     /// declares them.
     var islandStart: String {
-        """
+        let start = data.islandStarts.first
+        return """
 
         \(access)enum IslandStartCatalog {
             /// Goods the colony's town center holds on top of the starter stock.
-            \(access)static let colonyStock: [Good: Int] = \(amounts(data.islandStarts.first?.colonyStock ?? []))
+            \(access)static let colonyStock: [Good: Int] = \(amounts(start?.colonyStock ?? []))
             /// Ticks until a tree felled on an island to settle stands again.
-            \(access)static let oldForestRegrowTicks: UInt64 = \(data.islandStarts.first?.oldForestRegrowTicks ?? 0)
+            \(access)static let oldForestRegrowTicks: UInt64 = \(start?.oldForestRegrowTicks ?? 0)
+            /// What settling the first island costs, and how much more each next one.
+            \(access)static let settlePrice: Int64 = \(start?.settlePrice ?? 0)
+            \(access)static let settlePriceStep: Int64 = \(start?.settlePriceStep ?? 0)
+            /// What stays in the till when the settlers are sent.
+            \(access)static let settleReserve: Int64 = \(start?.settleReserve ?? 0)
+            /// Goods the settlers' town center holds.
+            \(access)static let settlerStock: [Good: Int] = \(amounts(start?.settlerStock ?? []))
+            /// Ticks the settlers' town center takes to go up.
+            \(access)static let settlerBuildTicks: UInt64 = \(start?.settlerBuildTicks ?? 0)
         }
 
         """
