@@ -177,6 +177,28 @@ private func players(of engine: AudioEngine) -> String {
     return "\(nodes.count) players attached: " + lines.joined(separator: "; ")
 }
 
+/// Renders until two readings in a row are right, so that a passing blip doesn't count: on a busy
+/// machine the first renders after a start of the engine have read short. Returns the last reading,
+/// and every reading with the players when the two never came.
+@MainActor
+private func render(
+    _ engine: AudioEngine, into rendered: AVAudioPCMBuffer, until isRight: (_ now: Float, _ before: Float) -> Bool
+) async throws -> (level: Float, missed: String?) {
+    var seen: [String] = []
+    var before: Float = 0
+    var rightInARow = 0
+    for _ in 0 ..< 40 where rightInARow < 2 {
+        engine.nodes.settle()
+        let status = try engine.underlyingEngine.renderOffline(4096, to: rendered)
+        let now = try #require(rendered.floatChannelData)[0][4000]
+        seen.append("\(now) (status \(status.rawValue))")
+        rightInARow = status == .success && isRight(now, before) ? rightInARow + 1 : 0
+        before = now
+        try await Task.sleep(for: .milliseconds(20))
+    }
+    return (before, rightInARow == 2 ? nil : "\(seen.joined(separator: ", ")). \(players(of: engine))")
+}
+
 /// Renders offline: nothing is heard.
 @MainActor
 @Test("scenario: a paused game quietens the harbour")
@@ -203,8 +225,10 @@ func pausedGameQuietensTheHarbour() async throws {
         _ = try audio.renderOffline(4096, to: rendered)
         return try #require(rendered.floatChannelData)[0][4000]
     }
-    let running = try level()
-    #expect(running > 0.1)
+    // Above 0.1 both beds sound: one alone stays under it.
+    let first = try await render(engine, into: rendered) { now, before in now > 0.1 && abs(now - before) < 0.01 }
+    try #require(first.missed == nil, "read \(first.missed ?? "")")
+    let running = first.level
 
     let quiet = QuietWhenAway(engine: engine)
     quiet.setGamePaused(true)
@@ -227,20 +251,8 @@ func pausedGameQuietensTheHarbour() async throws {
     for _ in 0 ..< 40 {
         scene.tick(dt: 0.1)
     }
-    // On a busy machine the first renders after a restart have read short, so it may take a few.
-    // Two right in a row, so that a passing blip doesn't count.
-    var seen: [String] = []
-    var rightInARow = 0
-    for _ in 0 ..< 40 where rightInARow < 2 {
-        engine.nodes.settle()
-        let status = try audio.renderOffline(4096, to: rendered)
-        let now = try #require(rendered.floatChannelData)[0][4000]
-        seen.append("\(now) (status \(status.rawValue))")
-        rightInARow = status == .success && abs(now - running) < 0.01 ? rightInARow + 1 : 0
-        try await Task.sleep(for: .milliseconds(20))
-    }
-    let wiring = players(of: engine)
-    #expect(rightInARow == 2, "running \(running), after the restart \(seen.joined(separator: ", ")). \(wiring)")
+    let again = try await render(engine, into: rendered) { now, _ in abs(now - running) < 0.01 }
+    #expect(again.missed == nil, "running \(running), after the restart \(again.missed ?? "")")
 }
 
 @Test("scenario: the shipped bindings name the harbour bed")
