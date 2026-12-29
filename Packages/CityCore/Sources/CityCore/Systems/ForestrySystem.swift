@@ -10,8 +10,9 @@ extension World {
     /// Each operational forester, in entity order, advances its cycle
     /// while its catchment holds open grass, at half pace in winter, and
     /// plants when the cycle completes (design D2, D3): the first open
-    /// grass tile a lumberjack of its owner reaches, else the first one. Runs after production, so a tree planted on tick N
-    /// can be cut on tick N + 1 at the earliest.
+    /// grass tile a lumberjack of its owner reaches, else the first one.
+    /// Runs after production, so a tree planted on tick N can be cut on
+    /// tick N + 1 at the earliest.
     mutating func runForestrySystem(events: inout [WorldEvent]) {
         regrowOldForest()
         let foresters = buildings.values
