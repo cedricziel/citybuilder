@@ -23,8 +23,8 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 - [x] 4.1 Teach the scripted player to settle, with the player's own commands (D9).
 - [x] 4.2 Play every game of D9 and its twin at the starting prices. Then play the other prices on seeds 0 to 4.
-- [ ] 4.3 Send the table to the orchestrator: goals on Normal, the same numbers for Easy and Hard, gates, every map later than its twin, the minute of each purchase, the first wood home, and money from sold wood. **Stop here until the prices are decided.**
-- [ ] 4.4 Keep a short version in the tests: seed 0 to 4, small and growing, Normal and Hard. Add the rest to `scripts/sweeps/README.md`.
+- [x] 4.3 Send the table to the orchestrator: goals on Normal, the same numbers for Easy and Hard, gates, every map later than its twin, the minute of each purchase, the first wood home, and money from sold wood. **Stop here until the prices are decided.**
+- [x] 4.4 Keep a short version in the tests: seed 0 to 4, small and growing, Normal and Hard. It runs in the weekly `rival-sweep`: a game takes about eight minutes in a debug build. Add the rest to `scripts/sweeps/README.md`.
 
 ## 5. Saving, offer and voyage (about 300 lines, CityUI)
 
@@ -52,6 +52,6 @@ Five testers, one hour each, a new island game on Normal, without being told abo
 - [ ] 7.2 Before paying, the tester can say what the island is good for: 4 of 5.
 - [ ] 7.3 The tester settles an island in the first hour, and brings wood home. Write down the minute of each.
 - [ ] 7.4 After paying, nobody feels poor or stuck. Ask what they could not build, and for how long.
-- [ ] 7.5 Ask whether $8,000 felt cheap, right or dear, and whether the landing felt like a reward.
+- [ ] 7.5 Ask whether $10,000 felt cheap, right or dear, and whether the landing felt like a reward.
 - [ ] 7.6 Note who calls the settlers back, why, and whether they trusted that the money returns.
 - [ ] 7.7 The returning player says whether anything about their islands changed. The right answer is no.

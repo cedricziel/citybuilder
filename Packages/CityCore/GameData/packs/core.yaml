@@ -66,8 +66,8 @@ items:
     id: island-start
     colonyStock: { wood: 40, planks: 20 }
     oldForestRegrowTicks: 400
-    settlePrice: 8000
-    settlePriceStep: 4000
+    settlePrice: 10000
+    settlePriceStep: 5000
     settleReserve: 1000
     settlerStock: { wood: 40, planks: 20 }
     settlerBuildTicks: 100

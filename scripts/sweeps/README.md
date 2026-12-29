@@ -46,7 +46,9 @@ The events sweeps (`guidedHardStartWithFireSeason`, `forcedFireFirstHour`; lines
 
 The island games (`add-reason-to-sail`, `add-regular-delivery`) aren't either. `--filter IslandGameSweepTests` runs their gates on seeds 0–4 on Normal. `ISLAND_WIDE=1 swift test ... --filter islandGamesReport` plays seeds 0–9 at every difficulty and prints one `ISLAND_SWEEP` line a game, with no gate.
 
-The settlement sweep (`settle-a-new-island` D9) isn't in the script. It plays an hour of an island game with islands to settle, as a small town and as a growing one, and prints one `SETTLE_SWEEP` line a game, with no gate:
+The settlement sweep (`settle-a-new-island` D9) isn't in the script either. It plays an hour of an island game with islands to settle, as a small town and as a growing one. `--filter IslandSettlementSweepTests` with `RIVAL_SWEEP=1` runs its gates on seeds 0–4, Normal and Hard, at the prices in the game data. A town that settles is compared with a twin that doesn't: on Normal it can pay within the hour, it never goes bankrupt or below zero after paying, and a growing town reaches the Renaissance and its 40th merchant no later in the median and by at most a minute on any map.
+
+`SETTLE_SWEEP=1` prints one `SETTLE_SWEEP` line a game, with no gate:
 
 ```sh
 SETTLE_SWEEP=1 xcrun swift test -c release -Xswiftc -enable-testing --package-path <snapshot> --filter islandSettlementReport
@@ -62,4 +64,4 @@ Each map is played by a town that settles (`arm=settles`, up to two islands), a 
 gh workflow run rival-sweep.yml --ref <branch> -f careful_only=true
 ```
 
-Each job uploads an artifact named `rival-sweep-<job>` with the `.log` and `.txt` files, where `<job>` is `rivals`, `solvency`, `islands`, `pacing-easy`, `pacing-normal` or `pacing-hard`. A job whose sweep fails or runs past 150 minutes still uploads the lines it printed.
+Each job uploads an artifact named `rival-sweep-<job>` with the `.log` and `.txt` files, where `<job>` is `rivals`, `solvency`, `islands`, `settlement`, `pacing-easy`, `pacing-normal` or `pacing-hard`. A job whose sweep fails or runs past 150 minutes still uploads the lines it printed.

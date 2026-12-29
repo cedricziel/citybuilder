@@ -19,19 +19,19 @@ private func expectRefused(_ world: World, _ island: IslandID, _ refusal: Settle
 
 @Test("the nearest island by sea is offered first")
 func theNearestIslandBySeaIsOfferedFirst() {
-    #expect(Sea.world().settlementOffer == SettlementOffer(islandID: Sea.near, price: 8000, reserve: 1000))
+    #expect(Sea.world().settlementOffer == SettlementOffer(islandID: Sea.near, price: 10000, reserve: 1000))
 }
 
 @Test("scenario: the offer opens at the price and the reserve")
 func scenarioTheOfferOpensAtThePriceAndTheReserve() {
-    var world = Sea.world(money: 8999)
+    var world = Sea.world(money: 10999)
     expectRefused(world, Sea.near, .notEnoughMoney)
-    world.economy.balance = 9000
+    world.economy.balance = 11000
     #expect(world.settlementRefusal(of: Sea.near) == nil)
     world.sendSettlers()
     #expect(world.economy.balance == 1000)
     #expect(world.settlerVoyage?.islandID == Sea.near)
-    #expect(world.settlerVoyage?.paid == 8000)
+    #expect(world.settlerVoyage?.paid == 10000)
 }
 
 @Test("scenario: the second island costs more")
@@ -39,10 +39,10 @@ func scenarioTheSecondIslandCostsMore() {
     var world = Sea.world()
     world.sendSettlers()
     world.sailOut()
-    #expect(world.settlementOffer == SettlementOffer(islandID: Sea.far, price: 12000, reserve: 1000))
-    world.economy.balance = 12999
+    #expect(world.settlementOffer == SettlementOffer(islandID: Sea.far, price: 15000, reserve: 1000))
+    world.economy.balance = 15999
     expectRefused(world, Sea.far, .notEnoughMoney)
-    world.economy.balance = 13000
+    world.economy.balance = 16000
     world.sendSettlers()
     #expect(world.economy.balance == 1000)
 }
@@ -105,7 +105,7 @@ func settlersSetOutFromTheHomePort() throws {
 func scenarioOneVoyageAtATime() {
     var world = Sea.world(money: 28000)
     world.sendSettlers()
-    #expect(world.economy.balance == 20000)
+    #expect(world.economy.balance == 18000)
     #expect(world.settlementOffer == nil)
     expectRefused(world, Sea.far, .voyageUnderWay)
 }
@@ -173,18 +173,18 @@ func aQueuedSettleCommandSurvivesASave() throws {
 
 @Test("scenario: called back")
 func scenarioCalledBack() throws {
-    var world = Sea.world(money: 9640)
+    var world = Sea.world(money: 11640)
     world.sendSettlers()
     let id = try #require(world.settlerVoyage).shipID
     world.testRun(ticks: 3)
     let before = world.economy.balance
     world.enqueue(.recallSettlers)
     let events = world.testRun(ticks: 1)
-    #expect(world.economy.balance == before + 8000)
+    #expect(world.economy.balance == before + 10000)
     #expect(world.ships[id] == nil)
     #expect(world.settlerVoyage == nil)
-    #expect(world.settlementOffer == SettlementOffer(islandID: Sea.near, price: 8000, reserve: 1000))
-    #expect(events.contains(.settlersReturned(island: Sea.near, refund: 8000, calledBack: true)))
+    #expect(world.settlementOffer == SettlementOffer(islandID: Sea.near, price: 10000, reserve: 1000))
+    #expect(events.contains(.settlersReturned(island: Sea.near, refund: 10000, calledBack: true)))
     #expect(world.testRun(ticks: 200).isEmpty)
     #expect(world.owner(ofIsland: Sea.near) == nil)
 }
@@ -220,7 +220,7 @@ func scenarioTheyCannotLand(blocked: TileCoordinate) {
     world.sendSettlers()
     world.occupiedTiles[blocked] = EntityID(raw: 999)
     let events = world.sailOut()
-    #expect(events.contains(.settlersReturned(island: Sea.near, refund: 8000, calledBack: false)))
+    #expect(events.contains(.settlersReturned(island: Sea.near, refund: 10000, calledBack: false)))
     #expect(world.economy.balance == 50000)
     #expect(world.playerShips.count == 1)
     #expect(world.owner(ofIsland: Sea.near) == nil)

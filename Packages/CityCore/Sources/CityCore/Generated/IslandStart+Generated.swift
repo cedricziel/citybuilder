@@ -10,8 +10,8 @@ public enum IslandStartCatalog {
     /// Ticks until a tree felled on an island to settle stands again.
     public static let oldForestRegrowTicks: UInt64 = 400
     /// What settling the first island costs, and how much more each next one.
-    public static let settlePrice: Int64 = 8000
-    public static let settlePriceStep: Int64 = 4000
+    public static let settlePrice: Int64 = 10000
+    public static let settlePriceStep: Int64 = 5000
     /// What stays in the till when the settlers are sent.
     public static let settleReserve: Int64 = 1000
     /// Goods the settlers' town center holds.

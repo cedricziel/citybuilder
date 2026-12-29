@@ -77,7 +77,7 @@ A denser forest alone doesn't work: the island would hold about 1,500 wood, whic
 
 ### D6: The price
 
-- $8,000, $12,000, $16,000 and so on, by the number of islands settled in this game. Starting numbers, see D9.
+- $10,000, $15,000, $20,000 and so on, by the number of islands settled in this game. Chosen from the sweep, see D9.
 - The offer needs the price plus $1,000. The till keeps at least $1,000 at the moment of paying.
 - The price includes the settlers, a ship of the default class, 40 wood and 20 planks: what the hops island starts with, enough for a port and a few huts.
 
@@ -107,14 +107,14 @@ No rival settles in this change. The row about a rival is the rule for release 5
 
 The place holds one card, in the order of #759: "Set sail", First steps, next goal. The saving line is the foot of the next goal card, not a card of its own.
 
-| State                 | Line                                        | Tap                      |
-| --------------------- | ------------------------------------------- | ------------------------ |
-| Not enough money      | Save for Stillwick, $5,640 of $9,000, a bar | the island and its offer |
-| Can pay               | Settle Stillwick now (green)                | the island and its offer |
-| Under way             | Settlers on their way                       | the ship                 |
-| Landed, no port there | Stillwick: build a port                     | the tray at the port     |
-| Port, no wood route   | Bring the wood home                         | the port's card          |
-| Done                  | Save for the next island                    | —                        |
+| State                 | Line                                         | Tap                      |
+| --------------------- | -------------------------------------------- | ------------------------ |
+| Not enough money      | Save for Stillwick, $5,640 of $11,000, a bar | the island and its offer |
+| Can pay               | Settle Stillwick now (green)                 | the island and its offer |
+| Under way             | Settlers on their way                        | the ship                 |
+| Landed, no port there | Stillwick: build a port                      | the tray at the port     |
+| Port, no wood route   | Bring the wood home                          | the port's card          |
+| Done                  | Save for the next island                     | —                        |
 
 - The folded capsule turns green when the town can pay.
 - In the last age there is no goal, so the line stands alone in the same place. Without an island to settle there is no line.
@@ -123,7 +123,7 @@ The place holds one card, in the order of #759: "Set sail", First steps, next go
 
 **iPhone on its side.** An iPhone SE has 375 points of height there, and 307 below the top row. The open goal card is taller than that. So its title and its foot are fixed, the line under the title is left out, and the goal's rows scroll between them. The offer card fits whole, at 291 points in German. While it is open, the goal card and its capsule make way. When larger text doesn't fit, the text above the button scrolls and the button stays fixed.
 
-**Options on the canvas** (A and 2 approved by the orchestrator on 2026-12-26)**:** A, the line (recommended). B, a goal of its own before "Merchants": clear, but "Save $9,000" is mostly waiting and hides what the player can do meanwhile. C, only the list and one note: quiet, but the player learns what to save for only when they already have the money.
+**Options on the canvas** (A and 2 approved by the orchestrator on 2026-12-26)**:** A, the line (recommended). B, a goal of its own before "Merchants": clear, but "Save $11,000" is mostly waiting and hides what the player can do meanwhile. C, only the list and one note: quiet, but the player learns what to save for only when they already have the money.
 
 **The arrival:** 1, a note that says it is done. 2, a note with "Watch", then the town center goes up (recommended). 3, a full page: it takes the player out of the town for something they can see on the map.
 
@@ -159,6 +159,23 @@ If Hard buys nothing within the hour, or Easy buys everything, that is a finding
 It also prints: minute of each purchase, minute of the first wood home, wood brought home in an hour, money from selling wood, and the lowest till. If selling the new wood earns the price back within 20 minutes, the island is a money machine, and we look at D5 before going on.
 
 Its small town uses one hut and buys a second island only if it can pay. If a goal fails, the prices change first, then the regrowth. The four goals and two gates don't change without a decision.
+
+**Result (2026-12-29).** $10,000 for the first island, $15,000 for the second and a $1,000 reserve. At this price no small town on Normal buys a second island within the hour, so goal 3 has nothing to measure. The orchestrator accepted that knowingly: the second island is something to grow towards. Goal 4 waits for the playtest.
+
+The six settings, with events off and medians on Normal:
+
+| First island, reserve | Maps   | Goal 2        | Goal 3             | Gates                                             | Small town buys, minute |
+| --------------------- | ------ | ------------- | ------------------ | ------------------------------------------------- | ----------------------- |
+| $6,000, $500          | 0 to 4 | miss, $16,600 | miss, $7,000       | miss: Hard map 0                                  | 22.7 and 44.2           |
+| $6,000, $1,000        | 0 to 4 | miss, $16,600 | miss, $7,000       | pass                                              | 23.8 and 45.2           |
+| $8,000, $500          | 0 to 9 | pass, $14,500 | pass, $2,000       | miss: Hard map 5, 40th merchant 47.4 against 45.2 | 27.5 and 55.4           |
+| $8,000, $1,000        | 0 to 9 | pass, $14,500 | pass, $2,100       | miss: Easy, 40th merchant, map 4 and median       | 28.8 and 56.5           |
+| $10,000, $500         | 0 to 4 | pass, $12,700 | nothing to measure | pass                                              | 31.8, no second         |
+| $10,000, $1,000       | 0 to 9 | pass, $12,600 | nothing to measure | pass                                              | 33.2, no second         |
+
+With events on (maps 0 to 4), $8,000 and $10,000 with a $1,000 reserve meet everything that can be measured.
+
+The gates run weekly on seeds 0 to 4, Normal and Hard (`rival-sweep`). A game takes about eight minutes in a debug build, too long for every pull request.
 
 ### D10: Old saves and running games
 
