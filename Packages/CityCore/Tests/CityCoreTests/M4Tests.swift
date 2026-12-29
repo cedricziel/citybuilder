@@ -34,7 +34,7 @@ func scenarioLumberjackProducesWoodWithoutInputs() throws {
         world.tick()
     }
     // The tick that finished the hut was its first tick of work.
-    for _ in 0 ..< 78 {
+    for _ in 0 ..< WoodPace.hutCycle - 2 {
         world.tick()
     }
     #expect(world.stockpiles[id]?.quantity(of: .wood) == 0)

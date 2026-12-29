@@ -54,12 +54,12 @@ private struct Camp {
     }
 }
 
-@Test("scenario: eleven trees last a lone lumberjack a minute and a half")
-func scenarioElevenTreesLastALoneLumberjackAMinuteAndAHalf() {
+@Test("scenario: eleven trees last a lone lumberjack a minute")
+func scenarioElevenTreesLastALoneLumberjackAMinute() {
     var camp = Camp(trees: 11)
     var wood = 0
     var fewest = camp.treesInReach
-    for _ in 0 ..< 850 {
+    for _ in 0 ..< 650 {
         wood += camp.tick()
         fewest = min(fewest, camp.treesInReach)
     }
@@ -84,7 +84,7 @@ func scenarioOneForesterKeepsOneLumberjackSuppliedAllYear() {
             fewest = min(fewest, camp.treesInReach)
         }
         #expect(fewest >= (index < 4 ? 1 : 6), "season \(index)")
-        #expect(wood >= 14, "season \(index)")
+        #expect(wood >= 18, "season \(index)")
     }
 }
 
@@ -92,7 +92,7 @@ func scenarioOneForesterKeepsOneLumberjackSuppliedAllYear() {
 func scenarioALateForesterStillCatchesUp() {
     var camp = Camp(trees: 9)
     var fewest = camp.treesInReach
-    for _ in 0 ..< 600 {
+    for _ in 0 ..< 300 {
         _ = camp.tick()
         fewest = min(fewest, camp.treesInReach)
     }
@@ -143,7 +143,7 @@ func scenarioATownSavedInMidCycleGoesOn() throws {
     #expect(camp.treesInReach == 9)
     #expect(camp.world.productions[camp.hut]?.ticksThisCycle == 20)
     var wood = 0
-    for _ in 0 ..< 59 {
+    for _ in 0 ..< 39 {
         wood += camp.tick()
     }
     #expect(wood == 0)

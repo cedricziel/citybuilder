@@ -141,9 +141,11 @@ The place holds one card, in the order of #759: "Set sail", First steps, next go
 | Goal 3 | Small town at minute 60: under $5,000 with two                                                                                                         |
 | Goal 4 | 4 of 5 testers can say after an hour what they want next (playtest, not the sweep)                                                                     |
 | Gate 1 | No bankruptcies, and the till never below zero in the ten minutes after paying                                                                         |
-| Gate 2 | Growing town: the median minute of the Renaissance and of the 40th merchant is no later than the twins', and no single map is more than 1 minute later |
+| Gate 2 | Growing town, map by map against its twin: the middle difference is 0 or earlier, no map more than 1 minute later                                      |
 
-**Where they hold.** Both gates hold on Easy, Normal and Hard, each difficulty with its own ten maps and its own median. A town that doesn't get there within the hour, while its twin does, counts as more than 1 minute later. Goals 1 to 3 are pass or fail on Normal only. On Easy and Hard the sweep reports the same numbers and never fails on them:
+**Where they hold.** Both gates hold on Easy, Normal and Hard, each difficulty with its own maps and its own middle difference. A town that doesn't get there within the hour, while its twin does, counts as later than any limit. The other way round counts as earlier than any, and two towns that both don't get there count as level.
+
+**Why the difference on each map (2026-12-29).** Gate 2 first compared the median time of the settlers with the median time of the twins. The two medians can come from different maps, so it failed on 12% of five-map picks even on the game as it then was. Goals 1 to 3 are pass or fail on Normal only. On Easy and Hard the sweep reports the same numbers and never fails on them:
 
 | Reported per difficulty and town                                                         | Normal        | Easy, Hard |
 | ---------------------------------------------------------------------------------------- | ------------- | ---------- |
