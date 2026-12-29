@@ -247,6 +247,29 @@ struct LostLuxuryBannerTests {
         #expect(dry.session.shownNote == nil, "the banner would say the stores have no beer")
     }
 
+    /// The houses take what is bought at once, so the store is empty again, and later they move up and
+    /// drink it (#809).
+    @Test("scenario: beer the houses took at once silences the banner", arguments: 0 ..< 3, [0, 100])
+    func silencedByThePantry(fallen: Int, ticksLater: Int) {
+        let dry = DryTown()
+        let houses = [dry.house] + [19, 21].map { dry.town.addCitizens(at: TileCoordinate(x: $0, y: 5), isFed: true) }
+        // A house that fell back has lost residents, so it takes the beer and keeps it.
+        for house in houses {
+            dry.session.world.populations[house]?.population -= 2
+        }
+        dry.session.isUnderSheet = true
+        dry.session.noteSailingEvents(in: [.familyLostLuxury(house: houses[fallen])])
+        dry.town.step()
+        dry.town.store(3, .beer, in: dry.center)
+        for _ in 0 ..< 2 + ticksLater {
+            dry.town.step()
+        }
+        #expect(!dry.session.world.storesHoldLuxury, "the houses took it all")
+        dry.session.isUnderSheet = false
+        dry.town.step()
+        #expect(dry.session.shownNote?.title != "A family moved back down", "the banner would say there is no beer left")
+    }
+
     @Test("a banner a panel held back shows once the panel is closed")
     func shownAfterThePanel() {
         let dry = DryTown()
