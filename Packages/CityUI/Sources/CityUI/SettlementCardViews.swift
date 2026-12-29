@@ -30,18 +30,29 @@ struct SettlementCardBody: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Room above the title for the cross, whose circle is taller than a line of it.
+    static let headerLift: CGFloat = 6
+
+    /// The cross hangs over the title's end, so what follows keeps its usual distance.
     private var header: some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(card.title).font(Parchment.title()).fixedSize(horizontal: false, vertical: true)
-                if let caption = card.caption {
-                    Text(caption).font(.caption).opacity(0.75).fixedSize(horizontal: false, vertical: true)
-                }
+        // "Good" closes the settlers' return.
+        let hasClose = card.backText == nil
+        return VStack(alignment: .leading, spacing: 3) {
+            Text(card.title).font(Parchment.title()).fixedSize(horizontal: false, vertical: true)
+                .calloutPart(.line("title"))
+            if let caption = card.caption {
+                Text(caption).font(.caption).opacity(0.75).fixedSize(horizontal: false, vertical: true)
+                    .calloutPart(.line("caption"))
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // "Good" closes the settlers' return.
-            if card.backText == nil { close }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.trailing, hasClose ? PortButtonStyle.minHeight : 0)
+        .overlay(alignment: .topTrailing) {
+            if hasClose { close.offset(y: -Self.headerLift) }
+        }
+        .padding(.top, Self.headerLift)
+        // Above what follows, where the target hangs.
+        .zIndex(1)
     }
 
     private var close: some View {
@@ -50,8 +61,10 @@ struct SettlementCardBody: View {
                 .font(.footnote.weight(.bold))
                 .frame(width: 32, height: 32)
                 .background(Parchment.sunk, in: Circle())
-                .frame(width: PortButtonStyle.minHeight, height: PortButtonStyle.minHeight)
+                .padding(.top, 1)
+                .frame(width: PortButtonStyle.minHeight, height: PortButtonStyle.minHeight, alignment: .top)
                 .contentShape(Rectangle())
+                .calloutPart(.line("close"))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(GameText.string("common.close"))
@@ -104,6 +117,7 @@ struct SettlementCardBody: View {
 
     private func line(_ text: String?) -> some View {
         Text(text ?? "").font(.subheadline).fixedSize(horizontal: false, vertical: true)
+            .calloutPart(.line("text"))
     }
 }
 
@@ -140,6 +154,7 @@ struct SettlementCardFooter: View {
     @ViewBuilder
     private func voyageButtons(_ voyage: SettlementCard.Voyage) -> some View {
         button(GameText.string("routeBanner.follow"), isPrimary: true) { session.followSettlers() }
+            .calloutPart(.action)
         button(GameText.string("settle.voyage.callBack"), isPrimary: false, action: session.recallSettlers)
             .disabled(voyage.isCallingBack || session.isGameOver)
     }

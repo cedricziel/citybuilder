@@ -39,3 +39,31 @@ export const WhileHeld = () => (
     idleShips="1 idle ship. Or tap a port and choose Route from here."
   />
 );
+
+const rest = [
+  { name: "Ashford", detail: "Home · 64 residents" },
+  { name: "Kelpwall", detail: "Your island · hops grow here" },
+];
+const rival = { name: "Bay of Knives", detail: "Rival · buys and sells at its port", colour: "#b03a2e" };
+
+export const AnIslandToSettle = () => (
+  <IslandList
+    width={402}
+    height={720}
+    ready={{ title: "You can settle Stillwick", detail: "Old forest: wood that grows back" }}
+    islands={[...rest, { name: "Stillwick", detail: "Nobody lives here · old forest", colour: "#fff", price: "$10,000" }, rival]}
+    ships={[{ name: "Ship 1", detail: "At anchor" }]}
+  />
+);
+
+export const SettlersSailing = () => (
+  <IslandList
+    width={402}
+    height={640}
+    islands={[...rest, rival]}
+    ships={[
+      { name: "Ship 1", detail: "At anchor" },
+      { name: "Ship 2", detail: "Settlers sail to Stillwick", callBack: "Call back" },
+    ]}
+  />
+);

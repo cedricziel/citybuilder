@@ -1,6 +1,7 @@
 import { FoldButton } from "../FirstStepsCard/FirstStepsCard";
 import { Glass } from "../Glass/Glass";
 import { Icon } from "../Icon/Icon";
+import { ShipSprite } from "../ShipSprite/ShipSprite";
 import "./NextGoalCard.css";
 
 export interface NextGoalRow {
@@ -12,6 +13,17 @@ export interface NextGoalRow {
   met?: boolean;
 }
 
+export interface NextGoalFoot {
+  /** "Save for Stillwick", "Settle Stillwick now" or "Settlers on their way". */
+  title: string;
+  /** "$5,640 of $11,000 · wood grows back". */
+  detail: string;
+  /** How full the till is, 0 to 1: the bar, while money is missing. */
+  fill?: number;
+  /** The town can pay: the line and the folded capsule are green. */
+  ready?: boolean;
+}
+
 export interface NextGoalCardProps {
   /** "Next goal: Merchants", "Next goal: The Renaissance". */
   title?: string;
@@ -20,12 +32,15 @@ export interface NextGoalCardProps {
   /** The line under the title. An age's card has none. */
   subtitle?: string;
   rows?: NextGoalRow[];
+  /** The line about the next island. With no rows it stands alone, as in the last age. */
+  foot?: NextGoalFoot;
   /** The one-line capsule, "Merchants 1/5". */
   collapsed?: boolean;
   onFold?: () => void;
   onExpand?: () => void;
   /** An open row was tapped. */
   onRow?: (row: NextGoalRow) => void;
+  onFoot?: () => void;
 }
 
 /** A northern town at the start: the beer is made, the rest is open. */
@@ -50,21 +65,46 @@ export function NextGoalCard({
   onFold,
   onExpand,
   onRow,
+  foot,
+  onFoot,
 }: NextGoalCardProps) {
+  const alone = foot !== undefined && rows.length === 0;
+  const line = foot ? (
+    <button type="button" className={`cb-next-goal__foot${foot.ready ? " cb-next-goal__foot--ready" : ""}`} onClick={onFoot}>
+      <span className="cb-next-goal__foot-line">
+        <ShipSprite heading="e" sailing={false} scale={0.45} />
+        <span className="cb-first-steps__text">
+          <span className="cb-first-steps__title">{foot.title}</span>
+          <span className="cb-caption">{foot.detail}</span>
+        </span>
+        <Icon name="chevron.right" size={12} />
+      </span>
+      {foot.fill === undefined ? null : (
+        <span className="cb-next-goal__bar" aria-hidden="true">
+          <i style={{ width: `${Math.round(foot.fill * 100)}%` }} />
+        </span>
+      )}
+    </button>
+  ) : null;
   const count = `${rows.filter((row) => row.met).length}/${rows.length}`;
   if (collapsed) {
     return (
       <button type="button" className="cb-first-steps-capsule" onClick={onExpand}>
-        <Glass shape="capsule" padding="0 12px" className="cb-first-steps-capsule__glass">
-          <span className="cb-first-steps-capsule__title">
-            {name} {count}
-          </span>
+        <Glass shape="capsule" padding="0 12px" className={`cb-first-steps-capsule__glass${foot?.ready ? " cb-next-goal__capsule--ready" : ""}`}>
+          <span className="cb-first-steps-capsule__title">{alone ? foot.title : `${name} ${count}`}</span>
         </Glass>
       </button>
     );
   }
+  if (alone) {
+    return (
+      <Glass radius={12} padding="0" className="cb-first-steps cb-next-goal cb-next-goal--footed">
+        {line}
+      </Glass>
+    );
+  }
   return (
-    <Glass radius={12} padding="12px 14px" className="cb-first-steps cb-next-goal">
+    <Glass radius={12} padding="12px 14px" className={`cb-first-steps cb-next-goal${foot ? " cb-next-goal--footed" : ""}`}>
       <div className="cb-first-steps__header">
         <span className="cb-headline">{title}</span>
         <span className="cb-first-steps__count">{count}</span>
@@ -86,6 +126,7 @@ export function NextGoalCard({
           {row.met ? null : <Icon name="chevron.right" size={12} color="var(--cb-secondary-label)" />}
         </button>
       ))}
+      {line}
     </Glass>
   );
 }

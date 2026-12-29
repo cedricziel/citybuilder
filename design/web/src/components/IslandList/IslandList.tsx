@@ -20,6 +20,8 @@ export interface IslandListIsland {
   detail: string;
   /** A rival town's colour; the player's gold when omitted. */
   colour?: string;
+  /** The island to settle: its price stands where the others have a chevron. */
+  price?: string;
 }
 
 export interface IslandListShip {
@@ -29,6 +31,8 @@ export interface IslandListShip {
   detail: string;
   /** A ship of a home route: it has "Stop". */
   stop?: boolean;
+  /** "Call back", on the settlers' ship. */
+  callBack?: string;
 }
 
 export interface IslandListRoute {
@@ -43,6 +47,8 @@ export interface IslandListRoute {
 export interface IslandListProps {
   /** A card behind the sheet holds the game: the first row says so and offers Resume. */
   held?: boolean;
+  /** The town can pay for the island to settle: "You can settle Stillwick", above everything. */
+  ready?: { title: string; detail: string };
   /** The open wish for the luxury, first in the list. */
   wish?: IslandListWish;
   islands?: IslandListIsland[];
@@ -58,6 +64,8 @@ export interface IslandListProps {
   onIsland?: (index: number) => void;
   onShip?: (index: number) => void;
   onStop?: (index: number) => void;
+  onReady?: () => void;
+  onCallBack?: (index: number) => void;
   onPlan?: () => void;
   onDone?: () => void;
 }
@@ -83,6 +91,9 @@ export function IslandList({
   onIsland,
   onShip,
   onStop,
+  ready,
+  onReady,
+  onCallBack,
   onPlan,
   onDone,
 }: IslandListProps) {
@@ -97,6 +108,17 @@ export function IslandList({
             </span>
             <Button onClick={onResume}>Resume</Button>
           </div>
+        </InsetList>
+      ) : null}
+      {ready ? (
+        <InsetList>
+          <button type="button" className="cb-island-list__row cb-island-list__row--wish" onClick={onReady}>
+            <span className="cb-island-list__icon">
+              <ShipSprite heading="e" sailing={false} scale={0.5} />
+            </span>
+            <Words title={ready.title} detail={ready.detail} />
+            {chevron}
+          </button>
         </InsetList>
       ) : null}
       {wish ? (
@@ -117,7 +139,7 @@ export function IslandList({
               <span className="cb-island-list__dot" style={{ background: island.colour ?? "#d4a017" }} />
             </span>
             <Words title={island.name} detail={island.detail} />
-            {chevron}
+            {island.price ? <b className="cb-mono">{island.price}</b> : chevron}
           </button>
         ))}
       </InsetList>
@@ -129,8 +151,13 @@ export function IslandList({
                 <ShipSprite heading="e" sailing={false} scale={0.5} />
               </span>
               <Words title={ship.name} detail={ship.detail} />
-              {ship.stop ? null : chevron}
+              {ship.stop || ship.callBack ? null : chevron}
             </button>
+            {ship.callBack ? (
+              <Button variant="bordered" onClick={() => onCallBack?.(index)} style={{ minWidth: 44, minHeight: 44, marginRight: 12, whiteSpace: "nowrap" }}>
+                {ship.callBack}
+              </Button>
+            ) : null}
             {ship.stop ? (
               <Button variant="bordered" onClick={() => onStop?.(index)} style={{ minWidth: 44, minHeight: 44, marginRight: 12 }}>
                 Stop

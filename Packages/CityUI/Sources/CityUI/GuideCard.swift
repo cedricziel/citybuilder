@@ -44,12 +44,22 @@ enum GuideCard: Equatable {
     case firstSteps(FirstStepsGuide)
     case sailing(SailingCard)
     case nextGoal(NextGoalGuide)
+    case settlement(SettlementLine)
+
+    var foot: SettlementLine? {
+        switch self {
+        case .firstSteps, .sailing: nil
+        case let .nextGoal(guide): guide.settlement
+        case let .settlement(line): line
+        }
+    }
 
     var title: String {
         switch self {
         case .firstSteps: GameText.string("firstSteps.title")
         case .sailing: GameText.string("sailing.card.title")
         case let .nextGoal(guide): guide.title
+        case let .settlement(line): line.title
         }
     }
 
@@ -68,6 +78,7 @@ enum GuideCard: Equatable {
         case let .firstSteps(guide): guide.metCount
         case let .sailing(card): card.met.count
         case let .nextGoal(guide): guide.metCount
+        case .settlement: 0
         }
     }
 
@@ -76,6 +87,7 @@ enum GuideCard: Equatable {
         case let .firstSteps(guide): guide.stepCount
         case .sailing: SailingSteps.Step.allCases.count
         case let .nextGoal(guide): guide.rowCount
+        case .settlement: 0
         }
     }
 
@@ -89,6 +101,7 @@ enum GuideCard: Equatable {
         case let .firstSteps(guide): guide.steps(idiom: idiom)
         case let .sailing(card): card.rows(idiom: idiom)
         case let .nextGoal(guide): guide.rows()
+        case .settlement: []
         }
     }
 
@@ -97,6 +110,7 @@ enum GuideCard: Equatable {
         case .firstSteps: GameText.string("firstSteps.progress", metCount, stepCount)
         case .sailing: GameText.string("sailing.card.progress", metCount, stepCount)
         case let .nextGoal(guide): guide.collapsedText
+        case let .settlement(line): line.title
         }
     }
 
@@ -106,6 +120,7 @@ enum GuideCard: Equatable {
             GameText.string("firstSteps.a11y.collapsed", metCount, stepCount, FirstStepsLedger.spokenMoney(guide.ledger.net))
         case .sailing: GameText.string("sailing.card.a11y.collapsed", metCount, stepCount)
         case let .nextGoal(guide): guide.spokenCollapsed
+        case let .settlement(line): "\(line.title). \(line.detail)"
         }
     }
 }

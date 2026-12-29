@@ -10,6 +10,8 @@ struct NextGoalGuide: Equatable {
     let hasWindmill: Bool
     /// The luxury's crop grows on another island.
     let isIslandGame: Bool
+    /// The card's foot, set as the card is shown.
+    var settlement: SettlementLine?
     /// Goods ticked at any time this session (`show-the-next-goal` D4).
     private let ticked: Set<Good>
 

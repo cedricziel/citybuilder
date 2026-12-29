@@ -19,20 +19,28 @@ struct ShipsListView: View {
                             HeldNoticeRow(text: notice, resume: session.dismissHeldCard)
                         }
                     }
+                    if let settling = list.settling, let title = settling.readyTitle {
+                        Section {
+                            ReadyRow(title: title) { session.showOffer(of: settling.island, animated: !reduceMotion) }
+                        }
+                    }
                     if let wish = list.wish {
                         Section {
                             WishRow(wish: wish) { session.showWish(wish, animated: !reduceMotion) }
                         }
                     }
                     Section(GameText.string("ships.islands")) {
-                        ForEach(list.islands) { islandRow($0) }
+                        ForEach(list.ownIslands) { islandRow($0) }
+                        if let settling = list.settling { settlingRow(settling) }
+                        ForEach(list.islands.dropFirst(list.ownIslands.count)) { islandRow($0) }
                     }
                     Section(GameText.string("ships.section")) {
                         ForEach(list.ships) { ship in
                             ShipRow(
                                 ship: ship, isGameOver: session.isGameOver,
                                 follow: { session.followFromList(ship.id) },
-                                stop: session.stopFromList
+                                stop: session.stopFromList,
+                                recall: session.recallSettlers
                             )
                         }
                         planRow
@@ -69,13 +77,23 @@ struct ShipsListView: View {
             session.showIsland(island, animated: !reduceMotion)
         } label: {
             ShipsRow(title: island.name, detail: island.detail) {
-                Circle()
-                    .fill(Color(hex: island.rivalColour?.hex ?? RivalColour.playerHex))
-                    .frame(width: 12, height: 12)
-                    .overlay(Circle().strokeBorder(.secondary, lineWidth: 1))
-                    .accessibilityHidden(true)
+                IslandDot(colour: Color(hex: island.rivalColour?.hex ?? RivalColour.playerHex))
             } trailing: {
                 RowChevron()
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Nobody's island: a white dot, and its price where the others lead on.
+    private func settlingRow(_ settling: ShipsList.Settling) -> some View {
+        Button {
+            session.showOffer(of: settling.island, animated: !reduceMotion)
+        } label: {
+            ShipsRow(title: settling.name, detail: settling.detail) {
+                IslandDot(colour: .white)
+            } trailing: {
+                Text(settling.price).font(.system(.subheadline, design: .monospaced).weight(.semibold))
             }
         }
         .buttonStyle(.plain)
@@ -155,12 +173,48 @@ struct WishRow: View {
     }
 }
 
-/// A ship, and "Stop" on a ship of a home route: two buttons, so "Stop" is one of its own.
+private struct IslandDot: View {
+    let colour: Color
+
+    var body: some View {
+        Circle()
+            .fill(colour)
+            .frame(width: 12, height: 12)
+            .overlay(Circle().strokeBorder(.secondary, lineWidth: 1))
+            .accessibilityHidden(true)
+    }
+}
+
+/// The town can pay for the island on offer.
+private struct ReadyRow: View {
+    let title: String
+    let show: () -> Void
+
+    var body: some View {
+        Button(action: show) {
+            ShipsRow(title: title, detail: GameText.string("settle.line.ready.detail")) {
+                BuildingIconLoader.ship.resizable().scaledToFit().accessibilityHidden(true)
+            } trailing: {
+                RowChevron()
+            }
+        }
+        .buttonStyle(.plain)
+        // Apple TV marks focus with the row's own background.
+        #if !os(tvOS)
+        .foregroundStyle(Parchment.ink)
+        .listRowBackground(Parchment.paper)
+        #endif
+    }
+}
+
+/// A ship, with "Stop" on a ship of a home route and "Call back" on the settlers': two buttons,
+/// so that one is its own.
 struct ShipRow: View {
     let ship: ShipsList.Vessel
     let isGameOver: Bool
     let follow: () -> Void
     let stop: (RouteID) -> Void
+    var recall: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -174,7 +228,7 @@ struct ShipRow: View {
                 ShipsRow(title: ship.title, detail: ship.detail) {
                     BuildingIconLoader.ship.resizable().scaledToFit().accessibilityHidden(true)
                 } trailing: {
-                    if ship.stop == nil { RowChevron() }
+                    if ship.stop == nil, ship.recall == nil { RowChevron() }
                 }
             }
             .buttonStyle(.plain)
@@ -184,6 +238,12 @@ struct ShipRow: View {
                     .buttonStyle(PortButtonStyle(isPrimary: false))
                     .accessibilityLabel(home.spoken)
                     .disabled(home.isStopping || isGameOver)
+                    .padding(.leading, isStacked ? ShipsRowMetrics.textInset : 0)
+            }
+            if let settlers = ship.recall {
+                Button(GameText.string("settle.voyage.callBack"), action: recall)
+                    .buttonStyle(PortButtonStyle(isPrimary: false))
+                    .disabled(settlers.isSending || isGameOver)
                     .padding(.leading, isStacked ? ShipsRowMetrics.textInset : 0)
             }
         }

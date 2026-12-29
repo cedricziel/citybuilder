@@ -71,3 +71,50 @@ export const CollapsedCapsule = () => (
     <NextGoalCard collapsed />
   </OnMap>
 );
+
+const saving = { title: "Save for Stillwick", detail: "$5,640 of $11,000 · wood grows back", fill: 0.51 };
+const sparen = { title: "Spare für Stillwiek", detail: "$5.640 von $11.000 · Holz wächst nach", fill: 0.51 };
+const ready = { title: "Settle Stillwick now", detail: "Old forest: wood that grows back", ready: true };
+const bereit = { title: "Stillwiek jetzt besiedeln", detail: "Alter Wald: Holz wächst nach", ready: true };
+
+export const Saving = () => (
+  <OnMap h={590}>
+    <NextGoalCard subtitle={sub} foot={saving} />
+  </OnMap>
+);
+
+export const SavingGerman = () => (
+  <OnMap h={590}>
+    <NextGoalCard title="Nächstes Ziel: Kaufleute" name="Kaufleute" subtitle={subDE} rows={rowsDE} foot={sparen} />
+  </OnMap>
+);
+
+export const CanSettle = () => (
+  <OnMap h={590}>
+    <NextGoalCard subtitle={sub} foot={ready} />
+  </OnMap>
+);
+
+export const CanSettleGerman = () => (
+  <OnMap h={590}>
+    <NextGoalCard title="Nächstes Ziel: Kaufleute" name="Kaufleute" subtitle={subDE} rows={rowsDE} foot={bereit} />
+  </OnMap>
+);
+
+export const CanSettleCapsule = () => (
+  <OnMap h={80}>
+    <NextGoalCard collapsed foot={ready} />
+  </OnMap>
+);
+
+export const SettlersUnderWay = () => (
+  <OnMap h={120}>
+    <NextGoalCard rows={[]} foot={{ title: "Settlers on their way", detail: "They land on Stillwick in about 35 seconds" }} />
+  </OnMap>
+);
+
+export const LineAloneGerman = () => (
+  <OnMap h={140}>
+    <NextGoalCard rows={[]} foot={sparen} />
+  </OnMap>
+);

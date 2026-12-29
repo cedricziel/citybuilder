@@ -97,10 +97,15 @@ extension SettlementCard {
         return SettlementCard(island: island, name: PortHomeSection.islandName(island, in: world), content: content)
     }
 
-    private static func voyage(_ voyage: SettlerVoyage, world: World, speed: GameSpeed) -> Voyage {
+    /// Until the landing at `speed`, rounded up to fives.
+    static func seconds(in world: World, speed: GameSpeed) -> Int {
         let seconds = Double(world.settlerTicksLeft ?? 0) / Double(10 * speed.rawValue)
-        return Voyage(
-            seconds: max(5, Int((seconds / 5).rounded(.up)) * 5), paid: voyage.paid,
+        return max(5, Int((seconds / 5).rounded(.up)) * 5)
+    }
+
+    private static func voyage(_ voyage: SettlerVoyage, world: World, speed: GameSpeed) -> Voyage {
+        Voyage(
+            seconds: seconds(in: world, speed: speed), paid: voyage.paid,
             isCallingBack: world.pendingCommands.contains(.recallSettlers)
         )
     }

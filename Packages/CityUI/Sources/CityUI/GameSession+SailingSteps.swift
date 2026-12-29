@@ -18,8 +18,16 @@ extension GameSession {
 
     /// The card under the top-right buttons. A player who hid the guide has no next goal either.
     var guideCard: GuideCard? {
-        sailing.card.map(GuideCard.sailing) ?? firstStepsGuide.map(GuideCard.firstSteps)
-            ?? (isFirstStepsHidden ? nil : nextGoalGuide.map(GuideCard.nextGoal))
+        sailing.card.map(GuideCard.sailing) ?? firstStepsGuide.map(GuideCard.firstSteps) ?? goalCard
+    }
+
+    /// The next goal with the island's line at its foot; in the last age the line stands alone.
+    private var goalCard: GuideCard? {
+        guard !isFirstStepsHidden else { return nil }
+        let line = isFirstStepsDone && !isGameOver ? SettlementLine.make(world: world, speed: speed) : nil
+        guard var goal = nextGoalGuide else { return line.map(GuideCard.settlement) }
+        goal.settlement = line
+        return .nextGoal(goal)
     }
 
     /// Puts the card up, in First steps' place.

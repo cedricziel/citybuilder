@@ -113,6 +113,8 @@ extension GameSession {
         case let .research(tech): hud.researchFocus = tech
         case let .build(kind): withBuildRail { $0.reveal(kind, in: self) }
         case let .good(good): followGood(good, animated: animated)
+        case let .settlement(island): showOffer(of: island, animated: animated)
+        case .settlers: followSettlers()
         }
     }
 

@@ -15137,6 +15137,150 @@
         }
       }
     },
+    "settle.line.ready" : {
+      "comment" : "Foot of the goal card: island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ jetzt besiedeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settle %@ now"
+          }
+        }
+      }
+    },
+    "settle.line.ready.detail" : {
+      "comment" : "Under \"Settle %@ now\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alter Wald: Holz wächst nach"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old forest: wood that grows back"
+          }
+        }
+      }
+    },
+    "settle.line.saving" : {
+      "comment" : "Foot of the goal card: island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spare für %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save for %@"
+          }
+        }
+      }
+    },
+    "settle.line.saving.detail" : {
+      "comment" : "Money in the till, money needed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ von %2$@ · Holz wächst nach"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@ · wood grows back"
+          }
+        }
+      }
+    },
+    "settle.line.underWay" : {
+      "comment" : "Foot of the goal card while settlers sail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siedler sind unterwegs"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settlers on their way"
+          }
+        }
+      }
+    },
+    "settle.line.underWay.detail" : {
+      "comment" : "Island, seconds until the landing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Landung auf %1$@ in etwa %2$lld Sekunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They land on %1$@ in about %2$lld seconds"
+          }
+        }
+      }
+    },
+    "settle.list.detail" : {
+      "comment" : "An island to settle in \"Ships & islands\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbewohnt · alter Wald"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nobody lives here · old forest"
+          }
+        }
+      }
+    },
+    "settle.list.ready" : {
+      "comment" : "Row at the top of \"Ships & islands\": island.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst %@ besiedeln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can settle %@"
+          }
+        }
+      }
+    },
     "ships.title" : {
       "comment" : "Card of the four steps.",
       "extractionState" : "manual",

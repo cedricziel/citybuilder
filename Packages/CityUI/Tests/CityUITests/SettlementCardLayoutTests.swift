@@ -103,6 +103,84 @@ func theGoalCardMakesWay() throws {
     #expect(!game.session.guideMakesWay(for: HUDLayout.make(size: phones[0].size, idiom: .phone)))
 }
 
+@MainActor
+@Test("the close button leaves no empty strip under a one-line title", .closesWindows, arguments: Language.shipped)
+func theCloseButtonLeavesNoStrip(language: Language) throws {
+    try Language.$scoped.withValue(language) {
+        let game = try SettlingGame()
+        try game.tap(game.later)
+        game.session.cameraGlide = nil
+        let (record, host) = layOut(game.session, on: phones[0])
+        keepShot(host, "later-\(language.rawValue)")
+
+        let title = try #require(record.parts[.line("title")])
+        let caption = try #require(record.parts[.line("caption")])
+        let text = try #require(record.parts[.line("text")])
+        let close = try #require(record.parts[.line("close")])
+        #expect(abs(text.minY - caption.maxY - 8) <= 1, "\(caption) \(text)")
+        #expect(close.width >= 44 && close.height >= 44, "\(close)")
+        #expect(close.minY <= title.minY && close.maxY >= title.maxY, "\(close) \(title)")
+
+        try game.tap(game.first)
+        game.session.sendSettlers()
+        game.session.step()
+        game.session.cameraGlide = nil
+        let (voyage, voyageHost) = layOut(game.session, on: phones[0])
+        keepShot(voyageHost, "voyage-\(language.rawValue)")
+        let heading = try #require(voyage.parts[.line("title")])
+        let line = try #require(voyage.parts[.line("text")])
+        let cross = try #require(voyage.parts[.line("close")])
+        let button = try #require(voyage.parts[.action])
+        #expect(abs(line.minY - heading.maxY - 8) <= 1, "\(heading) \(line)")
+        #expect(cross.maxY <= button.minY, "\(cross) over \(button)")
+    }
+}
+
+@MainActor
+@Test("scenario: the foot on an iPhone SE on its side", .closesWindows, arguments: Language.shipped)
+func scenarioTheFootIsInSight(language: Language) throws {
+    try Language.$scoped.withValue(language) {
+        let game = try SettlingGame(money: 5640)
+        game.knowsTheBasics()
+        game.session.hud.expandFirstSteps()
+        let card = try #require(game.session.guideCard)
+        let record = Record()
+        // What the right column has left between the top row and the bar.
+        let room: CGFloat = 250
+        let view = FirstStepsCardView(
+            guide: card, layout: HUDLayout.make(size: phones[1].size, idiom: .phone),
+            hud: game.session.hud, onExpand: {}, onRow: { _ in }, onFold: {}
+        )
+        .overlayPreferenceValue(CalloutPartsKey.self) { anchors in
+            GeometryReader { proxy in
+                let parts = anchors.mapValues { proxy[$0] }
+                Color.clear.onChange(of: parts, initial: true) { record.parts = parts }
+            }
+        }
+        .overlayPreferenceValue(GuideCardBounds.self) { anchor in
+            GeometryReader { proxy in
+                let bounds = anchor.map { proxy[$0] } ?? .zero
+                Color.clear.onChange(of: bounds, initial: true) { record.card = bounds }
+            }
+        }
+        .frame(height: room, alignment: .top)
+        let host = NSHostingView(rootView: AnyView(view))
+        host.frame = CGRect(x: 0, y: 0, width: FirstStepsCardView.width, height: room)
+        let window = testWindow(contentRect: host.frame)
+        window.contentView = host
+        for _ in 0 ..< 10 {
+            host.layoutSubtreeIfNeeded()
+            RunLoop.current.run(until: Date().addingTimeInterval(0.03))
+        }
+        keepShot(host, "goal-foot-\(language.rawValue)")
+
+        let foot = try #require(record.parts[.line("foot")], "no foot")
+        #expect(record.card.height <= room, "\(record.card)")
+        #expect(record.card.insetBy(dx: -0.5, dy: -0.5).contains(foot), "\(foot) in \(record.card)")
+        #expect(foot.height >= 44)
+    }
+}
+
 /// `KEEP_CARD_SHOTS=<folder>` writes what the test laid out, to look at.
 @MainActor
 private func keepShot(_ host: NSHostingView<AnyView>, _ name: String) {
