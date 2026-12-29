@@ -10,6 +10,7 @@ import Foundation
 /// - An `@2x` file without its `@1x` sprite is an orphan.
 /// - Migrated people (`walker-`, `carrier-`) are 32×32 points with eight gait frames per look and
 ///   facing, and neither figure nor shadow touches the left, right or bottom edge (realistic-walkers).
+///   The figures on a bench (`walker-sit`) have one picture towards se and one towards sw, and no other.
 enum KitRules {
     static let walkerSize = (width: 32, height: 32)
     /// Alpha above this on an edge is a visible cut; the soft tail of a shadow, up to 13 of 255 in the
@@ -17,11 +18,14 @@ enum KitRules {
     static let edgeAlpha: UInt8 = 16
     static let walkerFacings = ["ne", "nw", "se", "sw"]
     static let walkerFrames = 8
+    static let seatedLook = "walker-sit"
+    static let seatedFacings = ["se", "sw"]
 
     static func failures(images: [String: RGBAImage], catalog: GateCatalog) -> [SpriteContentGate.Failure] {
         let atlasHasTwins = images.keys.contains { SpriteFile($0).scale == 2 }
         var failures: [SpriteContentGate.Failure] = []
         var looks: Set<String> = []
+        var seated: Set<String> = []
         for (name, image) in images {
             let file = SpriteFile(name)
             if file.scale == 2, images[file.stem + ".png"] == nil {
@@ -34,7 +38,15 @@ enum KitRules {
             }
             if migrated, file.stem.hasPrefix("walker-") || file.stem.hasPrefix("carrier-") {
                 // `walker-woman-se-3` → the look `walker-woman`.
-                looks.insert(file.stem.split(separator: "-").dropLast(2).joined(separator: "-"))
+                let look = file.stem.split(separator: "-").dropLast(2).joined(separator: "-")
+                if look == seatedLook || look.hasPrefix(seatedLook + "-") {
+                    seated.insert(look)
+                    if !seatedStems(of: look).contains(file.stem) {
+                        failures.append(.init(file: name, reason: .seatedFrameUnexpected))
+                    }
+                } else {
+                    looks.insert(look)
+                }
                 if image.width != walkerSize.width * file.scale || image.height != walkerSize.height * file.scale {
                     failures.append(.init(file: name, reason: .walkerSize))
                 } else if touchesEdge(image) {
@@ -42,14 +54,17 @@ enum KitRules {
                 }
             }
         }
-        for look in looks.sorted() {
-            for facing in walkerFacings {
-                for frame in 0 ..< walkerFrames where images["\(look)-\(facing)-\(frame).png"] == nil {
-                    failures.append(.init(file: "\(look)-\(facing)-\(frame).png", reason: .walkerFramesMissing))
-                }
-            }
+        let gaits = looks.sorted().flatMap { look in
+            walkerFacings.flatMap { facing in (0 ..< walkerFrames).map { "\(look)-\(facing)-\($0)" } }
+        }
+        for stem in gaits + seated.sorted().flatMap(seatedStems) where images[stem + ".png"] == nil {
+            failures.append(.init(file: stem + ".png", reason: .walkerFramesMissing))
         }
         return failures
+    }
+
+    private static func seatedStems(of look: String) -> [String] {
+        seatedFacings.map { "\(look)-\($0)-0" }
     }
 
     /// Any pixel of the left or right column or the bottom row above `edgeAlpha`.

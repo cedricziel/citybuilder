@@ -40,6 +40,8 @@ public enum SpriteContentGate {
         case walkerClipped = "walker_clipped"
         /// A migrated walker or carrier facing lacks one of its eight gait frames.
         case walkerFramesMissing = "walker_frames_missing"
+        /// A seated figure has a picture it should not: it sits towards se or sw, in one frame.
+        case seatedFrameUnexpected = "seated_frame_unexpected"
     }
 
     public struct Failure: Equatable, Sendable {
