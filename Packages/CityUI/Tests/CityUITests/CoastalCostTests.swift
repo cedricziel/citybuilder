@@ -7,16 +7,23 @@ import Testing
 
 private let overWater = TileCoordinate(x: 7, y: 4)
 
-/// Water west of x = 8, and an island holding exactly a port's materials.
+/// Water west of x = 8, and a town on the island holding exactly a port's materials.
 @MainActor
-private func coastSession() -> GameSession {
+private func coastSession() throws -> GameSession {
     var world = World.fixtureWithTerrain(width: 24, height: 12, fill: .grass, seed: 1)
     for tileY in 0 ..< world.mapHeight {
         for tileX in 0 ..< 8 {
             world.terrainGrid[tileY * world.mapWidth + tileX] = .water
         }
     }
-    world.testMaterialCredits = BuildingCatalog.spec(for: .port).materialCost
+    // Over water the tray goes by the player's own town, so the stock is in their store.
+    world.testMaterialCredits = [:]
+    let store = insert(.warehouse, at: TileCoordinate(x: 12, y: 4), in: &world)
+    var pile = try #require(world.stockpiles[store])
+    for (good, amount) in BuildingCatalog.spec(for: .port).materialCost {
+        _ = pile.deposit(good, amount: amount)
+    }
+    world.stockpiles[store] = pile
     world.camera = Camera(centerX: Double(overWater.x), centerY: Double(overWater.y), zoom: 1)
     world.economy.balance = 100_000
     return GameSession(world: world)
@@ -25,7 +32,7 @@ private func coastSession() -> GameSession {
 @MainActor
 @Test("scenario: the ghost counts the same island")
 func ghostCountsTheSameIsland() throws {
-    let session = coastSession()
+    let session = try coastSession()
     session.selectTool(.place(.port))
     session.handleHover(at: overWater)
     let ghost = try #require(session.ghostState())
@@ -38,6 +45,7 @@ func ghostCountsTheSameIsland() throws {
 @MainActor
 @Test("a coastal building's tray tile counts its island from a centre over water")
 func coastalTrayTileCountsItsIslandFromACentreOverWater() throws {
-    let port = try #require(coastSession().buildTrayTiles.first { $0.kind == .port })
+    let session = try coastSession()
+    let port = try #require(session.buildTrayTiles.first { $0.kind == .port })
     #expect(!port.isMissingGoods)
 }

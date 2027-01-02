@@ -65,14 +65,34 @@ extension GameSession {
         haptics.play(.placed)
     }
 
+    /// The island the build tools price from: the one under the middle of the view. Over water,
+    /// the one the status pill still names if the player has built there, else their nearest.
+    var viewedIsland: IslandID? {
+        let view = viewedTile
+        let tileToIsland = world.tileToIslandMap()
+        if let island = tileToIsland[view] { return island }
+        let theirs = world.buildings.values.filter { $0.owner == .player }.compactMap { building in
+            world.islandFor(building: building, tileToIsland: tileToIsland).map { (island: $0, building: building) }
+        }
+        if let shown = hud.currentIsland?.id, theirs.contains(where: { $0.island == shown }) { return shown }
+        func reach(_ building: Building) -> (Int, UInt32) {
+            (abs(building.anchor.x - view.x) + abs(building.anchor.y - view.y), building.id.raw)
+        }
+        return theirs.min { reach($0.building) < reach($1.building) }?.island
+    }
+
     func costBreakdown(
         for kind: BuildingKind,
         anchor: TileCoordinate
     ) -> [Good: GhostCost]? {
+        // A site over open water has no island of its own, so no stock to call short.
+        costBreakdown(for: kind, on: world.islandID(for: kind, at: anchor, tileToIsland: world.tileToIslandMap()) ?? viewedIsland)
+    }
+
+    func costBreakdown(for kind: BuildingKind, on islandID: IslandID?) -> [Good: GhostCost]? {
         let cost = world.materialCost(of: kind, for: .player)
         guard !cost.isEmpty else { return nil }
         let tileToIsland = world.tileToIslandMap()
-        let islandID = world.islandID(for: kind, at: anchor, tileToIsland: tileToIsland)
         let available = world.islandStockpile(on: islandID, tileToIsland: tileToIsland)
         var breakdown: [Good: GhostCost] = [:]
         for (good, need) in cost {

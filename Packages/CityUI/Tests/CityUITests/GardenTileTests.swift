@@ -58,6 +58,15 @@ func tileSaysWhereInGerman() throws {
 }
 
 @MainActor
+@Test("from a view over water the tile still says where")
+func tileSaysWhereFromOverWater() throws {
+    let session = try session()
+    session.updateCamera { $0 = Camera(centerX: 0, centerY: 0, zoom: 1) }
+    #expect(session.world.islandID(at: session.viewedTile) == nil)
+    #expect(try tile(.hopGarden, in: session).caption == "On Kelpwall")
+}
+
+@MainActor
 @Test("a garden that names its island can be picked, however poor the town")
 func gardenNamingItsIslandCanBePicked() throws {
     let session = try session(money: 0)

@@ -56,18 +56,13 @@ enum BuildTrayLayout {
 extension GameSession {
     /// Every visible kind, category after category.
     var buildTrayTiles: [BuildTrayTile] {
-        let anchor = viewedTile
-        let tileToIsland = world.tileToIslandMap()
-        // Summed once an island, as the HUD rebuilds the tiles each tick. From a
-        // centre over water, footprints of different sizes reach different islands.
-        var stocks: [IslandID?: [Good: Int]] = [:]
+        // Summed once, as the HUD rebuilds the tiles each tick.
+        let island = viewedIsland
+        let stock = world.islandStockpile(on: island, tileToIsland: world.tileToIslandMap())
         var tiles: [BuildTrayTile] = []
         for category in BuildCategory.allCases {
             for (index, kind) in BuildCategory.kinds(in: category, isHidden: isHidden).enumerated() {
-                let island = world.islandID(for: kind, at: anchor, tileToIsland: tileToIsland)
-                let stock = stocks[island] ?? world.islandStockpile(on: island, tileToIsland: tileToIsland)
-                stocks[island] = stock
-                var tile = buildTrayTile(kind, anchor: anchor, stock: stock)
+                var tile = buildTrayTile(kind, on: island, stock: stock)
                 tile.startsCategory = index == 0 && !tiles.isEmpty
                 tiles.append(tile)
             }
@@ -75,7 +70,7 @@ extension GameSession {
         return tiles
     }
 
-    private func buildTrayTile(_ kind: BuildingKind, anchor: TileCoordinate, stock: [Good: Int]) -> BuildTrayTile {
+    private func buildTrayTile(_ kind: BuildingKind, on island: IslandID?, stock: [Good: Int]) -> BuildTrayTile {
         let name = BuildTool.place(kind).displayName
         let caption = drawerCaption(for: kind)
         if isLocked(kind) {
@@ -85,10 +80,10 @@ extension GameSession {
                 isLocked: true, isUnaffordable: false, isMissingGoods: false, badge: nil
             )
         }
-        if let island = islandElsewhere(for: kind) {
+        if let elsewhere = islandElsewhere(for: kind) {
             // It will be built over there: this island's money and goods say nothing about it.
             return BuildTrayTile(
-                kind: kind, caption: caption, spokenLabel: "\(name), \(GameText.string("placement.onIsland.spoken", island))",
+                kind: kind, caption: caption, spokenLabel: "\(name), \(GameText.string("placement.onIsland.spoken", elsewhere))",
                 isLocked: false, isUnaffordable: false, isMissingGoods: false, namesIsland: true,
                 badge: BuildDrawerView.badge(for: kind)
             )
@@ -96,7 +91,7 @@ extension GameSession {
         let spec = BuildingCatalog.spec(for: kind)
         // The breakdown says for VoiceOver whether a missing good is on its way.
         let isShort = world.materialCost(of: kind, for: .player).contains { stock[$0.key, default: 0] < $0.value }
-        let breakdown = isShort ? costBreakdown(for: kind, anchor: anchor) ?? [:] : [:]
+        let breakdown = isShort ? costBreakdown(for: kind, on: island) ?? [:] : [:]
         let missing = Good.allCases.compactMap { good in
             breakdown[good].flatMap { $0.isShort ? (good: good, cost: $0) : nil }
         }
