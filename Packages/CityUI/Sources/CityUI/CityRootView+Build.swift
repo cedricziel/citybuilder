@@ -36,6 +36,8 @@ extension CityRootView {
                 topBar(layout: hudLayout, barWidth: hudWidth - railInset)
                     .padding(.leading, railInset)
                     .tvTopBarFocusSection()
+                    // A banner slides in from behind the bar, not over it.
+                    .zIndex(1)
                 if bannerGoesUnder {
                     noticeUnderGuide(layout: layout) { row($0, false) }
                 } else {
@@ -249,6 +251,7 @@ extension CityRootView {
                     onRow: { session.follow($0, animated: !reduceMotion) },
                     onFold: session.hud.foldFirstSteps
                 )
+                .measuringGuideCard()
                 // Folded, the card shrinks toward its capsule's corner.
                 .panelTransition(layout.showsGuideCapsule(session.hud) ? .fade : .fold)
                 .id(layout.showsGuideCapsule(session.hud))

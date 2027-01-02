@@ -229,7 +229,8 @@ public enum InspectorCalloutLayout {
     /// `platform-shells` / Minimap layout, First-hour guide.
     public static func freeArea(
         size: CGSize, insets: EdgeInsets, layout: HUDLayout, showsMinimap: Bool, showsFirstSteps: Bool = false,
-        showsOrdersBoard: Bool = false, leadingChipsHeight: CGFloat = 0, panels: [CGRect] = [], calloutWidth: CGFloat? = nil
+        showsOrdersBoard: Bool = false, leadingChipsHeight: CGFloat = 0, panels: [CGRect] = [], calloutWidth: CGFloat? = nil,
+        guideCard: CGRect? = nil, building: CGRect? = nil, calloutHeight: CGFloat? = nil
     ) -> CGRect {
         // The open board collapses the first-steps card (`Order board layout`).
         let layout = showsOrdersBoard ? layout.withFirstStepsCollapsed : layout
@@ -260,7 +261,15 @@ public enum InspectorCalloutLayout {
             if layout.collapsesFirstSteps {
                 top = max(top, rightColumnTop + FirstStepsCardView.capsuleTargetHeight(layout: layout) + MinimapLayout.gap)
             } else {
-                right = min(right, size.width - insets.trailing - margin - FirstStepsCardView.width - MinimapLayout.gap)
+                let column = size.width - insets.trailing - margin - FirstStepsCardView.width - MinimapLayout.gap
+                // A building under the card, within its column, takes the room below it, as left of the
+                // column its own card would stand far from it. Not if its card would have to scroll.
+                let fits = { (guide: CGRect) in bottom - guide.maxY - MinimapLayout.gap >= calloutHeight ?? unscrolledHeight }
+                if let guideCard, let building, building.maxX > column, building.minY >= guideCard.maxY, fits(guideCard) {
+                    top = max(top, guideCard.maxY + MinimapLayout.gap)
+                } else {
+                    right = min(right, column)
+                }
             }
         }
         if showsOrdersBoard {
@@ -337,6 +346,23 @@ struct CalloutHold: Equatable {
             : InspectorCalloutLayout.clamp(bottom - size.height, length: size.height, from: area.minY, to: area.maxY)
         let origin = CGPoint(x: InspectorCalloutLayout.clamp(x, length: size.width, from: area.minX, to: area.maxX), y: y)
         return (origin, side)
+    }
+}
+
+extension CalloutHold {
+    /// The card as it `settled`, `height` tall, to hold it there from then on.
+    init(
+        key: Key, lines: [String], banner: SessionBannerFrame?,
+        settled: (origin: CGPoint, side: InspectorCalloutLayout.Side), height: CGFloat
+    ) {
+        // The card stands right under a banner from the top that was up as it settled.
+        let underBanner = banner.map {
+            !$0.isAlongBottom && abs(settled.origin.y - $0.frame.maxY - MinimapLayout.gap) < 1
+        } ?? false
+        self.init(
+            key: key, lines: lines, banner: banner, side: settled.side, x: settled.origin.x,
+            bottom: settled.origin.y + height, bannerTop: underBanner ? settled.origin.y : nil
+        )
     }
 }
 
