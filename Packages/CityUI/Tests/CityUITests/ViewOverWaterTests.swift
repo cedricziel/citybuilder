@@ -2,7 +2,7 @@ import Testing
 @testable import CityCore
 @testable import CityUI
 
-// platform-shells / Build costs with the view over water.
+// platform-shells / Build costs with the view over water or a rival's island.
 
 private let home = TileCoordinate(x: 2, y: 2)
 /// Water, nearest the town.
@@ -12,8 +12,8 @@ private let offOther = Camera(centerX: 18, centerY: 4, zoom: 1)
 private let onHome = Camera(centerX: 4, centerY: 4, zoom: 1)
 private let onOther = Camera(centerX: 24, centerY: 4, zoom: 1)
 
-/// Two islands, x 0..<8 and 22..<30, with the town's stocked warehouse on the first.
-private func strait() throws -> World {
+/// Two islands, x 0..<8 and 22..<30, with the town's warehouse on the first.
+private func strait(townStocked: Bool = true) throws -> World {
     var world = World.fixtureWithTerrain(width: 30, height: 12, fill: .water, seed: 1)
     for y in 0 ..< 12 {
         for x in 0 ..< 30 where x < 8 || x >= 22 {
@@ -23,8 +23,22 @@ private func strait() throws -> World {
     world.economy.balance = 100_000
     // The fixture pays for any site.
     world.testMaterialCredits = [:]
-    try stock(insert(.warehouse, at: home, in: &world), in: &world)
+    let store = insert(.warehouse, at: home, in: &world)
+    if townStocked { try stock(store, in: &world) }
     return lookingNamed(world, at: home)
+}
+
+/// A rival across the strait. Their store holds the goods the town's doesn't.
+private func rivalAcross(townStocked: Bool) throws -> World {
+    var world = try strait(townStocked: townStocked)
+    let theirs = TileCoordinate(x: 24, y: 2)
+    let center = insert(.townCenter, at: theirs, owner: .rival(1), in: &world)
+    if !townStocked { try stock(center, in: &world) }
+    world.rivals = try [RivalTown(
+        id: 1, name: "Ravenmoor", islandID: #require(world.tileToIslandMap()[theirs]), culture: .mediterranean,
+        colour: .crimson, age: world.age, treasury: 100, townCenterID: center, ai: RivalAIState()
+    )]
+    return world
 }
 
 private func stock(_ store: EntityID, in world: inout World) throws {
@@ -110,4 +124,18 @@ func overWaterTheIslandLastLookedAtCounts() throws {
     look(onHome, in: session)
     look(offOther, in: session)
     #expect(try !tile(.fireWatch, in: session).isMissingGoods)
+}
+
+@MainActor
+@Test("scenario: over a rival's island the town's stock counts", arguments: [true, false])
+func overARivalsIslandTheTownsStockCounts(townStocked: Bool) throws {
+    let session = try session(rivalAcross(townStocked: townStocked), onOther)
+    #expect(try tile(.fireWatch, in: session).isMissingGoods != townStocked)
+    session.selectTool(.place(.fireWatch))
+    let chips = try #require(session.armedCostBreakdown)
+    let site = try #require(session.costBreakdown(for: .fireWatch, anchor: TileCoordinate(x: 26, y: 8)))
+    for breakdown in [chips, site] {
+        #expect(!breakdown.isEmpty)
+        #expect(breakdown.values.allSatisfy { $0.have == (townStocked ? 40 : 0) })
+    }
 }
