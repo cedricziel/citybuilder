@@ -45,12 +45,12 @@ public extension GameSession {
     /// building could be placed and the building has something to count.
     var areaCountCapsule: AreaCountCapsuleModel? {
         guard let site = ghostSite(), isValidPlacement(site.kind, at: site.tile),
-              let count = areaOfEffect()?.count,
-              let text = AreaCountCapsuleModel.text(kind: site.kind, count: count)
+              let count = areaOfEffect()?.count
         else { return nil }
-        return AreaCountCapsuleModel(
-            text: text, tone: AreaCountCapsuleModel.tone(kind: site.kind, count: count), kind: site.kind, anchor: site.tile
-        )
+        let outlook = site.kind == .lumberjackHut ? world.woodOutlook(anchor: site.tile, owner: .player) : nil
+        guard let text = AreaCountCapsuleModel.text(kind: site.kind, count: count, outlook: outlook) else { return nil }
+        let tone = AreaCountCapsuleModel.tone(kind: site.kind, count: count, outlook: outlook)
+        return AreaCountCapsuleModel(text: text, tone: tone, kind: site.kind, anchor: site.tile)
     }
 
     /// The tile the inspector shows, while the inspect tool is armed.
@@ -92,8 +92,16 @@ public struct AreaCountCapsuleModel: Equatable, Sendable {
     public let anchor: TileCoordinate
 
     /// "18 trees in reach", "12 open grass in reach" or "Mine site: 4 rock
-    /// tiles"; nil for a kind that counts nothing.
-    public static func text(kind: BuildingKind, count: Int) -> String? {
+    /// tiles"; nil for a kind that counts nothing. A lumberjack's `outlook`
+    /// adds a second line.
+    public static func text(kind: BuildingKind, count: Int, outlook: WoodOutlook? = nil) -> String? {
+        let second = outlook.flatMap { InspectorViewModel.outlookLine($0, trees: count) }
+        // Nothing is waited for before the hut stands.
+        let line = outlook == .forester ? GameText.string("wood.forester") : second
+        return countText(kind: kind, count: count).map { [$0, line].compactMap(\.self).joined(separator: "\n") }
+    }
+
+    private static func countText(kind: BuildingKind, count: Int) -> String? {
         switch kind {
         case .lumberjackHut: return count == 0 ? GameText.string("aoe.noTrees") : GameText.string("aoe.trees", count)
         case .forester: return count == 0 ? GameText.string("aoe.noGrass") : GameText.string("aoe.grass", count)
@@ -104,8 +112,8 @@ public struct AreaCountCapsuleModel: Equatable, Sendable {
         return GameText.string("aoe.site", kind.displayName, count, ground)
     }
 
-    public static func tone(kind: BuildingKind, count: Int) -> Tone {
-        guard kind.catchmentRadius != nil else { return .neutral }
+    public static func tone(kind: BuildingKind, count: Int, outlook: WoodOutlook? = nil) -> Tone {
+        guard kind.catchmentRadius != nil, outlook != .forester else { return .neutral }
         switch count {
         case 0: return .none
         case ..<lowBelow: return .low

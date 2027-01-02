@@ -4188,6 +4188,42 @@
         }
       }
     },
+    "forester.plants" : {
+      "comment" : "%lld is seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pflanzt alle %lld s einen Baum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plants a tree every %lld s"
+          }
+        }
+      }
+    },
+    "forester.plants.winter" : {
+      "comment" : "Both are seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pflanzt alle %lld s einen Baum, im Winter alle %lld s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plants a tree every %lld s, every %lld s in winter"
+          }
+        }
+      }
+    },
     "goal.age" : {
       "comment" : "%@ is the age.",
       "extractionState" : "manual",
@@ -20489,6 +20525,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tea gardens on the other island, shipped home."
+          }
+        }
+      }
+    },
+    "wood.forester" : {
+      "comment" : "A forester plants trees where this lumberjack reaches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier pflanzt ein Förster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A forester plants here"
+          }
+        }
+      }
+    },
+    "wood.noRoom" : {
+      "comment" : "%@ is minutes and seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reicht %@: Der Förster hat hier keinen Platz"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lasts %@: the forester has no room here"
+          }
+        }
+      }
+    },
+    "wood.regrows" : {
+      "comment" : "An island where felled trees come back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefällte Bäume wachsen hier nach"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felled trees grow back here"
+          }
+        }
+      }
+    },
+    "wood.runsOut" : {
+      "comment" : "%@ is minutes and seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reicht %@ ohne Förster"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lasts %@ without a forester"
+          }
+        }
+      }
+    },
+    "wood.waits" : {
+      "comment" : "No tree in reach until the forester plants one.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf den nächsten Baum des Försters"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waits for the forester's next tree"
           }
         }
       }

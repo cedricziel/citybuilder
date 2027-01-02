@@ -62,7 +62,7 @@ func capsuleOverAValidGhost() throws {
     session.selectTool(.place(.lumberjackHut))
     session.handleHover(at: anchor)
     #expect(session.areaCountCapsule == AreaCountCapsuleModel(
-        text: "9 trees in reach", tone: .neutral, kind: .lumberjackHut, anchor: anchor
+        text: "9 trees in reach\nLasts 0:54 without a forester", tone: .neutral, kind: .lumberjackHut, anchor: anchor
     ))
 }
 

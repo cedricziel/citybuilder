@@ -1,17 +1,20 @@
 .cb-area-count {
   display: inline-block;
-  border-radius: var(--cb-radius-pill);
   font-weight: 600;
-  white-space: nowrap;
+  /* A lumberjack's outlook is a second line. */
+  white-space: pre;
+  text-align: center;
 }
 
 .cb-area-count--touch {
+  border-radius: 13px;
   padding: 4px 10px;
   font-size: 13px;
   line-height: 16px;
 }
 
 .cb-area-count--mac {
+  border-radius: 12px;
   padding: 3px 9px;
   font-size: 12px;
   line-height: 15px;

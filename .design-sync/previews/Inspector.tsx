@@ -319,3 +319,19 @@ export const HungryInWinterGerman = () => (
     />
   </OnMap>
 );
+
+export const Lumberjack = () => (
+  <OnMap h={200}>
+    <Inspector title="Lumberjack" art="lumberjack-hut" lines={["Trees in reach: 0", "Waits for the forester's next tree"]} />
+  </OnMap>
+);
+
+export const Forester = () => (
+  <OnMap h={200}>
+    <Inspector
+      title="Forester"
+      art="forester"
+      lines={["Open grass in reach: 12", "Plants a tree every 5 s, every 10 s in winter"]}
+    />
+  </OnMap>
+);

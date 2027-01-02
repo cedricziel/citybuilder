@@ -20,3 +20,10 @@ export const MineSite = () => (
     <AreaCountCapsule text="Mine site: 4 rock tiles" device="mac" />
   </OnMap>
 );
+
+export const WhatKeepsItInTrees = () => (
+  <OnMap>
+    <AreaCountCapsule text={"11 trees in reach\nLasts 1:06 without a forester"} />
+    <AreaCountCapsule text={"3 trees in reach\nA forester plants here"} />
+  </OnMap>
+);

@@ -61,7 +61,8 @@ struct AreaCountCapsule: View {
         let metrics = AreaCountCapsuleLayout.metrics(for: idiom)
         return Text(model.text)
             .font(.system(size: metrics.fontSize, weight: .semibold))
-            .lineLimit(1)
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
             .padding(.vertical, metrics.padding.height)
             .padding(.horizontal, metrics.padding.width)
             .foregroundStyle(foreground(model.tone))
@@ -79,10 +80,13 @@ struct AreaCountCapsule: View {
 
     @ViewBuilder
     private func background(_ tone: AreaCountCapsuleModel.Tone) -> some View {
+        // One line is shorter than twice the radius, so it stays a capsule. Two lines get corners
+        // that leave their ends clear of the curve.
+        let shape = RoundedRectangle(cornerRadius: AreaCountCapsuleLayout.metrics(for: idiom).fontSize)
         switch tone {
-        case .neutral: Capsule().fill(.regularMaterial).shadow(color: .black.opacity(0.15), radius: 4, y: 1)
-        case .low: Capsule().fill(Color.orange.opacity(0.88))
-        case .none: Capsule().fill(Color.red.opacity(0.85))
+        case .neutral: shape.fill(.regularMaterial).shadow(color: .black.opacity(0.15), radius: 4, y: 1)
+        case .low: shape.fill(Color.orange.opacity(0.88))
+        case .none: shape.fill(Color.red.opacity(0.85))
         }
     }
 }
