@@ -7,11 +7,16 @@ public enum ToolStripText {
     /// `paintingRoad` only matters on Apple TV, where select toggles road
     /// painting. `inReach` is the armed hut's trees or forester's open
     /// grass at its candidate site (`GameSession.armedInReachCount`).
-    /// `warning` is `GameSession.armedWarning`.
+    /// `warning` is `GameSession.armedWarning`. `draggingRow` is Apple TV's too: select has set a row's start.
     public static func hint(
-        for tool: BuildTool, idiom: HUDIdiom, paintingRoad: Bool = false, inReach: Int? = nil, warning: String? = nil
+        for tool: BuildTool, idiom: HUDIdiom, paintingRoad: Bool = false, draggingRow: Bool = false, inReach: Int? = nil,
+        warning: String? = nil
     ) -> String {
-        let hint = baseHint(for: tool, idiom: idiom, paintingRoad: paintingRoad, inReach: inReach)
+        let hint = if case let .decorate(kind) = tool, idiom == .tv, !kind.isDear {
+            GameText.string(draggingRow ? "tool.rowStop" : "tool.rowStart")
+        } else {
+            baseHint(for: tool, idiom: idiom, paintingRoad: paintingRoad, inReach: inReach)
+        }
         guard let warning else { return hint }
         return "\(hint) · \(warning)"
     }
@@ -151,7 +156,7 @@ struct ToolStripView: View {
                     .toolStripPart(.title)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(ToolStripText.hint(
-                        for: tool, idiom: idiom, paintingRoad: session.isPaintingRoad,
+                        for: tool, idiom: idiom, paintingRoad: session.isPaintingRoad, draggingRow: session.rowDrag != nil,
                         inReach: session.armedInReachCount(idiom: idiom), warning: session.armedWarning(idiom: idiom)
                     ))
                     .lineLimit(Self.captionLines(idiom: idiom))

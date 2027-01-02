@@ -81,11 +81,22 @@ public extension GameSession {
             beginDragUndoStep()
             enqueue(.place(kind, at: tile))
         case .demolish:
-            if confirmsRoadDemolish, isOwnRoad(at: tile) {
-                if !markedRoads.contains(tile) { markedRoads.append(tile) }
-            } else if demolishConfirmation(at: tile) == nil {
-                enqueue(.demolish(at: tile))
+            dragDemolish(at: tile)
+        }
+    }
+
+    /// Takes what the demolish drag crosses, or on iPhone marks it for `handleDragEnd` to ask about.
+    private func dragDemolish(at tile: TileCoordinate) {
+        if confirmsRoadDemolish, isOwnRoad(at: tile) {
+            if !markedRoads.contains(tile) { markedRoads.append(tile) }
+        } else if world.decorations?.covers(tile) == true {
+            if !confirmsRoadDemolish {
+                removeDecorations(at: tile, all: true)
+            } else if !markedPieces.contains(tile) {
+                markedPieces.append(tile)
             }
+        } else if demolishConfirmation(at: tile) == nil {
+            enqueue(.demolish(at: tile))
         }
     }
 
@@ -96,6 +107,8 @@ public extension GameSession {
         endRow(completed: completed)
         let roads = markedRoads
         markedRoads = []
-        if completed { requestDemolish(roads: roads) }
+        let pieces = markedPieces
+        markedPieces = []
+        if completed { requestDemolish(roads: roads, pieces: pieces) }
     }
 }

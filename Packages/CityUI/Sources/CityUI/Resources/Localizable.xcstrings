@@ -3847,6 +3847,84 @@
         }
       }
     },
+    "demolish.confirm.refundAll" : {
+      "comment" : "Removing decorations pays everything back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bekommst die ganzen %@ zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You get all %@ back."
+          }
+        }
+      }
+    },
+    "demolish.confirm.remove" : {
+      "comment" : "Removal question; %@ lists what goes, with counts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ entfernen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@?"
+          }
+        }
+      }
+    },
+    "demolish.confirm.roadTiles" : {
+      "comment" : "Road tiles in a removal question that names several things.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Straßenfeld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Straßenfelder"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld road tile"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld road tiles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "demolish.confirm.roads" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3878,6 +3956,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demolish %@?"
+          }
+        }
+      }
+    },
+    "demolish.keep" : {
+      "comment" : "Answer that keeps the decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        }
+      }
+    },
+    "demolish.remove" : {
+      "comment" : "Answer that removes the decorations.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
           }
         }
       }
@@ -14321,6 +14435,48 @@
         }
       }
     },
+    "row.decor.fountain" : {
+      "comment" : "A count of decorations, in a removal question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Brunnen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Brunnen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fountain"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fountains"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "row.decor.hedge" : {
       "comment" : "At the finger while a row is dragged.",
       "extractionState" : "manual",
@@ -14440,6 +14596,48 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld paving tiles"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "row.decor.statue" : {
+      "comment" : "A count of decorations, in a removal question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Statue"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Statuen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld statue"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld statues"
                 }
               }
             }
@@ -19415,6 +19613,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Click to stop painting road"
+          }
+        }
+      }
+    },
+    "tool.rowStart" : {
+      "comment" : "Apple TV tool strip hint: select sets a row's start.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke, um eine Reihe zu beginnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to start a row"
+          }
+        }
+      }
+    },
+    "tool.rowStop" : {
+      "comment" : "Apple TV tool strip hint while a row is under way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke, um die Reihe zu beenden · Zurück verwirft sie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to end the row · Back drops it"
           }
         }
       }

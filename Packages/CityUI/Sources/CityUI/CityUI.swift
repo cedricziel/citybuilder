@@ -447,6 +447,8 @@ public final class GameSession {
     public var confirmsRoadDemolish = HUDMetrics.idiom == .phone
     /// The roads the running demolish drag has crossed.
     @ObservationIgnored var markedRoads: [TileCoordinate] = []
+    /// The decorated tiles it has crossed.
+    @ObservationIgnored var markedPieces: [TileCoordinate] = []
     @ObservationIgnored var roadStroke = RoadStroke()
     var rowDrag: RowDrag?
 
