@@ -108,6 +108,8 @@ A sweep SHALL play the first hour with a scripted player that settles an island 
 ### Requirement: What the prices must keep
 In the sweep's games on Normal a small town SHALL end the first hour with less than $15,000 after settling one island and less than $5,000 after two. The sweep SHALL report the same numbers for Easy and Hard without failing on them. At every difficulty no game SHALL go bankrupt, and no till SHALL fall below zero in the 6000 ticks after paying.
 
+The price sweep measured the one-island limit. The weekly `settlement` job enforces neither money limit. At the chosen prices no small town on Normal buys a second island within the hour, so the $5,000 limit is unproven.
+
 #### Scenario: Paying ruins nobody
 - **WHEN** a small town on Hard pays as soon as the offer opens
 - **THEN** its till stays at or above zero for the next 6000 ticks

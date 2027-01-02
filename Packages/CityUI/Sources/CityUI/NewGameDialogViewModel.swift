@@ -108,7 +108,7 @@ public final class NewGameDialogViewModel {
         case .sandbox:
             World.newGame(
                 layout: layout, seed: seed, culture: culture, age: age, difficulty: difficulty, rivals: rivalTowns,
-                seasonalEvents: seasonalEvents, islandGame: layout == .archipelago
+                seasonalEvents: seasonalEvents, islandGame: layout == .archipelago, islandsToSettle: true
             )
         case .scenario:
             World.newGame(layout: layout, seed: seed, culture: culture, scenario: scenario, seasonalEvents: seasonalEvents)

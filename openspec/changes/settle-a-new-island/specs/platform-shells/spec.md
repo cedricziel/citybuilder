@@ -95,3 +95,10 @@ When the settlers land, a note SHALL say so and offer "Watch". "Watch" SHALL mov
 #### Scenario: Old games
 - **WHEN** a save from before this change is loaded
 - **THEN** the list, the goal card and the map show no offer
+
+### Requirement: New island games have islands to settle
+The New Game dialog SHALL ask for islands to settle in every new island game, with or without rival towns. The line under "World" SHALL say that settlers can go to more islands later. A saved game SHALL stay as it is.
+
+#### Scenario: A new island game offers an island
+- **WHEN** the player starts a new game on "Islands"
+- **THEN** an island is offered for settling
