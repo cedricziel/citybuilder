@@ -27,6 +27,8 @@ export interface ResearchPanelProps {
   knowledge: number;
   /** The third house tier in the town's culture, as it reads inside a sentence. Default "citizens". */
   scholars?: string;
+  /** As on a phone, where the sheet stands on parchment so that the map doesn't show through. */
+  onPhone?: boolean;
   width?: number;
   height?: number;
   onChoose?: (name: string) => void;
@@ -51,9 +53,10 @@ function stateLabel(row: ResearchRow): string {
  * (accent text); the rest dim, except the one with `youHave`, which stays in
  * normal text. The tech in progress shows a bar.
  */
-export function ResearchPanel({ techs, knowledge, scholars = "citizens", width, height, onChoose, onDone }: ResearchPanelProps) {
+export function ResearchPanel({ techs, knowledge, scholars = "citizens", onPhone, width, height, onChoose, onDone }: ResearchPanelProps) {
+  const paper = onPhone ? "cb-sheet--parchment cb-research--paper" : undefined;
   return (
-    <Sheet title="Research" onDone={onDone} width={width} height={height}>
+    <Sheet title="Research" onDone={onDone} width={width} height={height} className={paper}>
       <InsetList>
         <ListRow>
           <div className="cb-tech">

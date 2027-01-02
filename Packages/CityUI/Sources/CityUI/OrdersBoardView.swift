@@ -61,9 +61,9 @@ struct OrderCardView: View {
         VStack(alignment: .leading, spacing: 6) {
             OrderHeaderRow {
                 OrderIssuerMark(card: card).opacity(markOpacity)
-                Text(card.issuerName).font(.caption).foregroundStyle(.secondary)
+                Text(card.issuerName).font(.caption).foregroundStyle(SecondLine())
             } deadline: {
-                Text(card.deadline).font(.caption).foregroundStyle(.secondary)
+                Text(card.deadline).font(.caption).foregroundStyle(SecondLine())
             }
             OrderSummaryRow {
                 GoodIconLoader.image(for: card.good)
@@ -81,7 +81,7 @@ struct OrderCardView: View {
                 Text(card.reward).font(.system(.headline, design: .monospaced)).opacity(textOpacity)
             } favour: {
                 // Its space stays, so the card keeps its height.
-                Text(card.favour).font(.caption2).foregroundStyle(.secondary)
+                Text(card.favour).font(.caption2).foregroundStyle(SecondLine())
                     .opacity(card.showsFavour ? 1 : 0)
                     .accessibilityHidden(!card.showsFavour)
             }
@@ -132,7 +132,7 @@ struct OrderCardView: View {
     }
 
     private func statusLine(_ text: String) -> some View {
-        Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        Text(text).font(.caption).foregroundStyle(SecondLine()).fixedSize(horizontal: false, vertical: true)
     }
 
     private func label(_ key: String, height: CGFloat?) -> some View {
@@ -165,7 +165,7 @@ struct OrderMissNote: View {
 
     var body: some View {
         if let note = card.missNote {
-            Text(note).font(.caption2).foregroundStyle(.secondary)
+            Text(note).font(.caption2).foregroundStyle(SecondLine())
                 .fixedSize(horizontal: false, vertical: true)
                 .opacity(card.showsMissNote ? 1 : 0)
                 .accessibilityHidden(!card.showsMissNote)
@@ -187,7 +187,7 @@ struct OrderShipNote: View {
                 .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .top, nearGap: 0)))
                 .foregroundStyle(.primary)
         } else {
-            words.foregroundStyle(.secondary)
+            words.foregroundStyle(SecondLine())
         }
     }
 
@@ -198,7 +198,7 @@ struct OrderShipNote: View {
             Text(text).underline(plan != nil)
         } icon: {
             Image(systemName: "ferry.fill")
-                .foregroundStyle(plan == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.accentColor))
+                .foregroundStyle(plan == nil ? AnyShapeStyle(SecondLine()) : AnyShapeStyle(Color.accentColor))
         }
         .font(.caption)
         .fixedSize(horizontal: false, vertical: true)
@@ -253,7 +253,7 @@ struct FavourPillsView: View {
         VStack(alignment: .leading, spacing: 4) {
             pills
             if let note {
-                Text(note).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(note).font(.caption2).foregroundStyle(SecondLine()).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -296,7 +296,7 @@ struct OrdersBoardContent: View {
                 if !isShort { FavourPillsView(rows: board.favour, note: board.favourNote) }
                 if board.cards.isEmpty {
                     Text(verbatim: board.emptyText)
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(SecondLine())
                 }
                 ForEach(board.cards) { card in
                     if isShort {
@@ -308,12 +308,12 @@ struct OrdersBoardContent: View {
                 // Below the cards, so that none moves when it goes.
                 if let note = board.waitNote {
                     Label(note, systemImage: "pause.circle")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(SecondLine())
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if isShort { FavourPillsView(rows: board.favour, note: board.favourNote) }
                 ForEach(board.favour.filter { $0.step > 0 || $0.value != 0 }) { row in
-                    Text(verbatim: "\(row.name): \(row.perk)").font(.caption2).foregroundStyle(.secondary)
+                    Text(verbatim: "\(row.name): \(row.perk)").font(.caption2).foregroundStyle(SecondLine())
                 }
             }
             .padding(.vertical, 2)
@@ -394,6 +394,7 @@ struct OrdersBoardSheet: View {
         NavigationStack {
             OrdersBoardContent(session: session, board: session.ordersBoard, isTV: false)
                 .padding(.horizontal)
+                .sheetPaperGround()
                 .navigationTitle(GameText.string("orders.title"))
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
@@ -401,6 +402,7 @@ struct OrdersBoardSheet: View {
                     }
                 }
         }
+        .sheetPaper()
         .coversTheGame(of: session)
     }
 }

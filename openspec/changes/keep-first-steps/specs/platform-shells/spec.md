@@ -68,7 +68,7 @@ The guide SHALL list five steps, each met by what the player owns or does:
 
 A step SHALL count as met when the world meets it as it stands, so a loaded save shows the steps its world meets, and SHALL then stay met for the rest of the session. Buildings of other owners SHALL NOT count. A season in the town's statistics with tax above upkeep SHALL meet "Earn more tax than upkeep", and one with goods sold SHALL meet "Sell surplus at the market".
 
-A session that starts on a town past the first hour SHALL show no "First steps" guide and no banner for it, whatever the town has lost since. A town is past the first hour when it has merchants, or had them in a season in its statistics, or when it has run for 40 seasons and is past the medieval age or has research that a new game in its age does not start with. Citizens alone SHALL NOT count, since a first house becomes citizens by itself. The save SHALL NOT record anything new for this.
+A session that starts on a town past the first hour SHALL show no "First steps" guide and no banner for it, whatever the town has lost since. A town is past the first hour when it has merchants, or had them in a season in its statistics, or when citizens live in 10 or more of its houses, or when it has run for 40 seasons and is past the medieval age or has research that a new game in its age does not start with. Citizens in fewer houses SHALL NOT count by themselves, since a first house becomes citizens by itself. This is judged when the session starts: a town that gets there during a session SHALL keep its guide until it is loaded again. The save SHALL NOT record anything new for this.
 
 #### Scenario: Rival buildings don't count
 
@@ -99,6 +99,17 @@ A session that starts on a town past the first hour SHALL show no "First steps" 
 
 - **WHEN** a session starts on a town that has merchants, or had them in an earlier season, and has no farm
 - **THEN** the next goal card shows in place of "First steps"
+
+#### Scenario: Citizens in ten houses know the basics
+
+- **WHEN** a session starts on a town with citizens in 10 houses
+- **THEN** the next goal card shows in place of "First steps"
+- **AND** with citizens in 9 houses the guide shows
+
+#### Scenario: Reaching ten houses keeps the card until the next load
+
+- **WHEN** citizens move into a tenth house during a session
+- **THEN** the guide stays, and the town shows none when it is loaded again
 
 #### Scenario: A halfway town with citizens keeps its open steps
 

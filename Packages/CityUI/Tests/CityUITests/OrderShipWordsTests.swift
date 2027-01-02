@@ -93,8 +93,19 @@ struct OrderShipWordsTests {
         var target = CGRect.zero
     }
 
-    /// The order card with 44 point touch targets, as on an iPhone, on a sheet's ground.
-    private func layOut(_ session: GameSession, dark: Bool = false) -> (NSWindow, () -> [Words]) {
+    /// What the card stands on: the system's sheet, light or dark, or a phone's parchment.
+    enum Ground: CaseIterable {
+        case light, dark, paper
+    }
+
+    /// The order card with 44 point touch targets, as on an iPhone.
+    private func layOut(_ session: GameSession, on ground: Ground = .light) -> (NSWindow, () -> [Words]) {
+        let dark = ground == .dark
+        let colour = switch ground {
+        case .light: Color.white
+        case .dark: Color(red: 0.11, green: 0.11, blue: 0.118)
+        case .paper: Parchment.paper
+        }
         final class Record { var words: [Words] = [] }
         let record = Record()
         let view = OrderCardView(card: card(session), session: session, isTV: false)
@@ -108,7 +119,10 @@ struct OrderShipWordsTests {
             }
             .environment(\.calloutTouchMinimum, 44)
             .frame(width: 300)
-            .background(dark ? Color(red: 0.11, green: 0.11, blue: 0.118) : .white)
+            // As `sheetPaper` sets them on a phone.
+            .foregroundStyle(ground == .paper ? AnyShapeStyle(Parchment.ink) : AnyShapeStyle(.primary))
+            .environment(\.isOnSheetPaper, ground == .paper)
+            .background(colour)
             .environment(\.colorScheme, dark ? .dark : .light)
         let host = NSHostingView(rootView: AnyView(view))
         host.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -143,9 +157,10 @@ struct OrderShipWordsTests {
         return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
     }
 
-    @Test("the words can be read on the card", .closesWindows, arguments: [false, true])
-    func theWordsCanBeRead(dark: Bool) throws {
-        let (window, words) = layOut(shipSession(), dark: dark)
+    @Test("the words can be read on the card", .closesWindows, arguments: Ground.allCases)
+    func theWordsCanBeRead(ground: Ground) throws {
+        let dark = ground == .dark
+        let (window, words) = layOut(shipSession(), on: ground)
         let host = try #require(window.contentView)
         let label = try #require(words().first).label
         let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
@@ -162,7 +177,7 @@ struct OrderShipWordsTests {
         let card = found.sorted()[found.count / 2]
         let strokes = try #require(dark ? found.max() : found.min())
         let contrast = (max(card, strokes) + 0.05) / (min(card, strokes) + 0.05)
-        print("contrast \(dark ? "dark" : "light"): \(contrast)")
+        print("contrast \(ground): \(contrast)")
         #expect(contrast >= 4.5)
     }
 
