@@ -1,4 +1,4 @@
-import { BuildTray, WorldBackdrop, decorDrawerTiles, germanDecorDrawerTiles, newTownTrayTiles, trayTileWidth } from "@citybuilder/ui";
+import { BuildTray, WorldBackdrop, decorDrawerTiles, decorTilesFor, germanDecorDrawerTiles, newTownTrayTiles, trayTileWidth } from "@citybuilder/ui";
 
 // A 402pt phone's tray over the dock.
 const OnPhone = ({ children }: { children: React.ReactNode }) => (
@@ -61,5 +61,11 @@ export const Decor = () => (
 export const DecorGerman = () => (
   <OnPhone>
     <BuildTray tileWidth={trayTileWidth(402)} tiles={germanDecorDrawerTiles.map((tile) => ({ ...tile, category: "Decor" as const }))} armed="Baum" />
+  </OnPhone>
+);
+
+export const DecorEastAsian = () => (
+  <OnPhone>
+    <BuildTray tileWidth={trayTileWidth(402)} tiles={decorTilesFor("east-asian").map((tile) => ({ ...tile, category: "Decor" as const }))} armed="Tree" />
   </OnPhone>
 );

@@ -45,6 +45,8 @@ struct PlacementBarContent: Equatable {
     var refusesConfirm = false
     /// Read instead of the name, price and materials.
     var spoken: String?
+    /// The town's, for the picture of a decoration.
+    var culture: Culture = .northernEuropean
 
     var canConfirm: Bool {
         reason == nil && !refusesConfirm
@@ -111,7 +113,8 @@ extension GameSession {
             price: HUDViewModel.formatMoney(pending.item.price, locale: Language.current.locale),
             materials: PlacementBarContent.materials(breakdown, canStart: refusal == nil),
             reason: refusal?.message(in: world),
-            roadLine: refusal == nil ? pending.kind.flatMap { roadLine(for: $0, at: pending.anchor) } : nil
+            roadLine: refusal == nil ? pending.kind.flatMap { roadLine(for: $0, at: pending.anchor) } : nil,
+            culture: world.culture
         )
     }
 

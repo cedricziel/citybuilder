@@ -1,4 +1,4 @@
-import { BuildDrawer, WorldBackdrop, decorDrawerTiles, gatherDrawerTiles, germanDecorDrawerTiles } from "@citybuilder/ui";
+import { BuildDrawer, WorldBackdrop, decorDrawerTiles, decorTilesFor, gatherDrawerTiles, germanDecorDrawerTiles } from "@citybuilder/ui";
 
 const OnMap = ({ children }: { children: React.ReactNode }) => (
   <WorldBackdrop width={460} height={390} zoom={2}>
@@ -44,5 +44,23 @@ export const Decor = () => (
 export const DecorGerman = () => (
   <OnMap>
     <BuildDrawer category="Deko" tiles={germanDecorDrawerTiles} columns={4} />
+  </OnMap>
+);
+
+export const DecorMediterranean = () => (
+  <OnMap>
+    <BuildDrawer category="Decor" tiles={decorTilesFor("mediterranean")} columns={4} />
+  </OnMap>
+);
+
+export const DecorEastAsian = () => (
+  <OnMap>
+    <BuildDrawer category="Decor" tiles={decorTilesFor("east-asian")} columns={4} />
+  </OnMap>
+);
+
+export const DecorMiddleEastern = () => (
+  <OnMap>
+    <BuildDrawer category="Decor" tiles={decorTilesFor("middle-eastern")} columns={4} />
   </OnMap>
 );

@@ -280,7 +280,12 @@ func iconArtMatchesTheSprites() throws {
         "decor-paving-c0", "decor-tree", "decor-hedge-c5", "decor-bed-c0", "decor-lamp", "decor-bench-s", "decor-statue",
         "decor-fountain-operational-0"
     ]
-    let wanted = buildings + Good.allCases.map { "good-\($0.rawValue)" } + ["ship-e-0"] + pieces
+    // Each culture's own tree, lamp, statue and fountain.
+    let cultured = ["decor-tree", "decor-lamp", "decor-statue", "decor-fountain-operational-0"]
+    let own = Culture.allCases.filter { $0 != .northernEuropean }.flatMap { culture in
+        cultured.map { DecorArt.picture($0, in: culture) }
+    }
+    let wanted = buildings + Good.allCases.map { "good-\($0.rawValue)" } + ["ship-e-0"] + pieces + own
     let icons = shipped.appendingPathComponent("IconArt")
     if rewrites {
         try? FileManager.default.removeItem(at: icons)

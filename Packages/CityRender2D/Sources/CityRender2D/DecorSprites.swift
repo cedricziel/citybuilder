@@ -104,6 +104,7 @@ struct DecorInputs: Equatable {
     let roads: Set<TileCoordinate>
     let townCenter: Set<TileCoordinate>
     let winter: Bool
+    let culture: Culture
 }
 
 struct DecorState {
@@ -137,7 +138,8 @@ extension IsoWorldScene {
             layer: layer,
             roads: layer == nil ? [] : roadLinkCache.roads,
             townCenter: layer == nil ? [] : roadLinkCache.townCenter,
-            winter: showsSnow
+            winter: showsSnow,
+            culture: snapshot.culture
         )
         if inputs != decor.shown {
             decor.shown = inputs
@@ -151,8 +153,9 @@ extension IsoWorldScene {
         let planner = DecorPlanner(layer: inputs.layer, roads: inputs.roads, townCenter: inputs.townCenter)
         let shows = { (tile: TileCoordinate) in inputs.view?.contains(tile) == true }
         let desired = Set(planner.specs(where: shows).map { spec in
-            guard inputs.winter, let winter = DecorArt.winterName(for: spec.picture), hasSprite(winter) else { return spec }
-            return DecorSpec(anchor: spec.anchor, kind: spec.kind, picture: winter)
+            var picture = inCulture(spec.picture, inputs.culture)
+            if inputs.winter, let winter = DecorArt.winterName(for: picture), hasSprite(winter) { picture = winter }
+            return DecorSpec(anchor: spec.anchor, kind: spec.kind, picture: picture)
         })
         for (spec, node) in decor.nodes where !desired.contains(spec) {
             noteLightChange(node)
@@ -160,7 +163,7 @@ extension IsoWorldScene {
             decor.nodes[spec] = nil
         }
         for spec in desired where decor.nodes[spec] == nil {
-            let node = decorNode(for: spec)
+            let node = decorNode(for: spec, culture: inputs.culture)
             addChild(node)
             noteLightChange(node)
             decor.nodes[spec] = node
@@ -168,7 +171,7 @@ extension IsoWorldScene {
     }
 
     /// A piece stands on its footprint as a building does; paving lies flat, just under the roads.
-    private func decorNode(for spec: DecorSpec) -> SKSpriteNode {
+    private func decorNode(for spec: DecorSpec, culture: Culture) -> SKSpriteNode {
         let node = SKSpriteNode(texture: textureOrPlaceholder(named: spec.picture))
         node.userData = [Self.textureNameKey: spec.picture]
         node.anchorPoint = CGPoint(x: 0.5, y: 0)
@@ -185,15 +188,16 @@ extension IsoWorldScene {
             let depth = Double(spec.anchor.x + spec.anchor.y) + Double(width + height) / 2
             node.zPosition = Self.depthZ(depth) - Self.objectSink + CGFloat(spec.anchor.x % 3) * Self.objectColumnStep
         }
-        if spec.kind == .lamp { node.addChild(lampLight(on: node)) }
-        if spec.picture == "decor-fountain-operational-0" { runWater(on: node) }
+        if spec.kind == .lamp { node.addChild(lampLight(on: node, picture: inCulture(DecorArt.lampLight, culture))) }
+        // A frozen fountain has no frames.
+        if spec.kind == .fountain, spec.picture.hasSuffix("-operational-0") { runWater(on: node, from: spec.picture) }
         return node
     }
 
     /// The lamp's light, over the night shade.
-    private func lampLight(on lamp: SKSpriteNode) -> SKSpriteNode {
-        let light = SKSpriteNode(texture: textureOrPlaceholder(named: DecorArt.lampLight))
-        light.userData = [Self.textureNameKey: DecorArt.lampLight]
+    private func lampLight(on lamp: SKSpriteNode, picture: String) -> SKSpriteNode {
+        let light = SKSpriteNode(texture: textureOrPlaceholder(named: picture))
+        light.userData = [Self.textureNameKey: picture]
         // The middle of the pool is the middle of the lamp's tile.
         light.anchorPoint = CGPoint(x: 0.5, y: 40.0 / 96.0)
         light.position = CGPoint(x: 0, y: IsoMath.tileHeight / 2)
@@ -203,8 +207,19 @@ extension IsoWorldScene {
         return light
     }
 
-    private func runWater(on fountain: SKSpriteNode) {
-        let frames = (0 ..< Self.fountainFrames).map { textureOrPlaceholder(named: "decor-fountain-operational-\($0)") }
+    /// The culture's picture, or the northern one where that art is missing.
+    func inCulture(_ picture: String, _ culture: Culture) -> String {
+        let own = DecorArt.picture(picture, in: culture)
+        return hasSprite(own) ? own : picture
+    }
+
+    /// The names of the running water's frames, from that of the first.
+    private static func waterFrames(from first: String) -> [String] {
+        (0 ..< fountainFrames).map { "\(first.dropLast())\($0)" }
+    }
+
+    private func runWater(on fountain: SKSpriteNode, from first: String) {
+        let frames = Self.waterFrames(from: first).map { textureOrPlaceholder(named: $0) }
         let water = SKAction.repeatForever(.animate(with: frames, timePerFrame: Self.fountainFrameTime))
         BuildingMotion.arm(water, on: fountain, state: buildingMotionState)
     }
@@ -223,10 +238,11 @@ extension IsoWorldScene {
         guard let layer = snapshot.decorations else { return [] }
         _ = roadLinks(for: snapshot)
         let planner = DecorPlanner(layer: layer, roads: roadLinkCache.roads, townCenter: roadLinkCache.townCenter)
-        var names = Set(planner.specs { _ in true }.map(\.picture))
-        if !layer.anchors(of: .lamp).isEmpty { names.insert(DecorArt.lampLight) }
+        var names = Set(planner.specs { _ in true }.map { inCulture($0.picture, snapshot.culture) })
+        if !layer.anchors(of: .lamp).isEmpty { names.insert(inCulture(DecorArt.lampLight, snapshot.culture)) }
         if !layer.anchors(of: .fountain).isEmpty {
-            names.formUnion((1 ..< Self.fountainFrames).map { "decor-fountain-operational-\($0)" })
+            let first = inCulture(planner.picture(of: .fountain, at: TileCoordinate(x: 0, y: 0)), snapshot.culture)
+            names.formUnion(Self.waterFrames(from: first))
         }
         return names.sorted()
     }

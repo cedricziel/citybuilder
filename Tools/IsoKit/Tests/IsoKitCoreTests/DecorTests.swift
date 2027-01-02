@@ -54,6 +54,23 @@ struct DecorTests {
         }
     }
 
+    @Test("people sit on the bench in winter too, so its seat is swept", arguments: ["decor-bench-s", "decor-bench-e"])
+    func benchSeatIsSwept(id: String) throws {
+        let covers = try Snow.$isFalling.withValue(true) {
+            var seat: Set<String> = [], back: Set<String> = []
+            try model(id).enumerateHierarchy { node, _ in
+                guard let geometry = node.geometry, let material = geometry.materials.first,
+                      material.name?.contains("wood") == true
+                else { return }
+                let snow = material.shaderModifiers?[.surface] ?? ""
+                if geometry.boundingBox.max.y < 0.6 { seat.insert(snow) } else { back.insert(snow) }
+            }
+            return (seat: seat, back: back)
+        }
+        #expect(covers.seat.count == 1 && covers.back.count == 1)
+        #expect(covers.seat != covers.back)
+    }
+
     private func leafCount(of root: SCNNode) -> Int {
         var count = 0
         root.enumerateHierarchy { node, _ in

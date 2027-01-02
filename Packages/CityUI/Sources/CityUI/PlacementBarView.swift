@@ -169,7 +169,7 @@ struct PlacementBarView: View, Equatable {
     }
 
     private var icon: some View {
-        BuildingIconLoader.image(for: content.item)
+        BuildingIconLoader.image(for: content.item, in: content.culture)
             .resizable()
             .interpolation(BuildingIconLoader.interpolation(for: content.item))
             .scaledToFit()

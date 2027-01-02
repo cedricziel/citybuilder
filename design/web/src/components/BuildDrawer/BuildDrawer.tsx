@@ -126,6 +126,20 @@ export const decorDrawerTiles: DrawerTile[] = [
   { label: "Fountain", art: "decor:fountain-operational-0", cost: 400 },
 ];
 
+/** A town's culture: it draws the tree, lamp, statue and fountain its own way. */
+export type DecorCulture = "mediterranean" | "east-asian" | "middle-eastern";
+
+/** `tiles` as a town of `culture` shows them. Paving, hedge, bed and bench are the same everywhere. */
+export function decorTilesFor(culture: DecorCulture, tiles: DrawerTile[] = decorDrawerTiles): DrawerTile[] {
+  const own: Partial<Record<TileArt, TileArt>> = {
+    "decor:tree": `decor:tree-${culture}`,
+    "decor:lamp": `decor:lamp-${culture}`,
+    "decor:statue": `decor:statue-${culture}`,
+    "decor:fountain-operational-0": `decor:fountain-${culture}-operational-0`,
+  };
+  return tiles.map((tile) => ({ ...tile, art: own[tile.art] ?? tile.art }));
+}
+
 /** The same drawer in German, under "Deko". */
 export const germanDecorDrawerTiles: DrawerTile[] = decorDrawerTiles.map((tile, index) => ({
   ...tile,

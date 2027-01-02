@@ -58,28 +58,30 @@ extension Builder {
 
     /// A slatted bench with a flower pot beside it. It faces +y, or with `east` +x; the back hides the other two.
     func bench(east: Bool) {
-        var wood = Mesh(), iron = Mesh()
+        var seat = Mesh(), back = Mesh(), iron = Mesh()
         var rng = rng(6, 2, east ? 3 : 4)
         func place(_ across: Float, _ rise: Float, _ out: Float) -> SIMD3<Float> {
             east ? [2 + out, rise, 2 - across] : [2 + across, rise, 2 + out]
         }
-        func board(rise: ClosedRange<Float>, out: ClosedRange<Float>) {
+        func board(_ wood: inout Mesh, rise: ClosedRange<Float>, out: ClosedRange<Float>) {
             let one = place(-1.1, rise.lowerBound, out.lowerBound), two = place(1.1, rise.upperBound, out.upperBound)
             let tone = Tone.board.scaled(1.1).varied(&rng, 0.2)
             wood.box(simd_min(one, two), simd_max(one, two), bevel: 0.012, tone, seed: Float(rng.next()) * 9)
         }
         for slat in 0 ..< 4 {
-            board(rise: 0.5 ... 0.57, out: (-0.28 + Float(slat) * 0.17) ... (-0.14 + Float(slat) * 0.17))
+            board(&seat, rise: 0.5 ... 0.57, out: (-0.28 + Float(slat) * 0.17) ... (-0.14 + Float(slat) * 0.17))
         }
         for slat in 0 ..< 3 {
-            board(rise: (0.72 + Float(slat) * 0.2) ... (0.87 + Float(slat) * 0.2), out: -0.38 ... -0.31)
+            board(&back, rise: (0.72 + Float(slat) * 0.2) ... (0.87 + Float(slat) * 0.2), out: -0.38 ... -0.31)
         }
         for end in [Float(-0.9), 0.9] {
             iron.rod(place(end, 0, 0.3), place(end, 0.52, 0.3), Rod(radius: 0.045, sides: 6), Tone.iron)
             iron.rod(place(end, 0, -0.36), place(end, 1.32, -0.42), Rod(radius: 0.045, sides: 6), Tone.iron)
             iron.rod(place(end, 0.8, 0.32), place(end, 0.84, -0.38), Rod(radius: 0.035, sides: 5), Tone.iron)
         }
-        put(wood, .wood)
+        // Swept where people sit, as the paving is where they walk.
+        put(seat, .wood, snow: .dusted)
+        put(back, .wood)
         put(iron, .metal)
         let pot = place(1.55, 0, 0)
         bush(at: SCNVector3(CGFloat(pot.x), 0, CGFloat(pot.z)), size: 0.8, Dressing.coral, pot: Tone.brick)
@@ -140,9 +142,9 @@ extension Builder {
 
     /// The falling water: arcs that swell as the water runs down them, and splashes where they land. A quarter of
     /// the way on with each frame, so the last leads back to the first. Icicles in winter.
-    func fountainWater(frame: Int) {
+    func fountainWater(frame: Int, _ sprays: [Fountain.Spray] = Fountain.sprays) {
         var water = Mesh()
-        for spray in Fountain.sprays {
+        for spray in sprays {
             for jet in 0 ..< spray.jets {
                 if Snow.isFalling {
                     icicle(spray, jet, &water)

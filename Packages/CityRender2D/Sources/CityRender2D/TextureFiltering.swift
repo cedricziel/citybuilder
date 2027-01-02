@@ -42,7 +42,8 @@ public enum TextureFiltering {
         "building-marketplace", "building-marketplace-east-asian", "building-marketplace-mediterranean",
         "building-marketplace-middle-eastern"
     ]).union(houseAgeLooks).union(figureStems).union(goodsIcons).union(statusIcons).union(ruins)
-        .union(BirdArt.stems + [BirdArt.shadowName]).union(DecorArt.stems).union(sitterStems)
+        .union(BirdArt.stems + [BirdArt.shadowName]).union(DecorArt.stems).union(DecorArt.cultureStems)
+        .union(sitterStems)
 
     /// The ruins, one per footprint that can burn.
     static let ruins = SpriteAtlas.ruinSides.map { SpriteAtlas.ruinsName(footprint: Footprint(width: $0, height: $0)) }

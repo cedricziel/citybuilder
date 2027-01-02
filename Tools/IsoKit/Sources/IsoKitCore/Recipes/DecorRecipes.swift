@@ -3,7 +3,7 @@
 import SceneKit
 
 extension Recipes {
-    static let decor: [Recipe] = (garden + street).map { CellFit.fitted($0, look: .shipped) }
+    static let decor: [Recipe] = (garden + street + decorCultures).map { CellFit.fitted($0, look: .shipped) }
 
     /// Paving, hedge and flower bed in the 16 shapes of their neighbours, and three trees.
     private static let garden: [Recipe] = (0 ..< 16).flatMap { mask in
@@ -30,7 +30,7 @@ extension Recipes {
     ]
 
     /// A decoration stands at once, on whatever ground is there: no stages and no plot.
-    private static func piece(
+    static func piece(
         _ id: String, of entry: String, heightPx: Int, _ body: @escaping (Builder) -> Void
     ) -> Recipe {
         Recipe(id: id, entry: entry, cell: SpriteCell(footprint: 1, heightPx: heightPx), constructionFrames: 0, plot: nil) { kit, _ in

@@ -95,7 +95,7 @@ extension IsoWorldScene {
                 layer: snapshot.decorations, roads: roadLinkCache.roads, townCenter: roadLinkCache.townCenter,
                 planned: (kind, Set(ghost.row))
             )
-            let picture = planner.picture(of: kind, at: tile)
+            let picture = inCulture(planner.picture(of: kind, at: tile), snapshot.culture)
             guard showsSnow, let winter = DecorArt.winterName(for: picture), hasSprite(winter) else { return picture }
             return winter
         }
