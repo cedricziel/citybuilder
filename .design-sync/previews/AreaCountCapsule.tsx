@@ -20,3 +20,18 @@ export const MineSite = () => (
     <AreaCountCapsule text="Mine site: 4 rock tiles" device="mac" />
   </OnMap>
 );
+
+export const Row = () => (
+  <OnMap>
+    <AreaCountCapsule text="6 trees · $150" tone="placing" />
+    <AreaCountCapsule text="4 trees · that's all your money" tone="placing" />
+    <AreaCountCapsule text="Not enough money" tone="none" />
+  </OnMap>
+);
+
+export const RowInGerman = () => (
+  <OnMap>
+    <AreaCountCapsule text="6 Bäume · $150" tone="placing" />
+    <AreaCountCapsule text="4 Bäume · mehr Geld ist nicht da" tone="placing" />
+  </OnMap>
+);

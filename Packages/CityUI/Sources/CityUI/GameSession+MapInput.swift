@@ -69,8 +69,10 @@ public extension GameSession {
         shipFollow = nil
         guard !isPlacementPending else { return }
         switch activeTool {
-        case .inspect, .decorate:
+        case .inspect:
             return
+        case let .decorate(kind):
+            if !kind.isDear { extendRow(kind, to: tile) }
         case let .place(kind) where needsConfirmation(kind):
             return
         case .place(.road):
@@ -91,6 +93,7 @@ public extension GameSession {
     func handleDragEnd(completed: Bool) {
         endDragUndoStep()
         endRoadStroke(completed: completed)
+        endRow(completed: completed)
         let roads = markedRoads
         markedRoads = []
         if completed { requestDemolish(roads: roads) }

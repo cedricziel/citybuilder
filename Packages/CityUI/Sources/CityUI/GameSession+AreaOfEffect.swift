@@ -44,6 +44,7 @@ public extension GameSession {
     /// The count capsule over the ghost, while the ghost stands where its
     /// building could be placed and the building has something to count.
     var areaCountCapsule: AreaCountCapsuleModel? {
+        if rowDrag != nil { return rowLabel }
         guard let site = ghostSite(), let kind = site.item.building, isValidPlacement(kind, at: site.tile),
               let count = areaOfEffect()?.count,
               let text = AreaCountCapsuleModel.text(kind: kind, count: count)
@@ -82,6 +83,8 @@ public struct AreaCountCapsuleModel: Equatable, Sendable {
         case low
         /// Nothing in reach: red. Placing stays allowed.
         case none
+        /// What a row will place: green.
+        case placing
     }
 
     /// Below this many tiles in reach, a catchment reads low.
@@ -89,8 +92,19 @@ public struct AreaCountCapsuleModel: Equatable, Sendable {
 
     public let text: String
     public let tone: Tone
-    public let kind: BuildingKind
+    public let item: BuildItem
     public let anchor: TileCoordinate
+
+    public init(text: String, tone: Tone, item: BuildItem, anchor: TileCoordinate) {
+        self.text = text
+        self.tone = tone
+        self.item = item
+        self.anchor = anchor
+    }
+
+    public init(text: String, tone: Tone, kind: BuildingKind, anchor: TileCoordinate) {
+        self.init(text: text, tone: tone, item: .building(kind), anchor: anchor)
+    }
 
     /// "18 trees in reach", "12 open grass in reach" or "Mine site: 4 rock
     /// tiles"; nil for a kind that counts nothing.

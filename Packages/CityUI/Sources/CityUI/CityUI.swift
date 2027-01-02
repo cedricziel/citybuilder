@@ -316,6 +316,7 @@ public final class GameSession {
     public var selectedTool: BuildTool = .inspect {
         didSet {
             isPaintingRoad = false
+            rowDrag = nil
             // A ghost belongs to the tool it was started with.
             pendingPlacement = nil
             pendingRoadGap = nil
@@ -447,6 +448,7 @@ public final class GameSession {
     /// The roads the running demolish drag has crossed.
     @ObservationIgnored var markedRoads: [TileCoordinate] = []
     @ObservationIgnored var roadStroke = RoadStroke()
+    var rowDrag: RowDrag?
 
     /// Whether a building other than a road waits for a confirmation
     /// instead of committing on tap. On by default on iOS and Apple TV; macOS

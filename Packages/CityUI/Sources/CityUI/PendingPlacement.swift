@@ -78,8 +78,8 @@ public extension GameSession {
         case .inspect: true
         case let .place(kind): needsConfirmation(kind)
         case .demolish: false
-        // A tap places; a drag only moves the map.
-        case .decorate: true
+        // A drag draws a row. The dear two have none, so theirs moves the map.
+        case let .decorate(kind): kind.isDear
         }
     }
 

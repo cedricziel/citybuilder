@@ -40,7 +40,7 @@ struct AreaCountCapsule: View {
             ? session.arrowCenter(for: model.anchor, viewSize: screen.size, isPhone: screen.layout.isPhone)
             : nil
         return AreaCountCapsuleLayout.spot(
-            for: model.kind, at: model.anchor, camera: session.camera, on: screen,
+            for: model.item, at: model.anchor, camera: session.camera, on: screen,
             chrome: PlacementChrome(
                 showsArrows: arrows != nil, showsMinimap: showsMinimap,
                 barHeight: session.isPlacementPending ? session.hud.placementBarHeight : 0,
@@ -73,7 +73,7 @@ struct AreaCountCapsule: View {
         switch tone {
         case .neutral: .primary
         case .low: Color(red: 0.165, green: 0.09, blue: 0)
-        case .none: .white
+        case .none, .placing: .white
         }
     }
 
@@ -83,6 +83,7 @@ struct AreaCountCapsule: View {
         case .neutral: Capsule().fill(.regularMaterial).shadow(color: .black.opacity(0.15), radius: 4, y: 1)
         case .low: Capsule().fill(Color.orange.opacity(0.88))
         case .none: Capsule().fill(Color.red.opacity(0.85))
+        case .placing: Capsule().fill(Color(red: 0.12, green: 0.5, blue: 0.22))
         }
     }
 }
@@ -130,7 +131,11 @@ enum AreaCountCapsuleLayout {
     /// The point the capsule's bottom centre sits on: over the middle of
     /// a `kind` plot at `anchor`, a roof's height above its top corner.
     static func point(above kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, viewSize: CGSize) -> CGPoint {
-        let plot = plot(of: kind, at: anchor, camera: camera, viewSize: viewSize)
+        point(above: .building(kind), at: anchor, camera: camera, viewSize: viewSize)
+    }
+
+    static func point(above item: BuildItem, at anchor: TileCoordinate, camera: Camera, viewSize: CGSize) -> CGPoint {
+        let plot = plot(of: item, at: anchor, camera: camera, viewSize: viewSize)
         return CGPoint(x: plot.midX, y: plot.minY - roofLift * CGFloat(camera.zoom) - gap)
     }
 
@@ -188,7 +193,14 @@ enum AreaCountCapsuleLayout {
         for kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, on screen: HUDScreen, chrome: PlacementChrome,
         arrowsAt: CGPoint? = nil
     ) -> Spot {
-        let plot = plot(of: kind, at: anchor, camera: camera, viewSize: screen.size)
+        spot(for: .building(kind), at: anchor, camera: camera, on: screen, chrome: chrome, arrowsAt: arrowsAt)
+    }
+
+    static func spot(
+        for item: BuildItem, at anchor: TileCoordinate, camera: Camera, on screen: HUDScreen, chrome: PlacementChrome,
+        arrowsAt: CGPoint? = nil
+    ) -> Spot {
+        let plot = plot(of: item, at: anchor, camera: camera, viewSize: screen.size)
         let ghost = PlacementHUDLayout.viewPoint(forTile: anchor, camera: camera, viewSize: screen.size)
         let isPhone = screen.layout.isPhone
         let buttons = chrome.showsArrows
@@ -211,7 +223,7 @@ enum AreaCountCapsuleLayout {
         // The iPhone hides its minimap beside the landscape rail.
         let hasMinimap = chrome.showsMinimap && !(isPhone && MinimapLayout.corner(for: screen.layout) == .bottomTrailing)
         return Spot(
-            above: point(above: kind, at: anchor, camera: camera, viewSize: screen.size),
+            above: point(above: item, at: anchor, camera: camera, viewSize: screen.size),
             below: plot.maxY + gap,
             buttons: buttons,
             isHeld: arrowsAt.map { $0 != ghost } ?? false,
@@ -220,8 +232,8 @@ enum AreaCountCapsuleLayout {
         )
     }
 
-    private static func plot(of kind: BuildingKind, at anchor: TileCoordinate, camera: Camera, viewSize: CGSize) -> CGRect {
-        let footprint = BuildingCatalog.spec(for: kind).footprint
+    private static func plot(of item: BuildItem, at anchor: TileCoordinate, camera: Camera, viewSize: CGSize) -> CGRect {
+        let footprint = item.footprint
         return PlacementHUDLayout.plotFrame(anchor: anchor, footprint: footprint, camera: camera, viewSize: viewSize)
     }
 

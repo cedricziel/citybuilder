@@ -37,9 +37,25 @@ extension RemoteInputMapper {
         }
     }
 
+    /// Select sets a row's start on the reticle, and a second select its end.
+    mutating func selectRow(session: GameSession) -> [RemoteEffect] {
+        guard case let .decorate(kind) = session.selectedTool else { return [] }
+        let started = session.rowDrag != nil
+        session.extendRow(kind, to: session.reticleTile)
+        if started { session.endRow(completed: true) }
+        return []
+    }
+
+    /// A row under way reaches to wherever the reticle is.
+    func stretchRow(session: GameSession) {
+        guard let row = session.rowDrag else { return }
+        session.extendRow(row.kind, to: session.reticleTile)
+    }
+
     /// While painting, a click paints the tile it steps onto. Swipes never
     /// paint, and demolish never paints.
     func paintAfterClick(from previous: TileCoordinate, session: GameSession) {
+        stretchRow(session: session)
         guard session.isPaintingRoad, session.reticleTile != previous else { return }
         session.handleTap(at: session.reticleTile)
     }
@@ -65,6 +81,8 @@ extension RemoteInputMapper {
             session.clearTool()
         } else if session.isPaintingRoad {
             session.isPaintingRoad = false
+        } else if session.rowDrag != nil {
+            session.rowDrag = nil
         } else if session.selectedTool != .inspect {
             session.clearTool()
         } else if let authoring = session.routeAuthoring {

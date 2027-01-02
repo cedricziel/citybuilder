@@ -7,7 +7,11 @@ extension GameSession {
     /// the tick boundary, so the green / red tint matches reality.
     /// A pending placement overrides the hover.
     public func ghostState() -> GhostPreview? {
-        ghostSite().map { ghostPreview($0.item, tile: $0.tile) }
+        if let row = rowDrag {
+            guard let first = row.anchors.first else { return nil }
+            return GhostPreview(item: .decoration(row.kind), tile: first, valid: true, row: row.anchors)
+        }
+        return ghostSite().map { ghostPreview($0.item, tile: $0.tile) }
     }
 
     /// What the ghost shows and where: the pending placement, else
@@ -83,11 +87,22 @@ extension GameSession {
         case let .building(kind): .place(kind, at: tile)
         case let .decoration(kind): .decorate(kind, at: [tile])
         }
-        guard !world.pendingCommands.contains(command) else { return }
+        if case .decoration = item { return placePieces(command) }
+        place(command)
+    }
+
+    /// A `decorate` command, for one piece or a row of them: one step for Undo.
+    func placePieces(_ command: Command) {
+        if place(command) { UISounds.play(.place) }
+    }
+
+    @discardableResult
+    private func place(_ command: Command) -> Bool {
+        guard !world.pendingCommands.contains(command) else { return false }
         beginUndoStep()
         enqueue(command)
         haptics.play(.placed)
-        if case .decoration = item { UISounds.play(.place) }
+        return true
     }
 
     func costBreakdown(
@@ -170,6 +185,9 @@ extension GameSession {
         /// red.
         public let costBreakdown: [Good: GhostCost]?
 
+        /// The tiles of a row being dragged, the first of them `tile`; empty otherwise.
+        public let row: [TileCoordinate]
+
         /// The building; nil for a decoration.
         public var kind: BuildingKind? {
             item.building
@@ -179,12 +197,14 @@ extension GameSession {
             item: BuildItem,
             tile: TileCoordinate,
             valid: Bool,
-            costBreakdown: [Good: GhostCost]? = nil
+            costBreakdown: [Good: GhostCost]? = nil,
+            row: [TileCoordinate] = []
         ) {
             self.item = item
             self.tile = tile
             self.valid = valid
             self.costBreakdown = costBreakdown
+            self.row = row
         }
 
         /// View-helper: `isShort(.wood, in: breakdown)` returns true
