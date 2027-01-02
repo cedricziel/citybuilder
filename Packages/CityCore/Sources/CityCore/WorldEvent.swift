@@ -166,6 +166,8 @@ public enum WorldEvent: Sendable {
     case shipStillIdle(ship: EntityID)
     /// The first family to fall back because the luxury ran out, once per game; `World.luxurySupply` says why there is none.
     case familyLostLuxury(house: EntityID)
+    /// A family of merchants fell back and `good` is nowhere to be had.
+    case familyLostGood(house: EntityID, good: Good)
     /// A resident left a player's house because food ran short past its grace.
     case residentLeftHungry(house: EntityID)
 
@@ -279,6 +281,8 @@ extension WorldEvent: Equatable {
              let (.familyLostLuxury(lHouse), .familyLostLuxury(rHouse)),
              let (.residentLeftHungry(lHouse), .residentLeftHungry(rHouse)):
             return lHouse == rHouse
+        case let (.familyLostGood(lHouse, lGood), .familyLostGood(rHouse, rGood)):
+            return lHouse == rHouse && lGood == rGood
         case let (.settlersLanded(lIsland, lCenter), .settlersLanded(rIsland, rCenter)):
             return lIsland == rIsland && lCenter == rCenter
         case let (.settlersReturned(lIsland, lRefund, lCalled), .settlersReturned(rIsland, rRefund, rCalled)):
@@ -333,6 +337,7 @@ public extension WorldEvent {
              let .shipThankedForLuxury(building, _),
              let .shipStillIdle(building),
              let .familyLostLuxury(building),
+             let .familyLostGood(building, _),
              let .residentLeftHungry(building),
              let .settlersLanded(_, building):
             return building
@@ -422,6 +427,7 @@ public extension WorldEvent {
              .shipThankedForLuxury,
              .shipStillIdle,
              .familyLostLuxury,
+             .familyLostGood,
              .residentLeftHungry,
              .settlersLanded,
              .settlersReturned:
@@ -488,6 +494,7 @@ public extension WorldEvent {
         case .residentLeftHungry: return 50
         case .settlersLanded: return 51
         case .settlersReturned: return 52
+        case .familyLostGood: return 53
         }
     }
 }

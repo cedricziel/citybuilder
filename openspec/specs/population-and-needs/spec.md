@@ -258,3 +258,37 @@ A house SHALL count, for each need that binds it, the consumption intervals in a
 #### Scenario: The generator rejects a grace above 254
 - **WHEN** a pack declares a tier with `declineGrace: 255`
 - **THEN** the generator exits with a failure that names the pack, the tier and the field, because a house counts its short intervals up to 255 and Easy adds one
+
+### Requirement: A good that costs a family its standing is reported
+
+When a player's house of merchants falls back, the simulation SHALL report at most one good it was short of for its whole grace, naming the house and the good: the first of planks, bread, tools, cloth and the culture's luxury that no store of the player's holds and no route brings home. In an island game the luxury SHALL NOT be reported this way, and a fall that reports the luxury's own event SHALL report no other good. It SHALL report nothing when the house was short of food for its grace too.
+
+The same good SHALL NOT be reported again within 6,000 ticks, and no good SHALL be reported within 600 ticks of the last notice, whichever good that named. When each good was last reported SHALL persist with the save; a save from before SHALL load as nothing reported. The rules for falling back SHALL stay as they are.
+
+#### Scenario: A family that falls for want of bread is reported
+- **WHEN** a house of merchants falls back after its grace without bread, and no store holds bread
+- **THEN** one event names the house and bread
+
+#### Scenario: One fall tells one good
+- **WHEN** a house of merchants falls back short of planks, bread and tools
+- **THEN** one event names planks, and none follows for that fall
+
+#### Scenario: Hunger has its own word
+- **WHEN** a house of merchants falls back short of food and bread
+- **THEN** no good is reported
+
+#### Scenario: A good in a store or on its way is not told
+- **WHEN** a house falls back for want of bread while a store holds bread, or a route brings bread home
+- **THEN** bread is not reported
+
+#### Scenario: A good is told again after ten minutes
+- **WHEN** another house falls back for want of bread within 6,000 ticks of the notice, and a third one after them
+- **THEN** only the third is reported
+
+#### Scenario: Another good does not follow right behind
+- **WHEN** one house falls back for want of bread and another for want of tools within 600 ticks
+- **THEN** only bread is reported
+
+#### Scenario: Outside island games the luxury is told too
+- **WHEN** a house of merchants in a game without islands falls back for want of beer
+- **THEN** one event names the house and beer

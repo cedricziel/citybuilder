@@ -18,6 +18,12 @@ public extension World {
 
     /// Whether a ship sails a route that lands the luxury or its crop at home.
     var shipsLuxuryHome: Bool {
+        shipsHome(where: isLuxury)
+    }
+
+    /// Whether a ship of the player's sails a route that loads a matching good
+    /// abroad and lands it at home.
+    internal func shipsHome(where matches: (Good) -> Bool) -> Bool {
         let map = tileToIslandMap()
         let home = homeIslandID(in: map)
         return ships.values.contains { ship in
@@ -33,7 +39,7 @@ public extension World {
                     }
                 }
             }
-            return loaded.intersection(landed).contains(where: isLuxury)
+            return loaded.intersection(landed).contains(where: matches)
         }
     }
 }

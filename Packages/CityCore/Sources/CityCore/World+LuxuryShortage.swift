@@ -56,7 +56,7 @@ public extension World {
 
     /// Whether any of the player's stores holds the culture's luxury.
     var storesHoldLuxury: Bool {
-        goodsBuffers(of: .player).contains { hubHolds(culture.luxury, $0.id) }
+        storesHold(culture.luxury)
     }
 
     /// Units of the luxury the player's merchants drink in a season when none
@@ -68,6 +68,10 @@ public extension World {
 }
 
 extension World {
+    func storesHold(_ good: Good) -> Bool {
+        goodsBuffers(of: .player).contains { hubHolds(good, $0.id) }
+    }
+
     /// Reports once per game that a family fell back for want of the luxury,
     /// unless a ship brings it. Spec: `population-and-needs` / The first
     /// family that loses the luxury is reported.
@@ -75,6 +79,7 @@ extension World {
         guard let islandGame, islandGame.firstFallen == nil, islandGame.luxuryFrom == nil, house.owner == .player, !shipsLuxuryHome
         else { return }
         self.islandGame?.firstFallen = house.id
+        markShortageTold(culture.luxury)
         events.append(.familyLostLuxury(house: house.id))
     }
 

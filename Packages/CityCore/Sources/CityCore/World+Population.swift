@@ -32,7 +32,7 @@ extension World {
             let takesLuxury = isIslandGame && building.owner == .player && tier.next == .merchants
             let waits = takesLuxury && !pastGrace && missing == [culture.luxury]
             let advance: Advance = missing?.isEmpty == true ? .ready : waits ? .waiting : .no
-            let ranOut = pop.shortIntervals(of: culture.luxury) >= declineGrace(of: tier)
+            let before = pop
             updateTier(&pop, advance: advance, modifiers: modifiers, pastGrace: pastGrace, festive: festive.contains(building.id))
             if takesLuxury, pop.tier == .merchants, pop.stock(of: culture.luxury) == 0, let hub {
                 pop.addStock(culture.luxury, amount: 1)
@@ -41,12 +41,21 @@ extension World {
             populations[building.id] = pop
             if pop.tier == .citizens { askForLuxury(building, events: &events) }
             if tier < pop.tier, pop.tier == .merchants { thankTheShip(building, events: &events) }
-            if ranOut, pop.tier < tier { noteLostLuxury(building, events: &events) }
+            if pop.tier < tier { noteFall(building, family: before, events: &events) }
             if isIslandGame, building.owner == .player, let hub {
                 takers.note(building, pop, luxury: culture.luxury, missing: missing, hub: hub)
             }
         }
         serveCitizensLuxury(takers, events: &events)
+    }
+
+    /// Why the family fell, from how it stood just before. The island's word
+    /// about the luxury comes first, and keeps the other goods quiet.
+    private mutating func noteFall(_ house: Building, family: HousePopulation, events: inout [WorldEvent]) {
+        if family.shortIntervals(of: culture.luxury) >= declineGrace(of: family.tier) {
+            noteLostLuxury(house, events: &events)
+        }
+        if family.tier == .merchants { noteLostGood(house, family: family, events: &events) }
     }
 
     private mutating func consumeIfDue(_ pop: inout HousePopulation, building: Building) {
