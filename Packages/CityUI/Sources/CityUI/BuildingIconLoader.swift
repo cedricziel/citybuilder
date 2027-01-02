@@ -17,6 +17,42 @@ public enum BuildingIconLoader {
         }
     }
 
+    /// The picture of a piece on its own: joined to nothing, a hedge running along.
+    public static func textureName(for kind: DecorationKind) -> String {
+        switch kind {
+        case .paving: "decor-paving-c0"
+        case .tree: "decor-tree"
+        case .hedge: "decor-hedge-c5"
+        case .flowerBed: "decor-bed-c0"
+        case .lamp: "decor-lamp"
+        case .bench: "decor-bench-s"
+        case .statue: "decor-statue"
+        case .fountain: "decor-fountain-operational-0"
+        }
+    }
+
+    @MainActor private static var decorCache: [DecorationKind: Image] = [:]
+
+    @MainActor
+    public static func image(for kind: DecorationKind) -> Image {
+        if let cached = decorCache[kind] { return cached }
+        let image = loadImage(named: textureName(for: kind), interpolation: .high, fallback: "leaf.fill")
+        decorCache[kind] = image
+        return image
+    }
+
+    @MainActor
+    public static func image(for item: BuildItem) -> Image {
+        switch item {
+        case let .building(kind): image(for: kind)
+        case let .decoration(kind): image(for: kind)
+        }
+    }
+
+    public static func interpolation(for item: BuildItem) -> Image.Interpolation {
+        item.building.map { interpolation(for: $0) } ?? .high
+    }
+
     /// Smooth for linearly filtered kit renders, which nearest scaling turns jaggy; crisp for pixel art.
     public static func interpolation(for kind: BuildingKind) -> Image.Interpolation {
         TextureFiltering.mode(for: textureName(for: kind)) == .linear ? .high : GoodIconLoader.pixelArtInterpolation

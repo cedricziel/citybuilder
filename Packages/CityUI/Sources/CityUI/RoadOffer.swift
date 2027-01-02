@@ -98,7 +98,8 @@ extension GameSession {
     /// The tool strip's line, for a site the player chose: the pending building, else the pointer's
     /// tile. The iPhone's bar says it itself.
     func armedRoadLine(idiom: HUDIdiom) -> String? {
-        guard idiom != .phone, let (kind, tile) = ghostSite(), placementRefusal(kind, at: tile) == nil else { return nil }
+        guard idiom != .phone, let (item, tile) = ghostSite(), let kind = item.building, placementRefusal(kind, at: tile) == nil
+        else { return nil }
         return roadLine(for: kind, at: tile)
     }
 

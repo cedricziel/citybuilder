@@ -50,7 +50,7 @@ public extension GameSession {
         return PlacementHUDViewModel(
             session: self,
             anchor: pending.anchor,
-            reason: placementRefusal(pending.kind, at: pending.anchor)?.message(in: world)
+            reason: placementRefusal(pending.item, at: pending.anchor)?.message(in: world)
         )
     }
 }

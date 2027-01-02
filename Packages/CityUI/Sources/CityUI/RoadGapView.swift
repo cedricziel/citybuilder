@@ -97,7 +97,7 @@ extension GameSession {
     var roadGapRefusal: PlacementRefusal? {
         guard let gap = pendingRoadGap?.gap else { return nil }
         if let blocked = gap.blocked.first {
-            return .turnedDown(blocked.reason, placing: .road, at: blocked.tile, in: world)
+            return .turnedDown(blocked.reason, placing: .building(.road), at: blocked.tile, in: world)
         }
         return world.economy.balance >= gap.cost ? nil : .noMoney
     }
@@ -142,7 +142,7 @@ extension GameSession {
             GameText.string("roadGap.missing.many", count)
         }
         return PlacementBarContent(
-            kind: .road,
+            item: .building(.road),
             name: title,
             price: isOpenWay ? HUDViewModel.formatMoney(gap.cost) : "",
             materials: [],

@@ -59,7 +59,7 @@ func aSailedLuxuryGoesToItsChain() {
 
     session.follow(.good(.beer), animated: false)
 
-    #expect(session.buildRail.leadingTile == session.world.chain(for: .beer).first)
+    #expect(session.buildRail.leadingTile == session.world.chain(for: .beer).first.map(BuildItem.building))
 }
 
 @MainActor
@@ -98,7 +98,7 @@ func clothRowAfterItsResearch() throws {
 
     try session.follow(#require(cloth.tap), animated: false)
 
-    #expect(session.buildRail.leadingTile == .weaver)
+    #expect(session.buildRail.leadingTile == .building(.weaver))
     #expect(session.hud.researchFocus == nil)
 }
 

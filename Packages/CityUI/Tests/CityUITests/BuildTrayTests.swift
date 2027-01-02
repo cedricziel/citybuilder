@@ -42,9 +42,9 @@ private let at = TileCoordinate(x: 4, y: 4)
 func trayListsEveryCategoryInOrder() {
     let session = makeSession(world: .newGame())
     let tiles = session.buildTrayTiles
-    #expect(tiles.map(\.kind) == BuildCategory.allCases.flatMap { BuildCategory.kinds(in: $0, isHidden: session.isHidden) })
-    #expect(tiles.count == Set(tiles.map(\.kind)).count)
-    #expect(tiles.filter(\.startsCategory).map(\.category) == [.gather, .craft])
+    #expect(tiles.map(\.item) == BuildCategory.allCases.flatMap { BuildCategory.items(in: $0, isHidden: session.isHidden) })
+    #expect(tiles.count == Set(tiles.map(\.item)).count)
+    #expect(tiles.filter(\.startsCategory).map(\.category) == [.gather, .craft, .decor])
 }
 
 @MainActor
@@ -54,10 +54,10 @@ func categoryButtonJumpsToItsTiles() {
     var rail = BuildRailModel()
     rail.showTray(at: .gather, in: session)
     #expect(rail.openDrawer != nil)
-    #expect(rail.leadingTile == session.buildTrayTiles.first { $0.category == .gather }?.kind)
+    #expect(rail.leadingTile == session.buildTrayTiles.first { $0.category == .gather }?.item)
     rail.showTray(at: .craft, in: session)
     #expect(rail.openDrawer != nil)
-    #expect(rail.leadingTile == session.buildTrayTiles.first { $0.category == .craft }?.kind)
+    #expect(rail.leadingTile == session.buildTrayTiles.first { $0.category == .craft }?.item)
     #expect(rail.highlightedCategory(armed: session.selectedTool) == .craft)
 }
 
@@ -66,7 +66,7 @@ func categoryButtonJumpsToItsTiles() {
 func scrollingMovesTheHighlight() {
     let session = makeSession()
     var rail = houseArmed(in: session)
-    rail.leadingTile = .sawmill
+    rail.leadingTile = .building(.sawmill)
     #expect(rail.highlightedCategory(armed: session.selectedTool) == .craft)
 }
 
@@ -172,12 +172,12 @@ func secondHouseTakesTwoTaps() {
 func cancelBringsTheTrayBack() {
     let session = makeSession()
     var rail = houseArmed(in: session)
-    rail.leadingTile = .warehouse
+    rail.leadingTile = .building(.warehouse)
     let tiles = session.buildTrayTiles
     session.handleTap(at: at)
     session.cancelFromPlacementBar()
     #expect(session.buildTrayTiles == tiles)
-    #expect(rail.leadingTile == .warehouse)
+    #expect(rail.leadingTile == .building(.warehouse))
     #expect(session.selectedTool == .place(.house))
     #expect(session.world.pendingCommands.isEmpty)
 }
@@ -312,7 +312,7 @@ func coachMarkLeavesTheBuildControlsFree(size: CGSize, idiom: HUDIdiom) {
 func highlightedCategoryJumpsBackAfterScrolling() {
     let session = makeSession()
     var rail = houseArmed(in: session)
-    let town = session.buildTrayTiles.filter { $0.category == .town }.map(\.kind)
+    let town = session.buildTrayTiles.filter { $0.category == .town }.map(\.item)
     rail.leadingTile = town[1]
 
     rail.showTray(at: .town, in: session)

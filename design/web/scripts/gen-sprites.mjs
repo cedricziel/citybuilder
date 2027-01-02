@@ -154,6 +154,15 @@ emit("buildings.ts", "buildingSprites", buildings);
 emit("terrain.ts", "terrainSprites", terrain);
 emit("terrainObjects.ts", "terrainObjectSprites", terrainObjects);
 emit("decor.ts", "decorSprites", decor);
+// The build tiles' pictures of decorations are the app's own HUD icons, which carry no ground shadow.
+const iconArt = join(repo, "Packages/CityRender2D/Sources/CityRender2D/Resources/IconArt");
+const decorIcons = Object.fromEntries(
+  readdirSync(iconArt)
+    .filter((file) => file.startsWith("decor-"))
+    .sort()
+    .map((file) => [file.slice("decor-".length, -4), `data:image/png;base64,${readFileSync(join(iconArt, file)).toString("base64")}`]),
+);
+emit("decorIcons.ts", "decorIcons", decorIcons);
 emit("decorWinter.ts", "decorWinterSprites", decorWinter);
 writeFileSync(
   join(out, "decorSizes.ts"),

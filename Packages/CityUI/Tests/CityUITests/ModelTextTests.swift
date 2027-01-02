@@ -13,9 +13,9 @@ struct ModelTextTests {
 
     @Test("tool hints name the platform's action in whole sentences")
     func toolHints() {
-        #expect(ToolStripText.hint(for: .demolish, idiom: .phone) == "Tap a building to demolish")
-        #expect(ToolStripText.hint(for: .demolish, idiom: .tv) == "Click a building to demolish")
-        #expect(GameText.string("tool.demolishHint.tap", in: .de) == "Tippe auf ein Gebäude, um es abzureißen")
+        #expect(ToolStripText.hint(for: .demolish, idiom: .phone) == "Tap what you want to remove")
+        #expect(ToolStripText.hint(for: .demolish, idiom: .tv) == "Click what you want to remove")
+        #expect(GameText.string("tool.demolishHint.tap", in: .de) == "Tippe an, was weg soll")
     }
 
     @Test("a perk keeps its literal percent sign")

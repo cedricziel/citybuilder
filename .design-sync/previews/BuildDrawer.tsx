@@ -1,4 +1,4 @@
-import { BuildDrawer, WorldBackdrop, gatherDrawerTiles } from "@citybuilder/ui";
+import { BuildDrawer, WorldBackdrop, decorDrawerTiles, gatherDrawerTiles, germanDecorDrawerTiles } from "@citybuilder/ui";
 
 const OnMap = ({ children }: { children: React.ReactNode }) => (
   <WorldBackdrop width={460} height={390} zoom={2}>
@@ -32,5 +32,17 @@ export const Craft = () => (
         { label: "Weaver", art: "weaver", cost: 120, needs: "Weaving" },
       ]}
     />
+  </OnMap>
+);
+
+export const Decor = () => (
+  <OnMap>
+    <BuildDrawer category="Decor" tiles={decorDrawerTiles} columns={4} armed="Tree" />
+  </OnMap>
+);
+
+export const DecorGerman = () => (
+  <OnMap>
+    <BuildDrawer category="Deko" tiles={germanDecorDrawerTiles} columns={4} />
   </OnMap>
 );

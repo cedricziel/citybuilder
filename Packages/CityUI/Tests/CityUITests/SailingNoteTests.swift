@@ -105,7 +105,7 @@ struct SailingNoteTests {
         #expect(town.session.shownNote == nil)
         #expect(town.session.sailingCard != nil)
         #expect(town.session.buildRail.openDrawer == BuildCategory.of(.port))
-        #expect(town.session.buildRail.leadingTile == .port)
+        #expect(town.session.buildRail.leadingTile == .building(.port))
     }
 
     @Test("scenario: the steps wait for Show me")

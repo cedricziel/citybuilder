@@ -169,9 +169,9 @@ struct PlacementBarView: View, Equatable {
     }
 
     private var icon: some View {
-        BuildingIconLoader.image(for: content.kind)
+        BuildingIconLoader.image(for: content.item)
             .resizable()
-            .interpolation(BuildingIconLoader.interpolation(for: content.kind))
+            .interpolation(BuildingIconLoader.interpolation(for: content.item))
             .scaledToFit()
             .frame(width: 42, height: 34)
             .frame(width: PlacementBarLayout.pictureSize.width, height: PlacementBarLayout.pictureSize.height)

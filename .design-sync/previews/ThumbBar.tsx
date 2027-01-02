@@ -18,3 +18,16 @@ export const Rail = () => (
     </div>
   </WorldBackdrop>
 );
+
+export const Decor = () => (
+  <WorldBackdrop width={375} height={170} zoom={2}>
+    <div style={{ position: "absolute", left: 8, right: 8, bottom: 8, display: "flex", flexDirection: "column", gap: 12 }}>
+      <ThumbBar building active="Decor" />
+      <ThumbBar
+        building
+        active="Decor"
+        labels={{ Done: "Fertig", Town: "Stadt", Gather: "Sammeln", Craft: "Handwerk", Decor: "Deko", Speed: "Tempo" }}
+      />
+    </div>
+  </WorldBackdrop>
+);

@@ -47,7 +47,7 @@ struct CitybuilderMacApp: App {
                         },
                         ghostProvider: {
                             guard let state = ghost() else { return nil }
-                            return IsoWorldScene.GhostState(kind: state.kind, tile: state.tile, valid: state.valid)
+                            return IsoWorldScene.GhostState(item: state.item, tile: state.tile, valid: state.valid)
                         },
                         selectionProvider: selection,
                         inspectingProvider: inspect,

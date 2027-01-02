@@ -182,7 +182,7 @@ struct WinterNoteTests {
         town.begin(.autumn)
         town.session.acceptNote(animated: false)
         #expect(town.session.shownNote == nil)
-        #expect(town.session.buildRail.leadingTile == .farm)
+        #expect(town.session.buildRail.leadingTile == .building(.farm))
     }
 }
 

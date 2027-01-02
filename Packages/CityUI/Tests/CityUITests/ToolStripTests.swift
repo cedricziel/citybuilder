@@ -33,7 +33,7 @@ func scenarioTheGuidesWarningWrapsOnAPhone() {
 
 @Test("scenario: tool strip hint")
 func scenarioToolStripHint() {
-    #expect(ToolStripText.hint(for: .demolish, idiom: .mac) == "Click a building to demolish")
+    #expect(ToolStripText.hint(for: .demolish, idiom: .mac) == "Click what you want to remove")
     #expect(ToolStripText.hint(for: .place(.house), idiom: .mac) == "Click or drag to place house")
 }
 
@@ -46,7 +46,7 @@ func scenarioAppleTVToolStripHints() {
 @Test("Apple TV tool strip hints for painting and demolish")
 func appleTVToolStripHintsForPaintingAndDemolish() {
     #expect(ToolStripText.hint(for: .place(.road), idiom: .tv, paintingRoad: true) == "Click to stop painting road")
-    #expect(ToolStripText.hint(for: .demolish, idiom: .tv) == "Click a building to demolish")
+    #expect(ToolStripText.hint(for: .demolish, idiom: .tv) == "Click what you want to remove")
     #expect(ToolStripText.hint(for: .place(.road), idiom: .pad) == "Tap or drag to place road")
 }
 

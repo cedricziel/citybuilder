@@ -200,7 +200,7 @@ extension GameSession {
         guard hud.placementBarHeight > 0, turned || !isChoosingBuilding else { return }
         let camera = settledCamera
         let ghost = PlacementHUDLayout.viewPoint(forTile: pending.anchor, camera: camera, viewSize: screen.size)
-        let footprint = BuildingCatalog.spec(for: pending.kind).footprint
+        let footprint = pending.item.footprint
         let reach = PlacementClearance.reach(footprint: footprint, zoom: CGFloat(camera.zoom))
         let bar = PlacementBarLayout.frame(on: screen, height: hud.placementBarHeight)
         let area = PlacementBarLayout.freeArea(on: screen, showsMinimap: showsMinimap)
@@ -216,7 +216,7 @@ extension GameSession {
     func plotFrame(viewSize: CGSize) -> CGRect? {
         guard let pending = pendingPlacement else { return nil }
         return PlacementHUDLayout.plotFrame(
-            anchor: pending.anchor, footprint: BuildingCatalog.spec(for: pending.kind).footprint,
+            anchor: pending.anchor, footprint: pending.item.footprint,
             camera: settledCamera, viewSize: viewSize
         )
     }

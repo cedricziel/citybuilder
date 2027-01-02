@@ -28,6 +28,55 @@ private func decorCovers() throws -> [URL] {
     }
 }
 
+/// The @2x sprite an icon is copied from.
+private func iconSource(_ name: String) -> URL {
+    (name.hasPrefix("decor-") ? decorAtlases[0] : atlas).appendingPathComponent("\(name)@2x.png")
+}
+
+/// The lightness of the baked ground shadow's pixels, which are translucent and near black. An object's
+/// own black edges are darker, and its lit edges lighter.
+private let shadowTones = 30 ..< 80
+
+/// A sprite without the shadow it casts on the ground. An icon stands on parchment, where the shadow,
+/// cut off at the icon's bounds, reads as a grey block.
+private func withoutGroundShadow(_ image: CGImage) throws -> CGImage {
+    var pixels = try rgba(image)
+    for start in stride(from: 0, to: pixels.count, by: 4) {
+        let alpha = Int(pixels[start + 3])
+        guard alpha > 0, alpha < 192 else { continue }
+        let tone = Int(pixels[start ..< start + 3].max() ?? 0) * 255 / alpha
+        if shadowTones.contains(tone) { pixels.replaceSubrange(start ..< start + 4, with: [0, 0, 0, 0]) }
+    }
+    let context = try bitmap(width: image.width, height: image.height)
+    try #require(context.data).copyMemory(from: pixels, byteCount: pixels.count)
+    return try #require(context.makeImage())
+}
+
+/// The file an icon is shipped as: the sprite itself, or for a decoration the sprite without its ground shadow.
+private func iconFile(_ name: String) throws -> Data {
+    guard name.hasPrefix("decor-") else { return try Data(contentsOf: iconSource(name)) }
+    let data = NSMutableData()
+    let destination = try #require(CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil))
+    try CGImageDestinationAddImage(destination, withoutGroundShadow(image(at: iconSource(name))), nil)
+    try #require(CGImageDestinationFinalize(destination))
+    return data as Data
+}
+
+private func bitmap(width: Int, height: Int) throws -> CGContext {
+    try #require(CGContext(
+        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ))
+}
+
+/// An image's premultiplied pixels, row 0 at the top.
+private func rgba(_ image: CGImage) throws -> [UInt8] {
+    let context = try bitmap(width: image.width, height: image.height)
+    context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+    let count = image.width * image.height * 4
+    return try Array(UnsafeBufferPointer(start: #require(context.data).bindMemory(to: UInt8.self, capacity: count), count: count))
+}
+
 private let shipped = package.appendingPathComponent("Sources/CityRender2D/Resources")
 private let rewrites = ProcessInfo.processInfo.environment["UPDATE_SPRITE_DATA"] != nil
 
@@ -43,14 +92,8 @@ private func contentTop(_ image: CGImage) throws -> Double {
 
 /// The alpha of an image's pixels, row 0 at the top.
 private func alpha(_ image: CGImage) throws -> [UInt8] {
-    let (width, height) = (image.width, image.height)
-    let context = try #require(CGContext(
-        data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
-        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-    ))
-    context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-    let pixels = try #require(context.data).bindMemory(to: UInt8.self, capacity: width * height * 4)
-    return (0 ..< width * height).map { pixels[$0 * 4 + 3] }
+    let pixels = try rgba(image)
+    return stride(from: 3, to: pixels.count, by: 4).map { pixels[$0] }
 }
 
 /// The box, in points from the bottom left, of a sprite's pixels that show at all.
@@ -68,7 +111,11 @@ func atlasImage(_ file: String) throws -> CGImage {
 }
 
 private func image(at url: URL) throws -> CGImage {
-    let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
+    try image(from: Data(contentsOf: url))
+}
+
+private func image(from data: Data) throws -> CGImage {
+    let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
     return try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
 }
 
@@ -225,26 +272,30 @@ func groundTilesMatchTheSprites() throws {
     #expect(kept.count == wanted.count, "run `make sprite-data`: a bundled tile is no longer in the atlas")
 }
 
-@Test("the bundled HUD icons are copies of the @2x atlas sprites")
+@Test("the bundled HUD icons are the @2x atlas sprites, decorations without their ground shadow")
 func iconArtMatchesTheSprites() throws {
     // Port and shipyard have one sprite per facing; the HUD shows the south-facing one.
     let buildings = BuildingKind.allCases.map { "building-\($0.rawValue)" + ($0 == .port || $0 == .shipyard ? "-s" : "") }
-    let wanted = buildings + Good.allCases.map { "good-\($0.rawValue)" } + ["ship-e-0"]
+    let pieces = [
+        "decor-paving-c0", "decor-tree", "decor-hedge-c5", "decor-bed-c0", "decor-lamp", "decor-bench-s", "decor-statue",
+        "decor-fountain-operational-0"
+    ]
+    let wanted = buildings + Good.allCases.map { "good-\($0.rawValue)" } + ["ship-e-0"] + pieces
     let icons = shipped.appendingPathComponent("IconArt")
     if rewrites {
         try? FileManager.default.removeItem(at: icons)
         try FileManager.default.createDirectory(at: icons, withIntermediateDirectories: true)
         for name in wanted {
-            try FileManager.default.copyItem(
-                at: atlas.appendingPathComponent("\(name)@2x.png"), to: icons.appendingPathComponent("\(name).png")
-            )
+            try iconFile(name).write(to: icons.appendingPathComponent("\(name).png"))
         }
         return
     }
     for name in wanted {
         let copy = icons.appendingPathComponent("\(name).png")
-        let sprite = try Data(contentsOf: atlas.appendingPathComponent("\(name)@2x.png"))
-        #expect((try? Data(contentsOf: copy)) == sprite, "run `make sprite-data`: \(name)")
+        // Pixels, not bytes: the encoder may differ between systems.
+        let shipped = try rgba(image(at: copy))
+        let wanted = try rgba(image(from: iconFile(name)))
+        #expect(shipped == wanted, "run `make sprite-data`: \(name)")
         #expect(SpriteData.icon(name) != nil, "\(name) is not in the bundle")
     }
     let kept = try FileManager.default.contentsOfDirectory(atPath: icons.path)

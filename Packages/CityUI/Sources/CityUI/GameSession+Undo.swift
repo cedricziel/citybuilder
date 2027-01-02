@@ -5,26 +5,34 @@ import SwiftUI
 /// Spec: `platform-shells` / Undo after placing.
 struct UndoPill: Equatable {
     let step: UInt32
-    let kind: BuildingKind
+    let item: BuildItem
+    /// The road tiles, or the pieces of a row.
     let tiles: Int
     let refund: Int64
     /// Undo was asked for while the game stands still.
     let isWaiting: Bool
 
+    var kind: BuildingKind? {
+        item.building
+    }
+
     var title: String {
-        if isWaiting { return GameText.string("undo.waiting", kind.displayName) }
-        guard tiles > 1 else { return shortTitle }
+        if isWaiting { return GameText.string("undo.waiting", item.displayName) }
+        guard tiles > 1, item.building != nil else { return shortTitle }
         let count = GameText.string("count.tile", tiles)
-        return GameText.string("undo.built.many", kind.displayName, count, HUDViewModel.formatMoney(refund))
+        return GameText.string("undo.built.many", item.displayName, count, HUDViewModel.formatMoney(refund))
     }
 
     /// For a narrow pill: without the tile count.
     var shortTitle: String {
         if isWaiting { return GameText.string("undo.waiting.short") }
         let money = HUDViewModel.formatMoney(refund)
+        if case let .decoration(kind) = item {
+            return "\(GameText.string("undo.decor.\(kind.rawValue)", tiles)) · \(money)"
+        }
         // A road stands at once; a building may still wait for its materials.
-        if kind == .road { return GameText.string("undo.built", kind.displayName, money) }
-        return GameText.string("undo.placed", kind.displayName, money)
+        if kind == .road { return GameText.string("undo.built", item.displayName, money) }
+        return GameText.string("undo.placed", item.displayName, money)
     }
 }
 
@@ -125,15 +133,18 @@ extension GameSession {
     func refreshUndoPill() {
         guard offersUndo else { return }
         let (offer, isWaiting) = standingOffer()
-        if let offer, offer.step != undoClock.step || offer.placements.count != undoClock.tiles {
+        let count = offer.map { $0.row?.anchors.count ?? $0.placements.count } ?? 0
+        if let offer, offer.step != undoClock.step || count != undoClock.tiles {
             undoClock.step = offer.step
-            undoClock.tiles = offer.placements.count
+            undoClock.tiles = count
             undoClock.firingsLeft = UndoClock.firings
         }
         let pill: UndoPill? = offer.flatMap { offer in
-            guard undoClock.firingsLeft > 0, let kind = offer.placements.first?.kind else { return nil }
+            let item = offer.row.map { BuildItem.decoration($0.kind) }
+                ?? offer.placements.first.map { .building($0.kind) }
+            guard undoClock.firingsLeft > 0, let item else { return nil }
             return UndoPill(
-                step: offer.step, kind: kind, tiles: offer.placements.count,
+                step: offer.step, item: item, tiles: count,
                 refund: offer.refund, isWaiting: isWaiting
             )
         }
@@ -160,7 +171,7 @@ extension GameSession {
         for command in world.pendingCommands {
             switch command {
             case .undoPlacement(offer.step): return (offer, true)
-            case .place, .demolish: return (nil, false)
+            case .place, .demolish, .decorate, .clearDecorations: return (nil, false)
             default: continue
             }
         }
@@ -181,7 +192,7 @@ extension GameSession {
         manager.registerUndo(withTarget: self) { session in
             MainActor.assumeIsolated { session.undoLastPlacement() }
         }
-        manager.setActionName(pill.kind.displayName)
+        manager.setActionName(pill.item.displayName)
         manager.endUndoGrouping()
         manager.groupsByEvent = byEvent
     }
@@ -192,9 +203,19 @@ extension GameSession {
         let held = undoHoldOffer
         guard let pill = visibleUndoPill ?? held, !undoClock.isDragging,
               pill.step != undoClock.announced?.step || pill.isWaiting != undoClock.announced?.isWaiting,
-              !world.pendingCommands.contains(where: { if case .place = $0 { true } else { false } })
+              !world.pendingCommands.contains(where: \.isPlacement)
         else { return }
         undoClock.announced = pill
         undoClock.announce(held == nil || pill.isWaiting ? pill.title : "\(pill.title). \(GameText.string("undo.holdHint"))")
+    }
+}
+
+private extension Command {
+    /// Whether the offer is about to change with what it places.
+    var isPlacement: Bool {
+        switch self {
+        case .place, .decorate: true
+        default: false
+        }
     }
 }

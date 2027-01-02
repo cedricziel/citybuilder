@@ -342,7 +342,7 @@ func countedTiles() {
 @MainActor
 private func barHeight(title: String, note: String) -> CGFloat {
     let content = PlacementBarContent(
-        kind: .road, name: title, price: "$300", materials: [], reason: nil, note: note, offersOthers: false
+        item: .building(.road), name: title, price: "$300", materials: [], reason: nil, note: note, offersOthers: false
     )
     let view = PlacementBarView(content: content, confirm: {}, cancel: {}, chooseAnother: {}).frame(width: 359)
     return CGFloat(ImageRenderer(content: view).cgImage?.height ?? 0)

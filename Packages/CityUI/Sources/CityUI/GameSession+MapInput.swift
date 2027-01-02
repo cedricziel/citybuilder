@@ -38,8 +38,13 @@ public extension GameSession {
         case let .place(kind) where needsConfirmation(kind):
             beginPendingPlacement(kind: kind, at: tile)
         case let .place(kind):
-            if refusesPlacement(kind, at: tile) { return }
-            enqueuePlacement(kind, at: tile)
+            if refusesPlacement(.building(kind), at: tile) { return }
+            enqueuePlacement(.building(kind), at: tile)
+        case let .decorate(kind) where needsConfirmation(kind):
+            beginPendingPlacement(.decoration(kind), at: tile)
+        case let .decorate(kind):
+            if refusesPlacement(.decoration(kind), at: tile) { return }
+            enqueuePlacement(.decoration(kind), at: tile)
         case .demolish:
             requestDemolish(at: tile)
         }
@@ -64,7 +69,7 @@ public extension GameSession {
         shipFollow = nil
         guard !isPlacementPending else { return }
         switch activeTool {
-        case .inspect:
+        case .inspect, .decorate:
             return
         case let .place(kind) where needsConfirmation(kind):
             return

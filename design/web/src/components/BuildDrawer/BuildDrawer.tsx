@@ -1,16 +1,15 @@
-import { buildingSprites } from "../../generated/buildings";
-import type { BuildingArt } from "../BuildingSprite/BuildingSprite";
 import { GoodIcon, type Good } from "../GoodIcon/GoodIcon";
 import { Icon } from "../Icon/Icon";
 import { Parchment } from "../Parchment/Parchment";
 import "./BuildDrawer.css";
 import { retina } from "../retina";
+import { tileArtSource, type TileArt } from "./tileArt";
 
 export interface DrawerTile {
   /** Palette name as in `BuildingKind.displayName`: "House", "Lumberjack", "Grain Farm". */
   label: string;
-  /** The building's sprite, drawn as its icon. */
-  art: BuildingArt;
+  /** The building's or decoration's sprite, drawn as its icon. */
+  art: TileArt;
   /** Price in dollars, the caption of an unlocked tile: "$120". */
   cost: number;
   /**
@@ -28,9 +27,9 @@ export interface DrawerTile {
 }
 
 export interface BuildDrawerProps {
-  /** The open category: "Town", "Gather" or "Craft". */
+  /** The open category: "Town", "Gather", "Craft" or "Decor" ("Deko"). */
   category: string;
-  /** The category's buildings, in palette order. */
+  /** The category's buildings or decorations, in palette order. */
   tiles: DrawerTile[];
   /** Label of the armed tile: an accent outline. */
   armed?: string;
@@ -89,7 +88,7 @@ export function BuildDrawer({ category, tiles, armed, columns = 3, tileWidth = 9
                 </span>
               ) : null}
               <span className="cb-drawer__art">
-                <img {...retina(buildingSprites[tile.art])} alt="" />
+                <img {...retina(tileArtSource(tile.art))} alt="" />
               </span>
               <span className="cb-drawer__name">
                 {locked ? <Icon name="lock.fill" size={9} /> : null}
@@ -114,3 +113,21 @@ export const gatherDrawerTiles: DrawerTile[] = [
   { label: "Mine", art: "mine", cost: 120, needs: "Mining", makes: "ore" },
   { label: "Hop Garden", art: "hop-garden", cost: 60, needs: "Cultivation", makes: "hops" },
 ];
+
+/** The Decor drawer: eight pieces, none locked, in the game's order. */
+export const decorDrawerTiles: DrawerTile[] = [
+  { label: "Paving", art: "decor:paving-c0", cost: 10 },
+  { label: "Tree", art: "decor:tree", cost: 25 },
+  { label: "Hedge", art: "decor:hedge-c5", cost: 15 },
+  { label: "Flower bed", art: "decor:bed-c0", cost: 20 },
+  { label: "Lamp", art: "decor:lamp", cost: 30 },
+  { label: "Bench", art: "decor:bench-s", cost: 20 },
+  { label: "Statue", art: "decor:statue", cost: 600 },
+  { label: "Fountain", art: "decor:fountain-operational-0", cost: 400 },
+];
+
+/** The same drawer in German, under "Deko". */
+export const germanDecorDrawerTiles: DrawerTile[] = decorDrawerTiles.map((tile, index) => ({
+  ...tile,
+  label: ["Pflaster", "Baum", "Hecke", "Beet", "Laterne", "Bank", "Statue", "Brunnen"][index],
+}));

@@ -141,7 +141,7 @@ struct SailingCardTests {
         let site = try #require(town.session.world.freeShoreSite(for: .port, on: town.colonyIsland))
         town.session.showSailingStep(.port, animated: false)
         #expect(town.centre == site)
-        #expect(town.session.buildRail.leadingTile == .port)
+        #expect(town.session.buildRail.leadingTile == .building(.port))
     }
 
     @Test("scenario: the next step is one tap away")
@@ -150,9 +150,9 @@ struct SailingCardTests {
         town.session.showSailingSteps()
         town.session.showSailingStep(.homePortAndWorkshop, animated: false)
         #expect(town.session.buildRail.openDrawer == BuildCategory.of(.brewery))
-        #expect(town.session.buildRail.leadingTile == .brewery)
+        #expect(town.session.buildRail.leadingTile == .building(.brewery))
         town.session.showSailingStep(.gardens, animated: false)
-        #expect(town.session.buildRail.leadingTile == .hopGarden)
+        #expect(town.session.buildRail.leadingTile == .building(.hopGarden))
     }
 
     @Test("without a home port, the home step starts with it")
@@ -160,7 +160,7 @@ struct SailingCardTests {
         let town = PortTown.islandGame(homePort: false)
         town.session.showSailingSteps()
         town.session.showSailingStep(.homePortAndWorkshop, animated: false)
-        #expect(town.session.buildRail.leadingTile == .port)
+        #expect(town.session.buildRail.leadingTile == .building(.port))
     }
 
     @Test("a step whose buildings are on their way only moves the map")

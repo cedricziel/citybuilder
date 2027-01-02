@@ -85,7 +85,7 @@ func scenarioAppTargetsShareOneBundleIdentifier() throws {
 @Test("scenario: iPad sidebar HUD")
 func scenarioIPadSidebarHUD() {
     #expect(HUDDock.placement(for: CGSize(width: 1180, height: 820)) == .leftRail)
-    #expect(BuildCategory.allCases.count == 3)
+    #expect(BuildCategory.allCases.count == 4)
 }
 
 @Test("scenario: iPhone compact HUD")

@@ -19,7 +19,7 @@ struct BuildTrayView: View {
             ScrollViewReader { proxy in
                 ScrollView(isColumn ? .vertical : .horizontal, showsIndicators: false) {
                     stack(isColumn: isColumn) {
-                        ForEach(session.buildTrayTiles, id: \.kind) { tile in
+                        ForEach(session.buildTrayTiles, id: \.item) { tile in
                             cell(tile, isColumn: isColumn, width: width)
                         }
                     }
@@ -28,7 +28,7 @@ struct BuildTrayView: View {
                 .scrollPosition(id: leadingTile, anchor: anchor)
                 // A new tray (opened, or rebuilt on rotation) ignores the binding's first value.
                 .onAppear {
-                    if let kind = rail.leadingTile { proxy.scrollTo(kind, anchor: anchor) }
+                    if let item = rail.leadingTile { proxy.scrollTo(item, anchor: anchor) }
                 }
             }
             .frame(
@@ -44,11 +44,11 @@ struct BuildTrayView: View {
         }
     }
 
-    private var leadingTile: Binding<BuildingKind?> {
+    private var leadingTile: Binding<BuildItem?> {
         Binding(
             get: { rail.leadingTile },
             // A tray leaving the screen reports no tile; its position stays.
-            set: { if let kind = $0 { rail.leadingTile = kind } }
+            set: { if let item = $0 { rail.leadingTile = item } }
         )
     }
 
@@ -72,22 +72,22 @@ struct BuildTrayView: View {
     }
 
     private func button(_ tile: BuildTrayTile, width: CGFloat) -> some View {
-        let isArmed = session.selectedTool == .place(tile.kind)
+        let isArmed = session.selectedTool == tile.item.tool
         let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
         // Not disabled when locked, which would dim the tech's name: `arm` ignores the tap.
         return Button {
-            rail.arm(tile.kind, in: session, keepsOpen: true)
+            rail.arm(tile.item, in: session, keepsOpen: true)
         } label: {
             VStack(spacing: 3) {
-                BuildingIconLoader.image(for: tile.kind)
+                BuildingIconLoader.image(for: tile.item)
                     .resizable()
-                    .interpolation(BuildingIconLoader.interpolation(for: tile.kind))
+                    .interpolation(BuildingIconLoader.interpolation(for: tile.item))
                     .scaledToFit()
                     .frame(maxWidth: 70)
                     .frame(height: 38, alignment: .bottom)
                     .grayscale(tile.isLocked ? 1 : 0)
                     .opacity(tile.isLocked ? 0.45 : 1)
-                Text(BuildTool.place(tile.kind).displayName)
+                Text(tile.item.displayName)
                     .font(.system(size: 11, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

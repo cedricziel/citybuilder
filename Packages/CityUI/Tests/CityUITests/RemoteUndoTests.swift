@@ -306,9 +306,9 @@ private func undoLabelStaysClearOfTheCard(language: Language) {
         let center = layout.railInset + (hudWidth - layout.railInset) / 2
         let room = 2 * (hudWidth - FirstStepsCardView.width - 8 - center)
         let buildings = BuildingKind.allCases.flatMap { kind in
-            [false, true].map { UndoPill(step: 1, kind: kind, tiles: 1, refund: 9999, isWaiting: $0) }
+            [false, true].map { UndoPill(step: 1, item: .building(kind), tiles: 1, refund: 9999, isWaiting: $0) }
         }
-        let longRoad = UndoPill(step: 1, kind: .road, tiles: 99, refund: 495, isWaiting: false)
+        let longRoad = UndoPill(step: 1, item: .building(.road), tiles: 99, refund: 495, isWaiting: false)
         for offer in buildings + [longRoad] {
             // tvOS draws headline at 38 pt and subheadline at about 30.
             let label = UndoHoldCapsule(

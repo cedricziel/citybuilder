@@ -31,6 +31,21 @@ extension RemoteInputMapper {
         return [.focusMap]
     }
 
+    /// A decoration from the rail moves focus to the map. The statue and the fountain start their
+    /// placement at the reticle, as a building does; the others stay picked for select.
+    mutating func chooseDecoration(_ kind: DecorationKind, session: GameSession) -> [RemoteEffect] {
+        if session.selectedTool != .decorate(kind) {
+            session.selectTool(.decorate(kind))
+        }
+        guard session.selectedTool == .decorate(kind) else { return [] }
+        session.tileMenuRequest = nil
+        if kind.isDear {
+            session.beginPendingPlacement(.decoration(kind), at: session.reticleTile)
+        }
+        focus = .map
+        return [.focusMap]
+    }
+
     mutating func updateTooltip(at time: TimeInterval, session: GameSession) {
         tooltip.hoverChanged(to: Self.tooltipTarget(in: session).map(Self.tooltipKey), at: time)
     }
@@ -79,7 +94,7 @@ extension RemoteInputMapper {
         if let pending = session.pendingPlacement {
             session.confirmPendingPlacement()
             if session.pendingPlacement == nil {
-                session.beginPendingPlacement(kind: pending.kind, at: reticle)
+                session.beginPendingPlacement(pending.item, at: reticle)
             }
             return []
         }

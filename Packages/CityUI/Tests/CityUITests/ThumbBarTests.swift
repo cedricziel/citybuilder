@@ -36,7 +36,7 @@ func barWhileBuilding() {
     tap(.build, in: session)
     #expect(session.phonePanel == .tray)
     #expect(session.buildRail.leadingTile.flatMap(BuildCategory.of) == .town)
-    #expect(session.thumbBarItems == [.done, .category(.town), .category(.gather), .category(.craft), .pause, .speed])
+    #expect(session.thumbBarItems == [.done, .category(.town), .category(.gather), .category(.craft), .category(.decor), .pause, .speed])
 }
 
 @MainActor

@@ -36,7 +36,7 @@ struct DecorPlanner {
         var specs: Set<DecorSpec> = []
         for kind in DecorationKind.allCases {
             for anchor in layer.anchors(of: kind) where shows(anchor) {
-                specs.insert(DecorSpec(anchor: anchor, kind: kind, picture: picture(of: kind, at: anchor, in: layer)))
+                specs.insert(DecorSpec(anchor: anchor, kind: kind, picture: picture(of: kind, at: anchor)))
             }
         }
         return specs.union(pavingUnderRoads(where: shows))
@@ -54,11 +54,11 @@ struct DecorPlanner {
         })
     }
 
-    private func picture(of kind: DecorationKind, at tile: TileCoordinate, in layer: DecorationLayer) -> String {
+    func picture(of kind: DecorationKind, at tile: TileCoordinate) -> String {
         switch kind {
         case .paving: "decor-paving-c\(pavingMask(at: tile))"
-        case .hedge: "decor-hedge-c\(Self.mask(at: tile) { layer.piece(at: $0)?.kind == .hedge })"
-        case .flowerBed: "decor-bed-c\(Self.mask(at: tile) { layer.piece(at: $0)?.kind == .flowerBed })"
+        case .hedge: "decor-hedge-c\(Self.mask(at: tile) { layer?.piece(at: $0)?.kind == .hedge })"
+        case .flowerBed: "decor-bed-c\(Self.mask(at: tile) { layer?.piece(at: $0)?.kind == .flowerBed })"
         case .tree: SpriteAtlas.variantAssetName(stem: "decor-tree", variant: SpriteAtlas.variantIndex(coord: tile, count: 3))
         case .bench: facesEast(tile) ? "decor-bench-e" : "decor-bench-s"
         case .lamp: "decor-lamp"

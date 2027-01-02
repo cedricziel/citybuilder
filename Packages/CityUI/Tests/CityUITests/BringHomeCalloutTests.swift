@@ -191,7 +191,7 @@ struct BringHomeCalloutTests {
         #expect(centre == showMe.site)
         #expect(town.session.world.canPlace(.port, at: centre) == .allowed)
         #expect(town.session.buildRail.openDrawer == BuildCategory.of(.port))
-        #expect(town.session.buildRail.leadingTile == .port)
+        #expect(town.session.buildRail.leadingTile == .building(.port))
         #expect(town.session.selectedTile == nil)
     }
 

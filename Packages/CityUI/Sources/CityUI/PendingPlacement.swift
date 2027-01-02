@@ -34,13 +34,22 @@ public enum NudgeDirection: Hashable, Sendable, CaseIterable {
 /// never saved and never reaches the world's command queue until the
 /// player confirms. Spec: `rendering-2_5d` / Placement-confirmation intents.
 public struct PendingPlacement: Equatable, Sendable {
-    public let kind: BuildingKind
+    public let item: BuildItem
     public var anchor: TileCoordinate
     /// Tile the placement started on.
     public let origin: TileCoordinate
 
+    /// The building waiting; nil while it is a decoration.
+    public var kind: BuildingKind? {
+        item.building
+    }
+
     public init(kind: BuildingKind, anchor: TileCoordinate, origin: TileCoordinate) {
-        self.kind = kind
+        self.init(item: .building(kind), anchor: anchor, origin: origin)
+    }
+
+    public init(item: BuildItem, anchor: TileCoordinate, origin: TileCoordinate) {
+        self.item = item
         self.anchor = anchor
         self.origin = origin
     }
@@ -51,6 +60,11 @@ extension GameSession {
     /// and demolition keep painting tile by tile.
     func needsConfirmation(_ kind: BuildingKind) -> Bool {
         confirmsBuildingPlacement && kind != .road
+    }
+
+    /// Of the decorations only the two dear ones wait; the others stand at the tap, like a road.
+    func needsConfirmation(_ kind: DecorationKind) -> Bool {
+        confirmsBuildingPlacement && kind.isDear
     }
 }
 
@@ -64,6 +78,8 @@ public extension GameSession {
         case .inspect: true
         case let .place(kind): needsConfirmation(kind)
         case .demolish: false
+        // A tap places; a drag only moves the map.
+        case .decorate: true
         }
     }
 
@@ -104,13 +120,19 @@ public extension GameSession {
         hud.swapShieldsScreen = true
     }
 
-    /// Arms `kind` and puts its ghost where the waiting one stood.
-    internal func changePendingBuilding(to kind: BuildingKind) {
+    /// Arms `item` and puts its ghost where the waiting one stood. One that needs no confirmation
+    /// drops the ghost and stays armed for the next tap.
+    internal func changePendingBuilding(to item: BuildItem) {
         guard let pending = pendingPlacement, !isGameOver else { return }
         let screen = hud.placementScreen
         // Arming a tool drops the ghost, so it is set first. Arming the armed one would disarm it.
-        if selectedTool != .place(kind) { selectTool(.place(kind)) }
-        pendingPlacement = PendingPlacement(kind: kind, anchor: pending.anchor, origin: pending.origin)
+        if selectedTool != item.tool { selectTool(item.tool) }
+        if case let .decoration(kind) = item, !needsConfirmation(kind) {
+            cancelPendingPlacement()
+            keepPendingBuilding()
+            return
+        }
+        pendingPlacement = PendingPlacement(item: item, anchor: pending.anchor, origin: pending.origin)
         keepPendingBuilding()
         // Still the same screen: a turn while choosing must still be noticed.
         hud.placementScreen = screen
@@ -118,9 +140,13 @@ public extension GameSession {
     }
 
     func beginPendingPlacement(kind: BuildingKind, at tile: TileCoordinate) {
+        beginPendingPlacement(.building(kind), at: tile)
+    }
+
+    func beginPendingPlacement(_ item: BuildItem, at tile: TileCoordinate) {
         guard !isGameOver else { return }
         pendingRoadGap = nil
-        pendingPlacement = PendingPlacement(kind: kind, anchor: tile, origin: tile)
+        pendingPlacement = PendingPlacement(item: item, anchor: tile, origin: tile)
     }
 
     /// Moves the anchor one tile along `direction`; a step off the map
@@ -143,11 +169,11 @@ public extension GameSession {
     /// so the player can nudge it somewhere valid.
     func confirmPendingPlacement() {
         if pendingRoadGap != nil { return confirmRoadGap() }
-        guard let pending = pendingPlacement, !refusesPlacement(pending.kind, at: pending.anchor) else { return }
-        enqueuePlacement(pending.kind, at: pending.anchor)
+        guard let pending = pendingPlacement, !refusesPlacement(pending.item, at: pending.anchor) else { return }
+        enqueuePlacement(pending.item, at: pending.anchor)
         pendingPlacement = nil
         // On wide screens one click places the next building at once, so nothing opens there.
-        if showsPhonePanels { roadOffer.site = (pending.kind, pending.anchor) }
+        if showsPhonePanels, let kind = pending.kind { roadOffer.site = (kind, pending.anchor) }
     }
 
     func cancelPendingPlacement() {

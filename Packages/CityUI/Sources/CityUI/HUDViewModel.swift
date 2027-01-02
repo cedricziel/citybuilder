@@ -73,6 +73,8 @@ public final class HUDViewModel {
     public static let rejectionDisplaySeconds: TimeInterval = 2.5
 
     private var rejection: (message: String, shownAt: Date)?
+    /// Whether that message is no refusal.
+    private(set) var rejectionIsNote = false
 
     public init(
         money: Int64 = 0,
@@ -140,6 +142,13 @@ public final class HUDViewModel {
     /// replacing any message already showing.
     public func showRejection(_ message: String, now: Date) {
         rejection = (message, now)
+        rejectionIsNote = false
+    }
+
+    /// News in the refusal's place, such as money that came back.
+    func showNote(_ message: String, now: Date) {
+        rejection = (message, now)
+        rejectionIsNote = true
     }
 
     func clearRejection() {

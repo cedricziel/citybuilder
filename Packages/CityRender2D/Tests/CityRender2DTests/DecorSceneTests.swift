@@ -339,3 +339,32 @@ func aTapPassesThroughAPiece() {
     let roof = IsoMath.screenPoint(forTile: spot(8, 8))
     #expect(town.scene.buildingTile(at: CGPoint(x: roof.x, y: roof.y + 16)) == spot(8, 8))
 }
+
+@MainActor
+@Test("scenario: the held piece shows the joins it will have")
+func theGhostShowsItsJoins() throws {
+    var world = meadow()
+    world.send(.decorate(.hedge, at: [spot(8, 8)]))
+    let town = Town(world)
+    town.scene.ghostProvider = { .init(item: .decoration(.hedge), tile: spot(9, 8), valid: true) }
+    town.draw()
+
+    let ghost = try #require(town.scene.ghostNode)
+    // Towards -x, where the hedge stands.
+    #expect(ghost.userData?[IsoWorldScene.textureNameKey] as? String == "decor-hedge-c\(RoadLinks.arms.first { $0.dx == -1 }!.bit)")
+}
+
+@MainActor
+@Test("a held piece shows in a town without decorations, and a building takes its place again")
+func theGhostWithoutALayer() throws {
+    let town = Town(meadow())
+    var held = IsoWorldScene.GhostState(item: .decoration(.fountain), tile: spot(8, 8), valid: true)
+    town.scene.ghostProvider = { held }
+    town.draw()
+    let ghost = try #require(town.scene.ghostNode)
+    #expect(ghost.userData?[IsoWorldScene.textureNameKey] as? String == "decor-fountain-operational-0")
+
+    held = .init(kind: .house, tile: spot(8, 8), valid: true)
+    town.draw()
+    #expect(ghost.userData?[IsoWorldScene.textureNameKey] == nil)
+}

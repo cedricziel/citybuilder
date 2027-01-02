@@ -79,6 +79,8 @@ public final class TVRemoteController {
             return
         case let .place(kind):
             apply(mapper.chooseBuilding(kind, at: time, session: session), at: time)
+        case let .decorate(kind):
+            apply(mapper.chooseDecoration(kind, session: session), at: time)
         case .demolish:
             send(.focusChanged(.map), at: time)
             applyEffect?(.focusMap)

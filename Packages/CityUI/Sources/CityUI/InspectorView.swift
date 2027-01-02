@@ -130,8 +130,11 @@ public struct InspectorViewModel: Sendable {
         }
         // The map marks the player's buildings without a road, so their cards say why.
         let lacksRoad = building.owner == .player && snapshot.roadDisconnectedBuildings.contains(entityID)
-        let problem = issue.map { problemText($0, blamesWinter: blamesWinter(building)) }
-            ?? (lacksRoad ? GameText.string("problem.noRoad") : nil)
+        // Paving looks like a way to the door, so a house beside it is told what it is for.
+        let onlyPaved = building.kind == .house && lacksRoad && touchesPaving(building, in: snapshot)
+        let noRoad = GameText.string(onlyPaved ? "problem.noRoad.paving" : "problem.noRoad")
+        let problem = issue.map { $0 == .noRoad && onlyPaved ? noRoad : problemText($0, blamesWinter: blamesWinter(building)) }
+            ?? (lacksRoad ? noRoad : nil)
         let reach = inReachLine(for: building.kind, count: snapshot.catchments[entityID]) + hubLines(for: building, in: snapshot)
         let signature = signatureLines(for: building, in: snapshot)
         let events = fireLines(for: building, in: snapshot) + seasonalEventLines(for: building, in: snapshot)
@@ -160,6 +163,13 @@ public struct InspectorViewModel: Sendable {
         card.shortage = shortage
         card.hasRoadNotice = issue?.isRoadProblem ?? lacksRoad
         return card
+    }
+
+    private static func touchesPaving(_ building: Building, in snapshot: WorldSnapshot) -> Bool {
+        guard let paved = snapshot.decorations?.pavedTiles else { return false }
+        return building.footprint.tiles(anchor: building.anchor).contains { tile in
+            [(1, 0), (-1, 0), (0, 1), (0, -1)].contains { paved.contains(TileCoordinate(x: tile.x + $0.0, y: tile.y + $0.1)) }
+        }
     }
 
     private static func outlookLines(
