@@ -48,6 +48,21 @@ struct CoachmarkView: View {
     }
 }
 
+extension View {
+    /// The first-run hint above the build controls, unless its place is taken.
+    func touchHint(session: GameSession, isUnanswered: Bool, inset: CGFloat, dismiss: @escaping () -> Void) -> some View {
+        overlay(alignment: .bottom) {
+            if CoachmarkLayout.showsHint(
+                isUnanswered: isUnanswered, isHidden: session.hidesTouchHint,
+                isPhone: session.showsPhonePanels, isCardOpen: session.isBuildingCardOpen
+            ) {
+                CoachmarkView(idiom: session.panelIdiom, dismiss: dismiss)
+                    .padding(.bottom, inset)
+            }
+        }
+    }
+}
+
 /// The hint's parts, for tests to measure.
 enum CoachmarkPart: Hashable {
     case text, button
