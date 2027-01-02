@@ -116,6 +116,7 @@ struct PlazaPose: Equatable {
     let walking: Bool
     let facing: SpriteAtlas.WalkerFacing
     let look: SpriteAtlas.WalkerLook
+    var seated = false
 }
 
 struct PlazaPass: Equatable {

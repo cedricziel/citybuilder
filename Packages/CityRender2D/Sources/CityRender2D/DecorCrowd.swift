@@ -1,7 +1,7 @@
 import CityCore
 import SpriteKit
 
-/// People at the fountains. Drawn from the snapshot, never simulated: each one is a stroller who
+/// People at the fountains and on the benches. Drawn from the snapshot, never simulated: each one is a stroller who
 /// stopped there, so the town never shows more figures. Spec: `rendering-2_5d` / The town enjoys its
 /// decorations (design D14 of `add-decorations`).
 public enum DecorCrowdPlanner {
@@ -10,6 +10,7 @@ public enum DecorCrowdPlanner {
         let anchor: TileCoordinate
         let slot: Int
         let house: EntityID
+        var onBench = false
     }
 
     public struct Figure: Hashable, Sendable {
@@ -23,9 +24,15 @@ public enum DecorCrowdPlanner {
         public let facing: SpriteAtlas.WalkerFacing
         /// Whether the figure is on the near side of the piece, and drawn over it.
         public let inFront: Bool
+        /// On a bench rather than standing.
+        public var seated = false
     }
 
     static let maxPerFountain = 4
+    static let maxPerBench = 2
+    /// How far to either side of a bench's middle one sits, and how far back, in tiles.
+    static let seatAside = 0.125
+    static let seatBack = 0.02
     static let maxOnScreen = 24
     static let residentsPerFigure: UInt32 = 3
     static let reach = 12
@@ -43,43 +50,76 @@ public enum DecorCrowdPlanner {
         in snapshot: WorldSnapshot,
         xRange: ClosedRange<Int>,
         yRange: ClosedRange<Int>,
-        reduceMotion: Bool
+        reduceMotion: Bool,
+        facingEast: Set<TileCoordinate> = []
     ) -> [Figure] {
-        figures(at: StrollerPlanner.plan(in: snapshot).seats, tick: snapshot.tickCount, in: (xRange, yRange), reduceMotion: reduceMotion)
+        figures(
+            at: StrollerPlanner.plan(in: snapshot).seats, tick: snapshot.tickCount, in: (xRange, yRange),
+            reduceMotion: reduceMotion, facingEast: facingEast
+        )
     }
 
     static func figures(
-        at seats: [Seat], tick: UInt64, in view: (x: ClosedRange<Int>, y: ClosedRange<Int>), reduceMotion: Bool
+        at seats: [Seat], tick: UInt64, in view: (x: ClosedRange<Int>, y: ClosedRange<Int>), reduceMotion: Bool,
+        facingEast: Set<TileCoordinate>
     ) -> [Figure] {
         let company = seats.reduce(into: [TileCoordinate: Int]()) { $0[$1.anchor, default: 0] += 1 }
         return seats.lazy.filter { view.x.contains($0.anchor.x) && view.y.contains($0.anchor.y) }
             .prefix(maxOnScreen)
-            .map { figure(at: $0, of: company[$0.anchor] ?? 1, tick: reduceMotion ? 0 : tick) }
+            .map { seat in
+                seat.onBench
+                    ? sitter(at: seat, east: facingEast.contains(seat.anchor))
+                    : figure(at: seat, of: company[seat.anchor] ?? 1, tick: reduceMotion ? 0 : tick)
+            }
+    }
+
+    /// Side by side on the seat, looking the way the bench does: +x with `east`, else +y.
+    static func sitter(at seat: Seat, east: Bool) -> Figure {
+        // Alone, someone takes the end their tile says.
+        let end = (seat.slot + seat.anchor.x + seat.anchor.y) % 2 == 0 ? -seatAside : seatAside
+        let col = Double(seat.anchor.x) + (east ? -seatBack : end)
+        let row = Double(seat.anchor.y) + (east ? end : -seatBack)
+        return Figure(
+            anchor: seat.anchor, slot: seat.slot, house: seat.house, col: col, row: row, walking: false,
+            facing: SpriteAtlas.WalkerFacing(stepX: east ? 1 : 0, stepY: east ? 0 : 1), inFront: true, seated: true
+        )
+    }
+
+    static func seatedSprite(look: SpriteAtlas.WalkerLook, east: Bool) -> String {
+        "walker-sit\(look == .worker ? "" : "-\(look.rawValue)")-\(east ? "se" : "sw")-0"
     }
 
     /// Who stops where. `walkers` counts each house's strollers: a house sends one at most, and none
-    /// when only one is out, so that a decorated street never looks emptier than a bare one.
+    /// when only one is out, so that a decorated street never looks emptier than a bare one. Each fountain
+    /// and bench gets one before any gets a second.
     static func seats(in snapshot: WorldSnapshot, walkers: [EntityID: Int]) -> [Seat] {
         guard snapshot.camera.zoom >= PlazaCrowdPlanner.minZoom, let layer = snapshot.decorations else { return [] }
-        let fountains = layer.anchors(of: .fountain)
-        guard !fountains.isEmpty else { return [] }
+        let pieces = (layer.anchors(of: .fountain).map { (anchor: $0, onBench: false) }
+            + layer.anchors(of: .bench).map { (anchor: $0, onBench: true) })
+            .sorted { ($0.anchor.y, $0.anchor.x) < ($1.anchor.y, $1.anchor.x) }
+        guard !pieces.isEmpty else { return [] }
         let houses = snapshot.housePopulations.compactMap { id, pop in
             snapshot.buildings[id].map { (id: id, anchor: $0.anchor, residents: pop.population) }
         }
-        var free = Set(walkers.filter { $0.value > 1 }.keys)
-        var seats: [Seat] = []
-        for anchor in fountains {
+        let waiting = pieces.map { piece in
             func distance(_ tile: TileCoordinate) -> Int {
-                max(abs(tile.x - anchor.x), abs(tile.y - anchor.y))
+                max(abs(tile.x - piece.anchor.x), abs(tile.y - piece.anchor.y))
             }
             let near = houses.filter { distance($0.anchor) <= reach }
             let residents = near.reduce(UInt32(0)) { $0 &+ $1.residents }
-            let donors = near.filter { free.contains($0.id) }
-                .sorted { (distance($0.anchor), $0.id.raw) < (distance($1.anchor), $1.id.raw) }
-                .prefix(min(maxPerFountain, Int(residents / residentsPerFigure)))
-            for (slot, donor) in donors.enumerated() {
-                seats.append(Seat(anchor: anchor, slot: slot, house: donor.id))
-                free.remove(donor.id)
+            let most = piece.onBench ? maxPerBench : maxPerFountain
+            return (
+                piece: piece, places: min(most, Int(residents / residentsPerFigure)),
+                neighbours: near.sorted { (distance($0.anchor), $0.id.raw) < (distance($1.anchor), $1.id.raw) }.map(\.id)
+            )
+        }
+        var free = Set(walkers.filter { $0.value > 1 }.keys)
+        var seats: [Seat] = []
+        for slot in 0 ..< maxPerFountain {
+            for (piece, places, neighbours) in waiting where slot < places {
+                guard let house = neighbours.first(where: free.contains) else { continue }
+                free.remove(house)
+                seats.append(Seat(anchor: piece.anchor, slot: slot, house: house, onBench: piece.onBench))
             }
         }
         return seats
@@ -152,8 +192,13 @@ extension IsoWorldScene {
             return
         }
         lastDecorCrowdPass = pass
+        // The decorations are drawn by now, so each bench in view says which way it faces.
+        let facingEast = Set(decor.nodes.keys.lazy.filter { $0.picture.hasPrefix("decor-bench-e") }.map(\.anchor))
         let figures = range.map {
-            DecorCrowdPlanner.figures(at: seats, tick: snapshot.tickCount, in: ($0.xRange, $0.yRange), reduceMotion: reduceMotion)
+            DecorCrowdPlanner.figures(
+                at: seats, tick: snapshot.tickCount, in: ($0.xRange, $0.yRange),
+                reduceMotion: reduceMotion, facingEast: facingEast
+            )
         } ?? []
         let keys = Set(figures.map { DecorFigureKey(anchor: $0.anchor, slot: $0.slot) })
         for (key, shown) in decorFigures where !keys.contains(key) {
@@ -168,9 +213,8 @@ extension IsoWorldScene {
     private func showDecorFigure(_ figure: DecorCrowdPlanner.Figure) {
         let key = DecorFigureKey(anchor: figure.anchor, slot: figure.slot)
         let target = IsoMath.screenPoint(forTileFractionalX: figure.col, fractionalY: figure.row)
-        let pose = PlazaPose(
-            walking: figure.walking, facing: figure.facing, look: PlazaCrowdPlanner.look(center: figure.house, slot: figure.slot)
-        )
+        let look = PlazaCrowdPlanner.look(center: figure.house, slot: figure.slot)
+        let pose = PlazaPose(walking: figure.walking, facing: figure.facing, look: look, seated: figure.seated)
         let shown = decorFigures[key]
         let node = shown?.node ?? SKSpriteNode.walker()
         if shown == nil {
@@ -179,12 +223,24 @@ extension IsoWorldScene {
         } else if node.position != target {
             node.glide(to: target)
         }
-        if shown?.pose != pose { Self.apply(pose, to: node) }
+        if shown?.pose != pose { show(pose, on: node) }
         decorFigures[key] = (node, pose)
-        // By the fountain's own depth: behind its far rim, over its near one.
-        let footprint = DecorationKind.fountain.footprint
+        // By the piece's own depth. At a fountain: behind its far rim, over its near one. On a bench:
+        // over it, the nearer of two over the other.
+        let footprint = (figure.seated ? DecorationKind.bench : .fountain).footprint
         let depth = Double(figure.anchor.x + figure.anchor.y) + Double(footprint.width + footprint.height) / 2
-        node.zPosition = Self.depthZ(depth) + (figure.inFront ? Self.figureLift : -2 * Self.objectSink)
+        let nearer = figure.seated && figure.col + figure.row > Double(figure.anchor.x + figure.anchor.y)
+        node.zPosition = Self.depthZ(depth)
+            + (figure.inFront ? Self.figureLift * (nearer ? 2 : 1) : -2 * Self.objectSink)
+    }
+
+    private func show(_ pose: PlazaPose, on node: SKSpriteNode) {
+        guard pose.seated else { return Self.apply(pose, to: node) }
+        node.removeAllActions()
+        let east = pose.facing == SpriteAtlas.WalkerFacing(stepX: 1, stepY: 0)
+        let texture = textureOrPlaceholder(named: DecorCrowdPlanner.seatedSprite(look: pose.look, east: east))
+        node.texture = texture
+        node.size = texture.size()
     }
 
     /// As on the plaza: no new tick for a while stops walk cycles mid-stride.

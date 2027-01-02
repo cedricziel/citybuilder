@@ -139,6 +139,48 @@ extension Builder {
         carry(fig, shoulder: SCNVector3(0, shoulder + bob, 0), headTop: headCentre.y + headRadius)
     }
 
+    /// A figure sitting, facing +x with the hips over the origin, on a seat `seat` metres high: thighs
+    /// level, shins down to the ground, hands in the lap. A skirt drapes over the legs.
+    func seated(_ fig: Figure, seat: CGFloat) {
+        walks = look == .rich
+        let limbR = 0.062 * fig.limbs
+        let hip = seat + limbR, drop = hip - 0.86, shoulder = 1.40 + drop
+        var trunk = fig
+        trunk.skirt = nil
+        body(trunk, bob: drop, sway: 0)
+        for side in [CGFloat(1), -1] {
+            let hipPoint = SCNVector3(0, hip, side * 0.1)
+            let knee = hipPoint + SCNVector3(0.42, 0, side * 0.01)
+            let ankle = SCNVector3(knee.x + 0.06, 0.08, knee.z)
+            limb(hipPoint, knee, radius: fig.skirt == nil ? limbR * 1.15 : limbR * 1.7, fig.skirt ?? fig.hose)
+            limb(knee, ankle, radius: fig.skirt == nil ? limbR : limbR * 1.6, fig.skirt ?? fig.hose)
+            if walks {
+                boot(at: ankle)
+            } else {
+                block(ankle + SCNVector3(-0.06, -0.08, -0.05), ankle + SCNVector3(0.13, 0.02, 0.05), .paint(Cloth.leather))
+            }
+            let top = SCNVector3(0, shoulder, side * 0.21 * fig.limbs)
+            let elbow = top + SCNVector3(0.06, -0.29, side * 0.02)
+            let hand = SCNVector3(0.26, hip + 0.1, side * 0.1)
+            limb(top, elbow, radius: limbR * 0.9, fig.tunic)
+            limb(elbow, hand, radius: limbR * 0.85, fig.tunic)
+            ball(hand, radius: limbR * 0.95, Cloth.skin)
+        }
+        if let apron = fig.apron {
+            block(SCNVector3(0.08, hip + 0.09, -0.13), SCNVector3(0.4, hip + 0.13, 0.13), .paint(apron))
+        }
+        let headRadius = 0.105 * fig.head
+        let headCentre = SCNVector3(0.01, shoulder + 0.07 + headRadius, 0)
+        ball(headCentre, radius: headRadius, Cloth.skin)
+        ball(headCentre + SCNVector3(-0.035, 0.01, 0), radius: headRadius * 0.97, Cloth.hair)
+        if fig.headwear == .coif {
+            // Set further back than on a walker, whose basket tells her apart: sitting, she has only her face.
+            ball(headCentre + SCNVector3(-0.065, headRadius * 0.3, 0), radius: headRadius * 1.08, Cloth.linen)
+        } else {
+            headwear(fig.headwear, on: headCentre, radius: headRadius)
+        }
+    }
+
     /// Torso, and either a skirt with its apron or a belt over the hose.
     private func body(_ fig: Figure, bob: CGFloat, sway: CGFloat) {
         let hip: CGFloat = 0.86

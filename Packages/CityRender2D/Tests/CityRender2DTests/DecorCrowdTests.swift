@@ -180,3 +180,72 @@ func theSceneShowsThem() {
     scene.update(2)
     #expect(scene.decorFigures.isEmpty)
 }
+
+private let bench = spot(8, 10)
+
+@Test("a bench takes two, who sit inside its arms and stay")
+func twoOnABench() {
+    var snapshot = town(residents: [30, 30, 30], pieces: [(.bench, [bench])])
+    let first = crowd(snapshot)
+    #expect(first.count == 2)
+    #expect(first.allSatisfy { $0.seated && !$0.walking && $0.inFront })
+    // It faces +y unless told otherwise, so they sit side by side along x.
+    #expect(Set(first.map { $0.col - Double(bench.x) }) == [-0.125, 0.125])
+    #expect(first.allSatisfy { $0.facing == SpriteAtlas.WalkerFacing(stepX: 0, stepY: 1) })
+    snapshot.tickCount += 211
+    #expect(crowd(snapshot) == first)
+
+    let east = DecorCrowdPlanner.figures(
+        in: snapshot, xRange: 0 ... 29, yRange: 0 ... 29, reduceMotion: false, facingEast: [bench]
+    )
+    #expect(Set(east.map { $0.row - Double(bench.y) }) == [-0.125, 0.125])
+    #expect(east.allSatisfy { $0.facing == SpriteAtlas.WalkerFacing(stepX: 1, stepY: 0) })
+}
+
+@Test("scenario: nobody lives near, so the bench is empty")
+func anEmptyBench() {
+    #expect(crowd(town(residents: [], pieces: [(.bench, [bench])])).isEmpty)
+}
+
+@Test("when there are fewer people than places, each piece gets one in turn")
+func oneEachInTurn() {
+    let snapshot = town(residents: [9, 9], pieces: [(.fountain, [fountain]), (.bench, [bench])])
+    #expect(Set(crowd(snapshot).map(\.anchor)) == [fountain, bench])
+    #expect(StrollerPlanner.strollers(in: snapshot).count == 4)
+}
+
+@Test("the four residents' seated sprites are known, filtered and in the kit")
+func seatedSprites() {
+    let names = SpriteAtlas.WalkerLook.allCases.flatMap { look in
+        [false, true].map { DecorCrowdPlanner.seatedSprite(look: look, east: $0) }
+    }
+    #expect(Set(names) == ["walker-sit-sw-0", "walker-sit-se-0", "walker-sit-woman-sw-0", "walker-sit-woman-se-0"])
+    for name in names {
+        #expect(SpriteAtlasRouting.atlasName(for: name) == SpriteAtlasRouting.kitAtlasName)
+        #expect(TextureFiltering.mode(for: name) == .linear)
+        #expect(SpriteAtlas.catalogSpriteNames.contains(name))
+    }
+}
+
+@MainActor
+@Test("the scene seats them over the bench, facing its way")
+func theSceneSeatsThem() {
+    // A road east of the bench, so it faces +x.
+    let snapshot = town(residents: [30, 30], road: roads + [spot(9, 10)], pieces: [(.bench, [bench])])
+    let source = FixedSnapshotSource(snapshot)
+    let scene = IsoWorldScene()
+    scene.size = CGSize(width: 1400, height: 1000)
+    scene.hasSprite = { _ in true }
+    scene.dataSource = source
+    scene.update(1)
+    let seat = scene.decor.nodes.first { $0.key.kind == .bench }
+    #expect(seat?.key.picture == "decor-bench-e")
+    #expect(scene.decorFigures.count == 2)
+    for figure in scene.decorFigures.values {
+        #expect(figure.pose.seated)
+        // A node with no size shows nothing.
+        #expect(figure.node.size.width > 0 && figure.node.size.height > 0)
+        #expect(figure.pose.facing == SpriteAtlas.WalkerFacing(stepX: 1, stepY: 0))
+        #expect(figure.node.zPosition > (seat?.value.zPosition ?? .infinity))
+    }
+}

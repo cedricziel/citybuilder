@@ -67,6 +67,33 @@ extension Recipes {
         ]
     }()
 
+    /// A bench's seat above the ground, in metres.
+    static let benchSeat: CGFloat = 0.57
+
+    /// The two residents' looks sitting on a bench, facing the way it does (+y or +x):
+    /// `walker-sit-[woman-]<facing>-0`. Change: add-decorations.
+    static let sitters: [Recipe] = [(stem: "walker-sit", of: "walker"), (stem: "walker-sit-woman", of: "walker-woman")]
+        .flatMap { stem, of -> [Recipe] in
+            guard var figure = walkerLooks.first(where: { $0.stem == of })?.figure else { return [] }
+            figure.load = .none
+            return [WalkerFacing.se, .sw].map { facing in
+                Recipe(
+                    id: "\(stem)-\(facing.rawValue)",
+                    entry: "walker",
+                    cell: walkerCell,
+                    constructionFrames: 0,
+                    operationalFrames: 1,
+                    moving: MovingPart(name: "sit") { kit, _ in
+                        kit.turned(facing, at: walkerGround, scale: figure.scale) {
+                            $0.seated(figure, seat: benchSeat / figure.scale)
+                        }
+                    },
+                    plot: nil,
+                    unit: true
+                ) { _, _ in }
+            }
+        }
+
     /// The market porter, in a weld tunic and felt cap, with the yoke's baskets filled on the way to a house
     /// and empty on the way back (visible-distribution milestone 2): `porter-` and `porter-empty-<facing>-<frame>`.
     static let porters: [Recipe] = [(stem: "porter", full: true), (stem: "porter-empty", full: false)].flatMap { stem, full in

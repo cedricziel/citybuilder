@@ -49,9 +49,9 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 
 ## 7. The town answers (about 300 lines, CityRender2D and CityUI)
 
-- [ ] 7.1 Turn the scenarios of "The town enjoys its decorations" and "The house card loves the street" into failing tests.
-- [ ] 7.2 Art: a woman and a worker sitting, for both directions of the bench. They follow the approved walkers, so no new canvas.
-- [ ] 7.3 Implement to green: strollers on paving, people at the fountain and on benches, the line on the house card (D14).
+- [x] 7.1 Turn the scenarios of "The town enjoys its decorations" and "The house card loves the street" into failing tests.
+- [x] 7.2 Art: a woman and a worker sitting, for both directions of the bench. They follow the approved walkers, so no new canvas.
+- [x] 7.3 Implement to green: strollers on paving, people at the fountain and on benches, the line on the house card (D14).
 - [x] 7.4 `design/web`: the line on the house card. Verify as in 5.4.
 
 ## 8. The other three cultures (about 300 lines of recipes)

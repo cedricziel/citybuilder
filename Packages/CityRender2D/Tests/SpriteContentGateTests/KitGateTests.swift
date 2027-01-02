@@ -248,6 +248,37 @@ struct KitGateTests {
         #expect(failures == [.init(file: "carrier-sack-nw-5.png", reason: .walkerFramesMissing)])
     }
 
+    @Test(
+        "a seated figure has one picture towards se and one towards sw, no more and no fewer",
+        arguments: ["walker-sit", "walker-sit-woman"]
+    )
+    func seatedFiguresHaveTwoPictures(look: String) throws {
+        let root = temporaryResources()
+        try writeBrief(root, id: "walker", source: "isokit")
+        let atlas = root.appendingPathComponent("Kit.atlas")
+        func write(_ name: String) throws {
+            for (scale, suffix) in [(1, ""), (2, "@2x")] {
+                try writePNG(
+                    image(width: 32 * scale, height: 32 * scale) { x, y in (1 ..< 31 * scale).contains(x) && y < 31 * scale ? wall : nil },
+                    to: atlas.appendingPathComponent("\(name)\(suffix).png")
+                )
+            }
+        }
+        func failures() throws -> [SpriteContentGate.Failure] {
+            try SpriteContentGate.inspect(resourcesRoot: root, coherenceMaxDistance: 0.9)
+        }
+        try write("\(look)-se-0")
+        #expect(try failures() == [.init(file: "\(look)-sw-0.png", reason: .walkerFramesMissing)])
+
+        try write("\(look)-sw-0")
+        #expect(try failures().isEmpty)
+
+        try write("\(look)-ne-0")
+        try write("\(look)-se-1")
+        #expect(try Set(failures().map(\.file)) == Set(["ne-0", "se-1"].flatMap { ["\(look)-\($0).png", "\(look)-\($0)@2x.png"] }))
+        #expect(try failures().allSatisfy { $0.reason == .seatedFrameUnexpected })
+    }
+
     @Test("scenario: Verification fails on a content defect")
     func verificationFailsOnContentDefect() throws {
         let root = temporaryResources()
