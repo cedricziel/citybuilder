@@ -70,7 +70,7 @@ func scenarioForesterNeedsNoResearch() throws {
 func scenarioForesterPlantsTheFirstOpenGrassTile() {
     var world = grassWorld()
     let forester = inject(.forester, at: TileCoordinate(x: 4, y: 4), in: &world)
-    let before = world.testRun(ticks: 39)
+    let before = world.testRun(ticks: WoodPace.planting - 1)
     #expect(planted(before).isEmpty)
     let events = world.tick().events
     #expect(world.terrain(at: TileCoordinate(x: 2, y: 2)) == .forest)
@@ -85,7 +85,7 @@ func scenarioForesterSkipsOccupiedAndNonGrassTiles() {
     inject(.house, at: TileCoordinate(x: 3, y: 2), in: &world)
     setTerrain(.beach, at: TileCoordinate(x: 5, y: 2), in: &world)
     setTerrain(.mountain, at: TileCoordinate(x: 6, y: 2), in: &world)
-    _ = world.testRun(ticks: 40)
+    _ = world.testRun(ticks: WoodPace.planting)
     #expect(world.terrain(at: TileCoordinate(x: 7, y: 2)) == .forest)
     #expect(world.terrain(at: TileCoordinate(x: 2, y: 2)) == .grass)
     #expect(world.terrain(at: TileCoordinate(x: 3, y: 2)) == .grass)
@@ -99,7 +99,7 @@ func scenarioForesterWithoutOpenGrassPlantsNothing() {
     setTerrain(.water, at: TileCoordinate(x: 2, y: 2), in: &world)
     inject(.forester, at: TileCoordinate(x: 4, y: 4), in: &world)
     let terrain = world.terrainGrid
-    let events = world.testRun(ticks: 80)
+    let events = world.testRun(ticks: 2 * WoodPace.planting)
     #expect(planted(events).isEmpty)
     #expect(world.terrainGrid == terrain)
 }
@@ -108,7 +108,7 @@ func scenarioForesterWithoutOpenGrassPlantsNothing() {
 func scenarioForesterWorksWithoutARoad() {
     var world = grassWorld()
     inject(.forester, at: TileCoordinate(x: 4, y: 4), in: &world)
-    let events = world.testRun(ticks: 40)
+    let events = world.testRun(ticks: WoodPace.planting)
     #expect(planted(events).count == 1)
     #expect(world.terrainGrid.count { $0 == .forest } == 1)
 }
@@ -132,7 +132,7 @@ func scenarioForesterAndLumberjackHutSustainEachOther() {
         longestBareStreak = max(longestBareStreak, bareStreak)
     }
     #expect(cycles >= 50)
-    #expect(longestBareStreak <= 40)
+    #expect(longestBareStreak <= WoodPace.planting)
 }
 
 @Test("scenario: forester never plants on a rival island")
@@ -168,7 +168,7 @@ private func winterPlantingTicks(calendarActive: Bool) throws -> Int {
         world.terrainGrid = Array(repeating: .grass, count: 100)
     }
     world.productions[forester] = ProductionProgress()
-    for elapsed in 1 ... 200 where !planted(world.tick().events).isEmpty {
+    for elapsed in 1 ... 4 * WoodPace.planting where !planted(world.tick().events).isEmpty {
         return elapsed
     }
     return -1
@@ -176,12 +176,12 @@ private func winterPlantingTicks(calendarActive: Bool) throws -> Int {
 
 @Test("scenario: forester takes twice as long in winter")
 func scenarioForesterTakesTwiceAsLongInWinter() throws {
-    #expect(try winterPlantingTicks(calendarActive: true) == 80)
+    #expect(try winterPlantingTicks(calendarActive: true) == 2 * WoodPace.planting)
 }
 
 @Test("scenario: forester ignores winter with the calendar inactive")
 func scenarioForesterIgnoresWinterWithTheCalendarInactive() throws {
-    #expect(try winterPlantingTicks(calendarActive: false) == 40)
+    #expect(try winterPlantingTicks(calendarActive: false) == WoodPace.planting)
 }
 
 // MARK: - Trees and open ground in reach

@@ -185,8 +185,8 @@ func scenarioGoodsMovingInOrOutEndsTheOffer() {
     plantTrees(in: &world)
     place(.lumberjackHut, at: plot, in: &world)
     #expect(world.undoOffer != nil)
-    // Built after 25 ticks, its first wood 30 ticks later.
-    SignatureFixture.run(&world, ticks: 70)
+    // Its first wood comes one cycle after it is built.
+    SignatureFixture.run(&world, ticks: WoodPace.hutBuild + WoodPace.hutCycle + 15)
     #expect(world.undoOffer == nil)
 }
 

@@ -191,11 +191,11 @@ func scenarioRivalForesterOverlapsAHut() throws {
 @Test func foresterMidCycleSurvivesASaveRoundTrip() throws {
     var world = World.fixtureWithTerrain(width: 12, height: 12, fill: .grass, seed: 1)
     let id = world.testPlace(.forester, at: TileCoordinate(x: 4, y: 4), owner: .player)
-    _ = world.testRun(ticks: 25)
-    #expect(world.productions[id]?.ticksThisCycle == 25)
+    _ = world.testRun(ticks: WoodPace.planting / 2)
+    #expect(world.productions[id]?.ticksThisCycle == UInt64(WoodPace.planting / 2))
     var loaded = try JSONDecoder().decode(World.self, from: JSONEncoder().encode(world))
     #expect(loaded == world)
-    let before = loaded.testRun(ticks: 14)
+    let before = loaded.testRun(ticks: WoodPace.planting - WoodPace.planting / 2 - 1)
     #expect(!before.contains { if case .forestPlanted = $0 { true } else { false } })
     #expect(loaded.tick().events.contains(.forestPlanted(at: TileCoordinate(x: 2, y: 2), forester: id)))
 }
