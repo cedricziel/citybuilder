@@ -62,6 +62,6 @@ private extension BuildingIssue {
     /// Nothing is made until the player changes something. Missing inputs may arrive by themselves,
     /// and counting them would make the card's text flicker.
     var stopsWork: Bool {
-        self == .noRoad || self == .noRouteToStorage || self == .noTreesInReach
+        self == .noRoad || self == .noRouteToStorage || self == .noTreesInReach || self == .noRoomForTrees
     }
 }

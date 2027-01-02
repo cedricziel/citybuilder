@@ -73,3 +73,31 @@ One forester touching one lumberjack hut SHALL keep trees in the hut's reach thr
 #### Scenario: A wood with fewer trees recovers after winter
 - **WHEN** a forester is built on the first day of winter beside a lumberjack hut that has 2 of its 9 trees left
 - **THEN** the hut's reach goes bare for a while, and has 6 trees within a year
+
+### Requirement: What keeps a lumberjack in trees
+
+The world SHALL tell, for a lumberjack hut of an owner, built or not, the first of these that holds: a forester of that owner, standing or being built, shares a tile with the hut's reach where a tree stands or can grow; the hut stands on an island whose felled trees grow back; such a forester's ground overlaps the reach but no tree can grow in the overlap; or the trees run out. The snapshot SHALL carry this for every player hut. The query MUST NOT change the world.
+
+#### Scenario: A forester that can plant in reach keeps a lumberjack in trees
+- **WHEN** a forester, standing or being built, shares open grass with a hut's reach
+- **THEN** the hut's outlook is the forester
+
+#### Scenario: A full wood shared with a forester still counts
+- **WHEN** every tile a forester shares with a hut's reach holds a tree or a building, and one holds a tree
+- **THEN** the hut's outlook is the forester
+
+#### Scenario: A forester with no room in reach is told apart
+- **WHEN** a forester's ground overlaps a hut's reach and no tree stands or can grow in the overlap
+- **THEN** the hut's outlook is a forester without room
+
+#### Scenario: Without a forester in reach the trees run out
+- **WHEN** the only foresters are too far away or belong to a rival
+- **THEN** the hut's outlook is that its trees run out
+
+#### Scenario: Felled trees of an old forest come back
+- **WHEN** a hut without a forester stands on an island that is or was to settle
+- **THEN** the hut's outlook is that felled trees grow back
+
+#### Scenario: The snapshot says what keeps each lumberjack in trees
+- **WHEN** a player hut shares ground with a forester
+- **THEN** the snapshot gives that outlook for the hut

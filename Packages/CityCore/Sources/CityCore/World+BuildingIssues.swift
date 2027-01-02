@@ -18,6 +18,8 @@ public enum BuildingIssue: Hashable, Sendable {
     /// A marketplace whose road reaches nothing that could fill it.
     case nothingToStock
     case noTreesInReach
+    /// A lumberjack without a tree in reach, whose forester finds no ground there.
+    case noRoomForTrees
     /// A forester's catchment holds no open grass.
     case noRoomToPlant
     case missingInputs([Good])
@@ -48,6 +50,7 @@ public extension World {
         let storageComponents = roadNetworks(beside: stores)
         let townComponents = roadNetworks(beside: townStores())
         let marketComponents = roadNetworks(beside: service.hubs.filter { $0.owner == .player })
+        let foresters = planters()
         var issues: [EntityID: BuildingIssue] = [:]
         for building in buildings.values where building.owner == .player && building.state == .operational {
             // A forester needs no road and no route to storage.
@@ -71,10 +74,8 @@ public extension World {
                 issues[building.id] = .noRoad
                 continue
             }
-            let lacksForest = building.kind == .lumberjackHut
-                && firstForestInCatchment(of: building.kind, anchor: building.anchor) == nil
-            if lacksForest {
-                issues[building.id] = .noTreesInReach
+            if let issue = forestIssue(of: building, foresters: foresters, tileToIsland: tileToIsland) {
+                issues[building.id] = issue
                 continue
             }
             if building.kind == .house {
@@ -98,6 +99,24 @@ public extension World {
 }
 
 extension World {
+    /// What a lumberjack without a tree in reach lacks; nil while a forester
+    /// will grow its next one.
+    private func forestIssue(
+        of building: Building, foresters: [Building], tileToIsland: [TileCoordinate: IslandID]
+    ) -> BuildingIssue? {
+        guard building.kind == .lumberjackHut,
+              firstForestInCatchment(of: building.kind, anchor: building.anchor) == nil
+        else { return nil }
+        let outlook = woodOutlook(
+            anchor: building.anchor, owner: building.owner, foresters: foresters, tileToIsland: tileToIsland
+        )
+        return switch outlook {
+        case .forester: nil
+        case .foresterWithoutRoom: .noRoomForTrees
+        case .regrows, .runsOut: .noTreesInReach
+        }
+    }
+
     /// The binding need of a house with residents that has been short the
     /// longest, ties in the tier's order of needs.
     private func shortageIssue(of building: Building) -> BuildingIssue? {

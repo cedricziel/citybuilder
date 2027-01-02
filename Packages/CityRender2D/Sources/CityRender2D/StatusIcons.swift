@@ -33,7 +33,7 @@ enum StatusIcons {
         switch issue {
         case .noRoad: "status-no-road"
         case .noRouteToStorage, .noMarketInReach, .noRoadToMarket, .noRoadToTown, .nothingToStock: "status-no-route"
-        case .noTreesInReach: "status-no-trees"
+        case .noTreesInReach, .noRoomForTrees: "status-no-trees"
         case .noRoomToPlant: "status-no-room-to-plant"
         case let .missingInputs(goods): goods.first.map(short)
         case let .outputStuck(good): stuck(good)

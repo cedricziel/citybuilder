@@ -79,6 +79,7 @@ func scenarioProblemTextForEveryBuildingIssue() {
     #expect(InspectorViewModel.problemText(.noRoadToMarket) == "Its road doesn't reach the town center: connect them")
     #expect(InspectorViewModel.problemText(.noTreesInReach) == "No forest within 2 tiles: build a forester beside it")
     #expect(InspectorViewModel.problemText(.noRoomToPlant) == "No open grass within 2 tiles to plant")
+    #expect(InspectorViewModel.problemText(.noRoomForTrees) == "No trees left: the forester has no room here")
     #expect(InspectorViewModel.problemText(.missingInputs([.wood, .grain])) == "Waiting for wood, grain")
     #expect(InspectorViewModel.problemText(.outputStuck(.bread)) == "Output stuck: no room for bread")
 }
