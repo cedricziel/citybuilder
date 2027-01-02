@@ -25,19 +25,36 @@ public enum StrollerPlanner {
     static let ticksPerTile: UInt64 = 12
 
     public static func strollers(in snapshot: WorldSnapshot) -> [Stroller] {
-        guard residentsOut(atTick: snapshot.tickCount) else { return [] }
+        plan(in: snapshot).strollers
+    }
+
+    /// Where residents walk: the roads, and paving that no piece stands on.
+    static func ways(in snapshot: WorldSnapshot) -> Set<TileCoordinate> {
         let roads = Set(snapshot.buildings.values.filter { $0.kind == .road && $0.state == .operational }.map(\.anchor))
+        guard let layer = snapshot.decorations else { return roads }
+        return roads.union(layer.pavedTiles.filter { layer.piece(at: $0) == nil })
+    }
+
+    /// The strollers out walking, and the seats of those who stopped at a decoration instead.
+    static func plan(in snapshot: WorldSnapshot) -> (strollers: [Stroller], seats: [DecorCrowdPlanner.Seat]) {
+        guard residentsOut(atTick: snapshot.tickCount) else { return ([], []) }
+        let roads = ways(in: snapshot)
         var result: [Stroller] = []
+        var counts: [EntityID: Int] = [:]
         for (id, pop) in snapshot.housePopulations.sorted(by: { $0.key.raw < $1.key.raw }) {
             let count = min(maxPerHouse, Int(pop.population / residentsPerStroller))
             guard count > 0, let house = snapshot.buildings[id] else { continue }
             let route = nearbyRoads(of: house, in: roads)
             guard route.count > 1 else { continue }
+            counts[id] = count
             for slot in 0 ..< count {
                 result.append(walk(house: id, slot: slot, route: route, tick: snapshot.tickCount))
             }
         }
-        return result
+        let seats = DecorCrowdPlanner.seats(in: snapshot, walkers: counts)
+        let stopped = Set(seats.map(\.house))
+        result.removeAll { stopped.contains($0.house) && $0.slot + 1 == counts[$0.house] }
+        return (result, seats)
     }
 
     /// A walk along the roads near the house: from the road tile nearest the footprint, the shortest
@@ -102,17 +119,25 @@ struct StrollerPlanCache {
         let tick: UInt64
         let buildings: [EntityID: Building]
         let households: [EntityID: HousePopulation]
+        let decorations: DecorationLayer?
+        /// Nobody stops at a decoration from far out.
+        let near: Bool
     }
 
     private var inputs: Inputs?
     private var strollers: [StrollerPlanner.Stroller] = []
+    /// Those who stopped at a decoration instead of walking, as of the last plan.
+    private(set) var seats: [DecorCrowdPlanner.Seat] = []
     /// How many times the planner ran; for tests.
     private(set) var computations = 0
 
     mutating func strollers(in snapshot: WorldSnapshot) -> [StrollerPlanner.Stroller] {
-        let latest = Inputs(tick: snapshot.tickCount, buildings: snapshot.buildings, households: snapshot.housePopulations)
+        let latest = Inputs(
+            tick: snapshot.tickCount, buildings: snapshot.buildings, households: snapshot.housePopulations,
+            decorations: snapshot.decorations, near: snapshot.camera.zoom >= PlazaCrowdPlanner.minZoom
+        )
         if latest != inputs {
-            strollers = StrollerPlanner.strollers(in: snapshot)
+            (strollers, seats) = StrollerPlanner.plan(in: snapshot)
             computations += 1
         }
         // Kept even when equal: collections that share storage compare without being walked.

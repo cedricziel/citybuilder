@@ -99,7 +99,8 @@ public struct InspectorViewModel: Sendable {
         fireWatchCover: (Building) -> Int = { _ in 0 },
         shipyard: (Building) -> ShipyardCard? = { _ in nil },
         shortage: (Building) -> ShortageNote? = { _ in nil },
-        blamesWinter: (Building) -> Bool = { _ in false }
+        blamesWinter: (Building) -> Bool = { _ in false },
+        lovesStreet: (Building) -> Bool = { _ in false }
     ) -> InspectorViewModel {
         guard let entityID = snapshot.occupiedTiles[tile],
               let building = buildings[entityID]
@@ -123,6 +124,7 @@ public struct InspectorViewModel: Sendable {
             // The reason says it all: what moves the house up, and worth more than the tax.
             let outlook = shortage == nil ? outlookLines(pop, of: building, culture: culture, in: snapshot) : []
             houseLines = [GameText.string("inspector.residents", pop.population, capacity)] + outlook
+                + (pop.population > 0 && lovesStreet(building) ? [GameText.string("inspector.lovesStreet")] : [])
             houseDetails = houseNotes(modifiers)
                 + houseMarketLines(house: entityID, population: pop, culture: culture, in: snapshot)
                 + residentLines(house: entityID, population: pop, culture: culture)

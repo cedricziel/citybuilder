@@ -22,6 +22,22 @@ export const House = () => (
   </OnMap>
 );
 
+export const HouseOnAPrettyStreet = () => (
+  <OnMap h={280}>
+    <Inspector
+      title="House"
+      art="house-tier2"
+      tier="Citizens"
+      residentsFill={0.75}
+      needs={[
+        { good: "food", met: true },
+        { good: "planks", met: true },
+      ]}
+      lines={["Residents: 6/8", "Next: Merchants need bread, tools, cloth, beer", "They love their street."]}
+    />
+  </OnMap>
+);
+
 export const HouseWithoutBeer = () => (
   <OnMap h={290}>
     <Inspector

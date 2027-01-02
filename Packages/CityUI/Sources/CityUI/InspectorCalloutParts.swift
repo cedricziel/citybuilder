@@ -274,7 +274,8 @@ public extension GameSession {
             from: snapshot, tile: selectedTile, buildings: world.buildings, fireWatchCover: world.fireWatchCover(of:),
             shipyard: { ShipyardCard(for: $0, in: world) },
             shortage: { ShortageNote(for: $0, servedBy: snapshot.marketServing[$0.id]?.hub, in: world) },
-            blamesWinter: { world.blamesWinter($0) }
+            blamesWinter: { world.blamesWinter($0) },
+            lovesStreet: { world.lovesItsStreet($0.id) }
         )
         if let id = world.occupiedTiles[selectedTile], let building = world.buildings[id] {
             model.siteWait = SiteWait(

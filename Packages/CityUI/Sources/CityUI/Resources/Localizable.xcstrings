@@ -6516,6 +6516,24 @@
         }
       }
     },
+    "inspector.lovesStreet" : {
+      "comment" : "A house with three kinds of decoration near it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie lieben ihre Straße."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They love their street."
+          }
+        }
+      }
+    },
     "inspector.luxury.has" : {
       "comment" : "House card of citizens; %1$@ is the luxury they keep.",
       "extractionState" : "manual",
