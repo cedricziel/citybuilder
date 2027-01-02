@@ -50,4 +50,39 @@ func ordersSheetPaper(idiom: HUDIdiom) throws {
     let colour = try ground(of: OrdersBoardSheet(session: session), idiom: idiom, name: "orders-\(idiom)")
     #expect(try isPaper(colour) == (idiom == .phone), "\(colour)")
 }
+
+/// A season with three digits in every figure.
+private func planksYear() -> StatisticsModel {
+    var flow = GoodFlow()
+    flow.made = 128
+    flow.usedByProduction = 196
+    flow.sold = 240
+    flow.bought = 120
+    flow.stored = 360
+    var record = SeasonStatistics()
+    record.storeCapacity = 400
+    record.goods = [.planks: flow]
+    return StatisticsModel(seasons: [record], calendar: CalendarState(startYear: 1200, isActive: true))
+}
+
+/// The statistics sheet is parchment on every device, unlike the two above.
+@MainActor
+@Test("scenario: a good's statistics page stands on parchment", .closesWindows, arguments: [HUDIdiom.phone, .pad])
+func statisticsGoodPagePaper(idiom: HUDIdiom) throws {
+    let page = StatisticsGoodScreen(model: planksYear(), good: .planks)
+    let colour = try ground(of: page, idiom: idiom, name: "statistics-good-\(idiom)")
+    #expect(try isPaper(colour), "\(colour)")
+}
+
+@MainActor
+@Test("scenario: a good's statistics page keeps its margins on a small phone", arguments: Language.shipped)
+func statisticsGoodPageFits(language: Language) {
+    // 375 points, less the page's padding on both sides.
+    let room: CGFloat = 375 - 32
+    Language.$scoped.withValue(language) {
+        let page = StatisticsGoodDetailView(model: planksYear(), good: .planks)
+        let width = NSHostingController(rootView: page).sizeThatFits(in: CGSize(width: room, height: 2000)).width
+        #expect(width <= room)
+    }
+}
 #endif
