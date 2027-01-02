@@ -59,11 +59,15 @@ public extension GameSession {
 
     /// Centers the camera on the middle of `building`'s footprint.
     internal func centerCamera(on building: Building, animated: Bool) {
+        let middle = Self.middle(of: building)
+        centerCamera(onX: middle.x, y: middle.y, animated: animated)
+    }
+
+    internal static func middle(of building: Building) -> (x: Double, y: Double) {
         let footprint = building.footprint
-        centerCamera(
-            onX: Double(building.anchor.x) + Double(footprint.width - 1) / 2,
-            y: Double(building.anchor.y) + Double(footprint.height - 1) / 2,
-            animated: animated
+        return (
+            Double(building.anchor.x) + Double(footprint.width - 1) / 2,
+            Double(building.anchor.y) + Double(footprint.height - 1) / 2
         )
     }
 

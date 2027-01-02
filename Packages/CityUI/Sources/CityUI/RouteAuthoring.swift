@@ -61,6 +61,9 @@ public final class RouteAuthoringViewModel {
     /// Every port in the world by name, the player's first.
     var ports: [RoutePort] = []
 
+    /// The port just picked by name, while the map still shows it.
+    var pickedPort: PickedPort?
+
     /// How many stops each tap or pick added, for Undo.
     private var stepSizes: [Int] = []
 
@@ -143,6 +146,7 @@ public final class RouteAuthoringViewModel {
     }
 
     private func add(_ stops: [Waypoint]) {
+        pickedPort = nil
         inProgressWaypoints += stops
         stepSizes.append(stops.count)
         recomputeRedSegments()
@@ -189,6 +193,7 @@ public final class RouteAuthoringViewModel {
     public func removeLastWaypoint() {
         guard let removed = inProgressWaypoints.last, let count = stepSizes.popLast() else { return }
         inProgressWaypoints.removeLast(count)
+        pickedPort = nil
         commitRejectionReason = nil
         lastTapWasLand = false
         if case let .port(id) = removed, !inProgressWaypoints.contains(.port(id: id)) {
