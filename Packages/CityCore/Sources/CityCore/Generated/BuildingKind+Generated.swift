@@ -226,7 +226,7 @@ public enum BuildingKind: String, CaseIterable, Codable, Sendable {
         case .ruins: nil
         case .road: nil
         case .lumberjackHut: nil
-        case .forester: 40
+        case .forester: 50
         case .sawmill: nil
         case .farm: nil
         case .bakery: nil

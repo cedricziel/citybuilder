@@ -13,7 +13,7 @@ public enum ProductionCatalog {
         case .fireWatch: nil
         case .ruins: nil
         case .road: nil
-        case .lumberjackHut: ProductionRecipe(inputs: [:], outputs: [.wood: 1], cycleTicks: 30)
+        case .lumberjackHut: ProductionRecipe(inputs: [:], outputs: [.wood: 2], cycleTicks: 60)
         case .forester: nil
         case .sawmill: ProductionRecipe(inputs: [.wood: 1], outputs: [.planks: 1], cycleTicks: 25)
         case .farm: ProductionRecipe(inputs: [:], outputs: [.food: 1], cycleTicks: 40)

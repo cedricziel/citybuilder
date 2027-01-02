@@ -62,6 +62,8 @@ Each map is played by a town that settles (`arm=settles`, up to two islands), a 
 
 ```sh
 gh workflow run rival-sweep.yml --ref <branch> -f careful_only=true
+# One sweep instead of all of them.
+gh workflow run rival-sweep.yml --ref <branch> -f sweep=islands
 ```
 
 Each job uploads an artifact named `rival-sweep-<job>` with the `.log` and `.txt` files, where `<job>` is `rivals`, `solvency`, `islands`, `settlement`, `pacing-easy`, `pacing-normal` or `pacing-hard`. A job whose sweep fails or runs past 150 minutes still uploads the lines it printed.

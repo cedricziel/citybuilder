@@ -103,7 +103,7 @@ func scenarioAHutLivesWithoutAForester() {
         // Nobody carries the wood off here, and a full hut would stop.
         woods.world.stockpiles[woods.hut] = World.newStockpile(for: .lumberjackHut)
     }
-    #expect(cycles >= 190, "\(cycles)")
+    #expect(cycles >= 99, "\(cycles)")
 }
 
 @Test("scenario: a road keeps its place", arguments: [UInt64(1), 500])

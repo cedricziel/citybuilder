@@ -27,6 +27,11 @@ on:
         description: Pacing with the careful bot order alone and without the order kit
         type: boolean
         default: false
+      sweep:
+        description: The one sweep to run
+        type: choice
+        options: [all, rivals, solvency, islands, settlement, pacing-easy, pacing-normal, pacing-hard]
+        default: all
   schedule:
     # Mondays 04:00 UTC.
     - cron: "0 4 * * 1"
@@ -40,7 +45,32 @@ env:
   XCODE_VERSION: "27.2"
 
 jobs:
+  # A matrix can't leave out one of its own entries, so the list is filtered here.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - id: matrix
+        env:
+          # Empty on the weekly run.
+          ONLY: ${{ inputs.sweep || 'all' }}
+          SWEEPS: |
+            [
+              {"sweep": "rivals", "prefix": "RIVAL_SWEEP", "filter": "scenarioRivalsAreViableAcrossSeeds"},
+              {"sweep": "solvency", "prefix": "SOLVENCY_SWEEP", "filter": "scenarioMarketTradingTownsStaySolventAcrossSeeds|scenarioTheMarketDoesNotMakeTownsWorseOff|scenarioNoTownGoesBankruptWithoutTheMarket|scenarioGuidedHardStartStaysSolventAndGrows|scenarioUnguidedHardStartGoesBankrupt|scenarioOrderKitFillsHalfOfWhatResolves|scenarioGuidedHardStartWithOrdersStaysSolventAndGrows|scenarioTheMarketDoesNotMakeOrderTownsWorseOff"},
+              {"sweep": "islands", "prefix": "ISLAND_SWEEP", "filter": "scenarioAPlayerWhoNeverSailsStillAdvances|scenarioSailingSolvesTheWishForTheLuxury|scenarioSailingCostsNoMerchants|scenarioAShipBringsMoreThanTheDelivery"},
+              {"sweep": "settlement", "prefix": "SETTLE_SWEEP", "filter": "scenarioATownCanPayForANewIsland|scenarioTheSweepReallySettles|scenarioPayingRuinsNobody|scenarioSettlingDoesNotHoldAGrowingTownBack"},
+              {"sweep": "pacing-easy", "prefix": "PACING_SWEEP", "filter": "midGamePacingAcrossSeeds", "difficulty": "easy"},
+              {"sweep": "pacing-normal", "prefix": "PACING_SWEEP", "filter": "midGamePacingAcrossSeeds", "difficulty": "normal"},
+              {"sweep": "pacing-hard", "prefix": "PACING_SWEEP", "filter": "midGamePacingAcrossSeeds", "difficulty": "hard"}
+            ]
+        run: |
+          matrix=$(jq -ce --arg only "$ONLY" '{include: map(select($only == "all" or .sweep == $only))}' <<<"$SWEEPS")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   sweep:
+    needs: plan
     name: ${{ matrix.sweep }} sweep
     runs-on: xcode-27
     # Above the sweep step's own limit, so the upload still has time.
@@ -49,32 +79,7 @@ jobs:
       SWEEP: ${{ matrix.sweep }}
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - sweep: rivals
-            prefix: RIVAL_SWEEP
-            filter: scenarioRivalsAreViableAcrossSeeds
-          - sweep: solvency
-            prefix: SOLVENCY_SWEEP
-            filter: scenarioMarketTradingTownsStaySolventAcrossSeeds|scenarioTheMarketDoesNotMakeTownsWorseOff|scenarioGuidedHardStartStaysSolventAndGrows|scenarioUnguidedHardStartGoesBankrupt|scenarioOrderKitFillsHalfOfWhatResolves|scenarioGuidedHardStartWithOrdersStaysSolventAndGrows|scenarioTheMarketDoesNotMakeOrderTownsWorseOff
-          - sweep: islands
-            prefix: ISLAND_SWEEP
-            filter: scenarioAPlayerWhoNeverSailsStillAdvances|scenarioSailingSolvesTheWishForTheLuxury|scenarioSailingCostsNoMerchants|scenarioAShipBringsMoreThanTheDelivery
-          - sweep: settlement
-            prefix: SETTLE_SWEEP
-            filter: scenarioATownCanPayForANewIsland|scenarioTheSweepReallySettles|scenarioPayingRuinsNobody|scenarioSettlingDoesNotHoldAGrowingTownBack
-          - sweep: pacing-easy
-            prefix: PACING_SWEEP
-            filter: midGamePacingAcrossSeeds
-            difficulty: easy
-          - sweep: pacing-normal
-            prefix: PACING_SWEEP
-            filter: midGamePacingAcrossSeeds
-            difficulty: normal
-          - sweep: pacing-hard
-            prefix: PACING_SWEEP
-            filter: midGamePacingAcrossSeeds
-            difficulty: hard
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7

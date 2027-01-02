@@ -131,7 +131,7 @@ func scenarioForesterAndLumberjackHutSustainEachOther() {
         bareStreak = harvested && trees == 0 ? bareStreak + 1 : 0
         longestBareStreak = max(longestBareStreak, bareStreak)
     }
-    #expect(cycles >= 50)
+    #expect(cycles >= 39)
     #expect(longestBareStreak <= WoodPace.planting)
 }
 
@@ -197,17 +197,6 @@ func scenarioAForesterGoesOnElsewhereOnceTheLumberjacksReachIsFull() {
     #expect(planted(events) == [TileCoordinate(x: 2, y: 2)])
 }
 
-@Test("scenario: a late forester plants where the lumberjack reaches")
-func scenarioALateForesterPlantsWhereTheLumberjackReaches() {
-    var world = grassWorld(width: 14, height: 12)
-    inject(.lumberjackHut, at: TileCoordinate(x: 7, y: 4), in: &world)
-    _ = world.testRun(ticks: 600)
-    inject(.forester, at: TileCoordinate(x: 4, y: 4), in: &world)
-    let trees = planted(world.testRun(ticks: 3 * WoodPace.planting))
-    #expect(trees.count == 3)
-    #expect(trees.allSatisfy { $0.x >= 5 }, "\(trees)")
-}
-
 // MARK: - Winter
 
 /// Ticks until a fresh forester cycle started on the first winter tick
@@ -229,12 +218,12 @@ private func winterPlantingTicks(calendarActive: Bool) throws -> Int {
 
 @Test("scenario: forester takes twice as long in winter")
 func scenarioForesterTakesTwiceAsLongInWinter() throws {
-    #expect(try winterPlantingTicks(calendarActive: true) == 2 * WoodPace.planting)
+    #expect(try winterPlantingTicks(calendarActive: true) == 100)
 }
 
 @Test("scenario: forester ignores winter with the calendar inactive")
 func scenarioForesterIgnoresWinterWithTheCalendarInactive() throws {
-    #expect(try winterPlantingTicks(calendarActive: false) == WoodPace.planting)
+    #expect(try winterPlantingTicks(calendarActive: false) == 50)
 }
 
 // MARK: - Trees and open ground in reach

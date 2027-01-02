@@ -117,16 +117,24 @@ In the sweep's games on Normal a small town SHALL end the first hour with less t
 - **THEN** the sweep reports 0 of 10 purchases and the money at minute 60 for Hard, and does not fail
 
 ### Requirement: Settling delays no merchants
-In the sweep's growing towns, at each difficulty, the median time of the Renaissance and the median time of the 40th merchant SHALL be no later than in the same games without settling. On no single map SHALL either come more than 600 ticks later. A town that does not get there within the hour while its twin does SHALL count as more than 600 ticks later. The sweep SHALL list every map that is later than its twin, with both times.
+In the sweep's growing towns, at each difficulty, each map's game with settling SHALL be compared with that map's own game without it, for the time of the Renaissance and for the time of the 40th merchant: the difference is how much later the settlers get there. The middle of the maps' differences SHALL be no later than 0 ticks. On no single map SHALL the difference be more than 600 ticks. A town that does not get there within the hour while its twin does SHALL count as later than any limit. A town that gets there while its twin does not SHALL count as earlier than any, and two towns that both do not SHALL count as level. The sweep SHALL list every map that is later than its twin, with both times.
 
 #### Scenario: A few ticks later is no failure
-- **WHEN** one map's Renaissance comes 40 ticks later than its twin's, and the medians are equal
+- **WHEN** one map's Renaissance comes 40 ticks later than its twin's, and the middle map's difference is 0
 - **THEN** the gate holds, and the sweep lists that map with both times
 
 #### Scenario: One map far behind
-- **WHEN** one map's 40th merchant comes 601 ticks later than its twin's, and the median is earlier
+- **WHEN** one map's 40th merchant comes 601 ticks later than its twin's, and the middle map is earlier than its twin
 - **THEN** the gate fails and names that map
 
-#### Scenario: The median slips
-- **WHEN** no map is more than 600 ticks later and the median Renaissance is later than the twins'
+#### Scenario: The middle map slips
+- **WHEN** no map is more than 600 ticks later and the middle map's Renaissance is later than its twin's
 - **THEN** the gate fails
+
+#### Scenario: Medians from different maps are no failure
+- **WHEN** the median Renaissance of the settlers is later than the median of the twins, and the middle map's difference is 0
+- **THEN** the gate holds
+
+#### Scenario: A town that never gets there
+- **WHEN** one map's settlers never get their 40th merchant and its twin does
+- **THEN** the gate fails and names that map
