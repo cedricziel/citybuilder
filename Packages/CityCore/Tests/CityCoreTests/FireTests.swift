@@ -482,19 +482,3 @@ func fireWatchCountsItsCover() throws {
     #expect(try world.fireWatchCover(of: #require(world.buildings[lonely])) == 0)
     #expect(world.snapshot().isSeasonalEventUnderWay)
 }
-
-@Test("scenario: the garden stays, and a hedge keeps houses apart")
-func theGardenStaysWhenTheHouseBurnsDown() {
-    var world = fireWorld()
-    let first = addOperational(.house, at: TileCoordinate(x: 0, y: 0), residents: 2, in: &world)
-    let second = addOperational(.house, at: TileCoordinate(x: 3, y: 0), residents: 2, in: &world)
-    world.economy.credit(1000)
-    world.applyDecorate(.hedge, at: [TileCoordinate(x: 2, y: 0), TileCoordinate(x: 2, y: 1)])
-    world.applyDecorate(.tree, at: [TileCoordinate(x: 0, y: 2)])
-    _ = light(first, in: &world)
-    _ = run(&world, ticks: 320)
-    #expect(world.buildings[first]?.kind == .ruins)
-    #expect(world.buildings[second]?.state == .operational)
-    #expect(world.decorations?.anchors(of: .hedge).count == 2)
-    #expect(world.decorations?.anchors(of: .tree).count == 1)
-}

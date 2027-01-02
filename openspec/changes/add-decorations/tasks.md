@@ -60,7 +60,7 @@ Each section is one PR, tests first. "D" numbers point to `design.md`. Sizes are
 - [x] 8.2 Tree, lamp, statue and fountain for Mediterranean, East Asian and Middle Eastern towns, in summer and winter, from the study recipes.
 - [x] 8.3 Implement to green, and verify each culture beside its own houses. The canvas shows them beside northern ones.
 - [x] 8.4 `design/web`: the sprites in `gen-sprites.mjs`.
-- [ ] 8.5 Refactor under a green bar, and verify `make test-scenarios` is clean for this change.
+- [x] 8.5 Refactor under a green bar, and verify `make test-scenarios` is clean for this change.
 
 ## 9. What a playtest must confirm
 

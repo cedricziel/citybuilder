@@ -196,8 +196,8 @@ func pavingMeetsTheTownCenter() {
 }
 
 @MainActor
-@Test("scenario: A road through a square, with no grass between road and paving")
-func aRoadThroughASquare() throws {
+@Test("scenario: A road through a square")
+func aRoadThroughASquare() {
     var world = meadow()
     let street = (2 ... 12).map { spot($0, 6) }
     world.road(street)
@@ -206,6 +206,20 @@ func aRoadThroughASquare() throws {
     let roads = RoadLinks.links(in: town.source.snapshot)
     for x in 5 ... 8 {
         #expect(roads[spot(x, 6)] == RoadLink(mask: 1 | 4, plaza: true), "\(x)")
+    }
+    // A road that only touches the square at a corner is cobbled.
+    #expect(roads[spot(4, 6)]?.plaza == true)
+    #expect(roads[spot(3, 6)]?.plaza == false)
+}
+
+@MainActor
+@Test("scenario: No grass between road and paving")
+func noGrassBetweenRoadAndPaving() throws {
+    var world = meadow()
+    world.road((2 ... 12).map { spot($0, 6) })
+    world.send(.decorate(.paving, at: (5 ... 8).flatMap { [spot($0, 5), spot($0, 7)] }))
+    let town = Town(world)
+    for x in 5 ... 8 {
         // Joins the paving beside it, the road running on: no edge towards either side.
         let under = try #require(town.names(at: spot(x, 6)).first)
         let mask = try #require(Int(under.dropFirst("decor-paving-c".count)))
@@ -213,10 +227,8 @@ func aRoadThroughASquare() throws {
         let road = try #require(town.scene.buildingNodes[spot(x, 6)])
         #expect(road.zPosition > town.pieces(at: spot(x, 6))[0].zPosition, "\(x)")
     }
-    // A road that only touches the square at a corner is cobbled, with no paving under it.
-    #expect(roads[spot(4, 6)]?.plaza == true)
+    // A road that only touches the square at a corner has no paving under it.
     #expect(town.names(at: spot(4, 6)) == [])
-    #expect(roads[spot(3, 6)]?.plaza == false)
     // The square's end has its kerb: the road beyond it is not part of it.
     #expect(town.names(at: spot(8, 6)) == ["decor-paving-c14"])
 }
@@ -232,22 +244,35 @@ func aRoadThatEndsAtPaving() {
     #expect(town.names(at: spot(4, 6)).count == 1)
 }
 
-@MainActor
-@Test("scenario: Winter, and Memory runs short")
-func winterAndShortMemory() {
+/// A tree, a bed, a fountain and paving, and the tiles they stand on.
+private func wintryPieces() -> (World, [TileCoordinate]) {
     var world = meadow()
     world.send(
         .decorate(.tree, at: [spot(5, 5)]), .decorate(.flowerBed, at: [spot(7, 5)]),
         .decorate(.fountain, at: [spot(9, 9)]), .decorate(.paving, at: [spot(3, 3)])
     )
-    let tiles = [spot(5, 5), spot(7, 5), spot(9, 9), spot(3, 3)]
-    let summer = Town(world)
-    let names = tiles.flatMap { summer.names(at: $0) }
+    return (world, [spot(5, 5), spot(7, 5), spot(9, 9), spot(3, 3)])
+}
+
+@MainActor
+@Test("scenario: Winter")
+func thePiecesTurnToWinter() {
+    let (world, tiles) = wintryPieces()
     let town = Town(inWinter(world))
     let frozen = ["decor-tree", "decor-bed", "decor-fountain", "decor-paving"]
     #expect(zip(tiles.flatMap { town.names(at: $0) }, frozen).allSatisfy { $0.hasPrefix($1) && $0.hasSuffix("-winter") })
     #expect(town.names(at: spot(9, 9)) == ["decor-fountain-winter"])
     #expect(town.pieces(at: spot(9, 9)).first?.action(forKey: BuildingMotion.key) == nil)
+}
+
+@MainActor
+@Test("scenario: Memory runs short")
+func shortMemoryBringsSummerBack() {
+    let (world, tiles) = wintryPieces()
+    let summer = Town(world)
+    let names = tiles.flatMap { summer.names(at: $0) }
+    let town = Town(inWinter(world))
+    #expect(tiles.flatMap { town.names(at: $0) } != names)
     town.scene.dropSnow()
     town.draw()
     #expect(tiles.flatMap { town.names(at: $0) } == names)
@@ -290,7 +315,7 @@ func theFountainsWater() throws {
 }
 
 @MainActor
-@Test("scenario: A busy town with a large garden goes over its decorations once")
+@Test("scenario: A busy town with a large garden")
 func aLargeGardenIsGoneOverOnce() {
     var world = meadow()
     let tiles = (0 ..< 24).flatMap { y in (0 ..< 24).map { spot($0, y) } }

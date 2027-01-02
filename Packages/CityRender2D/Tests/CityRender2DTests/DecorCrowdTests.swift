@@ -76,11 +76,25 @@ func oneFromAHouse() {
     #expect(crowd(town(residents: [3, 3, 3, 3, 3, 3])).isEmpty)
 }
 
-@Test("scenario: nobody lives near, or it is night, or the map is far out")
+@Test("a fountain stands alone without residents, and when the map is far out")
 func nobodyAtTheFountain() {
     #expect(crowd(town(residents: [])).isEmpty)
-    #expect(crowd(town(residents: [9], tick: midnight)).isEmpty)
     #expect(crowd(town(residents: [9], zoom: 0.4)).isEmpty)
+}
+
+@Test("scenario: night")
+func nobodyAtNight() {
+    let pieces: [(DecorationKind, [TileCoordinate])] = [(.fountain, [fountain]), (.bench, [bench])]
+    let day = town(residents: [9, 9], pieces: pieces)
+    #expect(Set(crowd(day).map(\.anchor)) == [fountain, bench], "the control: by day both are used")
+    #expect(crowd(town(residents: [9, 9], tick: midnight, pieces: pieces)).isEmpty)
+}
+
+@Test("scenario: one from each house")
+func oneFromEachHouse() {
+    let snapshot = town(residents: [30])
+    #expect(crowd(snapshot).count == 1)
+    #expect(StrollerPlanner.strollers(in: snapshot).count == 2)
 }
 
 @Test("with Reduce Motion nobody moves")
@@ -202,7 +216,7 @@ func twoOnABench() {
     #expect(east.allSatisfy { $0.facing == SpriteAtlas.WalkerFacing(stepX: 1, stepY: 0) })
 }
 
-@Test("scenario: nobody lives near, so the bench is empty")
+@Test("scenario: nobody lives near")
 func anEmptyBench() {
     #expect(crowd(town(residents: [], pieces: [(.bench, [bench])])).isEmpty)
 }

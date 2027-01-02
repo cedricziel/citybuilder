@@ -39,7 +39,7 @@ private func drag(_ tiles: [TileCoordinate], in session: GameSession, completed:
 private let trees = (2 ... 7).map { at($0, 3) }
 
 @MainActor
-@Test("scenario: six trees on iPhone are asked about once, and nothing is gone before the answer")
+@Test("scenario: six trees on iphone")
 func sixTreesAreAsked() {
     let session = makeSession(pieces: [(.tree, trees)])
 
@@ -63,7 +63,7 @@ func sixTreesAreAsked() {
 }
 
 @MainActor
-@Test("scenario: roads and trees in one drag are one question that names both")
+@Test("scenario: roads and trees together")
 func roadsAndTreesAreOneQuestion() {
     let roads = (2 ... 4).map { at($0, 5) }
     let session = makeSession(pieces: [(.tree, [at(5, 5), at(6, 5)])], roads: roads)
@@ -91,7 +91,7 @@ func everyKindIsNamed() {
 }
 
 @MainActor
-@Test("scenario: a single piece crossed by a drag goes at once")
+@Test("a single piece crossed by a drag goes at once")
 func oneTreeGoesAtOnce() {
     let session = makeSession(pieces: [(.tree, [at(3, 3)])])
 
@@ -119,7 +119,7 @@ func nothingGoesWithoutAYes() {
 }
 
 @MainActor
-@Test("scenario: on the Mac the hedge goes as the pointer crosses it, and the sawmill stays")
+@Test("scenario: on the mac")
 func theMacRemovesAsItGoes() {
     let session = makeSession(phone: false, pieces: [(.hedge, [at(2, 3)])])
     session.enqueue(.place(.sawmill, at: at(4, 3)))
