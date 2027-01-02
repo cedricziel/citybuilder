@@ -1,5 +1,72 @@
 # Changelog
 
+## [0.3.10](https://github.com/cedricziel/citybuilder/compare/v0.3.9...v0.3.10) (2027-01-02)
+
+
+### Features
+
+* **art:** give decorations a winter picture of their own ([49e5cc6](https://github.com/cedricziel/citybuilder/commit/49e5cc60e083d20f0368a64db2193f175380dff6))
+* **art:** lamp, bench, statue and fountain ([a25e569](https://github.com/cedricziel/citybuilder/commit/a25e56922f1b7c6d4d232cfe63a4d20b4449f550))
+* **art:** lamp, bench, statue and fountain ([6d02627](https://github.com/cedricziel/citybuilder/commit/6d02627f8143f9e8f618a8dc3508a7189ea0d295))
+* **art:** tree, hedge, flower bed and paving ([bc5e382](https://github.com/cedricziel/citybuilder/commit/bc5e382c8c984c781f1ce8970c4008d721bbb7ce))
+* **art:** tree, hedge, flower bed and paving ([cb3e9e0](https://github.com/cedricziel/citybuilder/commit/cb3e9e02ac954911a25737a30e39ac2bb4d4f0cf))
+* **core:** add decorations, a layer of their own beside the buildings ([a5bde47](https://github.com/cedricziel/citybuilder/commit/a5bde47ae9d461e7531eca15d85f8a85c672aa18))
+* **core:** add the rules for decorations ([5c70ef8](https://github.com/cedricziel/citybuilder/commit/5c70ef83327f6b6e0f78f3d0514c7edbe54d8943))
+* **core:** add two islands to settle to island games ([6713cb8](https://github.com/cedricziel/citybuilder/commit/6713cb8c48beca7be57c4ae6bfa208cdf11797a8))
+* **core:** add two islands to settle to island games ([b3a7fd8](https://github.com/cedricziel/citybuilder/commit/b3a7fd822e48ea6cf81693b66de63f60d01313e5)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **core:** let felled trees grow back on islands to settle ([7984acf](https://github.com/cedricziel/citybuilder/commit/7984acfcb0b8435b436926bc34416cd1812dc5a1))
+* **core:** let felled trees grow back on islands to settle ([d46cee9](https://github.com/cedricziel/citybuilder/commit/d46cee9b79a17b1b76280d1d81b1e6e4822d7e30)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **core:** price a new island at $10,000, and gate the settlement sweep weekly ([17f6f36](https://github.com/cedricziel/citybuilder/commit/17f6f36bdc0109ee089165b51943e63ed0dff9e8))
+* **core:** price a new island at $10,000, then $5,000 more each ([4dc8eef](https://github.com/cedricziel/citybuilder/commit/4dc8eefb4bbd7cc9337568c1b9739f82c327ec3c)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **core:** say when a store or marketplace is cut off ([dd3261c](https://github.com/cedricziel/citybuilder/commit/dd3261c0bc6fe4ad164117c153c91aafd057f5da))
+* **core:** say where settlers would build and when they land ([0ab9810](https://github.com/cedricziel/citybuilder/commit/0ab9810aff08aeae276a69634d22ab46f6dad197)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **core:** send settlers to a new island and land them ([9cb300e](https://github.com/cedricziel/citybuilder/commit/9cb300e26130ff0a6ba673583ad10b7ecd9ed370))
+* **core:** send settlers to a new island and land them ([f4c363e](https://github.com/cedricziel/citybuilder/commit/f4c363eba2cbcb7df7f958c9e1aca7f236f2d3a3)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **design-web:** the first decorations as sprites ([2139fa9](https://github.com/cedricziel/citybuilder/commit/2139fa96025c813aa5c3126b1d75b667526e5862))
+* **design-web:** the street decorations as sprites ([b8eaeea](https://github.com/cedricziel/citybuilder/commit/b8eaeea55dbd5c96b61bd91c615de641d7ccbbce))
+* **gamedata:** add the settlement numbers to island-start ([e60f7ba](https://github.com/cedricziel/citybuilder/commit/e60f7ba5f1b0e7ca41a0f444498bce998788afd5)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **render:** draw the decorations on the map ([97e18e3](https://github.com/cedricziel/citybuilder/commit/97e18e3a805d7c787a60744c450823c7634c8237))
+* **render:** draw the decorations on the map ([c23eb66](https://github.com/cedricziel/citybuilder/commit/c23eb660b3bac3cde5ee6d1c695f774288ff72ab))
+* **ui:** offer an unsettled island on the map ([8a44e20](https://github.com/cedricziel/citybuilder/commit/8a44e20575f3e63eb823e7612319e7be730169fc))
+* **ui:** offer an unsettled island on the map ([8b662ad](https://github.com/cedricziel/citybuilder/commit/8b662ad9dcd8265a9ed945b4e12644bfc337dd5a)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **ui:** save for the next island on the goal card ([b172009](https://github.com/cedricziel/citybuilder/commit/b172009106f15f46d3be55e83cb15ac1435281e7))
+* **ui:** save for the next island on the goal card ([c02e38b](https://github.com/cedricziel/citybuilder/commit/c02e38b4d9c772f36b0030cf22b00dc6b7cc2cc1)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **ui:** tell the landing and lead on to the port and the wood ([eeab2e0](https://github.com/cedricziel/citybuilder/commit/eeab2e074a11500ac4ce87f78f7f7bcbf0eb82f7)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **ui:** tell the settlers' landing and lead on to the port and the wood ([e95649e](https://github.com/cedricziel/citybuilder/commit/e95649e8680c9dbe4b999a4794d7a3ccc9ea65d4))
+
+
+### Bug Fixes
+
+* **audio:** halt the engine on the node queue ([1a7a3f5](https://github.com/cedricziel/citybuilder/commit/1a7a3f50b4def7e7bd4f58364f95586de2e4a1cf))
+* compile the area shader before the first tap on a tile ([add4b49](https://github.com/cedricziel/citybuilder/commit/add4b496f1f08fdaa2de69dd9b69a35c338b556a))
+* **core:** count planks shipped home as bringing the wood home ([e201947](https://github.com/cedricziel/citybuilder/commit/e201947b93028c06179cf51a7ef30659c1815dd2)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **render2d:** compile the area shader before the first tap ([1364019](https://github.com/cedricziel/citybuilder/commit/1364019f66bc2e054a389b0bd8c705fc88a778db))
+* **render2d:** draw a covered map once at a new window size ([0106102](https://github.com/cedricziel/citybuilder/commit/010610235a8c56973124a4e79e3f2357de751449))
+* **render2d:** draw a covered map once when its window changes size ([41fec1b](https://github.com/cedricziel/citybuilder/commit/41fec1b30f2dbc4c8d9f826bc74a46e368196cd8))
+* **settlement:** count planks shipped home and cover every scenario ([22dd514](https://github.com/cedricziel/citybuilder/commit/22dd51406e1064748a7435d0ec4ab49c12fae4a6))
+* **ui:** don't offer an island no ship can reach ([403bef1](https://github.com/cedricziel/citybuilder/commit/403bef13ebacb19b6543d1248fc248128d27b77e)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **ui:** drop the lost-beer banner once it is no longer true ([7ef1674](https://github.com/cedricziel/citybuilder/commit/7ef1674de501f9c7d985d2c2ccbd0ac2bf3399c6))
+* **ui:** drop the lost-beer banner once the house has beer or has moved up ([59e6ac7](https://github.com/cedricziel/citybuilder/commit/59e6ac7f3e09f280e1a656e0eba729732553ff7d))
+* **ui:** fit the house card and the ship offer on a small iPhone ([19eeb45](https://github.com/cedricziel/citybuilder/commit/19eeb45ca3d5d2b639c4664f79fb2a4360b70ed5))
+* **ui:** keep island and age names whole in Standings ([eb1f079](https://github.com/cedricziel/citybuilder/commit/eb1f079131b39669c65e613ff3b6e95816a47895))
+* **ui:** keep the card's footer targets on a low screen ([6405334](https://github.com/cedricziel/citybuilder/commit/640533496d4aff3a4ddde484d576b9f9d2e314b8))
+* **ui:** keep the close circle clear of the card's text ([ab78ad3](https://github.com/cedricziel/citybuilder/commit/ab78ad365f3900523b535dac398c369a89a1ab39)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **ui:** keep the port card's words whole at large text sizes ([ec52018](https://github.com/cedricziel/citybuilder/commit/ec52018960b7f6797d262aa7044084499d8f4825)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+* **ui:** let a tap beside a placement arrow reach the map ([451aa7a](https://github.com/cedricziel/citybuilder/commit/451aa7a53342babe3b5181879615649f74bac5d7))
+* **ui:** let a tap beside a placement arrow reach the map ([6300e24](https://github.com/cedricziel/citybuilder/commit/6300e241ec0e62214705008574091db75a2c5bf5))
+* **ui:** name an ordered good in the neighbour's goods editor ([5aa7d9d](https://github.com/cedricziel/citybuilder/commit/5aa7d9dad527ab551347765c04084d891b2b8c84))
+* **ui:** name an ordered good in the neighbour's goods editor ([2561d4b](https://github.com/cedricziel/citybuilder/commit/2561d4bb28e8fa81be376562a1b1cf1c48e8d1e6))
+* **ui:** name the building in the way instead of "Tile occupied" ([118d762](https://github.com/cedricziel/citybuilder/commit/118d762727d095a0a008062ac7364a790b52324d))
+* **ui:** read the building icons before Build first opens ([a2b360c](https://github.com/cedricziel/citybuilder/commit/a2b360c2d54e5bf8dea299fdf4a07503756ba24b))
+* **ui:** say an offer's ship words at the largest text size ([2e6ba66](https://github.com/cedricziel/citybuilder/commit/2e6ba668dbc70fc77a734f4424590a435b73b4f3))
+* **ui:** say in Research what knowledge is and how much there is ([ff413a7](https://github.com/cedricziel/citybuilder/commit/ff413a7b9d1b311787279a5f10d59c48c9d95bc0))
+* **ui:** say in Ships & islands that the game is held ([5c9673f](https://github.com/cedricziel/citybuilder/commit/5c9673f48ce287ef9c02fe1ee875e78521098fd8))
+* **ui:** say in Ships & islands that the game is held ([1ba3a32](https://github.com/cedricziel/citybuilder/commit/1ba3a325ac328a382b881a00cde0fc74e18097d3))
+* **ui:** say what favour is for ([c70f46f](https://github.com/cedricziel/citybuilder/commit/c70f46f46a044abd104aef66290511df396d0c5e))
+* **ui:** say what it means in four places a new player meets ([3a26ba0](https://github.com/cedricziel/citybuilder/commit/3a26ba0f2673ecdb373b3f65f696f1fa70c3047a))
+* **ui:** say which port has no room for which good ([a71fab9](https://github.com/cedricziel/citybuilder/commit/a71fab9855d0ea6b41dea6ded0c7a4821cc2c4ab))
+* **ui:** say which port has no room for which good ([3416513](https://github.com/cedricziel/citybuilder/commit/341651325581d9f4937a8fff480b955db9fe5040)), refs [#765](https://github.com/cedricziel/citybuilder/issues/765)
+
 ## [0.3.9](https://github.com/cedricziel/citybuilder/compare/v0.3.8...v0.3.9) (2026-12-28)
 
 
