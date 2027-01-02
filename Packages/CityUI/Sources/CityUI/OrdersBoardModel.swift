@@ -39,6 +39,8 @@ public struct OrdersBoardModel: Equatable {
         public let closedNote: String?
         /// What an accepted order by ship says to do.
         public var shipNote: String?
+        /// Its ship words ask for a route.
+        var needsRoute = false
         /// The lines an order by ship keeps room for.
         var shipRoom: OrderShipWords.Room?
         /// What an offer by ship will say once accepted.
@@ -205,6 +207,7 @@ public struct OrdersBoardModel: Equatable {
             let words = OrderShipWords.note(order, rival: rival, to: town, in: world)
             if isAccepted { card.shipNote = words }
             if order.state == .offered { card.shipHint = words }
+            card.needsRoute = isAccepted && OrderShipWords.needsRoute(order, rival: rival, in: world)
         }
         return card
     }

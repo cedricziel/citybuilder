@@ -41,6 +41,13 @@ extension GameSession {
 
     func planRoute() {
         isRoutesPresented = false
+        isOrdersPresented = false
         beginRouteAuthoring()
+    }
+
+    /// What an order card's ship words do: where they ask for a route, lead to planning it.
+    func routePlanner(for card: OrdersBoardModel.Card) -> (() -> Void)? {
+        guard card.needsRoute, showsRoutesButton, !isGameOver else { return nil }
+        return { [weak self] in self?.planRoute() }
     }
 }

@@ -41,7 +41,7 @@ struct OrderCardView: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     statusLine(card.status)
-                    if let note = card.shipNote { OrderShipNote(text: note) }
+                    if let note = card.shipNote { OrderShipNote(text: note, plan: session.routePlanner(for: card)) }
                     buttons
                     if !card.isAccepted, let note = card.note(at: typeSize) { OrderShipNote(text: note) }
                 }
@@ -176,11 +176,32 @@ struct OrderMissNote: View {
 /// What an accepted order by ship says to do, whole on as many lines as it takes.
 struct OrderShipNote: View {
     let text: String
+    /// Set where the words ask for a route: they then lead to where it is planned.
+    var plan: (() -> Void)?
 
     var body: some View {
-        Label(text, systemImage: "ferry.fill")
-            .font(.caption).foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+        if let plan {
+            // Borderless, as Abandon is. Its target takes the words' place in the layout and
+            // grows upwards, over text, clear of the buttons below.
+            Button(action: plan) { words }
+                .buttonStyle(CalloutFooterButtonStyle(reach: CalloutTouchReach(grows: .top, nearGap: 0)))
+                .foregroundStyle(.primary)
+        } else {
+            words.foregroundStyle(.secondary)
+        }
+    }
+
+    /// A link shows by its underline and blue ferry: caption text in the accent colour is too
+    /// faint on a card.
+    private var words: some View {
+        Label {
+            Text(text).underline(plan != nil)
+        } icon: {
+            Image(systemName: "ferry.fill")
+                .foregroundStyle(plan == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.accentColor))
+        }
+        .font(.caption)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
