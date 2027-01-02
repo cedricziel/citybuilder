@@ -1634,3 +1634,23 @@ A build drawer tile for a building with a production recipe SHALL show the icon 
 #### Scenario: Output badge on drawer tiles
 - **WHEN** the Gather drawer shows a lumberjack hut and a forester
 - **THEN** the lumberjack hut's tile shows wood and the forester's tile shows no badge
+
+### Requirement: The game names the good a family moved down for
+
+When the simulation reports that a good cost a family its standing, the game SHALL show the banner of "A family moved back down", with a cross, naming the good and what the player can do. Its one button, "Build a <building>", SHALL open the build tray or drawer at the building that makes the good, over the fallen family's house, without arming it: the sawmill, the bakery, the toolsmith, the weaver, or the culture's luxury producer. While that building can't be built, the banner SHALL have no button. Like the other notes it SHALL wait while a panel or another banner has the player's attention, and SHALL NOT show once a store or the fallen house holds the good, a route brings it, or the family has moved up again.
+
+#### Scenario: The banner names the good and the way out
+- **WHEN** a family falls back for want of bread
+- **THEN** the banner reads "There is no bread left. Build a bakery, and check that it gets flour." with "Build a bakery"
+
+#### Scenario: The button opens the build tray
+- **WHEN** the player taps "Build a bakery"
+- **THEN** the build tray or drawer opens at the bakery
+
+#### Scenario: A building not yet open gets no button
+- **WHEN** the banner is about tools and the toolsmith isn't researched
+- **THEN** it has its cross and no button
+
+#### Scenario: A good back in the store silences the banner
+- **WHEN** a store holds bread by the time the banner could show
+- **THEN** no banner is shown

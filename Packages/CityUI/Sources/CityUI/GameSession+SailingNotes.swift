@@ -19,7 +19,7 @@ struct BannerCountdown: Equatable {
 
 /// The question, the thanks, the idle ship, the route without one, the winter
 /// ahead and the settlers' landing, told once each, a building that stands idle
-/// without a road, and hunger, told once a shortage.
+/// without a road, and hunger and a good run out, told once a shortage.
 struct SailingNote: Equatable {
     enum Kind: Equatable {
         /// A house asked; the crop grows on the island.
@@ -30,6 +30,8 @@ struct SailingNote: Equatable {
         case routeNeedsShip(RouteID)
         /// A family fell back for want of the luxury.
         case lostLuxury(ShortageNote.Action)
+        /// A good cost this family its standing; `build` is what makes it, when it can be built.
+        case lostGood(house: EntityID, build: BuildingKind?)
         /// The food won't last the winter on that island.
         case winter(IslandID)
         case idleBuilding(EntityID, BuildingKind)
@@ -54,12 +56,14 @@ struct SailingNote: Equatable {
         }
     }
 
-    var action: String {
+    /// Nil when there is nothing to show: the cross is all.
+    var action: String? {
         switch kind {
         case let .question(_, name): GameText.string("sailing.question.show", name)
         case .thanks: GameText.string("sailing.thanks.button")
         case .idleShip, .routeNeedsShip: GameText.string("sailing.idle.button")
         case let .lostLuxury(action): action.title
+        case let .lostGood(_, build): build.map { GameText.string("lostGood.build.\($0.rawValue)") }
         case .winter: GameText.string("note.winter.button")
         case .idleBuilding, .hunger: GameText.string("roadGap.show")
         case .landed: GameText.string("settle.landed.watch")
@@ -70,7 +74,7 @@ struct SailingNote: Equatable {
     /// A cross closes it.
     var hasCross: Bool {
         switch kind {
-        case .lostLuxury, .winter, .idleBuilding, .hunger: true
+        case .lostLuxury, .lostGood, .winter, .idleBuilding, .hunger: true
         default: false
         }
     }
@@ -88,6 +92,7 @@ enum SailingMoment: Equatable {
     case idleShip(EntityID)
     case routeNeedsShip(RouteID)
     case lostLuxury(house: EntityID)
+    case lostGood(house: EntityID, good: Good)
     case winter
     case idleBuilding(EntityID)
     case hunger(house: EntityID)
@@ -160,6 +165,8 @@ extension GameSession {
                 notes.waiting.append(.idleShip(ship))
             case let .familyLostLuxury(house):
                 notes.waiting.append(.lostLuxury(house: house))
+            case let .familyLostGood(house, good):
+                notes.waiting.append(.lostGood(house: house, good: good))
             case let .residentLeftHungry(house):
                 noteHunger(house)
             case .seasonChanged(.autumn):
@@ -250,8 +257,8 @@ extension GameSession {
             )
         case let .routeNeedsShip(route):
             return routeNeedsShipNote(route)
-        case let .lostLuxury(house):
-            return lostLuxuryNote(house: house)
+        case .lostLuxury, .lostGood:
+            return fallNote(for: moment)
         case .winter:
             return winterNote()
         case let .idleBuilding(building):
@@ -302,7 +309,7 @@ extension GameSession {
     /// Nil once a ship brings the luxury, or a store or the fallen house holds some again, as the
     /// text says there is none; nil too once that family has moved up again.
     /// Its button leads to the crop's island, else to the market.
-    private func lostLuxuryNote(house: EntityID) -> SailingNote? {
+    func lostLuxuryNote(house: EntityID) -> SailingNote? {
         let family = world.populations[house]
         guard !world.shipsLuxuryHome, !world.storesHoldLuxury, family?.tier != .merchants,
               family?.stock(of: world.culture.luxury) ?? 0 == 0, let supply = world.luxurySupply,
@@ -356,8 +363,8 @@ extension GameSession {
         case let .routeNeedsShip(route):
             routeToReveal = route
             isRoutesPresented = true
-        case let .lostLuxury(action):
-            follow(action, animated: animated)
+        case .lostLuxury, .lostGood:
+            acceptFallNote(note.kind, animated: animated)
         case let .winter(island):
             openFarmTray(on: island, animated: animated)
         case let .idleBuilding(building, _):
@@ -371,7 +378,7 @@ extension GameSession {
     }
 
     /// Nothing once the building is gone.
-    private func withBuilding(_ id: EntityID, _ show: (Building) -> Void) {
+    func withBuilding(_ id: EntityID, _ show: (Building) -> Void) {
         if let building = world.buildings[id] { show(building) }
     }
 
